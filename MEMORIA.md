@@ -17,7 +17,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main` (PR #31) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (6eb421c) y la 0.1.0 (0d693b9)
 - **Último cambio**: guía del profesor de Ambiental en `docs/capacitacion/guia_ambiental.md`, su prueba en Vitest y el humo de Playwright `e2e/humo_ambiental.spec.ts` (spec 013, 2026-12-03)
 - **En curso**: la prueba real de Ambiental 2026-2 en develop de Neon (spec 013 del Back), sin código de pantallas
-- **Siguiente paso**: correr el humo de Ambiental contra la vista previa con una cuenta inventada y un export inventado de Ambiental, cuando la siembra de la rama hija lo permita (T051 del Back)
+- **Siguiente paso**: correr el humo de Ambiental en la vista previa de Vercel. El ensayo con Vite y la API conectada a la rama hija de Neon ya pasa con datos inventados (T051 del Back).
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main`, PR #46, sin migraciones y con la rama principal de Neon en V1_11)
 
@@ -36,6 +36,14 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-03 08:33 (Lima) · feat/013-prueba-ambiental-2026-2 · Humo de Ambiental en la rama hija
+
+- Codex ejecuta `e2e/humo_ambiental.spec.ts` con Vite y la API local, conectada por SSH a la rama hija de Neon.
+- La prueba amplía de cinco a 15 segundos la espera de los indicadores y de la declaración tras observar que la aplicación completa ambas operaciones por encima de la espera original.
+- Playwright da 1 prueba aprobada en 33,0 segundos. El profesor de Química Ambiental publica cuatro filas de la sección 410, ve el rótulo provisional, declara el análisis y descarga el XLSX.
+- `vitest run tests/spec013` da 3 pruebas aprobadas y `tsc --noEmit` termina sin errores. El test verifica que el R-17 sigue deshabilitado antes de declarar.
+- El registro queda en `audit.md` de la spec 013 del Back. Falta la corrida en la vista previa de Vercel.
 
 ### 2026-12-03 20:30 (Lima) · feat/013-prueba-ambiental-2026-2 · Guía del profesor de Ambiental y su humo (spec 013, T040 y T041)
 - Quién: un agente Implementer (Sonnet) escribe la guía, la prueba y el humo. Un revisor Opus de solo lectura revisa el cambio, y Claude Code, en la sesión principal, corrige la frase de la escala que el revisor marca y corre las suites.

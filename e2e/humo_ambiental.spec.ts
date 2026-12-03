@@ -16,6 +16,7 @@ const CORREO = process.env.CORREO_AMBIENTAL ?? "";
 const SECCION = process.env.SECCION_AMBIENTAL ?? "";
 const EXPORT = process.env.EXPORT_AMBIENTAL ?? "";
 const PERIODO = "2026-2";
+const ESPERA_API = 15_000;
 const FALTAN = !(CORREO && SECCION && EXPORT && ARCHIVO_CLAVES && existsSync(EXPORT) && existsSync(ARCHIVO_CLAVES));
 
 test.skip(FALTAN, "Faltan CORREO_AMBIENTAL, SECCION_AMBIENTAL, EXPORT_AMBIENTAL o ABET_CLAVES_ARCHIVO.");
@@ -43,6 +44,8 @@ test("El profesor de Ambiental sube su export, declara y descarga un R-17 PROVIS
   await expect(page.getByRole("heading", { level: 1, name: "Resultado de la carga" })).toBeVisible();
   await expect(page.getByText("Estado de la carga: Publicada")).toBeVisible();
   const comoVa = page.getByRole("region", { name: "Cómo va su sección" });
+  // P4 pide los indicadores y el análisis en dos peticiones consecutivas.
+  await expect(comoVa).toBeVisible({ timeout: ESPERA_API });
   await expect(comoVa).toContainText("Resultados provisionales.");
   await expect(comoVa).toContainText("No usar como evidencia oficial.");
 
@@ -62,7 +65,7 @@ test("El profesor de Ambiental sube su export, declara y descarga un R-17 PROVIS
   await expect(analisis.getByText(/^Borrador guardado a las \d{2}:\d{2}$/)).toBeVisible();
   await capturar(page, "P4_ambiental_provisional.png");
   await analisis.getByRole("button", { name: "Guardar declaración" }).click();
-  await expect(analisis.getByText(/^Declarado el \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/)).toBeVisible();
+  await expect(analisis.getByText(/^Declarado el \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/)).toBeVisible({ timeout: ESPERA_API });
 
   const descarga = page.waitForEvent("download");
   await page.getByRole("link", { name: "Descargar R-17" }).click();
