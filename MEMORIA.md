@@ -12,12 +12,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-11-25
-- **Rama de trabajo**: `feat/010-nombre-del-profesor`, con la prueba de humo de D10 escrita (T040) y, antes, con el contrato de la spec 010 (D10 del R-17 con los profesores asignados). La spec 005 ya está en `develop` (PR #41, 45732de) y el contrato de los recuadros del R-17 está en `docs/r17-recuadros-y-filas-de-pi`, ya en `develop` (PR #42, 3b0247e)
+- **Fecha**: 2026-12-03
+- **Rama de trabajo**: `feat/013-prueba-ambiental-2026-2`, con la guía del profesor de Ambiental y su humo (T040 y T041 de la spec 013 del Back). La spec 012 sigue en `feat/012-zip-r17-coordinacion`, sin empujar
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main` (PR #31) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (6eb421c) y la 0.1.0 (0d693b9)
-- **Último cambio**: el CHANGELOG de la spec 010 (2026-11-25). Antes, la revisión del revisor Opus, que suma a la prueba de humo de D10 el rótulo «Profesor:» de B10 (2026-11-25). Antes, la prueba de humo de D10 (T040) y el contrato que dice, en la ruta 7 y en la sección 13.6, que D10 del R-17 lleva los profesores asignados separados por comas y que ninguna ruta ni JSON cambia (spec 010, propuesta). Antes, el contrato de los recuadros del R-17 con el rótulo del PI en su propia línea
-- **En curso**: la prueba de humo de D10 (T040) escrita y a la espera de su corrida contra la vista previa, que necesita las contraseñas de Jefferson.
-- **Siguiente paso**: fusionar los dos PR de la spec 010 con el permiso de Jefferson y correr el humo contra la vista previa.
+- **Último cambio**: guía del profesor de Ambiental en `docs/capacitacion/guia_ambiental.md`, su prueba en Vitest y el humo de Playwright `e2e/humo_ambiental.spec.ts` (spec 013, 2026-12-03)
+- **En curso**: la prueba real de Ambiental 2026-2 en develop de Neon (spec 013 del Back), sin código de pantallas
+- **Siguiente paso**: correr el humo de Ambiental contra la vista previa con una cuenta inventada y un export inventado de Ambiental, cuando la siembra de la rama hija lo permita (T051 del Back)
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main`, PR #46, sin migraciones y con la rama principal de Neon en V1_11)
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-03 20:30 (Lima) · feat/013-prueba-ambiental-2026-2 · Guía del profesor de Ambiental y su humo (spec 013, T040 y T041)
+- Quién: un agente Implementer (Sonnet) escribe la guía, la prueba y el humo. Un revisor Opus de solo lectura revisa el cambio, y Claude Code, en la sesión principal, corrige la frase de la escala que el revisor marca y corre las suites.
+- Qué cambió: nace `docs/capacitacion/guia_ambiental.md` para el profesor de un curso de Ambiental, con la columna «ABET SO2.1» que acepta el lector del Back, la escala de 1 a 4, el rechazo por un PI del plan sin columna, la declaración antes de descargar el R-17 y el aviso de R-17 PROVISIONAL. Nacen `tests/spec013/guia_del_profesor_ambiental.test.ts` y `e2e/humo_ambiental.spec.ts`, que se salta sin sus variables.
+- Por qué: US-118 y FR-011 de la spec 013 del Back, aprobada por Jefferson el 2026-12-03.
+- Lo que debe hacer, cómo se probó: `npx vitest run tests/spec013` da 3 passed (falló primero sin la guía), `npm test` da 29 archivos y 426 passed con 1 todo, `npm run build` y `npx tsc --noEmit` sin errores, y `npx playwright test e2e/humo_ambiental.spec.ts --list` lista la prueba.
+- Lo que no debe hacer, cómo se probó: la prueba exige que la guía no traiga correos fuera de `example.invalid` ni números de ocho cifras fuera del rango 99, y que los textos entre comillas latinas existan en `src/`.
+- Correcciones: el ejemplo de columna pasa de «PI 2.1 Proyecto» a «ABET SO2.1», porque el lector del Back no admite texto entre el código del PI y el «[» de Blackboard. La frase de la escala dice ahora que se rechaza la fila con nota mayor que 4, no toda fila.
+- Cómo se reporta: esta entrada y `CHANGELOG.md`. Commit local sin empujar.
+- Pendiente y siguiente paso: el cuerpo del humo no corrió, porque necesita la vista previa con una cuenta y un export inventados de Ambiental.
 
 ### 2026-11-25 07:00 (Lima) · feat/010-nombre-del-profesor · Cierre de la spec 010 en el Front (T050)
 - Quién: agente Implementer (Sonnet), sin subagentes.
