@@ -3,9 +3,11 @@ import { Espera } from "../componentes/Espera";
 import { Mensaje } from "../componentes/Mensaje";
 import { Titulo } from "../componentes/Titulo";
 import { botonSecundario, tarjeta } from "../componentes/estilos";
-import { ErrorApi, obtenerAvance } from "../servicios/api";
+import { descargarZipDelCurso, ErrorApi, obtenerAvance } from "../servicios/api";
 import { rotuloDeAvance, sinSecciones } from "../servicios/rotulos";
 import type { Avance as RespuestaAvance, Etapa, SeccionDeAvance, Usuario } from "../servicios/tipos";
+
+const MSG_NO_RESPONDE = "El servicio no respondió. Intente de nuevo.";
 
 interface Props {
   usuario: Usuario;
@@ -39,6 +41,61 @@ const MARCA: Record<Etapa, string> = {
   SIN_PLAN: "border-borde-campo bg-superficie",
 };
 
+/**
+ * Spec 012, US-112. Texto del motivo por el que una sección no tiene su R-17 listo (BR-AVANCE-06). SUPERA_PLANTILLA reutiliza el
+ * mensaje de la ruta 7 como propuesta, porque ningún escenario lo fija (frontend.md, sección 14.4). Un motivo que la API sume
+ * después se muestra tal cual, como las etapas.
+ */
+const MOTIVO: Record<string, string> = {
+  DECLARACION_PENDIENTE: "Falta la declaración del análisis.",
+  SIN_CARGA_PUBLICADA: "Sin carga publicada.",
+  SUPERA_PLANTILLA: "La sección supera las filas de la plantilla del R-17.",
+};
+
+/** Spec 012, FR-011 y FR-012 (propuestas). Sin enlace mientras D-63 siga abierta. */
+const INSTRUCCIONES_DEL_ZIP =
+  "Suba el .zip en el Portafolio de Medición del curso de coordinación de su carrera. Entre primero a esa carpeta, elija " +
+  "Cargar paquete ZIP y marque sobrescribir el archivo existente con el mismo nombre. Si lo sube en otra carpeta, Blackboard " +
+  "crea ahí una copia.";
+const FRANJA_PROVISIONAL =
+  "Estos R-17 son provisionales. Cuando se publique el definitivo, borre en Blackboard el archivo que termina en _PROVISIONAL.";
+
+/**
+ * Spec 012, US-112. Las cifras del R-17 de un curso, tal como las manda la ruta 17 y sin recalcular la disponibilidad (FR-009).
+ * Es null si la API no trae el campo r17 en ninguna sección, que es un Back anterior, y entonces P7 no habla del .zip.
+ */
+function r17DelCurso(secciones: SeccionDeAvance[]): { listas: number; total: number } | null {
+  if (!secciones.some((s) => s.r17)) return null;
+  return { listas: secciones.filter((s) => s.r17?.listo === true).length, total: secciones.length };
+}
+
+/** «2 de 4 secciones con R-17 listo.» El singular del escenario «1 de 1» sigue el de resumen(). */
+function conteoR17(listas: number, total: number): string {
+  return `${listas} de ${total} ${total === 1 ? "sección" : "secciones"} con R-17 listo.`;
+}
+
+/**
+ * Spec 012, FR-012. Hoy todos los conjuntos de reglas están en BORRADOR y todo R-17 del .zip lleva _PROVISIONAL (contrato,
+ * sección 18.2). La ruta 17 no dice qué R-17 es definitivo, así que P7 avisa siempre que ofrece el .zip. Es la decisión
+ * pendiente de frontend.md, sección 14.4, punto 2, y vive en esta sola función.
+ */
+function hayProvisionales(): boolean {
+  return true;
+}
+
+/** Cuánto espera la dirección temporal del blob antes de soltarse. Safari y algunas versiones de Firefox cancelan la descarga si se suelta en la vuelta del clic. */
+const SUELTA_LA_DIRECCION_TRAS_MS = 60_000;
+
+/** Entrega el .zip al navegador con el nombre que fijó la API y suelta la dirección temporal del blob un rato después. */
+function guardarArchivo(blob: Blob, nombre: string): void {
+  const direccion = URL.createObjectURL(blob);
+  const enlace = document.createElement("a");
+  enlace.href = direccion;
+  enlace.download = nombre;
+  enlace.click();
+  setTimeout(() => URL.revokeObjectURL(direccion), SUELTA_LA_DIRECCION_TRAS_MS);
+}
+
 /** «1 de 5 secciones con carga publicada.», con las cifras del conteo de la API (FR-009 de la spec 007). */
 function resumen(conteo: RespuestaAvance["conteo"]): string {
   const secciones = conteo.secciones === 1 ? "sección" : "secciones";
@@ -71,6 +128,9 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen }: Props) {
   const [avance, setAvance] = useState<RespuestaAvance | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [soloFaltan, setSoloFaltan] = useState(false);
+  /** Spec 012. El curso cuyo .zip se está armando, y el detalle del último error de cada curso. */
+  const [armando, setArmando] = useState<string | null>(null);
+  const [erroresDelZip, setErroresDelZip] = useState<Record<string, string>>({});
   const prefijo = useId();
 
   useEffect(() => {
@@ -82,6 +142,20 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen }: Props) {
       vigente = false;
     };
   }, [periodo]);
+
+  async function descargarZip(codigo: string, periodoAvance: string) {
+    setArmando(codigo);
+    setErroresDelZip(({ [codigo]: _anterior, ...resto }) => resto);
+    try {
+      const { blob, nombre } = await descargarZipDelCurso(periodoAvance, codigo);
+      guardarArchivo(blob, nombre);
+    } catch (e) {
+      const detalle = e instanceof ErrorApi ? e.detail : MSG_NO_RESPONDE;
+      setErroresDelZip((actuales) => ({ ...actuales, [codigo]: detalle }));
+    } finally {
+      setArmando(null);
+    }
+  }
 
   const visibles = avance ? avance.secciones.filter((s) => !soloFaltan || s.etapa !== "PUBLICADA") : [];
 
@@ -119,6 +193,9 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen }: Props) {
             {porAsignatura(visibles).map((grupo) => {
               const { codigo, nombre } = grupo[0].asignatura;
               const idTitulo = `${prefijo}-asignatura-${codigo}`;
+              const idInstrucciones = `${prefijo}-zip-${codigo}`;
+              // El conteo es del curso entero de la respuesta, no de las filas que deja ver el filtro.
+              const r17 = avance === null ? null : r17DelCurso(avance.secciones.filter((s) => s.asignatura.codigo === codigo));
               return (
                 <section key={codigo} aria-labelledby={idTitulo} className={tarjeta}>
                   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
@@ -131,6 +208,37 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen }: Props) {
                       </button>
                     )}
                   </div>
+                  {r17 !== null && (
+                    <div className="mt-3">
+                      {r17.listas === 0 ? (
+                        <p className="text-sm text-tinta-suave">Ninguna sección del curso tiene R-17 listo.</p>
+                      ) : (
+                        <>
+                          <p className="text-sm font-medium text-tinta">{conteoR17(r17.listas, r17.total)}</p>
+                          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+                            <button
+                              type="button"
+                              className={botonSecundario}
+                              aria-describedby={idInstrucciones}
+                              disabled={armando !== null}
+                              onClick={() => void descargarZip(codigo, avance!.periodo)}
+                            >
+                              {armando === codigo ? "Preparando el .zip…" : "Descargar los R-17 del curso (.zip)"}
+                            </button>
+                          </div>
+                          {/* El botón deshabilitado pierde el foco, así que la región de estado dice el cambio a quien usa un lector de pantalla. */}
+                          <p role="status" className="sr-only">
+                            {armando === codigo ? "Preparando el .zip…" : ""}
+                          </p>
+                          {erroresDelZip[codigo] && <Mensaje tipo="error">{erroresDelZip[codigo]}</Mensaje>}
+                          <p id={idInstrucciones} className="mt-2 text-sm text-tinta-suave">
+                            {INSTRUCCIONES_DEL_ZIP}
+                          </p>
+                          {hayProvisionales() && <Mensaje tipo="aviso">{FRANJA_PROVISIONAL}</Mensaje>}
+                        </>
+                      )}
+                    </div>
+                  )}
                   <ul className="mt-2 divide-y divide-linea">
                     {grupo.map((s) => {
                       const idFila = `${prefijo}-seccion-${s.seccion_id}`;
@@ -146,6 +254,9 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen }: Props) {
                               {`${s.numero} · ${TEXTO[s.etapa] ?? s.etapa}`}
                             </span>
                           </span>
+                          {s.r17?.listo === false && s.r17.motivo !== null && (
+                            <span className="basis-full pl-6 text-sm text-tinta-suave">{MOTIVO[s.r17.motivo] ?? s.r17.motivo}</span>
+                          )}
                           {s.carga_id !== null && (
                             <button
                               type="button"

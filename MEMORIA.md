@@ -12,12 +12,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-11-25
-- **Rama de trabajo**: `feat/010-nombre-del-profesor`, con la prueba de humo de D10 escrita (T040) y, antes, con el contrato de la spec 010 (D10 del R-17 con los profesores asignados). La spec 005 ya está en `develop` (PR #41, 45732de) y el contrato de los recuadros del R-17 está en `docs/r17-recuadros-y-filas-de-pi`, ya en `develop` (PR #42, 3b0247e)
+- **Fecha**: 2026-12-04
+- **Rama de trabajo**: `feat/012-zip-r17-coordinacion`, con el Front de la spec 012 en GitHub desde el 2026-12-04, sin PR
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main` (PR #31) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (6eb421c) y la 0.1.0 (0d693b9)
-- **Último cambio**: el CHANGELOG de la spec 010 (2026-11-25). Antes, la revisión del revisor Opus, que suma a la prueba de humo de D10 el rótulo «Profesor:» de B10 (2026-11-25). Antes, la prueba de humo de D10 (T040) y el contrato que dice, en la ruta 7 y en la sección 13.6, que D10 del R-17 lleva los profesores asignados separados por comas y que ninguna ruta ni JSON cambia (spec 010, propuesta). Antes, el contrato de los recuadros del R-17 con el rótulo del PI en su propia línea
-- **En curso**: la prueba de humo de D10 (T040) escrita y a la espera de su corrida contra la vista previa, que necesita las contraseñas de Jefferson.
-- **Siguiente paso**: fusionar los dos PR de la spec 010 con el permiso de Jefferson y correr el humo contra la vista previa.
+- **Último cambio**: Front de la spec 012: contrato §18, ADR-012, P7 con la descarga del .zip, la guía de la coordinación y el humo `e2e/humo_zip.spec.ts` (2026-12-02). Antes, el CHANGELOG de la spec 010
+- **En curso**: la spec 012 en `feat/012-zip-r17-coordinacion`, probada en local con datos inventados y sin fusionar a `develop` antes del 12-12-2026 (J-56)
+- **Siguiente paso**: las capturas de la guía (T040) después de T005 y T070 de Jefferson en Staging; abrir el PR pide el permiso de Jefferson y no se fusiona antes del 12-12-2026
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main`, PR #46, sin migraciones y con la rama principal de Neon en V1_11)
 
@@ -36,6 +36,26 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-04 (Lima) · feat/012-zip-r17-coordinacion · La rama sube a GitHub
+- Quién: Claude Code, a pedido de Jefferson («Sube la rama del .zip a GitHub»), sin subagentes
+- Qué cambió: la rama sube a GitHub con af4b508, sin PR, junto con la del Back (72a55c9, con la auditoría de la spec 012 en `specs/012-zip-r17-coordinacion/audit.md`). En esta entrada solo cambia `MEMORIA.md`.
+- Por qué: respaldo del Front de la spec 012, que sigue sin fusionar a `develop` antes del 12-12-2026 (J-81 del Back).
+- Lo que debe hacer, cómo se probó: `npm run build` y `npx tsc --noEmit` sin errores, `npm test` con 31 archivos y 473 aprobadas y 1 pendiente, y `npx vitest run tests/spec012` con 50 aprobadas, el 2026-12-04.
+- Lo que no debe hacer, cómo se probó: el diff contra `develop` trae solo código y documentos, sin correos fuera de `example.invalid` ni enlaces xid de la Colección; `bash scripts/preflight.sh` sin fallas.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada.
+- Pendiente y siguiente paso: las capturas de la guía (T040) después de T005 y T070 de Jefferson; abrir el PR pide su permiso.
+
+### 2026-12-02 16:50 (Lima) · feat/012-zip-r17-coordinacion · Front de la spec 012 (T011, T012, T030, T031, T040 sin capturas y T050)
+- Quién: el código lo escribió una sesión anterior de Claude Code; esta sesión lo prueba, lo revisa y lo registra, con el mismo revisor (Sonnet, solo lectura) de la entrada de esta fecha en `MEMORIA.md` del Back.
+- Qué cambió: `docs/03-api/contrato.md` §18 (ruta 19 y campo `r17` de la ruta 17) y `docs/specs/api-contracts.md`; ADR-012 «El .zip de los R-17 se arma en el Back» y su línea en `docs/00-vision/adr/README.md`; `docs/01-arquitectura/frontend.md` con P7; `src/pantallas/Avance.tsx` con el conteo «N de M secciones con R-17 listo», el motivo por sección, el botón «Descargar los R-17 del curso (.zip)», las instrucciones y la franja de provisionales; `src/servicios/api.ts` y `tipos.ts` con la descarga por `fetch` y `blob`; `docs/capacitacion/guia_quimica.md` con la descarga y la subida; `tests/spec012/` y `e2e/humo_zip.spec.ts`.
+- Por qué: US-109, US-111 y US-112 de la spec 012 del Back.
+- Lo que debe hacer, cómo se probó: `npx tsc --noEmit` sin errores, `npm run build` y `npx vitest run` con 31 archivos y 473 pruebas aprobadas y 1 todo; `npx playwright test e2e/humo_zip.spec.ts` con `URL_FRONT=http://localhost:5199` da 5 passed contra `scripts/api_local.sh --sin-https --quimica` del Back, con la descarga en una carpeta temporal fuera de los repositorios. La captura de P7 muestra «2 de 4 secciones con R-17 listo.» y el botón.
+- Lo que no debe hacer, cómo se probó: el profesor no ve el botón y la ruta 19 le responde 403; sin sesión responde 401; un curso fuera del alcance de la coordinación responde 409 sin .zip (humo).
+- Correcciones: por el revisor, el contrato §18.2 dice que se omite toda razón de `R17NoDisponible`, también `CargaNoPublicada`, como FR-002 y BR-R17-15. `npm test` exige `npm run build` antes, por la prueba de US-81 que lee `dist/`.
+- Cómo se reporta: esta entrada y `CHANGELOG.md`; el PR espera el permiso de Jefferson.
+- Pendiente y siguiente paso: las capturas de Staging de la guía (FR-013); la franja de provisionales se condiciona cuando la ruta 17 diga qué R-17 son provisionales.
 
 ### 2026-11-25 07:00 (Lima) · feat/010-nombre-del-profesor · Cierre de la spec 010 en el Front (T050)
 - Quién: agente Implementer (Sonnet), sin subagentes.
