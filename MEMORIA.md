@@ -12,12 +12,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-02
-- **Rama de trabajo**: `feat/012-zip-r17-coordinacion`, con el Front de la spec 012 en commit local, sin push
+- **Fecha**: 2026-12-04
+- **Rama de trabajo**: `feat/012-zip-r17-coordinacion`, con el Front de la spec 012 en GitHub desde el 2026-12-04, sin PR
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main` (PR #31) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (6eb421c) y la 0.1.0 (0d693b9)
 - **Último cambio**: Front de la spec 012: contrato §18, ADR-012, P7 con la descarga del .zip, la guía de la coordinación y el humo `e2e/humo_zip.spec.ts` (2026-12-02). Antes, el CHANGELOG de la spec 010
 - **En curso**: la spec 012 en `feat/012-zip-r17-coordinacion`, probada en local con datos inventados y sin fusionar a `develop` antes del 12-12-2026 (J-56)
-- **Siguiente paso**: las capturas de la guía (T040) después de T005 y T070 de Jefferson en Staging; empujar la rama y abrir el PR piden el permiso de Jefferson
+- **Siguiente paso**: las capturas de la guía (T040) después de T005 y T070 de Jefferson en Staging; abrir el PR pide el permiso de Jefferson y no se fusiona antes del 12-12-2026
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main`, PR #46, sin migraciones y con la rama principal de Neon en V1_11)
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-04 (Lima) · feat/012-zip-r17-coordinacion · La rama sube a GitHub
+- Quién: Claude Code, a pedido de Jefferson («Sube la rama del .zip a GitHub»), sin subagentes
+- Qué cambió: la rama sube a GitHub con af4b508, sin PR, junto con la del Back (72a55c9, con la auditoría de la spec 012 en `specs/012-zip-r17-coordinacion/audit.md`). En esta entrada solo cambia `MEMORIA.md`.
+- Por qué: respaldo del Front de la spec 012, que sigue sin fusionar a `develop` antes del 12-12-2026 (J-81 del Back).
+- Lo que debe hacer, cómo se probó: `npm run build` y `npx tsc --noEmit` sin errores, `npm test` con 31 archivos y 473 aprobadas y 1 pendiente, y `npx vitest run tests/spec012` con 50 aprobadas, el 2026-12-04.
+- Lo que no debe hacer, cómo se probó: el diff contra `develop` trae solo código y documentos, sin correos fuera de `example.invalid` ni enlaces xid de la Colección; `bash scripts/preflight.sh` sin fallas.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada.
+- Pendiente y siguiente paso: las capturas de la guía (T040) después de T005 y T070 de Jefferson; abrir el PR pide su permiso.
 
 ### 2026-12-02 16:50 (Lima) · feat/012-zip-r17-coordinacion · Front de la spec 012 (T011, T012, T030, T031, T040 sin capturas y T050)
 - Quién: el código lo escribió una sesión anterior de Claude Code; esta sesión lo prueba, lo revisa y lo registra, con el mismo revisor (Sonnet, solo lectura) de la entrada de esta fecha en `MEMORIA.md` del Back.
