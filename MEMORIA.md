@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-06 05:45 (Lima) · feat/015-alumnos-para-la-meta · Valor por omisión de una prueba según SonarCloud
+- Quién: Claude Code, con el Auto-fix del PR #50 que encendió la sesión por el pedido de Jefferson de trabajar sin su aprobación; sin subagentes
+- Qué cambió: `tests/respuestas_meta.ts`, el valor por omisión de `rechazos` en `conMeta()` pasa a la constante `SIN_RECHAZOS`
+- Por qué: SonarCloud marcó en el PR #50 la regla typescript:S7737, un objeto literal como valor por omisión de un parámetro
+- Lo que debe hacer, cómo se probó: `npx vitest run tests/spec015`, 4 archivos y 65 aprobadas; `npx tsc --noEmit` sin errores
+- Lo que no debe hacer, cómo se probó: no cambia código de `src/` ni lo que comprueba ninguna prueba
+- Correcciones: ninguna
+- Cómo se reporta: jeffangeloss/ABET-ULIMA-Front#50
+- Pendiente y siguiente paso: la fusión del 12-12-2026, en el orden 012, 013 y 015
+
 ### 2026-12-06 05:20 (Lima) · feat/015-alumnos-para-la-meta · Permiso de Jefferson para subir y unir el 12
 - Quién: Jefferson, por la sesión principal, con sus palabras «Súbela, únela el 12» y después «me iré a dormir trabaja sin aprobación mia por favor»; Claude Code como líder, sin subagentes
 - Qué cambió: «Punto actual» con el PR jeffangeloss/ABET-ULIMA-Front#50 listo, y no en borrador, y la fusión fijada para el 12-12-2026

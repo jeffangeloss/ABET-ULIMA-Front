@@ -25,14 +25,16 @@ export function conCifras(i: IndicadorDeCarga, c: CifrasDeLaMeta): IndicadorDeCa
   return { ...i, ...c };
 }
 
+type Rechazos = { alumnos_rechazados_por_nota: number; filas_rechazadas_por_codigo: number };
+
+/** La cabecera sin filas rechazadas, el valor por omisión de conMeta(). */
+const SIN_RECHAZOS: Rechazos = { alumnos_rechazados_por_nota: 0, filas_rechazadas_por_codigo: 0 };
+
 /** La misma respuesta con las cifras de la meta de cada PI, en el orden de la ruta 13, y los dos conteos de la cabecera. */
 export function conMeta(
   datos: IndicadoresCarga,
   porPi: CifrasDeLaMeta[],
-  rechazos: { alumnos_rechazados_por_nota: number; filas_rechazadas_por_codigo: number } = {
-    alumnos_rechazados_por_nota: 0,
-    filas_rechazadas_por_codigo: 0,
-  },
+  rechazos: Rechazos = SIN_RECHAZOS,
 ): IndicadoresCarga {
   return { ...datos, ...rechazos, indicadores: datos.indicadores.map((i, k) => conCifras(i, porPi[k] ?? SIN_CIFRAS)) };
 }
