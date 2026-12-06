@@ -4,6 +4,8 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+## [0.4.0] - 2026-12-06
+
 ### Agregado
 
 - Construcción de la spec 015 del Back en el Front (US-125 a US-128, T031 a T041). En P4, «Cómo va su sección» sube antes de «Rechazos» y abre con la leyenda de la rejilla, el aviso de los alumnos y las filas rechazadas, y una tarjeta por PI con el estado («Llegó a la meta de 80 %»), la cifra de alumnos en el nivel esperado, la frase de cuántos alumnos le faltaron o le sobraron a la meta y un cuadrito por alumno calificado, con la marca de la meta en el hueco a la derecha del cuadrito que la cumple y sin dibujo desde 61 calificados. Las tarjetas dependen solo de la ruta 13, con su esqueleto, y el análisis por indicador sigue con la ruta 14. En P6, la misma frase va debajo de la línea de cada PI. Un Back anterior sin las claves nuevas deja P4 y P6 como antes. `design-system/abet-ulima/MASTER.md` nace desde ADR-013, sin cambiar tokens.

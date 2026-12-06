@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-06
-- **Rama de trabajo**: `feat/015-alumnos-para-la-meta` en el worktree `wt/front-015`, puesta al día con `develop` después de la fusión de la spec 012 (PR #47, 42ba5f3), con el PR jeffangeloss/ABET-ULIMA-Front#50 hacia `develop`
-- **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main` (PR #31) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (6eb421c) y la 0.1.0 (0d693b9)
-- **Último cambio**: integración de `develop` con la spec 012 en la rama de la 015; la sección de la 015 de `docs/01-arquitectura/frontend.md` pasa a la 16, porque la 012 ya usa la 15
-- **En curso**: la fusión de la 015 antes del 12-12-2026, con el «Sí, todo» de Jefferson del 2026-12-06, que también cubre la versión 0.4.0 y la base oficial para Ambiental 2026-2 el lunes 2026-12-07
-- **Siguiente paso**: fusionar el PR #70 del Back y después el #50; la versión 0.4.0 (`chore/version-0.4.0`) y el PR de `develop` a `main`; T045 (humo de P4 y P6), T062 de la spec 014 (capturas de P7) y D-71 siguen abiertos
+- **Rama de trabajo**: `chore/version-0.4.0` desde `develop` (6fd372f, con las specs 012 y 015 fusionadas el mismo día), en el worktree `wt/front-version-040`
+- **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main` (PR #31) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (6eb421c) y la 0.1.0 (0d693b9). La 0.4.0 está en preparación
+- **Último cambio**: el número de versión 0.4.0, después de fusionar en `develop` la spec 012 (PR #47) y la 015 (PR #50)
+- **En curso**: la publicación de la 0.4.0 en Production para que Ambiental 2026-2 entre el lunes 2026-12-07 a la página oficial, con el «Sí, todo» de Jefferson del 2026-12-06; la rama principal de Neon ya está en V1_16
+- **Siguiente paso**: fusionar el PR de esta rama y el PR «Versión 0.4.0» de `develop` a `main`; después, el humo de Production (`herramientas_neon/comprobar_version_040.sh`, con las contraseñas de Jefferson). Siguen abiertos T045 de la spec 015, T062 de la 014 (capturas de P7) y D-71
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main`, PR #46, sin migraciones y con la rama principal de Neon en V1_11)
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-06 (Lima) · chore/version-0.4.0 · Número de versión 0.4.0
+- Quién: Claude Code (Opus), en la sesión de la versión oficial, con el «Sí, todo» de Jefferson del 2026-12-06. Sin subagentes
+- Qué cambió: el número de versión pasa a 0.4.0 y `CHANGELOG.md` abre «[0.4.0] - 2026-12-06» con lo que estaba en «Sin publicar»
+- Por qué: Jefferson pidió el sistema funcional en la página oficial para el lunes 2026-12-07, con Ambiental 2026-2, y respondió «Sí, todo» a unir la 012 y la 015 antes del 12-12, actualizar la base oficial y publicar la versión nueva. La 0.4.0 lleva a Production las specs 008 a 012, 014 y 015 del Front
+- Lo que debe hacer, cómo se probó: `bash scripts/preflight.sh` en el hook y la CI del PR. El humo nuevo de Production (`herramientas_neon/e2e_version/produccion_040.spec.ts`, fuera del repositorio) pasó 3 de 3 contra la API local de `develop` con Vite
+- Lo que no debe hacer, cómo se probó: el commit no cambia código ni pruebas; el humo no sube ninguna carga
+- Correcciones: ninguna
+- Cómo se reporta: esta entrada, el PR de esta rama y el PR «Versión 0.4.0» de `develop` a `main`
+- Pendiente y siguiente paso: el PR «Versión 0.4.0» y el humo de Production con las contraseñas de Jefferson
 
 ### 2026-12-06 (Lima) · feat/015-alumnos-para-la-meta · Integra `develop` con la spec 012 antes de fusionar la 015
 - Quién: Claude Code (Opus), en la sesión de la versión oficial, con el «Sí, todo» de Jefferson del 2026-12-06. Sin subagentes
