@@ -42,7 +42,7 @@ export function Ingreso({ alIngresar, aviso }: Props) {
     <>
       <Titulo>Ingreso</Titulo>
       <AvisoSesion texto={aviso} />
-      <form onSubmit={enviar} className={`max-w-sm space-y-4 border-t-4 border-t-institucional ${tarjeta}`}>
+      <form onSubmit={enviar} className={`max-w-sm space-y-4 ${tarjeta}`}>
         <div>
           <label htmlFor="correo" className="text-sm font-semibold text-tinta">Correo</label>
           <input id="correo" type="email" autoComplete="username" required value={correo}

@@ -5,6 +5,7 @@ import { Titulo } from "../componentes/Titulo";
 import { botonSecundario, tarjeta } from "../componentes/estilos";
 import { ErrorApi, obtenerResultados } from "../servicios/api";
 import { franjaProvisional, fraccion, meta, porcentaje } from "../servicios/formato";
+import { fraseDeAlumnos } from "../servicios/meta";
 import { esperaDeLogros, sinSecciones, tituloDeLogros } from "../servicios/rotulos";
 import type { Indicador, Resultados, SeccionConLogros, Usuario } from "../servicios/tipos";
 
@@ -20,7 +21,7 @@ const MSG_NO_RESPONDE = "El servicio no respondió. Intente de nuevo.";
  * fija el conjunto de reglas. El estado nunca depende solo del color, porque cada fila lo escribe.
  */
 export const COLORES = {
-  fondo: "#e2e8f0",
+  fondo: "#e6e6e6",
   enMeta: "#047857",
   debajo: "#b45309",
   meta: "#0f172a",
@@ -89,7 +90,7 @@ function BarraDelLogro({ indicador }: { indicador: Indicador }) {
             className="h-3 rounded"
             style={{ width: `${logro}%`, backgroundColor: indicador.en_meta ? COLORES.enMeta : COLORES.debajo }}
           />
-          <div data-meta className="absolute -top-1 h-5 w-0.5" style={{ left: `${laMeta}%`, backgroundColor: COLORES.meta }} />
+          <div data-meta className="absolute -top-1 h-5 w-0.5 shadow-[0_0_0_1px_var(--color-superficie)]" style={{ left: `${laMeta}%`, backgroundColor: COLORES.meta }} />
         </div>
       </div>
       <p className="mt-1 text-xs text-tinta-suave">Meta {meta(laMeta)}</p>
@@ -122,9 +123,17 @@ function RepartoPorNivel({ indicador }: { indicador: Indicador }) {
 
 function FilaDeIndicador({ indicador, seccion }: { indicador: Indicador; seccion: SeccionConLogros }) {
   const conBarra = indicador.pct_sobre_calificados !== null && indicador.meta_pct !== null && indicador.en_meta !== null;
+  // Spec 015, US-127. La misma frase de alumnos de P4, en un elemento propio debajo de la línea vigente, que no cambia. Lo que
+  // no se mide trae las tres cifras en null o sin ellas, y no lleva frase.
+  const frase = fraseDeAlumnos(indicador);
   return (
     <li className={tarjeta}>
       <p className="font-semibold text-tinta">{textoDeLaFila(indicador, seccion)}</p>
+      {frase !== null && (
+        <p data-frase-alumnos className="mt-1 text-tinta">
+          {frase}
+        </p>
+      )}
       {indicador.instrumento !== null && <p className="mt-1 text-sm text-tinta-suave">Instrumento: {indicador.instrumento}</p>}
       {conBarra && <BarraDelLogro indicador={indicador} />}
       {indicador.calificados > 0 && <RepartoPorNivel indicador={indicador} />}
@@ -146,7 +155,7 @@ function SeccionDelReporte({ seccion, alVerCarga }: { seccion: SeccionConLogros;
       {seccion.estado === "PUBLICADA" ? (
         <>
           <p className="mt-1 text-sm text-tinta-suave">Publicada</p>
-          {franja && <p className="my-3 rounded-md border-l-4 border-aviso-borde bg-aviso-fondo px-3 py-2 text-sm text-aviso-texto">{franja}</p>}
+          {franja && <p className="my-3 rounded-sm border border-aviso-borde bg-aviso-fondo px-3 py-2 text-sm text-aviso-texto">{franja}</p>}
           {/* Spec 005, J-32. P6 lleva a P4, que ofrece el R-17 solo con la declaración, en lugar del enlace de FR-015 de la spec 004. */}
           {cargaId !== null && alVerCarga && (
             <button type="button" className={botonSecundario} onClick={() => alVerCarga(cargaId)}>

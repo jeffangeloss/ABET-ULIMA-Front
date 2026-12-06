@@ -73,7 +73,7 @@ function Encabezado({ indicador, tipo, propuesta }: { indicador: IndicadorDeCarg
     <div className="flex flex-wrap items-center gap-2">
       <h3 className="font-titulo text-base font-semibold text-tinta">{tipo ? `${indicador.pi} · ${tipo}` : indicador.pi}</h3>
       {propuesta && (
-        <span className="rounded-md border border-borde-campo bg-pendiente-fondo px-2 py-0.5 text-xs font-medium text-tinta">Propuesta</span>
+        <span className="rounded-sm border border-borde-campo bg-pendiente-fondo px-2 py-0.5 text-xs font-medium text-tinta">Propuesta</span>
       )}
     </div>
   );

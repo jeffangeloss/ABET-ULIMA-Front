@@ -12,12 +12,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-11-25
-- **Rama de trabajo**: `fix/humo-quimica-mejora`, con el humo de Química corregido para la declaración de la spec 005 (J-32). Antes, `feat/010-nombre-del-profesor`, con la prueba de humo de D10 escrita (T040) y, antes, con el contrato de la spec 010 (D10 del R-17 con los profesores asignados). La spec 005 ya está en `develop` (PR #41, 45732de) y el contrato de los recuadros del R-17 está en `docs/r17-recuadros-y-filas-de-pi`, ya en `develop` (PR #42, 3b0247e)
-- **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main` (PR #31) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (6eb421c) y la 0.1.0 (0d693b9)
-- **Último cambio**: el humo de Química declara causa y acción por PI antes de cada descarga del R-17 (2026-11-25). Antes, el CHANGELOG de la spec 010 (2026-11-25). Antes, la revisión del revisor Opus, que suma a la prueba de humo de D10 el rótulo «Profesor:» de B10 (2026-11-25). Antes, la prueba de humo de D10 (T040) y el contrato que dice, en la ruta 7 y en la sección 13.6, que D10 del R-17 lleva los profesores asignados separados por comas y que ninguna ruta ni JSON cambia (spec 010, propuesta). Antes, el contrato de los recuadros del R-17 con el rótulo del PI en su propia línea
-- **En curso**: la prueba de humo de D10 (T040) escrita y a la espera de su corrida contra la vista previa, que necesita las contraseñas de Jefferson.
-- **Siguiente paso**: fusionar los dos PR de la spec 010 con el permiso de Jefferson y correr el humo contra la vista previa.
+- **Fecha**: 2026-12-06
+- **Rama de trabajo**: `fix/humo-quimica-mejora` (PR #46), al día con `develop` después de la versión 0.4.0, en el worktree `wt/front-fix-humo`. Antes, `chore/version-0.4.0` desde `develop` (6fd372f, con las specs 012 y 015 fusionadas el mismo día)
+- **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main` (PR #31) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (6eb421c) y la 0.1.0 (0d693b9). La 0.4.0 está en preparación
+- **Último cambio**: el humo de Química al día con `develop` 0.4.0 (PR #46, 2026-12-06). Antes, el número de versión 0.4.0, después de fusionar en `develop` la spec 012 (PR #47) y la 015 (PR #50)
+- **En curso**: la publicación de la 0.4.0 en Production para que Ambiental 2026-2 entre el lunes 2026-12-07 a la página oficial, con el «Sí, todo» de Jefferson del 2026-12-06; la rama principal de Neon ya está en V1_16
+- **Siguiente paso**: fusionar el PR de esta rama y el PR «Versión 0.4.0» de `develop` a `main`; después, el humo de Production (`herramientas_neon/comprobar_version_040.sh`, con las contraseñas de Jefferson). Siguen abiertos T045 de la spec 015, T062 de la 014 (capturas de P7) y D-71
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main`, PR #46, sin migraciones y con la rama principal de Neon en V1_11)
 
@@ -36,6 +36,190 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-06 11:54 (Lima) · fix/humo-quimica-mejora · El humo de Química al día con la versión 0.4.0
+- Quién: Claude Code (Opus) como líder, con la autorización general de Jefferson del 2026-12-06 («de forma global: sigue sin mi aprobación, si necesitas fusionar o algo solucionalo de la forma más conveniente»). Un agente Implementer (Sonnet) corrió las comprobaciones y el humo; el líder leyó su informe y comprobó que `e2e/humo_quimica.spec.ts` no cambió.
+- Qué cambió: fusiona `origin/develop` (a452b44, versión 0.4.0 con las specs 012, 014 y 015) en la rama del PR #46. Chocan `CHANGELOG.md`, donde la corrección del humo pasa a «Corregido» de «[Sin publicar]» porque no entró en la 0.4.0, y este archivo, que toma el «Punto actual» de `develop` y junta las entradas de las dos ramas por fecha.
+- Por qué: el PR #46 llevaba abierto desde el 2026-11-25 y tenía conflictos con `develop`; se cierra para que el humo de Química que queda en `develop` sea el que declara antes de descargar el R-17 (J-32 de la spec 005).
+- Lo que debe hacer, cómo se probó: `npx tsc --noEmit` y `npm run build` sin errores; `npx vitest run` da 36 archivos con 556 aprobadas y 1 `todo`; `bash scripts/preflight.sh` sin fallas; con `bash scripts/api_local.sh --sin-https --quimica` del Back sobre un clúster desechable y los exports inventados de la 701 a la 703 y el ejercicio de la 799 armados con `generar_exports_desde_maestra.py` en una carpeta temporal, `bash scripts/humo_quimica.sh --reporter=list` da 11 passed en 8,5 s sin cambiar la prueba.
+- Lo que no debe hacer, cómo se probó: la fusión no cambia `src/` respecto de `develop` (`git diff origin/develop -- src` vacío) y la prueba del humo sigue igual a la del 2026-11-25. El humo no tocó localhost:5432 ni Neon, y las contraseñas, los exports y las capturas se borraron al terminar.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada, el CHANGELOG y el PR #46.
+- Pendiente y siguiente paso: fusionar el PR #46 en `develop` cuando pase el check `pruebas`.
+
+### 2026-12-06 (Lima) · chore/version-0.4.0 · Número de versión 0.4.0
+- Quién: Claude Code (Opus), en la sesión de la versión oficial, con el «Sí, todo» de Jefferson del 2026-12-06. Sin subagentes
+- Qué cambió: el número de versión pasa a 0.4.0 y `CHANGELOG.md` abre «[0.4.0] - 2026-12-06» con lo que estaba en «Sin publicar»
+- Por qué: Jefferson pidió el sistema funcional en la página oficial para el lunes 2026-12-07, con Ambiental 2026-2, y respondió «Sí, todo» a unir la 012 y la 015 antes del 12-12, actualizar la base oficial y publicar la versión nueva. La 0.4.0 lleva a Production las specs 008 a 012, 014 y 015 del Front
+- Lo que debe hacer, cómo se probó: `bash scripts/preflight.sh` en el hook y la CI del PR. El humo nuevo de Production (`herramientas_neon/e2e_version/produccion_040.spec.ts`, fuera del repositorio) pasó 3 de 3 contra la API local de `develop` con Vite
+- Lo que no debe hacer, cómo se probó: el commit no cambia código ni pruebas; el humo no sube ninguna carga
+- Correcciones: ninguna
+- Cómo se reporta: esta entrada, el PR de esta rama y el PR «Versión 0.4.0» de `develop` a `main`
+- Pendiente y siguiente paso: el PR «Versión 0.4.0» y el humo de Production con las contraseñas de Jefferson
+
+### 2026-12-06 (Lima) · feat/015-alumnos-para-la-meta · Integra `develop` con la spec 012 antes de fusionar la 015
+- Quién: Claude Code (Opus), en la sesión de la versión oficial, con el «Sí, todo» de Jefferson del 2026-12-06. Sin subagentes
+- Qué cambió: fusiona `origin/develop` (42ba5f3, con la spec 012 del PR #47) en la rama. Chocan `CHANGELOG.md` y `MEMORIA.md` (se conservan las entradas de las dos specs), la nota de estado de `docs/03-api/contrato.md` (se conservan las dos) y `docs/01-arquitectura/frontend.md`, donde la 012 queda en la sección 15 y la 015 pasa a la 16. `src/servicios/tipos.ts` se une sin choque
+- Por qué: Jefferson pidió el sistema funcional en la página oficial para el lunes 2026-12-07 y respondió «Sí, todo» a una pregunta que nombraba la congelación de `develop` hasta el 12-12 (J-56 y J-81) y que los profesores de Química verían ya las tarjetas de la meta y el .zip
+- Lo que debe hacer, cómo se probó: `npx tsc --noEmit` y `npm run build` sin errores; `npx vitest run` da 36 archivos con 556 aprobadas y 1 `todo` (506 de la 015 más las 50 de la 012); `PUERTO_VISUAL=5241 npx playwright test` da 31 passed
+- Lo que no debe hacer, cómo se probó: ningún texto esperado de las specs 012 y 015 cambia; ninguna referencia a la sección 15 de `frontend.md` desde la 015 quedó apuntando a la 012. Las 5 pruebas de humo de Playwright (las 4 de antes y `humo_zip` de la 012) fallan por falta de `ABET_CLAVES_ARCHIVO` y 20 no corren, como antes
+- Correcciones: ninguna
+- Cómo se reporta: jeffangeloss/ABET-ULIMA-Front#50 y esta entrada
+- Pendiente y siguiente paso: la fusión del PR #50 después del #70 del Back
+
+### 2026-12-06 05:45 (Lima) · feat/015-alumnos-para-la-meta · Valor por omisión de una prueba según SonarCloud
+- Quién: Claude Code, con el Auto-fix del PR #50 que encendió la sesión por el pedido de Jefferson de trabajar sin su aprobación; sin subagentes
+- Qué cambió: `tests/respuestas_meta.ts`, el valor por omisión de `rechazos` en `conMeta()` pasa a la constante `SIN_RECHAZOS`
+- Por qué: SonarCloud marcó en el PR #50 la regla typescript:S7737, un objeto literal como valor por omisión de un parámetro
+- Lo que debe hacer, cómo se probó: `npx vitest run tests/spec015`, 4 archivos y 65 aprobadas; `npx tsc --noEmit` sin errores
+- Lo que no debe hacer, cómo se probó: no cambia código de `src/` ni lo que comprueba ninguna prueba
+- Correcciones: ninguna
+- Cómo se reporta: jeffangeloss/ABET-ULIMA-Front#50
+- Pendiente y siguiente paso: la fusión del 12-12-2026, en el orden 012, 013 y 015
+
+### 2026-12-06 05:20 (Lima) · feat/015-alumnos-para-la-meta · Permiso de Jefferson para subir y unir el 12
+- Quién: Jefferson, por la sesión principal, con sus palabras «Súbela, únela el 12» y después «me iré a dormir trabaja sin aprobación mia por favor»; Claude Code como líder, sin subagentes
+- Qué cambió: «Punto actual» con el PR jeffangeloss/ABET-ULIMA-Front#50 listo, y no en borrador, y la fusión fijada para el 12-12-2026
+- Por qué: Jefferson ya sabía que `develop` está congelada hasta el 12-12 (J-56 y J-81) y que, si la spec entra antes, los profesores de Química verían las tarjetas nuevas
+- Lo que debe hacer, cómo se probó: la CI del PR, vigilada por la app
+- Lo que no debe hacer, cómo se probó: el PR no lleva fusión automática y nadie lo fusiona antes del 12-12-2026. Al ponerlo al día con `develop` después de la 012 y la 013 chocan `CHANGELOG.md` y `MEMORIA.md` (se conservan las dos entradas), `src/servicios/tipos.ts` (se conservan los tipos de las dos specs), la nota de estado de `docs/03-api/contrato.md` y `docs/01-arquitectura/frontend.md`, donde la 012 ya usa la sección 15, así que la de la 015 pasa a ser la 16 y se corrige su mención en `MASTER.md` y en `audit.md` del Back
+- Correcciones: el PR se abrió primero en borrador y se marcó listo con este permiso
+- Cómo se reporta: jeffangeloss/ABET-ULIMA-Front#50 y T070 y T071 de `specs/015-alumnos-para-la-meta/tasks.md` del Back
+- Pendiente y siguiente paso: la fusión del 12-12-2026, en el orden 012, 013 y 015
+
+### 2026-12-06 05:05 (Lima) · feat/015-alumnos-para-la-meta · Rama subida y PR en borrador
+- Quién: Jefferson, con Claude Code como líder, sin subagentes. Jefferson escribió «me iré a dormir trabaja sin aprobación mia por favor»
+- Qué cambió: solo «Punto actual», con el PR jeffangeloss/ABET-ULIMA-Front#50 abierto en borrador hacia `develop`
+- Por qué: el pedido de Jefferson de trabajar sin su aprobación cubre subir la rama y abrir el PR; la fusión no, porque `develop` está congelada hasta el 12-12-2026 y su «sí» para fusionar antes debe darse sabiendo que los profesores de Química verían las tarjetas nuevas
+- Lo que debe hacer, cómo se probó: la CI del PR, vigilada por la app
+- Lo que no debe hacer, cómo se probó: el PR queda en borrador y sin fusión automática
+- Correcciones: ninguna
+- Cómo se reporta: jeffangeloss/ABET-ULIMA-Front#50
+- Pendiente y siguiente paso: la fusión, con la fecha o el «sí» de Jefferson
+
+### 2026-12-06 04:55 (Lima) · feat/015-alumnos-para-la-meta · CHANGELOG de la spec 015 antes de subir
+- Quién: Jefferson, con Claude Code como líder, sin subagentes
+- Qué cambió: `CHANGELOG.md` suma en «Sin publicar» la construcción de la spec 015 en P4 y P6
+- Por qué: la lista del PR pide el CHANGELOG cuando cambia algo visible; Jefferson pidió trabajar sin su aprobación mientras duerme, así que la rama se sube y su PR queda en borrador por la congelación de `develop` (J-56 y J-81)
+- Lo que debe hacer, cómo se probó: `bash scripts/preflight.sh` en el hook, sin fallas
+- Lo que no debe hacer, cómo se probó: no cambia código ni pruebas
+- Correcciones: el CHANGELOG faltaba en los commits anteriores de la spec 015
+- Cómo se reporta: el PR del Front de la spec 015
+- Pendiente y siguiente paso: la fusión espera al 12-12-2026 o al «sí» de Jefferson dicho sabiendo que los profesores de Química verían las tarjetas nuevas
+
+### 2026-12-06 04:40 (Lima) · feat/015-alumnos-para-la-meta · Corridas finales de la spec 015 (T041 y T044)
+- Quién: Jefferson, con Claude Code como líder, sin subagentes en este paso; la segunda pasada del revisor Opus sobre 61d7cb7 no halló errores
+- Qué cambió: solo este archivo, con «Punto actual» al día; el código quedó en 4262fd6 y 61d7cb7
+- Por qué: T041 y T044 de la spec 015 del Back
+- Lo que debe hacer, cómo se probó: `npm run build` sale 0; `npx vitest run`, 33 archivos, 506 aprobadas y 1 `todo` (441 de partida); `PUERTO_VISUAL=5240 npx playwright test`, 31 aprobadas (29 de partida y las 2 de la spec 015); capturas de antes y después de P4 y P6 a 1100 y 375 px con la API simulada
+- Lo que no debe hacer, cómo se probó: las 4 pruebas de humo fallan como antes por falta de `ABET_CLAVES_ARCHIVO` y 16 no corren; la página no se desplaza a lo ancho a 375 px
+- Correcciones: ninguna en este paso
+- Cómo se reporta: `audit.md` de la spec 015 en el Back; las capturas quedan fuera del repositorio, en `notas_spec015/capturas/`
+- Pendiente y siguiente paso: empujar con el permiso de Jefferson; T045 después de la fusión
+
+### 2026-12-06 04:00 (Lima) · feat/015-alumnos-para-la-meta · La marca de la meta se ve sobre cualquier cuadrito (T038 y T039)
+- Quién: Jefferson, con Claude Code como líder. Un revisor de otro modelo (Opus, esfuerzo alto) revisó el commit 4262fd6 y halló que la marca de la meta no se veía sobre un cuadrito lleno, y dos pruebas débiles; el líder decidió el diseño nuevo y lo revisó en las capturas con las guías `craft-floor.md` y `layout.md` de `impeccable` (T038); el Implementer (Sonnet) lo construyó con las pruebas primero
+- Qué cambió: `src/componentes/TarjetaDeLaMeta.tsx` (la marca es una barra de 4 px en `tinta` en el hueco a la derecha del cuadrito de la meta, 3 px más alta que él, con `CanvasText` en colores forzados, y la rejilla separa 10 px entre columnas y 8 px entre filas), `tests/spec015/respuesta_de_la_meta.test.tsx`, `tests/spec015/meta_en_mis_logros.test.tsx` (lee `[data-frase]` en lugar de una expresión que no reconocía «Le faltó»), `e2e/meta_de_la_seccion.spec.ts` (mide la barra sobre un faltante, un lleno y un lleno al final de la fila, y el Tab parte de un punto fijo), `design-system/abet-ulima/MASTER.md` y la sección 15 de `docs/01-arquitectura/frontend.md`
+- Por qué: FR-014, FR-015 y FR-017 de la spec 015, US-128. Sobre un cuadrito lleno, la `tinta` da 1,63 a 1 contra `dato`, y con colores forzados el borde de 8 px del lleno tapaba la marca
+- Lo que debe hacer, cómo se probó: `npx vitest run` 33 archivos, 506 aprobadas y 1 `todo`; `npm run build` sin errores; Playwright 31 aprobadas en `meta_de_la_seccion`, `visual` e `identidad_ulima`, según el subagente; el líder corrió `npx vitest run tests/spec015 tests/spec014`, 5 archivos y 83 aprobadas
+- Lo que no debe hacer, cómo se probó: 4 pruebas de Vitest fallaron antes del componente nuevo. En Playwright fallan, con su mutación, el fondo con colores forzados (sin `CanvasText`), la posición (con `-7px` fijo), el alto (sin `top` ni `bottom`) y el contraste (con `bg-linea`, 1,35 a 1); el Tab falla si la tarjeta recibe el foco
+- Correcciones: FR-014 dice «borde derecho grueso», y la marca se dibuja como una barra pegada a ese lado en lugar de un borde del cuadrito; la leyenda conserva el texto «Borde grueso, ahí se cumple la meta» de la spec. La barra mide su distancia desde el borde interior del cuadrito, así que cada estado declara su ancho de borde en `--b`
+- Cómo se reporta: `audit.md` de la spec 015 en el Back (T050), en sus desviaciones
+- Pendiente y siguiente paso: segunda pasada del revisor, T041 y T044; sin push ni fusión
+
+### 2026-12-06 03:15 (Lima) · feat/015-alumnos-para-la-meta · Tarjetas de la meta en P4 y frase de alumnos en P6 (T031 a T037)
+- Quién: Jefferson, con Claude Code como líder. Un subagente Implementer (Sonnet, esfuerzo alto) escribió las pruebas primero y el código; el líder leyó el diff completo, comparó cada frase con los `.feature` de la spec 015 del Back, contó las 26 pruebas de Vitest contra los 26 escenarios delegados y volvió a correr las suites de las specs 005, 014 y 015
+- Qué cambió: `src/servicios/meta.ts` (frase de alumnos, estado, cifra, nota de los sin evidencia, aviso de rechazos y cuadritos, sin comparar cifras del Back), `src/componentes/TarjetaDeLaMeta.tsx` (tarjeta por PI, rejilla de 10 por fila y leyenda), `ComoVaSuSeccion.tsx` (leyenda, aviso y tarjetas antes de la tabla de niveles), `ResultadoCarga.tsx` (la ruta 13 y la 14 con su propio estado, el esqueleto «Cargando cómo va su sección» y «Cómo va su sección» antes de «Rechazos»), `MisLogros.tsx` (la frase debajo de la línea vigente), `tipos.ts` (claves opcionales), `estilos.ts` (pares `dato` y `tinta` sobre `superficie`), la API simulada de la 701 con sus cifras de la meta, `tests/spec015/`, `tests/respuestas_meta.ts` y `e2e/meta_de_la_seccion.spec.ts`
+- Por qué: US-125 a US-128 de la spec 015 del Back, BR-RESULTADOS-20 y 21, BR-MEJORA-15 y 16, J-95 a J-100
+- Lo que debe hacer, cómo se probó: `npx vitest run` 33 archivos, 506 aprobadas y 1 `todo` (441 de partida), según el subagente; el líder corrió `npx vitest run tests/spec015 tests/spec014 tests/spec005`, 9 archivos y 123 aprobadas. `npm run build` sin errores y Playwright 31 aprobadas en `meta_de_la_seccion`, `visual` e `identidad_ulima`, según el subagente
+- Lo que no debe hacer, cómo se probó: las pruebas nuevas fallaron antes del código (30 de `tests/spec015` y `meta.test.ts` sin el módulo). Las dos de Playwright pasaron a la primera y se probaron con mutaciones: sin el borde de 8 px con colores forzados la segunda falla, y con 24 columnas la de 375 px falla. Un Back anterior no muestra «undefined», «NaN» ni «null», y un PI sin calificaciones no dibuja ni escribe 0,0 %
+- Correcciones: la marca de la meta va en `style` con 8 px y no en una clase `border-r-4`, porque la prueba de la spec 014 prohíbe esa clase en `src/` y FR-014 pide el borde derecho grueso; sobre un cuadrito lleno la tinta da 1,6 a 1 contra el azul de datos y se distingue poco, lo que queda para T038. El esqueleto usa `aria-live` y `aria-busy` sin `role="status"`, que rompía dos pruebas de la spec 008. El escenario de colores forzados usa la 6.1 de la 701, porque la 412 no está en la API simulada
+- Cómo se reporta: `audit.md` de la spec 015 en el Back (T050)
+- Pendiente y siguiente paso: T038, T039, T041 y T044; sin push ni fusión
+
+### 2026-12-06 03:00 (Lima) · feat/015-alumnos-para-la-meta · Contrato de la spec 015 y sistema de diseño (T013 y T014)
+
+- Quién: Claude Code (Opus), en una sesión abierta desde la sesión principal para construir la spec 015. Sin subagentes en este cambio. El sistema de diseño sigue las skills `ui-con-nombre` y `ui-ux-pro-max`, cuyo generador se corrió con los diales 2, 2 y 8.
+- Qué cambió: `docs/03-api/contrato.md` suma a las secciones 12.2 y 13.2 las claves `alumnos_para_la_meta`, `faltan_para_la_meta` y `pasa_la_meta_por` y a la cabecera de la 13.2 `alumnos_rechazados_por_nota` y `filas_rechazadas_por_codigo`, con sus ejemplos y su cambio fechado. ADR-008 suma el invariante 9 y la enmienda del 2026-12-06. `docs/01-arquitectura/frontend.md` suma la sección 15, con los archivos que cambian, P4, P6 y las pruebas. Nace `design-system/abet-ulima/MASTER.md`, desde ADR-013 y sin cambiar tokens, con la tarjeta de la meta, la rejilla de alumnos, su leyenda, el aviso de rechazos y el esqueleto nombrados.
+- Por qué: T013 y T014 de `specs/015-alumnos-para-la-meta/tasks.md` del Back, el contrato antes del código. Del generador de diseño se toman el estilo Minimalism & Swiss Style y los diales, y se descartan su paleta y sus fuentes de Google Fonts, porque ADR-013 fija los colores y su invariante 3 prohíbe cargar recursos de otro dominio.
+- Lo que debe hacer, cómo se probó: los dos ejemplos JSON de las secciones 12.2 y 13.2, sin los comentarios, se leen con `json.loads`, y la cabecera de la 13.2 trae las once claves de BR-MEJORA-15 del Back.
+- Lo que no debe hacer, cómo se probó: el cambio no toca `src/`, `tests/` ni `src/index.css`, así que ningún token ni texto de pantalla cambia. `npx vitest run` de `develop` (00eec7d) da 29 archivos con 441 aprobadas y 1 todo, cifra de partida de la spec; una primera corrida, con la suite del Back en paralelo, dio 2 fallas por tiempo que la segunda no repitió.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro. Sin push ni PR.
+- Pendiente y siguiente paso: T030 a T039 con las pruebas primero.
+
+### 2026-12-05 21:25 (Lima) · feat/012-zip-r17-coordinacion · Integra `develop` con la corrección de P4 de la spec 014
+- Quién: Claude Code (Opus), por la corrección automática de la app sobre el PR #47, que volvió a tener conflictos con `develop` después del PR #49. Sin subagentes.
+- Qué cambió: fusiona `origin/develop` (00eec7d) en la rama, con la barra del logro en el token `dato` y la tabla de «Cómo va su sección» entera. Solo choca `MEMORIA.md`, que junta «Punto actual» y las entradas de las dos ramas por hora. `docs/01-arquitectura/frontend.md` suma la línea de la corrección en la sección 14 sin conflicto, y la 15 de la spec 012 no cambia.
+- Por qué: mantener el PR #47 fusionable sobre `develop`.
+- Lo que debe hacer, cómo se probó: `npx tsc --noEmit` y `npm run build` sin errores; `npx vitest run` da 32 archivos con 491 aprobadas y 1 `todo` (490 más la prueba nueva de la barra); `PUERTO_VISUAL=5216 npx playwright test e2e/identidad_ulima.spec.ts e2e/visual.spec.ts` da 29 passed.
+- Lo que no debe hacer, cómo se probó: las pruebas de la 012 y de las specs 007 a 010 pasan sin cambiar ningún texto esperado; `src/pantallas/Avance.tsx` no cambia en esta fusión; el hook `pre-commit` corre el preflight.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada y el PR #47.
+- Pendiente y siguiente paso: el humo `e2e/humo_zip.spec.ts` sigue sin correr de nuevo contra el Back local; la fusión del PR #47 espera el 12-12-2026 y el permiso de Jefferson.
+
+### 2026-12-05 21:15 (Lima) · fix/014-barra-logro-p4 · Barra del logro y ancho de la tabla de P4
+
+- Quién: Claude Code (Opus), sin subagentes, a pedido de Jefferson («Sí, corrígelos») tras revisar la 014 con las reglas de diseño limpio de la skill `ui-con-nombre`.
+- Qué cambió: `src/index.css` suma el token `dato` (#1E3A8A); `ComoVaSuSeccion.tsx` pinta con él la barra del logro, deja bajar de línea las cabeceras y usa 8 px de relleno lateral en la tabla; `estilos.ts` suma el par `dato` contra `linea`; una prueba en `tests/spec014/identidad_visual.test.tsx` y otra en `e2e/identidad_ulima.spec.ts`; `CHANGELOG.md` y la sección 14 de `docs/01-arquitectura/frontend.md`.
+- Por qué: la 014 pintó la barra con el token `institucional`, que pasó del azul al naranja del botón, contra J-92, y sus cabeceras en mayúsculas ensancharon la tabla hasta cortar la barra a 1100 px. Las dos fallas son de la construcción de US-122 y no cambian la spec.
+- Lo que debe hacer, cómo se probó: las dos pruebas nuevas fallaron antes del arreglo (la barra con `bg-institucional` y la tabla de 944 px en una región de 734) y pasan después, con la tabla de 734 px. `npm run build` sale 0, `npx vitest run` da 29 archivos con 441 aprobadas y 1 `todo`, `PUERTO_VISUAL=5222 npx playwright test e2e/identidad_ulima.spec.ts e2e/visual.spec.ts` da 29 passed y `bash scripts/preflight.sh` no falla.
+- Lo que no debe hacer, cómo se probó: la barra no usa `institucional` ni `marca`, los nombres de las cabeceras y sus mayúsculas de 12 px no cambian (spec 005 y US-122 en verde), ningún texto cambia y el token nuevo no reintroduce el azul de antes (#1F3B5C).
+- Correcciones: el primer comentario del token nombraba el color en palabras y la prueba de la 014, que veta esa palabra en `index.css`, lo detectó.
+- Cómo se reporta: CHANGELOG («Corregido»), este registro y el PR hacia `develop`.
+- Pendiente y siguiente paso: subir con el permiso de Jefferson. Siguen fuera de esta corrección las filas alternadas, las columnas escondidas de P8 en celular y el encabezado en celular.
+
+### 2026-12-05 21:10 (Lima) · feat/012-zip-r17-coordinacion · Integra `develop` con la identidad visual de la spec 014
+- Quién: Claude Code (Opus), por la corrección automática de la app sobre el PR #47, que tenía conflictos con `develop` después del PR #48 de la spec 014. Sin subagentes.
+- Qué cambió: fusiona `origin/develop` (b0b598b) en la rama. Tres conflictos, resueltos con los dos lados: `docs/00-vision/adr/README.md` lleva las filas de ADR-012 y ADR-013; en `docs/01-arquitectura/frontend.md` la spec 014 queda en la sección 14, como ya la nombran su `tasks.md` y su registro, y la spec 012 pasa a la sección 15 (15.1 a 15.4), con la línea de estado del 2026-12-02 y las dos referencias de `src/pantallas/Avance.tsx` a la 15.4; `MEMORIA.md` junta «Punto actual» y las entradas de las dos ramas por fecha. El resto entra sin conflicto, también `CHANGELOG.md`.
+- Por qué: mantener el PR #47 fusionable sobre `develop`, que ya trae la spec 014.
+- Lo que debe hacer, cómo se probó: `npx tsc --noEmit` y `npm run build` sin errores; `npx vitest run` da 32 archivos con 490 aprobadas y 1 `todo` (473 de la 012 más las 17 de `tests/spec014/`); `PUERTO_VISUAL=5216 npx playwright test e2e/identidad_ulima.spec.ts e2e/visual.spec.ts` da 28 passed, con P7 a 375 px sin desplazamiento lateral.
+- Lo que no debe hacer, cómo se probó: las pruebas de la 012 (`tests/spec012/`) y las de las specs 007 a 010 pasan sin cambiar ningún texto esperado, y las de la 014 que vigilan los bordes de un solo lado, el texto en `marca` y los correos en mayúsculas pasan con el P7 de la 012; `bash scripts/preflight.sh` sin fallas.
+- Correcciones: la sección 14 de `frontend.md` la tomaron las dos ramas; se renumera la de la 012 porque la 014 ya está en `develop` y sus documentos la citan como 14. La referencia §14.4 de `specs/012-zip-r17-coordinacion/audit.md` del Back pasa a §15.4 en su rama.
+- Cómo se reporta: esta entrada y el PR #47.
+- Pendiente y siguiente paso: el humo `e2e/humo_zip.spec.ts` no corrió de nuevo, porque pide el Back local con la siembra de Química; la fusión del PR #47 espera el 12-12-2026 y el permiso de Jefferson.
+
+### 2026-12-05 21:02 (Lima) · feat/014-identidad-visual-ulima · Push y PR en borrador de la spec 014
+
+- Quién: Claude Code (Opus), con el permiso de Jefferson en el chat («Sí, empuja»). Sin subagentes.
+- Qué cambió: `feat/014-identidad-visual-ulima` está en GitHub y el PR #48 la propone en borrador hacia `develop`, enlazado con el PR #68 del Back. Este archivo actualiza «Punto actual». El código no cambia.
+- Por qué: T070 de `specs/014-identidad-visual-ulima/tasks.md` del Back.
+- Lo que debe hacer, cómo se probó: `gh pr view 48 --json isDraft,author` da borrador y autor `jeffangeloss`, y los commits van solo a su nombre. Los checks `secretos`, GitGuardian y Vercel pasan, y `pruebas` corre en la CI.
+- Lo que no debe hacer, cómo se probó: el PR no se fusiona ni tiene la fusión automática, porque es un borrador y `develop` sigue congelada hasta el 12-12-2026 (J-56 y J-81).
+- Correcciones: ninguna.
+- Cómo se reporta: el PR #48, el PR #68 del Back y este registro.
+- Pendiente y siguiente paso: D-71, T062 después de la 012 y la fusión después del 12-12-2026 en el orden 012, 013 y 014 con rebase (T071).
+
+### 2026-12-05 20:56 (Lima) · feat/014-identidad-visual-ulima · Identidad visual de la Universidad de Lima (spec 014)
+
+- Quién: Claude Code (Opus) como líder. Un subagente Implementer (Sonnet) escribió las pruebas primero y el cambio de `src/`. El líder revisó su diff y le devolvió dos correcciones: la barra superior de la tarjeta de Ingreso, que la prueba no detectaba porque solo miraba los lados, y las esquinas de 6 px de los selectores, de las regiones de tabla y de la etiqueta «Propuesta». Después corrió de nuevo todas las verificaciones.
+- Qué cambió: los tokens de `src/index.css` con `marca`, la pila DIN y la regla `thead th` en `@layer base`; `estilos.ts` (`boton`, `botonSecundario`, `campo`, `tarjetaConBorde` y el par `marca` contra superficie); el encabezado de `src/App.tsx` con el logo `public/logo-ulima.svg` y la franja como borde de la página; `Titulo.tsx` en mayúsculas por CSS; bordes completos en `Mensaje.tsx`, `Espera.tsx`, `ComoVaSuSeccion.tsx`, `ResultadoCarga.tsx`, `Cargas.tsx`, `SubirExport.tsx` e `Ingreso.tsx`; esquinas de 2 px en los selectores y las tablas; `COLORES.fondo` #E6E6E6 y el contorno blanco de la línea de la meta en `MisLogros.tsx` y `ResumenCurso.tsx`; `tests/spec014/identidad_visual.test.tsx`, `e2e/identidad_ulima.spec.ts`, la bandera `i` de `e2e/humo_resumen.spec.ts`, ADR-013 y la sección 14 de `docs/01-arquitectura/frontend.md`. `src/pantallas/Avance.tsx` no cambia.
+- Por qué: US-119 a US-123 de `specs/014-identidad-visual-ulima/spec.md` del Back, aprobada por Jefferson en el chat el 2026-12-05 («Apruebo la spec 014»).
+- Lo que debe hacer, cómo se probó: las pruebas nuevas fallan antes del cambio (12 de 17 en Vitest y 14 de 16 en Playwright, y después 2 más con las correcciones) y pasan después. `npm run build` sale 0, `npx vitest run` da 29 archivos con 440 aprobadas y 1 `todo` (423 de partida en `develop`), `PUERTO_VISUAL=5214 npx playwright test e2e/identidad_ulima.spec.ts e2e/visual.spec.ts` da 28 passed y `bash scripts/preflight.sh` no falla. En el Back, `matriz_cumplimiento.py --front ../front-014 --comprobar` da 0 huecos.
+- Lo que no debe hacer, cómo se probó: las pruebas de las specs 007 a 010 pasan sin cambiar ningún texto esperado, «Los rótulos fijados no cambian con el rediseño» sigue en verde, `git diff develop -- src` solo cambia clases, tokens y comentarios, ninguna clase pone texto en `marca` ni un borde de color en un solo lado, y no hay animaciones nuevas ni dependencias nuevas. La corrida completa de Playwright da 28 passed y 4 fallas de las pruebas de humo por «falta ABET_CLAVES_ARCHIVO», que piden la vista previa y las contraseñas de Jefferson, igual que antes del cambio.
+- Correcciones: la barra superior de Ingreso y las esquinas de 6 px, que encontró la revisión del líder. El preflight rechaza la ruta literal del logo en `src/`, así que el `src` se arma con `import.meta.env.BASE_URL` y da `/logo-ulima.svg`.
+- Cómo se reporta: CHANGELOG («Cambiado»), este registro, `specs/014-identidad-visual-ulima/audit.md` del Back y las capturas de antes y después en `demo_spec014/` de la carpeta del proyecto, fuera de los repositorios.
+- Pendiente y siguiente paso: el permiso de Jefferson para el push y el PR en borrador (T070), D-71 y la fusión después del 12-12-2026 (T071). Las pruebas de humo no corrieron contra la vista previa.
+
+### 2026-12-04 (Lima) · feat/012-zip-r17-coordinacion · La rama sube a GitHub
+- Quién: Claude Code, a pedido de Jefferson («Sube la rama del .zip a GitHub»), sin subagentes
+- Qué cambió: la rama sube a GitHub con af4b508, sin PR, junto con la del Back (72a55c9, con la auditoría de la spec 012 en `specs/012-zip-r17-coordinacion/audit.md`). En esta entrada solo cambia `MEMORIA.md`.
+- Por qué: respaldo del Front de la spec 012, que sigue sin fusionar a `develop` antes del 12-12-2026 (J-81 del Back).
+- Lo que debe hacer, cómo se probó: `npm run build` y `npx tsc --noEmit` sin errores, `npm test` con 31 archivos y 473 aprobadas y 1 pendiente, y `npx vitest run tests/spec012` con 50 aprobadas, el 2026-12-04.
+- Lo que no debe hacer, cómo se probó: el diff contra `develop` trae solo código y documentos, sin correos fuera de `example.invalid` ni enlaces xid de la Colección; `bash scripts/preflight.sh` sin fallas.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada.
+- Pendiente y siguiente paso: las capturas de la guía (T040) después de T005 y T070 de Jefferson; abrir el PR pide su permiso.
+
+### 2026-12-02 16:50 (Lima) · feat/012-zip-r17-coordinacion · Front de la spec 012 (T011, T012, T030, T031, T040 sin capturas y T050)
+- Quién: el código lo escribió una sesión anterior de Claude Code; esta sesión lo prueba, lo revisa y lo registra, con el mismo revisor (Sonnet, solo lectura) de la entrada de esta fecha en `MEMORIA.md` del Back.
+- Qué cambió: `docs/03-api/contrato.md` §18 (ruta 19 y campo `r17` de la ruta 17) y `docs/specs/api-contracts.md`; ADR-012 «El .zip de los R-17 se arma en el Back» y su línea en `docs/00-vision/adr/README.md`; `docs/01-arquitectura/frontend.md` con P7; `src/pantallas/Avance.tsx` con el conteo «N de M secciones con R-17 listo», el motivo por sección, el botón «Descargar los R-17 del curso (.zip)», las instrucciones y la franja de provisionales; `src/servicios/api.ts` y `tipos.ts` con la descarga por `fetch` y `blob`; `docs/capacitacion/guia_quimica.md` con la descarga y la subida; `tests/spec012/` y `e2e/humo_zip.spec.ts`.
+- Por qué: US-109, US-111 y US-112 de la spec 012 del Back.
+- Lo que debe hacer, cómo se probó: `npx tsc --noEmit` sin errores, `npm run build` y `npx vitest run` con 31 archivos y 473 pruebas aprobadas y 1 todo; `npx playwright test e2e/humo_zip.spec.ts` con `URL_FRONT=http://localhost:5199` da 5 passed contra `scripts/api_local.sh --sin-https --quimica` del Back, con la descarga en una carpeta temporal fuera de los repositorios. La captura de P7 muestra «2 de 4 secciones con R-17 listo.» y el botón.
+- Lo que no debe hacer, cómo se probó: el profesor no ve el botón y la ruta 19 le responde 403; sin sesión responde 401; un curso fuera del alcance de la coordinación responde 409 sin .zip (humo).
+- Correcciones: por el revisor, el contrato §18.2 dice que se omite toda razón de `R17NoDisponible`, también `CargaNoPublicada`, como FR-002 y BR-R17-15. `npm test` exige `npm run build` antes, por la prueba de US-81 que lee `dist/`.
+- Cómo se reporta: esta entrada y `CHANGELOG.md`; el PR espera el permiso de Jefferson.
+- Pendiente y siguiente paso: las capturas de Staging de la guía (FR-013); la franja de provisionales se condiciona cuando la ruta 17 diga qué R-17 son provisionales.
 
 ### 2026-11-25 12:57 (Lima) · fix/humo-quimica-mejora · El humo de Química declara antes de descargar el R-17
 - Quién: agente Implementer, bajo el líder; sin subagentes.
