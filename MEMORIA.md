@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-06
 - **Rama de trabajo**: `feat/015-alumnos-para-la-meta` desde `develop` (00eec7d), en el worktree `wt/front-015`, con la construcción de la spec 015 del Back. Commits locales y sin push
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main` (PR #31) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (6eb421c) y la 0.1.0 (0d693b9)
-- **Último cambio**: T031 a T037 de la spec 015, con las tarjetas de la meta, la rejilla de alumnos, la leyenda, el aviso de rechazos y el esqueleto en P4, la frase de alumnos en P6 y las rutas 13 y 14 con su propio estado, con las pruebas primero
-- **En curso**: la revisión de la spec 015 por un modelo distinto del autor (T039) y la de la jerarquía con `impeccable` (T038)
-- **Siguiente paso**: T038 y T039, la suite completa con `npm run build` y Playwright (T041) y las capturas de después de P4 y P6 con la API simulada (T044). La fusión espera al 12-12-2026 (J-56 y J-81) o al permiso expreso de Jefferson. Después de la 012, volver a capturar P7 (T062), y D-71 sigue abierta
+- **Último cambio**: la corrección de T039 de la spec 015: la marca de la meta pasa a una barra en el hueco a la derecha del cuadrito, que se ve sobre un cuadrito lleno y con colores forzados, y dos pruebas más firmes
+- **En curso**: la segunda pasada del revisor sobre la marca de la meta (T039)
+- **Siguiente paso**: la suite completa con `npm run build` y Playwright (T041) y las capturas de después de P4 y P6 con la API simulada (T044). La fusión espera al 12-12-2026 (J-56 y J-81) o al permiso expreso de Jefferson, pedido diciéndole antes que los profesores de Química verían las tarjetas nuevas. Después de la 012, volver a capturar P7 (T062), y D-71 sigue abierta
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main`, PR #46, sin migraciones y con la rama principal de Neon en V1_11)
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-06 04:00 (Lima) · feat/015-alumnos-para-la-meta · La marca de la meta se ve sobre cualquier cuadrito (T038 y T039)
+- Quién: Jefferson, con Claude Code como líder. Un revisor de otro modelo (Opus, esfuerzo alto) revisó el commit 4262fd6 y halló que la marca de la meta no se veía sobre un cuadrito lleno, y dos pruebas débiles; el líder decidió el diseño nuevo y lo revisó en las capturas con las guías `craft-floor.md` y `layout.md` de `impeccable` (T038); el Implementer (Sonnet) lo construyó con las pruebas primero
+- Qué cambió: `src/componentes/TarjetaDeLaMeta.tsx` (la marca es una barra de 4 px en `tinta` en el hueco a la derecha del cuadrito de la meta, 3 px más alta que él, con `CanvasText` en colores forzados, y la rejilla separa 10 px entre columnas y 8 px entre filas), `tests/spec015/respuesta_de_la_meta.test.tsx`, `tests/spec015/meta_en_mis_logros.test.tsx` (lee `[data-frase]` en lugar de una expresión que no reconocía «Le faltó»), `e2e/meta_de_la_seccion.spec.ts` (mide la barra sobre un faltante, un lleno y un lleno al final de la fila, y el Tab parte de un punto fijo), `design-system/abet-ulima/MASTER.md` y la sección 15 de `docs/01-arquitectura/frontend.md`
+- Por qué: FR-014, FR-015 y FR-017 de la spec 015, US-128. Sobre un cuadrito lleno, la `tinta` da 1,63 a 1 contra `dato`, y con colores forzados el borde de 8 px del lleno tapaba la marca
+- Lo que debe hacer, cómo se probó: `npx vitest run` 33 archivos, 506 aprobadas y 1 `todo`; `npm run build` sin errores; Playwright 31 aprobadas en `meta_de_la_seccion`, `visual` e `identidad_ulima`, según el subagente; el líder corrió `npx vitest run tests/spec015 tests/spec014`, 5 archivos y 83 aprobadas
+- Lo que no debe hacer, cómo se probó: 4 pruebas de Vitest fallaron antes del componente nuevo. En Playwright fallan, con su mutación, el fondo con colores forzados (sin `CanvasText`), la posición (con `-7px` fijo), el alto (sin `top` ni `bottom`) y el contraste (con `bg-linea`, 1,35 a 1); el Tab falla si la tarjeta recibe el foco
+- Correcciones: FR-014 dice «borde derecho grueso», y la marca se dibuja como una barra pegada a ese lado en lugar de un borde del cuadrito; la leyenda conserva el texto «Borde grueso, ahí se cumple la meta» de la spec. La barra mide su distancia desde el borde interior del cuadrito, así que cada estado declara su ancho de borde en `--b`
+- Cómo se reporta: `audit.md` de la spec 015 en el Back (T050), en sus desviaciones
+- Pendiente y siguiente paso: segunda pasada del revisor, T041 y T044; sin push ni fusión
 
 ### 2026-12-06 03:15 (Lima) · feat/015-alumnos-para-la-meta · Tarjetas de la meta en P4 y frase de alumnos en P6 (T031 a T037)
 - Quién: Jefferson, con Claude Code como líder. Un subagente Implementer (Sonnet, esfuerzo alto) escribió las pruebas primero y el código; el líder leyó el diff completo, comparó cada frase con los `.feature` de la spec 015 del Back, contó las 26 pruebas de Vitest contra los 26 escenarios delegados y volvió a correr las suites de las specs 005, 014 y 015

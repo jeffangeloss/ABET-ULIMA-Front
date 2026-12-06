@@ -195,8 +195,15 @@ describe("US-125 · La respuesta de la meta arriba del resultado de la carga", (
       expect([dibujo.llenos, dibujo.faltantes, dibujo.vacios]).toEqual([llenos, faltaron, vacios]);
       // El cuadrito 9 lleva el borde grueso de la meta, y ningún otro.
       expect(dibujo.metas).toEqual([9]);
-      expect(dibujo.cuadritos[8].style.borderRightWidth).toBe("8px");
-      expect(dibujo.cuadritos.filter((c) => c.style.borderRightWidth !== "")).toHaveLength(1);
+      expect(dibujo.cuadritos[8].querySelector("[data-marca-meta]")).not.toBeNull();
+      expect(tarjeta.querySelectorAll("[data-marca-meta]")).toHaveLength(1);
+      expect(dibujo.cuadritos.filter((c) => c.querySelector("[data-marca-meta]") !== null)).toEqual([dibujo.cuadritos[8]]);
+      // Sin una barra de color en un solo lado ni un estilo inline en el cuadrito: la marca es su propia pieza.
+      for (const c of dibujo.cuadritos) {
+        expect(c.className).not.toMatch(/(^|\s)border-[tblrxyse]-/);
+        expect(c.getAttribute("style")).toBeNull();
+      }
+      expect(tarjeta.querySelector("[data-marca-meta]")).toHaveAttribute("aria-hidden", "true");
       // Los llenos van primero, después los faltantes y al final los vacíos.
       expect(dibujo.cuadritos.map((c) => c.dataset.cuadrito)).toEqual([
         ...Array(llenos).fill("lleno"),
@@ -239,12 +246,13 @@ describe("US-125 · La respuesta de la meta arriba del resultado de la carga", (
     expect(muestras.map((m) => m.dataset.muestra)).toEqual(["lleno", "faltante", "vacio", "meta"]);
     for (const m of muestras) expect(m).toHaveAttribute("aria-hidden", "true");
     const clases = muestras.map((m) => m.className);
-    expect(new Set(muestras.map((m) => `${m.className}|${m.getAttribute("style")}`)).size).toBe(4);
+    expect(new Set(muestras.map((m) => `${m.className}|${m.querySelector("[data-marca-meta]") !== null}`)).size).toBe(4);
     expect(clases[0]).toMatch(/bg-dato/);
     expect(clases[1]).toMatch(/border-double/);
     expect(clases[2]).toMatch(/border-borde-campo/);
-    expect(muestras[3].style.borderRightWidth).toBe("8px");
-    expect(muestras[2].style.borderRightWidth).toBe("");
+    // La muestra de la meta es un cuadrito vacío con su barra, y ninguna otra lleva barra.
+    expect(muestras[3].className).toMatch(/border-borde-campo/);
+    expect(muestras.map((m) => m.querySelector("[data-marca-meta]") !== null)).toEqual([false, false, false, true]);
   });
 
   const sinCifras = (datos: IndicadoresCarga): IndicadoresCarga => ({

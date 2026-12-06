@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { simularApi } from "./api_simulada";
+import { indicadores31, simularApi } from "./api_simulada";
 
 // Escenarios @playwright de la spec 015 en specs/015-alumnos-para-la-meta/aceptacion/respuesta_de_la_meta.feature del Back
 // (US-125 y US-128). Cada prueba lleva el título de su escenario. La API es la simulada de e2e/api_simulada.ts, con datos
@@ -11,14 +11,42 @@ test.use({ baseURL: `http://localhost:${process.env.PUERTO_VISUAL ?? 5199}` });
 
 const SECCION_701 = "5643 Química General, sección 701, 2026-1";
 
-/** Abre «Resultado de la carga» de la 701 con la API simulada y devuelve las rutas sin respuesta, que deben quedar vacías. */
-async function abrirResultado(page: Page) {
+/** Las tres cifras de la meta de 6.1 que la API simulada manda: la meta pide 18, y la 701 llega con 17 y le falta 1. */
+interface Meta {
+  alumnos_para_la_meta: number;
+  faltan_para_la_meta: number;
+  pasa_la_meta_por: number;
+}
+const META_DE_LA_701: Meta = { alumnos_para_la_meta: 18, faltan_para_la_meta: 1, pasa_la_meta_por: 0 };
+
+/** Instala la API simulada de la 701 y, si se pide, una ruta 13 con otras cifras de la meta para 6.1, que se leen en cada pedido. */
+async function prepararApi(page: Page, cifras?: { meta: Meta }) {
   const api = await simularApi(page, "docente701");
+  if (cifras) {
+    await page.route("**/api/cargas/31/indicadores", (ruta) =>
+      ruta.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ ...indicadores31, indicadores: [{ ...indicadores31.indicadores[0], ...cifras.meta }] }),
+      }),
+    );
+  }
+  return api;
+}
+
+/** Abre «Resultado de la carga» de la 701 desde «Mis secciones» y espera «Cómo va su sección». */
+async function irAlResultado(page: Page) {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Mis secciones", exact: true })).toBeVisible();
   await page.getByRole("listitem").filter({ hasText: SECCION_701 }).getByRole("button", { name: "Ver resultado" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Resultado de la carga", exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Cómo va su sección" })).toBeVisible();
+}
+
+/** Prepara la API simulada de la 701 y abre «Resultado de la carga». Devuelve las rutas sin respuesta, que deben quedar vacías. */
+async function abrirResultado(page: Page) {
+  const api = await prepararApi(page);
+  await irAlResultado(page);
   return api;
 }
 
@@ -59,6 +87,32 @@ async function estilosDeLosCuadritos(page: Page) {
       faltante: cuadrito("faltante", true),
       vacio: cuadrito("vacio"),
       alto: tarjeta.querySelector("[data-cuadrito]")!.getBoundingClientRect().height,
+    };
+  });
+}
+
+/** La caja de la barra de la meta de 6.1, la del cuadrito que la lleva y la del siguiente de su fila, y sus fondos. */
+async function medirLaMarca(page: Page) {
+  return page.evaluate(() => {
+    const tarjeta = document.querySelector<HTMLElement>('[data-tarjeta-pi="6.1"]')!;
+    const marcas = tarjeta.querySelectorAll<HTMLElement>("[data-marca-meta]");
+    const marca = marcas[0];
+    const cuadrito = marca.parentElement!;
+    const siguiente = cuadrito.nextElementSibling as HTMLElement | null;
+    const caja = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, height: r.height };
+    };
+    return {
+      marcas: marcas.length,
+      cuadritoConMarca: Number(cuadrito.dataset.numero),
+      estado: cuadrito.dataset.cuadrito,
+      marca: caja(marca),
+      cuadrito: caja(cuadrito),
+      siguiente: siguiente && siguiente.dataset.fila === cuadrito.dataset.fila ? caja(siguiente) : null,
+      tarjeta: caja(tarjeta),
+      fondoDeLaMarca: getComputedStyle(marca).backgroundColor,
+      fondoDeLaTarjeta: getComputedStyle(tarjeta).backgroundColor,
     };
   });
 }
@@ -108,14 +162,24 @@ test.describe("US-125 y US-128 · La respuesta de la meta en el navegador", () =
       return [y(`${t} [data-estado]`), y(`${t} [data-cifra]`), y(`${t} [data-frase]`), y(`${t} [data-rejilla]`)];
     });
     expect([...orden].sort((a, b) => a - b)).toEqual(orden);
-    await page.getByRole("heading", { name: "Cómo va su sección" }).focus();
+    // El Tab arranca del último elemento enfocable antes de «Cómo va su sección» y el siguiente foco es la tabla de niveles,
+    // sin pasar por nada de las tarjetas.
+    await page.evaluate(() => {
+      const seccion = document.querySelector('[aria-labelledby="titulo-como-va"]')!;
+      const enfocables = Array.from(document.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])'));
+      const antes = enfocables.filter((el) => Boolean(el.compareDocumentPosition(seccion) & Node.DOCUMENT_POSITION_FOLLOWING));
+      if (antes.length === 0) throw new Error("Sin un elemento enfocable antes de «Cómo va su sección»");
+      antes[antes.length - 1].focus();
+    });
     await page.keyboard.press("Tab");
     await expect(page.getByRole("region", { name: "Tabla de niveles por PI" })).toBeFocused();
     expect(api.sinRespuesta).toEqual([]);
   });
 
   test("El dibujo se distingue con colores forzados y sus marcas llegan a 3 a 1", async ({ page }) => {
-    const api = await abrirResultado(page);
+    const cifras = { meta: META_DE_LA_701 };
+    const api = await prepararApi(page, cifras);
+    await irAlResultado(page);
     await expect(page.locator('[data-tarjeta-pi="6.1"] [data-cuadrito]')).toHaveCount(22);
 
     // Con colores forzados el sistema quita los fondos, así que cada estado se distingue por su borde: el lleno lo rellena
@@ -139,12 +203,41 @@ test.describe("US-125 y US-128 · La respuesta de la meta en el navegador", () =
     expect(sobre(normal.lleno.color), "borde del lleno").toBeGreaterThanOrEqual(3);
     expect(sobre(normal.faltante.color), "borde doble del faltante").toBeGreaterThanOrEqual(3);
     expect(sobre(normal.vacio.color), "borde del vacío").toBeGreaterThanOrEqual(3);
-    // La marca de la meta es el borde derecho de 8 px del cuadrito 18, del color de la tinta.
-    expect(normal.faltante.anchoDerecho).toBe("8px");
-    expect(sobre(normal.faltante.colorDerecho), "borde grueso de la meta").toBeGreaterThanOrEqual(3);
     expect(normal.faltante.estilo).toBe("double");
     expect(normal.vacio.estilo).toBe("solid");
     expect(normal.alto).toBe(16);
+
+    // La barra de la meta es una pieza propia en el hueco a la derecha del cuadrito, así que se ve igual sobre un faltante
+    // (la 701, meta en el 18), sobre un lleno (meta en el 15) y sobre un lleno al final de la fila (meta en el 10).
+    const casos: Array<{ nombre: string; meta: Meta; numero: number; estado: string }> = [
+      { nombre: "faltante", meta: META_DE_LA_701, numero: 18, estado: "faltante" },
+      { nombre: "lleno", meta: { alumnos_para_la_meta: 15, faltan_para_la_meta: 0, pasa_la_meta_por: 2 }, numero: 15, estado: "lleno" },
+      { nombre: "lleno al final de la fila", meta: { alumnos_para_la_meta: 10, faltan_para_la_meta: 0, pasa_la_meta_por: 7 }, numero: 10, estado: "lleno" },
+    ];
+    for (const caso of casos) {
+      cifras.meta = caso.meta;
+      for (const forzados of [false, true]) {
+        await page.emulateMedia({ forcedColors: forzados ? "active" : "none" });
+        await irAlResultado(page);
+        const m = await medirLaMarca(page);
+        const donde = `${caso.nombre}${forzados ? " con colores forzados" : ""}`;
+        expect(m.cuadritoConMarca, donde).toBe(caso.numero);
+        expect(m.marcas, `marcas en la tarjeta, ${donde}`).toBe(1);
+        expect(m.estado, donde).toBe(caso.estado);
+        // La caja entera cabe en el hueco: no toca el cuadrito ni el siguiente de su fila, y queda centrada en él.
+        expect(m.marca.left, `izquierda, ${donde}`).toBeGreaterThanOrEqual(m.cuadrito.right + 1);
+        if (m.siguiente) expect(m.marca.right, `derecha, ${donde}`).toBeLessThanOrEqual(m.siguiente.left - 1);
+        else expect(m.marca.right, `derecha, ${donde}`).toBeLessThanOrEqual(m.tarjeta.right);
+        expect(Math.abs(m.marca.left - m.cuadrito.right - 3), `blanco a la izquierda, ${donde}`).toBeLessThanOrEqual(0.5);
+        expect(Math.abs(m.marca.right - m.cuadrito.right - 7), `blanco a la derecha, ${donde}`).toBeLessThanOrEqual(0.5);
+        // Es más alta que el cuadrito, 3 px arriba y abajo.
+        expect(m.marca.height, `alto, ${donde}`).toBeGreaterThan(m.cuadrito.height);
+        expect(m.cuadrito.top - m.marca.top, `arriba, ${donde}`).toBeCloseTo(3, 0);
+        expect(m.marca.bottom - m.cuadrito.bottom, `abajo, ${donde}`).toBeCloseTo(3, 0);
+        if (forzados) expect(m.fondoDeLaMarca, `fondo con colores forzados, ${donde}`).not.toBe(m.fondoDeLaTarjeta);
+        else expect(contraste(m.fondoDeLaMarca, m.fondoDeLaTarjeta), `contraste, ${donde}`).toBeGreaterThanOrEqual(3);
+      }
+    }
     expect(api.sinRespuesta).toEqual([]);
   });
 });
