@@ -4,6 +4,7 @@
 |---|---|
 | **Estado** | Aceptada y vigente (spec 004 del Back, aprobada por Jefferson en el chat el 2026-11-18) |
 | **Fecha** | 2026-11-18 |
+| **Enmienda** | ADR-010 (2026-11-24) modifica en parte dos frases de esta decisión, «Power BI queda para la coordinación, en una spec aparte» y «Mientras D-32 siga abierta, P6 no suma secciones ni resume un SO en una cifra», porque la ruta 20 y P8 llevan el resumen del curso a la coordinación. P6 y la ruta 12 siguen como están, y los invariantes 1 a 8 no cambian. La spec 015 del Back (2026-12-06, aprobada por Jefferson el 2026-12-05) suma a la ruta 12 y a la 13 tres cifras enteras de la meta por indicador y a P6 una frase de alumnos, y amplía el invariante 2 con el invariante 9 (sección «Enmienda del 2026-12-06») |
 | **Ámbito** | `GET /api/resultados` (ruta 12 de `docs/03-api/contrato.md`), `app/rutas/resultados.py`, `abet_carga/resultados.py`, `_plan_de_accion` de `abet_carga/r17.py`, `app/permisos.py` (sin cambios), los routers de `app/rutas/`, `src/pantallas/MisLogros.tsx` (P6), `src/servicios/api.ts`, la sección 3.4 del contrato y la vista `abet.v_r17_por_pi` |
 
 ## Decisión
@@ -27,7 +28,9 @@ Antes de la ruta 12, cada router con datos declara la dependencia de sesión, y 
 5. La respuesta trae solo las claves de su lista cerrada, sin códigos ni nombres de estudiantes, correos, `subida_por`, `nombre_archivo` ni `sha256`.
 6. Un nulo de la vista viaja como `null`, y P6 nunca lo dibuja como una barra de 0 %.
 7. P6 no usa biblioteca de gráficos, y cada barra tiene su cifra y su estado escritos.
-8. P2 y P4 siguen sin mostrar porcentajes, que solo muestran P6 y el R-17.
+8. P2 sigue sin mostrar porcentajes. Desde la spec 005 (ADR-009, enmienda escrita con T011 el 2026-11-24), P4 muestra los porcentajes del semáforo con las cifras de la ruta 13, que son las del R-17 de la misma carga (US-46 y J-35). La versión anterior reserva los porcentajes a P6 y al R-17.
+
+9. Desde la spec 015, `alumnos_para_la_meta`, `faltan_para_la_meta` y `pasa_la_meta_por` salen de una sola función pura del Back, junto a `en_meta()`, con el `Decimal` de la vista y el redondeo de `numeric`. El Front escribe con ellas la misma frase en P4 y en P6, sin compararlas ni redondearlas, y no escribe frase si falta una de las tres.
 
 ## Alternativas consideradas
 
@@ -88,3 +91,9 @@ node -e "const p = require('./package.json'); const d = { ...p.dependencies, ...
 1. **Los criterios 2 y 3 en la vista previa de `develop`.** La ruta 12, P6 y la guardia de sesión por router existen desde el 2026-11-18 en `feat/004-reportes-docente` del Back y del Front, y sus pruebas cubren los cuatro criterios en la base desechable, en Vitest y en el humo local (`specs/004-reportes-docente/audit.md` del Back). Los criterios 2 y 3 corren contra la vista previa de `develop` después de fusionar los dos PR (T071).
 2. **Las decisiones de la carrera.** D-32 (consolidado y cifra por SO), D-33 (agregado del curso o de la carrera) y D-34 (descripción del instrumento) siguen abiertas.
 3. **Power BI para la coordinación**, con sus licencias, la región de su inquilino y una vista sin códigos de estudiante.
+
+## Enmienda del 2026-12-06 (spec 015)
+
+Jefferson pide, después de ver el tablero de Power BI de Stefanny Montaño, que el profesor sepa «si llegó a la meta y cuántos alumnos le faltaron». La spec 015 del Back responde en personas y no solo en porcentaje. Las rutas 12 y 13 suman por indicador `alumnos_para_la_meta`, `faltan_para_la_meta` y `pasa_la_meta_por` (BR-RESULTADOS-20 del Back), y P6 escribe debajo de la línea de cada PI, en un elemento propio, la frase de alumnos que P4 escribe en su tarjeta (BR-RESULTADOS-21).
+
+La decisión conserva el motivo de J-22. Si el Front calculara cuántos alumnos pide la meta, repetiría la regla con otro redondeo, y 13 de 16, que da 81,25, quedaría en 81,2 en un número de punto flotante y en 81,3 en `numeric`, así que la pantalla pediría 14 alumnos donde el R-17 pide 13. Por eso las tres cifras salen del Back, y el único cálculo del Front es el del dibujo de P4, los cuadritos vacíos, que no decide ningún estado (J-100). Los invariantes 1 a 8 no cambian, y el invariante 9 fija la regla de las tres cifras.

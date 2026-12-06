@@ -3,9 +3,32 @@
 
 export type Rol = "PROFESOR" | "COORDINADOR";
 
+/**
+ * Spec 008. Tipo del alcance de la cuenta en la ruta 2 (contrato, sección 15.3). SECCIONES es el del PROFESOR, CARRERA el
+ * de una coordinación con al menos una fila de carrera y CURSO el de una coordinación con solo filas de asignatura.
+ */
+export type TipoAlcance = "SECCIONES" | "CARRERA" | "CURSO";
+
+/** Spec 008. Campo aditivo alcance de GET /api/sesion, con códigos de carrera y de asignatura y sin datos de personas. */
+export interface Alcance {
+  tipo: TipoAlcance;
+  carreras: string[];
+  asignaturas: string[];
+}
+
 export interface Usuario {
   correo: string;
   rol: Rol;
+  /** Spec 008. Opcional, porque un Back anterior no lo manda y el Front sigue con los rótulos del rol. */
+  alcance?: Alcance;
+}
+
+/** Spec 008. Cuerpo de GET /api/periodos, la ruta 18 (contrato, sección 15.2). */
+export interface Periodos {
+  /** El periodo de PERIODO_VIGENTE, AAAA-C. */
+  vigente: string;
+  /** Periodos con al menos una sección al alcance del usuario, del más reciente al más antiguo. */
+  periodos: string[];
 }
 
 export type EstadoSeccion = "PUBLICADA" | "SIN_CARGA";
@@ -131,6 +154,14 @@ export interface Indicador {
   meta_pct: number | null;
   /** Lo decide el Back con la regla del R-17. P6 no compara cifras. */
   en_meta: boolean | null;
+  /**
+   * Spec 015, J-96. El menor número de alumnos con que la sección llega a la meta, lo que le faltó y por cuánto la pasó,
+   * que el Back calcula con su función pura. Opcionales y con null, porque un Back anterior no los manda, y nulos si y solo
+   * si en_meta lo es. El Front no los compara ni los redondea (BR-RESULTADOS-20).
+   */
+  alumnos_para_la_meta?: number | null;
+  faltan_para_la_meta?: number | null;
+  pasa_la_meta_por?: number | null;
 }
 
 /** Spec 004. Una sección de GET /api/resultados, con su carga PUBLICADA o en SIN_CARGA. */
@@ -153,4 +184,193 @@ export interface Resultados {
   periodo: string;
   so: SoDelPlan[];
   secciones: SeccionConLogros[];
+}
+
+/**
+ * Spec 007, J-48. Etapa de una sección en la ruta 17, que decide el Back en cada lectura. P7 la muestra y nunca la calcula.
+ */
+export type Etapa = "SIN_PLAN" | "SIN_PROFESOR" | "CON_RECHAZO" | "SIN_CARGA" | "PUBLICADA";
+
+/** Spec 012, BR-AVANCE-06. Por qué el R-17 de una sección no está listo (contrato, sección 18.3). */
+export type MotivoR17 = "SIN_CARGA_PUBLICADA" | "DECLARACION_PENDIENTE" | "SUPERA_PLANTILLA";
+
+/** Spec 012, US-111. El campo aditivo r17 de cada sección de la ruta 17, con solo estas dos claves. `motivo` es null con `listo` verdadero. */
+export interface R17DeSeccion {
+  listo: boolean;
+  motivo: MotivoR17 | null;
+}
+
+/** Spec 007, US-64. Una sección de GET /api/avance (contrato, secciones 14.2 y 15.5). */
+export interface SeccionDeAvance {
+  seccion_id: number;
+  asignatura: { codigo: string; nombre: string };
+  numero: string;
+  etapa: Etapa;
+  /** La carga PUBLICADA de la sección, o null sin ella. P7 abre con él P4. */
+  carga_id: number | null;
+  /** US-66 de la spec 007. Existe solo si D-47 (Ambiental) o D-51 (Industrial) dicen que sí, y P7 todavía no lo muestra. */
+  profesores?: string[];
+  /**
+   * Spec 012, US-111. Si el R-17 de la sección está listo y, si no, por qué (contrato, sección 18.3). La API siempre lo
+   * envía desde la spec 012. Es opcional para que un Back anterior no rompa P7, que sin él no ofrece el .zip.
+   */
+  r17?: R17DeSeccion;
+}
+
+/** Spec 007, US-64. Cuerpo de GET /api/avance, la ruta 17, con el alcance de secciones_visibles() (spec 008, US-79). */
+export interface Avance {
+  periodo: string;
+  conteo: { secciones: number } & Record<Etapa, number>;
+  secciones: SeccionDeAvance[];
+}
+
+/** Spec 005, J-29. Color del semáforo de un PI, que decide el Back con en_meta y CORTE_ROJO. P4 lo muestra y nunca lo calcula. */
+export type Semaforo = "VERDE" | "AMBAR" | "ROJO" | "SIN_DATO";
+
+/** Spec 005, D-39. Tipo del registro de un PI, que fija el semáforo. Un PI SIN_DATO no lleva registro (D-40). */
+export type TipoRegistro = "OPORTUNIDAD_MEJORA" | "BUENA_PRACTICA";
+
+/** Spec 005, US-45. Un PI de la ruta 13, con las claves de la ruta 12 más el semáforo, el hallazgo y el tipo. */
+export interface IndicadorDeCarga extends Indicador {
+  semaforo: Semaforo;
+  /** Frase del Back, como «5.2: 54,5 % en Satisfactorio o más, meta 80,0 %». P4 la copia sin cambios. */
+  hallazgo: string;
+  tipo_registro: TipoRegistro | null;
+}
+
+/** Spec 005. Cuerpo de GET /api/cargas/{carga_id}/indicadores, la ruta 13 (contrato, sección 13.2). */
+export interface IndicadoresCarga {
+  carga_id: number;
+  estado: EstadoCarga;
+  provisional: boolean;
+  conjunto_reglas: string;
+  conjunto_reglas_estado: string;
+  parametros_pendientes: string[];
+  meta_pct: number | null;
+  /** Nulo mientras CORTE_ROJO siga PENDIENTE, y entonces no hay banda ámbar (D-35). */
+  corte_rojo_pct: number | null;
+  /**
+   * Spec 015, J-95. Alumnos cuya fila se rechazó por la nota (NIVEL_FUERA_DE_ESCALA o NIVEL_NO_NUMERICO) y filas rechazadas
+   * por el código (CODIGO_VACIO, CODIGO_INVALIDO o CODIGO_DUPLICADO), una vez por carga. Opcionales, porque un Back anterior
+   * no los manda.
+   */
+  alumnos_rechazados_por_nota?: number | null;
+  filas_rechazadas_por_codigo?: number | null;
+  indicadores: IndicadorDeCarga[];
+}
+
+/** Spec 005. La causa y la acción de un PI en el borrador, nulas mientras el profesor no las escribe. */
+export interface RegistroBorrador {
+  pi: string;
+  tipo: TipoRegistro;
+  causa: string | null;
+  accion: string | null;
+}
+
+/** Spec 005. Borrador de la ruta 14 y del 409 de la ruta 15, con una sola versión por carga (contrato, sección 13.3). */
+export interface Borrador {
+  version: number;
+  actualizado_en: string | null;
+  indicadores: RegistroBorrador[];
+}
+
+/** Spec 005, D-42. Un registro declarado, con el estado PROPUESTA que deriva la ruta 14 sin guardarlo. */
+export interface RegistroDeclarado {
+  pi: string;
+  tipo: TipoRegistro;
+  causa: string;
+  accion: string;
+  estado: "PROPUESTA";
+}
+
+/** Spec 005. La declaración vigente de la ruta 14 y el cuerpo del 201 de la ruta 16. */
+export interface Declaracion {
+  declarada_en: string;
+  indicadores: RegistroDeclarado[];
+}
+
+/** Spec 005. Cuerpo de GET /api/cargas/{carga_id}/mejora, la ruta 14 (contrato, sección 13.3). */
+export interface Mejora {
+  declaracion: Declaracion | null;
+  /** Nulo para el coordinador, que nunca recibe el texto del borrador. */
+  borrador: Borrador | null;
+  borrador_pendiente: boolean;
+  /** US-54. La carga que esta reemplaza, si el borrador viene de ella, o null. */
+  heredado_de: number | null;
+  puede_editar: boolean;
+}
+
+/** Spec 005. Cuerpo del PUT de la ruta 15, que reemplaza el borrador entero (contrato, sección 13.4). */
+export interface CuerpoBorrador {
+  version: number;
+  indicadores: RegistroBorrador[];
+}
+
+/** Spec 005. Respuesta 200 de la ruta 15. */
+export interface BorradorGuardado {
+  version: number;
+  actualizado_en: string | null;
+}
+
+/**
+ * Spec 009, US-91. El curso o una sección en la ruta 20 (contrato, sección 16.2). Las cifras llegan redondeadas desde
+ * PostgreSQL y P8 las escribe tal cual. Un curso sin cargas publicadas trae calificados 0 y el resto en null.
+ */
+export interface CifrasDelCurso {
+  estudiantes_por_nivel: number[];
+  logrados: number;
+  calificados: number;
+  sin_evidencia: number;
+  total: number;
+  pct_sobre_calificados: number | null;
+  promedio_nivel: number | null;
+  en_meta: boolean | null;
+}
+
+/** Spec 009, US-91. Una sección del curso. Sin carga publicada, las cifras llegan en null. */
+export interface SeccionDelResumen {
+  seccion_id: number;
+  numero: string;
+  estado: EstadoSeccion;
+  carga_id: number | null;
+  logrados: number | null;
+  calificados: number | null;
+  sin_evidencia: number | null;
+  pct_sobre_calificados: number | null;
+  promedio_nivel: number | null;
+  en_meta: boolean | null;
+}
+
+/** Spec 009, FR-006. El conteo de secciones cuenta la meta solo sobre las publicadas. */
+export interface ConteoDeSecciones {
+  total: number;
+  publicadas: number;
+  en_meta: number;
+  debajo_de_la_meta: number;
+  sin_dato: number;
+}
+
+/** Spec 009, FR-003. Un PI del plan con las cifras del curso y de cada sección, en orden de número. */
+export interface IndicadorDelResumen {
+  so: number;
+  pi: string;
+  nivel_esperado: number | null;
+  meta_pct: number | null;
+  provisional: boolean;
+  curso: CifrasDelCurso;
+  conteo_secciones: ConteoDeSecciones;
+  secciones: SeccionDelResumen[];
+}
+
+/** Spec 009, US-91. Cuerpo de GET /api/resumen-curso, la ruta 20. Fuera del alcance, indicadores llega vacío. */
+export interface ResumenCurso {
+  periodo: string;
+  asignatura: { codigo: string; nombre: string };
+  indicadores: IndicadorDelResumen[];
+}
+
+/** Spec 009, US-93. Cuerpo de GET /api/resumen-curso/cursos, la ruta 21. */
+export interface CursosDelResumen {
+  periodo: string;
+  cursos: { codigo: string; nombre: string }[];
 }

@@ -1,5 +1,18 @@
 // Respuestas del contrato (docs/03-api/contrato.md) con datos inventados. Viven solo aquí, nunca en src/.
-import type { CargaResumida, Constancia, Indicador, Resultados, Seccion, SeccionConLogros } from "../src/servicios/tipos";
+import type {
+  Avance,
+  CargaResumida,
+  Constancia,
+  CursosDelResumen,
+  IndicadorDelResumen,
+  ResumenCurso,
+  SeccionDelResumen,
+  Indicador,
+  Resultados,
+  Seccion,
+  SeccionConLogros,
+  SeccionDeAvance,
+} from "../src/servicios/tipos";
 
 export const SHA = "a".repeat(64);
 
@@ -350,5 +363,185 @@ export const resultadosDelCoordinador: Resultados = {
       indicador(5, "5.3", [0, 0, 5, 6], 100.0, true),
     ]),
     ...resultadosDeVarias.secciones,
+  ],
+};
+
+// Spec 008. Las secciones inventadas 701 a 704 de 5643 en 2026-1 (quimica_2026_1_inventado.sql del Back) y las
+// cuentas de la coordinación con el campo aditivo alcance de la ruta 2 (contrato, sección 15.3).
+const QUIMICA = { codigo: "5643", nombre: "Química General" };
+
+export const usuarioDocente701 = {
+  correo: "docente701@example.invalid",
+  rol: "PROFESOR" as const,
+  alcance: { tipo: "SECCIONES" as const, carreras: [], asignaturas: [] },
+};
+
+export const usuarioCoordinacionCurso = {
+  correo: "coordinador.quimica@example.invalid",
+  rol: "COORDINADOR" as const,
+  alcance: { tipo: "CURSO" as const, carreras: [], asignaturas: ["5643"] },
+};
+
+export const usuarioCoordinacionCarrera = {
+  correo: "coordinacion@example.invalid",
+  rol: "COORDINADOR" as const,
+  alcance: { tipo: "CARRERA" as const, carreras: ["AMB"], asignaturas: [] },
+};
+
+/** Una sección de 5643 en 2026-1 sin carga, con el PI 6.1 del plan (D-48). */
+export function seccionQuimica(seccionId: number, numero: string): Seccion {
+  return {
+    seccion_id: seccionId,
+    asignatura: QUIMICA,
+    numero,
+    periodo: "2026-1",
+    pi: ["6.1"],
+    tiene_plan: true,
+    estado: "SIN_CARGA",
+    carga_id: null,
+    filas_leidas: null,
+    filas_aceptadas: null,
+  };
+}
+
+export const seccion701 = seccionQuimica(21, "701");
+
+/** La carga 8 de la 701, RECHAZADA por un export de otra sección. */
+export const cargaRechazada701: CargaResumida = {
+  ...cargaRechazada410,
+  carga_id: 8,
+  seccion: { seccion_id: 21, asignatura: "5643", numero: "701", periodo: "2026-1" },
+  nombre_archivo: "sintetico_20261_5643_702.xlsx",
+  subida_por: "docente701@example.invalid",
+};
+
+/** La misma carga 8 vista en P4, con el RECHAZA_CARGA de SECCION_NO_COINCIDE. */
+export const constanciaOtraSeccion701: Constancia = {
+  ...constanciaOtraSeccion,
+  carga_id: 8,
+  seccion: { seccion_id: 21, asignatura: "5643", numero: "701", periodo: "2026-1" },
+  nombre_archivo: "sintetico_20261_5643_702.xlsx",
+  hoja: "gc_SINTETICO_20261_5643_702_f",
+  mensaje: "El archivo corresponde a la sección 702 y usted eligió la 701. No se publicó.",
+  rechazos: [
+    {
+      fila: null,
+      pi: null,
+      motivo: "SECCION_NO_COINCIDE",
+      efecto: "RECHAZA_CARGA",
+      mensaje: "El archivo corresponde a la sección 702 y usted eligió la 701. No se publicó.",
+    },
+  ],
+};
+
+/** P6 de 2026-1 sin cargas publicadas. */
+export const resultadosQuimica: Resultados = {
+  periodo: "2026-1",
+  so: [],
+  secciones: [],
+};
+
+// Ruta 17 (contrato, secciones 14.2 y 15.5). La etapa la decide la API y P7 nunca la calcula.
+
+function filaDeAvance(seccionId: number, codigo: string, nombre: string, numero: string, etapa: SeccionDeAvance["etapa"],
+  cargaId: number | null = null): SeccionDeAvance {
+  return { seccion_id: seccionId, asignatura: { codigo, nombre }, numero, etapa, carga_id: cargaId };
+}
+
+const AV_PRINCIPIOS = ["450002", "Principios de Ingeniería Sostenible"] as const;
+const AV_RESIDUOS = ["450010", "Gestión Sostenible de Residuos"] as const;
+const AV_IMPACTO = ["450020", "Evaluación del Impacto Ambiental"] as const;
+
+/**
+ * La respuesta del primer escenario de US-64 de la spec 007 (contrato, sección 14.2), más el campo condicional profesores
+ * de US-66, que la ruta construida no emite (T038 del Back) y que P7 no muestra aunque llegue, mientras D-47 no se responda.
+ */
+export const avanceAmbiental: Avance = {
+  periodo: "2026-2",
+  conteo: { secciones: 5, PUBLICADA: 1, CON_RECHAZO: 1, SIN_CARGA: 1, SIN_PROFESOR: 1, SIN_PLAN: 1 },
+  secciones: [
+    { ...filaDeAvance(1, ...AV_PRINCIPIOS, "410", "PUBLICADA", 7), profesores: [] },
+    { ...filaDeAvance(2, ...AV_PRINCIPIOS, "411", "CON_RECHAZO"), profesores: ["docente411@example.invalid"] },
+    { ...filaDeAvance(3, ...AV_RESIDUOS, "412", "SIN_CARGA"), profesores: ["docente410@example.invalid"] },
+    { ...filaDeAvance(4, ...AV_RESIDUOS, "413", "SIN_PROFESOR"), profesores: [] },
+    { ...filaDeAvance(5, ...AV_IMPACTO, "414", "SIN_PLAN"), profesores: [] },
+  ],
+};
+
+/** La ruta 17 de la coordinación del curso en 2026-1 (contrato, sección 15.5), sin el campo profesores (D-51). */
+export const avance5643: Avance = {
+  periodo: "2026-1",
+  conteo: { secciones: 4, PUBLICADA: 1, CON_RECHAZO: 1, SIN_CARGA: 1, SIN_PROFESOR: 1, SIN_PLAN: 0 },
+  secciones: [
+    filaDeAvance(21, QUIMICA.codigo, QUIMICA.nombre, "701", "PUBLICADA", 31),
+    filaDeAvance(22, QUIMICA.codigo, QUIMICA.nombre, "702", "CON_RECHAZO"),
+    filaDeAvance(23, QUIMICA.codigo, QUIMICA.nombre, "703", "SIN_CARGA"),
+    filaDeAvance(24, QUIMICA.codigo, QUIMICA.nombre, "704", "SIN_PROFESOR"),
+  ],
+};
+
+/** La carga 31 de la 701, PUBLICADA sin rechazos, que P7 abre en P4 con «Ver la carga». */
+export const constanciaPublicada701: Constancia = {
+  ...constanciaLimpia,
+  carga_id: 31,
+  seccion: { seccion_id: 21, asignatura: "5643", numero: "701", periodo: "2026-1" },
+  nombre_archivo: "sintetico_20261_5643_701.xlsx",
+  hoja: "gc_SINTETICO_20261_5643_701_f",
+  columnas: [{ pi: "6.1", puntaje_maximo_declarado: 4 }],
+  subida_por: "docente701@example.invalid",
+};
+
+// Spec 009. Respuestas de la ruta 20 y de la ruta 21 (contrato, sección 16) con las cifras del primer escenario de
+// resumen_del_curso.feature del Back, con la 701 con [1, 2, 4, 3], la 702 con [0, 1, 5, 4], la 703 con [2, 4, 4, 3] y un alumno
+// sin evidencia, y la 704 sin carga.
+
+/** Una sección publicada de 5643 de la ruta 20. */
+export function seccionDeResumen(seccionId: number, numero: string, cargaId: number, logrados: number, calificados: number,
+                                 pct: number, promedio: number, enMeta: boolean,
+                                 cambios: Partial<SeccionDelResumen> = {}): SeccionDelResumen {
+  return {
+    seccion_id: seccionId, numero, estado: "PUBLICADA", carga_id: cargaId, logrados, calificados, sin_evidencia: 0,
+    pct_sobre_calificados: pct, promedio_nivel: promedio, en_meta: enMeta, ...cambios,
+  };
+}
+
+export const seccion704SinCarga: SeccionDelResumen = {
+  seccion_id: 24, numero: "704", estado: "SIN_CARGA", carga_id: null, logrados: null, calificados: null, sin_evidencia: null,
+  pct_sobre_calificados: null, promedio_nivel: null, en_meta: null,
+};
+
+export const indicadorDelResumen61: IndicadorDelResumen = {
+  so: 6, pi: "6.1", nivel_esperado: 3, meta_pct: 80.0, provisional: false,
+  curso: {
+    estudiantes_por_nivel: [3, 7, 13, 10], logrados: 23, calificados: 33, sin_evidencia: 1, total: 34,
+    pct_sobre_calificados: 69.7, promedio_nivel: 2.91, en_meta: false,
+  },
+  conteo_secciones: { total: 4, publicadas: 3, en_meta: 1, debajo_de_la_meta: 2, sin_dato: 1 },
+  secciones: [
+    seccionDeResumen(21, "701", 31, 7, 10, 70.0, 2.9, false),
+    seccionDeResumen(22, "702", 32, 9, 10, 90.0, 3.3, true),
+    seccionDeResumen(23, "703", 33, 7, 13, 53.8, 2.62, false, { sin_evidencia: 1 }),
+    seccion704SinCarga,
+  ],
+};
+
+export const resumen5643: ResumenCurso = {
+  periodo: "2026-1",
+  asignatura: { codigo: "5643", nombre: "Química General" },
+  indicadores: [indicadorDelResumen61],
+};
+
+/** La ruta 21 de la coordinación del curso, con un solo curso. */
+export const cursosDeQuimica: CursosDelResumen = {
+  periodo: "2026-1",
+  cursos: [{ codigo: "5643", nombre: "Química General" }],
+};
+
+/** La ruta 21 de la coordinación de la carrera de Ambiental en 2026-2, con dos cursos. */
+export const cursosDeAmbiental: CursosDelResumen = {
+  periodo: "2026-2",
+  cursos: [
+    { codigo: "450002", nombre: "Principios de Ingeniería Sostenible" },
+    { codigo: "450010", nombre: "Gestión Sostenible de Residuos" },
   ],
 };
