@@ -564,6 +564,7 @@ La spec 014 del Back (US-119 a US-123, aprobada el 2026-12-05) cambia los valore
 - **Encabezado.** Blanco y de ancho completo, con el logo `public/logo-ulima.svg` como `<img>` sin enlace ni foco, el nombre del sistema y el menú en mayúsculas por CSS y la pantalla actual subrayada en `marca`. La página lleva un borde `marca` arriba en el celular y a la izquierda desde 768 px.
 - **Controles y mensajes.** El botón principal es naranja con negrita y el secundario blanco con borde oscuro, los dos en minúscula normal (J-91). Mensajes, espera y tarjetas de estado llevan un borde completo del color de su tono, sin barra lateral.
 - **Tablas y gráficos.** Las cabeceras `thead th` van en mayúsculas de 12 px por una regla de `@layer base`. El fondo de las barras pasa a #E6E6E6, y la línea de la meta de P8 lleva un contorno blanco para verse sobre el tramo azul. Los colores de los datos no cambian (J-92).
+- **Corrección de P4 (2026-12-05).** La barra del logro de «Cómo va su sección» usa el token `dato` (#1E3A8A), el azul del tramo del curso de P8, porque el token `institucional` pasó a ser el naranja de la acción (J-92). Las cabeceras de esa tabla bajan de línea y sus celdas llevan 8 px de relleno lateral, así que a 1100 px la tabla cabe entera, con la meta y el estado a la vista.
 - **P7.** `src/pantallas/Avance.tsx` no cambia, porque lo cambia la rama de la spec 012. P7 toma la identidad por los tokens.
 
 ### 14.2 Pruebas

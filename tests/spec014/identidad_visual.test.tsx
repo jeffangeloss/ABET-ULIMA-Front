@@ -252,6 +252,21 @@ describe("US-122 · Tablas y gráficos que conservan su significado", () => {
     }
   });
 
+  it("La barra del logro de P4 usa el azul de los datos y no el naranja de la acción", () => {
+    // Corrección del 2026-12-05: la 014 la pintaba con el token del botón, que pasó del azul al naranja (J-92).
+    render(<ComoVaSuSeccion datos={indicadores410} />);
+    const rellenos = Array.from(document.querySelectorAll<HTMLElement>("[data-barra] > span"));
+    expect(rellenos.length).toBeGreaterThan(0);
+    for (const relleno of rellenos) {
+      expect(relleno.className.split(/\s+/)).toContain("bg-dato");
+      expect(relleno.className).not.toMatch(/bg-(institucional|marca)\b/);
+    }
+    // El mismo azul del tramo del curso de P8, que contrasta al menos 3 a 1 con el fondo de la barra.
+    expect(tokens.dato).toBe(TRAMOS.esperado);
+    expect(paresDeComponente).toContainEqual(["dato", "linea"]);
+    expect(razonDeContraste(tokens.dato, tokens.linea)).toBeGreaterThanOrEqual(3);
+  });
+
   it("La línea de la meta se ve sobre cualquier tramo de la barra de P8", async () => {
     expect(razonDeContraste(COLORES.meta, TRAMOS.esperado)).toBeCloseTo(1.72, 1);
     simularApi({
