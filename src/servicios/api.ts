@@ -297,7 +297,7 @@ export interface LibroDescargado {
 
 /**
  * Spec 013. Pide el R-17 de una carga con fetch y credenciales, para que el 422 de una sección que no cabe en la plantilla
- * (más de 142 mediciones) y los demás errores lleguen como ErrorApi y P4 los diga sin dejar la aplicación, que es lo que
+ * (más de cinco PI) y los demás errores lleguen como ErrorApi y P4 los diga sin dejar la aplicación, que es lo que
  * hace un enlace directo con la respuesta JSON. Un 200 que no es un libro de Excel no se entrega como archivo.
  */
 export async function descargarR17(cargaId: number): Promise<LibroDescargado> {

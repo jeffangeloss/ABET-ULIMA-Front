@@ -6,14 +6,17 @@ import type { Rol } from "../servicios/tipos";
 import { Mensaje } from "./Mensaje";
 
 const MSG_SIN_RESPUESTA = "El servicio no respondió. Intente de nuevo.";
+const TEXTO_PREPARANDO = "Preparando R-17…";
 
 /**
  * Enlace de descarga del R-17 de una carga. Si el carga_id de la respuesta no es un entero positivo, urlR17 lanza
  * ErrorApi y el enlace no aparece, para que el resto de la pantalla siga sin una ruta fuera de /api/cargas/.
  *
  * Spec 013. El clic simple pide el libro con fetch y lo guarda con el nombre de la API, y un error (el 422 de una sección que
- * pasa de 142 mediciones, un 409 u otro) se dice dentro de la pantalla en vez de reemplazar la aplicación por el JSON. El
- * clic con Ctrl, Mayús, Alt o Meta, o con otro botón, queda para el navegador, y el href sigue siendo el de siempre.
+ * no cabe en la plantilla, un 409 u otro) se dice dentro de la pantalla en vez de reemplazar la aplicación por el JSON. El
+ * clic con Ctrl, Mayús, Alt o Meta, o con otro botón, queda para el navegador, y el href sigue siendo el de siempre. Mientras
+ * el Back arma el libro, el enlace dice «Preparando R-17…» y lleva aria-busy y aria-disabled, y los clics siguientes se
+ * ignoran.
  */
 export function EnlaceR17({ cargaId, className, rol, children }: { cargaId: number | null; className: string; rol: Rol; children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
@@ -45,8 +48,14 @@ export function EnlaceR17({ cargaId, className, rol, children }: { cargaId: numb
 
   return (
     <>
-      <a className={className} href={ruta} onClick={(e) => void descargar(e)}>
-        {children}
+      <a
+        className={className}
+        href={ruta}
+        aria-busy={pidiendo || undefined}
+        aria-disabled={pidiendo || undefined}
+        onClick={(e) => void descargar(e)}
+      >
+        {pidiendo ? TEXTO_PREPARANDO : children}
       </a>
       {error !== null && <Mensaje tipo="error">{error}</Mensaje>}
     </>

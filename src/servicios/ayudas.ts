@@ -130,11 +130,11 @@ export const CORREGIR_SIN_FILAS_ACEPTADAS =
   "pida uno corregido a quien prepara el export de su curso.";
 
 /**
- * Spec 013. P4 con el 422 de la ruta 7, una sección con más de 142 mediciones, que no cabe en la plantilla del R-17. El
- * profesor escribe a la coordinación de su carrera, y la coordinación solo lee el motivo.
+ * Spec 013. P4 con el 422 de la ruta 7, que el Back responde solo para un plan de más de cinco PI, el único caso que no cabe
+ * en la plantilla del R-17 (ya no rige un tope de mediciones). El texto no lleva cifras. El profesor escribe a la
+ * coordinación de su carrera, y la coordinación solo lee el motivo.
  */
-export const R17_SUPERA_PLANTILLA =
-  "El R-17 de esta sección no se puede generar con la plantilla, porque pasa de 142 mediciones.";
+export const R17_SUPERA_PLANTILLA = "El R-17 de esta sección no cabe en la plantilla.";
 export const R17_SUPERA_PLANTILLA_PROFESOR = `${R17_SUPERA_PLANTILLA} Escriba a la coordinación de su carrera.`;
 
 /** Texto de P4 bajo el consejo de una carga PUBLICADA, que remite al reemplazo de P5 sin botón propio (J-53). */

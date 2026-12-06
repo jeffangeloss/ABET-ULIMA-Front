@@ -13,7 +13,7 @@ Todos los ejemplos usan datos inventados. El correo docente.ambiental@example.in
 ## 1. Columna en Blackboard
 
 1. El plan de medición de la sección pide una columna por cada PI del curso. El de la sección 410 del curso 450002 tiene cinco: 4.1, 4.2, 5.1, 5.2 y 5.3.
-2. En el Centro de calificaciones se crea una columna por cada PI del plan. El nombre es exactamente `ABET SO` seguido del código del PI, por ejemplo `ABET SO5.1`, y después un espacio y el corchete que Blackboard agrega solo. La pantalla «Subir export» lo recuerda con «En Blackboard, una columna por PI, con el nombre ABET SO5.1.».
+2. En el Centro de calificaciones se crea una columna por cada PI del plan. El nombre es exactamente `ABET SO` seguido del código del PI, por ejemplo `ABET SO5.1`, y después un espacio y el corchete que Blackboard agrega solo. La pantalla «Subir export» lo recuerda, en la sección 410, con «En Blackboard, una columna por PI, con el nombre ABET SO4.1, ABET SO4.2, ABET SO5.1, ABET SO5.2 y ABET SO5.3.».
 3. El nombre no lleva guiones ni palabras entre el código y el corchete, porque el lector reconoce la columna por el código al comienzo del nombre. Un nombre como `PI 2.1 Proyecto` o `ABET-SO5.1` no es reconocido, y su columna queda fuera de la medición.
 4. La columna es de tipo puntos, con 4 puntos, y se califica con notas de 1 a 4, un entero por estudiante.
 5. Si un estudiante no tiene nota, su celda va vacía y nunca con 0. Un 0 o una nota fuera de 1 a 4 deja fuera la fila completa del estudiante, también de los otros PI. Una nota mayor que 4, como las de una escala de 20 o de 100, se rechaza en su fila.
@@ -54,17 +54,17 @@ Si no tiene contraseña o la olvidó, la pantalla dice «Si no tiene contraseña
 
 El sistema abre «Resultado de la carga». La línea «Estado de la carga: Publicada» confirma que la medición quedó registrada. Si una fila se rechaza, la tabla «Rechazos» dice la fila, el PI y el motivo. Un 0 o una nota fuera de la escala de 1 a 4 deja fuera la fila completa, también de los otros PI.
 
-La sección «Cómo va su sección» trae una tarjeta por cada PI del plan, en la lista «La meta de cada PI». Cada tarjeta dice si el PI «Llegó a la meta de 80 %» o «No llegó a la meta de 80 %», cuántos estudiantes alcanzaron el nivel esperado y cuántos faltaron o sobraron para la meta, y dibuja un cuadrito por estudiante calificado. La leyenda de los cuadritos dice «Lleno, llegó al nivel esperado», «Con borde doble, le faltó para la meta», «Vacío, no llegó» y «Borde grueso, ahí se cumple la meta». Un PI sin notas no muestra cuadritos, y un estudiante sin evidencia no entra en el porcentaje de ese PI.
+La sección «Cómo va su sección» trae una tarjeta por cada PI del plan. Cada tarjeta dice si el PI «Llegó a la meta de 80 %» o «No llegó a la meta de 80 %», cuántos estudiantes alcanzaron el nivel esperado y cuántos faltaron o sobraron para la meta, y dibuja un cuadrito por estudiante calificado. La leyenda de los cuadritos dice «Lleno, llegó al nivel esperado», «Con borde doble, le faltó para la meta», «Vacío, no llegó» y «Borde grueso, ahí se cumple la meta». Un PI sin notas no muestra cuadritos, y un estudiante sin evidencia no entra en el porcentaje de ese PI.
 
 ### 3.4 Declarar el análisis y descargar el R-17
 
 El análisis se declara antes de descargar el R-17. El sistema arma el R-17 con la causa probable y la acción de mejora de cada PI, así que, mientras falta la declaración, el botón de descarga aparece deshabilitado y la pantalla dice «El R-17 se habilita cuando registre y declare la causa y la acción de cada indicador.».
 
-1. En «Análisis por indicador» se escribe, en cada PI, la «Causa probable» y la «Acción de mejora».
+1. En «Análisis por indicador» se escribe un texto en los dos campos de cada PI. En un PI que no llegó a la meta, los campos son «Causa probable» y «Acción de mejora». En un PI que llegó a la meta, son «Causa del logro» y «Buena práctica que conviene mantener o compartir». Un PI sin notas no pide texto.
 2. Se pulsa «Guardar declaración».
 3. Se pulsa «Descargar R-17». El archivo se guarda en la carpeta de descargas del navegador, sin salir de la pantalla.
 
-El R-17 admite como máximo 142 mediciones, una por estudiante y por PI. Con los cinco PI de este plan, una sección de 28 estudiantes con sus cinco notas llega a 140 y cabe, y una de 29 llega a 145 y no cabe. Si la sección supera el tope, la pantalla dice «El R-17 de esta sección no se puede generar con la plantilla, porque pasa de 142 mediciones.» y se escribe a la coordinación de su carrera, porque la medición queda publicada pero su R-17 no se puede descargar.
+Si el sistema no puede armar el R-17 de la sección con la plantilla, la pantalla dice «El R-17 de esta sección no cabe en la plantilla.» y se escribe a la coordinación de su carrera, porque la medición queda publicada pero su R-17 no se puede descargar. Mientras el sistema arma el libro, el enlace dice «Preparando R-17…» y los clics siguientes se ignoran hasta que termina.
 
 ### 3.5 Resultado provisional
 

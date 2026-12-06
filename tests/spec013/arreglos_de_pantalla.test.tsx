@@ -12,11 +12,11 @@ import { constanciaLimpia, usuarioCoordinador } from "../respuestas";
 
 // Arreglos de pantalla de la spec 013 para el profesor de la sección 410 de Ambiental con la versión 0.4.0. Solo datos
 // inventados. La ruta 7 es GET /api/cargas/{id}/r17.xlsx (contrato, sección 9), y su 422 es «La sección supera las filas de
-// la plantilla del R-17.» (abet_carga/r17.py del Back, tope de 142 mediciones).
+// la plantilla del R-17.» (abet_carga/r17.py del Back, que hoy lo da solo para un plan de más de cinco PI).
 
 const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 const RUTA_R17 = "/api/cargas/7/r17.xlsx";
-const SUPERA = "El R-17 de esta sección no se puede generar con la plantilla, porque pasa de 142 mediciones.";
+const SUPERA = "El R-17 de esta sección no cabe en la plantilla.";
 const ESCRIBA = "Escriba a la coordinación de su carrera.";
 
 function libro(nombre = "R017_450002_410_2026-2_PROVISIONAL.xlsx"): Response {
@@ -135,7 +135,7 @@ describe("P4 · «Descargar R-17» no saca al profesor de la aplicación", () =>
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("con más de 142 mediciones, el 422 dice que no cabe en la plantilla y a quién escribir, dentro de la pantalla", async () => {
+  it("el 422 dice, sin cifras, que no cabe en la plantilla y a quién escribir, dentro de la pantalla", async () => {
     montarP4(() => falla(422, "La sección supera las filas de la plantilla del R-17."));
     const enlace = await screen.findByRole("link", { name: "Descargar R-17" });
     expect(fireEvent.click(enlace)).toBe(false);
@@ -147,6 +147,9 @@ describe("P4 · «Descargar R-17» no saca al profesor de la aplicación", () =>
     expect(URL.createObjectURL).not.toHaveBeenCalled();
     // El texto crudo de la API no se muestra.
     expect(document.body).not.toHaveTextContent("La sección supera las filas");
+    // Ya no rige el tope de 142 mediciones ni de 28 estudiantes: el texto no trae cifras ni nombra una sola causa.
+    expect((alerta.textContent ?? "").replaceAll("R-17", "")).not.toMatch(/\d/);
+    expect(alerta).not.toHaveTextContent(/mediciones|estudiantes|cinco PI/);
   });
 
   it("la coordinación recibe el mismo motivo sin que se le mande a escribirse a sí misma", async () => {
@@ -168,11 +171,60 @@ describe("P4 · «Descargar R-17» no saca al profesor de la aplicación", () =>
     expect(guardados).toEqual([]);
   });
 
-  it("una página HTML de Vercel o una caída de la red dicen que el servicio no respondió", async () => {
+  it("una página HTML de Vercel dice que el servicio no respondió", async () => {
     montarP4(() => new Response("<html>Bad Gateway</html>", { status: 502, headers: { "content-type": "text/html" } }));
     fireEvent.click(await screen.findByRole("link", { name: "Descargar R-17" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("El servicio no respondió. Intente de nuevo.");
     expect(document.body).not.toHaveTextContent("Bad Gateway");
+  });
+
+  it("una caída de la red dice que el servicio no respondió y el enlace sigue", async () => {
+    const { falso } = simularApi({ "GET /api/cargas/7/indicadores": json(404, { detail: "Not Found" }) });
+    const base = falso.getMockImplementation()!;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (entrada: RequestInfo | URL, init?: RequestInit) => {
+        if (String(entrada) === RUTA_R17) throw new TypeError("Failed to fetch");
+        return base(entrada, init);
+      }),
+    );
+    render(<ResultadoCarga cargaId={7} rol="PROFESOR" constanciaInicial={constanciaLimpia} alVolver={vi.fn()} />);
+    fireEvent.click(await screen.findByRole("link", { name: "Descargar R-17" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("El servicio no respondió. Intente de nuevo.");
+    expect(screen.getByRole("link", { name: "Descargar R-17" })).toHaveAttribute("href", RUTA_R17);
+    expect(guardados).toEqual([]);
+  });
+
+  it("mientras se arma el libro, el enlace avisa que trabaja y conserva su href, y al terminar vuelve a su texto", async () => {
+    let entregar: (r: Response) => void = () => undefined;
+    const pedidos = montarP4(() => new Promise<Response>((resolver) => (entregar = resolver)));
+    const enlace = await screen.findByRole("link", { name: "Descargar R-17" });
+    expect(enlace).not.toHaveAttribute("aria-busy");
+    expect(enlace).not.toHaveAttribute("aria-disabled");
+    fireEvent.click(enlace);
+    const ocupado = await screen.findByRole("link", { name: "Preparando R-17…" });
+    expect(ocupado).toHaveAttribute("aria-busy", "true");
+    expect(ocupado).toHaveAttribute("aria-disabled", "true");
+    expect(ocupado).toHaveAttribute("href", RUTA_R17);
+    expect(pedidos).toHaveLength(1);
+    entregar(libro());
+    const libre = await screen.findByRole("link", { name: "Descargar R-17" });
+    expect(libre).not.toHaveAttribute("aria-busy");
+    expect(libre).not.toHaveAttribute("aria-disabled");
+    expect(guardados).toHaveLength(1);
+  });
+
+  it("un segundo clic mientras el libro se arma no pide otro", async () => {
+    let entregar: (r: Response) => void = () => undefined;
+    const pedidos = montarP4(() => new Promise<Response>((resolver) => (entregar = resolver)));
+    const enlace = await screen.findByRole("link", { name: "Descargar R-17" });
+    // Los dos clics cancelan la navegación, y solo el primero pide el libro.
+    expect(fireEvent.click(enlace)).toBe(false);
+    expect(fireEvent.click(enlace)).toBe(false);
+    expect(pedidos).toHaveLength(1);
+    entregar(libro());
+    await waitFor(() => expect(guardados).toHaveLength(1));
+    expect(pedidos).toHaveLength(1);
   });
 
   it("un reintento con éxito quita el error anterior", async () => {
@@ -186,7 +238,7 @@ describe("P4 · «Descargar R-17» no saca al profesor de la aplicación", () =>
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("un clic con Ctrl o Mayús conserva el comportamiento del enlace y no pide nada", async () => {
+  it("un clic con Ctrl, Mayús, Meta o Alt, o con el botón central, conserva el comportamiento del enlace y no pide nada", async () => {
     const pedidos = montarP4(() => libro());
     const enlace = await screen.findByRole("link", { name: "Descargar R-17" });
     // Con un modificador, el navegador abre el enlace donde el usuario lo pide: la aplicación no lo cancela y no usa fetch.
@@ -200,8 +252,10 @@ describe("P4 · «Descargar R-17» no saca al profesor de la aplicación", () =>
     fireEvent.click(enlace, { ctrlKey: true });
     fireEvent.click(enlace, { shiftKey: true });
     fireEvent.click(enlace, { metaKey: true });
+    fireEvent.click(enlace, { altKey: true });
+    fireEvent.click(enlace, { button: 1 });
     document.removeEventListener("click", anotar);
-    expect(llegaron).toEqual([false, false, false]);
+    expect(llegaron).toEqual([false, false, false, false, false]);
     expect(pedidos).toEqual([]);
   });
 });

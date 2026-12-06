@@ -83,17 +83,18 @@ describe("US-118, guía del profesor de Ambiental verificada contra el Front y e
     expect(guia).toMatch(/su celda va vacía y nunca con 0/);
     expect(guia).toMatch(/Un 0 o una nota fuera de 1 a 4 deja fuera la fila completa del estudiante/);
     expect(guia).toMatch(/Cuando el rechazo empieza con esas palabras, se revisa primero el nombre de la columna/);
-    // El plan de la 410 tiene cinco PI, y el R-17 tiene tope de 142 mediciones (28 estudiantes caben y 29 no).
+    // El plan de la 410 tiene cinco PI. El Back amplía la tabla del R-17, y la guía ya no cita un tope de mediciones ni de estudiantes.
     expect(guia).toContain("4.1, 4.2, 5.1, 5.2 y 5.3");
-    expect(guia).toMatch(/142 mediciones/);
-    expect(28 * 5).toBeLessThanOrEqual(142);
-    expect(29 * 5).toBeGreaterThan(142);
-    expect(guia).toContain("«El R-17 de esta sección no se puede generar con la plantilla, porque pasa de 142 mediciones.»");
+    expect(guia).not.toMatch(/142|28 estudiantes|29 estudiantes|tope de mediciones/);
+    expect(guia).toContain("«El R-17 de esta sección no cabe en la plantilla.»");
+    expect(guia).toMatch(/se escribe a la coordinación de su carrera/);
+    expect(guia).toContain("«Preparando R-17…»");
     // Declarar va antes de descargar, y el botón aparece deshabilitado hasta declarar. P2 no ofrece la descarga.
     expect(guia).toMatch(/botón de descarga aparece deshabilitado/);
     expect(guia).toMatch(/«Mis secciones» no ofrece la descarga del R-17/);
     // Las tarjetas de la meta de P4.
-    expect(guia).toContain("«La meta de cada PI»");
+    expect(guia).toMatch(/una tarjeta por cada PI del plan/);
+    expect(guia).not.toContain("«La meta de cada PI»");
     expect(guia).toContain("«Cómo va su sección»");
     // Lo que la guía dice del nombre y de la celda es lo mismo que dice P3 en «Antes de subir».
     const antes = lineasAntesDeSubir(["4.1", "4.2", "5.1", "5.2", "5.3"]).join("\n");
@@ -101,6 +102,14 @@ describe("US-118, guía del profesor de Ambiental verificada contra el Front y e
     expect(antes).toMatch(/tipo puntos, con 4 puntos/);
     expect(antes).toMatch(/deje su celda vacía y no escriba 0/);
     expect(antes).toMatch(/No lleve guion ni palabras entre el código y el corchete/);
+    // La primera línea de «Antes de subir» de la 410 lista todos los PI del plan, y la guía la cita completa y no con un solo PI.
+    expect(guia).toContain(`«${lineasAntesDeSubir(["4.1", "4.2", "5.1", "5.2", "5.3"])[0]}»`);
+    // En la declaración, la guía dice los rótulos de un PI que no llegó a la meta, los de uno que llegó y el PI sin notas.
+    expect(guia).toContain("«Causa probable»");
+    expect(guia).toContain("«Acción de mejora»");
+    expect(guia).toContain("«Causa del logro»");
+    expect(guia).toContain("«Buena práctica que conviene mantener o compartir»");
+    expect(guia).toMatch(/un PI sin notas no pide texto/i);
     // Lo que la guía ya no dice.
     expect(guia).not.toMatch(/versión de prueba/i);
     expect(antes).not.toMatch(/otro puntaje máximo/);
