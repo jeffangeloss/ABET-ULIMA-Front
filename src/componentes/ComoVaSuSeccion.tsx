@@ -23,7 +23,7 @@ function Logro({ indicador }: { indicador: IndicadorDeCarga }) {
     <span className="flex min-w-24 items-center gap-2">
       <span>{porcentaje(pct)}</span>
       <span data-barra aria-hidden="true" className="block h-2 w-12 shrink-0 rounded bg-linea">
-        <span className="block h-2 rounded bg-institucional" style={{ width: `${Math.min(100, Math.max(0, pct))}%` }} />
+        <span className="block h-2 rounded bg-dato" style={{ width: `${Math.min(100, Math.max(0, pct))}%` }} />
       </span>
     </span>
   );
@@ -33,22 +33,22 @@ function Fila({ indicador: i }: { indicador: IndicadorDeCarga }) {
   const sinDato = i.semaforo === "SIN_DATO";
   return (
     <tr className="border-b border-linea align-top last:border-b-0">
-      <th scope="row" className="px-3 py-2 text-left font-semibold whitespace-nowrap">
+      <th scope="row" className="px-2 py-2 text-left font-semibold whitespace-nowrap">
         {i.pi}
       </th>
       {i.estudiantes_por_nivel.map((n, k) => (
-        <td key={k} className="px-3 py-2 text-right">
+        <td key={k} className="px-2 py-2 text-right">
           {n}
         </td>
       ))}
-      <td className="px-3 py-2 whitespace-nowrap">{i.logrados === null ? SIN_DATO : fraccion(i.logrados, i.calificados)}</td>
+      <td className="px-2 py-2 whitespace-nowrap">{i.logrados === null ? SIN_DATO : fraccion(i.logrados, i.calificados)}</td>
       {/* Un PI sin calificaciones no escribe el 0,0 % sobre el total, que se leería como un logro de cero. */}
-      <td className="px-3 py-2 whitespace-nowrap">{sinDato || i.pct_sobre_total === null ? SIN_DATO : porcentaje(i.pct_sobre_total)}</td>
-      <td className="px-3 py-2 whitespace-nowrap">
+      <td className="px-2 py-2 whitespace-nowrap">{sinDato || i.pct_sobre_total === null ? SIN_DATO : porcentaje(i.pct_sobre_total)}</td>
+      <td className="px-2 py-2 whitespace-nowrap">
         <Logro indicador={i} />
       </td>
-      <td className="px-3 py-2 whitespace-nowrap">{i.meta_pct === null ? SIN_DATO : porcentaje(i.meta_pct)}</td>
-      <td className="px-3 py-2">
+      <td className="px-2 py-2 whitespace-nowrap">{i.meta_pct === null ? SIN_DATO : porcentaje(i.meta_pct)}</td>
+      <td className="px-2 py-2">
         <span className="flex items-center gap-2">
           <span data-luz={i.semaforo} aria-hidden="true" className={`inline-block size-3 shrink-0 rounded-full ${LUZ[i.semaforo]}`} />
           <span>{textoDelEstado(i)}</span>
@@ -82,7 +82,7 @@ export function ComoVaSuSeccion({ datos }: { datos: IndicadoresCarga }) {
             <tr className="border-b border-borde-campo">
               {["PI", "Nivel 1", "Nivel 2", "Nivel 3", "Nivel 4", "Logran / calificados", "% sobre el total", "Logro", "Meta", "Estado"].map(
                 (c) => (
-                  <th key={c} scope="col" className="px-3 py-2 font-semibold whitespace-nowrap">
+                  <th key={c} scope="col" className="px-2 py-2 align-bottom font-semibold">
                     {c}
                   </th>
                 ),

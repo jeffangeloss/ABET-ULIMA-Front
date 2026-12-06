@@ -60,6 +60,7 @@ export const paresDeComponente: ReadonlyArray<readonly [marca: string, fondo: st
   ["foco", "papel"],
   ["marca", "superficie"],
   ["institucional", "superficie"],
+  ["dato", "linea"],
   ["ocre", "superficie"],
   ["ocre", "papel"],
   ["hecho-texto", "superficie"],

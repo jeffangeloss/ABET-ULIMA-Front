@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-05
-- **Rama de trabajo**: `feat/014-identidad-visual-ulima` desde `develop` (b0fa302), en el worktree `wt/front-014`, con la identidad visual de la Universidad de Lima de la spec 014 del Back, aprobada por Jefferson el 2026-12-05. Empujada el 2026-12-05 con su permiso, con el PR #48 en borrador hacia `develop`
+- **Rama de trabajo**: `fix/014-barra-logro-p4` desde `develop` (b0b598b), en el worktree `wt/front-014-fix`, con la corrección de la barra del logro y el ancho de la tabla de P4. Commit local y sin push
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main` (PR #31) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (6eb421c) y la 0.1.0 (0d693b9)
-- **Último cambio**: la identidad visual de la Universidad de Lima en P1 a P8 (spec 014, US-119 a US-123), con el logo oficial saneado, ADR-013 y la sección 14 de `docs/01-arquitectura/frontend.md`
-- **En curso**: el PR #48 en borrador, que espera el fin de la congelación de `develop` el 12-12-2026 (J-56 y J-81) y la confirmación del logo (D-71)
-- **Siguiente paso**: fusionar el PR #48 hacia `develop` solo con el permiso de Jefferson y no antes del 12-12-2026 y en el orden 012, 013 y 014 con rebase (J-94), con D-71 confirmada. Después de la 012, volver a capturar P7 (T062)
+- **Último cambio**: la corrección de la tabla «Cómo va su sección» de P4 tras la spec 014, con la barra del logro en el token `dato` y la tabla entera a 1100 px
+- **En curso**: el permiso de Jefferson para subir `fix/014-barra-logro-p4`; la spec 014 ya está en `develop` (PR #48, b0b598b) desde el 2026-12-05, antes del fin de la congelación, con su autorización
+- **Siguiente paso**: subir la corrección por PR hacia `develop` con el permiso de Jefferson. Después de la 012, volver a capturar P7 (T062), y D-71 sigue abierta
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main`, PR #46, sin migraciones y con la rama principal de Neon en V1_11)
 
@@ -36,6 +36,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-05 21:15 (Lima) · fix/014-barra-logro-p4 · Barra del logro y ancho de la tabla de P4
+
+- Quién: Claude Code (Opus), sin subagentes, a pedido de Jefferson («Sí, corrígelos») tras revisar la 014 con las reglas de diseño limpio de la skill `ui-con-nombre`.
+- Qué cambió: `src/index.css` suma el token `dato` (#1E3A8A); `ComoVaSuSeccion.tsx` pinta con él la barra del logro, deja bajar de línea las cabeceras y usa 8 px de relleno lateral en la tabla; `estilos.ts` suma el par `dato` contra `linea`; una prueba en `tests/spec014/identidad_visual.test.tsx` y otra en `e2e/identidad_ulima.spec.ts`; `CHANGELOG.md` y la sección 14 de `docs/01-arquitectura/frontend.md`.
+- Por qué: la 014 pintó la barra con el token `institucional`, que pasó del azul al naranja del botón, contra J-92, y sus cabeceras en mayúsculas ensancharon la tabla hasta cortar la barra a 1100 px. Las dos fallas son de la construcción de US-122 y no cambian la spec.
+- Lo que debe hacer, cómo se probó: las dos pruebas nuevas fallaron antes del arreglo (la barra con `bg-institucional` y la tabla de 944 px en una región de 734) y pasan después, con la tabla de 734 px. `npm run build` sale 0, `npx vitest run` da 29 archivos con 441 aprobadas y 1 `todo`, `PUERTO_VISUAL=5222 npx playwright test e2e/identidad_ulima.spec.ts e2e/visual.spec.ts` da 29 passed y `bash scripts/preflight.sh` no falla.
+- Lo que no debe hacer, cómo se probó: la barra no usa `institucional` ni `marca`, los nombres de las cabeceras y sus mayúsculas de 12 px no cambian (spec 005 y US-122 en verde), ningún texto cambia y el token nuevo no reintroduce el azul de antes (#1F3B5C).
+- Correcciones: el primer comentario del token nombraba el color en palabras y la prueba de la 014, que veta esa palabra en `index.css`, lo detectó.
+- Cómo se reporta: CHANGELOG («Corregido»), este registro y el PR hacia `develop`.
+- Pendiente y siguiente paso: subir con el permiso de Jefferson. Siguen fuera de esta corrección las filas alternadas, las columnas escondidas de P8 en celular y el encabezado en celular.
 
 ### 2026-12-05 21:02 (Lima) · feat/014-identidad-visual-ulima · Push y PR en borrador de la spec 014
 

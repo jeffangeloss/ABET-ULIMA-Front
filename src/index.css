@@ -21,6 +21,8 @@
   --color-foco: #1a5fd0;
   --color-ocre: #b26a00;
   --color-marca: #ff5117;
+  /* El color de los datos en la barra del logro de P4, igual al tramo del curso de P8 (J-92). Nunca es acción. */
+  --color-dato: #1e3a8a;
 
   --color-ahora-texto: #6e3f00;
   --color-ahora-fondo: #fdf1dc;
