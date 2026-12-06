@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-05
-- **Rama de trabajo**: `feat/014-identidad-visual-ulima` desde `develop` (b0fa302), en el worktree `wt/front-014`, con la identidad visual de la Universidad de Lima de la spec 014 del Back, aprobada por Jefferson el 2026-12-05. Commit local y sin push
+- **Rama de trabajo**: `feat/014-identidad-visual-ulima` desde `develop` (b0fa302), en el worktree `wt/front-014`, con la identidad visual de la Universidad de Lima de la spec 014 del Back, aprobada por Jefferson el 2026-12-05. Empujada el 2026-12-05 con su permiso, con el PR #48 en borrador hacia `develop`
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main` (PR #31) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (6eb421c) y la 0.1.0 (0d693b9)
 - **Último cambio**: la identidad visual de la Universidad de Lima en P1 a P8 (spec 014, US-119 a US-123), con el logo oficial saneado, ADR-013 y la sección 14 de `docs/01-arquitectura/frontend.md`
-- **En curso**: el permiso de Jefferson para empujar la rama y abrir el PR en borrador; `develop` sigue congelada hasta el 12-12-2026 (J-56 y J-81)
-- **Siguiente paso**: con el permiso de Jefferson, empujar `feat/014-identidad-visual-ulima` y abrir el PR en borrador hacia `develop`, sin fusionar antes del 12-12-2026 y en el orden 012, 013 y 014 con rebase (J-94), con D-71 confirmada. Después de la 012, volver a capturar P7 (T062)
+- **En curso**: el PR #48 en borrador, que espera el fin de la congelación de `develop` el 12-12-2026 (J-56 y J-81) y la confirmación del logo (D-71)
+- **Siguiente paso**: fusionar el PR #48 hacia `develop` solo con el permiso de Jefferson y no antes del 12-12-2026 y en el orden 012, 013 y 014 con rebase (J-94), con D-71 confirmada. Después de la 012, volver a capturar P7 (T062)
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main`, PR #46, sin migraciones y con la rama principal de Neon en V1_11)
 
@@ -36,6 +36,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-05 21:02 (Lima) · feat/014-identidad-visual-ulima · Push y PR en borrador de la spec 014
+
+- Quién: Claude Code (Opus), con el permiso de Jefferson en el chat («Sí, empuja»). Sin subagentes.
+- Qué cambió: `feat/014-identidad-visual-ulima` está en GitHub y el PR #48 la propone en borrador hacia `develop`, enlazado con el PR #68 del Back. Este archivo actualiza «Punto actual». El código no cambia.
+- Por qué: T070 de `specs/014-identidad-visual-ulima/tasks.md` del Back.
+- Lo que debe hacer, cómo se probó: `gh pr view 48 --json isDraft,author` da borrador y autor `jeffangeloss`, y los commits van solo a su nombre. Los checks `secretos`, GitGuardian y Vercel pasan, y `pruebas` corre en la CI.
+- Lo que no debe hacer, cómo se probó: el PR no se fusiona ni tiene la fusión automática, porque es un borrador y `develop` sigue congelada hasta el 12-12-2026 (J-56 y J-81).
+- Correcciones: ninguna.
+- Cómo se reporta: el PR #48, el PR #68 del Back y este registro.
+- Pendiente y siguiente paso: D-71, T062 después de la 012 y la fusión después del 12-12-2026 en el orden 012, 013 y 014 con rebase (T071).
 
 ### 2026-12-05 20:56 (Lima) · feat/014-identidad-visual-ulima · Identidad visual de la Universidad de Lima (spec 014)
 
