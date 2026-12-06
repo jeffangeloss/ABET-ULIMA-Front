@@ -16,8 +16,8 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Rama de trabajo**: `feat/015-alumnos-para-la-meta` desde `develop` (00eec7d), en el worktree `wt/front-015`, con la construcción de la spec 015 del Back. Commits locales y sin push
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main` (PR #31) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (6eb421c) y la 0.1.0 (0d693b9)
 - **Último cambio**: la corrección de T039 de la spec 015: la marca de la meta pasa a una barra en el hueco a la derecha del cuadrito, que se ve sobre un cuadrito lleno y con colores forzados, y dos pruebas más firmes
-- **En curso**: la rama `feat/015-alumnos-para-la-meta` está subida, con el PR jeffangeloss/ABET-ULIMA-Front#50 en borrador hacia `develop` (y jeffangeloss/ABET-ULIMA-Back#70 en el otro repo), con la CI vigilada
-- **Siguiente paso**: fusionar en `develop` después del 12-12-2026 (J-56 y J-81), primero el Back, o antes solo con el «sí» de Jefferson dicho sabiendo que los profesores de Química verían las tarjetas nuevas; después, T045 (humo de P4 y P6 en la vista previa de `develop`) y T071
+- **En curso**: la rama `feat/015-alumnos-para-la-meta` está subida, con el PR jeffangeloss/ABET-ULIMA-Front#50 listo hacia `develop` y la CI vigilada. Jefferson autorizó el 2026-12-06 «Súbela, únela el 12», así que no se fusiona antes del 12-12-2026
+- **Siguiente paso**: el 12-12-2026, fusionar en el orden 012, 013 y 015, cada spec con el Back antes que el Front y puesta al día con `develop` antes de fusionar; después, T045 (humo de P4 y P6 en la vista previa de `develop`) y T071. Después de la 012, volver a capturar P7 (T062), y D-71 sigue abierta
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main`, PR #46, sin migraciones y con la rama principal de Neon en V1_11)
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-06 05:20 (Lima) · feat/015-alumnos-para-la-meta · Permiso de Jefferson para subir y unir el 12
+- Quién: Jefferson, por la sesión principal, con sus palabras «Súbela, únela el 12» y después «me iré a dormir trabaja sin aprobación mia por favor»; Claude Code como líder, sin subagentes
+- Qué cambió: «Punto actual» con el PR jeffangeloss/ABET-ULIMA-Front#50 listo, y no en borrador, y la fusión fijada para el 12-12-2026
+- Por qué: Jefferson ya sabía que `develop` está congelada hasta el 12-12 (J-56 y J-81) y que, si la spec entra antes, los profesores de Química verían las tarjetas nuevas
+- Lo que debe hacer, cómo se probó: la CI del PR, vigilada por la app
+- Lo que no debe hacer, cómo se probó: el PR no lleva fusión automática y nadie lo fusiona antes del 12-12-2026. Al ponerlo al día con `develop` después de la 012 y la 013 chocan `CHANGELOG.md` y `MEMORIA.md` (se conservan las dos entradas), `src/servicios/tipos.ts` (se conservan los tipos de las dos specs), la nota de estado de `docs/03-api/contrato.md` y `docs/01-arquitectura/frontend.md`, donde la 012 ya usa la sección 15, así que la de la 015 pasa a ser la 16 y se corrige su mención en `MASTER.md` y en `audit.md` del Back
+- Correcciones: el PR se abrió primero en borrador y se marcó listo con este permiso
+- Cómo se reporta: jeffangeloss/ABET-ULIMA-Front#50 y T070 y T071 de `specs/015-alumnos-para-la-meta/tasks.md` del Back
+- Pendiente y siguiente paso: la fusión del 12-12-2026, en el orden 012, 013 y 015
 
 ### 2026-12-06 05:05 (Lima) · feat/015-alumnos-para-la-meta · Rama subida y PR en borrador
 - Quién: Jefferson, con Claude Code como líder, sin subagentes. Jefferson escribió «me iré a dormir trabaja sin aprobación mia por favor»
