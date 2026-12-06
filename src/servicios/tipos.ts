@@ -154,6 +154,14 @@ export interface Indicador {
   meta_pct: number | null;
   /** Lo decide el Back con la regla del R-17. P6 no compara cifras. */
   en_meta: boolean | null;
+  /**
+   * Spec 015, J-96. El menor número de alumnos con que la sección llega a la meta, lo que le faltó y por cuánto la pasó,
+   * que el Back calcula con su función pura. Opcionales y con null, porque un Back anterior no los manda, y nulos si y solo
+   * si en_meta lo es. El Front no los compara ni los redondea (BR-RESULTADOS-20).
+   */
+  alumnos_para_la_meta?: number | null;
+  faltan_para_la_meta?: number | null;
+  pasa_la_meta_por?: number | null;
 }
 
 /** Spec 004. Una sección de GET /api/resultados, con su carga PUBLICADA o en SIN_CARGA. */
@@ -183,6 +191,15 @@ export interface Resultados {
  */
 export type Etapa = "SIN_PLAN" | "SIN_PROFESOR" | "CON_RECHAZO" | "SIN_CARGA" | "PUBLICADA";
 
+/** Spec 012, BR-AVANCE-06. Por qué el R-17 de una sección no está listo (contrato, sección 18.3). */
+export type MotivoR17 = "SIN_CARGA_PUBLICADA" | "DECLARACION_PENDIENTE" | "SUPERA_PLANTILLA";
+
+/** Spec 012, US-111. El campo aditivo r17 de cada sección de la ruta 17, con solo estas dos claves. `motivo` es null con `listo` verdadero. */
+export interface R17DeSeccion {
+  listo: boolean;
+  motivo: MotivoR17 | null;
+}
+
 /** Spec 007, US-64. Una sección de GET /api/avance (contrato, secciones 14.2 y 15.5). */
 export interface SeccionDeAvance {
   seccion_id: number;
@@ -193,6 +210,11 @@ export interface SeccionDeAvance {
   carga_id: number | null;
   /** US-66 de la spec 007. Existe solo si D-47 (Ambiental) o D-51 (Industrial) dicen que sí, y P7 todavía no lo muestra. */
   profesores?: string[];
+  /**
+   * Spec 012, US-111. Si el R-17 de la sección está listo y, si no, por qué (contrato, sección 18.3). La API siempre lo
+   * envía desde la spec 012. Es opcional para que un Back anterior no rompa P7, que sin él no ofrece el .zip.
+   */
+  r17?: R17DeSeccion;
 }
 
 /** Spec 007, US-64. Cuerpo de GET /api/avance, la ruta 17, con el alcance de secciones_visibles() (spec 008, US-79). */
@@ -227,6 +249,13 @@ export interface IndicadoresCarga {
   meta_pct: number | null;
   /** Nulo mientras CORTE_ROJO siga PENDIENTE, y entonces no hay banda ámbar (D-35). */
   corte_rojo_pct: number | null;
+  /**
+   * Spec 015, J-95. Alumnos cuya fila se rechazó por la nota (NIVEL_FUERA_DE_ESCALA o NIVEL_NO_NUMERICO) y filas rechazadas
+   * por el código (CODIGO_VACIO, CODIGO_INVALIDO o CODIGO_DUPLICADO), una vez por carga. Opcionales, porque un Back anterior
+   * no los manda.
+   */
+  alumnos_rechazados_por_nota?: number | null;
+  filas_rechazadas_por_codigo?: number | null;
   indicadores: IndicadorDeCarga[];
 }
 

@@ -7,7 +7,7 @@ import { Espera } from "../componentes/Espera";
 import { Mensaje } from "../componentes/Mensaje";
 import { TablaRechazos } from "../componentes/TablaRechazos";
 import { Titulo } from "../componentes/Titulo";
-import { boton, botonSecundario, tarjeta } from "../componentes/estilos";
+import { boton, botonSecundario, tarjeta, tarjetaConBorde } from "../componentes/estilos";
 import { ErrorApi, obtenerCarga, obtenerIndicadores, obtenerMejora } from "../servicios/api";
 import { consejosDeAvisos, queCorregir, REMISION_AL_REEMPLAZO } from "../servicios/ayudas";
 import { horaDeLima, resumenFilas } from "../servicios/formato";
@@ -39,12 +39,18 @@ interface Props {
 
 const MSG_SIN_RESPUESTA = "El servicio no respondió. Intente de nuevo.";
 
-/** Spec 005. Lo que P4 sabe de las rutas 13 y 14 de una carga PUBLICADA. */
-type Mejoras =
+/** Spec 005 y spec 015, J-97. Lo que P4 sabe de la ruta 13 de una carga PUBLICADA, que mueve «Cómo va su sección». */
+type Indicadores =
   | { tipo: "cargando" }
   | { tipo: "anterior" }
   | { tipo: "error"; detalle: string }
-  | { tipo: "lista"; datos: IndicadoresCarga; mejora: Mejora };
+  | { tipo: "lista"; datos: IndicadoresCarga };
+
+/** Spec 005 y spec 015, J-97. Lo que P4 sabe de la ruta 14, que mueve «Análisis por indicador» y no las tarjetas. */
+type Analisis = { tipo: "cargando" } | { tipo: "error"; detalle: string } | { tipo: "lista"; mejora: Mejora };
+
+/** Spec 015, US-125. Cajas del esqueleto, con el alto de las tarjetas de la meta, que son tres en la carga típica. */
+const CAJAS_DEL_ESQUELETO = 3;
 
 const ETIQUETA_ESTADO: Record<EstadoCarga, string> = {
   PUBLICADA: "Publicada",
@@ -55,11 +61,32 @@ const ETIQUETA_ESTADO: Record<EstadoCarga, string> = {
 
 /** Spec 008, US-81. Filete del estado, que acompaña a la palabra escrita y nunca la reemplaza. */
 const BORDE_DEL_ESTADO: Record<EstadoCarga, string> = {
-  PUBLICADA: "border-l-hecho-texto",
-  RECHAZADA: "border-l-error-borde",
-  EN_CURSO: "border-l-institucional",
-  REEMPLAZADA: "border-l-borde-campo",
+  PUBLICADA: "border-hecho-texto",
+  RECHAZADA: "border-error-borde",
+  EN_CURSO: "border-institucional",
+  REEMPLAZADA: "border-borde-campo",
 };
+
+/**
+ * Spec 015, US-125. Lo que ocupa el lugar de las tarjetas mientras la ruta 13 responde: cajas del color del papel sobre la
+ * superficie, con el alto de las tarjetas, y el texto que lee el lector de pantalla. Solo late con motion-safe, así que con
+ * prefers-reduced-motion queda quieto.
+ */
+function EsqueletoDeLaMeta() {
+  return (
+    // Sin role="status", que P4 ya usa para sus avisos y que las pruebas de la spec 008 cuentan: aria-live lo anuncia igual.
+    <div aria-live="polite" aria-busy="true" data-componente="esqueleto-meta" className="my-5">
+      <span className="sr-only">Cargando cómo va su sección</span>
+      <div aria-hidden="true" className="space-y-3">
+        {Array.from({ length: CAJAS_DEL_ESQUELETO }, (_, k) => (
+          <div key={k} data-caja className="h-48 rounded-tarjeta border border-linea bg-superficie p-tarjeta">
+            <div className="h-full rounded-sm bg-papel motion-safe:animate-pulse" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 /**
  * P4. Estado y conteos, rechazos, avisos aparte, constancia, y desde la spec 005 «Cómo va su sección», «Análisis por
@@ -80,32 +107,33 @@ export function ResultadoCarga({
 }: Props) {
   const [constancia, setConstancia] = useState<Constancia | null>(constanciaInicial ?? null);
   const [error, setError] = useState<string | null>(null);
-  const [mejoras, setMejoras] = useState<Mejoras>({ tipo: "cargando" });
+  const [indicadores, setIndicadores] = useState<Indicadores>({ tipo: "cargando" });
+  const [analisis, setAnalisis] = useState<Analisis>({ tipo: "cargando" });
   const [declarada, setDeclarada] = useState(false);
   const idPublicada = constancia?.estado === "PUBLICADA" ? constancia.carga_id : null;
 
   // Spec 005, US-46. Solo una carga PUBLICADA pide la ruta 13, y la 14 después. Un 404 de la 13 es un Back anterior a la
-  // spec 005, y P4 sigue como antes, con el enlace del R-17 (AD-28).
+  // spec 005, y P4 sigue como antes, con el enlace del R-17 (AD-28). Spec 015, J-97. Cada ruta tiene su estado, así que las
+  // tarjetas salen apenas responde la 13 y un error de la 14 solo toca el análisis por indicador.
   useEffect(() => {
     if (idPublicada === null) return;
     let vigente = true;
     const detalle = (e: unknown) => (e instanceof ErrorApi ? e.detail : MSG_SIN_RESPUESTA);
     obtenerIndicadores(idPublicada)
-      .then(async (datos) => {
-        let mejora: Mejora;
-        try {
-          mejora = await obtenerMejora(idPublicada);
-        } catch (e) {
-          if (vigente) setMejoras({ tipo: "error", detalle: detalle(e) });
-          return;
-        }
+      .then((datos) => {
         if (!vigente) return;
-        setDeclarada(mejora.declaracion !== null);
-        setMejoras({ tipo: "lista", datos, mejora });
+        setIndicadores({ tipo: "lista", datos });
+        obtenerMejora(idPublicada)
+          .then((mejora) => {
+            if (!vigente) return;
+            setDeclarada(mejora.declaracion !== null);
+            setAnalisis({ tipo: "lista", mejora });
+          })
+          .catch((e) => vigente && setAnalisis({ tipo: "error", detalle: detalle(e) }));
       })
       .catch((e) => {
         if (!vigente) return;
-        setMejoras(e instanceof ErrorApi && e.status === 404 ? { tipo: "anterior" } : { tipo: "error", detalle: detalle(e) });
+        setIndicadores(e instanceof ErrorApi && e.status === 404 ? { tipo: "anterior" } : { tipo: "error", detalle: detalle(e) });
       });
     return () => {
       vigente = false;
@@ -142,7 +170,7 @@ export function ResultadoCarga({
               {texto}
             </Mensaje>
           ))}
-          <div className={`my-3 border-l-4 ${BORDE_DEL_ESTADO[constancia.estado]} ${tarjeta}`}>
+          <div className={`my-3 ${tarjetaConBorde(BORDE_DEL_ESTADO[constancia.estado])}`}>
             <p className="font-titulo text-seccion text-tinta">
               Estado de la carga: <strong>{ETIQUETA_ESTADO[constancia.estado]}</strong>
             </p>
@@ -151,6 +179,10 @@ export function ResultadoCarga({
           {constancia.mensaje && <Mensaje tipo={constancia.estado === "PUBLICADA" ? "aviso" : "error"}>{constancia.mensaje}</Mensaje>}
           {consejo !== null && <p className="my-3 max-w-prose text-sm font-semibold text-tinta">{`Qué corregir. ${consejo}`}</p>}
           {remitirAlReemplazo && <p className="my-3 max-w-prose text-sm text-tinta-suave">{REMISION_AL_REEMPLAZO}</p>}
+          {/* Spec 015, US-125. «Cómo va su sección» va antes de «Rechazos» y de la constancia, con su propio estado. */}
+          {constancia.estado === "PUBLICADA" && indicadores.tipo === "cargando" && <EsqueletoDeLaMeta />}
+          {indicadores.tipo === "error" && constancia.estado === "PUBLICADA" && <Mensaje tipo="error">{indicadores.detalle}</Mensaje>}
+          {indicadores.tipo === "lista" && <ComoVaSuSeccion datos={indicadores.datos} />}
           <TablaRechazos rechazos={constancia.rechazos} />
           <AvisosCarga avisos={constancia.avisos} />
           <section aria-labelledby="titulo-constancia" className={`my-5 ${tarjeta}`}>
@@ -184,30 +216,27 @@ export function ResultadoCarga({
               )}
             </dl>
           </section>
-          {mejoras.tipo === "error" && constancia.estado === "PUBLICADA" && <Mensaje tipo="error">{mejoras.detalle}</Mensaje>}
-          {mejoras.tipo === "lista" && (
-            <>
-              <ComoVaSuSeccion datos={mejoras.datos} />
-              <AnalisisPorIndicador
-                key={constancia.carga_id}
-                cargaId={constancia.carga_id}
-                datos={mejoras.datos}
-                mejora={mejoras.mejora}
-                sesion={sesion}
-                textosTraidos={textosTraidos}
-                alCambiarPendiente={alCambiarPendiente}
-                alDeclarar={() => setDeclarada(true)}
-                alVerCarga={alVerCarga}
-              />
-            </>
+          {analisis.tipo === "error" && indicadores.tipo === "lista" && <Mensaje tipo="error">{analisis.detalle}</Mensaje>}
+          {indicadores.tipo === "lista" && analisis.tipo === "lista" && (
+            <AnalisisPorIndicador
+              key={constancia.carga_id}
+              cargaId={constancia.carga_id}
+              datos={indicadores.datos}
+              mejora={analisis.mejora}
+              sesion={sesion}
+              textosTraidos={textosTraidos}
+              alCambiarPendiente={alCambiarPendiente}
+              alDeclarar={() => setDeclarada(true)}
+              alVerCarga={alVerCarga}
+            />
           )}
           {constancia.estado === "PUBLICADA" ? (
             // J-32. P4 es el único lugar del R-17, y lo ofrece solo con la declaración vigente o ante un Back anterior.
-            mejoras.tipo === "anterior" || (mejoras.tipo === "lista" && declarada) ? (
+            indicadores.tipo === "anterior" || (indicadores.tipo === "lista" && analisis.tipo === "lista" && declarada) ? (
               <EnlaceR17 className={boton} cargaId={constancia.carga_id}>
                 Descargar R-17
               </EnlaceR17>
-            ) : mejoras.tipo === "cargando" ? null : (
+            ) : indicadores.tipo === "cargando" || (indicadores.tipo === "lista" && analisis.tipo === "cargando") ? null : (
               <div>
                 <button type="button" className={boton} disabled>
                   Descargar R-17

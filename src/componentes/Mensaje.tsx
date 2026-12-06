@@ -14,7 +14,7 @@ export function Mensaje({ tipo, children }: { tipo: Tipo; children: ReactNode })
     <div
       role={tipo === "error" ? "alert" : "status"}
       data-componente={tipo}
-      className={`my-3 rounded-md border-l-4 px-3 py-2 text-sm ${clases[tipo]}`}
+      className={`my-3 rounded-sm border px-3 py-2 text-sm ${clases[tipo]}`}
     >
       {children}
     </div>

@@ -9,7 +9,7 @@ export function Espera({ children }: { children: ReactNode }) {
     <div
       role="status"
       data-componente="espera"
-      className="my-3 flex items-center gap-3 rounded-md border-l-4 border-institucional bg-espera-fondo px-3 py-2 text-sm text-tinta"
+      className="my-3 flex items-center gap-3 rounded-sm border border-institucional bg-espera-fondo px-3 py-2 text-sm text-tinta"
     >
       <span data-indicador aria-hidden="true" className="inline-block size-2.5 shrink-0 rounded-full bg-institucional motion-safe:animate-pulse" />
       <span>{children}</span>

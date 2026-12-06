@@ -65,7 +65,12 @@ const carga31: CargaResumida = {
 export const resultados701: Resultados = {
   periodo: "2026-1",
   so: [{ numero: 6, descripcion: "Texto inventado del SO 6 de IND-2026." }],
-  secciones: [seccionConCarga(21, "5643", "Química General", "701", 31, [indicador(6, "6.1", [2, 3, 10, 7], 77.3, false)])],
+  secciones: [
+    seccionConCarga(21, "5643", "Química General", "701", 31, [
+      // Spec 015. La meta de 80 % pide 18 de 22 alumnos, y 17 le faltan 1 (contrato, sección 12.2).
+      indicador(6, "6.1", [2, 3, 10, 7], 77.3, false, { alumnos_para_la_meta: 18, faltan_para_la_meta: 1, pasa_la_meta_por: 0 }),
+    ]),
+  ],
 };
 
 /**
@@ -81,6 +86,9 @@ export const indicadores31: IndicadoresCarga = {
   parametros_pendientes: ["CORTE_ROJO"],
   meta_pct: 80.0,
   corte_rojo_pct: null,
+  // Spec 015. Los 12 rechazos por NIVEL_FUERA_DE_ESCALA son 12 alumnos que faltan, y ninguno es por el código (J-95).
+  alumnos_rechazados_por_nota: 12,
+  filas_rechazadas_por_codigo: 0,
   indicadores: [
     {
       ...resultados701.secciones[0].indicadores[0],

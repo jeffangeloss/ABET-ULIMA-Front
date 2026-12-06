@@ -15,7 +15,7 @@ export function TablaRechazos({ rechazos }: { rechazos: Rechazo[] }) {
         role="region"
         aria-label="Tabla de filas rechazadas"
         tabIndex={0} // NOSONAR: región desplazable con role y nombre; WebKit no enfoca un desplazable sin tabIndex (US-82).
-        className="overflow-x-auto rounded-md border border-linea bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco"
+        className="overflow-x-auto rounded-tarjeta border border-linea bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco"
       >
         <table aria-label="Filas rechazadas" className="w-full border-collapse text-left text-sm">
           <thead className="bg-pendiente-fondo text-tinta">
