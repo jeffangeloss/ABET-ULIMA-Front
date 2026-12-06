@@ -21,7 +21,8 @@ import type {
 } from "./tipos";
 
 const MSG_NO_RESPONDE = "El servicio no respondió. Intente de nuevo.";
-const MSG_ENTORNO = "El entorno de pruebas no está disponible.";
+// Spec 013. Production no habla de entorno de pruebas: el mismo texto sirve en la vista previa y en la página oficial.
+const MSG_NO_DISPONIBLE = "El servicio no está disponible. Intente de nuevo.";
 const MSG_TAMANO = "El archivo supera el máximo de 1 MB.";
 const MSG_FORMA = "La petición no tiene la forma esperada.";
 const MSG_PERIODO = "El periodo no tiene la forma AAAA-C.";
@@ -156,7 +157,7 @@ async function aErrorApi(r: Response): Promise<ErrorApi> {
   }
   // Una respuesta que no es JSON nunca se muestra cruda (Vercel y su protección de despliegues).
   if (r.status === 413) return new ErrorApi(r.status, MSG_TAMANO);
-  if (tipo.includes("html") && (r.status === 401 || r.status === 403)) return new ErrorApi(r.status, MSG_ENTORNO);
+  if (tipo.includes("html") && (r.status === 401 || r.status === 403)) return new ErrorApi(r.status, MSG_NO_DISPONIBLE);
   return new ErrorApi(r.status, MSG_NO_RESPONDE);
 }
 
@@ -283,6 +284,33 @@ export async function obtenerAvance(periodo?: string): Promise<Avance> {
  */
 export function urlR17(cargaId: number): RutaApi {
   return `/api/cargas/${idCerrado(cargaId)}/r17.xlsx`;
+}
+
+/** El nombre del .xlsx de la ruta 7 en la cabecera, solo ASCII y sin ruta. Otro nombre no se usa. */
+const NOMBRE_DEL_XLSX = /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.xlsx$/;
+
+/** Spec 013. El libro de la ruta 7 ya leído, con el nombre que la API le fija. */
+export interface LibroDescargado {
+  nombre: string;
+  blob: Blob;
+}
+
+/**
+ * Spec 013. Pide el R-17 de una carga con fetch y credenciales, para que el 422 de una sección que no cabe en la plantilla
+ * (más de 142 mediciones) y los demás errores lleguen como ErrorApi y P4 los diga sin dejar la aplicación, que es lo que
+ * hace un enlace directo con la respuesta JSON. Un 200 que no es un libro de Excel no se entrega como archivo.
+ */
+export async function descargarR17(cargaId: number): Promise<LibroDescargado> {
+  const r = await pedir(urlR17(cargaId));
+  if (!(r.headers.get("content-type") ?? "").includes("spreadsheetml")) throw new ErrorApi(r.status, MSG_NO_RESPONDE);
+  let blob: Blob;
+  try {
+    blob = await r.blob();
+  } catch {
+    throw new ErrorApi(r.status, MSG_NO_RESPONDE);
+  }
+  const nombre = /filename="?([^";]*)"?/i.exec(r.headers.get("content-disposition") ?? "")?.[1];
+  return { nombre: nombre !== undefined && NOMBRE_DEL_XLSX.test(nombre) ? nombre : `R017_carga_${idCerrado(cargaId)}.xlsx`, blob };
 }
 
 /** Spec 005, US-45. Cifras, semáforo, hallazgo y tipo de registro de cada PI de una carga publicada (ruta 13). */

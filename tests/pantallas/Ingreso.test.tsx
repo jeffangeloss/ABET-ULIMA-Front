@@ -72,7 +72,10 @@ describe("P1 Ingreso", () => {
 
   it("no ofrece registro, recuperación, Microsoft ni recordar el usuario", () => {
     render(<Ingreso alIngresar={vi.fn()} />);
-    expect(screen.queryByText(/regist|recuper|olvid|microsoft|recordar/i)).toBeNull();
+    expect(screen.queryByText(/regist|recuper|microsoft|recordar/i)).toBeNull();
+    // Spec 013. Una línea de texto manda a la coordinación de la carrera, pero no hay ningún enlace ni botón para olvidos.
+    expect(screen.queryAllByRole("link")).toEqual([]);
+    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Ingresar"]);
     expect(screen.queryByRole("checkbox")).toBeNull();
   });
 

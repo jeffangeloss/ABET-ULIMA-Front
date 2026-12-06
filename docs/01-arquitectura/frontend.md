@@ -49,7 +49,7 @@ Ningún componente llama a `fetch` directamente. `api.ts` expone una función po
 - La sesión viaja en la cookie `abet_sesion`, que el navegador manda solo porque el Front y la API comparten origen (ADR-004). `api.ts` nunca lee ni guarda un token, y nada de la sesión va a `localStorage`.
 - Todas las rutas son relativas (`/api/...`). En Vercel, el `vercel.json` del Front las reescribe hacia el Back, y en local las reenvía `server.proxy` de Vite hacia la API en la Mac.
 - La descarga del R-17 es un enlace normal a `/api/cargas/{carga_id}/r17.xlsx`, para que el navegador use el nombre de archivo que fija la API.
-- Una respuesta que no es JSON se convierte en un mensaje fijo y nunca muestra el cuerpo crudo, con los tres casos de la sección 8 del contrato. El 413 de Vercel dice «El archivo supera el máximo de 1 MB.», un 401 o 403 con página HTML dice «El entorno de pruebas no está disponible.», y cualquier otra respuesta sin JSON, como un 502 o un 504, o una red caída, dice «El servicio no respondió. Intente de nuevo.».
+- Una respuesta que no es JSON se convierte en un mensaje fijo y nunca muestra el cuerpo crudo, con los tres casos de la sección 8 del contrato. El 413 de Vercel dice «El archivo supera el máximo de 1 MB.», un 401 o 403 con página HTML dice «El servicio no está disponible. Intente de nuevo.» (spec 013, el mismo texto en la vista previa y en Production), y cualquier otra respuesta sin JSON, como un 502 o un 504, o una red caída, dice «El servicio no respondió. Intente de nuevo.».
 - Las horas ISO 8601 de la API se muestran en hora de Lima con la forma `28/10/2026 10:15` (`servicios/formato.ts`).
 - `scripts/preflight.sh` falla si un archivo de `src/` usa el almacenamiento del navegador, nombra una URL absoluta, llama a `fetch` fuera de `api.ts` o escribe una ruta literal que no empiece con `/api` (regla 7, probada en `scripts/probar_preflight.sh`).
 
@@ -381,14 +381,16 @@ El botón «Subir export» anuncia la línea con `aria-describedby`, y desactiva
 
 ### 11.3 P3 Subir export (US-60 y US-62)
 
-Antes del campo de archivo, P3 muestra el apartado «Antes de subir» (propuesta), un `section` con su título h2 y cuatro líneas en este orden, también en el modo reemplazo.
+Antes del campo de archivo, P3 muestra el apartado «Antes de subir» (propuesta), un `section` con su título h2 y seis líneas en este orden (desde la spec 013, las líneas 2 a 4 reemplazan a la anterior «En cada columna, un nivel entero de 1 a 4 por estudiante. El puntaje máximo de la columna es 4, y otro puntaje máximo solo deja un aviso.», que inducía a error con una columna sin puntos), también en el modo reemplazo.
 
 1. «En Blackboard, una columna por PI, con el nombre ABET SO5.1, ABET SO5.2 y ABET SO5.3.», con los PI de `Seccion.pi` unidos con comas y «y», como «ABET SO5.1» con un PI o «ABET SO6.1 y ABET SO6.10» con dos. El PI 6.10 conserva su número completo, porque el lector lee «6.10 [» como el PI 6.10.
-2. «En cada columna, un nivel entero de 1 a 4 por estudiante. El puntaje máximo de la columna es 4, y otro puntaje máximo solo deja un aviso.»
-3. «Conserve la columna Username y no cambie el nombre de las columnas.»
-4. «Suba el export completo del Centro de calificaciones sin cambiarle el nombre, porque la hoja o el nombre que le pone Blackboard indican la sección.»
+2. «El nombre de cada columna es ABET SO y el código del PI, con un espacio y el corchete que agrega Blackboard. No lleve guion ni palabras entre el código y el corchete.»
+3. «La columna es de tipo puntos, con 4 puntos, y cada estudiante lleva una nota entera de 1 a 4.»
+4. «Si un estudiante no tiene nota, deje su celda vacía y no escriba 0. Un 0 o una nota fuera de 1 a 4 deja fuera la fila completa de ese estudiante.»
+5. «Conserve la columna Username y no cambie el nombre de las columnas.»
+6. «Suba el export completo del Centro de calificaciones sin cambiarle el nombre, porque la hoja o el nombre que le pone Blackboard indican la sección.»
 
-Las cuatro son propuestas que siguen el valor provisional de D-43, D-06 y D-04. El apartado sale solo de la prop `seccion`, no cambia al elegir un archivo y no hace ninguna petición antes de «Subir». Si `Seccion.pi` llega vacío, P3 omite la primera línea y conserva las otras tres. En el modo reemplazo, P3 conserva «Reemplaza a la carga 7, la publicada de esta sección.» y suma en un párrafo propio «Si la carga nueva queda rechazada, la carga 7 sigue publicada.» (propuesta), con el número de la carga que reemplaza.
+Las seis son propuestas que siguen el valor provisional de D-43, D-06 y D-04. El apartado sale solo de la prop `seccion`, no cambia al elegir un archivo y no hace ninguna petición antes de «Subir». Si `Seccion.pi` llega vacío, P3 omite la primera línea y conserva las otras cinco. En el modo reemplazo, P3 conserva «Reemplaza a la carga 7, la publicada de esta sección.» y suma en un párrafo propio «Si la carga nueva queda rechazada, la carga 7 sigue publicada.» (propuesta), con el número de la carga que reemplaza.
 
 ### 11.4 P4 Resultado de la carga (US-61 y US-62)
 
@@ -485,7 +487,7 @@ Construido con T044. La tabla de J-43 de `src/servicios/ayudas.ts` tiene tres pa
 
 - **`queCorregir()`.** Una carga PUBLICADA recibe el consejo de cada motivo RECHAZA_FILA que trae, en el orden de su primera aparición, sin repetir y sin los motivos que la tabla no conoce. Sin ninguno conocido no hay «Qué corregir.». Una carga RECHAZADA sigue como en la spec 007, y una EN_CURSO o REEMPLAZADA no recibe consejo.
 - **`consejosDeAvisos()`.** El consejo de cada aviso de una carga PUBLICADA o RECHAZADA va arriba de P4, antes del estado de la carga y de la constancia, en un `Mensaje` de tipo aviso con role="status". La lista «Avisos» conserva el `mensaje` de la API sin cambios. Un aviso con `pi` nulo o de otro motivo no trae consejo.
-- **Texto neutro.** `CORREGIR_SIN_FILAS_ACEPTADAS` pasa a «Corrija el archivo en cada fila de la tabla de rechazos y suba el archivo nuevo. Si recibió el export de la Oficina de Calidad, pídale uno corregido.» (propuesta), con el cambio fechado de `que_corregir.feature` de la spec 007 (FR-012 y FR-019 de la spec 008).
+- **Texto neutro.** `CORREGIR_SIN_FILAS_ACEPTADAS` pasa a «Corrija el archivo en cada fila de la tabla de rechazos y suba el archivo nuevo. Si el archivo no lo armó usted, pida uno corregido a quien prepara el export de su curso.» (propuesta; la spec 013 quita la Oficina de Calidad, que en Ambiental no prepara el export), con el cambio fechado de `que_corregir.feature` de la spec 007 (FR-012 y FR-019 de la spec 008).
 - **Reemplazo (J-53).** Una carga PUBLICADA con un consejo de fila o de aviso muestra debajo «Para cambiar esta carga, use «Reemplazar carga» en Cargas.» (propuesta). P4 no gana un botón de reemplazo.
 
 El escenario «Una carga publicada no muestra «Qué corregir»» de la spec 007, que usa una carga con 1 fila rechazada, contradice FR-012, y su prueba de Vitest pasa a una carga sin rechazos ni avisos (cambio del 2026-11-23).
@@ -527,7 +529,7 @@ Construido con T046, con la ruta 17 de la sección 15.5 del contrato todavía si
 - **Llegada.** `pantallaDeLlegada(usuario)` de `App.tsx` (J-46 de la spec 007) lleva al COORDINADOR, de la carrera o del curso, a P7 y al PROFESOR a P2, al abrir la aplicación con sesión y al ingresar, también después de un 401. El botón «Volver a mis secciones» de P3 y P4 y «Volver» de P6 siguen llevando a P2, la deuda que anota la spec 007 en «Fuera de alcance».
 - **Menú.** El COORDINADOR ve primero el botón de P7, «Avance del registro» o «Avance del registro del curso» (`rotuloDeAvance()`, propuestas), con `aria-current="page"` cuando P7 está a la vista. El PROFESOR no lo ve.
 - **Pantalla.** `pantallas/Avance.tsx` pide `GET /api/avance` con el periodo elegido. Muestra con role="status" el resumen «1 de 5 secciones con carga publicada.», con «sección» en singular para una sola, y, si el conteo trae secciones SIN_PLAN, «1 sección sin plan de medición, en la que su profesor no puede subir el export.» (propuestas). Las secciones van agrupadas por asignatura en el orden de la API, cada grupo en una región con el código y el nombre, y cada fila dice «701 · Publicada», «702 · La última carga se rechazó», «703 · Sin carga», «704 · Sin profesor asignado» o «Sin plan de medición» (propuestas), con una marca de color oculta al lector de pantalla. La cifra del resumen sale del `conteo` de la API, y P7 no calcula la etapa.
-- **Filtro.** «Mostrar solo las secciones que faltan» (propuesta) deja las secciones cuya etapa no es PUBLICADA, en el mismo orden y sin cambiar el resumen, y vive solo en el estado de React. Si no falta ninguna, P7 dice «No falta ninguna sección.» (propuesta).
+- **Filtro.** «Mostrar solo las secciones que faltan» (propuesta) deja las secciones cuya etapa no es PUBLICADA y, desde la spec 013, también las PUBLICADA con `r17.listo` falso, en el mismo orden y sin cambiar el resumen, y vive solo en el estado de React. Si no falta ninguna, es decir, todas están publicadas con su R-17 listo, P7 dice «No falta ninguna sección.» (propuesta).
 - **Carga.** Una fila con `carga_id` ofrece «Ver la carga» (propuesta), que abre P4 de esa carga, el único lugar del R-17.
 - **Sin secciones y errores.** Sin secciones, P7 dice la lista vacía de su alcance («La carrera no tiene secciones en este periodo.» o «El curso no tiene secciones en este periodo.») sin resumen ni filtro. Un error de la ruta 17 se muestra con su `detail` y ninguna fila.
 - **Lo que no muestra.** P7 no muestra porcentajes, niveles ni el campo `profesores`, cuyos correos esperan a D-47 en Ambiental y a D-51 en Industrial (US-66 de la spec 007). La navegación por fragmento `#/avance` espera a US-52 de la spec 005.
@@ -635,6 +637,17 @@ Cada PI con las tres cifras suma la frase de alumnos de `fraseDeAlumnos()` en un
 ### 16.4 Pruebas
 
 `tests/spec015/` cubre los 26 escenarios `@delegado_a_vitest` de la spec 015, con un `it` por escenario y su título exacto, y `e2e/meta_de_la_seccion.spec.ts` los 2 escenarios `@playwright` con la API simulada de `e2e/api_simulada.ts`, que suma las claves nuevas. Las pruebas de la spec 005 sobre P4 siguen pasando.
+
+## Arreglos de pantalla de la spec 013 (2026-12-06)
+
+Para el profesor de la sección 410 de Ambiental con la versión 0.4.0, sin pantallas nuevas.
+
+- **R-17 en P4.** `EnlaceR17` conserva el `href` de la ruta 7, pero el clic simple la pide con `descargarR17` de `api.ts` (fetch con credenciales) y guarda el libro con `guardarArchivo` de `servicios/archivo.ts`, el mismo de P7. Un error se dice dentro de P4 con un `Mensaje` de error: el 422 de una sección con más de 142 mediciones dice «El R-17 de esta sección no se puede generar con la plantilla, porque pasa de 142 mediciones.» y, al profesor, «Escriba a la coordinación de su carrera.»; cualquier otro error muestra su `detail`. El clic con Ctrl, Mayús, Alt o Meta queda para el navegador.
+- **Consejo sin filas aceptadas.** Ya no nombra la Oficina de Calidad (ver la sección 11.4).
+- **«Antes de subir» de P3.** Seis líneas, con el nombre exacto de la columna, el tipo puntos con 4 puntos y la celda vacía en lugar de 0 (ver la sección 11.3).
+- **Mensaje de la protección de despliegues.** «El servicio no está disponible. Intente de nuevo.», el mismo en la vista previa y en Production.
+- **P1.** Bajo el formulario, una línea de texto, sin enlace: «Si no tiene contraseña o la olvidó, escriba a la coordinación de su carrera.».
+- **P7.** El filtro «Mostrar solo las secciones que faltan» conserva también las secciones PUBLICADA con `r17.listo` falso.
 
 ## Referencias
 

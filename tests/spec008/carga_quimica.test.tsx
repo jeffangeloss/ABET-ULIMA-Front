@@ -155,7 +155,7 @@ describe("US-77 · P4 dice qué corregir en filas rechazadas y avisos sin remiti
     );
     expect(
       screen.getByText(
-        "Qué corregir. Corrija el archivo en cada fila de la tabla de rechazos y suba el archivo nuevo. Si recibió el export de la Oficina de Calidad, pídale uno corregido.",
+        "Qué corregir. Corrija el archivo en cada fila de la tabla de rechazos y suba el archivo nuevo. Si el archivo no lo armó usted, pida uno corregido a quien prepara el export de su curso.",
         { selector: "p" },
       ),
     ).toAppearAfter(screen.getByRole("alert"));

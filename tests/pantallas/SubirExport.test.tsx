@@ -42,7 +42,9 @@ const cuerpoDe = (init: RequestInit | undefined) => init?.body as FormData;
 
 const lineasAntesDeSubir410 = [
   "En Blackboard, una columna por PI, con el nombre ABET SO5.1, ABET SO5.2 y ABET SO5.3.",
-  "En cada columna, un nivel entero de 1 a 4 por estudiante. El puntaje máximo de la columna es 4, y otro puntaje máximo solo deja un aviso.",
+  "El nombre de cada columna es ABET SO y el código del PI, con un espacio y el corchete que agrega Blackboard. No lleve guion ni palabras entre el código y el corchete.",
+  "La columna es de tipo puntos, con 4 puntos, y cada estudiante lleva una nota entera de 1 a 4.",
+  "Si un estudiante no tiene nota, deje su celda vacía y no escriba 0. Un 0 o una nota fuera de 1 a 4 deja fuera la fila completa de ese estudiante.",
   "Conserve la columna Username y no cambie el nombre de las columnas.",
   "Suba el export completo del Centro de calificaciones sin cambiarle el nombre, porque la hoja o el nombre que le pone Blackboard indican la sección.",
 ];
@@ -51,7 +53,7 @@ describe("P3 Subir export", () => {
   it.each([
     { modo: "primera subida", reemplaza: undefined },
     { modo: "reemplazo", reemplaza: 7 },
-  ])("US-60: en $modo, Antes de subir presenta las cuatro líneas en orden antes del campo de archivo", ({ reemplaza }) => {
+  ])("US-60: en $modo, Antes de subir presenta las seis líneas en orden antes del campo de archivo", ({ reemplaza }) => {
     montar({ seccion: seccionPublicada, reemplaza });
     const apartado = screen.getByRole("region", { name: "Antes de subir" });
     expect(within(apartado).getByRole("heading", { name: "Antes de subir" })).toBeInTheDocument();

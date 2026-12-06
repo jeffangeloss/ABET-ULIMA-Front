@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import contrato from "../../docs/03-api/contrato.md?raw";
-import { nombreDeColumna } from "../../src/servicios/ayudas";
+import { lineasAntesDeSubir, nombreDeColumna } from "../../src/servicios/ayudas";
 import { citasDeLaGuia, cotejar, piezasDeFuentes, seccion } from "../spec008/cotejo_guia";
 
 // Escenarios @delegado_a_vitest de US-118 en specs/013-prueba-ambiental-2026-2/aceptacion/guia_del_profesor_ambiental.feature
@@ -70,6 +70,40 @@ describe("US-118, guía del profesor de Ambiental verificada contra el Front y e
       expect((linea.match(/«/g) ?? []).length, `la línea ${i + 1} no cierra sus comillas`).toBe((linea.match(/»/g) ?? []).length);
     });
     expect(cotejar(guia, piezas, contrato)).toEqual([]);
+  });
+
+  it("La guía trae las reglas del lector y el flujo de 0.4.0, y coinciden con «Antes de subir»", () => {
+    expect(guia, "falta docs/capacitacion/guia_ambiental.md").not.toBe("");
+    // El nombre exacto, el tipo puntos con 4 puntos, la nota entera y la celda vacía, no 0 (el lector del Back, spec 003).
+    expect(guia).toMatch(/exactamente `ABET SO` seguido del código del PI/);
+    expect(guia).toMatch(/un espacio y el corchete que Blackboard agrega/);
+    expect(guia).toMatch(/no lleva guiones ni palabras entre el código y el corchete/);
+    expect(guia).toMatch(/tipo puntos, con 4 puntos/);
+    expect(guia).toMatch(/un entero por estudiante/);
+    expect(guia).toMatch(/su celda va vacía y nunca con 0/);
+    expect(guia).toMatch(/Un 0 o una nota fuera de 1 a 4 deja fuera la fila completa del estudiante/);
+    expect(guia).toMatch(/Cuando el rechazo empieza con esas palabras, se revisa primero el nombre de la columna/);
+    // El plan de la 410 tiene cinco PI, y el R-17 tiene tope de 142 mediciones (28 estudiantes caben y 29 no).
+    expect(guia).toContain("4.1, 4.2, 5.1, 5.2 y 5.3");
+    expect(guia).toMatch(/142 mediciones/);
+    expect(28 * 5).toBeLessThanOrEqual(142);
+    expect(29 * 5).toBeGreaterThan(142);
+    expect(guia).toContain("«El R-17 de esta sección no se puede generar con la plantilla, porque pasa de 142 mediciones.»");
+    // Declarar va antes de descargar, y el botón aparece deshabilitado hasta declarar. P2 no ofrece la descarga.
+    expect(guia).toMatch(/botón de descarga aparece deshabilitado/);
+    expect(guia).toMatch(/«Mis secciones» no ofrece la descarga del R-17/);
+    // Las tarjetas de la meta de P4.
+    expect(guia).toContain("«La meta de cada PI»");
+    expect(guia).toContain("«Cómo va su sección»");
+    // Lo que la guía dice del nombre y de la celda es lo mismo que dice P3 en «Antes de subir».
+    const antes = lineasAntesDeSubir(["4.1", "4.2", "5.1", "5.2", "5.3"]).join("\n");
+    expect(antes).toContain("ABET SO4.1, ABET SO4.2, ABET SO5.1, ABET SO5.2 y ABET SO5.3");
+    expect(antes).toMatch(/tipo puntos, con 4 puntos/);
+    expect(antes).toMatch(/deje su celda vacía y no escriba 0/);
+    expect(antes).toMatch(/No lleve guion ni palabras entre el código y el corchete/);
+    // Lo que la guía ya no dice.
+    expect(guia).not.toMatch(/versión de prueba/i);
+    expect(antes).not.toMatch(/otro puntaje máximo/);
   });
 
   it("La guía no trae datos reales", () => {
