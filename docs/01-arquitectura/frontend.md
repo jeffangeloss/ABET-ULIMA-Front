@@ -571,6 +571,36 @@ La spec 014 del Back (US-119 a US-123, aprobada el 2026-12-05) cambia los valore
 
 `tests/spec014/identidad_visual.test.tsx` cubre los 14 escenarios `@delegado_a_vitest` de la spec 014, con un `it` por escenario y su título exacto, y `e2e/identidad_ulima.spec.ts` los 7 escenarios `@playwright`, con la API simulada de `e2e/api_simulada.ts`. Las guardias de correos de `e2e/humo_resumen.spec.ts` ignoran mayúsculas desde esta spec.
 
+## 15. Spec 015, cuántos alumnos le faltaron a la sección para la meta
+
+La spec 015 del Back (US-124 a US-128, aprobada por Jefferson el 2026-12-05, «Apruebo la spec 015») responde arriba de P4, en una tarjeta por PI, si la sección llegó a la meta y cuántos alumnos le faltaron o por cuántos la pasó, con un cuadrito por alumno, un aviso de los alumnos que no entran en el resultado y la misma frase en P6. Las cifras llegan del Back en las rutas 12 y 13 (secciones 12.2 y 13.2 del contrato) y el Front no compara ni redondea. Los textos marcados «(propuesta)» siguen como propuestas (J-98 y J-99).
+
+### 15.1 Qué cambia en `src/`
+
+- `servicios/tipos.ts` suma a `IndicadorDeCarga` y al indicador de la ruta 12 `alumnos_para_la_meta`, `faltan_para_la_meta` y `pasa_la_meta_por`, opcionales y con `null`, porque un Back anterior no los trae, y a `IndicadoresCarga` `alumnos_rechazados_por_nota` y `filas_rechazadas_por_codigo`, también opcionales.
+- `servicios/meta.ts` (nuevo) reúne las funciones puras de los textos. `fraseDeAlumnos()` devuelve «Le faltó 1 alumno: la meta pedía A.», «Le faltaron F alumnos: la meta pedía A.», «Pasó la meta por S alumno(s): la meta pedía A.» o «Llegó justo: la meta pedía A y llegaron L.», y `null` si falta una de las tres claves. Las demás arman el estado, la cifra con el nivel de `nivel_esperado`, el texto de los alumnos sin evidencia y el aviso de rechazos, con singular y plural. P4 y P6 usan la misma función de la frase (J-98).
+- `componentes/TarjetaDeLaMeta.tsx` (nuevo) dibuja la tarjeta de un PI y su rejilla, y exporta la leyenda de la rejilla.
+- `componentes/ComoVaSuSeccion.tsx` abre con la franja provisional, la leyenda, el aviso y las tarjetas, y deja después la tabla de niveles, su luz y su leyenda sin cambios.
+- `pantallas/ResultadoCarga.tsx` separa la ruta 13 de la 14. «Cómo va su sección» tiene su propio estado de carga y de error y va antes de «Rechazos», y el análisis por indicador conserva su espera y su error de la ruta 14 (J-97).
+- `pantallas/MisLogros.tsx` suma la frase de alumnos en un elemento propio debajo de la línea de cada PI.
+
+### 15.2 P4 «Resultado de la carga» (US-125, US-126 y US-128)
+
+- **Orden.** Con una carga PUBLICADA, después del estado de la carga y sus avisos, va «Cómo va su sección» y después «Rechazos», los avisos de la carga y la constancia. Dentro van la franja provisional, la leyenda de la rejilla, el aviso de rechazos, una tarjeta por PI en el orden de la ruta 13 y la tabla de niveles con su leyenda. Una carga que no está publicada no pide la ruta 13 y no muestra la sección.
+- **Espera y error.** Mientras la ruta 13 no responde, un esqueleto con el alto de las tarjetas anuncia «Cargando cómo va su sección». Un error de la ruta 14 no oculta las tarjetas ni la tabla, y un 404 de la ruta 13 deja P4 como un Back anterior a la spec 005.
+- **Tarjeta.** Cada tarjeta escribe el PI, el estado «Llegó a la meta de M %» o «No llegó a la meta de M %», la cifra «L de C alumnos en nivel N o más (P).» y la frase de alumnos, en ese orden de lectura. Un PI sin calificaciones o con la meta o el nivel esperado sin definir escribe el texto vigente de la tabla para ese caso, como «Sin calificaciones (11 sin evidencia)», sin frase, sin dibujo y nunca 0,0 %. Un PI con alumnos sin evidencia dice «E alumnos sin evidencia en este PI no entran en este porcentaje.» o su singular.
+- **Aviso de rechazos.** Una vez, antes de las tarjetas, con `alumnos_rechazados_por_nota` como alumnos y `filas_rechazadas_por_codigo` como filas, con los textos de FR-011 de la spec, sin una orden al profesor y sin repetir «Reemplazar carga». Sin rechazos no hay aviso.
+- **Rejilla.** Una rejilla de HTML y Tailwind con `aria-hidden`, de 10 cuadritos por fila y uno por calificado. Los primeros `logrados` van llenos con el token `dato`, los siguientes `faltan_para_la_meta` con borde doble del mismo token y el resto vacíos con borde `borde-campo`, y el cuadrito número `alumnos_para_la_meta` lleva el borde derecho grueso de la meta. Con más de 60 calificados o sin las tres cifras no hay rejilla y la frase sigue (J-100). La leyenda dice con texto «Lleno, llegó al nivel esperado», «Con borde doble, le faltó para la meta», «Vacío, no llegó» y «Borde grueso, ahí se cumple la meta», y cada estado se distingue por su borde o su relleno, también con colores forzados.
+- **Lo que no muestra.** Ninguna cifra del curso, de otras secciones o de otros profesores, ningún orden por resultado y una sola franja provisional. La coordinación ve las mismas tarjetas que el profesor. A 375 px nada desplaza la página a lo ancho.
+
+### 15.3 P6 «Mis logros por SO» (US-127)
+
+Cada PI con las tres cifras suma la frase de alumnos de `fraseDeAlumnos()` en un elemento propio, después de su línea vigente, que no cambia. Lo que no se mide, la sección sin carga y el PI sin calificaciones, conserva su texto sin frase. P6 no trae el aviso de rechazos, que vive en P4 (C-08 de la spec), y con un Back anterior queda como antes.
+
+### 15.4 Pruebas
+
+`tests/spec015/` cubre los 26 escenarios `@delegado_a_vitest` de la spec 015, con un `it` por escenario y su título exacto, y `e2e/meta_de_la_seccion.spec.ts` los 2 escenarios `@playwright` con la API simulada de `e2e/api_simulada.ts`, que suma las claves nuevas. Las pruebas de la spec 005 sobre P4 siguen pasando.
+
 ## Referencias
 
 - [`03-api/contrato.md`](../03-api/contrato.md), las rutas que consume cada pantalla, con sus errores y sus mensajes literales. La sección 10 del contrato comprueba que esos mensajes coinciden con los de los escenarios.

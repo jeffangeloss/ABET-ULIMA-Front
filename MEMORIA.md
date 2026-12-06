@@ -12,12 +12,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-05
-- **Rama de trabajo**: `fix/014-barra-logro-p4` desde `develop` (b0b598b), en el worktree `wt/front-014-fix`, con la corrección de la barra del logro y el ancho de la tabla de P4. Commit local y sin push
+- **Fecha**: 2026-12-06
+- **Rama de trabajo**: `feat/015-alumnos-para-la-meta` desde `develop` (00eec7d), en el worktree `wt/front-015`, con la construcción de la spec 015 del Back. Commits locales y sin push
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main` (PR #31) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (6eb421c) y la 0.1.0 (0d693b9)
-- **Último cambio**: la corrección de la tabla «Cómo va su sección» de P4 tras la spec 014, con la barra del logro en el token `dato` y la tabla entera a 1100 px
-- **En curso**: el permiso de Jefferson para subir `fix/014-barra-logro-p4`; la spec 014 ya está en `develop` (PR #48, b0b598b) desde el 2026-12-05, antes del fin de la congelación, con su autorización
-- **Siguiente paso**: subir la corrección por PR hacia `develop` con el permiso de Jefferson. Después de la 012, volver a capturar P7 (T062), y D-71 sigue abierta
+- **Último cambio**: la fase 1 de contrato de la spec 015 en el Front (T013 y T014), con las claves nuevas en las secciones 12.2 y 13.2 del contrato, la enmienda de ADR-008, la sección 15 de `docs/01-arquitectura/frontend.md` y el sistema de diseño en `design-system/abet-ulima/MASTER.md`
+- **En curso**: la construcción de la spec 015 (T030 a T039), con las pruebas primero
+- **Siguiente paso**: T031 a T037 con las pruebas primero, las capturas de P4 y P6 con la API simulada (T044) y la revisión de un modelo distinto del autor (T039). La fusión espera al 12-12-2026 (J-56 y J-81) o al permiso expreso de Jefferson. Después de la 012, volver a capturar P7 (T062), y D-71 sigue abierta
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main`, PR #46, sin migraciones y con la rama principal de Neon en V1_11)
 
@@ -36,6 +36,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-06 03:00 (Lima) · feat/015-alumnos-para-la-meta · Contrato de la spec 015 y sistema de diseño (T013 y T014)
+
+- Quién: Claude Code (Opus), en una sesión abierta desde la sesión principal para construir la spec 015. Sin subagentes en este cambio. El sistema de diseño sigue las skills `ui-con-nombre` y `ui-ux-pro-max`, cuyo generador se corrió con los diales 2, 2 y 8.
+- Qué cambió: `docs/03-api/contrato.md` suma a las secciones 12.2 y 13.2 las claves `alumnos_para_la_meta`, `faltan_para_la_meta` y `pasa_la_meta_por` y a la cabecera de la 13.2 `alumnos_rechazados_por_nota` y `filas_rechazadas_por_codigo`, con sus ejemplos y su cambio fechado. ADR-008 suma el invariante 9 y la enmienda del 2026-12-06. `docs/01-arquitectura/frontend.md` suma la sección 15, con los archivos que cambian, P4, P6 y las pruebas. Nace `design-system/abet-ulima/MASTER.md`, desde ADR-013 y sin cambiar tokens, con la tarjeta de la meta, la rejilla de alumnos, su leyenda, el aviso de rechazos y el esqueleto nombrados.
+- Por qué: T013 y T014 de `specs/015-alumnos-para-la-meta/tasks.md` del Back, el contrato antes del código. Del generador de diseño se toman el estilo Minimalism & Swiss Style y los diales, y se descartan su paleta y sus fuentes de Google Fonts, porque ADR-013 fija los colores y su invariante 3 prohíbe cargar recursos de otro dominio.
+- Lo que debe hacer, cómo se probó: los dos ejemplos JSON de las secciones 12.2 y 13.2, sin los comentarios, se leen con `json.loads`, y la cabecera de la 13.2 trae las once claves de BR-MEJORA-15 del Back.
+- Lo que no debe hacer, cómo se probó: el cambio no toca `src/`, `tests/` ni `src/index.css`, así que ningún token ni texto de pantalla cambia. `npx vitest run` de `develop` (00eec7d) da 29 archivos con 441 aprobadas y 1 todo, cifra de partida de la spec; una primera corrida, con la suite del Back en paralelo, dio 2 fallas por tiempo que la segunda no repitió.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro. Sin push ni PR.
+- Pendiente y siguiente paso: T030 a T039 con las pruebas primero.
 
 ### 2026-12-05 21:15 (Lima) · fix/014-barra-logro-p4 · Barra del logro y ancho de la tabla de P4
 
