@@ -7,7 +7,7 @@ import { Espera } from "../componentes/Espera";
 import { Mensaje } from "../componentes/Mensaje";
 import { TablaRechazos } from "../componentes/TablaRechazos";
 import { Titulo } from "../componentes/Titulo";
-import { boton, botonSecundario, tarjeta } from "../componentes/estilos";
+import { boton, botonSecundario, tarjeta, tarjetaConBorde } from "../componentes/estilos";
 import { ErrorApi, obtenerCarga, obtenerIndicadores, obtenerMejora } from "../servicios/api";
 import { consejosDeAvisos, queCorregir, REMISION_AL_REEMPLAZO } from "../servicios/ayudas";
 import { horaDeLima, resumenFilas } from "../servicios/formato";
@@ -55,10 +55,10 @@ const ETIQUETA_ESTADO: Record<EstadoCarga, string> = {
 
 /** Spec 008, US-81. Filete del estado, que acompaña a la palabra escrita y nunca la reemplaza. */
 const BORDE_DEL_ESTADO: Record<EstadoCarga, string> = {
-  PUBLICADA: "border-l-hecho-texto",
-  RECHAZADA: "border-l-error-borde",
-  EN_CURSO: "border-l-institucional",
-  REEMPLAZADA: "border-l-borde-campo",
+  PUBLICADA: "border-hecho-texto",
+  RECHAZADA: "border-error-borde",
+  EN_CURSO: "border-institucional",
+  REEMPLAZADA: "border-borde-campo",
 };
 
 /**
@@ -142,7 +142,7 @@ export function ResultadoCarga({
               {texto}
             </Mensaje>
           ))}
-          <div className={`my-3 border-l-4 ${BORDE_DEL_ESTADO[constancia.estado]} ${tarjeta}`}>
+          <div className={`my-3 ${tarjetaConBorde(BORDE_DEL_ESTADO[constancia.estado])}`}>
             <p className="font-titulo text-seccion text-tinta">
               Estado de la carga: <strong>{ETIQUETA_ESTADO[constancia.estado]}</strong>
             </p>

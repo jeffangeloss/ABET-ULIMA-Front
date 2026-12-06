@@ -107,14 +107,14 @@ function actual(vista: Pantalla, del: Pantalla): "page" | undefined {
 }
 
 /**
- * El botón de la pantalla actual se distingue también a la vista, no solo para el lector de pantalla: queda sobre la
- * superficie blanca con la raya ocre que en P2 marca el paso actual (spec 008, US-81).
+ * El botón de la pantalla actual se distingue también a la vista, no solo para el lector de pantalla: lleva un subrayado
+ * naranja de la marca de 3 px sobre el encabezado blanco, y al pasar el puntero uno gris (spec 014, US-120).
  */
 const botonDelMenu =
-  "inline-flex min-h-10 items-center rounded-md px-3 py-2 text-sm font-medium text-tinta hover:bg-superficie " +
+  "inline-flex min-h-10 items-center px-3 py-2 text-xs font-bold uppercase tracking-[0.04em] text-tinta " +
+  "hover:shadow-[inset_0_-3px_0_var(--color-linea)] " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco " +
-  "aria-[current=page]:bg-superficie aria-[current=page]:font-semibold aria-[current=page]:text-institucional " +
-  "aria-[current=page]:shadow-[inset_0_-3px_0_var(--color-ocre)]";
+  "aria-[current=page]:shadow-[inset_0_-3px_0_var(--color-marca)]";
 
 /**
  * Spec 008, US-73. Periodos de la ruta 18 para una sesión y el elegido en la cabecera. Vive solo en memoria, sin el
@@ -282,14 +282,17 @@ export function App() {
   const llave = periodo ?? "vigente";
 
   return (
-    <div className="min-h-screen bg-papel text-tinta">
-      <div aria-hidden="true" className="h-1 bg-institucional" />
-      <div className="mx-auto max-w-3xl px-pagina pb-12">
-        {/* La cuenta va junto al nombre del sistema y el menú con el periodo en la fila de abajo, como en un portal
-            universitario. A 375 px cada grupo baja entero a su propia fila. */}
-        <header className="mb-8 border-b border-linea py-4">
+    // La franja naranja es el borde de la página, sin nodos propios: arriba por debajo de 768 px y a la izquierda desde 768 px.
+    <div className="min-h-screen border-t-4 border-marca bg-papel text-tinta md:border-t-0 md:border-l-8">
+      {/* La cuenta va junto al logo y al nombre del sistema y el menú con el periodo en la fila de abajo, como en un portal
+          universitario. A 375 px cada grupo baja entero a su propia fila. */}
+      <header className="border-b border-linea bg-superficie">
+        <div className="mx-auto max-w-3xl px-pagina py-4">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <span className="font-titulo text-lg font-semibold text-institucional">ABET ULIMA, carga del R-17</span>
+            <div className="flex items-center gap-3">
+              <img src={`${import.meta.env.BASE_URL}logo-ulima.svg`} alt="Universidad de Lima" width={130} height={32} className="h-8 w-auto" />
+              <span className="font-titulo text-lg font-bold uppercase tracking-[0.02em] text-tinta">ABET ULIMA, carga del R-17</span>
+            </div>
             {usuario && (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
                 <span className="break-all text-tinta-suave">{usuario.correo}</span>
@@ -344,7 +347,7 @@ export function App() {
                 <label className="flex items-center gap-2 font-medium">
                   Periodo
                   <select
-                    className="min-h-10 rounded-md border border-borde-campo bg-superficie px-2 py-1 text-tinta focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foco"
+                    className="min-h-10 rounded-sm border border-borde-campo bg-superficie px-2 py-1 text-tinta focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foco"
                     value={periodo}
                     onChange={(e) => setEstadoPeriodo({ ...estadoPeriodo!, elegido: e.target.value })}
                   >
@@ -358,7 +361,9 @@ export function App() {
               )}
             </div>
           )}
-        </header>
+        </div>
+      </header>
+      <div className="mx-auto max-w-3xl px-pagina pb-12 pt-8">
         <main>
           {(usuario === undefined || (usuario && !periodoListo)) && <Espera>Cargando</Espera>}
           {usuario === null && (

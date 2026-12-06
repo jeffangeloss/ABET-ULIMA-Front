@@ -20,7 +20,7 @@ const MSG_NO_RESPONDE = "El servicio no respondió. Intente de nuevo.";
  * fija el conjunto de reglas. El estado nunca depende solo del color, porque cada fila lo escribe.
  */
 export const COLORES = {
-  fondo: "#e2e8f0",
+  fondo: "#e6e6e6",
   enMeta: "#047857",
   debajo: "#b45309",
   meta: "#0f172a",
@@ -89,7 +89,7 @@ function BarraDelLogro({ indicador }: { indicador: Indicador }) {
             className="h-3 rounded"
             style={{ width: `${logro}%`, backgroundColor: indicador.en_meta ? COLORES.enMeta : COLORES.debajo }}
           />
-          <div data-meta className="absolute -top-1 h-5 w-0.5" style={{ left: `${laMeta}%`, backgroundColor: COLORES.meta }} />
+          <div data-meta className="absolute -top-1 h-5 w-0.5 shadow-[0_0_0_1px_var(--color-superficie)]" style={{ left: `${laMeta}%`, backgroundColor: COLORES.meta }} />
         </div>
       </div>
       <p className="mt-1 text-xs text-tinta-suave">Meta {meta(laMeta)}</p>
@@ -146,7 +146,7 @@ function SeccionDelReporte({ seccion, alVerCarga }: { seccion: SeccionConLogros;
       {seccion.estado === "PUBLICADA" ? (
         <>
           <p className="mt-1 text-sm text-tinta-suave">Publicada</p>
-          {franja && <p className="my-3 rounded-md border-l-4 border-aviso-borde bg-aviso-fondo px-3 py-2 text-sm text-aviso-texto">{franja}</p>}
+          {franja && <p className="my-3 rounded-sm border border-aviso-borde bg-aviso-fondo px-3 py-2 text-sm text-aviso-texto">{franja}</p>}
           {/* Spec 005, J-32. P6 lleva a P4, que ofrece el R-17 solo con la declaración, en lugar del enlace de FR-015 de la spec 004. */}
           {cargaId !== null && alVerCarga && (
             <button type="button" className={botonSecundario} onClick={() => alVerCarga(cargaId)}>

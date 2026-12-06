@@ -43,7 +43,7 @@ const MARCA: Record<Etapa, string> = {
 
 /**
  * Spec 012, US-112. Texto del motivo por el que una sección no tiene su R-17 listo (BR-AVANCE-06). SUPERA_PLANTILLA reutiliza el
- * mensaje de la ruta 7 como propuesta, porque ningún escenario lo fija (frontend.md, sección 14.4). Un motivo que la API sume
+ * mensaje de la ruta 7 como propuesta, porque ningún escenario lo fija (frontend.md, sección 15.4). Un motivo que la API sume
  * después se muestra tal cual, como las etapas.
  */
 const MOTIVO: Record<string, string> = {
@@ -77,7 +77,7 @@ function conteoR17(listas: number, total: number): string {
 /**
  * Spec 012, FR-012. Hoy todos los conjuntos de reglas están en BORRADOR y todo R-17 del .zip lleva _PROVISIONAL (contrato,
  * sección 18.2). La ruta 17 no dice qué R-17 es definitivo, así que P7 avisa siempre que ofrece el .zip. Es la decisión
- * pendiente de frontend.md, sección 14.4, punto 2, y vive en esta sola función.
+ * pendiente de frontend.md, sección 15.4, punto 2, y vive en esta sola función.
  */
 function hayProvisionales(): boolean {
   return true;
