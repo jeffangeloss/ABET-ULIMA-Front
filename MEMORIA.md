@@ -13,9 +13,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-06
-- **Rama de trabajo**: `chore/version-0.4.0` desde `develop` (6fd372f, con las specs 012 y 015 fusionadas el mismo día), en el worktree `wt/front-version-040`
+- **Rama de trabajo**: `fix/humo-quimica-mejora` (PR #46), al día con `develop` después de la versión 0.4.0, en el worktree `wt/front-fix-humo`. Antes, `chore/version-0.4.0` desde `develop` (6fd372f, con las specs 012 y 015 fusionadas el mismo día)
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main` (PR #31) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (6eb421c) y la 0.1.0 (0d693b9). La 0.4.0 está en preparación
-- **Último cambio**: el número de versión 0.4.0, después de fusionar en `develop` la spec 012 (PR #47) y la 015 (PR #50)
+- **Último cambio**: el humo de Química al día con `develop` 0.4.0 (PR #46, 2026-12-06). Antes, el número de versión 0.4.0, después de fusionar en `develop` la spec 012 (PR #47) y la 015 (PR #50)
 - **En curso**: la publicación de la 0.4.0 en Production para que Ambiental 2026-2 entre el lunes 2026-12-07 a la página oficial, con el «Sí, todo» de Jefferson del 2026-12-06; la rama principal de Neon ya está en V1_16
 - **Siguiente paso**: fusionar el PR de esta rama y el PR «Versión 0.4.0» de `develop` a `main`; después, el humo de Production (`herramientas_neon/comprobar_version_040.sh`, con las contraseñas de Jefferson). Siguen abiertos T045 de la spec 015, T062 de la 014 (capturas de P7) y D-71
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-06 11:54 (Lima) · fix/humo-quimica-mejora · El humo de Química al día con la versión 0.4.0
+- Quién: Claude Code (Opus) como líder, con la autorización general de Jefferson del 2026-12-06 («de forma global: sigue sin mi aprobación, si necesitas fusionar o algo solucionalo de la forma más conveniente»). Un agente Implementer (Sonnet) corrió las comprobaciones y el humo; el líder leyó su informe y comprobó que `e2e/humo_quimica.spec.ts` no cambió.
+- Qué cambió: fusiona `origin/develop` (a452b44, versión 0.4.0 con las specs 012, 014 y 015) en la rama del PR #46. Chocan `CHANGELOG.md`, donde la corrección del humo pasa a «Corregido» de «[Sin publicar]» porque no entró en la 0.4.0, y este archivo, que toma el «Punto actual» de `develop` y junta las entradas de las dos ramas por fecha.
+- Por qué: el PR #46 llevaba abierto desde el 2026-11-25 y tenía conflictos con `develop`; se cierra para que el humo de Química que queda en `develop` sea el que declara antes de descargar el R-17 (J-32 de la spec 005).
+- Lo que debe hacer, cómo se probó: `npx tsc --noEmit` y `npm run build` sin errores; `npx vitest run` da 36 archivos con 556 aprobadas y 1 `todo`; `bash scripts/preflight.sh` sin fallas; con `bash scripts/api_local.sh --sin-https --quimica` del Back sobre un clúster desechable y los exports inventados de la 701 a la 703 y el ejercicio de la 799 armados con `generar_exports_desde_maestra.py` en una carpeta temporal, `bash scripts/humo_quimica.sh --reporter=list` da 11 passed en 8,5 s sin cambiar la prueba.
+- Lo que no debe hacer, cómo se probó: la fusión no cambia `src/` respecto de `develop` (`git diff origin/develop -- src` vacío) y la prueba del humo sigue igual a la del 2026-11-25. El humo no tocó localhost:5432 ni Neon, y las contraseñas, los exports y las capturas se borraron al terminar.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada, el CHANGELOG y el PR #46.
+- Pendiente y siguiente paso: fusionar el PR #46 en `develop` cuando pase el check `pruebas`.
 
 ### 2026-12-06 (Lima) · chore/version-0.4.0 · Número de versión 0.4.0
 - Quién: Claude Code (Opus), en la sesión de la versión oficial, con el «Sí, todo» de Jefferson del 2026-12-06. Sin subagentes
@@ -210,6 +220,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: por el revisor, el contrato §18.2 dice que se omite toda razón de `R17NoDisponible`, también `CargaNoPublicada`, como FR-002 y BR-R17-15. `npm test` exige `npm run build` antes, por la prueba de US-81 que lee `dist/`.
 - Cómo se reporta: esta entrada y `CHANGELOG.md`; el PR espera el permiso de Jefferson.
 - Pendiente y siguiente paso: las capturas de Staging de la guía (FR-013); la franja de provisionales se condiciona cuando la ruta 17 diga qué R-17 son provisionales.
+
+### 2026-11-25 12:57 (Lima) · fix/humo-quimica-mejora · El humo de Química declara antes de descargar el R-17
+- Quién: agente Implementer, bajo el líder; sin subagentes.
+- Qué cambió: `e2e/humo_quimica.spec.ts` suma `declararSiHaceFalta`, que llama `descargarR17`. Si el enlace «Descargar R-17» no está, llena «Causa probable» y «Acción de mejora» de cada PI de «Análisis por indicador» con textos inventados, pulsa «Guardar declaración» y espera «Declarado el …». Si la declaración ya existe (guía del profesor y coordinación), descarga sin declarar de nuevo. No cambia `src/`.
+- Por qué: el humo se escribió antes de la spec 005, y desde J-32 P4 deja «Descargar R-17» deshabilitado hasta la declaración y la ruta 7 responde 409 sin ella. La prueba 2 fallaba por tiempo de espera.
+- Lo que debe hacer, cómo se probó: con clúster desechable por socket y la API en 127.0.0.1:8000, `bash scripts/humo_quimica.sh --reporter=list` da 11 de 11, y `bash scripts/e2e.sh e2e/humo_resumen.spec.ts` da 2 de 2. `npm run build`, `npm test` y `bash scripts/preflight.sh` pasan.
+- Lo que no debe hacer, cómo se probó: la comparación del R-17 de la coordinación con el del profesor sigue exigiendo celdas iguales y pasa, así que la declaración no altera el libro entre roles. No se tocó Neon ni localhost:5432.
+- Correcciones: ninguna. El selector del R-17 habilitado sigue siendo enlace, y el botón solo existe deshabilitado.
+- Cómo se reporta: CHANGELOG «[Sin publicar]» y este registro.
+- Pendiente y siguiente paso: el humo contra la vista previa sigue a la espera de las contraseñas de Jefferson.
 
 ### 2026-11-25 07:00 (Lima) · feat/010-nombre-del-profesor · Cierre de la spec 010 en el Front (T050)
 - Quién: agente Implementer (Sonnet), sin subagentes.

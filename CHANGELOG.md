@@ -4,6 +4,10 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+### Corregido
+
+- El humo de Química (`e2e/humo_quimica.spec.ts`) declara causa y acción por PI antes de cada descarga del R-17 por la regla J-32 de la spec 005. El 2026-11-25 da 11 de 11 contra la API local y `humo_resumen` 2 de 2.
+
 ## [0.4.0] - 2026-12-06
 
 ### Agregado
