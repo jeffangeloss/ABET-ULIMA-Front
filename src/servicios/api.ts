@@ -341,3 +341,36 @@ export async function listarCursosDelResumen(periodo: string): Promise<CursosDel
   const ruta = conConsulta("/api/resumen-curso/cursos", { periodo: periodoCerrado(periodo) });
   return leer<CursosDelResumen>(await pedir(ruta));
 }
+
+/** El nombre del .zip de la ruta 19 en la cabecera, solo ASCII y sin ruta (contrato, sección 18.2). Otro nombre no se usa. */
+const NOMBRE_DEL_ZIP = /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.zip$/;
+
+/** El nombre de Content-Disposition si cumple su patrón cerrado, o el de siempre, R017_CODIGO_AAAA-C.zip (FR-004 de la spec 012). */
+function nombreDelZip(cabecera: string | null, periodo: string, asignatura: string): string {
+  const nombre = /filename="?([^";]*)"?/i.exec(cabecera ?? "")?.[1];
+  return nombre !== undefined && NOMBRE_DEL_ZIP.test(nombre) ? nombre : `R017_${asignatura}_${periodo}.zip`;
+}
+
+/** Spec 012. El .zip de la ruta 19 ya leído, con el nombre que la API le fija. */
+export interface ZipDescargado {
+  nombre: string;
+  blob: Blob;
+}
+
+/**
+ * Spec 012, US-112 y AD-130. Pide con fetch y credenciales los R-17 listos de un curso en un .zip (ruta 19, contrato, sección
+ * 18.2), porque un enlace directo no muestra el detail de un 409 o de un 413, que llegan como ErrorApi. Lee el cuerpo como
+ * blob y el nombre de Content-Disposition. Un 200 que no es application/zip no se entrega como archivo.
+ */
+export async function descargarZipDelCurso(periodo: string, asignatura: string): Promise<ZipDescargado> {
+  const cerrado = { periodo: periodoCerrado(periodo), asignatura: asignaturaCerrada(asignatura) };
+  const r = await pedir(conConsulta("/api/resumen-curso/r17.zip", cerrado));
+  if (!(r.headers.get("content-type") ?? "").includes("zip")) throw new ErrorApi(r.status, MSG_NO_RESPONDE);
+  let blob: Blob;
+  try {
+    blob = await r.blob();
+  } catch {
+    throw new ErrorApi(r.status, MSG_NO_RESPONDE);
+  }
+  return { nombre: nombreDelZip(r.headers.get("content-disposition"), cerrado.periodo, cerrado.asignatura), blob };
+}

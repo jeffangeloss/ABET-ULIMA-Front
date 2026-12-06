@@ -119,13 +119,21 @@ Debajo, cada sección muestra su número y su etapa con una de estas palabras.
 
 | Etapa en la pantalla | Qué significa |
 |---|---|
-| «Publicada» | La sección tiene su carga publicada y su R-17 |
+| «Publicada» | La sección tiene su carga publicada. Su R-17 puede estar listo o no, y la línea de debajo lo dice |
 | «La última carga se rechazó» | El profesor subió un archivo y el sistema lo rechazó, así que falta un archivo corregido |
 | «Sin carga» | El profesor todavía no sube ningún archivo |
 | «Sin profesor asignado» | La sección no tiene un profesor registrado en el sistema |
 | «Sin plan de medición» | La carrera todavía no registra qué se mide en la sección |
 
-La casilla «Mostrar solo las secciones que faltan» deja a la vista solo las secciones sin carga publicada. Cuando todas tienen su carga, la pantalla dice «No falta ninguna sección.».
+Una sección con carga publicada puede no tener todavía su R-17 listo. En ese caso, una línea debajo de su etapa dice por qué, con una de estas frases.
+
+| Línea de la sección | Qué significa |
+|---|---|
+| «Falta la declaración del análisis.» | El profesor sube su carga, pero todavía no completa la causa y la acción de cada indicador, así que el R-17 no sale |
+| «Sin carga publicada.» | La sección no tiene una carga publicada de la que salga un R-17 |
+| «La sección supera las filas de la plantilla del R-17.» | La carga trae más indicadores o más mediciones de las que caben en la plantilla |
+
+La casilla «Mostrar solo las secciones que faltan» deja a la vista solo las secciones sin carga publicada, y oculta también una sección publicada cuyo R-17 no está listo. Para ver el motivo de esas secciones, deje la casilla sin marcar. Cuando todas tienen su carga, la pantalla dice «No falta ninguna sección.».
 
 ### 4.3 Abrir la carga de una sección
 
@@ -142,6 +150,32 @@ En una sección con su carga publicada, pulse «Ver la carga». El sistema abre 
 P7 no muestra los datos de contacto de quien dicta cada sección, porque esa decisión sigue pendiente con la Oficina de Calidad. Para avisar a un profesor, la coordinación usa el canal que acuerde con la Oficina de Calidad.
 
 Si un profesor sube el archivo de otra sección, el resultado de esa carga dice a la coordinación «Pida al profesor de esa sección que exporte su Centro de calificaciones y lo suba otra vez.». La coordinación no sube el archivo en su lugar.
+
+### 4.6 Descargar los R-17 del curso en un .zip
+
+P7 reúne los R-17 de las secciones del curso en un solo archivo .zip, para subirlos una vez al Portafolio de Medición en lugar de descargar y subir cada sección por separado. El sistema solo entrega el archivo, porque no escribe en Blackboard. La subida la hace la coordinación con su propia cuenta de Blackboard.
+
+1. En P7, mire el bloque del curso. Una línea como «2 de 4 secciones con R-17 listo.» dice cuántas secciones ya tienen su R-17. El primer número cuenta las secciones con R-17 listo y el segundo cuenta todas las secciones del curso en el periodo.
+2. Pulse «Descargar los R-17 del curso (.zip)». Mientras el sistema arma el archivo, el botón dice «Preparando el .zip…» y no responde a otro clic. El navegador guarda el .zip con el nombre que trae el sistema, en la carpeta de descargas.
+3. Si ninguna sección tiene R-17 listo, el bloque dice «Ninguna sección del curso tiene R-17 listo.» y el botón no aparece. En ese caso no hay nada que descargar todavía.
+
+El .zip trae una carpeta por periodo, por curso y por sección, y dentro de cada sección el R-17 de su carga publicada, por ejemplo `2026-1/5643 Química General/Sección 701/R017_5643_701_2026-1_PROVISIONAL.xlsx`. Las rutas no llevan nombres de personas y conservan las tildes. Solo entran las secciones con R-17 listo, así que las demás no tienen carpeta en el archivo.
+
+Para subir el .zip en Blackboard, la coordinación sigue estos pasos.
+
+1. Entre primero a la carpeta Portafolio de Medición del curso de coordinación de su carrera. Esta guía no trae el enlace de esa carpeta, porque la Secretaría Académica todavía no lo entrega. La carpeta vive en la Colección de contenido institucional de Blackboard.
+2. Estando dentro de esa carpeta, elija «Cargar paquete ZIP» y escoja el .zip descargado.
+3. Marque la casilla sobrescribir el archivo existente con el mismo nombre y confirme la subida.
+
+Blackboard descomprime el .zip en la carpeta donde la coordinación está parada, así que subirlo en otra carpeta crea allí una rama nueva de carpetas y deja el Portafolio con la estructura duplicada. Si eso ocurre, la rama sobrante debe quitarse y la subida se repite desde la carpeta correcta. Cómo se borra esa rama en Blackboard todavía no está comprobado en Staging (tarea T005 de la spec 012), así que esta guía lo explica cuando se compruebe.
+
+Cuando una sección cambia su carga, la coordinación descarga el .zip otra vez y lo sube de nuevo en la misma carpeta, con la casilla marcada. Blackboard fusiona el contenido, reemplaza los archivos de igual nombre, sin duplicar las carpetas. Una carga reemplazada no entra en el .zip, porque solo cuenta la carga publicada de cada sección, y su sucesora genera un R-17 con el mismo nombre que reemplaza al anterior.
+
+#### R-17 provisionales y definitivos
+
+Mientras las reglas de la carrera no estén aprobadas, todo R-17 del .zip termina en `_PROVISIONAL`, y P7 avisa «Estos R-17 son provisionales. Cuando se publique el definitivo, borre en Blackboard el archivo que termina en _PROVISIONAL.». El R-17 definitivo se llama sin ese sufijo, así que no reemplaza al provisional que ya se subió y los dos conviven en la carpeta de la sección.
+
+Blackboard no borra el provisional con la subida, y el sistema no puede hacerlo porque no escribe en la Colección. El procedimiento para borrar un archivo dentro de las carpetas que crea el .zip todavía no está comprobado en Staging (tarea T005 y decisión D-65 de la spec 012). Esta guía agrega los pasos del borrado, con su verificación, cuando esa comprobación termine.
 
 ## 5. Coordinación de la carrera
 
