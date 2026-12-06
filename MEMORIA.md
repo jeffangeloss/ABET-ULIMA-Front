@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-06 04:55 (Lima) · feat/015-alumnos-para-la-meta · CHANGELOG de la spec 015 antes de subir
+- Quién: Jefferson, con Claude Code como líder, sin subagentes
+- Qué cambió: `CHANGELOG.md` suma en «Sin publicar» la construcción de la spec 015 en P4 y P6
+- Por qué: la lista del PR pide el CHANGELOG cuando cambia algo visible; Jefferson pidió trabajar sin su aprobación mientras duerme, así que la rama se sube y su PR queda en borrador por la congelación de `develop` (J-56 y J-81)
+- Lo que debe hacer, cómo se probó: `bash scripts/preflight.sh` en el hook, sin fallas
+- Lo que no debe hacer, cómo se probó: no cambia código ni pruebas
+- Correcciones: el CHANGELOG faltaba en los commits anteriores de la spec 015
+- Cómo se reporta: el PR del Front de la spec 015
+- Pendiente y siguiente paso: la fusión espera al 12-12-2026 o al «sí» de Jefferson dicho sabiendo que los profesores de Química verían las tarjetas nuevas
+
 ### 2026-12-06 04:40 (Lima) · feat/015-alumnos-para-la-meta · Corridas finales de la spec 015 (T041 y T044)
 - Quién: Jefferson, con Claude Code como líder, sin subagentes en este paso; la segunda pasada del revisor Opus sobre 61d7cb7 no halló errores
 - Qué cambió: solo este archivo, con «Punto actual» al día; el código quedó en 4262fd6 y 61d7cb7
