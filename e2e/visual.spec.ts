@@ -205,8 +205,8 @@ test.describe("US-82 · Uso a 375 px y con teclado", () => {
       await page.setViewportSize({ width: ancho, height: ALTO });
       const api = await abrir(page, "P3");
       const colorFoco = await colorDelToken(page, "foco");
-      // El foco parte del comienzo del documento, como al llegar con el teclado. El clic en la franja decorativa de
-      // arriba mueve allí el punto de partida del Tab, que el clic en «Subir export» dejó en el contenido.
+      // El foco parte del comienzo del documento, como al llegar con el teclado. El clic en (1, 1), sobre la franja
+      // naranja que es el borde de la página (spec 014), mueve allí el punto de partida del Tab, que el clic en «Subir export» dejó en el contenido.
       await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
       await page.mouse.click(1, 1);
       const recorrido: string[] = [];

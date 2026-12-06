@@ -1,24 +1,26 @@
 @import "tailwindcss";
 
 /*
- * Spec 008, US-81 y FR-017. Sistema visual del Front con tokens literales, que la prueba de contraste lee sin navegador
- * (tests/spec008/sistema_visual.test.tsx). El papel es un gris frío y el azul institucional sostiene la acción; el ocre
- * marca solo «aquí está», el paso actual de cada sección y la pantalla abierta del menú. Las fuentes son las del sistema
- * (J-59), así que ninguna hoja ni fuente llega de otro dominio. Cada par de texto y fondo vive en paresDeTexto y cada
- * marca gráfica en paresDeComponente, de src/componentes/estilos.ts.
+ * Spec 008, US-81 y FR-017, con la identidad de la Universidad de Lima de la spec 014. Sistema visual del Front con tokens
+ * literales, que la prueba de contraste lee sin navegador (tests/spec008/sistema_visual.test.tsx y tests/spec014). El papel
+ * es un gris neutro y el naranja hondo («institucional») sostiene la acción; «marca», el naranja de la universidad, solo
+ * decora sobre blanco (la franja de la página y el subrayado del menú). El ocre marca «aquí está», el paso actual de cada
+ * sección. Las fuentes son las del sistema (J-59 y J-88), así que ninguna hoja ni fuente llega de otro dominio. Cada par
+ * de texto y fondo vive en paresDeTexto y cada marca gráfica en paresDeComponente, de src/componentes/estilos.ts.
  */
 @theme {
-  --color-papel: #f2f3f5;
+  --color-papel: #f4f4f4;
   --color-superficie: #ffffff;
-  --color-tinta: #172231;
-  --color-tinta-suave: #4a5462;
-  --color-linea: #d4d8de;
-  --color-borde-campo: #6b7482;
-  --color-institucional: #1f3b5c;
-  --color-institucional-hondo: #152b45;
+  --color-tinta: #1d1d1b;
+  --color-tinta-suave: #595959;
+  --color-linea: #dedede;
+  --color-borde-campo: #767676;
+  --color-institucional: #c93c0c;
+  --color-institucional-hondo: #a8350a;
   --color-sobre-institucional: #ffffff;
   --color-foco: #1a5fd0;
   --color-ocre: #b26a00;
+  --color-marca: #ff5117;
 
   --color-ahora-texto: #6e3f00;
   --color-ahora-fondo: #fdf1dc;
@@ -26,8 +28,8 @@
   --color-hecho-fondo: #e8f3ec;
   --color-corregir-texto: #8e1b1b;
   --color-corregir-fondo: #fbeaea;
-  --color-pendiente-texto: #4a5462;
-  --color-pendiente-fondo: #eceef1;
+  --color-pendiente-texto: #595959;
+  --color-pendiente-fondo: #ededed;
 
   --color-error-texto: #7f1d1d;
   --color-error-fondo: #fdf0f0;
@@ -38,10 +40,10 @@
   --color-confirmacion-texto: #1b4d2e;
   --color-confirmacion-fondo: #eef7f1;
   --color-confirmacion-borde: #2f7d4a;
-  --color-espera-fondo: #eef2f7;
+  --color-espera-fondo: #f4f4f4;
 
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-titulo: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --font-sans: "DIN Next LT Pro", Bahnschrift, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-titulo: "DIN Next LT Pro", Bahnschrift, "DIN Alternate", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 
   --text-titulo: 1.875rem;
   --text-titulo--line-height: 1.2;
@@ -50,7 +52,7 @@
 
   --spacing-tarjeta: 1.25rem;
   --spacing-pagina: 1rem;
-  --radius-tarjeta: 0.5rem;
+  --radius-tarjeta: 0.125rem;
 }
 
 @layer base {
@@ -64,6 +66,12 @@
     font-family: var(--font-sans);
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+  }
+
+  thead th {
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
 
   ::selection {

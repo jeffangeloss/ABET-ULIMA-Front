@@ -58,7 +58,7 @@ function estadoDeLaSeccion(enMeta: boolean | null): string {
 
 function Franja() {
   return (
-    <p className="my-3 rounded-md border-l-4 border-aviso-borde bg-aviso-fondo px-3 py-2 text-sm text-aviso-texto">
+    <p className="my-3 rounded-sm border border-aviso-borde bg-aviso-fondo px-3 py-2 text-sm text-aviso-texto">
       Cifras provisionales. Las reglas de la carrera aún no están aprobadas o no definen todos los parámetros que usan estas
       cifras. No usar como evidencia oficial.
     </p>
@@ -67,7 +67,7 @@ function Franja() {
 
 function LineaDeMeta({ metaPct }: { metaPct: number | null }) {
   if (metaPct === null) return null;
-  return <div data-meta className="absolute -top-1 h-6 w-0.5" style={{ left: `${metaPct}%`, backgroundColor: COLORES.meta }} />;
+  return <div data-meta className="absolute -top-1 h-6 w-0.5 shadow-[0_0_0_1px_var(--color-superficie)]" style={{ left: `${metaPct}%`, backgroundColor: COLORES.meta }} />;
 }
 
 /** La barra de dos tramos del curso. El dibujo se oculta al lector de pantalla y la leyenda escribe cada cifra. */
@@ -81,7 +81,7 @@ function BarraDelCurso({ curso, metaPct }: { curso: CifrasDelCurso; metaPct: num
         <div data-tramo="esperado" className="h-4 rounded-l" style={{ width: `${logro}%`, backgroundColor: TRAMOS.esperado }} />
         <div
           data-tramo="debajo"
-          className="h-4 rounded-r border-l-2 border-superficie"
+          className="h-4 rounded-r shadow-[inset_2px_0_0_var(--color-superficie)]"
           style={{ width: `${resto}%`, backgroundColor: TRAMOS.debajo }}
         />
         <LineaDeMeta metaPct={metaPct} />
@@ -209,7 +209,7 @@ function TablaDeSecciones({ indicador }: { indicador: IndicadorDelResumen }) {
         role="region"
         aria-label={`Tabla de secciones del PI ${indicador.pi}`}
         tabIndex={0} // NOSONAR: región desplazable con role y nombre, como TablaRechazos (US-82 de la spec 008).
-        className="overflow-x-auto rounded-md border border-linea bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco"
+        className="overflow-x-auto rounded-tarjeta border border-linea bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco"
       >
         <table aria-label={`Secciones del PI ${indicador.pi}`} className="w-full border-collapse text-left text-sm">
           <thead className="bg-pendiente-fondo text-tinta">
@@ -256,7 +256,7 @@ function SelectorDeCurso({ cursos, valor, alCambiar }: { cursos: CursosDelResume
     <label className="mb-5 flex flex-wrap items-center gap-2 text-sm font-medium">
       Curso
       <select
-        className="min-h-10 rounded-md border border-borde-campo bg-superficie px-2 py-1 text-tinta focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foco"
+        className="min-h-10 rounded-sm border border-borde-campo bg-superficie px-2 py-1 text-tinta focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foco"
         value={valor}
         onChange={(e) => alCambiar(e.target.value)}
       >

@@ -84,7 +84,7 @@ export function SubirExport({ seccion, alResultado, alVerResultado, alVolver, re
         </>
       )}
       {/* Spec 007, US-60. Sale solo de Seccion.pi y de la constante de J-44, sin leer el archivo ni pedir nada. */}
-      <section aria-labelledby="titulo-antes-de-subir" className={`mb-5 border-l-4 border-l-institucional ${tarjeta}`}>
+      <section aria-labelledby="titulo-antes-de-subir" className={`mb-5 ${tarjeta}`}>
         <h2 id="titulo-antes-de-subir" className="mb-2 font-titulo text-seccion font-semibold text-tinta">
           {TITULO_ANTES_DE_SUBIR}
         </h2>
