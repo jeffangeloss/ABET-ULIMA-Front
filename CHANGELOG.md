@@ -4,6 +4,8 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+## [0.4.1] - 2026-12-06
+
 ### Cambiado
 
 - Guía del profesor de Ambiental al flujo de 0.4.0 y arreglos de pantalla para la sección 410 (spec 013). «Descargar R-17» de P4 se pide con fetch y un error, como el 422 de una sección que no cabe en la plantilla, se dice dentro de la pantalla sin salir de la aplicación. «Antes de subir» de P3 trae el nombre exacto de la columna, el tipo puntos con 4 puntos y la celda vacía en lugar de 0, y ya no dice que otro puntaje máximo solo deja un aviso. El consejo de una carga sin filas aceptadas ya no remite a la Oficina de Calidad, el mensaje de la protección de despliegues ya no habla de entorno de pruebas, P1 dice a quién escribir sin contraseña y el filtro de P7 conserva las secciones publicadas sin R-17 listo.
