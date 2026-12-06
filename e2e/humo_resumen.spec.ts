@@ -131,7 +131,7 @@ test("La coordinación del curso abre «Resumen del curso» y ve las cifras del 
 
   // Ningún correo ni nombre de profesor en la página, fuera del correo de la cuenta que ingresó en la cabecera.
   const principal = await page.getByRole("main").innerText();
-  expect(principal).not.toMatch(/@|example\.invalid/);
+  expect(principal).not.toMatch(/@|example\.invalid/i);
   expect(principal).not.toMatch(/profesor|docente/i);
   await capturar(page, "P8_coordinacion_quimica.png");
 });
@@ -152,7 +152,7 @@ test("La ruta 20 trae solo su lista cerrada de claves y el profesor no la alcanz
     ["calificados", "en_meta", "estudiantes_por_nivel", "logrados", "pct_sobre_calificados", "promedio_nivel", "sin_evidencia", "total"],
   );
   expect(indicador.secciones).toHaveLength(4);
-  expect(JSON.stringify(cuerpo)).not.toMatch(/@|subida_por|nombre_archivo|sha256/);
+  expect(JSON.stringify(cuerpo)).not.toMatch(/@|subida_por|nombre_archivo|sha256/i);
   await page.getByRole("banner").getByRole("button", { name: "Salir" }).click();
 
   await page.goto("/");

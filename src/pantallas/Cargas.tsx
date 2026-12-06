@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Espera } from "../componentes/Espera";
 import { Mensaje } from "../componentes/Mensaje";
 import { Titulo } from "../componentes/Titulo";
-import { boton, botonSecundario, tarjeta } from "../componentes/estilos";
+import { boton, botonSecundario, tarjeta, tarjetaConBorde } from "../componentes/estilos";
 import { ErrorApi, listarCargas, listarSecciones } from "../servicios/api";
 import { etiquetaSeccion, horaDeLima, resumenFilas } from "../servicios/formato";
 import { sinSecciones } from "../servicios/rotulos";
@@ -82,7 +82,7 @@ export function Cargas({ usuario, periodo, alVerResultado, alReemplazar }: Props
                     return (
                       <li
                         key={c.carga_id}
-                        className={`text-sm ${tarjeta} ${c.estado === "PUBLICADA" ? "border-l-4 border-l-hecho-texto" : ""}`}
+                        className={`text-sm ${c.estado === "PUBLICADA" ? tarjetaConBorde("border-hecho-texto") : tarjeta}`}
                       >
                         <p className="font-semibold text-tinta">Carga {c.carga_id}</p>
                         <p className="text-tinta">

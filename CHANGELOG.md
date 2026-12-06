@@ -28,6 +28,10 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 - Contrato definitivo de la spec 008 del Back (T011) en la sección 15 de `docs/03-api/contrato.md`, con las rutas 17 y 18 sin la marca (propuesta) en la sección 2, su suma a la sección 10 con la carpeta de la spec 008 en la comprobación de mensajes y la sección 12 de `docs/01-arquitectura/frontend.md` definitiva.
 - Contrato propuesto de la spec 008 del Back en la sección 15 de `docs/03-api/contrato.md`, con la ruta 18 de periodos, el campo `alcance` de la sesión, el periodo de la ruta 8, la ruta 17 con el alcance del curso y el campo condicional `agregados` de la ruta 12, las rutas 17 y 18 marcadas (propuesta) en la tabla de la sección 2 y la sección 12 de `docs/01-arquitectura/frontend.md`.
 
+### Cambiado
+
+- Identidad visual de la Universidad de Lima de la spec 014 del Back (US-119 a US-123, ADR-013). Los tokens de `@theme` toman la paleta de la universidad con el token nuevo `marca` (#FF5117), que solo decora, y el botón principal pasa a #C93C0C con texto blanco. La letra nombra DIN Next LT Pro y Bahnschrift sin descargar fuentes (J-59 y J-88). El encabezado es blanco y de ancho completo, con el logo oficial saneado en `public/logo-ulima.svg`, el nombre del sistema y el menú en mayúsculas por CSS y la pantalla actual subrayada en naranja, y la página lleva una franja naranja como borde. Los títulos de cada pantalla y las cabeceras de tabla van en mayúsculas por CSS, los botones en minúscula normal con negrita, los mensajes y las tarjetas de estado con un borde completo, y la línea de la meta de P6 y P8 con un contorno blanco. Los colores de los datos, el paso actual y los textos no cambian, y `src/pantallas/Avance.tsx` tampoco. `tests/spec014/identidad_visual.test.tsx` y `e2e/identidad_ulima.spec.ts` prueban los 21 escenarios.
+
 ### Corregido
 
 - Verificación de los avisos de SonarCloud del PR #39. El enlace del R-17 de P2, P4, P5 y P6 sale solo con un `carga_id` entero positivo, bajo `/api/cargas/`, y no aparece con otro valor, y una prueba directa de `conConsulta` falla si la consulta deja de codificarse con `URLSearchParams`.

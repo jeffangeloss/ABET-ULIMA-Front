@@ -70,12 +70,12 @@ export function ComoVaSuSeccion({ datos }: { datos: IndicadoresCarga }) {
       <h2 id="titulo-como-va" className="mb-2 font-titulo text-seccion font-semibold text-tinta">
         Cómo va su sección
       </h2>
-      {franja && <p className="my-3 rounded-md border-l-4 border-aviso-borde bg-aviso-fondo px-3 py-2 text-sm text-aviso-texto">{franja}</p>}
+      {franja && <p className="my-3 rounded-sm border border-aviso-borde bg-aviso-fondo px-3 py-2 text-sm text-aviso-texto">{franja}</p>}
       <div
         role="region"
         aria-label="Tabla de niveles por PI"
         tabIndex={0} // NOSONAR: región desplazable con role y nombre; WebKit no enfoca un desplazable sin tabIndex (US-82).
-        className="overflow-x-auto rounded-md border border-linea bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco"
+        className="overflow-x-auto rounded-tarjeta border border-linea bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco"
       >
         <table aria-label="Niveles y semáforo por PI" className="w-full border-collapse text-left text-sm">
           <thead className="bg-pendiente-fondo text-tinta">

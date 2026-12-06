@@ -554,6 +554,22 @@ La spec 009 del Back (`specs/009-resumen-del-curso/`, aprobada por Jefferson el 
 
 `tests/spec009/resumen_del_curso.test.tsx` cubre los seis escenarios `@delegado_a_vitest` de US-92, con un `it` por escenario y su título exacto, y el selector de US-93, cuyos dos escenarios prueba el Back con pytest-bdd, y `tests/spec009/api_resumen.test.ts` las validaciones cerradas de las rutas 20 y 21. El escenario `@playwright` de US-92 vive en `e2e/visual.spec.ts` (P8 a 375 y a 1100 px, con las rutas 20 y 21 en `e2e/api_simulada.ts`). La prueba de humo de P8 está escrita en `e2e/humo_resumen.spec.ts` y espera las contraseñas de la vista previa, que asigna Jefferson (T033).
 
+## 14. Spec 014, identidad visual de la Universidad de Lima
+
+La spec 014 del Back (US-119 a US-123, aprobada el 2026-12-05) cambia los valores de los tokens de la sección 12.4 por los de la Universidad de Lima, sin cambiar sus nombres, ningún texto ni ningún flujo (ADR-013).
+
+### 14.1 Qué cambia en `src/`
+
+- **Tokens.** Papel #F4F4F4, tinta #1D1D1B, tinta suave #595959, línea #DEDEDE, borde de campo #767676, institucional #C93C0C con texto blanco, institucional hondo #A8350A y el token nuevo `marca` #FF5117, que solo decora sobre blanco. El ocre, el paso actual, el foco y los colores de cada estado no cambian. Las fuentes nombran DIN Next LT Pro y Bahnschrift, y los títulos suman DIN Alternate, sin declarar fuentes (J-59 y J-88).
+- **Encabezado.** Blanco y de ancho completo, con el logo `public/logo-ulima.svg` como `<img>` sin enlace ni foco, el nombre del sistema y el menú en mayúsculas por CSS y la pantalla actual subrayada en `marca`. La página lleva un borde `marca` arriba en el celular y a la izquierda desde 768 px.
+- **Controles y mensajes.** El botón principal es naranja con negrita y el secundario blanco con borde oscuro, los dos en minúscula normal (J-91). Mensajes, espera y tarjetas de estado llevan un borde completo del color de su tono, sin barra lateral.
+- **Tablas y gráficos.** Las cabeceras `thead th` van en mayúsculas de 12 px por una regla de `@layer base`. El fondo de las barras pasa a #E6E6E6, y la línea de la meta de P8 lleva un contorno blanco para verse sobre el tramo azul. Los colores de los datos no cambian (J-92).
+- **P7.** `src/pantallas/Avance.tsx` no cambia, porque lo cambia la rama de la spec 012. P7 toma la identidad por los tokens.
+
+### 14.2 Pruebas
+
+`tests/spec014/identidad_visual.test.tsx` cubre los 14 escenarios `@delegado_a_vitest` de la spec 014, con un `it` por escenario y su título exacto, y `e2e/identidad_ulima.spec.ts` los 7 escenarios `@playwright`, con la API simulada de `e2e/api_simulada.ts`. Las guardias de correos de `e2e/humo_resumen.spec.ts` ignoran mayúsculas desde esta spec.
+
 ## Referencias
 
 - [`03-api/contrato.md`](../03-api/contrato.md), las rutas que consume cada pantalla, con sus errores y sus mensajes literales. La sección 10 del contrato comprueba que esos mensajes coinciden con los de los escenarios.
