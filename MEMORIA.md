@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-06
-- **Rama de trabajo**: `feat/013-prueba-ambiental-2026-2`, al día con `develop` 0.4.0 en el worktree `wt/front-013` (guía de Ambiental, su prueba y su humo; arreglos de pantalla para el 2026-12-07). Antes, `fix/humo-quimica-mejora` (PR #46). Antes, `chore/version-0.4.0` desde `develop` (6fd372f, con las specs 012 y 015 fusionadas el mismo día)
-- **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main` (PR #31) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (6eb421c) y la 0.1.0 (0d693b9). La 0.4.0 está en preparación
-- **Último cambio**: el 422 del R-17 de P4 sin tope de mediciones, aviso «Preparando R-17…» y la guía de Ambiental corregida con los hallazgos de los revisores, 2026-12-06. Antes, guía de Ambiental al flujo de 0.4.0 y seis arreglos de pantalla para la sección 410 (R-17 sin salir de P4, «Antes de subir», consejo sin Oficina de Calidad, mensaje de despliegue, línea de P1 y filtro de P7), 2026-12-06. Antes, el humo de Química al día con `develop` 0.4.0 (PR #46, 2026-12-06). Antes, el número de versión 0.4.0, después de fusionar en `develop` la spec 012 (PR #47) y la 015 (PR #50)
-- **En curso**: la publicación de la 0.4.0 en Production para que Ambiental 2026-2 entre el lunes 2026-12-07 a la página oficial, con el «Sí, todo» de Jefferson del 2026-12-06; la rama principal de Neon ya está en V1_16
-- **Siguiente paso**: fusionar el PR de esta rama y el PR «Versión 0.4.0» de `develop` a `main`; después, el humo de Production (`herramientas_neon/comprobar_version_040.sh`, con las contraseñas de Jefferson). Siguen abiertos T045 de la spec 015, T062 de la 014 (capturas de P7) y D-71
+- **Rama de trabajo**: `chore/version-0.4.1` desde `develop` (239d682, con la spec 013 (PR #53): la guía del profesor de Ambiental, la descarga del R-17 dentro de P4 y «Antes de subir» con seis líneas)
+- **Versión publicada**: 0.4.0, con el tag `v0.4.0` sobre 29ab1b5 de `main`, en Production de Vercel desde el 2026-12-06 a las 12:43 (Back y Front). La 0.4.1 está en preparación
+- **Último cambio**: el número de versión 0.4.1, con la spec 013 (PR #53): la guía del profesor de Ambiental, la descarga del R-17 dentro de P4 y «Antes de subir» con seis líneas
+- **En curso**: la publicación de la 0.4.1 en Production para que Ambiental 2026-2 entre el lunes 2026-12-07 a la página oficial, con el permiso global de Jefferson del 2026-12-06 para fusionar y publicar sin pedir su aprobación
+- **Siguiente paso**: fusionar el PR de esta rama y el PR «Versión 0.4.1» de `develop` a `main`; después, el humo de Production (`herramientas_neon/comprobar_version_040.sh`, con las contraseñas de Jefferson)
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main`, PR #46, sin migraciones y con la rama principal de Neon en V1_11)
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-06 13:59 (Lima) · chore/version-0.4.1 · Número de versión 0.4.1
+- Quién: el líder (Claude Code), sin subagentes, con el permiso global de Jefferson del 2026-12-06 («de forma global: sigue sin mi aprobación, si necesitas fusionar o algo solucionalo de la forma más conveniente»).
+- Qué cambió: el número de versión pasa a 0.4.1 (`VERSION`) y `CHANGELOG.md` abre «[0.4.1] - 2026-12-06» con lo que estaba en «Sin publicar».
+- Por qué: la 0.4.1 lleva a Production la spec 013 (PR #53): la guía del profesor de Ambiental, la descarga del R-17 dentro de P4 y «Antes de subir» con seis líneas, para la sección 410 de Ambiental del lunes 2026-12-07.
+- Lo que debe hacer, cómo se probó: `bash scripts/preflight.sh` en el hook y la CI del PR.
+- Lo que no debe hacer, cómo se probó: el commit no cambia código ni pruebas.
+- Correcciones: el «Punto actual» decía que la 0.4.0 estaba en preparación; está en Production desde el 2026-12-06.
+- Cómo se reporta: esta entrada, el PR de esta rama y el PR «Versión 0.4.1» de `develop` a `main`.
+- Pendiente y siguiente paso: el PR «Versión 0.4.1» y el humo de Production con las contraseñas de Jefferson.
 
 ### 2026-12-06 13:50 (Lima) · feat/013-prueba-ambiental-2026-2 · El 422 del R-17 sin tope de mediciones y hallazgos de los revisores
 - Quién: agente Implementer (Sonnet) por encargo del líder, sin subagentes. Los hallazgos vienen de revisores independientes del líder (lentes «descarga», «textos» y «regresiones»), y cada evidencia se releyó en el código de esta rama antes de arreglarla.
