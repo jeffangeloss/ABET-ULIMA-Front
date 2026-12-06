@@ -4,6 +4,22 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+## [0.4.1] - 2026-12-06
+
+### Cambiado
+
+- Guía del profesor de Ambiental al flujo de 0.4.0 y arreglos de pantalla para la sección 410 (spec 013). «Descargar R-17» de P4 se pide con fetch y un error, como el 422 de una sección que no cabe en la plantilla, se dice dentro de la pantalla sin salir de la aplicación. «Antes de subir» de P3 trae el nombre exacto de la columna, el tipo puntos con 4 puntos y la celda vacía en lugar de 0, y ya no dice que otro puntaje máximo solo deja un aviso. El consejo de una carga sin filas aceptadas ya no remite a la Oficina de Calidad, el mensaje de la protección de despliegues ya no habla de entorno de pruebas, P1 dice a quién escribir sin contraseña y el filtro de P7 conserva las secciones publicadas sin R-17 listo.
+
+- El 422 del R-17 de P4 ya no nombra un tope de 142 mediciones, porque el Back amplía la tabla del R-17 y el 422 queda solo para un plan de más de cinco PI. Dice «El R-17 de esta sección no cabe en la plantilla.» y, al profesor, «Escriba a la coordinación de su carrera.». Mientras se arma el libro, el enlace «Descargar R-17» dice «Preparando R-17…» y lleva `aria-busy` y `aria-disabled`. La guía de Ambiental cita completa la línea de «Antes de subir» de la sección 410, dice los rótulos de la declaración de un PI que llegó a la meta y quita la mención del tope y del rótulo que solo era un `aria-label`.
+
+### Agregado
+
+- Guía del profesor de Ambiental de la spec 013 del Back (US-118), en `docs/capacitacion/guia_ambiental.md`, con su prueba en Vitest y el humo `e2e/humo_ambiental.spec.ts`, que sube un export inventado, declara y descarga el R-17 PROVISIONAL.
+
+### Corregido
+
+- El humo de Química (`e2e/humo_quimica.spec.ts`) declara causa y acción por PI antes de cada descarga del R-17 por la regla J-32 de la spec 005. El 2026-11-25 da 11 de 11 contra la API local y `humo_resumen` 2 de 2.
+
 ## [0.4.0] - 2026-12-06
 
 ### Agregado

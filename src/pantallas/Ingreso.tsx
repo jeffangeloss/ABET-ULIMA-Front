@@ -58,6 +58,8 @@ export function Ingreso({ alIngresar, aviso }: Props) {
           {enviando ? "Ingresando" : "Ingresar"}
         </button>
       </form>
+      {/* Spec 013. Sin correos ni nombres: la coordinación de cada carrera entrega la contraseña. */}
+      <p className="mt-3 max-w-sm text-sm text-tinta-suave">Si no tiene contraseña o la olvidó, escriba a la coordinación de su carrera.</p>
     </>
   );
 }

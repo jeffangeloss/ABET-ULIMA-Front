@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-06
-- **Rama de trabajo**: `chore/version-0.4.0` desde `develop` (6fd372f, con las specs 012 y 015 fusionadas el mismo día), en el worktree `wt/front-version-040`
-- **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main` (PR #31) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (6eb421c) y la 0.1.0 (0d693b9). La 0.4.0 está en preparación
-- **Último cambio**: el número de versión 0.4.0, después de fusionar en `develop` la spec 012 (PR #47) y la 015 (PR #50)
-- **En curso**: la publicación de la 0.4.0 en Production para que Ambiental 2026-2 entre el lunes 2026-12-07 a la página oficial, con el «Sí, todo» de Jefferson del 2026-12-06; la rama principal de Neon ya está en V1_16
-- **Siguiente paso**: fusionar el PR de esta rama y el PR «Versión 0.4.0» de `develop` a `main`; después, el humo de Production (`herramientas_neon/comprobar_version_040.sh`, con las contraseñas de Jefferson). Siguen abiertos T045 de la spec 015, T062 de la 014 (capturas de P7) y D-71
+- **Rama de trabajo**: `chore/version-0.4.1` desde `develop` (239d682, con la spec 013 (PR #53): la guía del profesor de Ambiental, la descarga del R-17 dentro de P4 y «Antes de subir» con seis líneas)
+- **Versión publicada**: 0.4.0, con el tag `v0.4.0` sobre 29ab1b5 de `main`, en Production de Vercel desde el 2026-12-06 a las 12:43 (Back y Front). La 0.4.1 está en preparación
+- **Último cambio**: el número de versión 0.4.1, con la spec 013 (PR #53): la guía del profesor de Ambiental, la descarga del R-17 dentro de P4 y «Antes de subir» con seis líneas
+- **En curso**: la publicación de la 0.4.1 en Production para que Ambiental 2026-2 entre el lunes 2026-12-07 a la página oficial, con el permiso global de Jefferson del 2026-12-06 para fusionar y publicar sin pedir su aprobación
+- **Siguiente paso**: fusionar el PR de esta rama y el PR «Versión 0.4.1» de `develop` a `main`; después, el humo de Production (`herramientas_neon/comprobar_version_040.sh`, con las contraseñas de Jefferson)
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main`, PR #46, sin migraciones y con la rama principal de Neon en V1_11)
 
@@ -36,6 +36,56 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-06 13:59 (Lima) · chore/version-0.4.1 · Número de versión 0.4.1
+- Quién: el líder (Claude Code), sin subagentes, con el permiso global de Jefferson del 2026-12-06 («de forma global: sigue sin mi aprobación, si necesitas fusionar o algo solucionalo de la forma más conveniente»).
+- Qué cambió: el número de versión pasa a 0.4.1 (`VERSION`) y `CHANGELOG.md` abre «[0.4.1] - 2026-12-06» con lo que estaba en «Sin publicar».
+- Por qué: la 0.4.1 lleva a Production la spec 013 (PR #53): la guía del profesor de Ambiental, la descarga del R-17 dentro de P4 y «Antes de subir» con seis líneas, para la sección 410 de Ambiental del lunes 2026-12-07.
+- Lo que debe hacer, cómo se probó: `bash scripts/preflight.sh` en el hook y la CI del PR.
+- Lo que no debe hacer, cómo se probó: el commit no cambia código ni pruebas.
+- Correcciones: el «Punto actual» decía que la 0.4.0 estaba en preparación; está en Production desde el 2026-12-06.
+- Cómo se reporta: esta entrada, el PR de esta rama y el PR «Versión 0.4.1» de `develop` a `main`.
+- Pendiente y siguiente paso: el PR «Versión 0.4.1» y el humo de Production con las contraseñas de Jefferson.
+
+### 2026-12-06 13:50 (Lima) · feat/013-prueba-ambiental-2026-2 · El 422 del R-17 sin tope de mediciones y hallazgos de los revisores
+- Quién: agente Implementer (Sonnet) por encargo del líder, sin subagentes. Los hallazgos vienen de revisores independientes del líder (lentes «descarga», «textos» y «regresiones»), y cada evidencia se releyó en el código de esta rama antes de arreglarla.
+- Qué cambió: `src/servicios/ayudas.ts` deja `R17_SUPERA_PLANTILLA` en «El R-17 de esta sección no cabe en la plantilla.», sin cifras, porque el Back (rama `fix/r17-mas-de-142-mediciones`) amplía la tabla del R-17 y el 422 queda solo para un plan de más de cinco PI. `src/componentes/EnlaceR17.tsx` dice «Preparando R-17…» y lleva `aria-busy` y `aria-disabled` mientras se pide el libro, sin quitar el `href`. `docs/capacitacion/guia_ambiental.md` quita el tope de 142 mediciones y de 28 estudiantes, cita completa la línea de «Antes de subir» de la 410, dice los rótulos de la declaración de un PI que llegó a la meta y el PI sin notas, y quita «La meta de cada PI», que solo era un `aria-label`. `docs/01-arquitectura/frontend.md` (R-17 en P4, consejo sin filas aceptadas, «seis líneas»), `docs/05-operacion/entornos-y-despliegue.md` (mensaje de la protección de despliegues), `CHANGELOG.md` y comentarios de `api.ts`. En este registro, las dos entradas del 2026-12-03 pasan a su lugar por fecha; la de las 08:33 conserva su forma de viñetas sueltas, porque la regla 3 no deja reescribir entradas. Por el revisor final, `docs/01-arquitectura/frontend.md` ya no dice que la descarga del R-17 sea un enlace normal, y `docs/capacitacion/guia_quimica.md` da como causa de esa línea solo los indicadores de más.
+- Por qué: pedido del líder. Con la tabla ampliada, el mensaje con «142 mediciones» y la guía con el tope de 28 estudiantes ya no rigen, y los revisores marcaron además el motivo falso de un 422 por más de cinco PI, la falta de señal mientras se arma el libro y los textos de la guía que no son los de la pantalla de la 410.
+- Lo que debe hacer, cómo se probó: pruebas nuevas en `tests/spec013/arreglos_de_pantalla.test.tsx` y `tests/spec013/guia_del_profesor_ambiental.test.ts`, que fallaron primero (4 fallos). Cubren el 422 sin cifras para el profesor y la coordinación, el texto y los atributos del enlace mientras el fetch sigue pendiente y al terminar, la caída de la red, el clic con Alt y con el botón central, y la guía con la línea completa de la 410 y los rótulos de la declaración. `npx vitest run` da 38 archivos y 592 passed con 1 todo (eran 589), `npx tsc --noEmit` y `npm run build` sin errores, y `bash scripts/preflight.sh` sin fallas.
+- Lo que no debe hacer, cómo se probó: el texto del 422 no trae dígitos (salvo «R-17») ni nombra mediciones, estudiantes ni cinco PI; la guía no trae «142» ni «28 estudiantes»; dos clics seguidos hacen un solo pedido y ninguno navega; un clic con modificador o con otro botón no pide nada.
+- Correcciones: la guía y `MEMORIA.md` (entrada de las 12:40) decían que 28 estudiantes con sus cinco notas llegaban a 140 mediciones y que más de 28 pasaban el tope. Ya no rige, y el riesgo «medir la 410 antes del lunes» de esa entrada queda cerrado por el cambio del Back. La entrada de las 12:40 no se reescribe (regla 3 de «Cómo se usa»).
+- Cómo se reporta: esta entrada y `CHANGELOG.md`. Commit local sin empujar.
+- Pendiente y siguiente paso: el 422 con más de cinco PI no se distingue del de otro motivo, porque el texto es genérico a propósito. El humo de Playwright no se corrió, porque necesita la API y contraseñas. El Back no se tocó.
+
+### 2026-12-06 12:40 (Lima) · feat/013-prueba-ambiental-2026-2 · Guía de Ambiental al flujo de 0.4.0 y arreglos de pantalla para la sección 410
+- Quién: agente Implementer (Sonnet) por encargo del líder, sin subagentes. El detalle de cada hallazgo viene de `hallazgos_front.json` del líder, y cada evidencia se releyó en el código de esta rama antes de arreglarla.
+- Qué cambió: `docs/capacitacion/guia_ambiental.md` pasa al flujo de 0.4.0 (declarar antes del R-17 y por qué el botón aparece deshabilitado, tarjetas de la meta de P4, P2 sin «Descargar R-17», nombre exacto «ABET SO5.1», tipo puntos con 4 puntos, celda vacía y no 0, tope de 142 mediciones). Pantallas: `EnlaceR17.tsx` pide el R-17 con `descargarR17` (`api.ts`) y guarda con `servicios/archivo.ts` (movido de `Avance.tsx`), y dice dentro de P4 el 422 de más de 142 mediciones y cualquier otro error en vez de navegar al JSON; `ayudas.ts` quita la Oficina de Calidad del consejo sin filas aceptadas y amplía «Antes de subir» a seis líneas sin la frase del puntaje máximo; `api.ts` dice «El servicio no está disponible. Intente de nuevo.» en lugar de hablar del entorno de pruebas; `Ingreso.tsx` suma la línea de la coordinación de la carrera; `Avance.tsx` conserva en el filtro las secciones publicadas con `r17.listo` falso. Se ajustan `frontend.md`, el contrato (sección 8, texto de la protección de despliegues) y `guia_quimica.md` (línea del filtro).
+- Por qué: el profesor de la sección 410 de Ambiental (curso 450002, 2026-2, cinco PI) usa la versión 0.4.0 el 2026-12-07 como PROFESOR. Spec 013 del Back, US-118.
+- Lo que debe hacer, cómo se probó: `npx vitest run` da 38 archivos y 589 passed con 1 todo. Las pruebas nuevas, en `tests/spec013/arreglos_de_pantalla.test.tsx` y en la prueba de la guía, fallaron primero (30 fallos) y pasan: descarga guardada con el nombre de la API, 422 dicho dentro de P4 al profesor y a la coordinación, reintento que quita el error, seis líneas de «Antes de subir», consejo sin Oficina de Calidad, línea de P1 y filtro de P7. `npx tsc --noEmit` y `npm run build` sin errores, y `bash scripts/preflight.sh` sin fallas.
+- Lo que no debe hacer, cómo se probó: el clic con Ctrl, Mayús o Meta no cancela el enlace ni usa fetch; un 200 que no es un libro de Excel y un carga_id no entero no se entregan ni salen a la red; el texto crudo de la API no se muestra en un 422 ni en una página HTML; con un Back anterior (sin `r17`) el filtro sigue dejando solo las secciones no publicadas; «No falta ninguna sección.» no sale mientras una publicada espera su declaración; ninguna línea de P1 lleva enlace, correo ni cifra.
+- Correcciones: la línea de P1 dice «olvidó», y la prueba de P1 prohibía el texto «olvid». Se ajusta para prohibir enlaces y botones de recuperación, que es lo que protegía (US-20 sigue pendiente). No hay script `lint` en `package.json` ni ESLint instalado, así que el análisis estático es `tsc --noEmit` y el preflight.
+- Cómo se reporta: esta entrada y `CHANGELOG.md`. Commit local sin empujar.
+- Pendiente y siguiente paso: el humo de Playwright no se corrió, porque necesita la API y contraseñas; sigue usando el enlace «Descargar R-17» con su evento de descarga. Riesgo: con cinco PI, una sección de más de 28 estudiantes con todas sus notas pasa de 142 mediciones y su R-17 no se genera, así que conviene medir la 410 antes del lunes. El Back no se tocó (la disponibilidad de la ruta 17 sigue sin consultarse en P4).
+
+### 2026-12-06 12:20 (Lima) · feat/013-prueba-ambiental-2026-2 · Integra develop en la spec 013
+- Quién: agente Implementer (Sonnet), por encargo del líder de la sesión, sin subagentes.
+- Qué cambió: fusiona `origin/develop` (versión 0.4.0, con las specs 012, 014 y 015) en la rama. Chocan `CHANGELOG.md` y `MEMORIA.md`; se conserva todo lo de `develop` y lo propio de la 013 (guía, su prueba y el humo de Ambiental, y sus entradas del 2026-12-03). La línea de la guía de Ambiental pasa de la sección 0.4.0 a «Sin publicar», porque la 0.4.0 ya salió sin ella.
+- Por qué: el profesor de la sección 410 de Ambiental usa la 0.4.0 el 2026-12-07, y la guía debe describir ese flujo.
+- Lo que debe hacer, cómo se probó: `npx vitest run` da 37 archivos y 559 passed con 1 todo, y `npx tsc --noEmit` termina sin errores.
+- Lo que no debe hacer, cómo se probó: sin marcas de conflicto en `CHANGELOG.md` ni en `MEMORIA.md` (`grep -c '<<<<<<<'` da 0) y ningún archivo de `src/` cambia respecto de `develop`.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada y `CHANGELOG.md`. Commit local sin empujar.
+- Pendiente y siguiente paso: actualizar la guía de Ambiental al flujo de la 0.4.0 y los arreglos de pantalla pedidos.
+
+### 2026-12-06 11:54 (Lima) · fix/humo-quimica-mejora · El humo de Química al día con la versión 0.4.0
+- Quién: Claude Code (Opus) como líder, con la autorización general de Jefferson del 2026-12-06 («de forma global: sigue sin mi aprobación, si necesitas fusionar o algo solucionalo de la forma más conveniente»). Un agente Implementer (Sonnet) corrió las comprobaciones y el humo; el líder leyó su informe y comprobó que `e2e/humo_quimica.spec.ts` no cambió.
+- Qué cambió: fusiona `origin/develop` (a452b44, versión 0.4.0 con las specs 012, 014 y 015) en la rama del PR #46. Chocan `CHANGELOG.md`, donde la corrección del humo pasa a «Corregido» de «[Sin publicar]» porque no entró en la 0.4.0, y este archivo, que toma el «Punto actual» de `develop` y junta las entradas de las dos ramas por fecha.
+- Por qué: el PR #46 llevaba abierto desde el 2026-11-25 y tenía conflictos con `develop`; se cierra para que el humo de Química que queda en `develop` sea el que declara antes de descargar el R-17 (J-32 de la spec 005).
+- Lo que debe hacer, cómo se probó: `npx tsc --noEmit` y `npm run build` sin errores; `npx vitest run` da 36 archivos con 556 aprobadas y 1 `todo`; `bash scripts/preflight.sh` sin fallas; con `bash scripts/api_local.sh --sin-https --quimica` del Back sobre un clúster desechable y los exports inventados de la 701 a la 703 y el ejercicio de la 799 armados con `generar_exports_desde_maestra.py` en una carpeta temporal, `bash scripts/humo_quimica.sh --reporter=list` da 11 passed en 8,5 s sin cambiar la prueba.
+- Lo que no debe hacer, cómo se probó: la fusión no cambia `src/` respecto de `develop` (`git diff origin/develop -- src` vacío) y la prueba del humo sigue igual a la del 2026-11-25. El humo no tocó localhost:5432 ni Neon, y las contraseñas, los exports y las capturas se borraron al terminar.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada, el CHANGELOG y el PR #46.
+- Pendiente y siguiente paso: fusionar el PR #46 en `develop` cuando pase el check `pruebas`.
 
 ### 2026-12-06 (Lima) · chore/version-0.4.0 · Número de versión 0.4.0
 - Quién: Claude Code (Opus), en la sesión de la versión oficial, con el «Sí, todo» de Jefferson del 2026-12-06. Sin subagentes
@@ -201,6 +251,24 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Cómo se reporta: esta entrada.
 - Pendiente y siguiente paso: las capturas de la guía (T040) después de T005 y T070 de Jefferson; abrir el PR pide su permiso.
 
+### 2026-12-03 20:30 (Lima) · feat/013-prueba-ambiental-2026-2 · Guía del profesor de Ambiental y su humo (spec 013, T040 y T041)
+- Quién: un agente Implementer (Sonnet) escribe la guía, la prueba y el humo. Un revisor Opus de solo lectura revisa el cambio, y Claude Code, en la sesión principal, corrige la frase de la escala que el revisor marca y corre las suites.
+- Qué cambió: nace `docs/capacitacion/guia_ambiental.md` para el profesor de un curso de Ambiental, con la columna «ABET SO2.1» que acepta el lector del Back, la escala de 1 a 4, el rechazo por un PI del plan sin columna, la declaración antes de descargar el R-17 y el aviso de R-17 PROVISIONAL. Nacen `tests/spec013/guia_del_profesor_ambiental.test.ts` y `e2e/humo_ambiental.spec.ts`, que se salta sin sus variables.
+- Por qué: US-118 y FR-011 de la spec 013 del Back, aprobada por Jefferson el 2026-12-03.
+- Lo que debe hacer, cómo se probó: `npx vitest run tests/spec013` da 3 passed (falló primero sin la guía), `npm test` da 29 archivos y 426 passed con 1 todo, `npm run build` y `npx tsc --noEmit` sin errores, y `npx playwright test e2e/humo_ambiental.spec.ts --list` lista la prueba.
+- Lo que no debe hacer, cómo se probó: la prueba exige que la guía no traiga correos fuera de `example.invalid` ni números de ocho cifras fuera del rango 99, y que los textos entre comillas latinas existan en `src/`.
+- Correcciones: el ejemplo de columna pasa de «PI 2.1 Proyecto» a «ABET SO2.1», porque el lector del Back no admite texto entre el código del PI y el «[» de Blackboard. La frase de la escala dice ahora que se rechaza la fila con nota mayor que 4, no toda fila.
+- Cómo se reporta: esta entrada y `CHANGELOG.md`. Commit local sin empujar.
+- Pendiente y siguiente paso: el cuerpo del humo no corrió, porque necesita la vista previa con una cuenta y un export inventados de Ambiental.
+
+### 2026-12-03 08:33 (Lima) · feat/013-prueba-ambiental-2026-2 · Humo de Ambiental en la rama hija
+
+- Codex ejecuta `e2e/humo_ambiental.spec.ts` con Vite y la API local, conectada por SSH a la rama hija de Neon.
+- La prueba amplía de cinco a 15 segundos la espera de los indicadores y de la declaración tras observar que la aplicación completa ambas operaciones por encima de la espera original.
+- Playwright da 1 prueba aprobada en 33,0 segundos. El profesor de Química Ambiental publica cuatro filas de la sección 410, ve el rótulo provisional, declara el análisis y descarga el XLSX.
+- `vitest run tests/spec013` da 3 pruebas aprobadas y `tsc --noEmit` termina sin errores. El test verifica que el R-17 sigue deshabilitado antes de declarar.
+- El registro queda en `audit.md` de la spec 013 del Back. Falta la corrida en la vista previa de Vercel.
+
 ### 2026-12-02 16:50 (Lima) · feat/012-zip-r17-coordinacion · Front de la spec 012 (T011, T012, T030, T031, T040 sin capturas y T050)
 - Quién: el código lo escribió una sesión anterior de Claude Code; esta sesión lo prueba, lo revisa y lo registra, con el mismo revisor (Sonnet, solo lectura) de la entrada de esta fecha en `MEMORIA.md` del Back.
 - Qué cambió: `docs/03-api/contrato.md` §18 (ruta 19 y campo `r17` de la ruta 17) y `docs/specs/api-contracts.md`; ADR-012 «El .zip de los R-17 se arma en el Back» y su línea en `docs/00-vision/adr/README.md`; `docs/01-arquitectura/frontend.md` con P7; `src/pantallas/Avance.tsx` con el conteo «N de M secciones con R-17 listo», el motivo por sección, el botón «Descargar los R-17 del curso (.zip)», las instrucciones y la franja de provisionales; `src/servicios/api.ts` y `tipos.ts` con la descarga por `fetch` y `blob`; `docs/capacitacion/guia_quimica.md` con la descarga y la subida; `tests/spec012/` y `e2e/humo_zip.spec.ts`.
@@ -210,6 +278,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: por el revisor, el contrato §18.2 dice que se omite toda razón de `R17NoDisponible`, también `CargaNoPublicada`, como FR-002 y BR-R17-15. `npm test` exige `npm run build` antes, por la prueba de US-81 que lee `dist/`.
 - Cómo se reporta: esta entrada y `CHANGELOG.md`; el PR espera el permiso de Jefferson.
 - Pendiente y siguiente paso: las capturas de Staging de la guía (FR-013); la franja de provisionales se condiciona cuando la ruta 17 diga qué R-17 son provisionales.
+
+### 2026-11-25 12:57 (Lima) · fix/humo-quimica-mejora · El humo de Química declara antes de descargar el R-17
+- Quién: agente Implementer, bajo el líder; sin subagentes.
+- Qué cambió: `e2e/humo_quimica.spec.ts` suma `declararSiHaceFalta`, que llama `descargarR17`. Si el enlace «Descargar R-17» no está, llena «Causa probable» y «Acción de mejora» de cada PI de «Análisis por indicador» con textos inventados, pulsa «Guardar declaración» y espera «Declarado el …». Si la declaración ya existe (guía del profesor y coordinación), descarga sin declarar de nuevo. No cambia `src/`.
+- Por qué: el humo se escribió antes de la spec 005, y desde J-32 P4 deja «Descargar R-17» deshabilitado hasta la declaración y la ruta 7 responde 409 sin ella. La prueba 2 fallaba por tiempo de espera.
+- Lo que debe hacer, cómo se probó: con clúster desechable por socket y la API en 127.0.0.1:8000, `bash scripts/humo_quimica.sh --reporter=list` da 11 de 11, y `bash scripts/e2e.sh e2e/humo_resumen.spec.ts` da 2 de 2. `npm run build`, `npm test` y `bash scripts/preflight.sh` pasan.
+- Lo que no debe hacer, cómo se probó: la comparación del R-17 de la coordinación con el del profesor sigue exigiendo celdas iguales y pasa, así que la declaración no altera el libro entre roles. No se tocó Neon ni localhost:5432.
+- Correcciones: ninguna. El selector del R-17 habilitado sigue siendo enlace, y el botón solo existe deshabilitado.
+- Cómo se reporta: CHANGELOG «[Sin publicar]» y este registro.
+- Pendiente y siguiente paso: el humo contra la vista previa sigue a la espera de las contraseñas de Jefferson.
 
 ### 2026-11-25 07:00 (Lima) · feat/010-nombre-del-profesor · Cierre de la spec 010 en el Front (T050)
 - Quién: agente Implementer (Sonnet), sin subagentes.

@@ -384,7 +384,7 @@ El código se verifica en `POST /api/sesion` con el correo y el código (propues
 |---|---|---|
 | Vercel, 413 | Cuerpo de más de 4,5 MB, antes de llegar a FastAPI | Muestra «El archivo supera el máximo de 1 MB.» |
 | Vercel, 502 o 504 | La función no responde a tiempo | Muestra «El servicio no respondió. Intente de nuevo.» (propuesta) |
-| Protección de despliegues | Página HTML de inicio de sesión de Vercel en Preview | Muestra «El entorno de pruebas no está disponible.» (propuesta) |
+| Protección de despliegues | Página HTML de inicio de sesión de Vercel en Preview | Muestra «El servicio no está disponible. Intente de nuevo.» (propuesta, spec 013) |
 
 ## 9. Lo que el contrato no cubre todavía
 

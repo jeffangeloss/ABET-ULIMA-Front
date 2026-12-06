@@ -131,9 +131,9 @@ Una sección con carga publicada puede no tener todavía su R-17 listo. En ese c
 |---|---|
 | «Falta la declaración del análisis.» | El profesor sube su carga, pero todavía no completa la causa y la acción de cada indicador, así que el R-17 no sale |
 | «Sin carga publicada.» | La sección no tiene una carga publicada de la que salga un R-17 |
-| «La sección supera las filas de la plantilla del R-17.» | La carga trae más indicadores o más mediciones de las que caben en la plantilla |
+| «La sección supera las filas de la plantilla del R-17.» | La carga mide más de cinco indicadores, más de los que caben en la plantilla |
 
-La casilla «Mostrar solo las secciones que faltan» deja a la vista solo las secciones sin carga publicada, y oculta también una sección publicada cuyo R-17 no está listo. Para ver el motivo de esas secciones, deje la casilla sin marcar. Cuando todas tienen su carga, la pantalla dice «No falta ninguna sección.».
+La casilla «Mostrar solo las secciones que faltan» deja a la vista las secciones sin carga publicada y también las secciones publicadas cuyo R-17 no está listo, con su motivo. Cuando todas tienen su carga y su R-17 listo, la pantalla dice «No falta ninguna sección.».
 
 ### 4.3 Abrir la carga de una sección
 

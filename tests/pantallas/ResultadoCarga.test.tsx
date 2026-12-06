@@ -207,7 +207,7 @@ describe("P4 Resultado de la carga", () => {
     expect(screen.getByText("Ninguna fila se pudo aceptar. La carga no se publicó.")).toBeInTheDocument();
     expect(screen.getByText("11 filas leídas, 0 aceptadas y 11 rechazadas")).toBeInTheDocument();
     // Cambio del 2026-11-23 (FR-012 y FR-019 de la spec 008). El texto deja de decir «Corrija en Blackboard».
-    expect(screen.getByText("Qué corregir. Corrija el archivo en cada fila de la tabla de rechazos y suba el archivo nuevo. Si recibió el export de la Oficina de Calidad, pídale uno corregido."))
+    expect(screen.getByText("Qué corregir. Corrija el archivo en cada fila de la tabla de rechazos y suba el archivo nuevo. Si el archivo no lo armó usted, pida uno corregido a quien prepara el export de su curso."))
       .toAppearAfter(screen.getByRole("alert"));
     expect(screen.getByRole("table", { name: "Filas rechazadas" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Descargar R-17" })).toBeNull();

@@ -27,10 +27,10 @@ describe("ayudas de la spec 007", () => {
     expect(nombreDeColumna("6.10")).toBe("ABET SO6.10");
   });
 
-  it("sin PI no inventa la línea de las columnas y conserva las otras tres", () => {
-    expect(lineasAntesDeSubir(["5.1"])).toHaveLength(4);
+  it("sin PI no inventa la línea de las columnas y conserva las otras cinco", () => {
+    expect(lineasAntesDeSubir(["5.1"])).toHaveLength(6);
     const sinPi = lineasAntesDeSubir([]);
-    expect(sinPi).toHaveLength(3);
+    expect(sinPi).toHaveLength(5);
     expect(sinPi.some((l) => l.startsWith("En Blackboard, una columna por PI"))).toBe(false);
   });
 
