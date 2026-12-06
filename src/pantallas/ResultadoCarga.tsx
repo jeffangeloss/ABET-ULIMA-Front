@@ -233,7 +233,7 @@ export function ResultadoCarga({
           {constancia.estado === "PUBLICADA" ? (
             // J-32. P4 es el único lugar del R-17, y lo ofrece solo con la declaración vigente o ante un Back anterior.
             indicadores.tipo === "anterior" || (indicadores.tipo === "lista" && analisis.tipo === "lista" && declarada) ? (
-              <EnlaceR17 className={boton} cargaId={constancia.carga_id}>
+              <EnlaceR17 className={boton} cargaId={constancia.carga_id} rol={rol}>
                 Descargar R-17
               </EnlaceR17>
             ) : indicadores.tipo === "cargando" || (indicadores.tipo === "lista" && analisis.tipo === "cargando") ? null : (

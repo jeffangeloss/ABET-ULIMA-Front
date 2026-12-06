@@ -22,7 +22,10 @@ export const TITULO_ANTES_DE_SUBIR = "Antes de subir";
 
 /** Las líneas de «Antes de subir» que no dependen de la sección (D-06 y D-04), en su orden. */
 const LINEAS_FIJAS_ANTES_DE_SUBIR = [
-  "En cada columna, un nivel entero de 1 a 4 por estudiante. El puntaje máximo de la columna es 4, y otro puntaje máximo solo deja un aviso.",
+  // Spec 013. Las reglas del lector del Back: nombre exacto, columna de tipo puntos con 4 puntos, y celda vacía en vez de 0.
+  "El nombre de cada columna es ABET SO y el código del PI, con un espacio y el corchete que agrega Blackboard. No lleve guion ni palabras entre el código y el corchete.",
+  "La columna es de tipo puntos, con 4 puntos, y cada estudiante lleva una nota entera de 1 a 4.",
+  "Si un estudiante no tiene nota, deje su celda vacía y no escriba 0. Un 0 o una nota fuera de 1 a 4 deja fuera la fila completa de ese estudiante.",
   "Conserve la columna Username y no cambie el nombre de las columnas.",
   "Suba el export completo del Centro de calificaciones sin cambiarle el nombre, porque la hoja o el nombre que le pone Blackboard indican la sección.",
 ] as const;
@@ -123,8 +126,16 @@ export const QUE_CORREGIR_AVISO: ReadonlyMap<string, (pi: string | null) => stri
  * 2026-11-23 no nombra Blackboard (FR-012 de la spec 008 y cambio fechado de que_corregir.feature de la spec 007).
  */
 export const CORREGIR_SIN_FILAS_ACEPTADAS =
-  "Corrija el archivo en cada fila de la tabla de rechazos y suba el archivo nuevo. Si recibió el export de la " +
-  "Oficina de Calidad, pídale uno corregido.";
+  "Corrija el archivo en cada fila de la tabla de rechazos y suba el archivo nuevo. Si el archivo no lo armó usted, " +
+  "pida uno corregido a quien prepara el export de su curso.";
+
+/**
+ * Spec 013. P4 con el 422 de la ruta 7, que el Back responde solo para un plan de más de cinco PI, el único caso que no cabe
+ * en la plantilla del R-17 (ya no rige un tope de mediciones). El texto no lleva cifras. El profesor escribe a la
+ * coordinación de su carrera, y la coordinación solo lee el motivo.
+ */
+export const R17_SUPERA_PLANTILLA = "El R-17 de esta sección no cabe en la plantilla.";
+export const R17_SUPERA_PLANTILLA_PROFESOR = `${R17_SUPERA_PLANTILLA} Escriba a la coordinación de su carrera.`;
 
 /** Texto de P4 bajo el consejo de una carga PUBLICADA, que remite al reemplazo de P5 sin botón propio (J-53). */
 export const REMISION_AL_REEMPLAZO = "Para cambiar esta carga, use «Reemplazar carga» en Cargas.";

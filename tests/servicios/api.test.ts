@@ -109,11 +109,15 @@ describe("api.ts", () => {
     });
   });
 
-  it("la página HTML de protección de despliegues dice que el entorno no está disponible", async () => {
-    simularApi({ "GET /api/secciones": { status: 401, texto: "<html>Vercel Authentication</html>" } });
-    await expect(listarSecciones()).rejects.toMatchObject({
-      detail: "El entorno de pruebas no está disponible.",
-    });
+  it("la página HTML de protección de despliegues dice que el servicio no está disponible, sin hablar de pruebas", async () => {
+    // Spec 013. El mismo texto sale en Production, así que no nombra el entorno de pruebas.
+    for (const status of [401, 403]) {
+      simularApi({ "GET /api/secciones": { status, texto: "<html>Vercel Authentication</html>" } });
+      const error = await listarSecciones().catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(ErrorApi);
+      expect((error as ErrorApi).detail).toBe("El servicio no está disponible. Intente de nuevo.");
+      expect((error as ErrorApi).detail).not.toMatch(/prueba|entorno/i);
+    }
   });
 
   it("si fetch falla por la red, el error trae código 0 y el mensaje fijo", async () => {

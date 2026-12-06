@@ -4,6 +4,7 @@ import { Mensaje } from "../componentes/Mensaje";
 import { Titulo } from "../componentes/Titulo";
 import { botonSecundario, tarjeta } from "../componentes/estilos";
 import { descargarZipDelCurso, ErrorApi, obtenerAvance } from "../servicios/api";
+import { guardarArchivo } from "../servicios/archivo";
 import { rotuloDeAvance, sinSecciones } from "../servicios/rotulos";
 import type { Avance as RespuestaAvance, Etapa, SeccionDeAvance, Usuario } from "../servicios/tipos";
 
@@ -83,19 +84,6 @@ function hayProvisionales(): boolean {
   return true;
 }
 
-/** Cuánto espera la dirección temporal del blob antes de soltarse. Safari y algunas versiones de Firefox cancelan la descarga si se suelta en la vuelta del clic. */
-const SUELTA_LA_DIRECCION_TRAS_MS = 60_000;
-
-/** Entrega el .zip al navegador con el nombre que fijó la API y suelta la dirección temporal del blob un rato después. */
-function guardarArchivo(blob: Blob, nombre: string): void {
-  const direccion = URL.createObjectURL(blob);
-  const enlace = document.createElement("a");
-  enlace.href = direccion;
-  enlace.download = nombre;
-  enlace.click();
-  setTimeout(() => URL.revokeObjectURL(direccion), SUELTA_LA_DIRECCION_TRAS_MS);
-}
-
 /** «1 de 5 secciones con carga publicada.», con las cifras del conteo de la API (FR-009 de la spec 007). */
 function resumen(conteo: RespuestaAvance["conteo"]): string {
   const secciones = conteo.secciones === 1 ? "sección" : "secciones";
@@ -157,7 +145,9 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen }: Props) {
     }
   }
 
-  const visibles = avance ? avance.secciones.filter((s) => !soloFaltan || s.etapa !== "PUBLICADA") : [];
+  // Spec 013. Una sección publicada cuyo R-17 no está listo todavía falta (declaración pendiente o fuera de la plantilla).
+  // Sin el campo r17, que es un Back anterior, falta solo la que no está publicada.
+  const visibles = avance ? avance.secciones.filter((s) => !soloFaltan || s.etapa !== "PUBLICADA" || s.r17?.listo === false) : [];
 
   return (
     <>
