@@ -85,6 +85,28 @@ test.describe("US-122 · Tablas", () => {
     expect(deFila.every((t) => t === "none")).toBe(true);
     expect(api.sinRespuesta).toEqual([]);
   });
+
+  test("La tabla de P4 cabe entera a 1100 px, con la barra del logro y el estado a la vista", async ({ page }) => {
+    // Corrección del 2026-12-05: las cabeceras en mayúsculas ensanchaban la tabla y cortaban la barra del logro.
+    await page.setViewportSize({ width: 1100, height: 900 });
+    const api = await abrir(page, "P4");
+    const region = page.getByRole("region", { name: "Tabla de niveles por PI" });
+    const { cliente, contenido } = await region.evaluate((r) => ({ cliente: r.clientWidth, contenido: r.scrollWidth }));
+    expect(contenido, "ancho de la tabla frente a su región").toBeLessThanOrEqual(cliente);
+    const caja = (await region.boundingBox())!;
+    for (const [nombre, elemento] of [
+      ["barra del logro", region.locator("[data-barra]").first()],
+      ["cabecera Estado", region.getByRole("columnheader", { name: "Estado", exact: true })],
+    ] as const) {
+      const b = (await elemento.boundingBox())!;
+      expect(b.x + b.width, nombre).toBeLessThanOrEqual(caja.x + caja.width);
+    }
+    // Las cabeceras conservan su nombre y sus mayúsculas de 12 px.
+    const cabecera = region.getByRole("columnheader", { name: "Logran / calificados", exact: true });
+    await expect(cabecera).toHaveCSS("text-transform", "uppercase");
+    await expect(cabecera).toHaveCSS("font-size", "12px");
+    expect(api.sinRespuesta).toEqual([]);
+  });
 });
 
 test.describe("US-120 · Encabezado", () => {
