@@ -61,6 +61,9 @@ export const paresDeComponente: ReadonlyArray<readonly [marca: string, fondo: st
   ["marca", "superficie"],
   ["institucional", "superficie"],
   ["dato", "linea"],
+  // Spec 015. Los cuadritos de la rejilla: el faltante en dato y el vacío en borde-campo sobre la superficie, y la marca de la meta en tinta.
+  ["dato", "superficie"],
+  ["tinta", "superficie"],
   ["ocre", "superficie"],
   ["ocre", "papel"],
   ["hecho-texto", "superficie"],

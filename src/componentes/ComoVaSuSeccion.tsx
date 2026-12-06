@@ -1,4 +1,7 @@
+import { LeyendaDeLaRejilla, TarjetaDeLaMeta } from "./TarjetaDeLaMeta";
+import { Mensaje } from "./Mensaje";
 import { fraccion, franjaProvisional, porcentaje } from "../servicios/formato";
+import { avisosDeRechazos, cuadritosDe, fraseDeAlumnos } from "../servicios/meta";
 import { leyendaDelSemaforo, textoDelEstado } from "../servicios/mejora";
 import type { IndicadorDeCarga, IndicadoresCarga, Semaforo } from "../servicios/tipos";
 
@@ -59,18 +62,37 @@ function Fila({ indicador: i }: { indicador: IndicadorDeCarga }) {
 }
 
 /**
- * Spec 005, US-46. «Cómo va su sección» de P4, con la franja provisional, la tabla de niveles del R-17 con el semáforo de
- * cada PI y la leyenda. Todo sale de la ruta 13, y P4 no compara cifras ni decide colores.
+ * Spec 005, US-46, y spec 015, US-125, US-126 y US-128. «Cómo va su sección» de P4, con la franja provisional, la leyenda de
+ * la rejilla, el aviso de los rechazos, una tarjeta por PI, la tabla de niveles del R-17 con el semáforo de cada PI y su
+ * leyenda. Todo sale de la ruta 13, y P4 no compara cifras ni decide colores.
  */
 export function ComoVaSuSeccion({ datos }: { datos: IndicadoresCarga }) {
   const franja = franjaProvisional(datos);
   const leyenda = leyendaDelSemaforo(datos.meta_pct, datos.corte_rojo_pct);
+  const avisos = avisosDeRechazos(datos.alumnos_rechazados_por_nota, datos.filas_rechazadas_por_codigo);
+  // La leyenda va solo si alguna tarjeta dibuja su rejilla, y con un Back anterior no hay ninguna.
+  const hayRejilla = datos.indicadores.some((i) => i.en_meta !== null && fraseDeAlumnos(i) !== null && cuadritosDe(i) !== null);
   return (
     <section aria-labelledby="titulo-como-va" className="my-5">
       <h2 id="titulo-como-va" className="mb-2 font-titulo text-seccion font-semibold text-tinta">
         Cómo va su sección
       </h2>
       {franja && <p className="my-3 rounded-sm border border-aviso-borde bg-aviso-fondo px-3 py-2 text-sm text-aviso-texto">{franja}</p>}
+      {hayRejilla && <LeyendaDeLaRejilla />}
+      {avisos.length > 0 && (
+        <div data-aviso-rechazos>
+          <Mensaje tipo="aviso">
+            {avisos.map((texto) => (
+              <p key={texto}>{texto}</p>
+            ))}
+          </Mensaje>
+        </div>
+      )}
+      <ul aria-label="La meta de cada PI" className="my-3 space-y-3">
+        {datos.indicadores.map((i) => (
+          <TarjetaDeLaMeta key={i.pi} indicador={i} />
+        ))}
+      </ul>
       <div
         role="region"
         aria-label="Tabla de niveles por PI"

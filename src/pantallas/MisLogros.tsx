@@ -5,6 +5,7 @@ import { Titulo } from "../componentes/Titulo";
 import { botonSecundario, tarjeta } from "../componentes/estilos";
 import { ErrorApi, obtenerResultados } from "../servicios/api";
 import { franjaProvisional, fraccion, meta, porcentaje } from "../servicios/formato";
+import { fraseDeAlumnos } from "../servicios/meta";
 import { esperaDeLogros, sinSecciones, tituloDeLogros } from "../servicios/rotulos";
 import type { Indicador, Resultados, SeccionConLogros, Usuario } from "../servicios/tipos";
 
@@ -122,9 +123,17 @@ function RepartoPorNivel({ indicador }: { indicador: Indicador }) {
 
 function FilaDeIndicador({ indicador, seccion }: { indicador: Indicador; seccion: SeccionConLogros }) {
   const conBarra = indicador.pct_sobre_calificados !== null && indicador.meta_pct !== null && indicador.en_meta !== null;
+  // Spec 015, US-127. La misma frase de alumnos de P4, en un elemento propio debajo de la línea vigente, que no cambia. Lo que
+  // no se mide trae las tres cifras en null o sin ellas, y no lleva frase.
+  const frase = fraseDeAlumnos(indicador);
   return (
     <li className={tarjeta}>
       <p className="font-semibold text-tinta">{textoDeLaFila(indicador, seccion)}</p>
+      {frase !== null && (
+        <p data-frase-alumnos className="mt-1 text-tinta">
+          {frase}
+        </p>
+      )}
       {indicador.instrumento !== null && <p className="mt-1 text-sm text-tinta-suave">Instrumento: {indicador.instrumento}</p>}
       {conBarra && <BarraDelLogro indicador={indicador} />}
       {indicador.calificados > 0 && <RepartoPorNivel indicador={indicador} />}

@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-06
 - **Rama de trabajo**: `feat/015-alumnos-para-la-meta` desde `develop` (00eec7d), en el worktree `wt/front-015`, con la construcción de la spec 015 del Back. Commits locales y sin push
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main` (PR #31) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (6eb421c) y la 0.1.0 (0d693b9)
-- **Último cambio**: la fase 1 de contrato de la spec 015 en el Front (T013 y T014), con las claves nuevas en las secciones 12.2 y 13.2 del contrato, la enmienda de ADR-008, la sección 15 de `docs/01-arquitectura/frontend.md` y el sistema de diseño en `design-system/abet-ulima/MASTER.md`
-- **En curso**: la construcción de la spec 015 (T030 a T039), con las pruebas primero
-- **Siguiente paso**: T031 a T037 con las pruebas primero, las capturas de P4 y P6 con la API simulada (T044) y la revisión de un modelo distinto del autor (T039). La fusión espera al 12-12-2026 (J-56 y J-81) o al permiso expreso de Jefferson. Después de la 012, volver a capturar P7 (T062), y D-71 sigue abierta
+- **Último cambio**: T031 a T037 de la spec 015, con las tarjetas de la meta, la rejilla de alumnos, la leyenda, el aviso de rechazos y el esqueleto en P4, la frase de alumnos en P6 y las rutas 13 y 14 con su propio estado, con las pruebas primero
+- **En curso**: la revisión de la spec 015 por un modelo distinto del autor (T039) y la de la jerarquía con `impeccable` (T038)
+- **Siguiente paso**: T038 y T039, la suite completa con `npm run build` y Playwright (T041) y las capturas de después de P4 y P6 con la API simulada (T044). La fusión espera al 12-12-2026 (J-56 y J-81) o al permiso expreso de Jefferson. Después de la 012, volver a capturar P7 (T062), y D-71 sigue abierta
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main`, PR #46, sin migraciones y con la rama principal de Neon en V1_11)
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-06 03:15 (Lima) · feat/015-alumnos-para-la-meta · Tarjetas de la meta en P4 y frase de alumnos en P6 (T031 a T037)
+- Quién: Jefferson, con Claude Code como líder. Un subagente Implementer (Sonnet, esfuerzo alto) escribió las pruebas primero y el código; el líder leyó el diff completo, comparó cada frase con los `.feature` de la spec 015 del Back, contó las 26 pruebas de Vitest contra los 26 escenarios delegados y volvió a correr las suites de las specs 005, 014 y 015
+- Qué cambió: `src/servicios/meta.ts` (frase de alumnos, estado, cifra, nota de los sin evidencia, aviso de rechazos y cuadritos, sin comparar cifras del Back), `src/componentes/TarjetaDeLaMeta.tsx` (tarjeta por PI, rejilla de 10 por fila y leyenda), `ComoVaSuSeccion.tsx` (leyenda, aviso y tarjetas antes de la tabla de niveles), `ResultadoCarga.tsx` (la ruta 13 y la 14 con su propio estado, el esqueleto «Cargando cómo va su sección» y «Cómo va su sección» antes de «Rechazos»), `MisLogros.tsx` (la frase debajo de la línea vigente), `tipos.ts` (claves opcionales), `estilos.ts` (pares `dato` y `tinta` sobre `superficie`), la API simulada de la 701 con sus cifras de la meta, `tests/spec015/`, `tests/respuestas_meta.ts` y `e2e/meta_de_la_seccion.spec.ts`
+- Por qué: US-125 a US-128 de la spec 015 del Back, BR-RESULTADOS-20 y 21, BR-MEJORA-15 y 16, J-95 a J-100
+- Lo que debe hacer, cómo se probó: `npx vitest run` 33 archivos, 506 aprobadas y 1 `todo` (441 de partida), según el subagente; el líder corrió `npx vitest run tests/spec015 tests/spec014 tests/spec005`, 9 archivos y 123 aprobadas. `npm run build` sin errores y Playwright 31 aprobadas en `meta_de_la_seccion`, `visual` e `identidad_ulima`, según el subagente
+- Lo que no debe hacer, cómo se probó: las pruebas nuevas fallaron antes del código (30 de `tests/spec015` y `meta.test.ts` sin el módulo). Las dos de Playwright pasaron a la primera y se probaron con mutaciones: sin el borde de 8 px con colores forzados la segunda falla, y con 24 columnas la de 375 px falla. Un Back anterior no muestra «undefined», «NaN» ni «null», y un PI sin calificaciones no dibuja ni escribe 0,0 %
+- Correcciones: la marca de la meta va en `style` con 8 px y no en una clase `border-r-4`, porque la prueba de la spec 014 prohíbe esa clase en `src/` y FR-014 pide el borde derecho grueso; sobre un cuadrito lleno la tinta da 1,6 a 1 contra el azul de datos y se distingue poco, lo que queda para T038. El esqueleto usa `aria-live` y `aria-busy` sin `role="status"`, que rompía dos pruebas de la spec 008. El escenario de colores forzados usa la 6.1 de la 701, porque la 412 no está en la API simulada
+- Cómo se reporta: `audit.md` de la spec 015 en el Back (T050)
+- Pendiente y siguiente paso: T038, T039, T041 y T044; sin push ni fusión
 
 ### 2026-12-06 03:00 (Lima) · feat/015-alumnos-para-la-meta · Contrato de la spec 015 y sistema de diseño (T013 y T014)
 
