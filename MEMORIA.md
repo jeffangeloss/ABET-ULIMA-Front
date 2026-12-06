@@ -16,8 +16,8 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Rama de trabajo**: `feat/015-alumnos-para-la-meta` desde `develop` (00eec7d), en el worktree `wt/front-015`, con la construcción de la spec 015 del Back. Commits locales y sin push
 - **Versión publicada**: 0.3.0, con el tag `v0.3.0` sobre 39ceeb0 de `main` (PR #31) y su Release, en Production de Vercel desde el 2026-11-22. Antes, la 0.2.0 (6eb421c) y la 0.1.0 (0d693b9)
 - **Último cambio**: la corrección de T039 de la spec 015: la marca de la meta pasa a una barra en el hueco a la derecha del cuadrito, que se ve sobre un cuadrito lleno y con colores forzados, y dos pruebas más firmes
-- **En curso**: la segunda pasada del revisor sobre la marca de la meta (T039)
-- **Siguiente paso**: la suite completa con `npm run build` y Playwright (T041) y las capturas de después de P4 y P6 con la API simulada (T044). La fusión espera al 12-12-2026 (J-56 y J-81) o al permiso expreso de Jefferson, pedido diciéndole antes que los profesores de Química verían las tarjetas nuevas. Después de la 012, volver a capturar P7 (T062), y D-71 sigue abierta
+- **En curso**: nada; la spec 015 espera el permiso de Jefferson para empujar y, aparte, para fusionar
+- **Siguiente paso**: con el permiso de Jefferson, empujar `feat/015-alumnos-para-la-meta`; fusionar en `develop` después del 12-12-2026 (J-56 y J-81) o antes solo con otro permiso, pedido diciéndole antes que los profesores de Química verían las tarjetas nuevas; después, T045 (humo de P4 y P6 en la vista previa de `develop`). Después de la 012, volver a capturar P7 (T062), y D-71 sigue abierta
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main`, PR #46, sin migraciones y con la rama principal de Neon en V1_11)
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-06 04:40 (Lima) · feat/015-alumnos-para-la-meta · Corridas finales de la spec 015 (T041 y T044)
+- Quién: Jefferson, con Claude Code como líder, sin subagentes en este paso; la segunda pasada del revisor Opus sobre 61d7cb7 no halló errores
+- Qué cambió: solo este archivo, con «Punto actual» al día; el código quedó en 4262fd6 y 61d7cb7
+- Por qué: T041 y T044 de la spec 015 del Back
+- Lo que debe hacer, cómo se probó: `npm run build` sale 0; `npx vitest run`, 33 archivos, 506 aprobadas y 1 `todo` (441 de partida); `PUERTO_VISUAL=5240 npx playwright test`, 31 aprobadas (29 de partida y las 2 de la spec 015); capturas de antes y después de P4 y P6 a 1100 y 375 px con la API simulada
+- Lo que no debe hacer, cómo se probó: las 4 pruebas de humo fallan como antes por falta de `ABET_CLAVES_ARCHIVO` y 16 no corren; la página no se desplaza a lo ancho a 375 px
+- Correcciones: ninguna en este paso
+- Cómo se reporta: `audit.md` de la spec 015 en el Back; las capturas quedan fuera del repositorio, en `notas_spec015/capturas/`
+- Pendiente y siguiente paso: empujar con el permiso de Jefferson; T045 después de la fusión
 
 ### 2026-12-06 04:00 (Lima) · feat/015-alumnos-para-la-meta · La marca de la meta se ve sobre cualquier cuadrito (T038 y T039)
 - Quién: Jefferson, con Claude Code como líder. Un revisor de otro modelo (Opus, esfuerzo alto) revisó el commit 4262fd6 y halló que la marca de la meta no se veía sobre un cuadrito lleno, y dos pruebas débiles; el líder decidió el diseño nuevo y lo revisó en las capturas con las guías `craft-floor.md` y `layout.md` de `impeccable` (T038); el Implementer (Sonnet) lo construyó con las pruebas primero
