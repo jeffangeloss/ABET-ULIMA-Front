@@ -154,6 +154,14 @@ export interface Indicador {
   meta_pct: number | null;
   /** Lo decide el Back con la regla del R-17. P6 no compara cifras. */
   en_meta: boolean | null;
+  /**
+   * Spec 015, J-96. El menor número de alumnos con que la sección llega a la meta, lo que le faltó y por cuánto la pasó,
+   * que el Back calcula con su función pura. Opcionales y con null, porque un Back anterior no los manda, y nulos si y solo
+   * si en_meta lo es. El Front no los compara ni los redondea (BR-RESULTADOS-20).
+   */
+  alumnos_para_la_meta?: number | null;
+  faltan_para_la_meta?: number | null;
+  pasa_la_meta_por?: number | null;
 }
 
 /** Spec 004. Una sección de GET /api/resultados, con su carga PUBLICADA o en SIN_CARGA. */
@@ -241,6 +249,13 @@ export interface IndicadoresCarga {
   meta_pct: number | null;
   /** Nulo mientras CORTE_ROJO siga PENDIENTE, y entonces no hay banda ámbar (D-35). */
   corte_rojo_pct: number | null;
+  /**
+   * Spec 015, J-95. Alumnos cuya fila se rechazó por la nota (NIVEL_FUERA_DE_ESCALA o NIVEL_NO_NUMERICO) y filas rechazadas
+   * por el código (CODIGO_VACIO, CODIGO_INVALIDO o CODIGO_DUPLICADO), una vez por carga. Opcionales, porque un Back anterior
+   * no los manda.
+   */
+  alumnos_rechazados_por_nota?: number | null;
+  filas_rechazadas_por_codigo?: number | null;
   indicadores: IndicadorDeCarga[];
 }
 
