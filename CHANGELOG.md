@@ -6,6 +6,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Corregido
 
+- La guía del profesor de Ambiental dice que el plan de la sección 410 tiene seis PI (4.1, 4.2, 4.3, 5.1, 5.2 y 5.3) y que el 4.3 entra al plan de 450002 con esta versión, y los textos que daban el tope del R-17 en cinco PI (la guía de Química, `docs/01-arquitectura/frontend.md` y dos comentarios de `src/servicios/`) lo dan en seis, como el Back (spec 016).
 - Los textos de «Antes de subir» (P3) y de «Qué corregir» (P4) que nombran la columna Username o Student ID dicen también su nombre en español, «Username (Nombre de usuario si Blackboard está en español)» y «Username o Student ID (Nombre de usuario o ID de estudiante si Blackboard está en español)», porque el Back lee el export de Blackboard en español (spec 016).
 - `docs/01-arquitectura/frontend.md` ya no dice que la coordinación del curso no ve «Subir export»: lo ve en las secciones que dicta, según `puede_subir`.
 - El consejo de SECCION_NO_COINCIDE de P4 para la coordinación ya no manda al profesor a quien dicta la sección. Dice «Exporte el Centro de calificaciones de esa sección y súbalo. Si la sección no es suya, pida a su profesor que lo suba.», que sirve a la coordinación que dicta y a la que no (revisión de la spec 016).

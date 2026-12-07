@@ -12,7 +12,7 @@ import { constanciaLimpia, usuarioCoordinador } from "../respuestas";
 
 // Arreglos de pantalla de la spec 013 para el profesor de la sección 410 de Ambiental con la versión 0.4.0. Solo datos
 // inventados. La ruta 7 es GET /api/cargas/{id}/r17.xlsx (contrato, sección 9), y su 422 es «La sección supera las filas de
-// la plantilla del R-17.» (abet_carga/r17.py del Back, que hoy lo da solo para un plan de más de cinco PI).
+// la plantilla del R-17.» (abet_carga/r17.py del Back, que hoy lo da solo para un plan de más de seis PI).
 
 const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 const RUTA_R17 = "/api/cargas/7/r17.xlsx";
@@ -149,7 +149,7 @@ describe("P4 · «Descargar R-17» no saca al profesor de la aplicación", () =>
     expect(document.body).not.toHaveTextContent("La sección supera las filas");
     // Ya no rige el tope de 142 mediciones ni de 28 estudiantes: el texto no trae cifras ni nombra una sola causa.
     expect((alerta.textContent ?? "").replaceAll("R-17", "")).not.toMatch(/\d/);
-    expect(alerta).not.toHaveTextContent(/mediciones|estudiantes|cinco PI/);
+    expect(alerta).not.toHaveTextContent(/mediciones|estudiantes|cinco PI|seis PI/);
   });
 
   it("la coordinación recibe el mismo motivo sin que se le mande a escribirse a sí misma", async () => {

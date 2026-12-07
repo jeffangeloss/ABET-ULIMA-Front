@@ -134,7 +134,7 @@ export const CORREGIR_SIN_FILAS_ACEPTADAS =
   "pida uno corregido a quien prepara el export de su curso.";
 
 /**
- * Spec 013. P4 con el 422 de la ruta 7, que el Back responde solo para un plan de más de cinco PI, el único caso que no cabe
+ * Spec 013. P4 con el 422 de la ruta 7, que el Back responde solo para un plan de más de seis PI, el único caso que no cabe
  * en la plantilla del R-17 (ya no rige un tope de mediciones). El texto no lleva cifras. El profesor escribe a la
  * coordinación de su carrera, y la coordinación solo lee el motivo.
  */

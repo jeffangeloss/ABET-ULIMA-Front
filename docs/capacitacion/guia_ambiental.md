@@ -12,8 +12,8 @@ Todos los ejemplos usan datos inventados. El correo docente.ambiental@example.in
 
 ## 1. Columna en Blackboard
 
-1. El plan de medición de la sección pide una columna por cada PI del curso. El de la sección 410 del curso 450002 tiene cinco: 4.1, 4.2, 5.1, 5.2 y 5.3.
-2. En el Centro de calificaciones se crea una columna por cada PI del plan. El nombre es exactamente `ABET SO` seguido del código del PI, por ejemplo `ABET SO5.1`, y después un espacio y el corchete que Blackboard agrega solo. La pantalla «Subir export» lo recuerda, en la sección 410, con «En Blackboard, una columna por PI, con el nombre ABET SO4.1, ABET SO4.2, ABET SO5.1, ABET SO5.2 y ABET SO5.3.».
+1. El plan de medición de la sección pide una columna por cada PI del curso. El de la sección 410 del curso 450002 tiene seis: 4.1, 4.2, 4.3, 5.1, 5.2 y 5.3.
+2. En el Centro de calificaciones se crea una columna por cada PI del plan. El nombre es exactamente `ABET SO` seguido del código del PI, por ejemplo `ABET SO5.1`, y después un espacio y el corchete que Blackboard agrega solo. La pantalla «Subir export» lo recuerda, en la sección 410, con «En Blackboard, una columna por PI, con el nombre ABET SO4.1, ABET SO4.2, ABET SO4.3, ABET SO5.1, ABET SO5.2 y ABET SO5.3.».
 3. El nombre no lleva guiones ni palabras entre el código y el corchete, porque el lector reconoce la columna por el código al comienzo del nombre. Un nombre como `PI 2.1 Proyecto` o `ABET-SO5.1` no es reconocido, y su columna queda fuera de la medición.
 4. La columna es de tipo puntos, con 4 puntos, y se califica con notas de 1 a 4, un entero por estudiante.
 5. Si un estudiante no tiene nota, su celda va vacía y nunca con 0. Un 0 o una nota fuera de 1 a 4 deja fuera la fila completa del estudiante, también de los otros PI. Una nota mayor que 4, como las de una escala de 20 o de 100, se rechaza en su fila.
@@ -99,6 +99,6 @@ Cada SO trae todos sus PI como filas, iguales en las cuatro hojas, y el curso mi
 | 450004 | Refuerzo | SO6, hoja Refuerzo | `ABET SO6.1`, `ABET SO6.2` |
 | 450046 | Refuerzo | SO1, hoja Refuerzo | `ABET SO1.1`, `ABET SO1.2`, `ABET SO1.3` |
 
-En el curso 450002, la columna `ABET SO4.3` entra al plan cuando el R-17 de seis PI esté en Production.
+La columna `ABET SO4.3` entra al plan del curso 450002 con esta versión.
 
 Si Blackboard está en español, el export trae `Nombre de usuario` en lugar de `Username` y `[Puntos totales: 4 Puntuación]` en lugar de `[Total Pts: 4 Score]`. El sistema reconoce los dos idiomas desde que entra a Production la corrección de la spec 016.
