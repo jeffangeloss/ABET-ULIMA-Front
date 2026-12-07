@@ -102,3 +102,27 @@ Cada SO trae todos sus PI como filas, iguales en las cuatro hojas, y el curso mi
 La columna `ABET SO4.3` entra al plan del curso 450002 con esta versión.
 
 Si Blackboard está en español, el export trae `Nombre de usuario` en lugar de `Username` y `[Puntos totales: 4 Puntuación]` en lugar de `[Total Pts: 4 Score]`. El sistema reconoce los dos idiomas desde que entra a Production la corrección de la spec 016.
+
+### 4.1 Calificar con las rúbricas de una fila por PI
+
+La columna de cada PI también puede salir de una rúbrica de Blackboard de una sola fila. El export trae una columna por actividad con el total de su rúbrica, y con una fila ese total es el nivel del PI, así que el profesor califica con los niveles a la vista y no escribe el número a mano.
+
+Cada curso recibe de la coordinación un paquete con sus rúbricas. Cada rúbrica se llama "SO<PI> <estadío>", tiene una fila al 100 % y cuatro niveles, No Satisfactorio 1, En Proceso 2, Satisfactorio 3 y Sobresaliente 4. Las rúbricas de cada curso son las siguientes.
+
+| Curso | Rúbricas |
+|---|---|
+| 450001 | SO2.1, SO2.2, SO7.1 y SO7.2 Inicial |
+| 450002 | SO4.1, SO4.2, SO4.3, SO5.1, SO5.2 y SO5.3 Refuerzo |
+| 450003 y 450046 | SO1.1, SO1.2 y SO1.3 Refuerzo |
+| 450004 | SO6.1 y SO6.2 Refuerzo |
+
+Los pasos en Ultra son los siguientes. Los rótulos de Blackboard van entre comillas inglesas, y los textos del sistema, entre comillas latinas.
+
+1. En Contenido, "Más opciones para contenido del curso" > "Importar contenido" > "Importar contenido del curso" sube el paquete del curso que entrega la coordinación. La importación tarda menos de un minuto, no agrega contenido visible y deja las rúbricas, con el texto de sus cuatro niveles, en la lista de rúbricas del curso (probado en el Blackboard Ultra de staging el 2026-12-07 con los cuatro paquetes).
+2. En Contenido se crea una actividad por PI con el nombre `ABET SO<PI>`, por ejemplo `ABET SO6.1`, oculta para los estudiantes. El nombre termina en el número del PI, porque el sistema reconoce la columna por ese final, y una palabra agregada después, como en "ABET SO6.1 Refuerzo", hace que la columna no se reconozca. El estadío va solo en el nombre de la rúbrica. En Ajustes se elige Método de entrega "Entregas fuera de plataforma", Calificar de acuerdo con "Puntos", Puntuación máxima 4, y "Añadir rúbrica" con la rúbrica del mismo PI. Se guarda. Un elemento manual del libro de calificaciones no admite rúbrica.
+3. Para la segunda actividad sirve "Duplicar" la primera, cambiar el nombre y cambiar la rúbrica. La copia conserva la entrega fuera de plataforma y la puntuación máxima.
+4. En la pestaña Calificaciones de la actividad, el nombre de cada estudiante abre "Crear intento", y "Guardar" crea el intento fuera de plataforma y abre la rúbrica. Se marca el nivel y la nota queda en la columna. No hace falta publicarla para que salga en el export.
+5. En Libro de calificaciones > Ajustes se elige "Descargar calificaciones", "Libro de calificaciones completo", "Seleccionar todos los elementos", "Valores separados por comas (.csv)" y "Mi dispositivo".
+6. Ese CSV se sube al sistema en la sección del curso, como en la sección 3.2.
+
+Un estudiante sin intento sale vacío y no cuenta. Un intento creado y sin calificar sale como texto y el sistema rechaza esa fila, así que conviene calificar cada intento creado o no crearlo.
