@@ -1,5 +1,7 @@
 # Sistema de diseño de ABET-ULIMA-Front
 
+> **Cambio del 2026-12-07 (T015 de la spec 016).** Se agregan la sección «Spec 016» de piezas (el botón secundario del R-18 de P8 con su aviso de propuesta y el «Subir export» de P2 según `puede_subir`) y dos reglas a «Lo que no se hace». No se agrega ningún token, ningún color ni ninguna clase nueva de `estilos.ts`.
+
 > **Cambio del 2026-12-06 (T039 de la spec 015).** La marca de la meta pasa de un borde derecho de `tinta` sobre el cuadrito a una barra en el hueco de su derecha, porque sobre un cuadrito lleno la `tinta` da 1,63 a 1 contra `dato` y con colores forzados se perdía, y la separación entre columnas sube de 4 a 10 px para que la barra tenga blanco a cada lado.
 >
 > **Estado al 2026-12-06.** Nace con T014 de la spec 015 del Back (`specs/015-alumnos-para-la-meta/`), desde ADR-013 y sin cambiar ningún token. Toda pantalla nueva lee primero este archivo y, si existe, su `pages/<pantalla>.md`, cuyas reglas mandan sobre las de aquí. Si este archivo y ADR-013 discrepan, manda ADR-013.
@@ -70,6 +72,20 @@ Forma. `rounded-tarjeta` de 2 px, `p-tarjeta` de 20 px, bordes de 1 px y sin som
 | Aviso de rechazos | Inline alert de aviso, una vez antes de las tarjetas | Usa el estilo de `Mensaje` de aviso, sin botón ni orden al profesor, y remite a «Rechazos» por su nombre |
 | Esqueleto | Skeleton loader con el alto de las tarjetas | Cajas `papel` sobre `superficie` sin parpadeo cuando `prefers-reduced-motion` lo pide, con el texto accesible «Cargando cómo va su sección» |
 
+### Spec 016, el R-18 propuesto en P8 y «Subir export» en P2
+
+Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`, 2026-12-07). Del generador se toman dos reglas, «deshabilitar el botón solo mientras la petición está en curso y cambiar su texto» (Forms, *Submit Button Not Pre-Disabled*) y «un solo mensaje de estado atómico y con contexto, sin mover el foco» (Accessibility, *Contextual Live Badge Updates*). Ninguna pide un color, un icono ni una fuente nueva.
+
+| Pieza | Nombre | Regla |
+| --- | --- | --- |
+| Botón del R-18 | Secondary button con borde de `tinta`, `botonSecundario`, uno en P8 | Va debajo de la línea del curso y antes del primer PI, porque descarga el curso entero y no un PI. Dice «Descargar el R-18 del curso (propuesta)», con la palabra «propuesta» dentro del nombre para que el lector de pantalla la oiga. No es el botón principal, porque P8 no tiene una acción principal. Sin icono de descarga ni de documento |
+| Espera del botón | Loading state por texto, sin spinner | Mientras la ruta 22 no responde, el botón dice «Preparando el R-18…», queda `disabled` y el resto de la pantalla sigue activo. Una región `role="status"` con `sr-only` que existe desde el primer dibujo dice el mismo texto, porque un botón deshabilitado pierde el foco y su cambio de nombre no se anuncia |
+| Aviso de propuesta | Inline note en `text-sm` y `tinta-suave`, enlazada al botón por `aria-describedby` | Una frase fija, «Este formato es una propuesta y no es la plantilla oficial del R-18 de la carrera.», debajo del botón y sin fondo ni borde. No es una Franja provisional, que en P8 ya significa «cifras provisionales» por cada PI, y no lleva el color de aviso, para que no compita con ella. El par `tinta-suave` sobre `superficie` o `papel` ya está en `paresDeTexto` |
+| Error de la descarga | Inline alert de `Mensaje tipo="error"`, con `role="alert"` | Escribe el `detail` de la API sin reescribirlo, o «El servicio no respondió. Intente de nuevo.», debajo del botón. Al fallar, el botón vuelve a quedar habilitado |
+| Botón «Subir export» en P2 | Primary button o Secondary button según el paso, como hoy | Aparece en una sección cuando la ruta 4 dice `puede_subir`, y si la ruta no trae el campo, solo para el profesor, como hasta ahora. Una cuenta de coordinación que dicta una sección la ve con el mismo botón y el mismo texto que el profesor, sin una variante, un badge «Dicta» ni un color propio. Si esa sección ya tiene carga publicada, «Ver resultado» es el botón principal y «Subir export» el secundario, como en el paso 2 del profesor |
+
+A 375 px el botón y su aviso se apilan en una columna, con el botón al ancho de su texto o de la pantalla si no cabe, y la página no se desplaza a lo ancho. A 1100 px quedan en la misma columna que la línea del curso, alineados a la izquierda.
+
 ## 4. Lo que no se hace
 
 - Tres tarjetas iguales en fila con un número grande, el cliché de tablero. Las tarjetas de la meta van una debajo de otra, con la frase como protagonista y no un porcentaje gigante.
@@ -78,6 +94,8 @@ Forma. `rounded-tarjeta` de 2 px, `p-tarjeta` de 20 px, bordes de 1 px y sin som
 - Hero, titular de bienvenida o fotos de stock. El sistema no tiene portada.
 - Fuentes de Google Fonts o de cualquier otro dominio (ADR-013, invariante 3).
 - Bibliotecas de gráficos. Barras y rejillas son HTML y Tailwind (J-24).
+- Marcar el R-18 como propuesta con un chip de color, un badge «Beta» o una franja nueva. La marca es la palabra «propuesta» en el nombre del botón y su aviso de texto, y A1 del propio libro.
+- Distinguir a la coordinación que dicta una sección con un estilo propio de «Subir export». La pantalla no explica por qué puede subir y no repite la regla del Back, solo obedece `puede_subir`.
 
 ## 5. Lista de chequeo antes de entregar una pantalla
 

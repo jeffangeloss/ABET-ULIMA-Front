@@ -270,7 +270,7 @@ test.describe("US-82 · Uso a 375 px y con teclado", () => {
       await expect(page.getByText("Nivel esperado o superior, 23 alumnos, 69,7 %")).toBeVisible();
       await expect(page.getByText("Debajo del nivel esperado, 10 alumnos, 30,3 %")).toBeVisible();
 
-      // El foco recorre la cabecera, el periodo y la tabla en orden, y la tabla se desplaza con las flechas si lo necesita.
+      // El foco recorre la cabecera, el periodo, el botón del R-18 (spec 016) y la tabla en orden, y la tabla se desplaza con las flechas si lo necesita.
       await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
       await page.mouse.click(1, 1);
       const recorrido: string[] = [];
@@ -291,6 +291,7 @@ test.describe("US-82 · Uso a 375 px y con teclado", () => {
         "button: Cargas",
         "button: Ver los logros por SO del curso",
         "select: Periodo",
+        "button: Descargar el R-18 del curso (propuesta)",
       ]);
       expect(await tabla.getByRole("rowheader").allTextContents()).toEqual(["701", "702", "703", "704"]);
       expect(api.sinRespuesta).toEqual([]);

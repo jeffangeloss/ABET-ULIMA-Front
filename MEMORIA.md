@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-07
-- **Rama de trabajo**: `chore/version-0.4.3` desde `develop` (15e40d6)
-- **Versión publicada**: 0.4.1, con el tag `v0.4.1` sobre 311cfe7 de `main`, en Production de Vercel desde el 2026-12-06 a las 14:38 (el Back desde las 14:23)
-- **Último cambio**: el número de versión 0.4.3, con el ingreso sin espera (entrada del 2026-12-07 15:00). Antes: P1 sin espera y la ruta 18 junto con la ruta 2 al arrancar, con la cookie compañera `abet_hay_sesion` del Back (rama `fix/ingreso-sin-espera`, en «Sin publicar»; entrada del 2026-12-07 14:32). Antes: las pruebas e2e al día con el producto (entrada del 2026-12-07 06:56). Antes: el número de versión 0.4.2 (entrada del 2026-12-07 02:01). Antes: consejo de nivel por fila para la carga RECHAZADA con filas aceptadas (rama `fix/consejo-rechazo-por-niveles`, en «Sin publicar»; entrada del 2026-12-07 01:45). Antes: seis arreglos de la ronda 2 de revisión en P3, P4 y P8 (rama `fix/subida-resumen-y-aviso-sin-declarar`, en «Sin publicar»; entrada del 2026-12-07 01:30). Antes: el segundo 401 con P4 retenida y el 401 tardío tras «Salir» ya no pierden el texto ni ponen el aviso, y P4 no dice «falta declarar» si la ruta 13 o la 14 falla (rama `fix/sesion-vencida-y-aviso-r17`, en «Sin publicar»). Antes: «Preparando R-17…» de P4 llega al lector de pantalla por una región `aria-live` y el enlace ocupado se ve deshabilitado (rama `fix/preparando-r17-accesible`, en «Sin publicar»)
-- **En curso**: el uso de la 0.4.1 en la página oficial por la sección 410 de Ambiental desde el lunes 2026-12-07; la contraseña de su profesor ya está asignada en la rama principal de Neon
-- **Siguiente paso**: el humo de Production (`herramientas_neon/comprobar_version_040.sh`, con las contraseñas de Jefferson). Este arreglo sale con la próxima versión, sin publicarse antes del lunes, porque no cambia nada para quien no usa lector de pantalla. Queda para después del 2026-12-12 unir en una sola frase el motivo de una sección que no cabe en la plantilla, que P4 dice «El R-17 de esta sección no cabe en la plantilla.» y P7 «La sección supera las filas de la plantilla del R-17.» (el de P7, en `Avance.tsx`, copia el mensaje del 422 de `abet_carga/r17.py` del Back, que ya no corta por filas)
+- **Rama de trabajo**: `chore/version-0.4.4` desde `develop` (c0cc802, con la spec 016 del PR #66)
+- **Versión publicada**: 0.4.3, con el tag `v0.4.3`, fusionada en `main` el 2026-12-07 (PR #65)
+- **Último cambio**: el número de versión 0.4.4, con la spec 016 (entrada del 2026-12-07 17:09). Antes: la fusión de `develop` con la versión 0.4.3 en la rama de la 016 (entrada del 2026-12-07 16:15). Antes: la subsección 4.1 de la guía de Ambiental para calificar con las rúbricas de una fila por PI (entrada del 2026-12-07 16:14). Antes: el contrato, la arquitectura del Front y la guía de Química dicen que la coordinación que dicta la sección sube desde la spec 016 y que el 422 del R-17 sale por más de seis PI, y el mensaje de COLUMNA_CODIGO_AUSENTE del contrato lleva el nombre en español (entrada del 2026-12-07 15:25). Antes: la guía de Ambiental y los textos que decían «más de cinco PI» pasan a seis PI, con el 4.3 dentro del plan de 450002 (entrada del 2026-12-07 14:53). Antes: los textos de ayuda que nombran Username o Student ID dicen también el nombre en español, la sección «De la rúbrica a las columnas» de la guía de Ambiental y la línea de «Subir export» de la coordinación en `docs/01-arquitectura/frontend.md` (entrada del 2026-12-07 14:52). Antes: el consejo de SECCION_NO_COINCIDE para la coordinación, neutro para la que dicta y la que no (revisión de la spec 016, entrada del 2026-12-07 14:13). Antes: el humo `e2e/humo_r18.spec.ts` de solo lectura con la cuenta del Director, el orden del foco de P8 con el botón nuevo y las cifras finales de la parte Front de la spec 016 (rama `feat/016-r18-y-doble-rol`, entrada del 2026-12-07 12:16). Antes: el botón del R-18 propuesto en P8, «Subir export» según `puede_subir` en P2 y el texto del R-17 de P4 para la coordinación que dicta, con pruebas primero (rama `feat/016-r18-y-doble-rol`, entrada del 2026-12-07 12:15). Antes: la sección 19 del contrato (ruta 22 y `puede_subir` de la ruta 4) y la revisión del MASTER.md de la spec 016 (rama `feat/016-r18-y-doble-rol`, entrada del 2026-12-07 12:05). Antes: las pruebas e2e al día con el producto (entrada del 2026-12-07 06:56). Antes: el número de versión 0.4.2 (entrada del 2026-12-07 02:01). Antes: consejo de nivel por fila para la carga RECHAZADA con filas aceptadas (rama `fix/consejo-rechazo-por-niveles`, en «Sin publicar»; entrada del 2026-12-07 01:45). Antes: seis arreglos de la ronda 2 de revisión en P3, P4 y P8 (rama `fix/subida-resumen-y-aviso-sin-declarar`, en «Sin publicar»; entrada del 2026-12-07 01:30). Antes: el segundo 401 con P4 retenida y el 401 tardío tras «Salir» ya no pierden el texto ni ponen el aviso, y P4 no dice «falta declarar» si la ruta 13 o la 14 falla (rama `fix/sesion-vencida-y-aviso-r17`, en «Sin publicar»). Antes: «Preparando R-17…» de P4 llega al lector de pantalla por una región `aria-live` y el enlace ocupado se ve deshabilitado (rama `fix/preparando-r17-accesible`, en «Sin publicar»)
+- **En curso**: la versión 0.4.4 hacia `main`; el Back sale antes o junto con el Front, porque la ruta 22 y el campo `puede_subir` de la ruta 4 son de la spec 016 del Back
+- **Siguiente paso**: el PR «Versión 0.4.4» de `develop` a `main`, el tag `v0.4.4` y el humo de Production (`herramientas_neon/comprobar_version_040.sh`). Queda para después del 2026-12-12 unir en una sola frase el motivo de una sección que no cabe en la plantilla, que P4 dice «El R-17 de esta sección no cabe en la plantilla.» y P7 «La sección supera las filas de la plantilla del R-17.»
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main`, PR #46, sin migraciones y con la rama principal de Neon en V1_11)
 
@@ -37,6 +37,43 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-07 17:09 (Lima) · chore/version-0.4.4 · Número de versión 0.4.4
+- Quién: Claude Code (Opus), orquestador de la sesión de la spec 016, sin subagentes en este paso.
+- Qué cambió: el número de versión pasa a 0.4.4 (`VERSION`) y `CHANGELOG.md` abre «[0.4.4] - 2026-12-07» con lo que estaba en «Sin publicar».
+- Por qué: Jefferson pidió el sistema listo con las cuentas reales para el R-17 y el R-18. La 0.4.4 lleva a Production la spec 016 (R-18 en P8, «Subir export» según `puede_subir` en P2 y los textos del export en español) y la guía de las rúbricas de una fila por PI. No trae migraciones.
+- Lo que debe hacer, cómo se probó: `npm run build && npx vitest run` antes del commit.
+- Lo que no debe hacer, cómo se probó: el commit no cambia código.
+- Pendiente y siguiente paso: el PR «Versión 0.4.4» de `develop` a `main`, el tag `v0.4.4` y el humo de Production; el Back se publica antes que el Front.
+
+### 2026-12-07 16:15 (Lima) · feat/016-r18-y-doble-rol · Fusión de develop con la versión 0.4.3
+- Quién: el líder (Claude), sin subagentes.
+- Qué cambió: entran a la rama el ingreso sin espera (cookie `abet_hay_sesion`, P1 y la ruta 18 junto con la ruta 2) y el número de versión 0.4.3. En `docs/03-api/contrato.md` quedan las tres notas fechadas (016, cookie y 015), la ruta 3 que vence las dos cookies y la ruta 4 con `puede_subir`; `CHANGELOG.md` y `MEMORIA.md` llevan las dos partes, con el Registro en orden de hora.
+- Por qué: abrir el PR de la 016 hacia `develop` sin conflictos.
+- Lo que debe hacer, cómo se probó: `npx vitest run` y `npx tsc --noEmit` tras la fusión, con el resultado en el PR.
+- Lo que no debe hacer, cómo se probó: ninguna línea empieza con un marcador de conflicto (`git grep -n "^<<<<<<<"` sin resultados).
+- Correcciones: ninguna.
+- Cómo se reporta: el PR de la 016 hacia `develop`.
+- Pendiente y siguiente paso: PR del Back primero y del Front después, versión a `main` y humo.
+
+### 2026-12-07 16:14 (Lima) · feat/016-r18-y-doble-rol · Guía de Ambiental con las rúbricas de una fila por PI
+- Quién: OpenCode (DeepSeek, opencode-2) escribió el borrador de la subsección y el líder (Claude) lo detuvo, corrigió el paso de importación con la ruta probada, agregó la regla del nombre y pasó los rótulos de Blackboard a comillas inglesas.
+- Qué cambió: `docs/capacitacion/guia_ambiental.md` suma «4.1 Calificar con las rúbricas de una fila por PI», con la tabla de paquetes por curso y los seis pasos en Ultra.
+- Por qué: el pedido de Claudia León de que los profesores importen rúbricas precreadas, califiquen y suban el export para el R-17, y la prueba de staging del 2026-12-07 (columnas por PI en el export).
+- Lo que debe hacer, cómo se probó: `npx vitest run tests/spec013/guia_del_profesor_ambiental.test.ts` da 5 aprobadas; la importación de los cuatro paquetes en el curso de prueba de staging dejó 15 rúbricas de una fila con el texto de sus cuatro niveles y puntos de 1 a 4.
+- Lo que no debe hacer, cómo se probó: con «ABET SO6.1 Refuerzo» como ejemplo entre acentos graves, la prueba del lector falló, y con el lector del Back (`_ENCABEZADO_DE_PI`) un nombre con una palabra después del PI no se reconoce como columna, por eso la guía lo prohíbe.
+- Correcciones: el borrador decía que «Importar» estaba en «Añadir rúbrica»; la ruta que funcionó es «Importar contenido del curso». Las citas de botones de Blackboard rompían el cotejo de FR-011, que exige que cada cita latina exista en `src/`.
+- Cómo se reporta: CHANGELOG (Sin publicar, Agregado) y el PR de la 016 hacia `develop`.
+- Pendiente y siguiente paso: fusión con `develop`, PR del Back y del Front y versión a `main`.
+
+### 2026-12-07 15:25 (Lima) · feat/016-r18-y-doble-rol · Contrato y guías al día con la coordinación que sube
+- Quién: el implementador (Sonnet), por encargo del líder, solo documentación y sin subagentes.
+- Qué cambió: `docs/03-api/contrato.md` (la nota de cambio dice que la ruta 5 conserva forma y mensajes y acepta a la coordinación que dicta la sección, la ruta 5 describe la subida de la coordinación con BR-ACCESO-17 y la sección 19.3, el 422 del R-17 sale por más de seis PI y COLUMNA_CODIGO_AUSENTE lleva el nombre en español), `docs/01-arquitectura/frontend.md` (P2 con «Subir export» según `puede_subir`) y `docs/capacitacion/guia_quimica.md` (la coordinación sube solo donde dicta y cambia una carga publicada con «Reemplazar carga», como en 2.7).
+- Por qué: hallazgos confirmados de la revisión de la spec 016, contra `abet_carga/r17.py` (TOPE_DE_PI = 6) y `src/pantallas/Cargas.tsx` («Reemplazar carga»).
+- Lo que debe hacer, cómo se probó: la sección 2.7 de la guía y la sección 19.3 del contrato existen. `npx vitest run` pasa sin fallas.
+- Lo que no debe hacer, cómo se probó: ningún fixture ni prueba del Front copia el texto viejo de COLUMNA_CODIGO_AUSENTE (búsqueda en `src`, `tests`, `e2e` y `docs`).
+- Correcciones: la línea de SUPERA_PLANTILLA de la sección 18.3 del contrato aún dice «más PI o más mediciones», fuera de este pedido.
+- Pendiente y siguiente paso: unificar esa línea 18.3 y la regla del 422 con el Back.
+
 ### 2026-12-07 15:00 (Lima) · chore/version-0.4.3 · Número de versión 0.4.3
 - Quién: Claude Code (Opus), orquestador de la sesión del ingreso sin espera, sin subagentes en este paso.
 - Qué cambió: el número de versión pasa a 0.4.3 (`VERSION`) y `CHANGELOG.md` abre «[0.4.3] - 2026-12-07» con lo que estaba en «Sin publicar».
@@ -44,6 +81,26 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Lo que debe hacer, cómo se probó: `npm run build && npx vitest run` antes del commit.
 - Lo que no debe hacer, cómo se probó: el commit no cambia código.
 - Pendiente y siguiente paso: el PR «Versión 0.4.3» de `develop` a `main`; el Back se publica antes que el Front.
+
+### 2026-12-07 14:53 (Lima) · feat/016-r18-y-doble-rol · El plan de la 410 tiene seis PI y el R-17 llega a seis PI
+- Quién: el implementador (Sonnet), por encargo del líder, con pruebas primero y sin subagentes. La prosa de la guía sigue el registro de capacitación de `redaccion-ieee-q1`.
+- Qué cambió: `docs/capacitacion/guia_ambiental.md` (el paso 1 de la sección 1 dice que el plan de la 410 tiene seis PI, 4.1, 4.2, 4.3, 5.1, 5.2 y 5.3, la línea citada de «Antes de subir» lista los seis y la sección 4 ya no trata el 4.3 como algo aparte, con la nota «La columna `ABET SO4.3` entra al plan del curso 450002 con esta versión.»). La búsqueda de «cinco PI», «5 PI» y «cinco indicadores» en `docs`, `src`, `tests` y `e2e` halló cinco menciones del tope del R-17 y las pasa a seis: `docs/capacitacion/guia_quimica.md` (la fila de «La sección supera las filas de la plantilla del R-17.»), `docs/01-arquitectura/frontend.md` (R-17 en P4), `src/servicios/api.ts` y `src/servicios/ayudas.ts` (comentarios) y el comentario de `tests/spec013/arreglos_de_pantalla.test.tsx`.
+- Por qué: el Back amplía el R-17 a seis PI (BR-R17-08, `abet_carga/r17.py` de la copia del Back de la 016) y solo una carga con más de seis PI da el 422, y con esta versión se agrega el 4.3 al plan de 450002. Corrige la tensión anotada en la entrada del 2026-12-07 14:52.
+- Lo que debe hacer, cómo se probó: `tests/spec013/guia_del_profesor_ambiental.test.ts` espera «tiene seis: 4.1, 4.2, 4.3, 5.1, 5.2 y 5.3», la línea de P3 con seis PI y la nota del 4.3, y fallaron 2 pruebas antes del cambio. `npx vitest run` da 688 aprobadas y 1 pendiente en 43 archivos, y `npx tsc --noEmit` sale sin errores.
+- Lo que no debe hacer, cómo se probó: la guía ya no dice «tiene cinco» ni «cinco PI», y la alerta de P4 por el 422 sigue sin cifras (la prueba de `arreglos_de_pantalla.test.tsx` suma «seis PI» a lo que no debe decir).
+- Correcciones: la entrada del 14:52 dejó esta tensión como pendiente; queda resuelta aquí y esa entrada no se reescribe.
+- Cómo se reporta: este registro y `CHANGELOG.md`.
+- Pendiente y siguiente paso: los de «Punto actual».
+
+### 2026-12-07 14:52 (Lima) · feat/016-r18-y-doble-rol · Nombres en español de Username y Student ID, guía de la rúbrica a las columnas y línea 486 de frontend.md
+- Quién: el implementador (Sonnet), por encargo del líder, con pruebas primero y sin subagentes. Antes del texto pasó por `ui-con-nombre` y `ui-ux-pro-max` y leyó `design-system/abet-ulima/MASTER.md`, que no pide color, icono ni fuente para un texto de Mensaje; las guías pasaron por `redaccion-ieee-q1` en el registro de capacitación (presente, sin primera persona, lenguaje funcional).
+- Qué cambió: `src/servicios/ayudas.ts` (las líneas 29, 68, 105 y 107 dicen «Username (Nombre de usuario si Blackboard está en español)» y, donde el texto nombra los dos, «Username o Student ID (Nombre de usuario o ID de estudiante si Blackboard está en español)»). `docs/capacitacion/guia_ambiental.md` (la misma forma en el paso 6 de la sección 1 y la sección nueva 4, «De la rúbrica a las columnas», con la tabla de niveles y la tabla por curso, sin datos de personas). `docs/capacitacion/guia_quimica.md` (paso 2 de 2.3). `docs/01-arquitectura/frontend.md` (los textos de «Antes de subir» y de COLUMNA_CODIGO_AUSENTE y la línea de 12.2 que decía que la coordinación del curso no ve «Subir export»: lo ve en las secciones que dicta, según `puede_subir`).
+- Por qué: el Back lee el export de Blackboard en español («Nombre de usuario», «ID de estudiante», «[Puntos totales: 4 Puntuación]») y los dos cambios salen juntos; el 2026-12-07 Jefferson decidió que en 2026-2 los profesores miden con una columna por PI (`notas_version_040/columnas_blackboard_2026_2.md`, sección 5).
+- Lo que debe hacer, cómo se probó: las pruebas de `tests/pantallas/SubirExport.test.tsx`, `tests/pantallas/ResultadoCarga.test.tsx` y `tests/spec008/carga_quimica.test.tsx` esperan el texto nuevo y fallaron (6 pruebas) antes del cambio. `tests/spec013/guia_del_profesor_ambiental.test.ts` suma una prueba de la sección nueva (niveles, columnas de cada curso aceptadas por el lector, sin código de estudiante ni correo). `npx vitest run` da 688 aprobadas y 1 pendiente en 43 archivos (antes 687), y `npx tsc --noEmit` sale sin errores. El proyecto no tiene lint.
+- Lo que no debe hacer, cómo se probó: los demás consejos no cambian y siguen en las mismas pruebas; el cotejo de las guías con `src/` sigue en verde, porque los nombres en español de la guía van entre comillas simples inversas y no entre comillas latinas.
+- Correcciones: la primera sustitución con `perl` dañó las tildes del texto; se revirtió y se rehízo con Python en UTF-8 antes de correr nada.
+- Cómo se reporta: este registro y `CHANGELOG.md`.
+- Pendiente y siguiente paso: el paso 2 de la sección 1 de `guia_ambiental.md` y su prueba todavía hablan del plan de la sección 410 con cinco PI, y la sección 4 dice que cada curso mide todos los PI de sus SO; conviene unificar las dos cuando el Back cierre el plan de medición. El humo de Production (T087) y la revisión de otro modelo (T046) siguen de Jefferson.
 
 ### 2026-12-07 14:32 (Lima) · fix/ingreso-sin-espera · P1 sin espera y la ruta 18 junto con la ruta 2
 - Quién: agente Implementer por encargo del líder, sin subagentes. Antes de tocar la pantalla siguió `ui-con-nombre` y `ui-ux-pro-max` y contrastó con la lista de chequeo del `MASTER.md` (sección 5), sin piezas, colores ni textos nuevos.
@@ -54,6 +111,47 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: la primera versión pedía la ruta 18 antes que la 2 y la prueba del orden lo marcó; ahora sale primero la 2, como esperan `avance_del_curso` y `MisSecciones`. El e2e `visual` de P2 fallaba sin la cookie, y se reprodujo antes de arreglar `api_simulada.ts`.
 - Cómo se reporta: esta entrada, `CHANGELOG.md` («Sin publicar», Cambiado) y el informe al líder.
 - Pendiente y siguiente paso: el Front depende del Back con la cookie compañera. Con un Back sin ella, cada apertura muestra P1 aunque haya sesión, así que el Back se publica antes o junto con el Front, y quien tiene una sesión anterior al cambio ve P1 una vez. Riesgo menor sin cubrir: con una cookie compañera que sobrevive a la sesión, el 401 de la ruta 18 del arranque pasa por `alSesionVencida`, y si llegara después de un ingreso nuevo cerraría esa sesión con el aviso. No corrieron los humos contra la API real (`humo`, `humo_csv` y los que piden Neon).
+
+### 2026-12-07 14:13 (Lima) · feat/016-r18-y-doble-rol · Consejo de SECCION_NO_COINCIDE para la coordinación que dicta (hallazgo front F1 de la revisión)
+- Quién: el implementador (Sonnet), por encargo del líder, con pruebas primero y sin subagentes. Antes del texto pasó por `ui-con-nombre` y `ui-ux-pro-max` y leyó `design-system/abet-ulima/MASTER.md`, que no pide color, icono ni fuente para un texto de Mensaje.
+- Qué cambió: `src/servicios/ayudas.ts` (el consejo del rol COORDINADOR dice «Exporte el Centro de calificaciones de esa sección y súbalo. Si la sección no es suya, pida a su profesor que lo suba.» y el comentario explica la 016), el comentario de `src/pantallas/ResultadoCarga.tsx`, y `docs/01-arquitectura/frontend.md` y `docs/capacitacion/guia_quimica.md` con el texto nuevo.
+- Por qué: desde la 016 la coordinación que dicta sube (BR-ACCESO-17), y su propio export rechazado la mandaba a otra persona.
+- Lo que debe hacer, cómo se probó: `tests/pantallas/ResultadoCarga.test.tsx` (línea 40) y `tests/spec008/alcance_coordinacion.test.tsx` esperan el texto nuevo y fallaron antes del cambio. `npx vitest run` da 687 aprobadas y 1 pendiente, y `npx tsc --noEmit` sale sin errores.
+- Lo que no debe hacer, cómo se probó: el profesor y los demás consejos de la coordinación no cambian, y su texto sigue en las mismas pruebas.
+- Correcciones: el título de la prueba de `alcance_coordinacion.test.tsx` no cambia, porque el Back enlaza el escenario por título (el cambio de título rompió `test_matriz_cumplimiento_feature.py` y se revirtió).
+- Cómo se reporta: este registro y `CHANGELOG.md`; el Back actualiza el texto de sus .feature de las specs 007 y 008.
+- Pendiente y siguiente paso: la línea 486 de `docs/01-arquitectura/frontend.md` aún dice que la coordinación del curso no ve «Subir export»; cae fuera del hallazgo.
+
+### 2026-12-07 12:16 (Lima) · feat/016-r18-y-doble-rol · Humo de solo lectura del R-18 con la cuenta del Director y cifras finales (T044, T051 y T054)
+- Quién: agente Implementer (Sonnet) por encargo del líder, sin subagentes. La lógica de las variables se probó antes en Vitest y falló hasta escribir el módulo.
+- Qué cambió: `e2e/humo_r18.spec.ts` (tres escenarios de US-141), `e2e/humo_r18_variables.ts` (`variablesDelHumoR18`), `tests/spec016/humo_variables.test.ts`, `e2e/visual.spec.ts` (el foco de P8 pasa por el botón del R-18 después de «Periodo»), `CHANGELOG.md`.
+- Por qué: US-141 y FR-024: el humo lee HUMO_CORREO_DIRECTOR y HUMO_CLAVE_DIRECTOR, solo lee (P1, P7, P8 y la descarga), apaga traza, captura y video, y no deja la clave en `playwright-report/` ni en `test-results/`.
+- Lo que debe hacer, cómo se probó: sin variables, `npx playwright test e2e/humo_r18.spec.ts`: 1 pasa y 2 se saltan antes de abrir el navegador. Con una API simulada local de datos inventados y variables inventadas, los 3 pasan, y la descarga se llama `R018_450002_2026-2_PROPUESTA.xlsx`. Suite final: `npm run build` sin errores, `npm test` 43 archivos y 687 pasan con 1 todo (antes 38 y 620), `npx playwright test` 44 pasan, 3 se saltan, 4 fallan y 21 no corren (antes 32, 1, 4 y 21).
+- Lo que no debe hacer, cómo se probó: con un archivo con la clave plantado en `playwright-report/`, el escenario 1 falla y el mensaje no repite la clave. El escenario 2 exige que la única petición POST o PUT sea `POST /api/sesion`. El mensaje de variables faltantes nombra la variable y no el correo (Vitest).
+- Correcciones: la primera prueba con el archivo plantado en la carpeta de resultados no probaba nada, porque Playwright la vacía al empezar; se movió a `playwright-report/`. Las 4 fallas son las mismas de antes y piden `ABET_CLAVES_ARCHIVO` y una API local o Neon, que esta tarea no toca.
+- Cómo se reporta: esta entrada, `CHANGELOG.md` y el informe al líder. Capturas de antes y después de P8 y P2 a 375 y 1100 px, con la API simulada, en `/private/tmp/claude-501/s/596377546454/scratchpad/capturas_016/`, fuera del repositorio.
+- Pendiente y siguiente paso: el humo manual contra Production con las variables del Director (T087), la revisión de otro modelo (T046) y el push, que pide Jefferson.
+
+### 2026-12-07 12:15 (Lima) · feat/016-r18-y-doble-rol · R-18 en P8, «Subir export» según puede_subir en P2 y P4 de la coordinación que dicta (T040 a T043 y T045)
+- Quién: agente Implementer (Sonnet) por encargo del líder, sin subagentes. Pruebas escritas y vistas fallar antes del código.
+- Qué cambió: `src/servicios/api.ts` (`descargarR18DelCurso`, nombre por defecto `R018_{asignatura}_{periodo}_PROPUESTA.xlsx`), `src/servicios/tipos.ts` (`Seccion.puede_subir?`), `src/pantallas/ResumenCurso.tsx` (`BotonDelR18` con aviso, espera, región `role="status"` y error), `src/pantallas/MisSecciones.tsx` (`puede_subir ?? esProfesor`), `src/pantallas/ResultadoCarga.tsx` (texto del R-17 por `puede_editar`), `e2e/api_simulada.ts` (ruta 22 y cuenta `director_ambiental`), `tests/respuestas_r18.ts`, `tests/spec016/`, `e2e/r18_en_p8_y_p2.spec.ts`, `CHANGELOG.md`.
+- Por qué: US-132, US-133 y US-135 (FR-012, FR-016, FR-017); ningún token ni clase nueva, según el MASTER.md.
+- Lo que debe hacer, cómo se probó: `npx vitest run`: 43 archivos, 687 pasan y 1 todo (antes 38 y 620). `npx playwright test e2e/r18_en_p8_y_p2.spec.ts`: 11 pasan a 375 y 1100 px, sin desplazamiento lateral. `npm run build` sin errores y con el mismo CSS.
+- Lo que no debe hacer, cómo se probó: sin `puede_subir` P2 queda como hoy (PROFESOR sí, COORDINADOR no), un PROFESOR con `puede_subir` falso no ve el botón, un libro que no es XLSX o un nombre fuera del patrón no se guarda, y un periodo o asignatura mal formados no salen a la red.
+- Correcciones: ninguna. Decisiones conservadoras: el botón del R-18 solo aparece si el curso tiene PI; en P2 la coordinación que dicta y ya subió ve «Ver resultado» como botón principal, como el profesor; en P4 solo cambia el texto del R-17 si la cuenta es COORDINADOR y la ruta 14 trae `puede_editar` verdadero.
+- Cómo se reporta: esta entrada y `CHANGELOG.md`. T045 revisó el 422 de `EnlaceR17` (sin cambio: la coordinación solo lee el motivo) y dejó `SECCION_NO_COINCIDE` de `ayudas.ts` como está, porque lo fija una prueba de la spec 008 y no se puede distinguir si el COORDINADOR sube o reemplaza.
+- Pendiente y siguiente paso: T044, el humo `e2e/humo_r18.spec.ts`, y las cifras finales de T051.
+
+### 2026-12-07 12:05 (Lima) · feat/016-r18-y-doble-rol · Contrato de la ruta 22 y MASTER.md del R-18 (T014 y T015)
+- Quién: agente Implementer (Sonnet) por encargo del líder, sin subagentes. Solo documentos.
+- Qué cambió: `docs/03-api/contrato.md` (sección 19 con la ruta 22, su ejemplo de cabeceras, reglas y tabla de errores, y `puede_subir`; fila 22 y cambio fechado de la ruta 4; sección 10 con la spec 016), `docs/specs/api-contracts.md` (estado y filas), `design-system/abet-ulima/MASTER.md` (sección «Spec 016», dos reglas de «Lo que no se hace»), `CHANGELOG.md`.
+- Por qué: US-129, US-132 y US-135 (FR-025 y T014/T015 de la spec 016); el contrato va antes del código.
+- Lo que debe hacer, cómo se probó: la comprobación de la sección 10 (mensajes del contrato contra los `.feature`, con la 016 en la lista) da 0 mensajes de los escenarios sin contrato y 2 del contrato sin escenario, que no son de la sección 19 (Química de P8 y la marca production de la API).
+- Lo que no debe hacer, cómo se probó: el MASTER.md no agrega tokens ni clases (reusa `botonSecundario`, `Mensaje` y `tinta-suave`), lo confirma la prueba de contraste de la suite.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada y `CHANGELOG.md`. Dos de los mensajes sin escenario ya estaban antes de este cambio y no se tocaron.
+- Pendiente y siguiente paso: las pruebas y el código de T040 a T045 (servicio, P8, P2 y P4).
+
 
 ### 2026-12-07 06:56 (Lima) · chore/version-0.4.2 · Pruebas e2e al día con el producto
 - Quién: agente Implementer por encargo del líder, sin subagentes. Solo pruebas, sin tocar `src/`.

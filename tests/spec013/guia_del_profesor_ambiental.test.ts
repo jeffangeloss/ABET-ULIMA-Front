@@ -83,8 +83,9 @@ describe("US-118, guía del profesor de Ambiental verificada contra el Front y e
     expect(guia).toMatch(/su celda va vacía y nunca con 0/);
     expect(guia).toMatch(/Un 0 o una nota fuera de 1 a 4 deja fuera la fila completa del estudiante/);
     expect(guia).toMatch(/Cuando el rechazo empieza con esas palabras, se revisa primero el nombre de la columna/);
-    // El plan de la 410 tiene cinco PI. El Back amplía la tabla del R-17, y la guía ya no cita un tope de mediciones ni de estudiantes.
-    expect(guia).toContain("4.1, 4.2, 5.1, 5.2 y 5.3");
+    // El plan de la 410 tiene seis PI desde esta versión (el R-17 llega a seis PI, BR-R17-08 del Back), y la guía ya no cita un tope de mediciones ni de estudiantes.
+    expect(guia).toContain("tiene seis: 4.1, 4.2, 4.3, 5.1, 5.2 y 5.3");
+    expect(guia).not.toMatch(/tiene cinco|cinco PI/);
     expect(guia).not.toMatch(/142|28 estudiantes|29 estudiantes|tope de mediciones/);
     expect(guia).toContain("«El R-17 de esta sección no cabe en la plantilla.»");
     expect(guia).toMatch(/se escribe a la coordinación de su carrera/);
@@ -97,13 +98,13 @@ describe("US-118, guía del profesor de Ambiental verificada contra el Front y e
     expect(guia).not.toContain("«La meta de cada PI»");
     expect(guia).toContain("«Cómo va su sección»");
     // Lo que la guía dice del nombre y de la celda es lo mismo que dice P3 en «Antes de subir».
-    const antes = lineasAntesDeSubir(["4.1", "4.2", "5.1", "5.2", "5.3"]).join("\n");
-    expect(antes).toContain("ABET SO4.1, ABET SO4.2, ABET SO5.1, ABET SO5.2 y ABET SO5.3");
+    const antes = lineasAntesDeSubir(["4.1", "4.2", "4.3", "5.1", "5.2", "5.3"]).join("\n");
+    expect(antes).toContain("ABET SO4.1, ABET SO4.2, ABET SO4.3, ABET SO5.1, ABET SO5.2 y ABET SO5.3");
     expect(antes).toMatch(/tipo puntos, con 4 puntos/);
     expect(antes).toMatch(/deje su celda vacía y no escriba 0/);
     expect(antes).toMatch(/No lleve guion ni palabras entre el código y el corchete/);
     // La primera línea de «Antes de subir» de la 410 lista todos los PI del plan, y la guía la cita completa y no con un solo PI.
-    expect(guia).toContain(`«${lineasAntesDeSubir(["4.1", "4.2", "5.1", "5.2", "5.3"])[0]}»`);
+    expect(guia).toContain(`«${lineasAntesDeSubir(["4.1", "4.2", "4.3", "5.1", "5.2", "5.3"])[0]}»`);
     // En la declaración, la guía dice los rótulos de un PI que no llegó a la meta, los de uno que llegó y el PI sin notas.
     expect(guia).toContain("«Causa probable»");
     expect(guia).toContain("«Acción de mejora»");
@@ -113,6 +114,41 @@ describe("US-118, guía del profesor de Ambiental verificada contra el Front y e
     // Lo que la guía ya no dice.
     expect(guia).not.toMatch(/versión de prueba/i);
     expect(antes).not.toMatch(/otro puntaje máximo/);
+  });
+
+  it("La guía explica de la rúbrica a las columnas, con el nivel como número y las columnas de cada curso", () => {
+    const seccionRubrica = seccion(guia, /rúbrica a las columnas/i);
+    expect(seccionRubrica, "falta la sección «De la rúbrica a las columnas»").not.toBe("");
+    // Los cuatro niveles de la hoja y el número que se escribe, en ese orden.
+    const niveles = [["No Satisfactorio", 1], ["En Proceso", 2], ["Satisfactorio", 3], ["Sobresaliente", 4]] as const;
+    for (const [nivel, numero] of niveles) {
+      expect(seccionRubrica, `falta el nivel ${nivel}`).toMatch(new RegExp(`\\| ${nivel} \\| ${numero} \\|`));
+    }
+    // La tabla por curso de la sección 5 de columnas_blackboard_2026_2.md, con el PI de cada rúbrica en la columna que ya valida el lector.
+    const porCurso: Record<string, string[]> = {
+      "450001": ["2.1", "2.2", "7.1", "7.2"],
+      "450002": ["4.1", "4.2", "4.3", "5.1", "5.2", "5.3"],
+      "450003": ["1.1", "1.2", "1.3"],
+      "450004": ["6.1", "6.2"],
+      "450046": ["1.1", "1.2", "1.3"],
+    };
+    for (const [curso, pis] of Object.entries(porCurso)) {
+      const fila = seccionRubrica.split("\n").find((l) => l.startsWith(`| ${curso} |`)) ?? "";
+      expect(fila, `falta la fila del curso ${curso}`).not.toBe("");
+      const columnas = Array.from(fila.matchAll(/`(ABET SO[^`]+)`/g), (m) => m[1]);
+      expect(columnas).toEqual(pis.map((pi) => `ABET SO${pi}`));
+      for (const columna of columnas) expect(comoLoExporta(columna).match(ENCABEZADO_DE_PI), `el lector rechaza «${columna}»`).not.toBeNull();
+    }
+    // El 4.3 ya no es algo aparte: entra al plan de 450002 con esta versión, y la 410 mide los seis PI de los SO 4 y 5.
+    expect(seccionRubrica).toContain("La columna `ABET SO4.3` entra al plan del curso 450002 con esta versión.");
+    expect(seccionRubrica).not.toMatch(/cuando el R-17 de seis PI esté en Production/);
+    // El nombre en español del export, y los tres de «Antes de subir» dicen lo mismo que esta guía.
+    expect(guia).toContain("`Nombre de usuario`");
+    expect(guia).toContain("`[Puntos totales: 4 Puntuación]`");
+    expect(guia).toContain("Username (Nombre de usuario si Blackboard está en español)");
+    // Sin datos de personas: la sección no trae un código de estudiante ni un correo.
+    expect(seccionRubrica.match(/(?<!\d)\d{8}(?!\d)/g) ?? []).toEqual([]);
+    expect(seccionRubrica).not.toMatch(/@/);
   });
 
   it("La guía no trae datos reales", () => {

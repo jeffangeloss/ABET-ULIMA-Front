@@ -2,6 +2,8 @@
 
 > **Regla de oro.** `src/servicios/api.ts` del Front llama solo a estas rutas. Cualquier cambio de una ruta se refleja aquí y en [`docs/03-api/contrato.md`](../03-api/contrato.md) antes de implementarse, en una solicitud de integración (pull request, PR) del Front que cita el PR de la spec viva del Back que la cambia.
 
+> **Estado 2026-12-07.** La sección 19 de `docs/03-api/contrato.md` fija la ruta 22 de la spec 016 del Back (T014), el R-18 propuesto de un curso para la coordinación, y el campo aditivo `puede_subir` de la ruta 4, antes de su código. Es una propuesta pendiente de la aprobación de Jefferson (T003) y la plantilla oficial del R-18 sigue en D-72.
+
 > **Estado 2026-12-02.** La sección 18 de `docs/03-api/contrato.md` fija la ruta 19 de la spec 012 del Back (T011), el .zip con los R-17 listos de un curso para la coordinación, y el campo aditivo `r17` de la ruta 17, antes de su código. La ruta 19 deja de estar reservada (J-55), y ADR-012 registra que el .zip se arma en el Back.
 
 > **Estado 2026-11-24.** La sección 16 de `docs/03-api/contrato.md` fija las rutas 20 y 21 de la spec 009 del Back (T011), antes de su código, y sustituye la sección 15.6.
@@ -26,7 +28,7 @@ Este archivo es el índice corto del contrato de la API, que sigue el estilo de 
 | POST | `/api/sesion` | No | Iniciar sesión con contraseña asignada | US-05 | BR-ACCESO-02 a BR-ACCESO-05 | 1 |
 | GET | `/api/sesion` | Sí | Usuario actual | US-05 | BR-ACCESO-06 | 1 |
 | DELETE | `/api/sesion` | Opcional (propuesta) | Cerrar sesión | US-05 | BR-ACCESO-06 | 1 |
-| GET | `/api/secciones?periodo=2026-2` | Sí | Secciones al alcance del usuario, cada una con su campo `estado` | US-06 | BR-PERIODO-01, BR-PERIODO-04 y BR-ACCESO-07 | 1 |
+| GET | `/api/secciones?periodo=2026-2` | Sí | Secciones al alcance del usuario, cada una con su campo `estado` y, desde la spec 016, el campo aditivo `puede_subir` (sección 19.3, propuesta) | US-06 | BR-PERIODO-01, BR-PERIODO-04 y BR-ACCESO-07 | 1 |
 | POST | `/api/secciones/{seccion_id}/cargas` | Sí | Subir el export (.xlsx, .csv o .xls) y cargarlo en una transacción (solo el profesor asignado en el corte 1) | US-07 a US-14, US-21, US-27 a US-32 y US-36 (spec 003) | BR-CARGA-01 a BR-CARGA-17, BR-CARGA-18 (corte 2), BR-PERIODO-02 y BR-ACCESO-08 | 1 |
 | GET | `/api/cargas/{carga_id}` | Sí | Constancia de una carga, con `hoja` nula en un export de texto | US-16, US-19, US-34 (spec 003) | BR-R17-10 y BR-ACCESO-08 | 1 |
 | GET | `/api/cargas/{carga_id}/r17.xlsx` | Sí | R-17 con la hoja «Constancia», solo de cargas en estado PUBLICADA | US-15, US-16 | BR-R17-01 a BR-R17-09 y BR-ACCESO-08 | 1 |
@@ -43,6 +45,7 @@ Este archivo es el índice corto del contrato de la API, que sigue el estilo de 
 | GET | `/api/resumen-curso/cursos?periodo=2026-1` | Sí | Cursos con plan en el periodo dentro del alcance de la coordinación, ruta 21 del contrato (sección 16, propuesta) | US-93 (spec 009) | BR-RESULTADOS-12 y BR-ACCESO-13 | spec 009 |
 | GET | `/api/resumen-curso/r17.zip?periodo=2026-1&asignatura=5643` | Sí | .zip con el R-17 de cada sección del curso con su R-17 listo, para subirlo al Portafolio de Medición con «Cargar paquete ZIP», ruta 19 del contrato (sección 18, propuesta hasta su código) | US-109 y US-110 (spec 012) | BR-R17-15 y BR-R17-16 (propuestas) | spec 012 |
 | GET | `/api/avance?periodo=2026-1` | Sí | Etapa de cada sección al alcance de la coordinación de la carrera o del curso y, desde la spec 012, el campo aditivo `r17` con `listo` y `motivo`, ruta 17 del contrato (secciones 14, 15.5 y 18.3) | US-64 a US-66 (spec 007), US-79 (spec 008) y US-111 (spec 012) | Las reglas BR-AVANCE de la spec 007, BR-AVANCE-06 (propuesta), BR-R17-16 (propuesta), BR-ACCESO-07 y BR-ACCESO-13 | specs 007, 008 y 012 |
+| GET | `/api/resumen-curso/r18.xlsx?periodo=2026-2&asignatura=450002` | Sí | R-18 propuesto de un curso en un libro de cinco hojas (Curso, Indicadores del curso, Por sección, Acciones de mejora y Constancia), solo para la coordinación, ruta 22 del contrato (sección 19, propuesta hasta su código) | US-129 a US-132 y US-142 (spec 016) | BR-R18-01 a BR-R18-07 (propuestas) y BR-ACCESO-12 | spec 016 |
 
 La ruta 7 suma, con la spec 005, un 409 para una carga publicada sin declaración, y con el cambio del 2026-11-21 compone los recuadros A y B con un párrafo por PI. La sección 13.6 de `docs/03-api/contrato.md` lo describe, y la tabla de la sección 2 de ese contrato y su sección 10 traen las rutas 13 a 16 desde T011 (2026-11-24).
 

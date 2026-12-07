@@ -1,6 +1,10 @@
 # Contrato de la API
 
+> **Cambio del 2026-12-07 (T014 de la spec 016 del Back, propuesta pendiente de la aprobación de Jefferson, T003).** La sección 19 fija la ruta 22, `GET /api/resumen-curso/r18.xlsx`, que entrega a la coordinación el R-18 propuesto de un curso, y el campo aditivo `puede_subir` de la ruta 4, antes de su código en la rama `feat/016-r18-y-doble-rol` del Back y del Front. La tabla de la sección 2 suma la ruta 22 y la comprobación de la sección 10 suma los escenarios de la spec 016. Ninguna otra ruta cambia de forma, de código ni de mensajes, y la ruta 5 conserva su forma y sus mensajes, pero acepta desde la spec 016 a la coordinación que dicta la sección (sección 6, ruta 5). Los textos marcados «(propuesta)» siguen como propuestas.
+
 > **Cambio del 2026-12-07.** La sección 4 suma la cookie compañera `abet_hay_sesion`, que fija la ruta 1 y borran la ruta 3 y el 401 de la ruta 2, para que el Front sepa al abrir la página si hay sesión sin pedir nada (ADR-004, enmienda del 2026-12-07). Ninguna ruta, cuerpo ni código de error cambia. **Cambio del 2026-12-06 (spec 015 del Back, aprobada por Jefferson el 2026-12-05, «Apruebo la spec 015»).** Las secciones 12.2 y 13.2 suman tres claves enteras por indicador, `alumnos_para_la_meta`, `faltan_para_la_meta` y `pasa_la_meta_por`, y la 13.2 suma dos conteos a la cabecera de la ruta 13, `alumnos_rechazados_por_nota` y `filas_rechazadas_por_codigo`, escritas antes de su código en la rama `feat/015-alumnos-para-la-meta` del Back y del Front. Ninguna ruta, camino ni código de error cambia. **Estado 2026-11-24.** La sección 13 fija la forma definitiva de las rutas 13 a 16 de la spec 005 del Back (T011), con el hallazgo y el tipo de registro de cada indicador, el arreglo `indicadores` y el estado PROPUESTA derivado, escrita antes de su código en la rama `feat/005-oportunidades-de-mejora`, y la tabla de la sección 2 y la comprobación de la sección 10 las suman. Los textos marcados «(propuesta)» siguen como propuestas. **Estado 2026-11-23.** La sección 15 fija la forma definitiva de las rutas de la spec 008 del Back (T011), con la ruta 18 de periodos, el campo `alcance` de la ruta 2, el parámetro `periodo` de la ruta 8 y la ruta 17 con el alcance de la coordinación del curso, escrita antes de su código en la rama `feat/008-ciclo-quimica-industrial` después de la aprobación de Jefferson del 2026-11-23. **Cambio del 2026-11-21 (aprobado por Jefferson el 2026-11-21, «Sí, apruébalas»).** La sección 13 cambia las rutas 13 a 16 de la spec 005 del Back. El profesor registra una causa y una acción por indicador de desempeño, rotuladas como oportunidad de mejora o buena práctica según el semáforo, en lugar de un texto por carga. **Estado 2026-11-18.** La sección 12 fija la forma definitiva de la ruta 12 de la spec 004 del Back (T011), los logros por resultado del estudiante (student outcome, SO) de las secciones al alcance del usuario, escrita antes de su código en la rama `feat/004-reportes-docente` después de la aprobación de Jefferson del 2026-11-18. **Estado 2026-11-17.** El Back implementa las rutas del corte 1 y `specs/001-mvp-carga-r17/audit.md` del Back cruza cada escenario con su prueba. La sección 7 fija la forma definitiva de las rutas del corte 2 (T080), con el reemplazo de la carga publicada, la lista de cargas y la confirmación de la sección, escrita antes de su código en la rama `feat/001-corte-2`. El código de acceso por correo (ruta 10) sigue en espera de T018, el dominio y la cuenta de Resend de Jefferson. Este contrato se escribió antes del código, como exige [`docs/specs/api-contracts.md`](../specs/api-contracts.md), y cada ruta cita las reglas `BR-` numeradas de las specs vivas del Back. Si el código y este documento discrepan, el documento dice cuál de los dos está mal.
+
+> **Cambio del 2026-12-06 (spec 015 del Back, aprobada por Jefferson el 2026-12-05, «Apruebo la spec 015»).** Las secciones 12.2 y 13.2 suman tres claves enteras por indicador, `alumnos_para_la_meta`, `faltan_para_la_meta` y `pasa_la_meta_por`, y la 13.2 suma dos conteos a la cabecera de la ruta 13, `alumnos_rechazados_por_nota` y `filas_rechazadas_por_codigo`, escritas antes de su código en la rama `feat/015-alumnos-para-la-meta` del Back y del Front. Ninguna ruta, camino ni código de error cambia. **Estado 2026-11-24.** La sección 13 fija la forma definitiva de las rutas 13 a 16 de la spec 005 del Back (T011), con el hallazgo y el tipo de registro de cada indicador, el arreglo `indicadores` y el estado PROPUESTA derivado, escrita antes de su código en la rama `feat/005-oportunidades-de-mejora`, y la tabla de la sección 2 y la comprobación de la sección 10 las suman. Los textos marcados «(propuesta)» siguen como propuestas. **Estado 2026-11-23.** La sección 15 fija la forma definitiva de las rutas de la spec 008 del Back (T011), con la ruta 18 de periodos, el campo `alcance` de la ruta 2, el parámetro `periodo` de la ruta 8 y la ruta 17 con el alcance de la coordinación del curso, escrita antes de su código en la rama `feat/008-ciclo-quimica-industrial` después de la aprobación de Jefferson del 2026-11-23. **Cambio del 2026-11-21 (aprobado por Jefferson el 2026-11-21, «Sí, apruébalas»).** La sección 13 cambia las rutas 13 a 16 de la spec 005 del Back. El profesor registra una causa y una acción por indicador de desempeño, rotuladas como oportunidad de mejora o buena práctica según el semáforo, en lugar de un texto por carga. **Estado 2026-11-18.** La sección 12 fija la forma definitiva de la ruta 12 de la spec 004 del Back (T011), los logros por resultado del estudiante (student outcome, SO) de las secciones al alcance del usuario, escrita antes de su código en la rama `feat/004-reportes-docente` después de la aprobación de Jefferson del 2026-11-18. **Estado 2026-11-17.** El Back implementa las rutas del corte 1 y `specs/001-mvp-carga-r17/audit.md` del Back cruza cada escenario con su prueba. La sección 7 fija la forma definitiva de las rutas del corte 2 (T080), con el reemplazo de la carga publicada, la lista de cargas y la confirmación de la sección, escrita antes de su código en la rama `feat/001-corte-2`. El código de acceso por correo (ruta 10) sigue en espera de T018, el dominio y la cuenta de Resend de Jefferson. Este contrato se escribió antes del código, como exige [`docs/specs/api-contracts.md`](../specs/api-contracts.md), y cada ruta cita las reglas `BR-` numeradas de las specs vivas del Back. Si el código y este documento discrepan, el documento dice cuál de los dos está mal.
 
 > **Estado 2026-12-02.** La sección 18 fija la ruta 19 de la spec 012 del Back (T011), el `.zip` con los R-17 listos de un curso para la coordinación, y el campo aditivo `r17` de la ruta 17, escritos antes de su código en la rama `feat/012-zip-r17-coordinacion` después de la aprobación de Jefferson del 2026-12-02 («Apruebo la 012»). La tabla de la sección 2 suma la ruta 19, que deja de estar reservada (J-55), y la comprobación de la sección 10 suma sus escenarios. Los textos marcados «(propuesta)» siguen como propuestas. **Estado 2026-11-24.** La sección 13 fija la forma definitiva de las rutas 13 a 16 de la spec 005 del Back (T011), con el hallazgo y el tipo de registro de cada indicador, el arreglo `indicadores` y el estado PROPUESTA derivado, escrita antes de su código en la rama `feat/005-oportunidades-de-mejora`, y la tabla de la sección 2 y la comprobación de la sección 10 las suman. Los textos marcados «(propuesta)» siguen como propuestas. **Estado 2026-11-23.** La sección 15 fija la forma definitiva de las rutas de la spec 008 del Back (T011), con la ruta 18 de periodos, el campo `alcance` de la ruta 2, el parámetro `periodo` de la ruta 8 y la ruta 17 con el alcance de la coordinación del curso, escrita antes de su código en la rama `feat/008-ciclo-quimica-industrial` después de la aprobación de Jefferson del 2026-11-23. **Cambio del 2026-11-21 (aprobado por Jefferson el 2026-11-21, «Sí, apruébalas»).** La sección 13 cambia las rutas 13 a 16 de la spec 005 del Back. El profesor registra una causa y una acción por indicador de desempeño, rotuladas como oportunidad de mejora o buena práctica según el semáforo, en lugar de un texto por carga. **Estado 2026-11-18.** La sección 12 fija la forma definitiva de la ruta 12 de la spec 004 del Back (T011), los logros por resultado del estudiante (student outcome, SO) de las secciones al alcance del usuario, escrita antes de su código en la rama `feat/004-reportes-docente` después de la aprobación de Jefferson del 2026-11-18. **Estado 2026-11-17.** El Back implementa las rutas del corte 1 y `specs/001-mvp-carga-r17/audit.md` del Back cruza cada escenario con su prueba. La sección 7 fija la forma definitiva de las rutas del corte 2 (T080), con el reemplazo de la carga publicada, la lista de cargas y la confirmación de la sección, escrita antes de su código en la rama `feat/001-corte-2`. El código de acceso por correo (ruta 10) sigue en espera de T018, el dominio y la cuenta de Resend de Jefferson. Este contrato se escribió antes del código, como exige [`docs/specs/api-contracts.md`](../specs/api-contracts.md), y cada ruta cita las reglas `BR-` numeradas de las specs vivas del Back. Si el código y este documento discrepan, el documento dice cuál de los dos está mal.
 
@@ -23,7 +27,7 @@ En local, `scripts/api_local.sh --sin-https` del Back define `ABET_COOKIE_SIN_SE
 | 1 | POST | `/api/sesion` | No | 200 | Valida correo y contraseña y fija la cookie `abet_sesion` y su compañera `abet_hay_sesion` | US-05 | BR-ACCESO-02 a BR-ACCESO-05 | 1 |
 | 2 | GET | `/api/sesion` | Sí | 200 | Devuelve el usuario actual (correo, rol y, desde la spec 008, `alcance`, sección 15.3) | US-05 y US-71 (spec 008) | BR-ACCESO-06 y BR-ACCESO-13 | 1 |
 | 3 | DELETE | `/api/sesion` | Opcional (propuesta) | 204 | Cierra la sesión y vence las dos cookies | US-05 | BR-ACCESO-06 | 1 |
-| 4 | GET | `/api/secciones?periodo=2026-2` | Sí | 200 | Lista las secciones al alcance del usuario con el estado de su carga | US-06 | BR-PERIODO-01, BR-PERIODO-04 y BR-ACCESO-07 | 1 |
+| 4 | GET | `/api/secciones?periodo=2026-2` | Sí | 200 | Lista las secciones al alcance del usuario con el estado de su carga y, desde la spec 016, el campo aditivo `puede_subir` (sección 19.3) | US-06 | BR-PERIODO-01, BR-PERIODO-04 y BR-ACCESO-07 | 1 |
 | 5 | POST | `/api/secciones/{seccion_id}/cargas` | Sí | 201 o 200 | Sube el export (.xlsx, .csv o .xls), lo carga en una transacción y devuelve la constancia | US-07 a US-14, US-21, US-27 a US-32 y US-36 (spec 003) | BR-CARGA-01 a BR-CARGA-17, BR-CARGA-18 (corte 2), BR-PERIODO-02 y BR-ACCESO-08 | 1 |
 | 6 | GET | `/api/cargas/{carga_id}` | Sí | 200 | Devuelve la constancia de una carga, con `hoja` nula en un export de texto | US-16, US-19, US-34 (spec 003) | BR-R17-10 y BR-ACCESO-08 | 1 |
 | 7 | GET | `/api/cargas/{carga_id}/r17.xlsx` | Sí | 200 | Entrega el R-17 con la hoja «Constancia», solo de cargas en estado PUBLICADA y, desde la spec 005, solo con la declaración vigente (sección 13.6) | US-15, US-16 | BR-R17-01 a BR-R17-09 y BR-ACCESO-08 | 1 |
@@ -40,6 +44,7 @@ En local, `scripts/api_local.sh --sin-https` del Back define `ABET_COOKIE_SIN_SE
 | 19 | GET | `/api/resumen-curso/r17.zip?periodo=2026-1&asignatura=5643` | Sí | 200 | Entrega a la coordinación, en un solo .zip, el R-17 de cada sección del curso con su R-17 listo, sección 18 (propuesta hasta su código) | US-109 y US-110 (spec 012) | BR-R17-15 y BR-R17-16 (propuestas) | spec 012 |
 | 20 | GET | `/api/resumen-curso?periodo=2026-1&asignatura=5643` | Sí | 200 | Devuelve a la coordinación las cifras del curso y de cada sección por PI, sección 16 (propuesta hasta su código) | US-91 (spec 009) | BR-RESULTADOS-12 a BR-RESULTADOS-14 y BR-ACCESO-13 | spec 009 |
 | 21 | GET | `/api/resumen-curso/cursos?periodo=2026-1` | Sí | 200 | Devuelve a la coordinación los cursos con plan en el periodo dentro de su alcance, sección 16 (propuesta) | US-93 (spec 009) | BR-RESULTADOS-12 y BR-ACCESO-13 | spec 009 |
+| 22 | GET | `/api/resumen-curso/r18.xlsx?periodo=2026-2&asignatura=450002` | Sí | 200 | Entrega a la coordinación el R-18 propuesto de un curso en un libro de cinco hojas, sección 19 (propuesta hasta su código) | US-129 a US-132 y US-142 (spec 016) | BR-R18-01 a BR-R18-07 (propuestas) y BR-ACCESO-12 | spec 016 |
 
 ## 3. Convenciones
 
@@ -160,13 +165,15 @@ Reglas y por qué existen.
 
 Errores 401 y 422 con «El periodo no tiene la forma AAAA-C.» (propuesta), para un periodo con formato distinto de `AAAA-C`, con C de 0 a 2 como `ck_periodo_ciclo`.
 
+**Cambio del 2026-12-07 (spec 016, propuesta).** Cada elemento suma el booleano `puede_subir`, que dice si la cuenta puede subir un export en esa sección. Para un PROFESOR vale `true` en sus secciones, y para una cuenta COORDINADOR vale `true` solo donde dicta la sección y la sección está en su alcance. Un Back anterior no manda el campo y P2 decide con el rol, como antes. La sección 19.3 lo describe.
+
 ## 6. Cargas
 
 #### `POST /api/secciones/{seccion_id}/cargas`: subir el export y cargarlo (BR-CARGA-01 a BR-CARGA-17, BR-CARGA-18 del corte 2, BR-PERIODO-02 y BR-ACCESO-08)
 
 Cuerpo multipart con el campo `archivo` (.xlsx, .csv o .xls de hasta 1 MB, y el contenido elige el lector, según la spec 003 del Back) y, en el corte 2, el campo opcional `confirmar_seccion` (US-21), que solo admite el texto `true`. La API guarda el nombre del archivo sin ruta en `abet.archivo_origen.nombre_archivo` y nunca guarda sus bytes. Ningún campo de la petición apaga la guardia de datos inventados, y la API lee solo `archivo`, `confirmar_seccion` y el parámetro `reemplaza` de la ruta 9.
 
-En el corte 1 y en el corte 2 solo sube el profesor asignado a la sección en `acceso.docente_seccion`. El coordinador ve todas las secciones y descarga cualquier R-17, pero no sube una carga nueva, y recibe el mismo 403. En el corte 2 el coordinador reemplaza la carga publicada de cualquier sección de la carrera con la ruta 9.
+En el corte 1 y en el corte 2 solo sube el profesor asignado a la sección en `acceso.docente_seccion`. El coordinador ve todas las secciones y descarga cualquier R-17. Desde la spec 016 (BR-ACCESO-17) sube una carga nueva solo en la sección donde tiene fila en `acceso.docente_seccion` y que está en su alcance (sección 19.3). Sin esa fila recibe el mismo 403. En el corte 2 el coordinador reemplaza la carga publicada de cualquier sección de la carrera con la ruta 9.
 
 El orden del trabajo es fijo (BR-CARGA-03). Primero comprueba la sesión, el alcance, la forma de la petición y el plan de la sección, después calcula la huella SHA-256 de todo cuerpo recibido y comprueba el tamaño, el tipo por la extensión y el contenido, la revisión del zip o la lectura del texto, lee la columna Username y aplica la guardia de datos inventados. Luego busca la huella en `abet.archivo_origen`, comprueba si la sección ya tiene otra carga publicada y si el archivo declara su sección, y solo entonces cuenta las filas, las valida en memoria y escribe el resultado en una transacción. Los 409 y los 422 de este orden se responden antes de escribir. La huella va antes del tope de 1 MB porque el cuerpo ya está en memoria y Vercel detiene todo cuerpo de más de 4,5 MB antes de que llegue a FastAPI, así que el registro de la aplicación guarda la huella de cada rechazo por tamaño, por archivo ilegible o por la guardia (BR-CARGA-08).
 
@@ -243,7 +250,7 @@ Reglas y por qué existen.
 - **Sección con otra carga publicada (BR-CARGA-10).** Si la sección ya tiene una carga PUBLICADA de otro archivo, responde 409 con «La sección 410 ya tiene una carga publicada. No se cargó el archivo.» y no escribe nada. En el corte 2 el cuerpo suma `"carga_publicada"` con el `carga_id` de esa carga (propuesta), y P3 pregunta «La sección 410 ya tiene una carga publicada. ¿Desea reemplazarla?» antes de ofrecer la ruta 9. La respalda el índice único parcial `uq_carga_publicada_por_seccion`.
 - **Filas inválidas (BR-CARGA-15).** Un nivel -1, 0 o 5 rechaza la fila completa con NIVEL_FUERA_DE_ESCALA (valor provisional de D-06). El texto «3.00» vale 3, como «3,00» y «4.0» (spec 003, US-29), y un valor como «3.50», «3,5», «Needs Grading», «-» o «NP» la rechaza con NIVEL_NO_NUMERICO (valor provisional de D-03), con efecto RECHAZA_FILA (valor provisional de D-01). El estudiante de esa fila sale de todos los indicadores de desempeño (performance indicators, PI) de la carga. Una celda de PI vacía no rechaza la fila y se carga como SIN_EVIDENCIA. Un Username vacío rechaza su fila con CODIGO_VACIO, y uno repetido rechaza la segunda aparición con CODIGO_DUPLICADO. La respalda `ck_medicion_nivel`.
 - **Columnas dudosas (BR-CARGA-14).** Un Total Pts distinto de 4 deja un aviso PUNTAJE_MAXIMO_DISTINTO y la carga sigue (valor provisional de D-04). Una columna de un PI que no está en el plan se ignora con el aviso COLUMNA_PI_FUERA_DEL_PLAN.
-- **Rechazo por estructura (BR-CARGA-13).** La carga queda RECHAZADA con efecto RECHAZA_CARGA, `filas_leidas` 0 y 201 con esa constancia en cinco casos. Son el archivo sin filas de datos (ARCHIVO_SIN_FILAS, «El archivo no trae filas de estudiantes.»), la falta de la columna de un PI del plan (PI_DEL_PLAN_AUSENTE, «Falta la columna del PI 5.2 que el plan de medición pide para esta sección.»), la falta de Username y Student ID (COLUMNA_CODIGO_AUSENTE, «El archivo no tiene la columna Username ni Student ID.»), un PI repetido (PI_REPETIDO, «El PI 5.1 aparece en dos columnas del archivo.») y el archivo cuyas filas aceptadas no traen ningún nivel en las columnas de los PI del plan (SIN_CALIFICACIONES, «El archivo no trae ningún nivel en las columnas de los PI del plan. La carga no se publicó.», spec 003, US-36 y BR-CARGA-16).
+- **Rechazo por estructura (BR-CARGA-13).** La carga queda RECHAZADA con efecto RECHAZA_CARGA, `filas_leidas` 0 y 201 con esa constancia en cinco casos. Son el archivo sin filas de datos (ARCHIVO_SIN_FILAS, «El archivo no trae filas de estudiantes.»), la falta de la columna de un PI del plan (PI_DEL_PLAN_AUSENTE, «Falta la columna del PI 5.2 que el plan de medición pide para esta sección.»), la falta de Username y Student ID (COLUMNA_CODIGO_AUSENTE, «El archivo no tiene la columna Username ni Student ID (Nombre de usuario ni ID de estudiante si Blackboard está en español).»), un PI repetido (PI_REPETIDO, «El PI 5.1 aparece en dos columnas del archivo.») y el archivo cuyas filas aceptadas no traen ningún nivel en las columnas de los PI del plan (SIN_CALIFICACIONES, «El archivo no trae ningún nivel en las columnas de los PI del plan. La carga no se publicó.», spec 003, US-36 y BR-CARGA-16).
 - **Otra sección o periodo (BR-CARGA-11 y BR-CARGA-12).** El sistema coteja la sección elegida con el nombre de la hoja y, si la hoja no la declara, con el nombre del archivo. Un export de texto no tiene hoja, así que su sección y su periodo salen solo del nombre (spec 003, US-30). Si declaran otra sección u otra asignatura (SECCION_NO_COINCIDE) u otro periodo (PERIODO_NO_COINCIDE), la carga queda RECHAZADA. Con otra sección de la misma asignatura, el mensaje nombra la sección que declara el archivo y la sección elegida, con la misma forma para cualquier par de secciones, las dicte o no el mismo profesor, como «El archivo corresponde a la sección 411 y usted eligió la 410. No se publicó.». Con la 410 y la 412 de 450010 de `varias_secciones.feature`, esa forma da «El archivo corresponde a la sección 410 y usted eligió la 412. No se publicó.» (propuesta). Para otra asignatura, aunque la sección tenga el mismo número, el texto es «El archivo corresponde a la asignatura 450010 y usted eligió la 450002. No se publicó.» (propuesta), y el de otro periodo es «El archivo corresponde al periodo 2026-1 y la sección elegida es de 2026-2. No se publicó.» (propuesta), que la spec 003 comprueba con un export de texto.
 - **Archivo que no declara su sección (BR-CARGA-11 y BR-CARGA-18).** Si ni la hoja ni el nombre del archivo declaran la sección, la API responde 422 sin rastro con «El archivo no indica su sección. ¿Confirma que es de la sección 410 de 450002 en 2026-2?», que nombra la sección, la asignatura y el periodo elegidos, y `"requiere_confirmacion": true`, para los tres formatos (US-21 y valor del corte 2 de D-02). Esta pregunta reemplaza desde el corte 2 al 422 del corte 1, que detenía el archivo sin ofrecer la confirmación. Con `confirmar_seccion=true` la carga sigue en la sección elegida y registra en `abet.rechazo_fila` un AVISO con el motivo SECCION_SIN_DECLARAR, que V1_09 agrega junto con COLUMNA_CODIGO_AUSENTE, PI_REPETIDO y PERIODO_NO_COINCIDE, y la constancia lo trae entre sus avisos con «El archivo no indica su sección. Quien lo subió confirmó la sección elegida.» (propuesta). El campo solo admite «true», así que un número de sección, como 411, responde 422 con «La sección confirmada no es la sección elegida. No se guardó nada.», y cualquier otro valor recibe ese mismo 422 (propuesta), antes de leer el archivo. La confirmación no pasa por encima de una sección declarada distinta, que sigue en SECCION_NO_COINCIDE, y en un archivo que declara su sección no cambia nada. El 422 a la espera de la confirmación y el campo `requiere_confirmacion` son (propuesta).
 - **Todas las filas rechazadas (BR-CARGA-16).** La carga queda RECHAZADA con «Ninguna fila se pudo aceptar. La carga no se publicó.» (propuesta), porque `ck_carga_publicable` impide publicar sin filas aceptadas.
@@ -301,7 +308,7 @@ Reglas y por qué existen.
 - El profesor descarga el R-17 de sus secciones y el coordinador el de cualquier sección (BR-ACCESO-08).
 - **Cambio del 2026-11-25 (spec 010, propuesta).** D10 de la hoja «Cursos de Carrera» lleva los nombres de los profesores asignados a la sección, separados por comas, y queda vacía si ninguno tiene nombre. Ninguna ruta ni JSON cambia (AD-76), y el nombre no sale en la hoja «Constancia», en el nombre del archivo ni en las propiedades del libro (BR-R17-07 y BR-R17-14).
 
-Errores 401, 403 («La sección no está a su cargo.», también para una carga que no existe, propuesta de la sección 9), 409 («La carga no está publicada y no tiene R-17.», con el código 409 como propuesta) y 422 («La sección supera las filas de la plantilla del R-17.», propuesta, para una sección de más de 47 estudiantes con 3 PI).
+Errores 401, 403 («La sección no está a su cargo.», también para una carga que no existe, propuesta de la sección 9), 409 («La carga no está publicada y no tiene R-17.», con el código 409 como propuesta) y 422 («La sección supera las filas de la plantilla del R-17.», propuesta, para una carga de más de seis PI (BR-R17-08), porque la tabla de estudiantes se amplía y no tiene tope).
 
 ## 7. Rutas del corte 2
 
@@ -409,10 +416,11 @@ Cuando exista el Back, cada ruta de la tabla 2 debe aparecer en el esquema OpenA
 # specs 007 y 008 (suma /api/avance) y 10 cuando llegue /api/sesion/codigo, sin caminos que este documento
 # no describa. Las rutas 13 a 16 de la spec 005 suman cuatro caminos con su código (T031 y T032 del Back).
 # La ruta 19 de la spec 012 suma /api/resumen-curso/r17.zip con su código (T023 del Back).
+# La ruta 22 de la spec 016 suma /api/resumen-curso/r18.xlsx con su código (T033 del Back).
 curl -s "$URL_FRONT/api/openapi.json" | python -c "import json,sys; print('\n'.join(sorted(json.load(sys.stdin)['paths'])))"
 ```
 
-Los mensajes literales de este contrato y los de los escenarios de las specs 001, 003, 004, 005, 008 y 012 coinciden en los dos sentidos. La comprobación corre desde la carpeta que contiene los dos repositorios, y las variables `BACK` y `FRONT` cambian sus rutas si viven en otro lugar.
+Los mensajes literales de este contrato y los de los escenarios de las specs 001, 003, 004, 005, 008, 012 y 016 coinciden en los dos sentidos. La comprobación corre desde la carpeta que contiene los dos repositorios, y las variables `BACK` y `FRONT` cambian sus rutas si viven en otro lugar.
 
 ```bash
 # Esperado: «0 mensajes del contrato sin escenario» y «0 mensajes de los escenarios sin contrato».
@@ -430,7 +438,8 @@ import re
 contrato = pathlib.Path(os.environ["FRONT"], "docs/03-api/contrato.md").read_text(encoding="utf-8")
 carpetas = [pathlib.Path(os.environ["BACK"], "specs", c, "aceptacion")
             for c in ("001-mvp-carga-r17", "003-exports-blackboard", "004-reportes-docente",
-                      "005-oportunidades-de-mejora", "008-ciclo-quimica-industrial", "012-zip-r17-coordinacion")]
+                      "005-oportunidades-de-mejora", "008-ciclo-quimica-industrial", "012-zip-r17-coordinacion",
+                      "016-r18-y-doble-rol")]
 escenarios = "\n".join(p.read_text(encoding="utf-8") for c in carpetas for p in sorted(c.glob("*.feature")))
 
 del_contrato = {
@@ -1183,3 +1192,108 @@ Reglas y por qué existen.
 4. **La subida del .zip a la Colección** (C-23 y C-24). La API REST pública de Blackboard solo lee la Colección, y la coordinación sube el .zip a mano con «Cargar paquete ZIP».
 5. **Las decisiones de la carrera.** D-62 (nombres de las carpetas del Portafolio de Medición), D-63 (enlace de la carpeta), D-64 (los R-17 provisionales en el Portafolio) y D-65 (quién ve los R-17 subidos, que depende de que T005 compruebe en Staging los permisos que heredan las carpetas creadas por el .zip) siguen con su valor provisional.
 6. **El código de la ruta 19 y del campo `r17`**, que construyen T020 a T024 del Back. Hasta entonces las pruebas del Front usan la API simulada.
+
+## 19. Ruta de la spec 016, el R-18 propuesto de un curso para la coordinación
+
+> **Contrato del 2026-12-07 (T014 de la spec 016, propuesta pendiente de la aprobación de Jefferson).** Esta sección traslada la ruta 22 y el campo `puede_subir` de la ruta 4 de la spec 016 del Back (`specs/016-r18-y-doble-rol/`, US-129, US-132, US-135 y US-142, con D-72 a D-76 y J-101 a J-113 en su valor provisional) antes de su código. Sus reglas serán BR-R18-01 a BR-R18-07 de `specs/features/r18/r18.spec.md` y BR-ACCESO-17 de `specs/features/acceso/acceso.spec.md`, todas propuestas. Mientras no llegue la plantilla oficial de la carrera (D-72), el R-18 es una propuesta armada desde las cifras del R-17, y cada hoja lo dice. Los ejemplos usan solo datos inventados.
+
+### 19.1 Resumen
+
+| # | Método | Ruta | Sesión | Éxito | Qué hace | Historia | Reglas | Cambio |
+|---|---|---|---|---|---|---|---|---|
+| 22 | GET | `/api/resumen-curso/r18.xlsx?periodo=2026-2&asignatura=450002` | Sí | 200 | Entrega a la coordinación el R-18 propuesto de un curso en un libro de cinco hojas | US-129 a US-132 y US-142 | BR-R18-01 a BR-R18-07 | nueva (propuesta) |
+| 4 | GET | `/api/secciones?periodo=2026-2` | Sí | 200 | Suma a cada sección el booleano `puede_subir` | US-135 | BR-ACCESO-17 | aditivo (propuesta) |
+
+La ruta 22 existe porque la coordinación necesita llevar a la reunión de mejora las cifras de todas las secciones de un curso sin armarlas a mano, y porque «Solo coordinación» fue la respuesta de Jefferson a quién la descarga. Las rutas 7, 19 y 20 no cambian de forma, de código ni de mensajes.
+
+### 19.2 `GET /api/resumen-curso/r18.xlsx`: R-18 propuesto de un curso (BR-R18-01)
+
+La ruta atiende solo a la cuenta COORDINADOR, con el guardián de las rutas 19 y 20 (secciones 16.2 y 18.2). El libro es de un curso y un periodo, y `asignatura` es obligatoria. Sin `periodo`, la API usa `PERIODO_VIGENTE`, como las rutas 17, 19 y 20. Las secciones salen de `secciones_visibles()` filtradas por la asignatura, y las cifras salen de la misma función interna que la ruta 20, así que las dos rutas dicen lo mismo de cada PI.
+
+```
+GET /api/resumen-curso/r18.xlsx?periodo=2026-2&asignatura=450002
+```
+
+```text
+// Respuesta 200 para direccion.amb@example.invalid, con datos inventados.
+// La 410 y la 411 de 450002 tienen carga publicada y declaración vigente.
+Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+Content-Disposition: attachment; filename="R018_450002_2026-2_PROPUESTA.xlsx"
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+
+// Hojas del libro, en orden
+Curso · Indicadores del curso · Por sección · Acciones de mejora · Constancia
+```
+
+Reglas y por qué existen.
+
+- La celda A1 de cada hoja dice «PROPUESTA. Este formato no es la plantilla oficial del R-18 de la carrera.», las cabeceras de cada tabla empiezan en la fila 2 o más abajo, y el título y el asunto del libro dicen «R-18 propuesto». El nombre del archivo termina en `_PROPUESTA` para que nadie lo confunda con el formato oficial.
+- «Curso» trae el documento, la carrera, el periodo, el código y el nombre de la asignatura, las secciones del curso y las que tienen carga publicada, si los indicadores son provisionales y la hora de generación en Lima. «Indicadores del curso» trae una fila por PI con los niveles 1 a 4, los sin evidencia, el total, los calificados, los logrados, el logro sobre calificados, si está en la meta y los conteos de secciones en la meta, debajo de la meta y sin dato. «Por sección» trae lo mismo por PI y sección, con la sección sin carga publicada y sus cifras vacías. Una cifra nula queda como celda vacía y nunca como 0.
+- «Acciones de mejora» copia, de la declaración vigente de cada carga, el tipo, la causa, la acción, el logro y la meta declarados, el semáforo y la fecha. No lee el borrador y no trae quién declaró ni responsable, plazo o estado. «Constancia» dice de qué carga sale cada sección incluida, su carrera y su conjunto de reglas, y el motivo de cada sección omitida, `SIN_CARGA_PUBLICADA` o `DECLARACION_PENDIENTE`.
+- El libro no lleva códigos de estudiante, correos ni nombres de profesores. La causa y la acción se copian tal como las declara el profesor, bajo BR-MEJORA-10.
+- La ruta lee en una sola transacción de solo lectura con aislamiento REPEATABLE READ, no escribe en la base y no necesita migraciones. Cada descarga deja una línea de registro `abet.api` con `evento=descarga_r18`, `usuario_id`, `periodo`, `asignatura` y las secciones incluidas y omitidas, sin correos ni nombres.
+- El navegador la pide con `fetch` y credenciales y lee el nombre del archivo en `Content-Disposition` solo si cumple el patrón `[A-Za-z0-9][A-Za-z0-9._-]{0,120}.xlsx`. Si no lo cumple, guarda el archivo como `R018_{asignatura}_{periodo}_PROPUESTA.xlsx`. Una navegación directa no muestra el `detail` de un 409, por eso P8 no usa un enlace. Un 200 cuyo tipo no sea un libro de Excel no se guarda como archivo.
+
+Errores, en el orden 401, 403 y 422 con los dos 422 en el orden periodo y asignatura, todos sin lectura de secciones, y después los dos 409.
+
+| Código | Cuándo | `detail` |
+|---|---|---|
+| 401 | Sin sesión o con la sesión vencida | «La sesión venció. Ingrese otra vez.» |
+| 403 | Una cuenta PROFESOR, con el código `SOLO_COORDINACION` | «Esta página es de la Coordinación.» |
+| 422 | `periodo` con otra forma que AAAA-C, con el código `PERIODO_MAL_FORMADO` | «El periodo no tiene la forma AAAA-C.» |
+| 422 | `asignatura` ausente o sin la forma de un código de 4 o 6 cifras, con el código `ASIGNATURA_MAL_FORMADA` | «La asignatura no tiene la forma de un código de 4 o 6 cifras.» |
+| 409 | Las cargas publicadas del curso en el periodo son de más de una carrera, con el código `CURSO_DE_VARIAS_CARRERAS` | «El curso tiene cargas de más de una carrera en el periodo, y el R-18 propuesto no las mezcla.» (propuesta) |
+| 409 | Ninguna sección del curso, dentro del alcance de la cuenta, tiene una carga publicada, con el código `SIN_R18_LISTO` | «Ninguna sección del curso tiene una carga publicada para el R-18.» (propuesta) |
+
+- El 409 `SIN_R18_LISTO` tiene un solo mensaje para el curso fuera del alcance de la cuenta, el curso sin secciones en el periodo y el curso sin ninguna carga publicada, para no revelar si el curso existe (J-106). La ruta nunca responde un libro vacío.
+- La ruta entra en la prueba que recorre las rutas registradas (BR-ACCESO-10) y en la lista de rutas con sesión (J-25).
+
+### 19.3 El campo aditivo `puede_subir` de la ruta 4 (BR-ACCESO-17)
+
+La ruta 4 conserva su forma, sus reglas y su orden de errores (sección 5), y cada sección suma el booleano `puede_subir`, que la API calcula con la misma regla de `puede_subir()` de `app/permisos.py`.
+
+```jsonc
+// Respuesta 200 para direccion.amb@example.invalid, cuenta COORDINADOR con alcance de la carrera AMB que dicta 450004 sección 410, con datos inventados.
+[
+  {
+    "seccion_id": 41,
+    "asignatura": { "codigo": "450004", "nombre": "Curso Inventado de Prueba" },
+    "numero": "410",
+    "periodo": "2026-2",
+    "pi": ["6.2"],
+    "tiene_plan": true,
+    "estado": "SIN_CARGA",
+    "carga_id": null,
+    "filas_leidas": null,
+    "filas_aceptadas": null,
+    "puede_subir": true
+  },
+  {
+    "seccion_id": 1,
+    "asignatura": { "codigo": "450002", "nombre": "Principios de Ingeniería Sostenible" },
+    "numero": "410",
+    "periodo": "2026-2",
+    "pi": ["5.1", "5.2", "5.3"],
+    "tiene_plan": true,
+    "estado": "PUBLICADA",
+    "carga_id": 7,
+    "filas_leidas": 11,
+    "filas_aceptadas": 11,
+    "puede_subir": false
+  }
+]
+```
+
+Reglas y por qué existen.
+
+- Para un PROFESOR vale `true` en cada una de sus secciones. Para una cuenta COORDINADOR vale `true` solo en la sección donde tiene fila de docente y que está dentro de su alcance, y `false` en las demás, que ve para leer. La lectura y el reemplazo de la coordinación no cambian.
+- Un valor `true` no dice que la subida vaya a aceptarse. Dice dónde ofrecer «Subir export», y la ruta 5 sigue decidiendo con sus reglas y sus errores (BR-CARGA y BR-PERIODO-04). Una sección sin plan sigue sin poder subir.
+- Es un campo aditivo, y las demás claves de la ruta 4 no cambian. Si la respuesta no trae el campo, que es un Back anterior, P2 decide con el rol como hasta ahora, y el PROFESOR ve «Subir export» y la coordinación no.
+
+### 19.4 Lo que esta sección no cubre
+
+1. **La plantilla oficial del R-18** (D-72). Mientras no llegue, el libro es una propuesta marcada como tal en cada hoja.
+2. **Los alumnos que faltan para la meta y el promedio de nivel.** Jefferson pide el porcentaje que llega a la meta, y esas columnas quedan fuera de alcance.
+3. **Un R-18 de toda la carrera o de varios cursos.** La ruta entrega un curso por pedido.
+4. **El código de la ruta 22 y del campo `puede_subir`**, que construyen T030 a T037 del Back. Hasta entonces las pruebas del Front usan la API simulada.

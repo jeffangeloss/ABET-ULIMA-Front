@@ -90,9 +90,9 @@ const ejemplos = [
     consejo: "Algunas filas traen un valor fuera de 1 a 4. Si registró la nota sobre 20, conviértala al nivel de 1 a 4 de la rúbrica del curso.",
   },
   { motivo: "NIVEL_NO_NUMERICO", consejo: "Algunas filas traen un nivel que no es un entero, como 3,5. Escriba un nivel entero de 1 a 4." },
-  { motivo: "CODIGO_VACIO", consejo: "Algunas filas no traen el código del estudiante. Complete la columna Username o Student ID." },
+  { motivo: "CODIGO_VACIO", consejo: "Algunas filas no traen el código del estudiante. Complete la columna Username o Student ID (Nombre de usuario o ID de estudiante si Blackboard está en español)." },
   { motivo: "CODIGO_DUPLICADO", consejo: "Un mismo código aparece en dos filas. Deje una sola fila por estudiante." },
-  { motivo: "CODIGO_INVALIDO", consejo: "Algunos códigos no tienen 8 cifras. Revise la columna Username o Student ID." },
+  { motivo: "CODIGO_INVALIDO", consejo: "Algunos códigos no tienen 8 cifras. Revise la columna Username o Student ID (Nombre de usuario o ID de estudiante si Blackboard está en español)." },
 ] as const;
 
 const REMISION_A_P5 = "Para cambiar esta carga, use «Reemplazar carga» en Cargas.";
