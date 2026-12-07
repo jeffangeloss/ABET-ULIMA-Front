@@ -9,6 +9,8 @@ export const TOPE_DE_CARACTERES = 800;
 export const MSG_TOPE = "Cada campo admite hasta 800 caracteres.";
 export const MSG_GUARDANDO = "Guardando…";
 export const MSG_NO_GUARDO = "No se pudo guardar el borrador. Su texto sigue en pantalla.";
+/** Ronda 2, h10. Tras declarar, el texto corregido queda en el borrador y el R-17 sigue con la declaración anterior (D-37). */
+export const MSG_SIN_DECLARAR = "Tiene cambios sin declarar. El R-17 sale con la declaración anterior hasta que pulse Guardar declaración.";
 export const NOTA_DATOS = "No escriba nombres, códigos ni correos de estudiantes.";
 export const NOTA_RECUADROS = "Sus textos van a los recuadros A y B del R-17.";
 export const SIN_DECLARAR_COORDINADOR = "El profesor todavía no declara el análisis por indicador.";

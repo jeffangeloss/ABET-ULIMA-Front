@@ -199,11 +199,18 @@ describe("P4 · «Descargar R-17» no saca al profesor de la aplicación", () =>
     let entregar: (r: Response) => void = () => undefined;
     const pedidos = montarP4(() => new Promise<Response>((resolver) => (entregar = resolver)));
     const enlace = await screen.findByRole("link", { name: "Descargar R-17" });
-    expect(enlace).not.toHaveAttribute("aria-busy");
+    // La región que lee el lector de pantalla existe desde el comienzo y vacía, para que anuncie el cambio.
+    const aviso = document.querySelector('[data-componente="aviso-r17"]');
+    expect(aviso).toHaveAttribute("aria-live", "polite");
+    expect(aviso).not.toHaveAttribute("role");
+    expect(aviso).toHaveTextContent(/^$/);
     expect(enlace).not.toHaveAttribute("aria-disabled");
+    expect(enlace.className).toContain("aria-disabled:bg-pendiente-fondo");
     fireEvent.click(enlace);
     const ocupado = await screen.findByRole("link", { name: "Preparando R-17…" });
-    expect(ocupado).toHaveAttribute("aria-busy", "true");
+    expect(aviso).toHaveTextContent("Preparando R-17…");
+    // Sin aria-busy en el enlace, que le permitía al lector callar el cambio de texto.
+    expect(ocupado).not.toHaveAttribute("aria-busy");
     expect(ocupado).toHaveAttribute("aria-disabled", "true");
     expect(ocupado).toHaveAttribute("href", RUTA_R17);
     expect(pedidos).toHaveLength(1);
@@ -211,6 +218,7 @@ describe("P4 · «Descargar R-17» no saca al profesor de la aplicación", () =>
     const libre = await screen.findByRole("link", { name: "Descargar R-17" });
     expect(libre).not.toHaveAttribute("aria-busy");
     expect(libre).not.toHaveAttribute("aria-disabled");
+    expect(aviso).toHaveTextContent(/^$/);
     expect(guardados).toHaveLength(1);
   });
 

@@ -27,6 +27,8 @@ type Vista =
       textos?: Textos;
       /** Spec 005, US-52. La sección de la subida que terminó aquí, para «Subir otro archivo». */
       seccion?: Seccion;
+      /** La carga que la subida rechazada pedía reemplazar, para que «Subir otro archivo» siga siendo un reemplazo. */
+      reemplaza?: number;
     }
   | { pantalla: "logros" }
   /** Spec 009, US-92. P8, solo de la coordinación. La asignatura viene del enlace de P7 y va en el fragmento. */
@@ -182,6 +184,8 @@ export function App() {
       .catch(() => vigente && setUsuario(null));
     const quitar = alSesionVencida((detail) => {
       const actual = usuarioRef.current;
+      // Sin usuario la sesión ya estaba vencida o cerrada: un 401 tardío ni pone el aviso ni desmonta la P4 retenida.
+      if (!actual) return;
       setAviso(detail);
       setUsuario(null);
       setEstadoPeriodo(null);
@@ -199,6 +203,9 @@ export function App() {
       const fragmento = window.location.hash;
       if (!u || fragmento === fragmentoRef.current) return;
       fragmentoRef.current = fragmento;
+      // Atrás no saca el foco del campo y P4 descarta al desmontarse lo que no se guardó. Con texto pendiente se quita el
+      // foco antes de cambiar la vista, para que el onBlur de P4 envíe el guardado con la sesión vigente.
+      if (pendienteRef.current && document.activeElement instanceof HTMLElement) document.activeElement.blur();
       const estado = window.history.state as Partial<EstadoDelHistorial> | null;
       const deOtroIngreso = typeof estado?.ingreso === "string" && estado.ingreso !== ingresoRef.current;
       const v = deOtroIngreso ? null : vistaDe(fragmento, u, seccionesRef.current);
@@ -235,6 +242,8 @@ export function App() {
 
   async function salir() {
     await cerrarSesion().catch(() => undefined);
+    // Un 401 que llegue antes del siguiente render ya no encuentra usuario.
+    usuarioRef.current = null;
     setAviso(undefined);
     setUsuario(null);
     setRetenido(null);
@@ -271,7 +280,7 @@ export function App() {
   const alSubirConResultado = (seccion: Seccion, reemplaza: number | undefined, constancia: Constancia) => {
     const v = vistaRef.current;
     if (v.pantalla !== "subir" || v.seccion.seccion_id !== seccion.seccion_id || v.reemplaza !== reemplaza) return;
-    ir({ pantalla: "resultado", cargaId: constancia.carga_id, constancia, seccion }, true);
+    ir({ pantalla: "resultado", cargaId: constancia.carga_id, constancia, seccion, reemplaza }, true);
   };
   const quien = usuario ?? retenido;
   const periodoListo = usuario ? estadoPeriodo?.correo === usuario.correo : false;
@@ -427,7 +436,7 @@ export function App() {
                 alVerLogros={verLogros}
                 rotuloLogros={rotuloDeLogros(quien)}
                 alVerCarga={(cargaId, textos) => ir({ pantalla: "resultado", cargaId, textos })}
-                alSubirOtro={vista.seccion ? () => subir(vista.seccion!) : undefined}
+                alSubirOtro={vista.seccion ? () => subir(vista.seccion!, vista.reemplaza) : undefined}
               />
             </div>
           )}

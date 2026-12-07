@@ -4,6 +4,21 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+## [0.4.2] - 2026-12-07
+
+### Corregido
+
+- Una carga RECHAZADA con filas aceptadas, la de niveles calificados todos inválidos con filas sin nota (Back 09bc5bc, spec 003, US-36), ahora recibe en P4 el consejo de nivel por fila en «Qué corregir.», con los textos que ya existían, y muestra su tabla de rechazos, sus avisos y «Subir otro archivo».
+- Seis arreglos de pantalla de la ronda 2 de revisión (2026-12-07). P3: tras un error, quien corrige el archivo y lo guarda con el mismo nombre ya puede subirlo, porque el campo se vacía al abrir el diálogo y el navegador no rechaza el archivo viejo con «El servicio no respondió. Intente de nuevo.». P8: «N secciones sin carga publicada» cuenta el total menos las publicadas y ya no suma las publicadas sin veredicto, y un curso sin nombre en la ruta 20 no escribe «null» en el subtítulo ni en el selector «Curso». P4: «Subir otro archivo» tras un reemplazo rechazado conserva la carga que se reemplaza y no lleva a la coordinación a un 403; «Atrás» del navegador con texto recién escrito lo guarda antes de salir; y después de declarar, un texto corregido avisa «Tiene cambios sin declarar. El R-17 sale con la declaración anterior hasta que pulse Guardar declaración.».
+- Un segundo 401 con P4 retenida ya no desmonta P4: el texto sin guardar de causa y acción sigue bajo el ingreso y vuelve al ingresar el mismo usuario (AD-22). Un 401 tardío después de «Salir» ya no deja en P1 el aviso «La sesión venció…».
+- Si la ruta 13 o la 14 falla, P4 ya no dice «El R-17 se habilita cuando registre y declare…», que era falso para una carga declarada. El botón «Descargar R-17» sigue deshabilitado y la alerta de error explica.
+
+- «Preparando R-17…» de P4 ahora llega al lector de pantalla por una región `aria-live` que siempre existe, como la del .zip de P7 pero sin `role="status"`, que P4 ya usa en sus avisos, y el enlace deja `aria-busy`, que le permitía al lector callar el cambio. Mientras se arma el libro, el enlace se ve como el botón deshabilitado del sistema (fondo gris, texto `tinta-suave` y cursor de no permitido) en vez de seguir con el color institucional. Lo encontró la revisión de los cambios de pantalla de la 0.4.1 con `ui-con-nombre`, `ui-ux-pro-max` y el `MASTER.md`.
+
+### Pruebas
+
+- Las pruebas e2e se ponen al día con el producto, sin tocar `src/`. `e2e/humo.spec.ts` espera en B29 y B34 del R-17 el formato actual («PI 5.1 · Oportunidad de mejora» y el texto en la línea siguiente). `e2e/humo_csv.spec.ts` declara el análisis por indicador antes de descargar el R-17, acepta la pregunta de reemplazo de la sección 410 y se salta el caso de docente411 si el archivo de contraseñas no la trae. `playwright.config.ts` corre `humo_csv` después de `humo` (proyectos con dependencia), porque los dos suben a la sección 410. `e2e/comun.ts` busca los exports en `ABET-ULIMA-Back/tests/datos_inventados`, también desde una copia en `wt/`.
+
 ## [0.4.1] - 2026-12-06
 
 ### Cambiado

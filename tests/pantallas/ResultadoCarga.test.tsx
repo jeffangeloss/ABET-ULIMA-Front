@@ -10,6 +10,7 @@ import {
   constanciaConError,
   constanciaLimpia,
   constanciaOtraSeccion,
+  constanciaRechazadaPorNiveles,
   constanciaReemplazada,
   constanciaSinColumna,
   constanciaSinFilasAceptadas,
@@ -299,5 +300,25 @@ describe("P4 Resultado de la carga", () => {
     expect(screen.queryByText("No hay una carga publicada para esta sección")).toBeNull();
     expect(screen.queryByText(/la reemplaza, así que/)).toBeNull();
     expect(screen.queryByRole("link", { name: "Descargar R-17" })).toBeNull();
+  });
+
+  // Back 09bc5bc (US-36). RECHAZADA con filas aceptadas: P4 no se rompe y muestra la constancia completa.
+  it("una rechazada por niveles con filas aceptadas muestra tabla, avisos, consejo y «Subir otro archivo»", async () => {
+    simularApi({ [`GET /api/cargas/${constanciaRechazadaPorNiveles.carga_id}/indicadores`]: json(404, BACK_ANTERIOR) });
+    const alSubirOtro = vi.fn();
+    render(
+      <ResultadoCarga cargaId={constanciaRechazadaPorNiveles.carga_id} rol="PROFESOR" constanciaInicial={constanciaRechazadaPorNiveles} alVolver={vi.fn()} alSubirOtro={alSubirOtro} />,
+    );
+    expect(screen.getByText("Rechazada")).toBeInTheDocument();
+    expect(screen.getByText("Ninguna fila se pudo aceptar. La carga no se publicó.")).toBeInTheDocument();
+    expect(screen.getByText("11 filas leídas, 8 aceptadas y 3 rechazadas")).toBeInTheDocument();
+    const tabla = screen.getByRole("table", { name: "Filas rechazadas" });
+    expect(within(tabla).getAllByRole("row")).toHaveLength(4);
+    expect(screen.getByText(/PI 5\.3\. La columna declara 20 puntos/)).toBeInTheDocument();
+    expect(screen.getByText(`Qué corregir. ${QUE_CORREGIR_FILA.get("NIVEL_FUERA_DE_ESCALA")} ${QUE_CORREGIR_FILA.get("NIVEL_NO_NUMERICO")}`))
+      .toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Descargar R-17" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Subir otro archivo" }));
+    expect(alSubirOtro).toHaveBeenCalledTimes(1);
   });
 });

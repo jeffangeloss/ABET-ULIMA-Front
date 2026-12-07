@@ -13,6 +13,7 @@ import {
   constanciaLimpia,
   constanciaReemplazada,
   constanciaSinColumna,
+  constanciaRechazadaPorNiveles,
   constanciaSinFilasAceptadas,
 } from "../respuestas";
 
@@ -44,6 +45,19 @@ describe("ayudas de la spec 007", () => {
     expect(queCorregir(constanciaSinFilasAceptadas, "PROFESOR")).toBe(CORREGIR_SIN_FILAS_ACEPTADAS);
     // RECHAZADA sin ningún RECHAZA_CARGA ni filas leídas: no hay nada que la tabla sepa decir.
     expect(queCorregir({ ...constanciaSinColumna, rechazos: [] }, "PROFESOR")).toBeNull();
+  });
+
+  // Back 09bc5bc (US-36). RECHAZADA sin RECHAZA_CARGA y con filas aceptadas: el consejo sale de los niveles inválidos.
+  it("una RECHAZADA con filas aceptadas y rechazos de nivel da el consejo de nivel, sin repetirlo", () => {
+    expect(queCorregir(constanciaRechazadaPorNiveles, "PROFESOR")).toBe(
+      `${QUE_CORREGIR_FILA.get("NIVEL_FUERA_DE_ESCALA")} ${QUE_CORREGIR_FILA.get("NIVEL_NO_NUMERICO")}`,
+    );
+  });
+
+  it("una RECHAZADA con filas aceptadas y sin rechazos de nivel no recibe consejo", () => {
+    const sinNivel = { ...constanciaRechazadaPorNiveles, rechazos: [{ ...constanciaRechazadaPorNiveles.rechazos[0], motivo: "CODIGO_VACIO" }] };
+    expect(queCorregir(sinNivel, "PROFESOR")).toBeNull();
+    expect(queCorregir({ ...constanciaRechazadaPorNiveles, rechazos: [] }, "PROFESOR")).toBeNull();
   });
 
   it("un motivo con el nombre de una propiedad de Object no encuentra consejo", () => {

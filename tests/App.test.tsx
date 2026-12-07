@@ -61,6 +61,24 @@ describe("App", () => {
     expect(llamadas.map((l) => l.clave)).toContain("DELETE /api/sesion");
   });
 
+  it("un 401 tardío tras «Salir» no deja el aviso de sesión vencida en P1", async () => {
+    let soltar!: (r: ReturnType<typeof json>) => void;
+    const tardia = new Promise<ReturnType<typeof json>>((ok) => (soltar = ok));
+    const { llamadas } = simularApi({
+      "GET /api/sesion": json(200, usuarioProfesor),
+      "GET /api/secciones": () => tardia,
+      "DELETE /api/sesion": json(204),
+    });
+    render(<App />);
+    await userEvent.click(await screen.findByRole("button", { name: "Salir" }));
+    expect(await screen.findByRole("heading", { name: "Ingreso" })).toBeInTheDocument();
+    expect(llamadas.map((l) => l.clave)).toContain("DELETE /api/sesion");
+    soltar(json(401, { detail: "La sesión venció. Ingrese otra vez." }));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.getByRole("heading", { name: "Ingreso" })).toBeInTheDocument();
+  });
+
   it("recorre P1, P2, P3 y P4 con el export del rechazo de la fila 3 sin guardar nada en el navegador", async () => {
     simularApi({
       "GET /api/sesion": json(401, { detail: "La sesión venció. Ingrese otra vez." }),

@@ -365,7 +365,8 @@ export interface IndicadorDelResumen {
 /** Spec 009, US-91. Cuerpo de GET /api/resumen-curso, la ruta 20. Fuera del alcance, indicadores llega vacío. */
 export interface ResumenCurso {
   periodo: string;
-  asignatura: { codigo: string; nombre: string };
+  /** nombre llega en null cuando el curso no tiene secciones al alcance de la cuenta. */
+  asignatura: { codigo: string; nombre: string | null };
   indicadores: IndicadorDelResumen[];
 }
 

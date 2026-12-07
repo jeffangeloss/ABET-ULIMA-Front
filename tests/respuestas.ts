@@ -176,6 +176,41 @@ export const constanciaSinFilasAceptadas: Constancia = {
   avisos: [],
 };
 
+// Back 09bc5bc (US-36). Carga RECHAZADA sin RECHAZA_CARGA y con filas aceptadas: todos los niveles calificados son inválidos
+// y las demás filas no traen nota, así que no queda ninguna medición que publicar.
+export const constanciaRechazadaPorNiveles: Constancia = {
+  ...constanciaConError,
+  carga_id: 15,
+  estado: "RECHAZADA",
+  filas_leidas: 11,
+  filas_aceptadas: 8,
+  filas_rechazadas: 3,
+  mensaje: "Ninguna fila se pudo aceptar. La carga no se publicó.",
+  rechazos: [
+    {
+      fila: 2,
+      pi: "5.1",
+      motivo: "NIVEL_FUERA_DE_ESCALA",
+      efecto: "RECHAZA_FILA",
+      mensaje: "Fila 2, PI 5.1, nivel fuera de la escala 1 a 4. La fila completa queda fuera, también de 5.2 y 5.3.",
+    },
+    {
+      fila: 4,
+      pi: "5.2",
+      motivo: "NIVEL_NO_NUMERICO",
+      efecto: "RECHAZA_FILA",
+      mensaje: "Fila 4, PI 5.2, el nivel no es un entero. La fila completa queda fuera, también de 5.1 y 5.3.",
+    },
+    {
+      fila: 6,
+      pi: "5.1",
+      motivo: "NIVEL_FUERA_DE_ESCALA",
+      efecto: "RECHAZA_FILA",
+      mensaje: "Fila 6, PI 5.1, nivel fuera de la escala 1 a 4. La fila completa queda fuera, también de 5.2 y 5.3.",
+    },
+  ],
+};
+
 // Corte 2. Constancias de un reemplazo en la 410, la 11 vigente que reemplaza a la 10.
 export const constanciaVigenteQueReemplaza: Constancia = {
   ...constanciaLimpia,
