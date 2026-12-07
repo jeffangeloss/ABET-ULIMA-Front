@@ -15,6 +15,12 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 - P4 dice a la coordinación que dicta la sección «El R-17 se habilita cuando registre y declare la causa y la acción de cada indicador.», porque declara el análisis ella misma y no espera a un profesor (T045). Una cuenta de coordinación que solo lee la sección sigue viendo el texto de siempre.
 
+### Pruebas
+
+- Humo de solo lectura del R-18 con la cuenta del Director (spec 016, US-141), `e2e/humo_r18.spec.ts`. Lee HUMO_CORREO_DIRECTOR y HUMO_CLAVE_DIRECTOR, se salta antes de abrir el navegador si falta una y su mensaje nombra la variable y no el correo, apaga la traza, la captura y el video, entra por P1, abre P8 de 450002 del 2026-2 y descarga el R-18 sin ninguna petición de escritura salvo el ingreso. Comprueba que la clave no quedó en `playwright-report/` ni en `test-results/`. La suite automática solo corre el escenario sin variables.
+- Pruebas de la spec 016: `tests/spec016/` en Vitest (ruta 22, botón del R-18 de P8, P2 con `puede_subir`, P4 de la coordinación que dicta y variables del humo) y `e2e/r18_en_p8_y_p2.spec.ts` en el navegador a 375 y 1100 px con la API simulada, que suma la cuenta `director_ambiental` y la ruta 22.
+- El orden del foco de P8 de `e2e/visual.spec.ts` pasa por «Descargar el R-18 del curso (propuesta)» después del periodo.
+
 ## [0.4.2] - 2026-12-07
 
 ### Corregido
