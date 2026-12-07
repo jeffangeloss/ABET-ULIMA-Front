@@ -506,3 +506,97 @@ describe("US-54 · El reemplazo trae el análisis anterior como borrador", () =>
     expect(region).not.toHaveTextContent("De un PI que la carga nueva no mide.");
   });
 });
+
+// Ronda 2, h10. Tras declarar, un texto corregido queda en el borrador y el R-17 sigue con la declaración anterior (D-37).
+describe("US-47 · P4 avisa lo que el R-17 todavía no lleva", () => {
+  const AVISO = "Tiene cambios sin declarar. El R-17 sale con la declaración anterior hasta que pulse Guardar declaración.";
+  const corregidos = { ...textos410, "5.1": { ...textos410["5.1"], causa: "Causa corregida después de declarar." } };
+  const declarada = () => declaracionDe(indicadores410, textos410);
+  const conDeclaracion = (cambios: Partial<Mejora> = {}): Mejora => ({
+    ...mejoraVacia,
+    declaracion: declarada(),
+    borrador: borradorDe(indicadores410, textos410, 1),
+    borrador_pendiente: false,
+    ...cambios,
+  });
+
+  it("P4 avisa que hay cambios sin declarar", async () => {
+    const nueva = { ...declarada(), declarada_en: "2026-12-07T09:30:00-05:00" };
+    const { llamadas } = montar({
+      indicadores: indicadores410,
+      mejora: conDeclaracion(),
+      rutas: {
+        "PUT /api/cargas/7/mejora/borrador": json(200, { version: 2, actualizado_en: "2026-12-07T09:20:00-05:00" }),
+        "POST /api/cargas/7/mejora/declaracion": json(201, nueva),
+      },
+    });
+    const u = userEvent.setup();
+    const region = await analisis();
+    expect(screen.queryByText(AVISO)).toBeNull();
+    const antes = within(region).getByText(/^Declarado el/).textContent;
+    // Corregir el texto de 5.1 y salir del campo guarda el borrador y enciende el aviso, junto a «Declarado el».
+    const causa = within(bloque(region, "5.1")).getAllByRole("textbox")[0];
+    await u.clear(causa);
+    await u.type(causa, corregidos["5.1"].causa);
+    await u.tab();
+    expect(await screen.findByText(AVISO)).toBeInTheDocument();
+    expect(screen.getByText(AVISO).closest("[data-componente]")).toHaveAttribute("data-componente", "aviso");
+    expect(puts(llamadas)).toHaveLength(1);
+    // El R-17 anterior sigue disponible, porque D-37 no lo retira.
+    expect(screen.getByRole("link", { name: "Descargar R-17" })).toBeInTheDocument();
+    await u.click(screen.getByRole("button", { name: "Guardar declaración" }));
+    await waitFor(() => expect(screen.queryByText(AVISO)).toBeNull());
+    expect(within(region).getByText(/^Declarado el/).textContent).not.toBe(antes);
+    expect(screen.getByRole("link", { name: "Descargar R-17" })).toBeInTheDocument();
+  });
+
+  it("P4 que se abre con la declaración y un borrador pendiente avisa junto a «Declarado el»", async () => {
+    montar({
+      indicadores: indicadores410,
+      mejora: conDeclaracion({ borrador: borradorDe(indicadores410, corregidos, 2), borrador_pendiente: true }),
+    });
+    const region = await analisis();
+    expect(await screen.findByText(AVISO)).toBeInTheDocument();
+    expect(within(region).getByText(/^Declarado el/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Descargar R-17" })).toBeInTheDocument();
+  });
+
+  it("P4 sin declaración, con solo un borrador pendiente, no avisa de cambios sin declarar", async () => {
+    montar({ indicadores: indicadores410, mejora: { ...mejoraVacia, borrador: borradorDe(indicadores410, textos410, 2), borrador_pendiente: true } });
+    await analisis();
+    expect(screen.queryByText(AVISO)).toBeNull();
+  });
+
+  it("P4 con la declaración al día y sin tocar nada no avisa de cambios sin declarar", async () => {
+    montar({ indicadores: indicadores410, mejora: conDeclaracion() });
+    await analisis();
+    expect(screen.queryByText(AVISO)).toBeNull();
+  });
+
+  it("P4 del coordinador con la declaración y un borrador pendiente no avisa de cambios sin declarar", async () => {
+    montar({
+      indicadores: indicadores410,
+      rol: "COORDINADOR",
+      mejora: conDeclaracion({ borrador: null, borrador_pendiente: true, puede_editar: false }),
+    });
+    const region = await analisis();
+    expect(within(region).getByText(/^Declarado el/)).toBeInTheDocument();
+    expect(screen.queryByText(AVISO)).toBeNull();
+  });
+
+  it("un guardado que falla con 500 no enciende el aviso de cambios sin declarar", async () => {
+    montar({
+      indicadores: indicadores410,
+      mejora: conDeclaracion(),
+      rutas: { "PUT /api/cargas/7/mejora/borrador": json(500, { detail: "Error interno." }) },
+    });
+    const u = userEvent.setup();
+    const region = await analisis();
+    const causa = within(bloque(region, "5.1")).getAllByRole("textbox")[0];
+    await u.clear(causa);
+    await u.type(causa, corregidos["5.1"].causa);
+    await u.tab();
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.queryByText(AVISO)).toBeNull();
+  });
+});

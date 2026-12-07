@@ -1,6 +1,6 @@
 // Escenarios @delegado_a_vitest de declaracion.feature del Back que necesitan App, con su título exacto: el 401 durante el
 // guardado (US-48, AD-22) y los enlaces de P2, P5 y P6 hacia P4 (US-49, J-32).
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { App } from "../../src/App";
@@ -188,6 +188,71 @@ describe("US-48 · El 401 durante el guardado", () => {
     expect(document.querySelector("[hidden]")).toBeNull();
     await ingresar(u, usuarioProfesor.correo);
     expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
+  });
+});
+
+// Ronda 2, h9. «Atrás» del navegador no saca el foco del campo, y P4 al desmontarse descarta el borrador sin enviarlo.
+describe("US-52 · Atrás desde P4 con texto sin guardar", () => {
+  function conGuardado() {
+    return simularApi({
+      "GET /api/sesion": json(200, usuarioProfesor),
+      "DELETE /api/sesion": json(204),
+      "GET /api/secciones": json(200, [seccionPublicada]),
+      "GET /api/cargas/7": json(200, constanciaConError),
+      "GET /api/cargas/7/indicadores": json(200, indicadores410),
+      "GET /api/cargas/7/mejora": json(200, mejoraVacia),
+      "PUT /api/cargas/7/mejora/borrador": json(200, GUARDADO),
+    });
+  }
+
+  async function abrirP4(u: ReturnType<typeof userEvent.setup>) {
+    render(<App />);
+    const fila = (await screen.findAllByRole("listitem"))[0];
+    await u.click(within(fila).getByRole("button", { name: "Ver resultado" }));
+    const region = await screen.findByRole("region", { name: "Análisis por indicador" });
+    return within(region).getAllByRole("textbox")[0];
+  }
+
+  async function atras() {
+    await act(async () => {
+      window.history.back();
+      window.dispatchEvent(new PopStateEvent("popstate", { state: window.history.state }));
+      await new Promise((r) => setTimeout(r, 30));
+    });
+  }
+
+  it("Atrás con texto recién escrito lo guarda una vez antes de dejar P4", async () => {
+    const { llamadas } = conGuardado();
+    const u = userEvent.setup();
+    const causa = await abrirP4(u);
+    await u.type(causa, "Texto inventado de la causa");
+    expect(causa).toHaveFocus();
+    await atras();
+    expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
+    await waitFor(() => expect(puts(llamadas)).toHaveLength(1));
+    const [cuerpo] = puts(llamadas);
+    expect(JSON.stringify(cuerpo)).toContain("Texto inventado de la causa");
+  });
+
+  it("Atrás sin texto nuevo no envía ningún guardado", async () => {
+    const { llamadas } = conGuardado();
+    const u = userEvent.setup();
+    await abrirP4(u);
+    await atras();
+    expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(puts(llamadas)).toHaveLength(0);
+  });
+
+  it("Salir con texto recién escrito sigue sin enviar el guardado", async () => {
+    const { llamadas } = conGuardado();
+    const u = userEvent.setup();
+    const causa = await abrirP4(u);
+    await u.type(causa, "Texto inventado de la causa");
+    fireEvent.click(screen.getByRole("button", { name: "Salir" }));
+    expect(await screen.findByRole("heading", { name: "Ingreso" })).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(puts(llamadas)).toHaveLength(0);
   });
 });
 

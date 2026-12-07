@@ -100,6 +100,9 @@ export function SubirExport({ seccion, alResultado, alVerResultado, alVolver, re
           {/* El control nativo pinta su botón en el idioma del navegador, así que queda oculto a la
               vista, con su etiqueta y su foco, y el botón visible es propio y en español. */}
           <input id="archivo" ref={campo} type="file" accept=".xlsx,.csv,.xls" className="peer sr-only"
+            /* Vacía el campo al abrir el diálogo: si el profesor corrige el archivo y lo guarda con el mismo nombre,
+               elegirlo otra vez dispara «change» y entrega un File nuevo (Chromium rechaza el viejo, ERR_UPLOAD_FILE_CHANGED). */
+            onClick={(e) => { e.currentTarget.value = ""; }}
             onChange={(e) => {
               setArchivo(e.target.files?.[0] ?? null);
               setPregunta(null);

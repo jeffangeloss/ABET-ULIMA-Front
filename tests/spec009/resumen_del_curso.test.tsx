@@ -211,6 +211,73 @@ describe("US-92 · P8 muestra el resumen del curso", () => {
     expect(screen.queryByRole("table")).toBeNull();
   });
 
+  // Ronda 2, h4 y h8. «Sin carga publicada» es total menos publicadas; sin_dato también cuenta publicadas sin veredicto.
+  it("Una sección publicada sin calificaciones en el PI no se cuenta como sin carga publicada", async () => {
+    const s703 = seccionDeResumen(23, "703", 33, 0, 0, 0, 0, false, {
+      pct_sobre_calificados: null, promedio_nivel: null, en_meta: null, sin_evidencia: 14,
+    });
+    const indicador = {
+      ...indicadorDelResumen61,
+      conteo_secciones: { total: 3, publicadas: 3, en_meta: 1, debajo_de_la_meta: 1, sin_dato: 1 },
+      secciones: [...indicadorDelResumen61.secciones.slice(0, 2), s703],
+    };
+    conRespuesta({ ...resumen5643, indicadores: [indicador] });
+    const { container } = render(<ResumenCurso periodo="2026-1" />);
+    expect(await screen.findByText("1 de 3 secciones publicadas en la meta")).toBeInTheDocument();
+    expect(screen.queryByText(/secci(ón|ones) sin carga publicada/)).toBeNull();
+    expect(within(filas()[2]).getByText("Sin calificaciones (14 sin evidencia)")).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/Sin carga publicada/i);
+  });
+
+  it("Con la meta sin definir en las tres publicadas, P8 no dice que faltan cargas publicadas", async () => {
+    const publicadas = indicadorDelResumen61.secciones.slice(0, 3).map((s) => ({ ...s, en_meta: null }));
+    const indicador = {
+      ...indicadorDelResumen61,
+      meta_pct: null,
+      conteo_secciones: { total: 4, publicadas: 3, en_meta: 0, debajo_de_la_meta: 0, sin_dato: 4 },
+      secciones: [...publicadas, seccion704SinCarga],
+    };
+    conRespuesta({ ...resumen5643, indicadores: [indicador] });
+    render(<ResumenCurso periodo="2026-1" />);
+    expect(await screen.findByText("1 sección sin carga publicada")).toBeInTheDocument();
+    expect(screen.queryByText("4 secciones sin carga publicada")).toBeNull();
+  });
+
+  it("Con todas las secciones publicadas y sin_dato en 0, P8 no escribe ninguna línea de secciones sin carga", async () => {
+    const indicador = {
+      ...indicadorDelResumen61,
+      conteo_secciones: { total: 3, publicadas: 3, en_meta: 2, debajo_de_la_meta: 1, sin_dato: 0 },
+      secciones: indicadorDelResumen61.secciones.slice(0, 3),
+    };
+    conRespuesta({ ...resumen5643, indicadores: [indicador] });
+    render(<ResumenCurso periodo="2026-1" />);
+    expect(await screen.findByText("2 de 3 secciones publicadas en la meta")).toBeInTheDocument();
+    expect(screen.queryByText(/sin carga publicada/)).toBeNull();
+  });
+
+  // Ronda 2, h7 y h11. La ruta 20 responde asignatura.nombre en null cuando el curso no tiene secciones al alcance.
+  it("P8 de un curso sin nombre en la ruta 20 no escribe null ni undefined en el subtítulo ni en el selector", async () => {
+    simularApi({
+      "GET /api/resumen-curso/cursos?periodo=2026-1": json(200, cursosDeQuimica),
+      "GET /api/resumen-curso?periodo=2026-1&asignatura=450002": json(200, {
+        periodo: "2026-1", asignatura: { codigo: "450002", nombre: null }, indicadores: [],
+      }),
+    });
+    const { container } = render(<ResumenCurso periodo="2026-1" asignaturaInicial="450002" />);
+    expect(await screen.findByText("No hay cifras de este curso en este periodo para su cuenta.")).toBeInTheDocument();
+    expect(screen.getByText("450002, periodo 2026-1")).toBeInTheDocument();
+    expect(within(screen.getByRole("combobox", { name: "Curso" })).getAllByRole("option").map((o) => o.textContent)).toEqual([
+      "450002", "5643 Química General",
+    ]);
+    expect(container.textContent).not.toMatch(/null|undefined/);
+  });
+
+  it("P8 con el nombre del curso lo sigue escribiendo junto al código, sin espacio de más", async () => {
+    conRespuesta();
+    render(<ResumenCurso periodo="2026-1" />);
+    expect(await screen.findByText("5643 Química General, periodo 2026-1")).toBeInTheDocument();
+  });
+
   it("P8 sin periodo no pide nada y lo dice", () => {
     const { llamadas } = simularApi({});
     render(<ResumenCurso />);

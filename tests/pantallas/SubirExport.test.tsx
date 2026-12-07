@@ -390,4 +390,42 @@ describe("P3 Subir export", () => {
     expect(screen.queryByText(PREGUNTA_409)).toBeNull();
     expect(screen.queryByRole("button", { name: "Sí, reemplazarla" })).toBeNull();
   });
+  // Ronda 2, h0. Chromium rechaza el envío de un archivo que cambió en disco desde que se eligió
+  // (ERR_UPLOAD_FILE_CHANGED), y reelegir el mismo archivo no dispara «change» si el campo conserva su valor.
+  it("elegir otra vez el mismo archivo entrega el archivo nuevo", async () => {
+    const contenidos: string[] = [];
+    const { llamadas } = simularApi({
+      [RUTA_410]: (init) => {
+        contenidos.push(String((cuerpoDe(init).get("archivo") as File).size));
+        return json(422, { detail: "El archivo está protegido con contraseña. Guárdelo sin contraseña y súbalo." });
+      },
+    });
+    montar({ seccion: seccionPublicada });
+    const campo = screen.getByLabelText("Export de Blackboard (.xlsx, .csv o .xls, hasta 1 MB)") as HTMLInputElement;
+    const u = userEvent.setup();
+    await u.upload(campo, new File(["contenido inventado"], "sintetico_20262_450002_410.xlsx"));
+    await u.click(screen.getByRole("button", { name: "Subir" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("protegido con contraseña");
+    expect(campo.value).not.toBe("");
+    // Abrir el diálogo con el botón propio vacía el campo, así elegir el mismo archivo vuelve a disparar «change».
+    await u.click(screen.getByText("Elegir archivo"));
+    expect(campo.value).toBe("");
+    await u.upload(campo, new File(["contenido inventado corregido"], "sintetico_20262_450002_410.xlsx"));
+    await u.click(screen.getByRole("button", { name: "Subir" }));
+    await waitFor(() => expect(llamadas).toHaveLength(2));
+    expect(contenidos).toEqual(["19", "29"]);
+  });
+
+  it("abrir el diálogo no borra el archivo elegido ni envía nada si se cancela", async () => {
+    const { llamadas } = simularApi({ [RUTA_410]: json(201, constanciaLimpia) });
+    montar({ seccion: seccionPublicada });
+    const campo = screen.getByLabelText("Export de Blackboard (.xlsx, .csv o .xls, hasta 1 MB)") as HTMLInputElement;
+    const u = userEvent.setup();
+    await u.upload(campo, exportCorrecto());
+    await u.click(screen.getByText("Elegir archivo"));
+    // Cancelar el diálogo no dispara «change»: el nombre sigue visible y no sale ninguna petición.
+    expect(screen.getByText("sintetico_20262_450002_410.xlsx")).toBeInTheDocument();
+    expect(screen.queryByText("Ningún archivo elegido")).toBeNull();
+    expect(llamadas).toHaveLength(0);
+  });
 });
