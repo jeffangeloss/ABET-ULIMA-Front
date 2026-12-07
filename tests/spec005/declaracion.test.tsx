@@ -334,6 +334,22 @@ describe("US-49 · El R-17 solo con la declaración vigente completa", () => {
     expect(screen.queryByText("El R-17 se habilita cuando registre y declare la causa y la acción de cada indicador.")).toBeNull();
   });
 
+  const ERROR = { detail: "Ocurrió un error interno. Intente de nuevo." };
+  it.each([
+    ["PROFESOR", "la ruta 13", { "GET /api/cargas/7/indicadores": json(500, ERROR), "GET /api/cargas/7/mejora": json(200, mejoraVacia) }],
+    ["PROFESOR", "la ruta 14", { "GET /api/cargas/7/indicadores": json(200, indicadores410), "GET /api/cargas/7/mejora": json(500, ERROR) }],
+    ["COORDINADOR", "la ruta 13", { "GET /api/cargas/7/indicadores": json(500, ERROR), "GET /api/cargas/7/mejora": json(200, mejoraVacia) }],
+    ["COORDINADOR", "la ruta 14", { "GET /api/cargas/7/indicadores": json(200, indicadores410), "GET /api/cargas/7/mejora": json(500, ERROR) }],
+  ] as const)("%s: si falla %s, el R-17 sigue deshabilitado sin decir que falta declarar", async (rol, _ruta, rutas) => {
+    simularApi({ ...rutas });
+    render(<ResultadoCarga cargaId={7} rol={rol} constanciaInicial={{ ...constanciaConError, carga_id: 7 }} alVolver={vi.fn()} />);
+    await screen.findByText(ERROR.detail);
+    expect(screen.getByRole("button", { name: "Descargar R-17" })).toBeDisabled();
+    expect(screen.queryByText(/El R-17 se habilita cuando/)).toBeNull();
+    expect(screen.queryByRole("link", { name: "Descargar R-17" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /reintentar/i })).toBeNull();
+  });
+
   it("una carga con todos sus PI sin calificaciones guarda el arreglo vacío antes de declarar", async () => {
     const sinDato = indicadores410SinNotas53.indicadores[2];
     const indicadores: IndicadoresCarga = { ...indicadores410, indicadores: [{ ...sinDato, pi: "5.1", hallazgo: "5.1: sin calificaciones en esta carga." }, sinDato] };

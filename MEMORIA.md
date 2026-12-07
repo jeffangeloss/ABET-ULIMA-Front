@@ -12,10 +12,10 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-06
-- **Rama de trabajo**: `fix/preparando-r17-accesible` desde `develop` (7866db6, la 0.4.1 con la spec 013)
+- **Fecha**: 2026-12-07
+- **Rama de trabajo**: `fix/sesion-vencida-y-aviso-r17` desde `develop` (d57ec3b)
 - **Versión publicada**: 0.4.1, con el tag `v0.4.1` sobre 311cfe7 de `main`, en Production de Vercel desde el 2026-12-06 a las 14:38 (el Back desde las 14:23)
-- **Último cambio**: «Preparando R-17…» de P4 llega al lector de pantalla por una región `aria-live` y el enlace ocupado se ve deshabilitado (rama `fix/preparando-r17-accesible`, en «Sin publicar»)
+- **Último cambio**: el segundo 401 con P4 retenida y el 401 tardío tras «Salir» ya no pierden el texto ni ponen el aviso, y P4 no dice «falta declarar» si la ruta 13 o la 14 falla (rama `fix/sesion-vencida-y-aviso-r17`, en «Sin publicar»). Antes: «Preparando R-17…» de P4 llega al lector de pantalla por una región `aria-live` y el enlace ocupado se ve deshabilitado (rama `fix/preparando-r17-accesible`, en «Sin publicar»)
 - **En curso**: el uso de la 0.4.1 en la página oficial por la sección 410 de Ambiental desde el lunes 2026-12-07; la contraseña de su profesor ya está asignada en la rama principal de Neon
 - **Siguiente paso**: el humo de Production (`herramientas_neon/comprobar_version_040.sh`, con las contraseñas de Jefferson). Este arreglo sale con la próxima versión, sin publicarse antes del lunes, porque no cambia nada para quien no usa lector de pantalla. Queda para después del 2026-12-12 unir en una sola frase el motivo de una sección que no cabe en la plantilla, que P4 dice «El R-17 de esta sección no cabe en la plantilla.» y P7 «La sección supera las filas de la plantilla del R-17.» (el de P7, en `Avance.tsx`, copia el mensaje del 422 de `abet_carga/r17.py` del Back, que ya no corta por filas)
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-07 00:30 (Lima) · fix/sesion-vencida-y-aviso-r17 · Dos 401 seguidos, 401 tardío tras «Salir» y R-17 con la ruta 13 o 14 caída
+- Quién: agente Implementer (Sonnet) por encargo del líder, sin subagentes. Los tres hallazgos vienen de verificadores del líder; se reprodujeron con pruebas rojas antes de arreglar.
+- Qué cambió: `src/App.tsx`, oyente de `alSesionVencida`: `if (!actual) return;` antes de poner el aviso, y en `salir`, `usuarioRef.current = null;` tras `cerrarSesion()`. `src/pantallas/ResultadoCarga.tsx`: el párrafo `R17_PROFESOR`/`R17_COORDINADOR` solo sale con `indicadores.tipo === "lista" && analisis.tipo === "lista"`, sin tocar clases ni estilos (`MASTER.md` respetado, sin texto nuevo). `docs/01-arquitectura/frontend.md` (401 durante el guardado y R-17 solo con declaración) y `CHANGELOG.md`.
+- Por qué: pedido del líder. Un segundo 401 caía en el else del oyente, ponía la vista en «Mis secciones» y desmontaba la P4 retenida (AD-22); un 401 tardío tras «Salir» dejaba el aviso en P1; con la ruta 13 o 14 caída el texto de «falta declarar» era falso para una carga ya declarada. No se ofrece el enlace ante el error (J-32) ni «Reintentar» (C-T03).
+- Lo que debe hacer, cómo se probó: pruebas nuevas que fallaron primero (6 fallos) y pasan: `tests/spec005/app.test.tsx` «dos 401 seguidos no pierden el texto» (mismo usuario: h1 «Resultado de la carga», campo con su texto, último PUT 200) y con otro usuario llega a «Mis secciones»; `tests/App.test.tsx` 401 tardío tras «Salir» sin `status`; `tests/spec005/declaracion.test.tsx` ruta 13 o 14 en 500 para PROFESOR y COORDINADOR sin el texto, botón deshabilitado. `npx vitest run`: 38 archivos, 599 passed, 1 todo (eran 592).
+- Lo que no debe hacer, cómo se probó: con otro usuario el texto se descarta; con ambas rutas en 200 y sin declaración el texto sigue (prueba existente); un 401 con usuario sigue llevando a P1 con el aviso («un 401 en otra ruta devuelve a P1 con el aviso de sesión vencida»); sin enlace ni «Reintentar» ante el error.
+- Correcciones: las pruebas de otro usuario simulaban `GET /api/sesion` fijo y por eso volvía el mismo usuario; ahora devuelve al usuario que vuelve desde la segunda lectura.
+- Cómo se reporta: esta entrada y `CHANGELOG.md`. Commit local sin empujar.
+- Pendiente y siguiente paso: un 401 que llegue mientras el DELETE de «Salir» sigue en vuelo aún pone el aviso, porque todavía hay usuario; no se cambió.
 
 ### 2026-12-06 21:05 (Lima) · fix/preparando-r17-accesible · «Preparando R-17…» llega al lector de pantalla y se ve deshabilitado
 - Quién: el líder (Claude Code), con el permiso global de Jefferson del 2026-12-06. Los hallazgos vienen de un workflow de revisión de solo lectura con cuatro lentes (sistema de diseño, accesibilidad, textos contra el lector del Back y navegador con Playwright a 375 y 1100 px y colores forzados), con `ui-con-nombre`, `ui-ux-pro-max` y el `MASTER.md`, y cada hallazgo pasó por dos verificadores que intentaron refutarlo (uno contra el código, otro contra la regla citada). Quedaron 5 confirmados (3 problemas distintos), 5 dudosos y 9 refutados.
