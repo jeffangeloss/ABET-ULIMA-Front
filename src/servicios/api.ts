@@ -161,7 +161,8 @@ async function aErrorApi(r: Response): Promise<ErrorApi> {
   return new ErrorApi(r.status, MSG_NO_RESPONDE);
 }
 
-async function pedir(ruta: RutaApi, init: RequestInit = {}): Promise<Response> {
+/** avisar en false calla el aviso de vencimiento, para un pedido cuyo 401 ya resuelve quien lo hizo. */
+async function pedir(ruta: RutaApi, init: RequestInit = {}, avisar = true): Promise<Response> {
   let r: Response;
   try {
     r = await fetch(ruta, { ...init, credentials: "same-origin" });
@@ -171,7 +172,7 @@ async function pedir(ruta: RutaApi, init: RequestInit = {}): Promise<Response> {
   if (r.ok) return r;
   const error = await aErrorApi(r);
   // El 401 de /api/sesion lo resuelve la pantalla de ingreso o el arranque, no el aviso de vencimiento.
-  if (error.status === 401 && !ruta.startsWith("/api/sesion")) oyentes.forEach((o) => o(error.detail));
+  if (avisar && error.status === 401 && !ruta.startsWith("/api/sesion")) oyentes.forEach((o) => o(error.detail));
   throw error;
 }
 
@@ -246,8 +247,9 @@ export async function listarCargas(seccionId?: number, periodo?: string): Promis
  * Spec 008. Periodo vigente y periodos con secciones al alcance del usuario (ruta 18, contrato, sección 15.2). Una
  * respuesta sin las dos claves es un error, para que App.tsx siga como hoy, sin periodo.
  */
-export async function listarPeriodos(): Promise<Periodos> {
-  const r = await pedir("/api/periodos");
+/** avisar en false: la ruta 18 del arranque, cuyo 401 no debe cerrar un ingreso que llegue después. */
+export async function listarPeriodos(avisar = true): Promise<Periodos> {
+  const r = await pedir("/api/periodos", {}, avisar);
   const cuerpo = await leer<Partial<Periodos> | null>(r);
   const vigente = cuerpo?.vigente;
   const periodos = cuerpo?.periodos;

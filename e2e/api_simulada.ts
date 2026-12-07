@@ -122,6 +122,12 @@ export async function simularApi(page: Page, cuenta: Cuenta) {
   const responder = (ruta: Route, status: number, cuerpo: unknown) =>
     ruta.fulfill({ status, contentType: "application/json", body: JSON.stringify(cuerpo) });
 
+  // ADR-004, enmienda del 2026-12-07. Sin la cookie compañera que el Back pone al ingresar, App muestra P1 sin pedir la
+  // sesión, así que una cuenta simulada la trae, como el navegador de quien ya ingresó. Una cookie no distingue el puerto.
+  if (cuenta !== "ninguna") {
+    await page.context().addCookies([{ name: "abet_hay_sesion", value: "1", url: "http://localhost" }]);
+  }
+
   await page.route(/\/api\//, async (ruta) => {
     const peticion = ruta.request();
     const url = new URL(peticion.url());
