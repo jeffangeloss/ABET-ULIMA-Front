@@ -26,7 +26,7 @@ const LINEAS_FIJAS_ANTES_DE_SUBIR = [
   "El nombre de cada columna es ABET SO y el código del PI, con un espacio y el corchete que agrega Blackboard. No lleve guion ni palabras entre el código y el corchete.",
   "La columna es de tipo puntos, con 4 puntos, y cada estudiante lleva una nota entera de 1 a 4.",
   "Si un estudiante no tiene nota, deje su celda vacía y no escriba 0. Un 0 o una nota fuera de 1 a 4 deja fuera la fila completa de ese estudiante.",
-  "Conserve la columna Username y no cambie el nombre de las columnas.",
+  "Conserve la columna Username (Nombre de usuario si Blackboard está en español) y no cambie el nombre de las columnas.",
   "Suba el export completo del Centro de calificaciones sin cambiarle el nombre, porque la hoja o el nombre que le pone Blackboard indican la sección.",
 ] as const;
 
@@ -65,7 +65,7 @@ export const QUE_CORREGIR: ReadonlyMap<string, (c: Contexto) => string | null> =
   ],
   [
     "COLUMNA_CODIGO_AUSENTE",
-    () => "Exporte otra vez el Centro de calificaciones completo, que trae la columna Username, y suba ese archivo.",
+    () => "Exporte otra vez el Centro de calificaciones completo, que trae la columna Username (Nombre de usuario si Blackboard está en español), y suba ese archivo.",
   ],
   [
     "ARCHIVO_SIN_FILAS",
@@ -78,11 +78,12 @@ export const QUE_CORREGIR: ReadonlyMap<string, (c: Contexto) => string | null> =
   ],
   [
     "SECCION_NO_COINCIDE",
-    // permisos.puede_subir() no deja al coordinador una carga nueva, así que su consejo lo remite al profesor.
+    // Desde la spec 016, la coordinación que dicta la sección también sube, así que su consejo sirve a las dos cuentas:
+    // exportar la sección nombrada y, si no es suya, pedir a su profesor que la suba.
     ({ asignatura, numero, rol }: Contexto) =>
       rol === "COORDINADOR"
-        ? `El archivo no es de ${asignatura}, sección ${numero}. Pida al profesor de esa sección que exporte su Centro ` +
-          "de calificaciones y lo suba otra vez."
+        ? `El archivo no es de ${asignatura}, sección ${numero}. Exporte el Centro de calificaciones de esa sección y súbalo. ` +
+          "Si la sección no es suya, pida a su profesor que lo suba."
         : `Exporte el Centro de calificaciones de ${asignatura}, sección ${numero}, o suba este archivo en la sección que le corresponde.`,
   ],
   [
@@ -101,9 +102,9 @@ export const QUE_CORREGIR_FILA: ReadonlyMap<string, string> = new Map([
     "Algunas filas traen un valor fuera de 1 a 4. Si registró la nota sobre 20, conviértala al nivel de 1 a 4 de la rúbrica del curso.",
   ],
   ["NIVEL_NO_NUMERICO", "Algunas filas traen un nivel que no es un entero, como 3,5. Escriba un nivel entero de 1 a 4."],
-  ["CODIGO_VACIO", "Algunas filas no traen el código del estudiante. Complete la columna Username o Student ID."],
+  ["CODIGO_VACIO", "Algunas filas no traen el código del estudiante. Complete la columna Username o Student ID (Nombre de usuario o ID de estudiante si Blackboard está en español)."],
   ["CODIGO_DUPLICADO", "Un mismo código aparece en dos filas. Deje una sola fila por estudiante."],
-  ["CODIGO_INVALIDO", "Algunos códigos no tienen 8 cifras. Revise la columna Username o Student ID."],
+  ["CODIGO_INVALIDO", "Algunos códigos no tienen 8 cifras. Revise la columna Username o Student ID (Nombre de usuario o ID de estudiante si Blackboard está en español)."],
 ]);
 
 /** Motivos RECHAZA_FILA de nivel que dan consejo a una carga RECHAZADA con filas aceptadas (Back 09bc5bc, US-36). */
@@ -133,7 +134,7 @@ export const CORREGIR_SIN_FILAS_ACEPTADAS =
   "pida uno corregido a quien prepara el export de su curso.";
 
 /**
- * Spec 013. P4 con el 422 de la ruta 7, que el Back responde solo para un plan de más de cinco PI, el único caso que no cabe
+ * Spec 013. P4 con el 422 de la ruta 7, que el Back responde solo para un plan de más de seis PI, el único caso que no cabe
  * en la plantilla del R-17 (ya no rige un tope de mediciones). El texto no lleva cifras. El profesor escribe a la
  * coordinación de su carrera, y la coordinación solo lee el motivo.
  */

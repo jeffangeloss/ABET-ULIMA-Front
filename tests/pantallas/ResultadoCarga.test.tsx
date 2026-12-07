@@ -33,11 +33,11 @@ function montar(constancia: Constancia, rol: Rol = "PROFESOR") {
 const ejemplos = [
   ["PROFESOR", "PI_DEL_PLAN_AUSENTE", "5.2", "Revise en Blackboard que cada PI del plan de esta sección tenga su columna, y cree o renombre la del PI 5.2 como ABET SO5.2. Después exporte otra vez y suba el archivo nuevo."],
   ["PROFESOR", "PI_REPETIDO", "5.1", "Deje en Blackboard una sola columna del PI 5.1, exporte otra vez y suba el archivo nuevo."],
-  ["PROFESOR", "COLUMNA_CODIGO_AUSENTE", null, "Exporte otra vez el Centro de calificaciones completo, que trae la columna Username, y suba ese archivo."],
+  ["PROFESOR", "COLUMNA_CODIGO_AUSENTE", null, "Exporte otra vez el Centro de calificaciones completo, que trae la columna Username (Nombre de usuario si Blackboard está en español), y suba ese archivo."],
   ["PROFESOR", "ARCHIVO_SIN_FILAS", null, "Exporte otra vez el Centro de calificaciones de la sección con sus estudiantes y suba ese archivo."],
   ["PROFESOR", "SIN_CALIFICACIONES", null, "Registre en Blackboard el nivel de cada estudiante en las columnas de los PI del plan, exporte otra vez y suba el archivo nuevo."],
   ["PROFESOR", "SECCION_NO_COINCIDE", null, "Exporte el Centro de calificaciones de 450002, sección 410, o suba este archivo en la sección que le corresponde."],
-  ["COORDINADOR", "SECCION_NO_COINCIDE", null, "El archivo no es de 450002, sección 410. Pida al profesor de esa sección que exporte su Centro de calificaciones y lo suba otra vez."],
+  ["COORDINADOR", "SECCION_NO_COINCIDE", null, "El archivo no es de 450002, sección 410. Exporte el Centro de calificaciones de esa sección y súbalo. Si la sección no es suya, pida a su profesor que lo suba."],
   ["PROFESOR", "PERIODO_NO_COINCIDE", null, "Exporte el Centro de calificaciones del curso de 2026-2 y suba ese archivo."],
 ] as const;
 

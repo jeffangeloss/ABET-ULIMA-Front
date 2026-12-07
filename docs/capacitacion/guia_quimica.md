@@ -51,7 +51,7 @@ Cada sección aparece en una tarjeta con su asignatura, su número y su periodo,
 ### 2.3 Subir el archivo en P3
 
 1. En la tarjeta de su sección, pulse «Subir export».
-2. Lea el recuadro «Antes de subir». Resume lo que el archivo debe traer, como un nivel entero de 1 a 4 por estudiante y la columna Username sin cambios.
+2. Lea el recuadro «Antes de subir». Resume lo que el archivo debe traer, como un nivel entero de 1 a 4 por estudiante y la columna Username (Nombre de usuario si Blackboard está en español) sin cambios.
 3. Pulse «Elegir archivo» y elija el archivo que nombra su tarjeta.
 4. Pulse «Subir» y espere a que el sistema termine.
 
@@ -131,7 +131,7 @@ Una sección con carga publicada puede no tener todavía su R-17 listo. En ese c
 |---|---|
 | «Falta la declaración del análisis.» | El profesor sube su carga, pero todavía no completa la causa y la acción de cada indicador, así que el R-17 no sale |
 | «Sin carga publicada.» | La sección no tiene una carga publicada de la que salga un R-17 |
-| «La sección supera las filas de la plantilla del R-17.» | La carga mide más de cinco indicadores, más de los que caben en la plantilla |
+| «La sección supera las filas de la plantilla del R-17.» | La carga mide más de seis indicadores, más de los que caben en la plantilla |
 
 La casilla «Mostrar solo las secciones que faltan» deja a la vista las secciones sin carga publicada y también las secciones publicadas cuyo R-17 no está listo, con su motivo. Cuando todas tienen su carga y su R-17 listo, la pantalla dice «No falta ninguna sección.».
 
@@ -149,7 +149,7 @@ En una sección con su carga publicada, pulse «Ver la carga». El sistema abre 
 
 P7 no muestra los datos de contacto de quien dicta cada sección, porque esa decisión sigue pendiente con la Oficina de Calidad. Para avisar a un profesor, la coordinación usa el canal que acuerde con la Oficina de Calidad.
 
-Si un profesor sube el archivo de otra sección, el resultado de esa carga dice a la coordinación «Pida al profesor de esa sección que exporte su Centro de calificaciones y lo suba otra vez.». La coordinación no sube el archivo en su lugar.
+Si se sube el archivo de otra sección, el resultado de esa carga dice a la coordinación «Exporte el Centro de calificaciones de esa sección y súbalo. Si la sección no es suya, pida a su profesor que lo suba.». La coordinación sube una carga nueva solo en la sección que dicta, y en las demás pide el archivo al profesor. Si la sección ya tiene una carga publicada, la coordinación puede cambiarla desde «Cargas» con «Reemplazar carga», como en 2.7.
 
 ### 4.6 Descargar los R-17 del curso en un .zip
 

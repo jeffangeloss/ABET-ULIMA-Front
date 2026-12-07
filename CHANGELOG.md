@@ -4,6 +4,33 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+### Corregido
+
+- `docs/03-api/contrato.md`, `docs/01-arquitectura/frontend.md` y la guía de Química dicen que la coordinación sube una carga nueva en la sección que dicta (spec 016, BR-ACCESO-17) y que el 422 del R-17 sale por más de seis PI, y el mensaje de COLUMNA_CODIGO_AUSENTE del contrato lleva el nombre en español.
+- La guía del profesor de Ambiental dice que el plan de la sección 410 tiene seis PI (4.1, 4.2, 4.3, 5.1, 5.2 y 5.3) y que el 4.3 entra al plan de 450002 con esta versión, y los textos que daban el tope del R-17 en cinco PI (la guía de Química, `docs/01-arquitectura/frontend.md` y dos comentarios de `src/servicios/`) lo dan en seis, como el Back (spec 016).
+- Los textos de «Antes de subir» (P3) y de «Qué corregir» (P4) que nombran la columna Username o Student ID dicen también su nombre en español, «Username (Nombre de usuario si Blackboard está en español)» y «Username o Student ID (Nombre de usuario o ID de estudiante si Blackboard está en español)», porque el Back lee el export de Blackboard en español (spec 016).
+- `docs/01-arquitectura/frontend.md` ya no dice que la coordinación del curso no ve «Subir export»: lo ve en las secciones que dicta, según `puede_subir`.
+- El consejo de SECCION_NO_COINCIDE de P4 para la coordinación ya no manda al profesor a quien dicta la sección. Dice «Exporte el Centro de calificaciones de esa sección y súbalo. Si la sección no es suya, pida a su profesor que lo suba.», que sirve a la coordinación que dicta y a la que no (revisión de la spec 016).
+
+### Agregado
+
+- La guía de Ambiental suma «4.1 Calificar con las rúbricas de una fila por PI»: el paquete de rúbricas de cada curso, la importación por «Importar contenido del curso» (probada en el Blackboard Ultra de staging con los cuatro paquetes y sus 15 rúbricas), el nombre `ABET SO<PI>` de cada actividad sin palabras después del PI, la calificación con «Crear intento» y la descarga del libro completo.
+- `docs/capacitacion/guia_ambiental.md` suma la sección «De la rúbrica a las columnas», con los cuatro niveles de la rúbrica y el número que se escribe en cada columna, y las columnas `ABET SO<PI>` de cada curso de 2026-2.
+- Contrato de la spec 016 del Back, propuesta pendiente de la aprobación de Jefferson (T014). La sección 19 de `docs/03-api/contrato.md` fija la ruta 22, `GET /api/resumen-curso/r18.xlsx`, el R-18 propuesto de un curso para la coordinación, con su libro de cinco hojas, sus cabeceras y sus errores 401, 403, 422 y 409, y el campo aditivo `puede_subir` de la ruta 4. El índice `docs/specs/api-contracts.md` suma la ruta 22.
+- `design-system/abet-ulima/MASTER.md` suma las piezas del botón del R-18 de P8 con su aviso de propuesta y de «Subir export» según `puede_subir` en P2, sin ningún token nuevo (T015).
+- P8 «Resumen del curso» ofrece a la coordinación el botón secundario «Descargar el R-18 del curso (propuesta)» (spec 016, US-132). Descarga con `fetch` el libro de la ruta 22 y lo guarda con el nombre de la API o, si no cumple el patrón, con `R018_{asignatura}_{periodo}_PROPUESTA.xlsx`. Mientras el Back lo arma dice «Preparando el R-18…», queda deshabilitado y una región de estado lo anuncia. Un error muestra el `detail` de la API o «El servicio no respondió. Intente de nuevo.», y un aviso aclara que el formato no es la plantilla oficial del R-18 de la carrera.
+- P2 pinta «Subir export» según el campo `puede_subir` de la ruta 4 (US-135), así que la coordinación que dicta una sección puede subir su export sin una segunda cuenta. Si la respuesta no trae el campo, P2 decide con el rol, como hasta ahora.
+
+### Cambiado
+
+- P4 dice a la coordinación que dicta la sección «El R-17 se habilita cuando registre y declare la causa y la acción de cada indicador.», porque declara el análisis ella misma y no espera a un profesor (T045). Una cuenta de coordinación que solo lee la sección sigue viendo el texto de siempre.
+
+### Pruebas
+
+- Humo de solo lectura del R-18 con la cuenta del Director (spec 016, US-141), `e2e/humo_r18.spec.ts`. Lee HUMO_CORREO_DIRECTOR y HUMO_CLAVE_DIRECTOR, se salta antes de abrir el navegador si falta una y su mensaje nombra la variable y no el correo, apaga la traza, la captura y el video, entra por P1, abre P8 de 450002 del 2026-2 y descarga el R-18 sin ninguna petición de escritura salvo el ingreso. Comprueba que la clave no quedó en `playwright-report/` ni en `test-results/`. La suite automática solo corre el escenario sin variables.
+- Pruebas de la spec 016: `tests/spec016/` en Vitest (ruta 22, botón del R-18 de P8, P2 con `puede_subir`, P4 de la coordinación que dicta y variables del humo) y `e2e/r18_en_p8_y_p2.spec.ts` en el navegador a 375 y 1100 px con la API simulada, que suma la cuenta `director_ambiental` y la ruta 22.
+- El orden del foco de P8 de `e2e/visual.spec.ts` pasa por «Descargar el R-18 del curso (propuesta)» después del periodo.
+
 ## [0.4.3] - 2026-12-07
 
 ### Cambiado
