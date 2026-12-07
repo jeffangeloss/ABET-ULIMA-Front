@@ -4,6 +4,8 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+## [0.4.3] - 2026-12-07
+
 ### Cambiado
 
 - Al abrir el sistema sin sesión, el ingreso sale de inmediato, sin el recuadro «Cargando» ni el salto de «Cargando» al ingreso. Con una sesión abierta, el sistema pide la sesión y los periodos a la vez y muestra la pantalla completa cuando responden, sin texto de espera. Tras ingresar tampoco hay «Cargando» mientras llegan los periodos. Usa la cookie compañera `abet_hay_sesion`, que fija el Back de la misma rama (ADR-004, enmienda del 2026-12-07), así que el Back sale antes o junto con este cambio.
