@@ -31,6 +31,12 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 - Pruebas de la spec 016: `tests/spec016/` en Vitest (ruta 22, botón del R-18 de P8, P2 con `puede_subir`, P4 de la coordinación que dicta y variables del humo) y `e2e/r18_en_p8_y_p2.spec.ts` en el navegador a 375 y 1100 px con la API simulada, que suma la cuenta `director_ambiental` y la ruta 22.
 - El orden del foco de P8 de `e2e/visual.spec.ts` pasa por «Descargar el R-18 del curso (propuesta)» después del periodo.
 
+## [0.4.3] - 2026-12-07
+
+### Cambiado
+
+- Al abrir el sistema sin sesión, el ingreso sale de inmediato, sin el recuadro «Cargando» ni el salto de «Cargando» al ingreso. Con una sesión abierta, el sistema pide la sesión y los periodos a la vez y muestra la pantalla completa cuando responden, sin texto de espera. Tras ingresar tampoco hay «Cargando» mientras llegan los periodos. Usa la cookie compañera `abet_hay_sesion`, que fija el Back de la misma rama (ADR-004, enmienda del 2026-12-07), así que el Back sale antes o junto con este cambio.
+
 ## [0.4.2] - 2026-12-07
 
 ### Corregido
