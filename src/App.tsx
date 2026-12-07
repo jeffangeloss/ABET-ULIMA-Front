@@ -8,7 +8,6 @@ import { MisSecciones } from "./pantallas/MisSecciones";
 import { ResultadoCarga } from "./pantallas/ResultadoCarga";
 import { ResumenCurso } from "./pantallas/ResumenCurso";
 import { SubirExport } from "./pantallas/SubirExport";
-import { Espera } from "./componentes/Espera";
 import { botonSecundario } from "./componentes/estilos";
 import { alSesionVencida, cerrarSesion, listarPeriodos, sesionActual } from "./servicios/api";
 import { ROTULO_RESUMEN, rotuloDeAvance, rotuloDeLogros, rotuloDeSecciones } from "./servicios/rotulos";
@@ -134,9 +133,18 @@ function periodoInicial(p: Periodos): string | undefined {
   return p.periodos.includes(p.vigente) ? p.vigente : p.periodos[0];
 }
 
+/**
+ * ADR-004, enmienda del 2026-12-07. El Back pone la cookie abet_hay_sesion=1 junto a abet_sesion al ingresar y la borra al
+ * salir o con el 401 de la ruta 2. No lleva el token y App solo la lee. Sin ella no hay sesión que preguntar.
+ */
+export function haySesionMarcada(): boolean {
+  return document.cookie.split(";").some((c) => c.trim() === "abet_hay_sesion=1");
+}
+
 /** Sesión actual, periodo elegido (spec 008) y pantalla visible. El resto del estado vive en la pantalla que lo usa. */
 export function App() {
-  const [usuario, setUsuario] = useState<Usuario | null | undefined>(undefined);
+  // Sin la cookie compañera, P1 sale en el primer render y la ruta 2 no se pide.
+  const [usuario, setUsuario] = useState<Usuario | null | undefined>(() => (haySesionMarcada() ? undefined : null));
   const [vista, setVista] = useState<Vista>({ pantalla: "secciones" });
   const [aviso, setAviso] = useState<string | undefined>(undefined);
   const [estadoPeriodo, setEstadoPeriodo] = useState<EstadoPeriodo | null>(null);
@@ -153,6 +161,8 @@ export function App() {
   const fragmentoRef = useRef("");
   const pendienteRef = useRef(false);
   const seccionesRef = useRef(new Map<number, Seccion>());
+  /** La ruta 18 que salió junto con la 2 al arrancar, para la sesión que esa ruta devuelva. */
+  const periodosRef = useRef<Promise<Periodos> | null>(null);
 
   /** Muestra una pantalla y la guarda en el fragmento, con una entrada nueva o en lugar de la actual. */
   function ir(v: Vista, reemplazar = false) {
@@ -175,13 +185,25 @@ export function App() {
 
   useEffect(() => {
     let vigente = true;
-    sesionActual()
-      .then((u) => {
-        if (!vigente) return;
-        setUsuario(u);
-        abrirSesion(u, true);
-      })
-      .catch(() => vigente && setUsuario(null));
+    // Con la cookie compañera, la ruta 2 y la 18 salen juntas. Si la sesión no vuelve, nadie lee esa ruta 18, así que su
+    // rechazo se atiende aquí, y el ingreso que siga la pide otra vez.
+    if (usuarioRef.current === undefined) {
+      sesionActual()
+        .then((u) => {
+          if (!vigente) return;
+          setUsuario(u);
+          abrirSesion(u, true);
+        })
+        .catch(() => {
+          if (!vigente) return;
+          periodosRef.current = null;
+          setUsuario(null);
+        });
+      // Sin aviso de vencimiento: su 401 llega con el de la ruta 2 y no debe cerrar un ingreso posterior.
+      const periodos = listarPeriodos(false);
+      void periodos.catch(() => undefined);
+      periodosRef.current = periodos;
+    }
     const quitar = alSesionVencida((detail) => {
       const actual = usuarioRef.current;
       // Sin usuario la sesión ya estaba vencida o cerrada: un 401 tardío ni pone el aviso ni desmonta la P4 retenida.
@@ -226,12 +248,15 @@ export function App() {
     };
   }, []);
 
-  // Spec 008, US-73. La ruta 18 se pide una vez por sesión, antes de P2. Si falla, P2 sigue como hoy y sin mensaje.
+  // Spec 008, US-73. La ruta 18 se pide una vez por sesión, antes de P2, o se toma la que sale con la ruta 2 al arrancar.
+  // Si falla, P2 sigue como hoy y sin mensaje.
   // El catch maneja el rechazo de listarPeriodos y el último then no rechaza, así que void solo marca la cadena.
   useEffect(() => {
     if (!correo) return;
     let vigente = true;
-    void listarPeriodos()
+    const pedido = periodosRef.current ?? listarPeriodos();
+    periodosRef.current = null;
+    void pedido
       .then((p): EstadoPeriodo => ({ correo, periodos: p.periodos, elegido: periodoInicial(p) }))
       .catch((): EstadoPeriodo => ({ correo, periodos: [], elegido: undefined }))
       .then((e) => vigente && setEstadoPeriodo(e));
@@ -373,8 +398,14 @@ export function App() {
         </div>
       </header>
       <div className="mx-auto max-w-3xl px-pagina pb-12 pt-8">
-        <main>
-          {(usuario === undefined || (usuario && !periodoListo)) && <Espera>Cargando</Espera>}
+        {/* Mientras responden la ruta 2 o la 18, main no muestra nada; solo el lector de pantalla oye «Cargando» (ADR-004, enmienda del 2026-12-07). */}
+        <main aria-busy={usuario === undefined || (usuario !== null && !periodoListo)}>
+          {/* Sin nada a la vista, el lector de pantalla sí oye que la página se prepara. */}
+          {(usuario === undefined || (usuario && !periodoListo)) && (
+            <p role="status" className="sr-only">
+              Cargando
+            </p>
+          )}
           {usuario === null && (
             <Ingreso aviso={aviso} alIngresar={alIngresar} />
           )}

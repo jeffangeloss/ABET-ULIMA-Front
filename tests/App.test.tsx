@@ -1,8 +1,8 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { App } from "../src/App";
-import { json, simularApi } from "./ayudas";
+import { App, haySesionMarcada } from "../src/App";
+import { json, ponerCookieCompanera, quitarCookieCompanera, simularApi, type Respuesta } from "./ayudas";
 import {
   avanceAmbiental,
   cargaRechazada410,
@@ -365,5 +365,129 @@ describe("App", () => {
     expect(screen.getByText("Esta carga no tiene R-17.")).toBeInTheDocument();
     expect(screen.queryByText("No hay una carga publicada para esta sección")).toBeNull();
     expect(llamadas.map((l) => l.clave)).not.toContain("GET /api/cargas/12");
+  });
+});
+
+// ADR-004, enmienda del 2026-12-07. El Back pone la cookie compañera abet_hay_sesion=1 junto a abet_sesion. Sin ella, P1
+// sale en el primer render sin pedir la ruta 2. Con ella, la ruta 2 y la 18 salen juntas y main queda vacío hasta que
+// responden, sin el «Cargando» del arranque ni el salto de «Cargando» a P1.
+describe("App, arranque con la cookie compañera", () => {
+  const SIN_SESION = { detail: "La sesión venció. Ingrese otra vez." };
+  const UN_PERIODO = { vigente: "2026-2", periodos: ["2026-2"] };
+  const periodosPedidos = (llamadas: { clave: string }[]) => llamadas.filter((l) => l.clave === "GET /api/periodos").length;
+  /** main sin nada a la vista: solo el «Cargando» oculto para el lector de pantalla y aria-busy. */
+  const esperaInvisible = (main: HTMLElement) => {
+    expect(main).toHaveAttribute("aria-busy", "true");
+    const aviso = screen.getByRole("status");
+    expect(aviso).toHaveTextContent("Cargando");
+    expect(aviso).toHaveClass("sr-only");
+    expect(main.children).toHaveLength(1);
+  };
+
+  it("haySesionMarcada lee solo abet_hay_sesion=1", () => {
+    quitarCookieCompanera();
+    expect(haySesionMarcada()).toBe(false);
+    document.cookie = "otra_abet_hay_sesion=1; path=/";
+    ponerCookieCompanera("0");
+    expect(haySesionMarcada()).toBe(false);
+    ponerCookieCompanera();
+    expect(haySesionMarcada()).toBe(true);
+    document.cookie = "otra_abet_hay_sesion=; max-age=0; path=/";
+  });
+
+  it("sin la cookie, P1 sale en el primer render con el foco en su título y sin pedir nada a la API", () => {
+    quitarCookieCompanera();
+    const { falso } = simularApi({});
+    render(<App />);
+    expect(screen.getByRole("heading", { level: 1, name: "Ingreso" })).toHaveFocus();
+    expect(falso).not.toHaveBeenCalled();
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("con la cookie, la ruta 2 y la 18 salen juntas y main no muestra nada, solo el aviso para el lector, hasta que llega P2", async () => {
+    let soltarSesion: (r: Respuesta) => void = () => undefined;
+    let soltarPeriodos: (r: Respuesta) => void = () => undefined;
+    const { llamadas } = simularApi({
+      "GET /api/sesion": () => new Promise<Respuesta>((ok) => (soltarSesion = ok)),
+      "GET /api/periodos": () => new Promise<Respuesta>((ok) => (soltarPeriodos = ok)),
+      "GET /api/secciones?periodo=2026-2": json(200, [seccionPublicada]),
+    });
+    render(<App />);
+    const main = screen.getByRole("main");
+    // La ruta 18 sale sin esperar la respuesta de la 2.
+    expect(llamadas.map((l) => l.clave)).toEqual(["GET /api/sesion", "GET /api/periodos"]);
+    esperaInvisible(main);
+    soltarSesion(json(200, usuarioProfesor));
+    expect(await within(screen.getByRole("banner")).findByText(usuarioProfesor.correo)).toBeInTheDocument();
+    esperaInvisible(main);
+    soltarPeriodos(json(200, UN_PERIODO));
+    expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Ingreso" })).toBeNull();
+    expect(periodosPedidos(llamadas)).toBe(1);
+  });
+
+  it("con la cookie y un 401 de la ruta 2, P1 sale sin aviso y el ingreso pide otra vez la ruta 18", async () => {
+    let pedidas = 0;
+    const { llamadas } = simularApi({
+      "GET /api/sesion": json(401, SIN_SESION),
+      // La ruta 18 del arranque también recibe el 401, y la del ingreso responde.
+      "GET /api/periodos": () => (++pedidas === 1 ? json(401, SIN_SESION) : json(200, UN_PERIODO)),
+      "POST /api/sesion": json(200, usuarioProfesor),
+      "GET /api/secciones?periodo=2026-2": json(200, [seccionPublicada]),
+    });
+    const u = userEvent.setup();
+    render(<App />);
+    expect(await screen.findByRole("heading", { level: 1, name: "Ingreso" })).toHaveFocus();
+    await waitFor(() => expect(periodosPedidos(llamadas)).toBe(1));
+    expect(screen.queryByRole("status")).toBeNull();
+    await u.type(screen.getByLabelText("Correo"), usuarioProfesor.correo);
+    await u.type(screen.getByLabelText("Contraseña"), "clave-de-prueba");
+    await u.click(screen.getByRole("button", { name: "Ingresar" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).getByText("Periodo 2026-2")).toBeInTheDocument();
+    expect(periodosPedidos(llamadas)).toBe(2);
+  });
+
+  it("tras ingresar, main no muestra nada mientras llega la ruta 18", async () => {
+    quitarCookieCompanera();
+    let soltarPeriodos: (r: Respuesta) => void = () => undefined;
+    const { llamadas } = simularApi({
+      "POST /api/sesion": json(200, usuarioProfesor),
+      "GET /api/sesion": json(200, usuarioProfesor),
+      "GET /api/periodos": () => new Promise<Respuesta>((ok) => (soltarPeriodos = ok)),
+      "GET /api/secciones?periodo=2026-2": json(200, [seccionPublicada]),
+    });
+    const u = userEvent.setup();
+    render(<App />);
+    await u.type(screen.getByLabelText("Correo"), usuarioProfesor.correo);
+    await u.type(screen.getByLabelText("Contraseña"), "clave-de-prueba");
+    await u.click(screen.getByRole("button", { name: "Ingresar" }));
+    await waitFor(() => expect(periodosPedidos(llamadas)).toBe(1));
+    expect(within(screen.getByRole("banner")).getByText(usuarioProfesor.correo)).toBeInTheDocument();
+    esperaInvisible(screen.getByRole("main"));
+    soltarPeriodos(json(200, UN_PERIODO));
+    expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
+  });
+  it("un 401 tardío de la ruta 18 del arranque no cierra el ingreso que llegó antes", async () => {
+    let soltarArranque: (r: Respuesta) => void = () => undefined;
+    let pedidas = 0;
+    simularApi({
+      "GET /api/sesion": json(401, SIN_SESION),
+      "GET /api/periodos": () =>
+        ++pedidas === 1 ? new Promise<Respuesta>((ok) => (soltarArranque = ok)) : json(200, UN_PERIODO),
+      "POST /api/sesion": json(200, usuarioProfesor),
+      "GET /api/secciones?periodo=2026-2": json(200, [seccionPublicada]),
+    });
+    const u = userEvent.setup();
+    render(<App />);
+    await screen.findByRole("heading", { level: 1, name: "Ingreso" });
+    await u.type(screen.getByLabelText("Correo"), usuarioProfesor.correo);
+    await u.type(screen.getByLabelText("Contraseña"), "clave-de-prueba");
+    await u.click(screen.getByRole("button", { name: "Ingresar" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
+    soltarArranque(json(401, SIN_SESION));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(screen.getByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
+    expect(screen.queryByText(SIN_SESION.detail)).toBeNull();
   });
 });
