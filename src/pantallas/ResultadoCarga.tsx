@@ -241,7 +241,10 @@ export function ResultadoCarga({
                 <button type="button" className={boton} disabled>
                   Descargar R-17
                 </button>
-                <p className="mt-1 max-w-prose text-sm text-tinta-suave">{rol === "COORDINADOR" ? R17_COORDINADOR : R17_PROFESOR}</p>
+                {/* Si la ruta 13 o la 14 falló, la alerta explica y el texto de «falta declarar» sería falso. */}
+                {indicadores.tipo === "lista" && analisis.tipo === "lista" && (
+                  <p className="mt-1 max-w-prose text-sm text-tinta-suave">{rol === "COORDINADOR" ? R17_COORDINADOR : R17_PROFESOR}</p>
+                )}
               </div>
             )
           ) : constancia.estado === "REEMPLAZADA" && constancia.reemplazada_por !== null ? (

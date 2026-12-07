@@ -182,6 +182,8 @@ export function App() {
       .catch(() => vigente && setUsuario(null));
     const quitar = alSesionVencida((detail) => {
       const actual = usuarioRef.current;
+      // Sin usuario la sesión ya estaba vencida o cerrada: un 401 tardío ni pone el aviso ni desmonta la P4 retenida.
+      if (!actual) return;
       setAviso(detail);
       setUsuario(null);
       setEstadoPeriodo(null);
@@ -235,6 +237,8 @@ export function App() {
 
   async function salir() {
     await cerrarSesion().catch(() => undefined);
+    // Un 401 que llegue antes del siguiente render ya no encuentra usuario.
+    usuarioRef.current = null;
     setAviso(undefined);
     setUsuario(null);
     setRetenido(null);

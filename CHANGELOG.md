@@ -6,6 +6,9 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Corregido
 
+- Un segundo 401 con P4 retenida ya no desmonta P4: el texto sin guardar de causa y acción sigue bajo el ingreso y vuelve al ingresar el mismo usuario (AD-22). Un 401 tardío después de «Salir» ya no deja en P1 el aviso «La sesión venció…».
+- Si la ruta 13 o la 14 falla, P4 ya no dice «El R-17 se habilita cuando registre y declare…», que era falso para una carga declarada. El botón «Descargar R-17» sigue deshabilitado y la alerta de error explica.
+
 - «Preparando R-17…» de P4 ahora llega al lector de pantalla por una región `aria-live` que siempre existe, como la del .zip de P7 pero sin `role="status"`, que P4 ya usa en sus avisos, y el enlace deja `aria-busy`, que le permitía al lector callar el cambio. Mientras se arma el libro, el enlace se ve como el botón deshabilitado del sistema (fondo gris, texto `tinta-suave` y cursor de no permitido) en vez de seguir con el color institucional. Lo encontró la revisión de los cambios de pantalla de la 0.4.1 con `ui-con-nombre`, `ui-ux-pro-max` y el `MASTER.md`.
 
 ## [0.4.1] - 2026-12-06
