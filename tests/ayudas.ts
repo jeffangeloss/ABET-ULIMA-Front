@@ -12,6 +12,18 @@ export function respuestaDe(r: Respuesta): Response {
   return new Response(cuerpo, { status: r.status, headers: { "content-type": tipo } });
 }
 
+/**
+ * ADR-004, enmienda del 2026-12-07. La cookie compañera abet_hay_sesion la ponen y la borran las respuestas del Back y el
+ * Front solo la lee, así que en las pruebas estas dos ayudas hacen la parte del Back.
+ */
+export function ponerCookieCompanera(valor = "1") {
+  document.cookie = `abet_hay_sesion=${valor}; path=/`;
+}
+
+export function quitarCookieCompanera() {
+  document.cookie = "abet_hay_sesion=; max-age=0; path=/";
+}
+
 type Ruta = Respuesta | ((init: RequestInit | undefined) => Respuesta | Promise<Respuesta>);
 
 /** Sustituye fetch por un mapa «MÉTODO /ruta» a respuesta y deja el registro de llamadas. */

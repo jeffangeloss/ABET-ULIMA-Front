@@ -4,6 +4,7 @@
 |---|---|
 | **Estado** | Propuesta, pendiente de Jefferson (solo la fusión en `develop`, porque confirma J-03 el 2026-10-28) |
 | **Fecha** | 2026-10-28 |
+| **Enmienda** | 2026-12-07, la cookie compañera `abet_hay_sesion`, que el Front lee al arrancar para no esperar `GET /api/sesion` (sección «Enmienda del 2026-12-07»). Los invariantes 1 a 6 no cambian |
 | **Ámbito** | `app/sesion.py` y `app/permisos.py` del Back, esquema `acceso` (V1_09), `vercel.json` del Front, `src/servicios/api.ts` del Front |
 
 ## Decisión
@@ -56,7 +57,8 @@ grep -rnE 'https?://[^"'"'"' ]*abet-ulima-back' src/
 ```bash
 # 3. La cookie sale con sus banderas (entorno Preview de Vercel o local con HTTPS).
 #    El correo es de prueba y la contraseña se lee de una variable local, nunca escrita aquí.
-#    Esperado: una línea Set-Cookie con abet_sesion, HttpOnly, Secure, SameSite=Lax y Max-Age=43200.
+#    Esperado: una línea Set-Cookie con abet_sesion, HttpOnly, Secure, SameSite=Lax y Max-Age=43200 y, desde la
+#    enmienda del 2026-12-07, otra con abet_hay_sesion=1, sin HttpOnly y con Secure, SameSite=Lax y Max-Age=43200.
 curl -si -X POST "$URL_FRONT/api/sesion" -H 'Content-Type: application/json' \
   -d "{\"correo\":\"docente410@example.invalid\",\"contrasena\":\"$CLAVE_PRUEBA\"}" | grep -i '^set-cookie'
 ```
@@ -80,3 +82,9 @@ pytest tests/unit -k sesion
 1. **La prueba de que la reescritura conserva la cookie.** Pide 15 minutos con el primer despliegue.
 2. **Las cifras del límite de intentos.** El valor provisional de `acceso.feature` es 5 intentos fallidos por correo en 15 minutos, con 429 y «Demasiados intentos. Espere 15 minutos.», y la regla BR-ACCESO-05 de la spec viva `acceso` las conserva como propuesta hasta su revisión.
 3. **Una comprobación de la cabecera `Origin`** en las rutas que escriben, que reforzaría SameSite=Lax y queda como propuesta.
+
+## Enmienda del 2026-12-07
+
+Como `abet_sesion` es HttpOnly, el Front no sabe al abrir la página si hay sesión. Sin esta enmienda espera `GET /api/sesion` detrás de un recuadro «Cargando» que después salta a P1, y esa espera crece con la función del Back en frío. Desde ahora, la API acompaña `abet_sesion` con la cookie compañera `abet_hay_sesion`, de valor `1`, sin HttpOnly y con los mismos Secure, SameSite=Lax, `Path=/` y Max-Age. `POST /api/sesion` la fija con un ingreso correcto, y `DELETE /api/sesion` y el 401 de `GET /api/sesion` la borran (BR-ACCESO-03 y BR-ACCESO-06 del Back).
+
+La cookie compañera no lleva el token ni datos personales y no da acceso, porque cada ruta sigue leyendo `abet_sesion` (invariante 4). `src/App.tsx` la lee con `haySesionMarcada()` y nunca la escribe. Sin ella, P1 sale en el primer render sin pedir nada a la API, y con ella el Front pide `GET /api/sesion` y la ruta 18 a la vez, sin texto de espera. Una cookie compañera que queda tras una sesión cerrada en el servidor solo cuesta un 401 que la borra. Quien tiene una sesión anterior a esta enmienda no trae la cookie compañera y ve P1 una vez.
