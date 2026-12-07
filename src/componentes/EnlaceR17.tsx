@@ -7,6 +7,13 @@ import { Mensaje } from "./Mensaje";
 
 const MSG_SIN_RESPUESTA = "El servicio no respondió. Intente de nuevo.";
 const TEXTO_PREPARANDO = "Preparando R-17…";
+/**
+ * Mientras se arma el libro, el enlace se ve como el `boton` deshabilitado del sistema, porque un <a> nunca toma :disabled y
+ * las variantes disabled: de `boton` no le llegan. El par tinta-suave sobre pendiente-fondo ya está en paresDeTexto.
+ */
+const OCUPADO =
+  "aria-disabled:cursor-not-allowed aria-disabled:bg-pendiente-fondo aria-disabled:text-tinta-suave " +
+  "aria-disabled:hover:bg-pendiente-fondo";
 
 /**
  * Enlace de descarga del R-17 de una carga. Si el carga_id de la respuesta no es un entero positivo, urlR17 lanza
@@ -15,8 +22,10 @@ const TEXTO_PREPARANDO = "Preparando R-17…";
  * Spec 013. El clic simple pide el libro con fetch y lo guarda con el nombre de la API, y un error (el 422 de una sección que
  * no cabe en la plantilla, un 409 u otro) se dice dentro de la pantalla en vez de reemplazar la aplicación por el JSON. El
  * clic con Ctrl, Mayús, Alt o Meta, o con otro botón, queda para el navegador, y el href sigue siendo el de siempre. Mientras
- * el Back arma el libro, el enlace dice «Preparando R-17…» y lleva aria-busy y aria-disabled, y los clics siguientes se
- * ignoran.
+ * el Back arma el libro, el enlace dice «Preparando R-17…», lleva aria-disabled, se ve deshabilitado y los clics siguientes
+ * se ignoran. Una región aria-live que siempre existe dice «Preparando R-17…» al lector de pantalla, como el .zip de P7, y
+ * el enlace ya no lleva aria-busy, que le permitía al lector callar ese cambio (WCAG 2.2, 4.1.3). La región no usa
+ * role="status", que P4 ya usa para sus avisos y que las pruebas de la spec 008 cuentan.
  */
 export function EnlaceR17({ cargaId, className, rol, children }: { cargaId: number | null; className: string; rol: Rol; children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
@@ -49,14 +58,16 @@ export function EnlaceR17({ cargaId, className, rol, children }: { cargaId: numb
   return (
     <>
       <a
-        className={className}
+        className={`${className} ${OCUPADO}`}
         href={ruta}
-        aria-busy={pidiendo || undefined}
         aria-disabled={pidiendo || undefined}
         onClick={(e) => void descargar(e)}
       >
         {pidiendo ? TEXTO_PREPARANDO : children}
       </a>
+      <span aria-live="polite" data-componente="aviso-r17" className="sr-only">
+        {pidiendo ? TEXTO_PREPARANDO : ""}
+      </span>
       {error !== null && <Mensaje tipo="error">{error}</Mensaje>}
     </>
   );
