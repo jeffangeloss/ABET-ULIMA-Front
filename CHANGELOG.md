@@ -4,6 +4,11 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+### Agregado
+
+- Contrato de la spec 016 del Back, propuesta pendiente de la aprobación de Jefferson (T014). La sección 19 de `docs/03-api/contrato.md` fija la ruta 22, `GET /api/resumen-curso/r18.xlsx`, el R-18 propuesto de un curso para la coordinación, con su libro de cinco hojas, sus cabeceras y sus errores 401, 403, 422 y 409, y el campo aditivo `puede_subir` de la ruta 4. El índice `docs/specs/api-contracts.md` suma la ruta 22.
+- `design-system/abet-ulima/MASTER.md` suma las piezas del botón del R-18 de P8 con su aviso de propuesta y de «Subir export» según `puede_subir` en P2, sin ningún token nuevo (T015).
+
 ## [0.4.2] - 2026-12-07
 
 ### Corregido

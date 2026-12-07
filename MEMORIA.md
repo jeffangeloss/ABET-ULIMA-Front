@@ -13,10 +13,10 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-07
-- **Rama de trabajo**: `chore/version-0.4.2` desde `develop` (a547a85)
+- **Rama de trabajo**: `feat/016-r18-y-doble-rol` desde `develop` (5033ebd), sin push
 - **Versión publicada**: 0.4.1, con el tag `v0.4.1` sobre 311cfe7 de `main`, en Production de Vercel desde el 2026-12-06 a las 14:38 (el Back desde las 14:23)
-- **Último cambio**: las pruebas e2e al día con el producto (entrada del 2026-12-07 06:56). Antes: el número de versión 0.4.2 (entrada del 2026-12-07 02:01). Antes: consejo de nivel por fila para la carga RECHAZADA con filas aceptadas (rama `fix/consejo-rechazo-por-niveles`, en «Sin publicar»; entrada del 2026-12-07 01:45). Antes: seis arreglos de la ronda 2 de revisión en P3, P4 y P8 (rama `fix/subida-resumen-y-aviso-sin-declarar`, en «Sin publicar»; entrada del 2026-12-07 01:30). Antes: el segundo 401 con P4 retenida y el 401 tardío tras «Salir» ya no pierden el texto ni ponen el aviso, y P4 no dice «falta declarar» si la ruta 13 o la 14 falla (rama `fix/sesion-vencida-y-aviso-r17`, en «Sin publicar»). Antes: «Preparando R-17…» de P4 llega al lector de pantalla por una región `aria-live` y el enlace ocupado se ve deshabilitado (rama `fix/preparando-r17-accesible`, en «Sin publicar»)
-- **En curso**: el uso de la 0.4.1 en la página oficial por la sección 410 de Ambiental desde el lunes 2026-12-07; la contraseña de su profesor ya está asignada en la rama principal de Neon
+- **Último cambio**: la sección 19 del contrato (ruta 22 y `puede_subir` de la ruta 4) y la revisión del MASTER.md de la spec 016 (rama `feat/016-r18-y-doble-rol`, entrada del 2026-12-07 12:05). Antes: las pruebas e2e al día con el producto (entrada del 2026-12-07 06:56). Antes: el número de versión 0.4.2 (entrada del 2026-12-07 02:01). Antes: consejo de nivel por fila para la carga RECHAZADA con filas aceptadas (rama `fix/consejo-rechazo-por-niveles`, en «Sin publicar»; entrada del 2026-12-07 01:45). Antes: seis arreglos de la ronda 2 de revisión en P3, P4 y P8 (rama `fix/subida-resumen-y-aviso-sin-declarar`, en «Sin publicar»; entrada del 2026-12-07 01:30). Antes: el segundo 401 con P4 retenida y el 401 tardío tras «Salir» ya no pierden el texto ni ponen el aviso, y P4 no dice «falta declarar» si la ruta 13 o la 14 falla (rama `fix/sesion-vencida-y-aviso-r17`, en «Sin publicar»). Antes: «Preparando R-17…» de P4 llega al lector de pantalla por una región `aria-live` y el enlace ocupado se ve deshabilitado (rama `fix/preparando-r17-accesible`, en «Sin publicar»)
+- **En curso**: la parte Front de la spec 016 (R-18 propuesto en P8, «Subir export» según `puede_subir` en P2, humo de solo lectura), con pruebas primero; la spec espera la aprobación de Jefferson (T003) y el Back lo construye otro agente en paralelo
 - **Siguiente paso**: el humo de Production (`herramientas_neon/comprobar_version_040.sh`, con las contraseñas de Jefferson). Este arreglo sale con la próxima versión, sin publicarse antes del lunes, porque no cambia nada para quien no usa lector de pantalla. Queda para después del 2026-12-12 unir en una sola frase el motivo de una sección que no cabe en la plantilla, que P4 dice «El R-17 de esta sección no cabe en la plantilla.» y P7 «La sección supera las filas de la plantilla del R-17.» (el de P7, en `Avance.tsx`, copia el mensaje del 422 de `abet_carga/r17.py` del Back, que ya no corta por filas)
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main`, PR #46, sin migraciones y con la rama principal de Neon en V1_11)
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-07 12:05 (Lima) · feat/016-r18-y-doble-rol · Contrato de la ruta 22 y MASTER.md del R-18 (T014 y T015)
+- Quién: agente Implementer (Sonnet) por encargo del líder, sin subagentes. Solo documentos.
+- Qué cambió: `docs/03-api/contrato.md` (sección 19 con la ruta 22, su ejemplo de cabeceras, reglas y tabla de errores, y `puede_subir`; fila 22 y cambio fechado de la ruta 4; sección 10 con la spec 016), `docs/specs/api-contracts.md` (estado y filas), `design-system/abet-ulima/MASTER.md` (sección «Spec 016», dos reglas de «Lo que no se hace»), `CHANGELOG.md`.
+- Por qué: US-129, US-132 y US-135 (FR-025 y T014/T015 de la spec 016); el contrato va antes del código.
+- Lo que debe hacer, cómo se probó: la comprobación de la sección 10 (mensajes del contrato contra los `.feature`, con la 016 en la lista) da 0 mensajes de los escenarios sin contrato y 2 del contrato sin escenario, que no son de la sección 19 (Química de P8 y la marca production de la API).
+- Lo que no debe hacer, cómo se probó: el MASTER.md no agrega tokens ni clases (reusa `botonSecundario`, `Mensaje` y `tinta-suave`), lo confirma la prueba de contraste de la suite.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada y `CHANGELOG.md`. Dos de los mensajes sin escenario ya estaban antes de este cambio y no se tocaron.
+- Pendiente y siguiente paso: las pruebas y el código de T040 a T045 (servicio, P8, P2 y P4).
 
 ### 2026-12-07 06:56 (Lima) · chore/version-0.4.2 · Pruebas e2e al día con el producto
 - Quién: agente Implementer por encargo del líder, sin subagentes. Solo pruebas, sin tocar `src/`.
