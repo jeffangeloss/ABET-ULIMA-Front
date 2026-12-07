@@ -3,6 +3,7 @@ import {
   avance5643,
   cargaRechazada701,
   constanciaPublicada701,
+  cursosDeAmbiental,
   cursosDeQuimica,
   indicador,
   resumen5643,
@@ -11,12 +12,15 @@ import {
   usuarioCoordinacionCurso,
   usuarioDocente701,
 } from "../tests/respuestas";
+import { avanceVacio2026_2, resumen450002, seccion450002, seccion450004, usuarioDirector } from "../tests/respuestas_r18";
 import type { CargaResumida, Constancia, IndicadoresCarga, Mejora, Rechazo, Resultados, Seccion, Usuario } from "../src/servicios/tipos";
 
 // API simulada de los escenarios @playwright de US-82 de la spec 008 (e2e/visual.spec.ts). El navegador nunca sale de
 // la página: page.route responde cada /api con las respuestas del contrato y datos inventados de tests/respuestas.ts, la
 // sección inventada 701 de 5643 en 2026-1, y una ruta que la prueba no simula responde 500 y queda anotada para que la
 // prueba falle. Sin contraseñas, sin API local y sin base de datos.
+// Spec 016, T040. La cuenta «director_ambiental» (COORDINADOR de la carrera AMB que dicta 450004 sección 410) recibe la ruta 4
+// con puede_subir, las rutas 20 y 21 de 450002 en el 2026-2 y la ruta 22, el R-18 propuesto, con un libro inventado.
 
 /** La 701 PUBLICADA con la carga 31, 34 filas leídas y 22 aceptadas por los 12 rechazos de fila. */
 export const seccion701Publicada: Seccion = {
@@ -102,12 +106,23 @@ export const indicadores31: IndicadoresCarga = {
 /** Spec 005. La ruta 14 de la carga 31 sin texto, para su profesor. */
 const mejora31: Mejora = { declaracion: null, borrador: null, borrador_pendiente: false, heredado_de: null, puede_editar: true };
 
-export type Cuenta = "ninguna" | "docente701" | "coordinacion_curso";
+export type Cuenta = "ninguna" | "docente701" | "coordinacion_curso" | "director_ambiental";
 
 const USUARIOS: Record<Exclude<Cuenta, "ninguna">, Usuario> = {
   docente701: usuarioDocente701,
   coordinacion_curso: usuarioCoordinacionCurso,
+  director_ambiental: usuarioDirector,
 };
+
+/** El tipo de un libro de Excel, el de la ruta 22 (contrato, sección 19.2). */
+const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+/** Cómo responde la ruta 22: un libro inventado, un error con su detail o un libro que tarda hasta que la prueba lo suelta. */
+export type RespuestaR18 = "libro" | { status: number; detail: string } | "lento";
+
+export interface OpcionesDeLaApi {
+  r18?: RespuestaR18;
+}
 
 /** Dos periodos, para que la cabecera muestre el selector «Periodo» (contrato, sección 15.2). */
 const PERIODOS = { vigente: "2026-1", periodos: ["2026-1", "2025-2"] };
@@ -116,9 +131,12 @@ const PERIODOS = { vigente: "2026-1", periodos: ["2026-1", "2025-2"] };
  * Instala la API simulada para la cuenta dada. Devuelve las rutas pedidas y las que no tenían respuesta, que la prueba
  * exige vacías al final.
  */
-export async function simularApi(page: Page, cuenta: Cuenta) {
+export async function simularApi(page: Page, cuenta: Cuenta, opciones: OpcionesDeLaApi = {}) {
   const pedidas: string[] = [];
   const sinRespuesta: string[] = [];
+  /** La ruta 22 en espera, para las pruebas que miran el botón mientras el libro se arma. */
+  let soltarR18: () => void = () => undefined;
+  const liberaR18 = new Promise<void>((resolver) => (soltarR18 = resolver));
   const responder = (ruta: Route, status: number, cuerpo: unknown) =>
     ruta.fulfill({ status, contentType: "application/json", body: JSON.stringify(cuerpo) });
 
@@ -135,22 +153,36 @@ export async function simularApi(page: Page, cuenta: Cuenta) {
       sinRespuesta.push(clave);
       return responder(ruta, 500, { detail: "Ruta no simulada." });
     }
+    if (clave === "GET /api/resumen-curso/r18.xlsx") {
+      const r18 = opciones.r18 ?? "libro";
+      if (typeof r18 === "object") return responder(ruta, r18.status, { detail: r18.detail });
+      if (r18 === "lento") await liberaR18;
+      return ruta.fulfill({
+        status: 200,
+        headers: {
+          "content-type": XLSX,
+          "content-disposition": `attachment; filename="R018_${url.searchParams.get("asignatura")}_${url.searchParams.get("periodo")}_PROPUESTA.xlsx"`,
+        },
+        body: "PK-libro-inventado",
+      });
+    }
+    const director = cuenta === "director_ambiental";
     const respuestas: Record<string, unknown> = {
-      "GET /api/periodos": PERIODOS,
-      "GET /api/secciones": [seccion701Publicada],
+      "GET /api/periodos": director ? { vigente: "2026-2", periodos: ["2026-2", "2026-1"] } : PERIODOS,
+      "GET /api/secciones": director ? [seccion450004, seccion450002] : [seccion701Publicada],
       "GET /api/cargas": [carga31, cargaRechazada701],
       "GET /api/cargas/31": constancia31,
       "GET /api/cargas/31/indicadores": indicadores31,
       "GET /api/cargas/31/mejora": mejora31,
       "GET /api/resultados": resultados701,
-      "GET /api/avance": avance5643,
+      "GET /api/avance": director ? avanceVacio2026_2 : avance5643,
       // Spec 009, T032. Las rutas 20 y 21 de la coordinación del curso (contrato, sección 16).
-      "GET /api/resumen-curso": resumen5643,
-      "GET /api/resumen-curso/cursos": cursosDeQuimica,
+      "GET /api/resumen-curso": director ? resumen450002 : resumen5643,
+      "GET /api/resumen-curso/cursos": director ? cursosDeAmbiental : cursosDeQuimica,
     };
     if (clave in respuestas) return responder(ruta, 200, respuestas[clave]);
     sinRespuesta.push(clave);
     return responder(ruta, 500, { detail: "Ruta no simulada." });
   });
-  return { pedidas, sinRespuesta };
+  return { pedidas, sinRespuesta, soltarR18: () => soltarR18() };
 }

@@ -8,6 +8,12 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 - Contrato de la spec 016 del Back, propuesta pendiente de la aprobación de Jefferson (T014). La sección 19 de `docs/03-api/contrato.md` fija la ruta 22, `GET /api/resumen-curso/r18.xlsx`, el R-18 propuesto de un curso para la coordinación, con su libro de cinco hojas, sus cabeceras y sus errores 401, 403, 422 y 409, y el campo aditivo `puede_subir` de la ruta 4. El índice `docs/specs/api-contracts.md` suma la ruta 22.
 - `design-system/abet-ulima/MASTER.md` suma las piezas del botón del R-18 de P8 con su aviso de propuesta y de «Subir export» según `puede_subir` en P2, sin ningún token nuevo (T015).
+- P8 «Resumen del curso» ofrece a la coordinación el botón secundario «Descargar el R-18 del curso (propuesta)» (spec 016, US-132). Descarga con `fetch` el libro de la ruta 22 y lo guarda con el nombre de la API o, si no cumple el patrón, con `R018_{asignatura}_{periodo}_PROPUESTA.xlsx`. Mientras el Back lo arma dice «Preparando el R-18…», queda deshabilitado y una región de estado lo anuncia. Un error muestra el `detail` de la API o «El servicio no respondió. Intente de nuevo.», y un aviso aclara que el formato no es la plantilla oficial del R-18 de la carrera.
+- P2 pinta «Subir export» según el campo `puede_subir` de la ruta 4 (US-135), así que la coordinación que dicta una sección puede subir su export sin una segunda cuenta. Si la respuesta no trae el campo, P2 decide con el rol, como hasta ahora.
+
+### Cambiado
+
+- P4 dice a la coordinación que dicta la sección «El R-17 se habilita cuando registre y declare la causa y la acción de cada indicador.», porque declara el análisis ella misma y no espera a un profesor (T045). Una cuenta de coordinación que solo lee la sección sigue viendo el texto de siempre.
 
 ## [0.4.2] - 2026-12-07
 

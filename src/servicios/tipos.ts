@@ -44,6 +44,11 @@ export interface Seccion {
   carga_id: number | null;
   filas_leidas: number | null;
   filas_aceptadas: number | null;
+  /**
+   * Spec 016, US-135. Si la cuenta puede subir un export en esta sección (contrato, sección 19.3). Es opcional para que
+   * un Back anterior no rompa P2, que sin el campo decide con el rol, como hasta la spec 015.
+   */
+  puede_subir?: boolean;
 }
 
 export type EstadoCarga = "EN_CURSO" | "PUBLICADA" | "RECHAZADA" | "REEMPLAZADA";

@@ -243,7 +243,10 @@ export function ResultadoCarga({
                 </button>
                 {/* Si la ruta 13 o la 14 falló, la alerta explica y el texto de «falta declarar» sería falso. */}
                 {indicadores.tipo === "lista" && analisis.tipo === "lista" && (
-                  <p className="mt-1 max-w-prose text-sm text-tinta-suave">{rol === "COORDINADOR" ? R17_COORDINADOR : R17_PROFESOR}</p>
+                  <p className="mt-1 max-w-prose text-sm text-tinta-suave">
+                    {/* Spec 016, T045. Una cuenta COORDINADOR que dicta la sección declara ella misma, y la ruta 14 lo dice con puede_editar. */}
+                    {rol === "COORDINADOR" && !analisis.mejora.puede_editar ? R17_COORDINADOR : R17_PROFESOR}
+                  </p>
                 )}
               </div>
             )

@@ -2,8 +2,9 @@ import { useEffect, useId, useState } from "react";
 import { Espera } from "../componentes/Espera";
 import { Mensaje } from "../componentes/Mensaje";
 import { Titulo } from "../componentes/Titulo";
-import { tarjeta } from "../componentes/estilos";
-import { ErrorApi, listarCursosDelResumen, obtenerResumenCurso } from "../servicios/api";
+import { botonSecundario, tarjeta } from "../componentes/estilos";
+import { descargarR18DelCurso, ErrorApi, listarCursosDelResumen, obtenerResumenCurso } from "../servicios/api";
+import { guardarArchivo } from "../servicios/archivo";
 import { fraccion, meta, porcentaje, porcentajeDeConteos, promedio } from "../servicios/formato";
 import { ROTULO_RESUMEN } from "../servicios/rotulos";
 import type {
@@ -17,9 +18,15 @@ import { COLORES } from "./MisLogros";
 
 // P8 Resumen del curso (spec 009 del Back, US-92 y US-93, BR-RESULTADOS-15). Escribe las cifras de GET /api/resumen-curso
 // tal como llegan, sin recalcularlas, y dibuja las barras con HTML y Tailwind, sin biblioteca de gráficos (J-24). No
-// muestra profesores ni ordena por resultado (BR-RESULTADOS-10 y D-57) y no guarda nada en el navegador.
+// muestra profesores ni ordena por resultado (BR-RESULTADOS-10 y D-57) y no guarda nada en el navegador. Desde la spec 016
+// (US-132) ofrece el botón del R-18 propuesto del curso que tiene a la vista.
 
 const MSG_NO_RESPONDE = "El servicio no respondió. Intente de nuevo.";
+
+/** Spec 016, FR-012. Los textos del botón del R-18, de su espera y de su aviso, pasados por el MASTER.md (sección «Spec 016»). */
+const BOTON_R18 = "Descargar el R-18 del curso (propuesta)";
+const PREPARANDO_R18 = "Preparando el R-18…";
+const AVISO_R18 = "Este formato es una propuesta y no es la plantilla oficial del R-18 de la carrera.";
 
 /**
  * Colores de la barra de dos tramos del curso. Los dos contrastan al menos 3 a 1 con el fondo (criterio 1.4.11 de WCAG), y
@@ -253,6 +260,46 @@ function BloqueDelPi({ indicador }: { indicador: IndicadorDelResumen }) {
   );
 }
 
+/**
+ * Spec 016, US-132. El botón secundario que descarga el R-18 propuesto del curso con la ruta 22. Mientras el Back arma el
+ * libro dice «Preparando el R-18…» y queda deshabilitado, y una región de estado que siempre existe lo dice al lector de
+ * pantalla, porque un botón deshabilitado pierde el foco. Un error escribe el detail de la API debajo del botón y lo deja
+ * habilitado. P8 lo monta con una `key` por periodo y curso, así que otro curso empieza sin el error del anterior.
+ */
+function BotonDelR18({ periodo, asignatura }: { periodo: string; asignatura: string }) {
+  const [armando, setArmando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const idAviso = useId();
+
+  async function descargar() {
+    setArmando(true);
+    setError(null);
+    try {
+      const { blob, nombre } = await descargarR18DelCurso(periodo, asignatura);
+      guardarArchivo(blob, nombre);
+    } catch (e) {
+      setError(mensajeDe(e));
+    } finally {
+      setArmando(false);
+    }
+  }
+
+  return (
+    <div className="mb-6">
+      <button type="button" className={botonSecundario} aria-describedby={idAviso} disabled={armando} onClick={() => void descargar()}>
+        {armando ? PREPARANDO_R18 : BOTON_R18}
+      </button>
+      <p role="status" data-componente="estado-r18" className="sr-only">
+        {armando ? PREPARANDO_R18 : ""}
+      </p>
+      <p id={idAviso} className="mt-2 max-w-prose text-sm text-tinta-suave">
+        {AVISO_R18}
+      </p>
+      {error !== null && <Mensaje tipo="error">{error}</Mensaje>}
+    </div>
+  );
+}
+
 function SelectorDeCurso({ cursos, valor, alCambiar }: { cursos: CursosDelResumen["cursos"]; valor: string | undefined; alCambiar: (c: string) => void }) {
   return (
     <label className="mb-5 flex flex-wrap items-center gap-2 text-sm font-medium">
@@ -317,6 +364,8 @@ export function ResumenCurso({ periodo, asignaturaInicial, alCambiarCurso }: Pro
         : cursos;
   const error = errorResumen ?? (asignaturaInicial === undefined ? errorCursos : null);
   const cargando = periodo !== undefined && !error && !sinCursos && resumen === null;
+  // Spec 016, US-132. El botón del R-18 va con el curso que tiene cifras a la vista, y un curso sin PI no tiene R-18 que pedir.
+  const conBotonR18 = periodo !== undefined && asignatura !== undefined && resumen !== null && !errorResumen && resumen.indicadores.length > 0;
 
   return (
     <>
@@ -336,9 +385,10 @@ export function ResumenCurso({ periodo, asignaturaInicial, alCambiarCurso }: Pro
       {cargando && <Espera>Cargando el resumen del curso…</Espera>}
       {resumen !== null && !errorResumen && (
         <>
-          <p className="mb-6 max-w-prose text-sm text-tinta-suave">
+          <p className={`max-w-prose text-sm text-tinta-suave ${conBotonR18 ? "mb-3" : "mb-6"}`}>
             {`${`${resumen.asignatura.codigo} ${resumen.asignatura.nombre ?? ""}`.trim()}, periodo ${resumen.periodo}`}
           </p>
+          {conBotonR18 && <BotonDelR18 key={`${periodo}-${asignatura}`} periodo={periodo} asignatura={asignatura} />}
           {resumen.indicadores.length === 0 ? (
             <p className="rounded-tarjeta border border-dashed border-borde-campo bg-superficie p-tarjeta font-medium">
               No hay cifras de este curso en este periodo para su cuenta.

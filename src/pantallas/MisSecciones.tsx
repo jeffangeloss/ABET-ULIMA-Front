@@ -159,15 +159,19 @@ export function MisSecciones({ usuario, periodo, conSelector = false, alSubir, a
             const idFalta = `${prefijo}-falta-${s.seccion_id}`;
             const rechazada = s.tiene_plan && s.estado === "SIN_CARGA" ? datos.rechazadas.get(s.seccion_id) : undefined;
             const camino = esProfesor ? caminoDe(s, rechazada !== undefined) : null;
-            // El botón principal es el del paso actual. En el paso 2 lo es «Ver resultado» y «Subir export» queda al lado.
-            const verPrimero = camino !== null && esActual(camino[1]) && s.carga_id !== null;
-            const subir = esProfesor && (
+            // Spec 016, US-135. La ruta 4 dice dónde puede subir la cuenta, y sin el campo (un Back anterior) decide el rol.
+            const puedeSubir = s.puede_subir ?? esProfesor;
+            // El botón principal es el del paso actual. En el paso 2 lo es «Ver resultado» y «Subir export» queda al lado. La
+            // coordinación que dicta la sección no tiene camino, y con su carga publicada «Ver resultado» también es el principal.
+            const verPrimero = s.carga_id !== null && (camino !== null ? esActual(camino[1]) : puedeSubir);
+            const subir = puedeSubir && (
               <button
                 key="subir"
                 type="button"
                 className={verPrimero ? botonSecundario : boton}
                 disabled={!s.tiene_plan}
-                aria-describedby={s.tiene_plan ? idFalta : idSinPlan}
+                // «Lo que falta» solo existe para el profesor, y una descripción que no existe no se enlaza.
+                aria-describedby={s.tiene_plan ? (esProfesor ? idFalta : undefined) : idSinPlan}
                 onClick={() => alSubir(s)}
               >
                 Subir export

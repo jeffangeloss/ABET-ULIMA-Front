@@ -402,3 +402,26 @@ export async function descargarZipDelCurso(periodo: string, asignatura: string):
   }
   return { nombre: nombreDelZip(r.headers.get("content-disposition"), cerrado.periodo, cerrado.asignatura), blob };
 }
+
+/**
+ * Spec 016, US-132. Pide con fetch y credenciales el R-18 propuesto de un curso (ruta 22, contrato, sección 19.2), porque un
+ * enlace directo no muestra el detail de un 409 o de un 403, que llegan como ErrorApi. Lee el cuerpo como blob y el nombre de
+ * Content-Disposition solo si cumple el patrón del .xlsx de la ruta 7. Sin él, el archivo se llama
+ * R018_{asignatura}_{periodo}_PROPUESTA.xlsx. Un 200 que no es un libro de Excel no se entrega como archivo.
+ */
+export async function descargarR18DelCurso(periodo: string, asignatura: string): Promise<LibroDescargado> {
+  const cerrado = { periodo: periodoCerrado(periodo), asignatura: asignaturaCerrada(asignatura) };
+  const r = await pedir(conConsulta("/api/resumen-curso/r18.xlsx", cerrado));
+  if (!(r.headers.get("content-type") ?? "").includes("spreadsheetml")) throw new ErrorApi(r.status, MSG_NO_RESPONDE);
+  let blob: Blob;
+  try {
+    blob = await r.blob();
+  } catch {
+    throw new ErrorApi(r.status, MSG_NO_RESPONDE);
+  }
+  const nombre = /filename="?([^";]*)"?/i.exec(r.headers.get("content-disposition") ?? "")?.[1];
+  return {
+    nombre: nombre !== undefined && NOMBRE_DEL_XLSX.test(nombre) ? nombre : `R018_${cerrado.asignatura}_${cerrado.periodo}_PROPUESTA.xlsx`,
+    blob,
+  };
+}
