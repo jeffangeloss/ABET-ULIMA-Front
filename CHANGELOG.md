@@ -4,6 +4,8 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+## [0.4.4] - 2026-12-07
+
 ### Corregido
 
 - `docs/03-api/contrato.md`, `docs/01-arquitectura/frontend.md` y la guía de Química dicen que la coordinación sube una carga nueva en la sección que dicta (spec 016, BR-ACCESO-17) y que el 422 del R-17 sale por más de seis PI, y el mensaje de COLUMNA_CODIGO_AUSENTE del contrato lleva el nombre en español.
