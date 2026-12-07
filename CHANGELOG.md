@@ -15,6 +15,10 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 - «Preparando R-17…» de P4 ahora llega al lector de pantalla por una región `aria-live` que siempre existe, como la del .zip de P7 pero sin `role="status"`, que P4 ya usa en sus avisos, y el enlace deja `aria-busy`, que le permitía al lector callar el cambio. Mientras se arma el libro, el enlace se ve como el botón deshabilitado del sistema (fondo gris, texto `tinta-suave` y cursor de no permitido) en vez de seguir con el color institucional. Lo encontró la revisión de los cambios de pantalla de la 0.4.1 con `ui-con-nombre`, `ui-ux-pro-max` y el `MASTER.md`.
 
+### Pruebas
+
+- Las pruebas e2e se ponen al día con el producto, sin tocar `src/`. `e2e/humo.spec.ts` espera en B29 y B34 del R-17 el formato actual («PI 5.1 · Oportunidad de mejora» y el texto en la línea siguiente). `e2e/humo_csv.spec.ts` declara el análisis por indicador antes de descargar el R-17, acepta la pregunta de reemplazo de la sección 410 y se salta el caso de docente411 si el archivo de contraseñas no la trae. `playwright.config.ts` corre `humo_csv` después de `humo` (proyectos con dependencia), porque los dos suben a la sección 410. `e2e/comun.ts` busca los exports en `ABET-ULIMA-Back/tests/datos_inventados`, también desde una copia en `wt/`.
+
 ## [0.4.1] - 2026-12-06
 
 ### Cambiado

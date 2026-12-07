@@ -11,6 +11,9 @@ import { defineConfig } from "@playwright/test";
 const PUERTO_VISUAL = Number(process.env.PUERTO_VISUAL ?? 5199);
 const VISTA_PREVIA = (process.env.URL_FRONT ?? "").startsWith("https://");
 
+// e2e/humo.spec.ts y e2e/humo_csv.spec.ts suben los dos a la sección 410. El orden de los archivos no lo fija Playwright,
+// así que el proyecto «csv» depende del «humo»: humo.spec.ts corre primero sobre la API recién arrancada y humo_csv
+// acepta después la pregunta de reemplazo. Para correr solo el de texto sobre una API recién arrancada, --no-deps.
 export default defineConfig({
   testDir: "./e2e",
   timeout: 60_000,
@@ -25,6 +28,11 @@ export default defineConfig({
         reuseExistingServer: false,
         timeout: 60_000,
       },
+  projects: [
+    { name: "humo", testMatch: /humo\.spec\.ts$/ },
+    { name: "csv", testMatch: /humo_csv\.spec\.ts$/, dependencies: ["humo"] },
+    { name: "otros", testIgnore: /humo(_csv)?\.spec\.ts$/ },
+  ],
   use: {
     baseURL: process.env.URL_FRONT ?? "http://localhost:5173",
     browserName: "chromium",
