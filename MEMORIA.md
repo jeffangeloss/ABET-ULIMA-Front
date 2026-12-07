@@ -13,9 +13,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-07
-- **Rama de trabajo**: `fix/subida-resumen-y-aviso-sin-declarar` desde `develop` (8067814)
+- **Rama de trabajo**: `fix/consejo-rechazo-por-niveles` desde `develop` (02e4e37)
 - **Versión publicada**: 0.4.1, con el tag `v0.4.1` sobre 311cfe7 de `main`, en Production de Vercel desde el 2026-12-06 a las 14:38 (el Back desde las 14:23)
-- **Último cambio**: seis arreglos de la ronda 2 de revisión en P3, P4 y P8 (rama `fix/subida-resumen-y-aviso-sin-declarar`, en «Sin publicar»; entrada del 2026-12-07 01:30). Antes: el segundo 401 con P4 retenida y el 401 tardío tras «Salir» ya no pierden el texto ni ponen el aviso, y P4 no dice «falta declarar» si la ruta 13 o la 14 falla (rama `fix/sesion-vencida-y-aviso-r17`, en «Sin publicar»). Antes: «Preparando R-17…» de P4 llega al lector de pantalla por una región `aria-live` y el enlace ocupado se ve deshabilitado (rama `fix/preparando-r17-accesible`, en «Sin publicar»)
+- **Último cambio**: consejo de nivel por fila para la carga RECHAZADA con filas aceptadas (rama `fix/consejo-rechazo-por-niveles`, en «Sin publicar»; entrada del 2026-12-07 01:45). Antes: seis arreglos de la ronda 2 de revisión en P3, P4 y P8 (rama `fix/subida-resumen-y-aviso-sin-declarar`, en «Sin publicar»; entrada del 2026-12-07 01:30). Antes: el segundo 401 con P4 retenida y el 401 tardío tras «Salir» ya no pierden el texto ni ponen el aviso, y P4 no dice «falta declarar» si la ruta 13 o la 14 falla (rama `fix/sesion-vencida-y-aviso-r17`, en «Sin publicar»). Antes: «Preparando R-17…» de P4 llega al lector de pantalla por una región `aria-live` y el enlace ocupado se ve deshabilitado (rama `fix/preparando-r17-accesible`, en «Sin publicar»)
 - **En curso**: el uso de la 0.4.1 en la página oficial por la sección 410 de Ambiental desde el lunes 2026-12-07; la contraseña de su profesor ya está asignada en la rama principal de Neon
 - **Siguiente paso**: el humo de Production (`herramientas_neon/comprobar_version_040.sh`, con las contraseñas de Jefferson). Este arreglo sale con la próxima versión, sin publicarse antes del lunes, porque no cambia nada para quien no usa lector de pantalla. Queda para después del 2026-12-12 unir en una sola frase el motivo de una sección que no cabe en la plantilla, que P4 dice «El R-17 de esta sección no cabe en la plantilla.» y P7 «La sección supera las filas de la plantilla del R-17.» (el de P7, en `Avance.tsx`, copia el mensaje del 422 de `abet_carga/r17.py` del Back, que ya no corta por filas)
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-07 01:45 (Lima) · fix/consejo-rechazo-por-niveles · Consejo de nivel para la RECHAZADA con filas aceptadas
+- Quién: agente Implementer (Sonnet) por encargo del líder, sin subagentes
+- Qué cambió: `src/servicios/ayudas.ts` (`queCorregir()` y `MOTIVOS_DE_NIVEL`), `tests/respuestas.ts` (`constanciaRechazadaPorNiveles`), `tests/servicios/ayudas.test.ts`, `tests/pantallas/ResultadoCarga.test.tsx`, `docs/03-api/contrato.md`, `docs/01-arquitectura/frontend.md` y `CHANGELOG.md`. Sin cambio de estilos ni de `ResultadoCarga.tsx`
+- Por qué: el Back 09bc5bc (spec 003, US-36) deja RECHAZADA, sin RECHAZA_CARGA y con filas aceptadas mayores que 0, la carga de niveles calificados todos inválidos con filas sin nota; `queCorregir()` no daba consejo. Cambio de interfaz chico: se leyó el MASTER.md y se invocaron `ui-con-nombre` y `ui-ux-pro-max`; el texto reutiliza los de `QUE_CORREGIR_FILA`
+- Lo que debe hacer, cómo se probó: pruebas rojas antes del cambio (2 fallos) y verdes después: el consejo une NIVEL_FUERA_DE_ESCALA y NIVEL_NO_NUMERICO sin repetir, y P4 muestra la tabla de 3 rechazos, el aviso del 5.3, «Qué corregir.» y «Subir otro archivo», que llama a `alSubirOtro`
+- Lo que no debe hacer, cómo se probó: sin rechazos de nivel (CODIGO_VACIO o ninguno) no hay consejo; la RECHAZADA con 0 filas aceptadas sigue con CORREGIR_SIN_FILAS_ACEPTADAS; no hay «Descargar R-17»
+- Correcciones: ninguna
+- Cómo se reporta: esta entrada y `CHANGELOG.md`. Commit local sin empujar y sin PR
+- Pendiente y siguiente paso: el consejo solo cubre los motivos de nivel; si el Back deja pasar esa constancia con otro motivo de fila, no hay consejo y queda el mensaje de la API
 
 ### 2026-12-07 01:30 (Lima) · fix/subida-resumen-y-aviso-sin-declarar · Seis arreglos de P3, P4 y P8 de la ronda 2
 - Quién: agente Implementer (Sonnet) por encargo del líder, sin subagentes; los hallazgos h0, h4, h5, h7, h8, h9, h10 y h11 vienen de verificadores del líder, que los reprodujeron antes de pasarlos. Lo decidido sin Jefferson, revisable: el texto literal del aviso de h10 lo fijó el líder («Tiene cambios sin declarar. El R-17 sale con la declaración anterior hasta que pulse Guardar declaración.») y el aviso usa el `Mensaje` de tipo aviso existente; ningún estilo ni componente nuevo (`MASTER.md` respetado; `ui-con-nombre` y `ui-ux-pro-max` invocadas antes de tocar pantalla). Decidido sin Jefferson, revisable: h0 sin el texto propio que proponía el verificador para el status 0, solo el vaciado del campo.

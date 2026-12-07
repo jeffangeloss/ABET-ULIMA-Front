@@ -106,6 +106,9 @@ export const QUE_CORREGIR_FILA: ReadonlyMap<string, string> = new Map([
   ["CODIGO_INVALIDO", "Algunos códigos no tienen 8 cifras. Revise la columna Username o Student ID."],
 ]);
 
+/** Motivos RECHAZA_FILA de nivel que dan consejo a una carga RECHAZADA con filas aceptadas (Back 09bc5bc, US-36). */
+const MOTIVOS_DE_NIVEL: readonly string[] = ["NIVEL_FUERA_DE_ESCALA", "NIVEL_NO_NUMERICO"];
+
 /**
  * Spec 008, US-77. Parte de la tabla de J-43 para los avisos (propuesta). Devuelve null cuando el aviso no trae el PI
  * que el consejo nombra.
@@ -162,7 +165,11 @@ export function queCorregir(constancia: Constancia, rol: Rol): string | null {
     return consejo({ pi: deCarga.pi, asignatura, numero, periodo, rol });
   }
   if (constancia.filas_leidas > 0 && constancia.filas_aceptadas === 0) return CORREGIR_SIN_FILAS_ACEPTADAS;
-  return null;
+  // Back 09bc5bc (US-36). Con filas aceptadas, la carga RECHAZADA sin RECHAZA_CARGA es la de niveles todos inválidos y
+  // filas sin nota: el consejo es el de los rechazos de nivel por fila, que ya existen en QUE_CORREGIR_FILA.
+  const deNivel = new Set(constancia.rechazos.map((r) => r.motivo).filter((m) => MOTIVOS_DE_NIVEL.includes(m)));
+  const consejos = [...deNivel].flatMap((m) => QUE_CORREGIR_FILA.get(m) ?? []);
+  return consejos.length === 0 ? null : consejos.join(" ");
 }
 
 /**
