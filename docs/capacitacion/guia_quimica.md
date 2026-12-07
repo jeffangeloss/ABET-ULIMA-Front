@@ -51,7 +51,7 @@ Cada sección aparece en una tarjeta con su asignatura, su número y su periodo,
 ### 2.3 Subir el archivo en P3
 
 1. En la tarjeta de su sección, pulse «Subir export».
-2. Lea el recuadro «Antes de subir». Resume lo que el archivo debe traer, como un nivel entero de 1 a 4 por estudiante y la columna Username sin cambios.
+2. Lea el recuadro «Antes de subir». Resume lo que el archivo debe traer, como un nivel entero de 1 a 4 por estudiante y la columna Username (Nombre de usuario si Blackboard está en español) sin cambios.
 3. Pulse «Elegir archivo» y elija el archivo que nombra su tarjeta.
 4. Pulse «Subir» y espere a que el sistema termine.
 

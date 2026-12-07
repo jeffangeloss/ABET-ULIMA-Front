@@ -115,6 +115,38 @@ describe("US-118, guía del profesor de Ambiental verificada contra el Front y e
     expect(antes).not.toMatch(/otro puntaje máximo/);
   });
 
+  it("La guía explica de la rúbrica a las columnas, con el nivel como número y las columnas de cada curso", () => {
+    const seccionRubrica = seccion(guia, /rúbrica a las columnas/i);
+    expect(seccionRubrica, "falta la sección «De la rúbrica a las columnas»").not.toBe("");
+    // Los cuatro niveles de la hoja y el número que se escribe, en ese orden.
+    const niveles = [["No Satisfactorio", 1], ["En Proceso", 2], ["Satisfactorio", 3], ["Sobresaliente", 4]] as const;
+    for (const [nivel, numero] of niveles) {
+      expect(seccionRubrica, `falta el nivel ${nivel}`).toMatch(new RegExp(`\\| ${nivel} \\| ${numero} \\|`));
+    }
+    // La tabla por curso de la sección 5 de columnas_blackboard_2026_2.md, con el PI de cada rúbrica en la columna que ya valida el lector.
+    const porCurso: Record<string, string[]> = {
+      "450001": ["2.1", "2.2", "7.1", "7.2"],
+      "450002": ["4.1", "4.2", "4.3", "5.1", "5.2", "5.3"],
+      "450003": ["1.1", "1.2", "1.3"],
+      "450004": ["6.1", "6.2"],
+      "450046": ["1.1", "1.2", "1.3"],
+    };
+    for (const [curso, pis] of Object.entries(porCurso)) {
+      const fila = seccionRubrica.split("\n").find((l) => l.startsWith(`| ${curso} |`)) ?? "";
+      expect(fila, `falta la fila del curso ${curso}`).not.toBe("");
+      const columnas = Array.from(fila.matchAll(/`(ABET SO[^`]+)`/g), (m) => m[1]);
+      expect(columnas).toEqual(pis.map((pi) => `ABET SO${pi}`));
+      for (const columna of columnas) expect(comoLoExporta(columna).match(ENCABEZADO_DE_PI), `el lector rechaza «${columna}»`).not.toBeNull();
+    }
+    // El nombre en español del export, y los tres de «Antes de subir» dicen lo mismo que esta guía.
+    expect(guia).toContain("`Nombre de usuario`");
+    expect(guia).toContain("`[Puntos totales: 4 Puntuación]`");
+    expect(guia).toContain("Username (Nombre de usuario si Blackboard está en español)");
+    // Sin datos de personas: la sección no trae un código de estudiante ni un correo.
+    expect(seccionRubrica.match(/(?<!\d)\d{8}(?!\d)/g) ?? []).toEqual([]);
+    expect(seccionRubrica).not.toMatch(/@/);
+  });
+
   it("La guía no trae datos reales", () => {
     expect(guia, "falta docs/capacitacion/guia_ambiental.md").not.toBe("");
     const correos = guia.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g) ?? [];

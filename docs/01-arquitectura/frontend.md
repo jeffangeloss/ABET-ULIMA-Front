@@ -391,7 +391,7 @@ Antes del campo de archivo, P3 muestra el apartado «Antes de subir» (propuesta
 2. «El nombre de cada columna es ABET SO y el código del PI, con un espacio y el corchete que agrega Blackboard. No lleve guion ni palabras entre el código y el corchete.»
 3. «La columna es de tipo puntos, con 4 puntos, y cada estudiante lleva una nota entera de 1 a 4.»
 4. «Si un estudiante no tiene nota, deje su celda vacía y no escriba 0. Un 0 o una nota fuera de 1 a 4 deja fuera la fila completa de ese estudiante.»
-5. «Conserve la columna Username y no cambie el nombre de las columnas.»
+5. «Conserve la columna Username (Nombre de usuario si Blackboard está en español) y no cambie el nombre de las columnas.»
 6. «Suba el export completo del Centro de calificaciones sin cambiarle el nombre, porque la hoja o el nombre que le pone Blackboard indican la sección.»
 
 Las seis son propuestas que siguen el valor provisional de D-43, D-06 y D-04. El apartado sale solo de la prop `seccion`, no cambia al elegir un archivo y no hace ninguna petición antes de «Subir». Si `Seccion.pi` llega vacío, P3 omite la primera línea y conserva las otras cinco. En el modo reemplazo, P3 conserva «Reemplaza a la carga 7, la publicada de esta sección.» y suma en un párrafo propio «Si la carga nueva queda rechazada, la carga 7 sigue publicada.» (propuesta), con el número de la carga que reemplaza.
@@ -404,7 +404,7 @@ En una carga RECHAZADA, P4 conserva el mensaje de la API sin reescribirlo y suma
 | --- | --- |
 | PI_DEL_PLAN_AUSENTE | «Revise en Blackboard que cada PI del plan de esta sección tenga su columna, y cree o renombre la del PI 5.2 como ABET SO5.2. Después exporte otra vez y suba el archivo nuevo.» |
 | PI_REPETIDO | «Deje en Blackboard una sola columna del PI 5.1, exporte otra vez y suba el archivo nuevo.» |
-| COLUMNA_CODIGO_AUSENTE | «Exporte otra vez el Centro de calificaciones completo, que trae la columna Username, y suba ese archivo.» |
+| COLUMNA_CODIGO_AUSENTE | «Exporte otra vez el Centro de calificaciones completo, que trae la columna Username (Nombre de usuario si Blackboard está en español), y suba ese archivo.» |
 | ARCHIVO_SIN_FILAS | «Exporte otra vez el Centro de calificaciones de la sección con sus estudiantes y suba ese archivo.» |
 | SIN_CALIFICACIONES | «Registre en Blackboard el nivel de cada estudiante en las columnas de los PI del plan, exporte otra vez y suba el archivo nuevo.» |
 | SECCION_NO_COINCIDE, profesor | «Exporte el Centro de calificaciones de 450002, sección 410, o suba este archivo en la sección que le corresponde.» |
@@ -483,7 +483,7 @@ En P2, el profesor sin secciones en el periodo elegido lee «No tiene secciones 
 | Lista vacía de P2, P5, P6 y P7 | «El curso no tiene secciones en este periodo.» |
 | Botón de P7, título de P7 y página de llegada | «Avance del registro del curso» |
 
-La coordinación del curso no ve «Subir export» en ninguna sección, porque `permisos.puede_subir()` no le deja una carga nueva, y P4 le da el mismo consejo de la coordinación de la carrera para SECCION_NO_COINCIDE, que remite al profesor de la sección.
+La coordinación del curso ve «Subir export» en las secciones que dicta, según el campo `puede_subir` de la ruta 4 (spec 016, BR-ACCESO-17), y no lo ve en las que dicta otra persona. P4 le da el mismo consejo para SECCION_NO_COINCIDE que a la coordinación de la carrera, neutro para la que dicta y la que no: «Exporte el Centro de calificaciones de esa sección y súbalo. Si la sección no es suya, pida a su profesor que lo suba.»
 
 ### 12.3 «Qué corregir» en una carga con filas rechazadas (US-77)
 

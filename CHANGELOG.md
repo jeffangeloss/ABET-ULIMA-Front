@@ -6,10 +6,13 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Corregido
 
+- Los textos de «Antes de subir» (P3) y de «Qué corregir» (P4) que nombran la columna Username o Student ID dicen también su nombre en español, «Username (Nombre de usuario si Blackboard está en español)» y «Username o Student ID (Nombre de usuario o ID de estudiante si Blackboard está en español)», porque el Back lee el export de Blackboard en español (spec 016).
+- `docs/01-arquitectura/frontend.md` ya no dice que la coordinación del curso no ve «Subir export»: lo ve en las secciones que dicta, según `puede_subir`.
 - El consejo de SECCION_NO_COINCIDE de P4 para la coordinación ya no manda al profesor a quien dicta la sección. Dice «Exporte el Centro de calificaciones de esa sección y súbalo. Si la sección no es suya, pida a su profesor que lo suba.», que sirve a la coordinación que dicta y a la que no (revisión de la spec 016).
 
 ### Agregado
 
+- `docs/capacitacion/guia_ambiental.md` suma la sección «De la rúbrica a las columnas», con los cuatro niveles de la rúbrica y el número que se escribe en cada columna, y las columnas `ABET SO<PI>` de cada curso de 2026-2.
 - Contrato de la spec 016 del Back, propuesta pendiente de la aprobación de Jefferson (T014). La sección 19 de `docs/03-api/contrato.md` fija la ruta 22, `GET /api/resumen-curso/r18.xlsx`, el R-18 propuesto de un curso para la coordinación, con su libro de cinco hojas, sus cabeceras y sus errores 401, 403, 422 y 409, y el campo aditivo `puede_subir` de la ruta 4. El índice `docs/specs/api-contracts.md` suma la ruta 22.
 - `design-system/abet-ulima/MASTER.md` suma las piezas del botón del R-18 de P8 con su aviso de propuesta y de «Subir export» según `puede_subir` en P2, sin ningún token nuevo (T015).
 - P8 «Resumen del curso» ofrece a la coordinación el botón secundario «Descargar el R-18 del curso (propuesta)» (spec 016, US-132). Descarga con `fetch` el libro de la ruta 22 y lo guarda con el nombre de la API o, si no cumple el patrón, con `R018_{asignatura}_{periodo}_PROPUESTA.xlsx`. Mientras el Back lo arma dice «Preparando el R-18…», queda deshabilitado y una región de estado lo anuncia. Un error muestra el `detail` de la API o «El servicio no respondió. Intente de nuevo.», y un aviso aclara que el formato no es la plantilla oficial del R-18 de la carrera.

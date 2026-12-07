@@ -17,7 +17,9 @@ Todos los ejemplos usan datos inventados. El correo docente.ambiental@example.in
 3. El nombre no lleva guiones ni palabras entre el código y el corchete, porque el lector reconoce la columna por el código al comienzo del nombre. Un nombre como `PI 2.1 Proyecto` o `ABET-SO5.1` no es reconocido, y su columna queda fuera de la medición.
 4. La columna es de tipo puntos, con 4 puntos, y se califica con notas de 1 a 4, un entero por estudiante.
 5. Si un estudiante no tiene nota, su celda va vacía y nunca con 0. Un 0 o una nota fuera de 1 a 4 deja fuera la fila completa del estudiante, también de los otros PI. Una nota mayor que 4, como las de una escala de 20 o de 100, se rechaza en su fila.
-6. La columna Username se conserva sin cambios, con el código del estudiante, por ejemplo 99000001.
+6. La columna Username (Nombre de usuario si Blackboard está en español) se conserva sin cambios, con el código del estudiante, por ejemplo 99000001.
+
+La sección 4 explica qué PI lleva cada curso y qué número se escribe en cada columna.
 
 Si el plan tiene un PI sin columna, el export completo se rechaza con el mensaje «Falta la columna del PI 5.2 que el plan de medición pide para esta sección.» y la pantalla «Resultado de la carga» agrega «Qué corregir.» con la indicación «Revise en Blackboard que cada PI del plan de esta sección tenga su columna». Cuando el rechazo empieza con esas palabras, se revisa primero el nombre de la columna, con las reglas de arriba: el código del PI, el espacio y el corchete, sin guion. Después de corregir la columna, se exporta otra vez y se sube el archivo nuevo.
 
@@ -73,3 +75,30 @@ Las reglas de Ambiental siguen en borrador, así que el R-17 sale PROVISIONAL. L
 ### 3.6 Salir
 
 Se pulsa «Salir» al terminar, sobre todo en una computadora compartida.
+
+## 4. De la rúbrica a las columnas
+
+En 2026-2 cada profesor mide con una columna por PI. El instrumento es la rúbrica nativa de cada SO, en las hojas Base, Inicial, Refuerzo y Logrado, donde cada fila de la rúbrica corresponde a un PI. Cada fila pasa a ser una columna `ABET SO` con el código del PI, de 4 puntos, y el nivel que el profesor elige en la hoja del estadío de su curso se escribe como número.
+
+| Nivel elegido en la hoja del estadío | Número en la columna |
+|---|---|
+| No Satisfactorio | 1 |
+| En Proceso | 2 |
+| Satisfactorio | 3 |
+| Sobresaliente | 4 |
+
+El mismo número no describe lo mismo en todos los estadíos. Un 3 (Satisfactorio) corresponde al Nivel 2 de la hoja Base en Inicial, al Nivel 3 en Refuerzo y al Nivel 4 en Logrado. El sistema guarda solo el número de 1 a 4.
+
+Cada SO trae todos sus PI como filas, iguales en las cuatro hojas, y el curso mide todos los PI de cada SO que dicta. La hoja y las columnas de cada curso son las siguientes.
+
+| Curso | Estadío | Rúbricas y hoja | Columnas |
+|---|---|---|---|
+| 450001 | Inicial | SO2 y SO7, hoja Inicial | `ABET SO2.1`, `ABET SO2.2`, `ABET SO7.1`, `ABET SO7.2` |
+| 450002 | Refuerzo | SO4 y SO5, hoja Refuerzo | `ABET SO4.1`, `ABET SO4.2`, `ABET SO4.3`, `ABET SO5.1`, `ABET SO5.2`, `ABET SO5.3` |
+| 450003 | Refuerzo | SO1, hoja Refuerzo | `ABET SO1.1`, `ABET SO1.2`, `ABET SO1.3` |
+| 450004 | Refuerzo | SO6, hoja Refuerzo | `ABET SO6.1`, `ABET SO6.2` |
+| 450046 | Refuerzo | SO1, hoja Refuerzo | `ABET SO1.1`, `ABET SO1.2`, `ABET SO1.3` |
+
+En el curso 450002, la columna `ABET SO4.3` entra al plan cuando el R-17 de seis PI esté en Production.
+
+Si Blackboard está en español, el export trae `Nombre de usuario` en lugar de `Username` y `[Puntos totales: 4 Puntuación]` en lugar de `[Total Pts: 4 Score]`. El sistema reconoce los dos idiomas desde que entra a Production la corrección de la spec 016.
