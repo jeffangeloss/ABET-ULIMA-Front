@@ -149,7 +149,7 @@ En una sección con su carga publicada, pulse «Ver la carga». El sistema abre 
 
 P7 no muestra los datos de contacto de quien dicta cada sección, porque esa decisión sigue pendiente con la Oficina de Calidad. Para avisar a un profesor, la coordinación usa el canal que acuerde con la Oficina de Calidad.
 
-Si se sube el archivo de otra sección, el resultado de esa carga dice a la coordinación «Exporte el Centro de calificaciones de esa sección y súbalo. Si la sección no es suya, pida a su profesor que lo suba.». La coordinación sube solo en la sección que dicta, y en las demás pide el archivo al profesor.
+Si se sube el archivo de otra sección, el resultado de esa carga dice a la coordinación «Exporte el Centro de calificaciones de esa sección y súbalo. Si la sección no es suya, pida a su profesor que lo suba.». La coordinación sube una carga nueva solo en la sección que dicta, y en las demás pide el archivo al profesor. Si la sección ya tiene una carga publicada, la coordinación puede cambiarla desde «Cargas» con «Reemplazar carga», como en 2.7.
 
 ### 4.6 Descargar los R-17 del curso en un .zip
 
