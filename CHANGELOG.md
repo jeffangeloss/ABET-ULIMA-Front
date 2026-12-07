@@ -4,6 +4,8 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+## [0.4.2] - 2026-12-07
+
 ### Corregido
 
 - Una carga RECHAZADA con filas aceptadas, la de niveles calificados todos inválidos con filas sin nota (Back 09bc5bc, spec 003, US-36), ahora recibe en P4 el consejo de nivel por fila en «Qué corregir.», con los textos que ya existían, y muestra su tabla de rechazos, sus avisos y «Subir otro archivo».

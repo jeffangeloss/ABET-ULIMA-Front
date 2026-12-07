@@ -13,9 +13,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-07
-- **Rama de trabajo**: `fix/consejo-rechazo-por-niveles` desde `develop` (02e4e37)
+- **Rama de trabajo**: `chore/version-0.4.2` desde `develop` (a547a85)
 - **Versión publicada**: 0.4.1, con el tag `v0.4.1` sobre 311cfe7 de `main`, en Production de Vercel desde el 2026-12-06 a las 14:38 (el Back desde las 14:23)
-- **Último cambio**: consejo de nivel por fila para la carga RECHAZADA con filas aceptadas (rama `fix/consejo-rechazo-por-niveles`, en «Sin publicar»; entrada del 2026-12-07 01:45). Antes: seis arreglos de la ronda 2 de revisión en P3, P4 y P8 (rama `fix/subida-resumen-y-aviso-sin-declarar`, en «Sin publicar»; entrada del 2026-12-07 01:30). Antes: el segundo 401 con P4 retenida y el 401 tardío tras «Salir» ya no pierden el texto ni ponen el aviso, y P4 no dice «falta declarar» si la ruta 13 o la 14 falla (rama `fix/sesion-vencida-y-aviso-r17`, en «Sin publicar»). Antes: «Preparando R-17…» de P4 llega al lector de pantalla por una región `aria-live` y el enlace ocupado se ve deshabilitado (rama `fix/preparando-r17-accesible`, en «Sin publicar»)
+- **Último cambio**: el número de versión 0.4.2 (entrada del 2026-12-07 02:01). Antes: consejo de nivel por fila para la carga RECHAZADA con filas aceptadas (rama `fix/consejo-rechazo-por-niveles`, en «Sin publicar»; entrada del 2026-12-07 01:45). Antes: seis arreglos de la ronda 2 de revisión en P3, P4 y P8 (rama `fix/subida-resumen-y-aviso-sin-declarar`, en «Sin publicar»; entrada del 2026-12-07 01:30). Antes: el segundo 401 con P4 retenida y el 401 tardío tras «Salir» ya no pierden el texto ni ponen el aviso, y P4 no dice «falta declarar» si la ruta 13 o la 14 falla (rama `fix/sesion-vencida-y-aviso-r17`, en «Sin publicar»). Antes: «Preparando R-17…» de P4 llega al lector de pantalla por una región `aria-live` y el enlace ocupado se ve deshabilitado (rama `fix/preparando-r17-accesible`, en «Sin publicar»)
 - **En curso**: el uso de la 0.4.1 en la página oficial por la sección 410 de Ambiental desde el lunes 2026-12-07; la contraseña de su profesor ya está asignada en la rama principal de Neon
 - **Siguiente paso**: el humo de Production (`herramientas_neon/comprobar_version_040.sh`, con las contraseñas de Jefferson). Este arreglo sale con la próxima versión, sin publicarse antes del lunes, porque no cambia nada para quien no usa lector de pantalla. Queda para después del 2026-12-12 unir en una sola frase el motivo de una sección que no cabe en la plantilla, que P4 dice «El R-17 de esta sección no cabe en la plantilla.» y P7 «La sección supera las filas de la plantilla del R-17.» (el de P7, en `Avance.tsx`, copia el mensaje del 422 de `abet_carga/r17.py` del Back, que ya no corta por filas)
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
@@ -36,6 +36,14 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-07 02:01 (Lima) · chore/version-0.4.2 · Número de versión 0.4.2
+- Quién: agente Implementer por encargo del líder, sin subagentes.
+- Qué cambió: el número de versión pasa a 0.4.2 (`VERSION`) y `CHANGELOG.md` abre «[0.4.2] - 2026-12-07» con lo que estaba en «Sin publicar».
+- Por qué: la 0.4.2 reúne los arreglos de bugs del 2026-12-07. No trae migraciones.
+- Lo que debe hacer, cómo se probó: `npm ci && npm run build && npx vitest run` antes del commit.
+- Lo que no debe hacer, cómo se probó: el commit no cambia código.
+- Pendiente y siguiente paso: el PR «Versión 0.4.2» de `develop` a `main`.
 
 ### 2026-12-07 01:45 (Lima) · fix/consejo-rechazo-por-niveles · Consejo de nivel para la RECHAZADA con filas aceptadas
 - Quién: agente Implementer (Sonnet) por encargo del líder, sin subagentes
