@@ -170,7 +170,7 @@ test("docente410 reemplaza en P5 la carga con error por el export correcto", asy
   expect(libro.subarray(0, 2).toString()).toBe("PK");
   const recuadros = celdasDelLibro(libro, "Cursos de Carrera", ["B29", "B34"]);
   const parrafos = (que: "causa" | "accion") =>
-    ["5.1", "5.2", "5.3"].map((pi) => `${pi} · Oportunidad de mejora. ${TEXTOS_410[pi][que]}`).join("\n");
+    ["5.1", "5.2", "5.3"].map((pi) => `PI ${pi} · Oportunidad de mejora\n${TEXTOS_410[pi][que]}`).join("\n\n");
   expect(recuadros.B29).toBe(parrafos("causa"));
   expect(recuadros.B34).toBe(parrafos("accion"));
   // Con el nombre que fija la API, porque herramientas_neon/revisar_r17.py coteja su sufijo _PROVISIONAL con el título.

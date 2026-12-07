@@ -1,5 +1,5 @@
 import { expect, type BrowserContext, type Page } from "@playwright/test";
-import { mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { inflateRawSync } from "node:zlib";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,9 +16,21 @@ export const VISTA_PREVIA = (process.env.URL_FRONT ?? "").startsWith("https://")
 // registro de llamadas de page.request no muestra. Su respuesta deja la cookie de omisión, que también usa page.request.
 const OMISION = process.env.VERCEL_AUTOMATION_BYPASS_SECRET ?? "";
 
-/** Ruta de un export inventado del Back: la de la variable de entorno o la de tests/datos_inventados/ junto al Front. */
+/**
+ * Ruta de un export inventado del Back: la de la variable de entorno o la de tests/datos_inventados/ de ABET-ULIMA-Back.
+ * Esa carpeta es hermana del Front (../../ABET-ULIMA-Back desde e2e/) o, desde una copia en wt/<copia>/, la que está dos
+ * niveles arriba de la copia (../../../ABET-ULIMA-Back desde e2e/). Si ninguna existe, queda la antigua ../../back/.
+ */
 export function exportInventado(variable: string, nombre: string): string {
-  return process.env[variable] ?? path.resolve(AQUI, "../../back/tests/datos_inventados", nombre);
+  const candidatas = ["../../ABET-ULIMA-Back", "../../../ABET-ULIMA-Back", "../../back"].map((c) =>
+    path.resolve(AQUI, c, "tests/datos_inventados"),
+  );
+  return process.env[variable] ?? path.join(candidatas.find((c) => existsSync(c)) ?? candidatas[2], nombre);
+}
+
+/** Si el archivo de contraseñas trae la del correo (api_local.sh no se la asigna a todos los usuarios de prueba). */
+export function hayClave(correo: string): boolean {
+  return ARCHIVO_CLAVES !== "" && readFileSync(ARCHIVO_CLAVES, "utf8").split("\n").some((l) => l.startsWith(`${correo} `));
 }
 
 export function clave(correo: string): string {
@@ -147,4 +159,28 @@ export function todasLasCeldas(datos: Buffer, hoja: string): Record<string, stri
 /** «81,8 %», como escribe P6 el porcentaje de un decimal. */
 export function porcentajeDeP6(valor: number): string {
   return `${valor.toFixed(1).replace(".", ",")} %`;
+}
+
+/**
+ * Spec 005, J-32. P4 ofrece «Descargar R-17» solo con la declaración del profesor (causa y acción por PI). Si la carga
+ * ya tiene declaración vigente, el enlace ya está y no se declara de nuevo; si no, se llenan los PI con textos inventados.
+ */
+export async function declararSiHaceFalta(page: Page) {
+  const analisis = page.getByRole("region", { name: "Análisis por indicador" });
+  const enlace = page.getByRole("link", { name: "Descargar R-17" });
+  const boton = page.getByRole("button", { name: "Descargar R-17" });
+  await expect(enlace.or(boton)).toBeVisible();
+  if (await enlace.isVisible()) return;
+  const bloques = analisis.locator("[data-pi]");
+  const n = await bloques.count();
+  expect(n, "bloques de PI en «Análisis por indicador»").toBeGreaterThan(0);
+  for (let i = 0; i < n; i++) {
+    const bloque = bloques.nth(i);
+    const pi = await bloque.getAttribute("data-pi");
+    await bloque.getByLabel("Causa probable").fill(`Causa inventada del PI ${pi} para la prueba de humo.`);
+    await bloque.getByLabel("Acción de mejora").fill(`Acción inventada del PI ${pi} para la prueba de humo.`);
+  }
+  await analisis.getByRole("button", { name: "Guardar declaración" }).click();
+  await expect(analisis.getByText(/^Declarado el \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/)).toBeVisible();
+  await expect(enlace).toBeVisible();
 }
