@@ -6,7 +6,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { App } from "../../src/App";
 import { json, simularApi, type Respuesta } from "../ayudas";
-import { cargasDe410, constanciaConError, constanciaVigenteQueReemplaza, seccionPublicada, seccionSinCarga, usuarioProfesor } from "../respuestas";
+import { cargasDe410, constanciaConError, constanciaSinColumna, constanciaVigenteQueReemplaza, seccionPublicada, seccionSinCarga, usuarioCoordinador, usuarioProfesor } from "../respuestas";
 
 const BACK_ANTERIOR = json(404, { detail: "Not Found" });
 const NO_A_SU_CARGO = "La sección no está a su cargo.";
@@ -123,6 +123,63 @@ describe("US-52 · El botón atrás vuelve a la pantalla anterior", () => {
     expect(window.location.hash).toBe("#/cargas/12");
     await atras();
     expect(await titulo("Cargas")).toBeInTheDocument();
+  });
+
+  // Ronda 2, h5. «Subir otro archivo» tras un reemplazo rechazado conserva la carga que se reemplaza; sin ella la
+  // coordinación subiría por la ruta sin reemplaza y recibiría el 403 «La sección no está a su cargo.».
+  it("Subir otro archivo tras un reemplazo rechazado conserva la carga que se reemplaza", async () => {
+    const rechazada = { ...constanciaSinColumna, carga_id: 12 };
+    const { llamadas } = simularApi({
+      "GET /api/sesion": json(200, usuarioCoordinador),
+      "GET /api/secciones": json(200, [seccionPublicada]),
+      "GET /api/cargas": json(200, cargasDe410),
+      "GET /api/cargas/12": json(200, rechazada),
+      "GET /api/cargas/12/indicadores": BACK_ANTERIOR,
+      "POST /api/secciones/1/cargas?reemplaza=11": json(201, rechazada),
+      "POST /api/secciones/1/cargas": json(403, { detail: NO_A_SU_CARGO }),
+    });
+    const u = userEvent.setup();
+    render(<App />);
+    await screen.findByRole("navigation", { name: "Menú principal" });
+    await u.click(menu().getByRole("button", { name: "Cargas" }));
+    const li = (await screen.findByText("Carga 11")).closest("li") as HTMLElement;
+    await u.click(within(li).getByRole("button", { name: "Reemplazar carga" }));
+    await titulo("Subir export");
+    await subirArchivo(u, "sintetico_20262_450002_410.xlsx");
+    await titulo("Resultado de la carga");
+    await u.click(await screen.findByRole("button", { name: "Subir otro archivo" }));
+    await titulo("Subir export");
+    expect(window.location.hash).toBe("#/secciones/1/subir?reemplaza=11");
+    expect(screen.getByText("Reemplaza a la carga 11, la publicada de esta sección.")).toBeInTheDocument();
+    await subirArchivo(u, "sintetico_20262_450002_410.xlsx");
+    await titulo("Resultado de la carga");
+    const posts = llamadas.filter((l) => l.clave.startsWith("POST /api/secciones"));
+    expect(posts.map((l) => l.clave)).toEqual(["POST /api/secciones/1/cargas?reemplaza=11", "POST /api/secciones/1/cargas?reemplaza=11"]);
+    expect(screen.queryByText(NO_A_SU_CARGO)).toBeNull();
+  });
+
+  it("Subir otro archivo tras una subida normal rechazada no agrega reemplaza", async () => {
+    const { llamadas } = sesion({
+      "POST /api/secciones/2/cargas": json(201, constanciaSinColumna),
+      "GET /api/cargas/8": json(200, constanciaSinColumna),
+      "GET /api/cargas/8/indicadores": BACK_ANTERIOR,
+    });
+    const u = userEvent.setup();
+    await enP2();
+    const sinCarga = (await screen.findAllByRole("listitem"))[1];
+    await u.click(within(sinCarga).getByRole("button", { name: "Subir export" }));
+    await subirArchivo(u, "sintetico_20262_450002_410.xlsx");
+    await titulo("Resultado de la carga");
+    await u.click(await screen.findByRole("button", { name: "Subir otro archivo" }));
+    await titulo("Subir export");
+    expect(window.location.hash).toBe("#/secciones/2/subir");
+    expect(screen.queryByText(/Reemplaza a la carga/)).toBeNull();
+    await subirArchivo(u, "sintetico_20262_450002_410.xlsx");
+    await titulo("Resultado de la carga");
+    expect(llamadas.filter((l) => l.clave.startsWith("POST /api/secciones")).map((l) => l.clave)).toEqual([
+      "POST /api/secciones/2/cargas",
+      "POST /api/secciones/2/cargas",
+    ]);
   });
 
   it("Un fragmento a una carga ajena muestra el 403 de P4", async () => {

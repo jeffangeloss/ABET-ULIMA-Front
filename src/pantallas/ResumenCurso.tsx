@@ -109,7 +109,9 @@ function CifrasDelCursoBloque({ indicador }: { indicador: IndicadorDelResumen })
   if (curso.calificados === 0) {
     return <p className="font-medium text-tinta">Las cargas publicadas no tienen estudiantes calificados.</p>;
   }
-  const sinCarga = `${conteo.sin_dato} ${conteo.sin_dato === 1 ? "sección" : "secciones"} sin carga publicada`;
+  // Sin carga publicada es lo que falta para llegar al total. sin_dato también cuenta las publicadas sin veredicto.
+  const faltantes = conteo.total - conteo.publicadas;
+  const sinCarga = `${faltantes} ${faltantes === 1 ? "sección" : "secciones"} sin carga publicada`;
   return (
     <>
       <ul className="space-y-1">
@@ -122,7 +124,7 @@ function CifrasDelCursoBloque({ indicador }: { indicador: IndicadorDelResumen })
         )}
         {curso.promedio_nivel !== null && <li className="text-tinta">{`Promedio de calificación ${promedio(curso.promedio_nivel)} de 4`}</li>}
         <li className="text-tinta">{`${conteo.en_meta} de ${conteo.publicadas} ${conteo.publicadas === 1 ? "sección publicada" : "secciones publicadas"} en la meta`}</li>
-        {conteo.sin_dato > 0 && <li className="text-tinta">{sinCarga}</li>}
+        {faltantes > 0 && <li className="text-tinta">{sinCarga}</li>}
         {curso.sin_evidencia > 0 && (
           <li className="text-sm text-tinta-suave">
             {curso.sin_evidencia === 1
@@ -311,7 +313,7 @@ export function ResumenCurso({ periodo, asignaturaInicial, alCambiarCurso }: Pro
     cursos === null
       ? []
       : fueraDeLaLista
-        ? [{ codigo: asignatura, nombre: resumen?.asignatura.codigo === asignatura ? resumen.asignatura.nombre : "" }, ...cursos]
+        ? [{ codigo: asignatura, nombre: resumen?.asignatura.codigo === asignatura ? (resumen.asignatura.nombre ?? "") : "" }, ...cursos]
         : cursos;
   const error = errorResumen ?? (asignaturaInicial === undefined ? errorCursos : null);
   const cargando = periodo !== undefined && !error && !sinCursos && resumen === null;
@@ -335,7 +337,7 @@ export function ResumenCurso({ periodo, asignaturaInicial, alCambiarCurso }: Pro
       {resumen !== null && !errorResumen && (
         <>
           <p className="mb-6 max-w-prose text-sm text-tinta-suave">
-            {`${resumen.asignatura.codigo} ${resumen.asignatura.nombre}, periodo ${resumen.periodo}`}
+            {`${`${resumen.asignatura.codigo} ${resumen.asignatura.nombre ?? ""}`.trim()}, periodo ${resumen.periodo}`}
           </p>
           {resumen.indicadores.length === 0 ? (
             <p className="rounded-tarjeta border border-dashed border-borde-campo bg-superficie p-tarjeta font-medium">

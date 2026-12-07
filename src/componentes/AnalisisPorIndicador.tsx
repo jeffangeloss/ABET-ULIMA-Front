@@ -7,6 +7,7 @@ import {
   contarCaracteres,
   MSG_GUARDANDO,
   MSG_NO_GUARDO,
+  MSG_SIN_DECLARAR,
   MSG_TOPE,
   NOTA_DATOS,
   NOTA_RECUADROS,
@@ -172,6 +173,8 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
   const [guardado, setGuardado] = useState<Guardado>({ tipo: "nada" });
   const [declaracion, setDeclaracion] = useState<Declaracion | null>(mejora.declaracion);
   const [declarando, setDeclarando] = useState(false);
+  // El borrador corregido después de declarar: el Back lo marca con borrador_pendiente y un guardado de esta sesión lo enciende.
+  const [sinDeclarar, setSinDeclarar] = useState(mejora.declaracion !== null && mejora.borrador_pendiente);
   const [errorDeclaracion, setErrorDeclaracion] = useState<string | null>(null);
 
   const textosRef = useRef(textos);
@@ -235,6 +238,7 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
         const r = await guardarBorrador(cargaId, cuerpo, { keepalive });
         versionRef.current = r.version;
         rechazadoRef.current = null;
+        setSinDeclarar(true);
         setGuardado({ tipo: "guardado", hora: horaCorta(r.actualizado_en ?? new Date().toISOString()) });
         if (sucioRef.current) programar();
         else avisarRef.current?.(false);
@@ -309,7 +313,7 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
     return () => {
       window.removeEventListener("pagehide", alOcultar);
       // Dejar P4 descarta lo que no se guardó, como pide «Salir» (AD-22). Pulsar otro botón saca antes el foco del campo,
-      // y esa salida ya envía el guardado.
+      // y esa salida ya envía el guardado. «Atrás» del navegador no lo saca, así que App lo hace antes de cambiar la vista.
       limpiarTemporizador();
       avisarRef.current?.(false);
     };
@@ -346,6 +350,7 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
       }
       const d = await declarar(cargaId, versionRef.current);
       setDeclaracion(d);
+      setSinDeclarar(false);
       alDeclarar(d);
     } catch (e) {
       if (e instanceof ErrorApi && e.status === 409 && e.borrador !== null) {
@@ -403,6 +408,7 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
         </Mensaje>
       )}
       {declaracion && <p className="my-2 text-sm font-medium text-tinta">Declarado el {horaDeLima(declaracion.declarada_en)}</p>}
+      {declaracion && sinDeclarar && !declarando && <Mensaje tipo="aviso">{MSG_SIN_DECLARAR}</Mensaje>}
       {datos.indicadores.map((i) => {
         const rotulos = i.tipo_registro ? ROTULOS[i.tipo_registro] : null;
         return (
