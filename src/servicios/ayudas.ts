@@ -78,11 +78,12 @@ export const QUE_CORREGIR: ReadonlyMap<string, (c: Contexto) => string | null> =
   ],
   [
     "SECCION_NO_COINCIDE",
-    // permisos.puede_subir() no deja al coordinador una carga nueva, así que su consejo lo remite al profesor.
+    // Desde la spec 016, la coordinación que dicta la sección también sube, así que su consejo sirve a las dos cuentas:
+    // exportar la sección nombrada y, si no es suya, pedir a su profesor que la suba.
     ({ asignatura, numero, rol }: Contexto) =>
       rol === "COORDINADOR"
-        ? `El archivo no es de ${asignatura}, sección ${numero}. Pida al profesor de esa sección que exporte su Centro ` +
-          "de calificaciones y lo suba otra vez."
+        ? `El archivo no es de ${asignatura}, sección ${numero}. Exporte el Centro de calificaciones de esa sección y súbalo. ` +
+          "Si la sección no es suya, pida a su profesor que lo suba."
         : `Exporte el Centro de calificaciones de ${asignatura}, sección ${numero}, o suba este archivo en la sección que le corresponde.`,
   ],
   [

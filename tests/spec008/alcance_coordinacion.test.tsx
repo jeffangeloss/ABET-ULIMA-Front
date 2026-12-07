@@ -123,7 +123,7 @@ describe("US-71 · Rótulos de la coordinación del curso", () => {
     render(<ResultadoCarga cargaId={8} rol={usuarioCoordinacionCurso.rol} constanciaInicial={constanciaOtraSeccion701} alVolver={vi.fn()} />);
     expect(
       screen.getByText(
-        "Qué corregir. El archivo no es de 5643, sección 701. Pida al profesor de esa sección que exporte su Centro de calificaciones y lo suba otra vez.",
+        "Qué corregir. El archivo no es de 5643, sección 701. Exporte el Centro de calificaciones de esa sección y súbalo. Si la sección no es suya, pida a su profesor que lo suba.",
         { selector: "p" },
       ),
     ).toBeInTheDocument();

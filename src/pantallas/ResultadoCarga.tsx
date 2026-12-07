@@ -16,7 +16,7 @@ import type { Constancia, EstadoCarga, IndicadoresCarga, Mejora, Rol } from "../
 
 interface Props {
   cargaId: number;
-  /** Rol de la sesión, para el consejo de SECCION_NO_COINCIDE del coordinador (spec 007, US-61). */
+  /** Rol de la sesión, para el consejo de SECCION_NO_COINCIDE de la coordinación (spec 007, US-61, y spec 016). */
   rol: Rol;
   /** Constancia que P3 ya recibió con el 201, para no pedirla de nuevo. */
   constanciaInicial?: Constancia;
