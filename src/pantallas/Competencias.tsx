@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Espera } from "../componentes/Espera";
 import { Mensaje } from "../componentes/Mensaje";
 import { SelectorDeProfesor } from "../componentes/SelectorDeProfesor";
@@ -332,6 +332,21 @@ function unirProfesores(a: readonly string[], b: readonly string[]): string[] {
   return Array.from(new Set([...a, ...b])).sort((x, y) => x.localeCompare(y, "es"));
 }
 
+/**
+ * Envuelve un control que puede quitarse del DOM y anota si lo hacía con el foco puesto. React corre la limpieza de layout de un
+ * componente de función que se borra antes de quitar sus nodos, así que en ese instante `document.activeElement` todavía es el
+ * control si lo tenía. Las dependencias son refs estables: la limpieza corre solo al desmontar.
+ */
+function AvisaSiSeQuitaConFoco({ caja, conFoco, children }: { caja: RefObject<HTMLElement | null>; conFoco: { current: boolean }; children: ReactNode }) {
+  useLayoutEffect(() => {
+    conFoco.current = false;
+    return () => {
+      conFoco.current = caja.current?.contains(document.activeElement) === true;
+    };
+  }, [caja, conFoco]);
+  return children;
+}
+
 function SelectorDeCompetencia({
   opciones,
   valor,
@@ -531,8 +546,8 @@ export function Competencias({ periodo, deCurso = false }: Props) {
   const regionRef = useRef<HTMLDivElement | null>(null);
   const filtroRef = useRef<HTMLDivElement | null>(null);
   const competenciaRef = useRef<HTMLSelectElement | null>(null);
-  /** El último elemento que recibió el foco y si estaba dentro de «Profesor»: `SelectorDeProfesor` no dibuja nada sin opciones. */
-  const ultimoFoco = useRef<{ el: Element | null; enProfesor: boolean }>({ el: null, enProfesor: false });
+  /** Verdadero si «Profesor» se quitó del DOM teniendo el foco: `SelectorDeProfesor` no dibuja nada sin opciones. */
+  const quitadoConFoco = useRef(false);
   const idDetalle = useId();
   const idEvolucion = useId();
 
@@ -552,40 +567,11 @@ export function Competencias({ periodo, deCurso = false }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo dependen de estas listas y de las elecciones.
   }, [actual.opciones24, actual.opciones25, competencia, profesor]);
 
-  // Si «Profesor» deja de dibujarse mientras tiene el foco (la lista queda vacía), el foco pasa al select «Competencia» en lugar de
-  // caer al body. No se usa onBlur, porque los navegadores no lo disparan igual al quitar un elemento enfocado.
-  useEffect(() => {
-    const alEnfocar = (e: FocusEvent) => {
-      const el = e.target instanceof Element ? e.target : null;
-      ultimoFoco.current = { el, enProfesor: el !== null && filtroRef.current?.contains(el) === true };
-    };
-    // Si el foco sale de «Profesor» hacia una zona no enfocable no hay `focusin`: la salida se comprueba diferida, porque algunos
-    // navegadores disparan `focusout` también al quitar un elemento enfocado, y entonces el `useLayoutEffect` del commit corre
-    // antes y la comprobación, ya con el elemento desconectado, no hace nada.
-    const temporizadores = new Set<ReturnType<typeof setTimeout>>();
-    const alPerder = (e: FocusEvent) => {
-      const el = e.target instanceof Element ? e.target : null;
-      if (el === null || filtroRef.current?.contains(el) !== true) return;
-      const t = setTimeout(() => {
-        temporizadores.delete(t);
-        if (el.isConnected && filtroRef.current?.contains(document.activeElement) !== true && ultimoFoco.current.el === el) {
-          ultimoFoco.current = { el: null, enProfesor: false };
-        }
-      }, 0);
-      temporizadores.add(t);
-    };
-    document.addEventListener("focusin", alEnfocar);
-    document.addEventListener("focusout", alPerder);
-    return () => {
-      document.removeEventListener("focusin", alEnfocar);
-      document.removeEventListener("focusout", alPerder);
-      temporizadores.forEach(clearTimeout);
-    };
-  }, []);
+  // Si «Profesor» se quita del DOM con el foco puesto (la lista queda vacía), el foco pasa al select «Competencia» en lugar de caer al
+  // body. La decisión no se toma con eventos ni temporizadores sino cuando React quita el selector: ver `AvisaSiSeQuitaConFoco`.
   useLayoutEffect(() => {
-    const { el, enProfesor } = ultimoFoco.current;
-    if (profesores.length > 0 || !enProfesor || el === null || el.isConnected) return;
-    ultimoFoco.current = { el: null, enProfesor: false };
+    if (profesores.length > 0 || !quitadoConFoco.current) return;
+    quitadoConFoco.current = false;
     competenciaRef.current?.focus();
   }, [profesores.length]);
 
@@ -672,7 +658,11 @@ export function Competencias({ periodo, deCurso = false }: Props) {
       {matriz !== null && !sinMapeo && <p className="mb-4 max-w-prose text-sm text-tinta-suave">Cada medición es el nivel de un estudiante en un PI.</p>}
       {!deCurso && (
         <div ref={filtroRef} className="mb-5 flex flex-wrap items-end gap-x-4 gap-y-3">
-          <SelectorDeProfesor opciones={profesores} valor={profesor} alCambiar={elegirProfesor} />
+          {profesores.length > 0 && (
+            <AvisaSiSeQuitaConFoco caja={filtroRef} conFoco={quitadoConFoco}>
+              <SelectorDeProfesor opciones={profesores} valor={profesor} alCambiar={elegirProfesor} />
+            </AvisaSiSeQuitaConFoco>
+          )}
         </div>
       )}
       <p role="status" data-componente="cifras-actualizadas" className="sr-only">

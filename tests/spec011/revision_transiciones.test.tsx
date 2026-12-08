@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { Competencias } from "../../src/pantallas/Competencias";
@@ -247,6 +247,7 @@ describe("P10 · una lista transitoria no provoca cambios en cadena", () => {
     ["con el foco en «Profesor», pasa a «Competencia»", "profesor"],
     ["con el foco en otro control, no se mueve", "otro"],
     ["con el foco ya fuera de «Profesor», en una zona no enfocable, no se mueve y sigue en el body", "body"],
+    ["con la salida de «Profesor» y el 200 vacío en el mismo instante, antes de cualquier temporizador, no se mueve", "carrera"],
   ] as const)("G: la 25 de G3 llega sin docentes y «Profesor» desaparece: %s", async (_nombre, donde) => {
     const enProfesor = donde === "profesor";
     const G3 = "GET /api/resumen-carrera/competencias/evolucion?competencia=G3";
@@ -279,7 +280,19 @@ describe("P10 · una lista transitoria no provoca cambios en cadena", () => {
       expect(document.body).toHaveFocus();
     }
     const enfocado = enProfesor ? filtro() : donde === "otro" ? selector() : document.body;
-    expect(enfocado).toHaveFocus();
+    if (donde !== "carrera") expect(enfocado).toHaveFocus();
+    if (donde === "carrera") {
+      // La carrera: el foco sale de «Profesor» y el 200 vacío retira el selector sin que corra ningún `setTimeout(0)`.
+      expect(filtro()).toHaveFocus();
+      await act(async () => {
+        filtro().blur();
+        soltar25(json(200, g3SinDocentes));
+      });
+      expect(screen.queryByRole("combobox", { name: "Profesor" })).toBeNull();
+      expect(selector()).not.toHaveFocus();
+      expect(document.body).toHaveFocus();
+      return;
+    }
     soltar25(json(200, g3SinDocentes));
     await waitFor(() => expect(screen.queryByRole("combobox", { name: "Profesor" })).toBeNull());
     await pausa();
