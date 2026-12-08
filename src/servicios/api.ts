@@ -96,30 +96,56 @@ let generacionDeSesion = 0;
  * cookies del ingreso. Descartar la respuesta no basta, así que se ordenan las peticiones: las de sesión en curso se registran
  * aquí y `iniciarSesion` espera a que terminen antes de enviar su POST, para que el ingreso nuevo ponga sus cookies al final.
  */
-const sesionesEnCurso = new Set<Promise<unknown>>();
+interface DeSesion {
+  promesa: Promise<unknown>;
+  /** Aborta la petición. Una que no recibió encabezados no aplica sus Set-Cookie. */
+  abortar: () => void;
+}
+const sesionesEnCurso = new Set<DeSesion>();
 
 /** Lo más que el ingreso espera a esas peticiones. Una que se queda colgada no lo retiene más: el POST sale igual a los 8 s. */
 const ESPERA_MAXIMA_SESION_MS = 8_000;
 
-/** Espera a las peticiones de sesión en curso, hasta el tope. Pasado el tope, las colgadas dejan de ordenar el ingreso. */
+/**
+ * Espera a las peticiones de sesión que estaban en curso al empezar, hasta el tope. Al vencer, aborta solo esas (un GET o un DELETE
+ * colgado aún podría borrar con su Set-Cookie las cookies del ingreso nuevo), las saca del conjunto y deja que el POST salga. Lo
+ * registrado después de la instantánea sigue en el conjunto y lo espera el ingreso siguiente.
+ */
 async function esperarSesionesEnCurso(): Promise<void> {
   if (sesionesEnCurso.size === 0) return;
+  const instantanea = [...sesionesEnCurso];
   let temporizador: ReturnType<typeof setTimeout> | undefined;
   const tope = new Promise<"tope">((ok) => {
     temporizador = setTimeout(() => ok("tope"), ESPERA_MAXIMA_SESION_MS);
   });
   try {
-    if ((await Promise.race([Promise.allSettled([...sesionesEnCurso]).then(() => "listas" as const), tope])) === "tope") sesionesEnCurso.clear();
+    const listas = Promise.allSettled(instantanea.map((r) => r.promesa)).then(() => "listas" as const);
+    if ((await Promise.race([listas, tope])) === "tope") {
+      for (const registro of instantanea) {
+        registro.abortar();
+        sesionesEnCurso.delete(registro);
+      }
+    }
   } finally {
     clearTimeout(temporizador);
   }
 }
 
-function registrarDeSesion<T>(pedido: Promise<T>): Promise<T> {
-  sesionesEnCurso.add(pedido);
-  const quitar = () => sesionesEnCurso.delete(pedido);
-  pedido.then(quitar, quitar);
-  return pedido;
+/**
+ * Registra una petición de sesión con su AbortController. Con `callarAborto`, el aborto del tope no rechaza: el cierre de una
+ * sesión vieja que ya no importa no debe mostrar error.
+ */
+function registrarDeSesion<T>(hacer: (senal: AbortSignal) => Promise<T>, callarAborto = false): Promise<T> {
+  const control = new AbortController();
+  const promesa = hacer(control.signal).catch((e: unknown) => {
+    if (control.signal.aborted && callarAborto) return undefined as T;
+    throw e;
+  });
+  const registro: DeSesion = { promesa, abortar: () => control.abort() };
+  sesionesEnCurso.add(registro);
+  const quitar = () => sesionesEnCurso.delete(registro);
+  promesa.then(quitar, quitar);
+  return promesa;
 }
 
 /** La generación de sesión actual, para que quien inicia un cierre pueda saber si un ingreso nuevo llegó antes de que termine. */
@@ -259,11 +285,11 @@ export async function iniciarSesion(correo: string, contrasena: string): Promise
 }
 
 export async function sesionActual(): Promise<Usuario> {
-  return registrarDeSesion(pedir("/api/sesion").then((r) => leer<Usuario>(r)));
+  return registrarDeSesion((signal) => pedir("/api/sesion", { signal }).then((r) => leer<Usuario>(r)));
 }
 
 export async function cerrarSesion(): Promise<void> {
-  await registrarDeSesion(pedir("/api/sesion", { method: "DELETE" }));
+  await registrarDeSesion((signal) => pedir("/api/sesion", { method: "DELETE", signal }), true);
 }
 
 export async function listarSecciones(periodo?: string): Promise<Seccion[]> {

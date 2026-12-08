@@ -117,4 +117,91 @@ describe("revisión de la spec 011. Servicios", () => {
       vi.useRealTimers();
     }
   });
+
+  describe("cuarta vuelta · el tope aborta solo lo que esperaba y las cookies del ingreso nuevo sobreviven", () => {
+    const borrar = () => {
+      document.cookie = "abet_hay_sesion=; max-age=0; path=/"; // el Set-Cookie que borra la cookie compañera
+    };
+
+    /** Una petición de sesión que no termina sola: un aborto la rechaza sin aplicar su Set-Cookie, y soltarla lo aplica. */
+    function colgada() {
+      let soltar: (r: Respuesta) => void = () => undefined;
+      const ruta = (init: RequestInit | undefined) =>
+        new Promise<Respuesta>((ok, falla) => {
+          soltar = ok;
+          init?.signal?.addEventListener("abort", () => falla(new DOMException("Abortada", "AbortError")));
+        }).then((r) => {
+          borrar();
+          return r;
+        });
+      return { ruta, soltar: (r: Respuesta) => soltar(r) };
+    }
+
+    const poner = () => {
+      document.cookie = "abet_hay_sesion=1; path=/";
+      return json(200, usuarioProfesor);
+    };
+
+    it("al vencer el tope se aborta el GET colgado y su Set-Cookie ya no borra la cookie del ingreso nuevo", async () => {
+      vi.useFakeTimers();
+      try {
+        borrar();
+        const get = colgada();
+        simularApi({ "GET /api/sesion": get.ruta, "POST /api/sesion": poner });
+        void sesionActual().catch(() => undefined);
+        const ingreso = iniciarSesion("a@example.invalid", "x");
+        await vi.advanceTimersByTimeAsync(8_000);
+        await ingreso;
+        get.soltar(json(401, { detail: "La sesión venció. Ingrese otra vez." })); // llega tarde: ya está abortada
+        await vi.advanceTimersByTimeAsync(10);
+        expect(cookie()).toBe("abet_hay_sesion=1");
+      } finally {
+        borrar();
+        vi.useRealTimers();
+      }
+    });
+
+    it("un DELETE registrado durante la espera queda en el conjunto y el ingreso siguiente lo espera", async () => {
+      vi.useFakeTimers();
+      try {
+        borrar();
+        const get = colgada();
+        const cierre = colgada();
+        const { llamadas } = simularApi({ "GET /api/sesion": get.ruta, "DELETE /api/sesion": cierre.ruta, "POST /api/sesion": poner });
+        void sesionActual().catch(() => undefined);
+        const primero = iniciarSesion("a@example.invalid", "x");
+        await vi.advanceTimersByTimeAsync(100);
+        void cerrarSesion().catch(() => undefined); // registrado durante la espera, fuera de la instantánea
+        await vi.advanceTimersByTimeAsync(8_000);
+        await primero;
+        const segundo = iniciarSesion("a@example.invalid", "x");
+        await vi.advanceTimersByTimeAsync(10);
+        expect(llamadas.filter((l) => l.clave === "POST /api/sesion")).toHaveLength(1);
+        cierre.soltar(json(204));
+        await segundo;
+        expect(llamadas.filter((l) => l.clave === "POST /api/sesion")).toHaveLength(2);
+        expect(cookie()).toBe("abet_hay_sesion=1");
+      } finally {
+        borrar();
+        vi.useRealTimers();
+      }
+    });
+
+    it("el aborto de un cierre colgado no devuelve error: su sesión vieja ya no importa", async () => {
+      vi.useFakeTimers();
+      try {
+        const cierre = colgada();
+        simularApi({ "DELETE /api/sesion": cierre.ruta, "POST /api/sesion": poner });
+        const saliendo = cerrarSesion();
+        const resultado = saliendo.then(() => "sin error", (e: unknown) => `error ${(e as Error).message}`);
+        const ingreso = iniciarSesion("a@example.invalid", "x");
+        await vi.advanceTimersByTimeAsync(8_000);
+        await ingreso;
+        expect(await resultado).toBe("sin error");
+      } finally {
+        borrar();
+        vi.useRealTimers();
+      }
+    });
+  });
 });
