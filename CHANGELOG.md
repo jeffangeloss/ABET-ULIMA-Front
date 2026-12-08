@@ -9,6 +9,10 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 - La sección 17.6 del contrato fija los mensajes 422 y los valores nulos de las rutas 23 a 25 que implementó el Back en T030 a T032 de la spec 011.
 - Contrato propuesto de las rutas 23 a 25 y ADR-011 para la evolución del curso y las competencias por estadío con filtro de profesor en P9 y P10 (spec 011).
 
+### Corregido
+
+- La guía de Ambiental 2026-2 describe la exportación CSV, la validación de columnas y filas, la confirmación de sección, el reemplazo de una carga y la declaración para descargar el R-17 en la versión 0.4.4.
+
 ## [0.4.4] - 2026-12-07
 
 ### Corregido

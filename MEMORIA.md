@@ -12,14 +12,14 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-07
-- **Rama de trabajo**: `feat/011-historico-y-competencias` desde `develop` (`ac08367`)
-- **Versión publicada**: 0.4.4, con el Front en Production sobre `7c8c5d8` y el tag `v0.4.4` creado por el flujo Release el 2026-12-07.
-- **Último cambio**: la sección 17.6 del contrato fija lo que la implementación de las rutas 23 a 25 decidió (entrada del 2026-12-07 22:28).
+- **Fecha**: 2026-12-08
+- **Rama de trabajo**: `feat/011-historico-y-competencias` desde `develop`, con `develop` (`f27389b`) fusionada el 2026-12-08
+- **Versión publicada**: 0.4.4, con el tag `v0.4.4` en `main` (7c8c5d8, PR #68). Las notas de lanzamiento registran el despliegue del Front el 2026-12-07 a las 18:04 (Lima).
+- **Último cambio**: la fusión de `develop` con la guía de Ambiental (PR #70), que quita el choque del PR #69 (entrada del 2026-12-08 09:31). Antes: la sección 17.6 del contrato fija lo que la implementación de las rutas 23 a 25 decidió (entrada del 2026-12-07 22:28).
 - **En curso**: PR borrador de T011 y T012 hacia `develop` (contrato de las rutas 23 a 25, ADR-011 y arquitectura de P9 y P10), sin fusionar antes del 2026-12-12 (J-56 y J-81).
 - **Siguiente paso**: P9 y P10 (T040 a T045), según J-77 y T054, ahora que el Back tiene T020 a T032 en `feat/011-historico-y-competencias`. Queda para después del 2026-12-12 unir en una sola frase el motivo de una sección que no cabe en la plantilla, que P4 dice «El R-17 de esta sección no cabe en la plantilla.» y P7 «La sección supera las filas de la plantilla del R-17.»
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson. D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad. Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back). El entrenamiento de IA del equipo de Vercel queda pendiente de que Jefferson lo desactive en Team Settings, Data Preferences (T070 del Back). D-32, D-38, D-59, D-60 y J-114 conservan sus valores provisionales.
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main`, PR #46, sin migraciones y con la rama principal de Neon en V1_11)
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.4.4, con el tag `v0.4.4` en `main`, 2a96419, PR #88).
 
 ## Plantilla de una entrada
 
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-08 09:31 (Lima) · feat/011-historico-y-competencias · Fusión de develop con la guía de Ambiental
+- Quién: el orquestador, sin subagentes.
+- Qué cambió: la rama de la 011 recibe `develop` (`f27389b`), con la guía de Ambiental de la 0.4.4 y su prueba (PR #70). El choque de `MEMORIA.md` y `CHANGELOG.md` se resuelve con las entradas de las dos ramas en orden de hora y con «Agregado» y «Corregido» en «Sin publicar».
+- Por qué: GitHub marcaba en conflicto el PR borrador #69, que con el choque no mostraba el check `pruebas`.
+- Lo que debe hacer, cómo se probó: `bash scripts/preflight.sh --staged` y las pruebas de Vitest de `tests/spec013/` pasan sobre la fusión.
+- Lo que no debe hacer, cómo se probó: no queda ninguna marca de conflicto (`grep`) y `git diff --check` pasa. Frente a `develop`, el diff sigue tocando solo los documentos de la 011, `MEMORIA.md` y `CHANGELOG.md`.
+- Correcciones: ninguna.
+- Cómo se reporta: PR borrador #69.
+- Pendiente y siguiente paso: P9 y P10 (T040 a T045), sin fusionar antes del 2026-12-12.
+
 ### 2026-12-07 22:28 (Lima) · feat/011-historico-y-competencias · Contrato de las rutas 23 a 25 tras su implementación
 - Quién: el orquestador, a partir del código de T030 a T032 del Back (`b2ee37e`), que escribió Codex y aprobó un revisor de Claude Pro.
 - Qué cambió: la sección 17.6 de `docs/03-api/contrato.md` pasa de detalles pendientes a detalles que fijó la implementación. Recoge los cuatro mensajes 422 en `detail`, los metadatos de carrera y competencia en las respuestas vacías de las rutas 24 y 25 y el `so` nulo de una competencia con varios SO.
@@ -46,6 +56,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: ninguna.
 - Cómo se reporta: PR borrador #69 y `CHANGELOG.md`.
 - Pendiente y siguiente paso: P9 y P10 (T040 a T045) después del martes a las 05:00, con las skills de UI y el MASTER.md, sin fusionar antes del 2026-12-12.
+
+### 2026-12-07 20:33 (Lima) · docs/guia-ambiental-044 · Guía de Ambiental para la versión 0.4.4
+- Quién: Codex (`codex-guia-ambiental-044`) corrigió la guía, el orquestador actualizó la aserción de la spec 013 sobre el PI 4.3 y una frase del rechazo de la declaración, y Claude Pro revisó el cambio.
+- Qué cambió: `docs/capacitacion/guia_ambiental.md` documenta las columnas, el CSV, la confirmación de sección, el reemplazo y la declaración del R-17, y `tests/spec013/guia_del_profesor_ambiental.test.ts` exige la frase nueva del PI 4.3.
+- Por qué: los 12 hallazgos del auditor del humo local de la 0.4.4, que cotejó la guía con el código antes de que los profesores de Ambiental suban su export.
+- Lo que debe hacer, cómo se probó: `bash scripts/preflight.sh` pasa. En el Back, `pytest -q tests/test_lector.py tests/test_validacion.py` pasa 385 pruebas. Vitest pasa los 5 casos de la guía y 692 pruebas en total; las 2 que faltan piden `dist/`, porque la corrida local no hizo `npm run build`.
+- Lo que no debe hacer, cómo se probó: `git diff --check` pasa y el diff toca solo la guía, su prueba, `MEMORIA.md` y `CHANGELOG.md`. La guía conserva 0 rayas largas, usa códigos inventados y conserva el párrafo sobre intentos sin calificar.
+- Correcciones: el PI 4.3 depende del plan de medición de la base y no de la versión, así que la aserción de la spec 013 cambia con la guía. La revisión pidió decir que la pantalla muestra el mensaje del conjunto de reglas, en lugar de nombrar el código 409.
+- Cómo se reporta: «Sin publicar» de `CHANGELOG.md` e informe a Lanzamiento.
+- Pendiente y siguiente paso: el PR hacia `develop`. Solo cambia documentos y una prueba, así que no cambia lo que ven los profesores de Química en la vista previa.
 
 ### 2026-12-07 18:02 (Lima) · feat/011-historico-y-competencias · Contrato y arquitectura de la spec 011
 - Quién: Codex escribió T011 y T012 y levantó después las observaciones de revisión; un revisor de Claude revisó la primera versión y otro de Claude Pro, la segunda; el orquestador integró y corrigió la fila 19.

@@ -139,8 +139,8 @@ describe("US-118, guía del profesor de Ambiental verificada contra el Front y e
       expect(columnas).toEqual(pis.map((pi) => `ABET SO${pi}`));
       for (const columna of columnas) expect(comoLoExporta(columna).match(ENCABEZADO_DE_PI), `el lector rechaza «${columna}»`).not.toBeNull();
     }
-    // El 4.3 ya no es algo aparte: entra al plan de 450002 con esta versión, y la 410 mide los seis PI de los SO 4 y 5.
-    expect(seccionRubrica).toContain("La columna `ABET SO4.3` entra al plan del curso 450002 con esta versión.");
+    // El 4.3 ya no es algo aparte: entra por el plan de medición de 450002 en 2026-2, no por la versión, y la 410 mide los seis PI de los SO 4 y 5.
+    expect(seccionRubrica).toContain("La columna `ABET SO4.3` corresponde al PI 4.3 del plan de medición registrado en la base para el curso 450002 en 2026-2.");
     expect(seccionRubrica).not.toMatch(/cuando el R-17 de seis PI esté en Production/);
     // El nombre en español del export, y los tres de «Antes de subir» dicen lo mismo que esta guía.
     expect(guia).toContain("`Nombre de usuario`");
