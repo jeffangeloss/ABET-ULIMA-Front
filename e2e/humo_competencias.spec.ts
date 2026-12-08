@@ -101,6 +101,7 @@ test.describe("API local con los datos de la demostración", () => {
     await expect(titulo).toBeFocused();
     const detalle = page.locator("section", { has: titulo });
     await expect(detalle).toContainText(frase(12, 15, "80,0"));
+    await expect(detalle).toContainText("Promedio de calificación 3,07 de 4");
     await expect(detalle).toContainText("1 de 1 sección publicada en la meta");
     await expect(detalle).toContainText("5 secciones sin carga publicada");
     for (const pi of ["PI 5.1", "PI 5.2", "PI 5.3"]) await expect(detalle).toContainText(pi);
@@ -124,6 +125,8 @@ test.describe("API local con los datos de la demostración", () => {
     await expect(g4.nth(1)).toContainText("Debajo de la meta");
     await expect(g4.nth(0)).toContainText("Sin medición en el periodo");
     await expect(g4.nth(2)).toContainText("Sin medición en el periodo");
+    await page.getByRole("button", { name: /^Ver el detalle de G4 en REFUERZO/ }).click();
+    await expect(page.getByRole("region", { name: "G4 en REFUERZO, 2024-2" })).toContainText("Promedio de calificación 2,73 de 4");
     await expect(page.getByRole("combobox", { name: "Profesor" }).locator("option")).toHaveText(["Todos", PROFESOR_TRECE]);
   });
 
@@ -137,11 +140,16 @@ test.describe("API local con los datos de la demostración", () => {
     const antes = filaDeValores(page, "G4", "2024-2").getByRole("cell");
     await expect(antes.nth(0)).toContainText("Sin medición en el periodo");
     await expect(antes.nth(1)).toContainText(frase(9, 15, "60,0"));
+    // SC-003: los promedios salen del oráculo del Back (oraculo_011.md): 41/15 = 2,73; 14/5 = 2,80; 46/15 = 3,07; 33/10 = 3,30.
+    await expect(antes.nth(1)).toContainText("Promedio 2,73");
     await expect(antes.nth(2)).toContainText("Sin medición en el periodo");
     const despues = filaDeValores(page, "G4", "2026-2").getByRole("cell");
     await expect(despues.nth(0)).toContainText(frase(3, 5, "60,0"));
+    await expect(despues.nth(0)).toContainText("Promedio 2,80");
     await expect(despues.nth(1)).toContainText(frase(12, 15, "80,0"));
+    await expect(despues.nth(1)).toContainText("Promedio 3,07");
     await expect(despues.nth(2)).toContainText(frase(9, 10, "90,0"));
+    await expect(despues.nth(2)).toContainText("Promedio 3,30");
 
     // Un bloque por estadío, con el área del promedio, las barras al 100 % y las barras de secciones, todas con la cifra escrita.
     await expect(page.getByRole("heading", { level: 3 })).toHaveText(["INICIAL", "REFUERZO", "LOGRADO", "Valores por periodo"]);
@@ -264,6 +272,7 @@ test.describe("Vista previa de la demostración", () => {
     await expect(page.getByRole("region", { name: "Valores por periodo de G4" })).toBeVisible();
     const antes = filaDeValores(page, "G4", "2024-2").getByRole("cell");
     await expect(antes.nth(1)).toContainText(frase(9, 15, "60,0"));
+    await expect(antes.nth(1)).toContainText("Promedio 2,73");
   });
 
   test("En 2026-2 G4 trae 60,0 %, 80,0 % y 90,0 % si la siembra cargó Ambiental", async ({ page }) => {
@@ -276,6 +285,9 @@ test.describe("Vista previa de la demostración", () => {
     await expect(g4.nth(2)).toContainText(frase(9, 10, "90,0"));
     await page.getByRole("combobox", { name: "Competencia" }).selectOption("G4");
     const despues = filaDeValores(page, "G4", "2026-2").getByRole("cell");
+    await expect(despues.nth(0)).toContainText("Promedio 2,80");
     await expect(despues.nth(1)).toContainText(frase(12, 15, "80,0"));
+    await expect(despues.nth(1)).toContainText("Promedio 3,07");
+    await expect(despues.nth(2)).toContainText("Promedio 3,30");
   });
 });

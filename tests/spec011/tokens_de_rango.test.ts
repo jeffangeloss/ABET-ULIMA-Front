@@ -17,8 +17,8 @@ describe("US-101 · Tokens de la escala de rango", () => {
   it("el texto en tinta llega a 4,5 a 1 sobre cada extremo y sobre la mezcla al 50 %", () => {
     expect(razonDeContraste(tokens.tinta, tokens["rango-bajo"])).toBeCloseTo(8.59, 1);
     expect(razonDeContraste(tokens.tinta, tokens["rango-alto"])).toBeCloseTo(9.57, 1);
-    const mezcla = "#c2baa9";
-    expect(razonDeContraste(tokens.tinta, mezcla)).toBeCloseTo(8.76, 1);
+    const mezcla = "#c9bdaa";
+    expect(razonDeContraste(tokens.tinta, mezcla)).toBeCloseTo(9.12, 1);
     for (const extremo of ["rango-bajo", "rango-alto"]) {
       expect(razonDeContraste(tokens.tinta, tokens[extremo])).toBeGreaterThanOrEqual(4.5);
     }

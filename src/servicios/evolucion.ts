@@ -34,14 +34,14 @@ export function posicionEnRango(valor: number | null, visibles: ReadonlyArray<nu
 
 /**
  * El fondo CSS de una posición, con los tokens de @theme y sin ningún valor hexadecimal (frontend.md, sección 17). Los dos
- * extremos usan el token, el medio una mezcla en sRGB y un rango neutro el fondo neutro. Un nulo no lleva fondo.
+ * extremos usan el token, el medio una mezcla en oklab y un rango neutro el fondo neutro. Un nulo no lleva fondo.
  */
 export function colorDeRango(posicion: PosicionEnRango): string | undefined {
   if (posicion === null) return undefined;
   if (posicion === "neutro") return "var(--color-pendiente-fondo)";
   if (posicion <= 0) return "var(--color-rango-bajo)";
   if (posicion >= 100) return "var(--color-rango-alto)";
-  return `color-mix(in srgb, var(--color-rango-bajo), var(--color-rango-alto) ${posicion}%)`;
+  return `color-mix(in oklab, var(--color-rango-bajo), var(--color-rango-alto) ${posicion}%)`;
 }
 
 /** Una sección de una celda de P10 con la asignatura que la dicta, lista para la tabla por rango. */

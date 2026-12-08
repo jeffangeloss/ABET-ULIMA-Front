@@ -58,8 +58,8 @@ test.describe("API local con los datos de la demostración", () => {
     expect(await periodosEnPantalla(page)).toEqual(["2026-1", "2025-2", "2025-1"]);
 
     const lista = [
-      ["2026-1", frase(12, 15, "80,0"), "En la meta", "2 de 3 secciones publicadas en la meta", "1 sección sin carga publicada"],
-      ["2025-2", frase(8, 12, "66,7"), "Debajo de la meta", "1 de 3 secciones publicadas en la meta", "1 alumno sin evidencia"],
+      ["2026-1", frase(12, 15, "80,0"), "En la meta", "2 de 3 secciones publicadas en la meta", "1 sección sin carga publicada", "Promedio de calificación 3,07 de 4"],
+      ["2025-2", frase(8, 12, "66,7"), "Debajo de la meta", "1 de 3 secciones publicadas en la meta", "1 alumno sin evidencia", "Promedio de calificación 2,75 de 4"],
       ["2025-1", frase(6, 10, "60,0"), "Debajo de la meta", "1 de 2 secciones publicadas en la meta", "Promedio de calificación 2,70 de 4"],
     ];
     for (const [periodo, ...frases] of lista) {
@@ -184,6 +184,8 @@ test.describe("Vista previa de la demostración", () => {
     await expect(filaDe(page, "2025-2")).toContainText(frase(8, 12, "66,7"));
     await expect(filaDe(page, "2025-2")).toContainText("Debajo de la meta");
     await expect(filaDe(page, "2025-2")).toContainText("1 alumno sin evidencia");
+    // SC-003: el promedio de 2025-2 es 33/12 = 2,75 (oraculo_011.md del Back).
+    await expect(filaDe(page, "2025-2")).toContainText("Promedio de calificación 2,75 de 4");
     await expect(filaDe(page, "2025-1")).toContainText(frase(6, 10, "60,0"));
     await expect(filaDe(page, "2025-1")).toContainText("Promedio de calificación 2,70 de 4");
     await expect(filaDe(page, "2025-1")).toContainText("1 de 2 secciones publicadas en la meta");

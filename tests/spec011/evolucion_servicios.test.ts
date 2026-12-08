@@ -80,7 +80,7 @@ describe("US-101 · posicionEnRango y colorDeRango (FR-011)", () => {
   it("colorDeRango usa los extremos del token, la mezcla en medio y ningún color para un nulo o un neutro", () => {
     expect(colorDeRango(0)).toBe("var(--color-rango-bajo)");
     expect(colorDeRango(100)).toBe("var(--color-rango-alto)");
-    expect(colorDeRango(50)).toBe("color-mix(in srgb, var(--color-rango-bajo), var(--color-rango-alto) 50%)");
+    expect(colorDeRango(50)).toBe("color-mix(in oklab, var(--color-rango-bajo), var(--color-rango-alto) 50%)");
     expect(colorDeRango("neutro")).toBe("var(--color-pendiente-fondo)");
     expect(colorDeRango(null)).toBeUndefined();
   });
