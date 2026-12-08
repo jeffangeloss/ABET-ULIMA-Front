@@ -12,6 +12,8 @@ import {
   usuarioCoordinacionCurso,
   usuarioDocente701,
 } from "../tests/respuestas";
+import { competenciasAmb2026_2, competenciasAmbFiltradas, evolucionG4, evolucionG4Filtrada, PROFESOR_UNO } from "../tests/respuestas_competencias";
+import { evolucion5643, evolucion5643Filtrada, PROFESOR_701 } from "../tests/respuestas_evolucion";
 import { avanceVacio2026_2, resumen450002, seccion450002, seccion450004, usuarioDirector } from "../tests/respuestas_r18";
 import type { CargaResumida, Constancia, IndicadoresCarga, Mejora, Rechazo, Resultados, Seccion, Usuario } from "../src/servicios/tipos";
 
@@ -21,6 +23,9 @@ import type { CargaResumida, Constancia, IndicadoresCarga, Mejora, Rechazo, Resu
 // prueba falle. Sin contraseñas, sin API local y sin base de datos.
 // Spec 016, T040. La cuenta «director_ambiental» (COORDINADOR de la carrera AMB que dicta 450004 sección 410) recibe la ruta 4
 // con puede_subir, las rutas 20 y 21 de 450002 en el 2026-2 y la ruta 22, el R-18 propuesto, con un libro inventado.
+// Spec 011, T044. La coordinación del curso recibe la ruta 23 de 5643 y el Director las rutas 24 y 25 de AMB, con las respuestas de
+// tests/respuestas_evolucion.ts y tests/respuestas_competencias.ts. Un filtro de profesor distinto de «Profesor Inventado Setecientos Uno»
+// (ruta 23) o de «Profesor Inventado Uno» (rutas 24 y 25) responde sin cifras, como la API con un nombre que no coincide.
 
 /** La 701 PUBLICADA con la carga 31, 34 filas leídas y 22 aceptadas por los 12 rechazos de fila. */
 export const seccion701Publicada: Seccion = {
@@ -173,6 +178,7 @@ export async function simularApi(page: Page, cuenta: Cuenta, opciones: OpcionesD
       });
     }
     const director = cuenta === "director_ambiental";
+    const profesor = url.searchParams.get("profesor");
     const respuestas: Record<string, unknown> = {
       "GET /api/periodos": director ? { vigente: "2026-2", periodos: ["2026-2", "2026-1"] } : PERIODOS,
       "GET /api/secciones": director ? [seccion450004, seccion450002] : [seccion701Publicada],
@@ -185,6 +191,12 @@ export async function simularApi(page: Page, cuenta: Cuenta, opciones: OpcionesD
       // Spec 009, T032. Las rutas 20 y 21 de la coordinación del curso (contrato, sección 16).
       "GET /api/resumen-curso": director ? resumen450002 : resumen5643,
       "GET /api/resumen-curso/cursos": director ? cursosDeAmbiental : cursosDeQuimica,
+      // Spec 011, T044. Las rutas 23 a 25 con el filtro «Profesor» de P9 y P10 (contrato, sección 17).
+      "GET /api/resumen-curso/evolucion": profesor === null ? evolucion5643 : profesor === PROFESOR_701 ? evolucion5643Filtrada : { ...evolucion5643, indicadores: [] },
+      "GET /api/resumen-carrera/competencias":
+        profesor === null ? competenciasAmb2026_2 : profesor === PROFESOR_UNO ? competenciasAmbFiltradas : { ...competenciasAmb2026_2, competencias: [] },
+      "GET /api/resumen-carrera/competencias/evolucion":
+        profesor === null ? evolucionG4 : profesor === PROFESOR_UNO ? evolucionG4Filtrada : { ...evolucionG4, periodos: [] },
     };
     if (clave in respuestas) return responder(ruta, 200, respuestas[clave]);
     sinRespuesta.push(clave);

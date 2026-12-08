@@ -6,6 +6,8 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Agregado
 
+- Pruebas de humo de P9 y P10 (`e2e/humo_evolucion.spec.ts` y `e2e/humo_competencias.spec.ts`) contra `scripts/api_local.sh` del Back con los datos de la demostración, con el filtro de profesor, el orden y los gráficos, y sus aserciones para la vista previa de la demostración activadas por `URL_FRONT` de https y `HUMO_011_CON_2026_2` (spec 011, T045).
+- P9 y P10 en la lista de pantallas de `e2e/visual.spec.ts` a 375 px, con la API simulada de las rutas 23 a 25, el recorrido con teclado por el filtro «Profesor» y los detalles, y sin desborde de la página (spec 011, T044).
 - Evolución de una competencia en P10 «Competencias por estadío», con el selector «Competencia», el área del promedio, las barras al 100 % de mediciones logradas y desaprobadas, las barras de secciones en la meta y debajo de la meta por estadío, la tabla de valores por periodo y el filtro «Profesor» compartido con la matriz (spec 011, T043).
 - P10 «Competencias por estadío» para la coordinación de la carrera, con la matriz de competencia por estadío con la cifra escrita en cada celda, el detalle por celda con su tabla de secciones y profesores por porcentaje descendente y color relativo al rango, el filtro «Profesor», el botón del menú, la dirección `#/competencias` y la unidad «mediciones» (spec 011, T042).
 - P9 «Evolución del curso» para la coordinación, con el filtro «Profesor» y «Todos», el botón «Evolución del curso» del menú, la dirección `#/evolucion?asignatura=`, el enlace «Ver la evolución del curso» en P7 y P8 y el selector de curso (spec 011, T041).
@@ -16,6 +18,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Corregido
 
+- La matriz de P10 a 375 px ya no desplaza la página de lado, porque el texto oculto de cada celda se posicionaba contra la página y no contra la región desplazable de la matriz (spec 011, T044).
 - La guía de Ambiental 2026-2 describe la exportación CSV, la validación de columnas y filas, la confirmación de sección, el reemplazo de una carga y la declaración para descargar el R-17 en la versión 0.4.4.
 
 ## [0.4.4] - 2026-12-07

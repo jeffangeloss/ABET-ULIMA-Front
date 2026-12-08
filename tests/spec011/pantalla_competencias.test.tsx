@@ -59,6 +59,9 @@ describe("US-103 · P10 escribe la matriz de competencias por estadío", () => {
     const region = screen.getByRole("region", { name: "Matriz de competencias" });
     expect(region).toHaveAttribute("tabindex", "0");
     expect(region).toHaveClass("overflow-x-auto");
+    // El prefijo sr-only de cada celda es absoluto: sin `relative` en la región su contenedor es la página, y a 375 px la región lo
+    // recorta pero el documento se desplaza de lado (T044, e2e/visual.spec.ts).
+    expect(region).toHaveClass("relative");
     const tabla = within(region).getByRole("table", { name: "Competencias por estadío de 2026-2" });
     expect(within(tabla).getAllByRole("columnheader").map((c) => c.textContent)).toEqual(["Competencia", "INICIAL", "REFUERZO", "LOGRADO"]);
   });

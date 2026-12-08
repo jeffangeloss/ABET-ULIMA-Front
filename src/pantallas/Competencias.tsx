@@ -288,7 +288,7 @@ function Matriz({
       role="region"
       aria-label="Matriz de competencias"
       tabIndex={0} // NOSONAR: región desplazable con role y nombre, como TablaDeSecciones de P8.
-      className="overflow-x-auto rounded-tarjeta border border-linea bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco"
+      className="relative overflow-x-auto rounded-tarjeta border border-linea bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco"
     >
       <table aria-label={`Competencias por estadío de ${respuesta.periodo}`} className="w-full border-collapse text-left">
         <thead className="bg-pendiente-fondo text-tinta">
