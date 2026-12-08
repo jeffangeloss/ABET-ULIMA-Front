@@ -31,17 +31,21 @@ interface Llamada {
   p: Prof;
   estado: "pendiente" | 200 | 500;
   v: Variante;
+  /** La lista `profesores` de este 200 no trae al profesor «Profesor Inventado Uno». */
+  sinX: boolean;
   soltar: (r: Respuesta) => void;
 }
 type Paso =
   | { k: "prof"; v: Prof }
   | { k: "comp"; v: Comp }
-  | { k: "res"; ruta: Ruta; p: Prof; i: number; s: 200 | 500; v?: Variante };
+  | { k: "res"; ruta: Ruta; p: Prof; i: number; s: 200 | 500; v?: Variante; sinX?: boolean };
 
 const NOMBRE: Record<Prof, string> = { T: "Todos", X: PROFESOR_UNO };
 const PROFESORES = [PROFESOR_413, PROFESOR_UNO];
 const base = "GET /api/resumen-carrera/competencias";
 const filtroX = "&profesor=Profesor+Inventado+Uno";
+
+const listaDe = (l: Llamada) => (l.sinX ? [PROFESOR_413] : PROFESORES);
 
 /** Cada 200 lleva la marca de su llamada («‹n›») en el DOM: en la carrera de la ruta 24 y en los periodos de la 25. */
 function cuerpo(l: Llamada) {
@@ -50,14 +54,14 @@ function cuerpo(l: Llamada) {
     const original = l.p === "T" ? competenciasAmb2026_2 : competenciasAmbFiltradas;
     const competencias =
       l.v === "vacio" ? [] : l.v === "g3" ? original.competencias.filter((c) => c.codigo === "G3") : original.competencias;
-    return { ...original, competencias, profesores: PROFESORES, carrera: { ...original.carrera, nombre: marca } };
+    return { ...original, competencias, profesores: listaDe(l), carrera: { ...original.carrera, nombre: marca } };
   }
   const codigo = l.ruta === "25G4" ? "G4" : "G3";
   const original = l.p === "T" ? evolucionG4 : evolucionG4Filtrada;
   return {
     ...original,
     competencia: { ...original.competencia, codigo },
-    profesores: PROFESORES,
+    profesores: listaDe(l),
     periodos: original.periodos.map((x) => ({ ...x, periodo: `${x.periodo} ${marca}` })),
   };
 }
@@ -76,7 +80,7 @@ function montar() {
   for (const [clave, [ruta, p]] of Object.entries(claves)) {
     rutas[clave] = () =>
       new Promise<Respuesta>((ok) => {
-        const llamada: Llamada = { n: llamadas.length, ruta, p, estado: "pendiente", v: "normal", soltar: ok };
+        const llamada: Llamada = { n: llamadas.length, ruta, p, estado: "pendiente", v: "normal", sinX: false, soltar: ok };
         llamadas.push(llamada);
       });
   }
@@ -98,9 +102,22 @@ async function correr(pasos: Paso[]) {
   let p: Prof = "T";
   let c: Comp = "";
   let opciones: string[] = [];
+  // Las listas `profesores` confirmadas: la de la ruta 24 y la de la ruta 25 de una competencia. El profesor se normaliza a «Todos»
+  // solo si están confirmadas todas las del contexto vigente y no lo traen; si falta alguna, decide el 200 de la que falta.
+  let lista24: string[] | null = null;
+  let lista25: { c: Comp; lista: string[] } | null = null;
   let desde24 = 0;
   let desde25 = 0;
   let armado = false;
+  const unidas = () => [...(lista24 ?? []), ...(c !== "" && lista25?.c === c ? lista25.lista : [])];
+  const normalizar = () => {
+    const completas = lista24 !== null && (c === "" || lista25?.c === c);
+    if (p === "X" && completas && !unidas().includes(PROFESOR_UNO)) {
+      p = "T";
+      armado = true;
+    }
+  };
+  const claves = (): Array<string | null> => [`24|${p}`, c === "" ? null : `25|${c}|${p}`];
   const llamadaDe = (ruta: Ruta, prof: Prof, desde: number) => llamadas.find((l) => l.ruta === ruta && l.p === prof && l.n >= desde);
   const ruta25 = (): Ruta => (c === "G4" ? "25G4" : "25G3");
 
@@ -116,6 +133,9 @@ async function correr(pasos: Paso[]) {
     // Sin competencia efectiva, la ruta 25 no se pide: ninguna llamada de la 25 nace después del cambio.
     if (c === "") expect(llamadas.filter((l) => l.ruta !== "24" && l.n >= desde25), `${paso}: sin competencia no hay ruta 25`).toEqual([]);
     const texto = document.body.textContent ?? "";
+    // El selector «Profesor» aparece cuando hay opciones; mientras no, el filtro solo puede ser «Todos».
+    const elegido = (screen.queryByRole("combobox", { name: "Profesor" }) as HTMLSelectElement | null)?.value ?? "";
+    expect(elegido, `${paso}: el filtro elegido`).toBe(p === "T" ? "" : PROFESOR_UNO);
     const matriz = screen.queryByRole("region", { name: "Matriz de competencias" });
     // 1. Lo visible corresponde solo a la llamada del token vigente, que cada 200 marca con su número.
     const veMatriz = v24.estado === 200 && v24.v !== "vacio";
@@ -163,31 +183,45 @@ async function correr(pasos: Paso[]) {
   const avisos: string[] = [];
   for (const [i, paso] of pasos.entries()) {
     const nombre = `paso ${i + 1} ${JSON.stringify(paso)}`;
+    const antes = claves();
+    const nAntes = llamadas.length;
+    let respuesta: (() => void) | undefined;
     if (paso.k === "prof") {
-      desde24 = llamadas.length;
-      desde25 = llamadas.length;
+      expect(paso.v, `${nombre}: elegir el mismo profesor no es un paso`).not.toBe(p);
       p = paso.v;
       armado = true;
-      await u.selectOptions(filtro(), paso.v === "T" ? "" : PROFESOR_UNO);
     } else if (paso.k === "comp") {
-      desde25 = llamadas.length;
       c = paso.v;
-      await u.selectOptions(selector(), paso.v);
+      if (c === "") normalizar();
     } else {
       const l = llamadas.filter((x) => x.ruta === paso.ruta && x.p === paso.p)[paso.i];
       expect(l, `${nombre}: existe la llamada`).toBeDefined();
+      const vigente24 = paso.ruta === "24" && l === llamadaDe("24", p, desde24);
+      const vigente25 = c !== "" && paso.ruta === ruta25() && l === llamadaDe(ruta25(), p, desde25);
       l.estado = paso.s;
       l.v = paso.v ?? "normal";
-      if (paso.ruta === "24" && l === llamadaDe("24", p, desde24)) {
-        if (paso.s === 200) opciones = OPCIONES[l.v];
-        if (paso.s === 200 && c !== "" && !opciones.includes(c)) {
-          c = "";
-          desde25 = llamadas.length;
-        }
+      l.sinX = paso.sinX ?? false;
+      if (vigente24 && paso.s === 200) {
+        opciones = OPCIONES[l.v];
+        lista24 = listaDe(l);
+        if (c !== "" && !opciones.includes(c)) c = "";
+        normalizar();
+      } else if (vigente25 && paso.s === 200) {
+        lista25 = { c, lista: listaDe(l) };
+        normalizar();
       }
-      l.soltar(paso.s === 200 ? json(200, cuerpo(l)) : json(500, { detail: `Falla simulada ${l.n}` }));
+      respuesta = () => l.soltar(paso.s === 200 ? json(200, cuerpo(l)) : json(500, { detail: `Falla simulada ${l.n}` }));
     }
+    // Cada clave que cambia pide exactamente una llamada nueva, y la clave que pasa a null no pide ninguna.
+    const despues = claves();
+    const esperadas = despues.filter((k, j) => k !== null && k !== antes[j]).length;
+    if (despues[0] !== antes[0]) desde24 = nAntes;
+    if (despues[1] !== antes[1]) desde25 = nAntes;
+    if (paso.k === "prof") await u.selectOptions(filtro(), paso.v === "T" ? "" : PROFESOR_UNO);
+    else if (paso.k === "comp") await u.selectOptions(selector(), paso.v);
+    else respuesta!();
     const { aviso, v24, v25 } = await comprobar(nombre);
+    expect(llamadas.length - nAntes, `${nombre}: llamadas nuevas exactas`).toBe(esperadas);
     avisos.push(aviso);
     // Completitud: con un filtro cambiado y las rutas del token vigente terminadas en 200, el aviso sí se anuncia, en cualquier
     // paso (también al quitar la competencia con la ruta 24 ya lista).
@@ -202,7 +236,7 @@ async function correr(pasos: Paso[]) {
   return avisos;
 }
 
-const r = (ruta: Ruta, p: Prof, i: number, s: 200 | 500, v?: Variante): Paso => ({ k: "res", ruta, p, i, s, v });
+const r = (ruta: Ruta, p: Prof, i: number, s: 200 | 500, v?: Variante, sinX?: boolean): Paso => ({ k: "res", ruta, p, i, s, v, sinX });
 const prof = (v: Prof): Paso => ({ k: "prof", v });
 const comp = (v: Comp): Paso => ({ k: "comp", v });
 
@@ -251,6 +285,22 @@ const SECUENCIAS: Array<[string, Paso[]]> = [
   [
     "G4, G3 y G4 con dos peticiones diferidas de G4: la vieja se resuelve primero y se ignora, y después llega la nueva",
     [r("24", "T", 0, 200), comp("G4"), comp("G3"), comp("G4"), r("25G4", "T", 0, 200), r("25G4", "T", 1, 200)],
+  ],
+  [
+    "listas sin el profesor: la 25 de G4 ya no lo trae y, con la 24 anterior sin él, pasa a Todos y pide las dos rutas de Todos",
+    [r("24", "T", 0, 200, undefined, true), comp("G4"), r("25G4", "T", 0, 200), prof("X"), r("24", "X", 0, 200, undefined, true), r("25G4", "X", 0, 200, undefined, true), r("24", "T", 1, 200), r("25G4", "T", 1, 200)],
+  ],
+  [
+    "un 500 de la 24 del profesor y después la 25 de G3 sin él: pasa a Todos y retira el error",
+    [r("24", "T", 0, 200, undefined, true), comp("G4"), r("25G4", "T", 0, 200), prof("X"), comp("G3"), r("24", "X", 0, 500), r("25G3", "X", 0, 200, undefined, true), r("24", "T", 1, 200), r("25G3", "T", 0, 200)],
+  ],
+  [
+    "la 25 de G3 sin el profesor con la 24 pendiente: pasa a Todos y la 24 vieja que llega después se ignora",
+    [r("24", "T", 0, 200, undefined, true), comp("G4"), r("25G4", "T", 0, 200), prof("X"), comp("G3"), r("25G3", "X", 0, 200, undefined, true), r("24", "X", 0, 200), r("24", "T", 1, 200), r("25G3", "T", 0, 200)],
+  ],
+  [
+    "quitar la competencia normaliza el profesor contra la lista de la ruta 24",
+    [r("24", "T", 0, 200, undefined, true), comp("G4"), r("25G4", "T", 0, 200), prof("X"), r("24", "X", 0, 200, undefined, true), comp(""), r("24", "T", 1, 200)],
   ],
   [
     "G4, un 500 de la 24 y la recuperación con G4: la elección vuelve y la 25 se pide otra vez",

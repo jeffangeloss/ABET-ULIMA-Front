@@ -168,4 +168,76 @@ describe("P10 · una lista transitoria no provoca cambios en cadena", () => {
     expect(filtro().value).toBe(PROFESOR_UNO);
     expect(veces(api.llamadas, RUTA)).toBe(1);
   });
+
+  // El caso de codex-25. La lista `profesores` de la ruta 24 reúne las opciones del periodo antes del filtro (contrato, sección de la
+  // ruta 24; `_leer_competencias` del Back no usa el argumento `profesor`), así que la lista confirmada del periodo y la de la
+  // competencia vigentes valen para cualquier filtro: la normalización no espera al token vigente de la otra ruta.
+  it.each([
+    ["la 24 da 500 y después la 25 de G3 llega sin el profesor", "24 primero"],
+    ["la 25 de G3 llega sin el profesor con la 24 pendiente, que después llega y se ignora", "25 primero"],
+  ] as const)("F: %s: pasa a Todos, retira el error y pide una sola vez la 24 y la 25 de Todos", async (_nombre, orden) => {
+    const G3 = "GET /api/resumen-carrera/competencias/evolucion?competencia=G3";
+    const G3_FILTRADA = `${G3}&profesor=Profesor+Inventado+Uno`;
+    const g3 = (n: number) => ({ ...evolucionG4, competencia: { ...evolucionG4.competencia, codigo: "G3" }, profesores: [PROFESOR_413], periodos: evolucionG4.periodos.map((x) => ({ ...x, periodo: `${x.periodo} ‹${n}›` })) });
+    let soltar24Uno: (r: Respuesta) => void = () => undefined;
+    let soltar25Uno: (r: Respuesta) => void = () => undefined;
+    let soltar24Todos: (r: Respuesta) => void = () => undefined;
+    let soltar25Todos: (r: Respuesta) => void = () => undefined;
+    let n24 = 0;
+    const api = simularApi({
+      // La primera 24 de «Todos» es la inicial y las siguientes quedan pendientes para comprobar el estado antes de responder.
+      [RUTA]: () => (++n24 === 1 ? Promise.resolve(json(200, todos24)) : new Promise<Respuesta>((ok) => (soltar24Todos = ok))),
+      [RUTA_G4]: json(200, todos25),
+      [FILTRADA]: () => new Promise<Respuesta>((ok) => (soltar24Uno = ok)),
+      [G4_FILTRADA]: () => new Promise<Respuesta>(() => undefined),
+      [G3_FILTRADA]: () => new Promise<Respuesta>((ok) => (soltar25Uno = ok)),
+      [G3]: () => new Promise<Respuesta>((ok) => (soltar25Todos = ok)),
+    });
+    const u = userEvent.setup();
+    render(<Competencias periodo="2026-2" />);
+    await screen.findByRole("region", MATRIZ);
+    await u.selectOptions(selector(), "G4");
+    await screen.findByRole("region", VALORES_G4);
+    await u.selectOptions(filtro(), PROFESOR_UNO);
+    await u.selectOptions(selector(), "G3");
+    await waitFor(() => expect(veces(api.llamadas, G3_FILTRADA)).toBe(1));
+    expect(veces(api.llamadas, FILTRADA)).toBe(1);
+    expect(filtro().value).toBe(PROFESOR_UNO);
+
+    const falla24 = () => soltar24Uno(json(500, { detail: "Falla simulada de la 24 filtrada" }));
+    const llega25SinUno = () => soltar25Uno(json(200, g3(1)));
+    if (orden === "24 primero") {
+      falla24();
+      expect(await screen.findByText("Falla simulada de la 24 filtrada")).toBeInTheDocument();
+      expect(filtro().value, "con el 500 de la 24 el profesor se queda: falta la lista de G3").toBe(PROFESOR_UNO);
+      expect(veces(api.llamadas, RUTA)).toBe(1);
+      llega25SinUno();
+    } else {
+      llega25SinUno();
+    }
+    // La lista del periodo (confirmada al inicio) y la de G3 (recién llegada) no traen al profesor: pasa a «Todos».
+    await waitFor(() => expect(filtro().value).toBe(""));
+    await pausa();
+    expect(screen.queryByText("Falla simulada de la 24 filtrada"), "el error de la 24 filtrada se retira").toBeNull();
+    expect(veces(api.llamadas, RUTA), "una sola 24 de Todos nueva").toBe(2);
+    expect(veces(api.llamadas, G3), "una sola 25 de G3 de Todos").toBe(1);
+    expect(screen.getByText("Cargando las competencias por estadío…")).toBeInTheDocument();
+    expect(aviso()).toBe("");
+    if (orden === "25 primero") {
+      // La 24 filtrada vieja llega después y se ignora.
+      soltar24Uno(json(500, { detail: "Falla simulada de la 24 filtrada" }));
+      await pausa();
+      expect(screen.queryByText("Falla simulada de la 24 filtrada")).toBeNull();
+      expect(screen.getByText("Cargando las competencias por estadío…")).toBeInTheDocument();
+      expect(veces(api.llamadas, RUTA)).toBe(2);
+    }
+    soltar24Todos(json(200, todos24));
+    await screen.findByRole("region", MATRIZ);
+    expect(aviso(), "falta la 25 de Todos").toBe("");
+    soltar25Todos(json(200, g3(2)));
+    await waitFor(() => expect(aviso()).toBe("Cifras actualizadas para Todos."));
+    expect(filtro().value).toBe("");
+    expect(veces(api.llamadas, RUTA)).toBe(2);
+    expect(veces(api.llamadas, G3)).toBe(1);
+  });
 });

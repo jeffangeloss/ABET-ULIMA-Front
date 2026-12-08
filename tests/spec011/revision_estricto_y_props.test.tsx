@@ -46,6 +46,9 @@ describe("P10 · StrictMode: solo cuenta la respuesta de la ejecución viva del 
       </StrictMode>,
     );
     await waitFor(() => expect(pedidas.length).toBe(2));
+    await pausa();
+    // Al montar en StrictMode: exactamente dos llamadas de la 24, una por cada ejecución del efecto.
+    expect(pedidas.length).toBe(2);
     // Se resuelven una por una y se comprueba lo visible después de cada una: la primera llamada (la invalidada) nunca dibuja nada.
     const visible = (n: number) => {
       if (conDosCientos === 1) {
@@ -68,12 +71,13 @@ describe("P10 · StrictMode: solo cuenta la respuesta de la ejecución viva del 
         visible(n);
       }
     }
+    expect(pedidas.length, "ninguna llamada nueva tras las respuestas").toBe(2);
   });
 
   it.each([
-    ["200 y 500", [json(200, evolucionG4), falla(0)]],
-    ["500 y 200", [falla(0), json(200, evolucionG4)]],
-  ] as const)("ruta 25 al elegir una competencia, con %s: solo se ve lo de la última llamada", async (_nombre, respuestas) => {
+    ["con 200", json(200, evolucionG4)],
+    ["con 500", falla(0)],
+  ] as const)("ruta 25 al elegir una competencia: exactamente una llamada y, %s, se ve su resultado", async (_nombre, respuesta) => {
     const { pedidas, ruta } = diferida();
     simularApi({ [RUTA]: json(200, competenciasAmb2026_2), [RUTA_G4]: ruta });
     const u = userEvent.setup();
@@ -84,16 +88,19 @@ describe("P10 · StrictMode: solo cuenta la respuesta de la ejecución viva del 
     );
     await screen.findByRole("region", MATRIZ);
     await u.selectOptions(screen.getByRole("combobox", { name: "Competencia" }), "G4");
-    await waitFor(() => expect(pedidas.length).toBeGreaterThan(0));
-    // Se responde a todas las llamadas iniciales, la última con la respuesta que debe verse.
-    const viva = pedidas.length - 1;
-    pedidas.forEach((p, i) => p.soltar(i === viva ? respuestas[1] : respuestas[0]));
+    await waitFor(() => expect(pedidas.length).toBe(1));
     await pausa();
-    if (respuestas[1].status === 200) {
+    // StrictMode solo repite los efectos al montar: elegir una competencia pide la 25 exactamente una vez.
+    expect(pedidas.length).toBe(1);
+    expect(screen.getByText("Cargando la evolución de la competencia…")).toBeInTheDocument();
+    pedidas[0].soltar(respuesta);
+    await pausa();
+    expect(pedidas.length).toBe(1);
+    if (respuesta.status === 200) {
       expect(screen.getByRole("region", { name: "Valores por periodo de G4" })).toBeInTheDocument();
       expect(screen.queryByText(/Falla simulada/)).toBeNull();
     } else {
-      expect(screen.getByText(/Falla simulada/)).toBeInTheDocument();
+      expect(screen.getByText("Falla simulada 0")).toBeInTheDocument();
       expect(screen.queryByRole("region", { name: "Valores por periodo de G4" })).toBeNull();
     }
   });
