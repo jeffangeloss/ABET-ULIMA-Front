@@ -476,7 +476,11 @@ export function Competencias({ periodo, deCurso = false }: Props) {
   const delElegido = elegida === null || matriz === null ? undefined : matriz.competencias.find((c) => c.codigo === elegida.codigo);
   const estadioElegido = delElegido?.estadios.find((e) => e.estadio === elegida?.estadio);
   const provisional = (matriz?.competencias.some((c) => c.estadios.some((e) => e.provisional)) ?? false) || evolucionProvisional(evolucion);
-  const profesores = useMemo(() => unirProfesores(opciones, opcionesEvolucion), [opciones, opcionesEvolucion]);
+  // Sin competencia elegida, la evolución no cuenta: sus opciones (de la competencia anterior) ya no se ofrecen.
+  const profesores = useMemo(
+    () => (competencia === "" ? [...opciones].sort((x, y) => x.localeCompare(y, "es")) : unirProfesores(opciones, opcionesEvolucion)),
+    [competencia, opciones, opcionesEvolucion],
+  );
   const cargandoEvolucion = competencia !== "" && evolucion === null && errorEvolucion === null;
 
   // Hallazgo 1 de la revisión. Un profesor que ya no está entre las opciones (solo figuraba en la evolución de otra competencia)

@@ -11,7 +11,7 @@ import { ResultadoCarga } from "./pantallas/ResultadoCarga";
 import { ResumenCurso } from "./pantallas/ResumenCurso";
 import { SubirExport } from "./pantallas/SubirExport";
 import { botonSecundario } from "./componentes/estilos";
-import { alSesionVencida, cerrarSesion, listarPeriodos, sesionActual } from "./servicios/api";
+import { alSesionVencida, cerrarSesion, generacionDeLaSesion, listarPeriodos, sesionActual } from "./servicios/api";
 import { puedeVerCompetencias, ROTULO_COMPETENCIAS, ROTULO_EVOLUCION, ROTULO_RESUMEN, rotuloDeAvance, rotuloDeLogros, rotuloDeSecciones } from "./servicios/rotulos";
 import type { Constancia, Periodos, Seccion, Usuario } from "./servicios/tipos";
 
@@ -278,7 +278,10 @@ export function App() {
   }, [correo]);
 
   async function salir() {
+    const generacion = generacionDeLaSesion();
     await cerrarSesion().catch(() => undefined);
+    // Un ingreso nuevo que llegó mientras el cierre estaba pendiente es otra sesión: este cierre ya no le toca.
+    if (generacionDeLaSesion() !== generacion) return;
     // Un 401 que llegue antes del siguiente render ya no encuentra usuario.
     usuarioRef.current = null;
     setAviso(undefined);

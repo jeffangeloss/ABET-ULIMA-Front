@@ -84,11 +84,16 @@ type Oyente = (detail: string) => void;
 const oyentes = new Set<Oyente>();
 
 /**
- * Hallazgo 2 de la revisión de la spec 011. Cuenta las sesiones del navegador: sube cuando un ingreso o la ruta 2 la confirman y
- * cuando se cierra. Cada pedido anota la que vio al salir, y su 401 solo avisa el vencimiento si sigue siendo la misma, así que
- * un 401 tardío de la sesión anterior no cierra la nueva.
+ * Hallazgo 2 de la revisión de la spec 011. Cuenta las sesiones del navegador: solo sube cuando un ingreso nuevo se confirma, nunca
+ * con un GET de arranque (StrictMode lanza dos y descarta el primero) ni con un cierre. Cada pedido anota la que vio al salir, y
+ * su 401 solo avisa el vencimiento si sigue siendo la misma, así que un 401 tardío de la sesión anterior no cierra la nueva.
  */
 let generacionDeSesion = 0;
+
+/** La generación de sesión actual, para que quien inicia un cierre pueda saber si un ingreso nuevo llegó antes de que termine. */
+export function generacionDeLaSesion(): number {
+  return generacionDeSesion;
+}
 
 /** Registra quien se entera de un 401 en una ruta con sesión. Devuelve la función que lo quita. */
 export function alSesionVencida(oyente: Oyente): () => void {
@@ -221,17 +226,11 @@ export async function iniciarSesion(correo: string, contrasena: string): Promise
 }
 
 export async function sesionActual(): Promise<Usuario> {
-  const usuario = await leer<Usuario>(await pedir("/api/sesion"));
-  generacionDeSesion += 1;
-  return usuario;
+  return leer<Usuario>(await pedir("/api/sesion"));
 }
 
 export async function cerrarSesion(): Promise<void> {
-  try {
-    await pedir("/api/sesion", { method: "DELETE" });
-  } finally {
-    generacionDeSesion += 1;
-  }
+  await pedir("/api/sesion", { method: "DELETE" });
 }
 
 export async function listarSecciones(periodo?: string): Promise<Seccion[]> {

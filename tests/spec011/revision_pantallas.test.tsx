@@ -53,6 +53,30 @@ describe("hallazgo 1 · P10 vuelve a «Todos» si el profesor deja de estar en l
   });
 });
 
+describe("hallazgo 1, segunda vuelta · sin competencia las opciones salen solo de la ruta 24", () => {
+  it("al quitar la competencia, un profesor que solo figura en G4 vuelve a «Todos» y la ruta 24 sale sin filtro", async () => {
+    const { llamadas } = simularApi({
+      [R24]: json(200, { ...competenciasAmb2026_2, profesores: [PROFESOR_413, PROFESOR_UNO] }),
+      [con(R24, PROFESOR_401)]: json(200, { ...competenciasAmbFiltradas, profesores: [PROFESOR_413, PROFESOR_UNO] }),
+      [R25_G4]: json(200, evolucionG4),
+      [con(R25_G4, PROFESOR_401)]: json(200, evolucionG4),
+    });
+    const u = userEvent.setup();
+    render(<Competencias periodo="2026-2" />);
+    await screen.findByRole("region", { name: "Matriz de competencias" });
+    await u.selectOptions(selectorCompetencia(), "G4");
+    await screen.findByRole("heading", { level: 3, name: "REFUERZO" });
+    await u.selectOptions(filtro(), PROFESOR_401);
+    await waitFor(() => expect(llamadas.map((l) => l.clave)).toContain(con(R25_G4, PROFESOR_401)));
+    await screen.findByRole("region", { name: "Matriz de competencias" });
+    const antes = llamadas.length;
+    await u.selectOptions(selectorCompetencia(), "");
+    await waitFor(() => expect(filtro()).toHaveValue(""));
+    await waitFor(() => expect(llamadas.slice(antes).map((l) => l.clave)).toEqual([R24]));
+    await screen.findByRole("region", { name: "Matriz de competencias" });
+  });
+});
+
 describe("hallazgo 3 · cada cifra de la tabla por rango se muestra según su propia disponibilidad", () => {
   const sinNivel = { numero: "413", estado: "PUBLICADA" as const, profesores: [PROFESOR_413], logrados: null, calificados: 5, promedio_nivel: 2.4, pct_sobre_calificados: null, en_meta: null };
 
