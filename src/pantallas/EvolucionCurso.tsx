@@ -1,16 +1,28 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Espera } from "../componentes/Espera";
 import { GraficoDeArea, GraficoDeBarras, LeyendaDeSeries } from "../componentes/Graficos";
+import { Mensaje } from "../componentes/Mensaje";
+import { SelectorDeProfesor } from "../componentes/SelectorDeProfesor";
 import { LeyendaDelRango, TablaPorRango } from "../componentes/TablaPorRango";
+import { Titulo } from "../componentes/Titulo";
+import { ErrorApi, listarCursosDelResumen, obtenerEvolucionCurso } from "../servicios/api";
 import { ordenDescendente } from "../servicios/evolucion";
 import { alumnos, estadoDelCurso, fraccion, porcentaje, promedio } from "../servicios/formato";
-import type { EvolucionCurso, IndicadorDeLaEvolucion, PeriodoDeLaEvolucion } from "../servicios/tipos";
-import { Franja } from "./ResumenCurso";
+import { ROTULO_EVOLUCION } from "../servicios/rotulos";
+import type {
+  CursosDelResumen,
+  EvolucionCurso as RespuestaEvolucion,
+  IndicadorDeLaEvolucion,
+  PeriodoDeLaEvolucion,
+} from "../servicios/tipos";
+import { Franja, SelectorDeCurso } from "./ResumenCurso";
 
 // P9 Evolución del curso (spec 011, US-101, FR-011 y AD-109). Dibuja lo que trae GET /api/resumen-curso/evolucion (ruta 23) sin
 // recalcular ninguna cifra (BR-RESULTADOS-11): el área del promedio y las barras de aprobados y desaprobados en SVG (J-114), la
 // lista de periodos con las frases de P8 y, en cada periodo, la tabla de sus secciones con el color del porcentaje por rango.
 // El diseño está en design-system/abet-ulima/pages/p9-evolucion.md.
 
+const MSG_NO_RESPONDE = "El servicio no respondió. Intente de nuevo.";
 const SIN_CARGA = "Sin carga publicada";
 const SIN_CALIFICADOS = "Sin calificados";
 const SIN_NIVEL = "Sin nivel esperado";
@@ -170,7 +182,7 @@ function BloqueDelPi({ indicador }: { indicador: IndicadorDeLaEvolucion }) {
  * Lo que P9 dibuja de una respuesta de la ruta 23 con cifras: la franja provisional una sola vez por pantalla (FR-011), la
  * leyenda del color del porcentaje una sola vez y un bloque por PI. Con `indicadores` vacío no dibuja nada.
  */
-export function ResultadoDeLaEvolucion({ evolucion }: { evolucion: EvolucionCurso }) {
+export function ResultadoDeLaEvolucion({ evolucion }: { evolucion: RespuestaEvolucion }) {
   const provisional = evolucion.indicadores.some((i) => i.periodos.some((p) => p.provisional));
   return (
     <>
@@ -179,6 +191,137 @@ export function ResultadoDeLaEvolucion({ evolucion }: { evolucion: EvolucionCurs
       {evolucion.indicadores.map((i) => (
         <BloqueDelPi key={`${i.so}-${i.pi}`} indicador={i} />
       ))}
+    </>
+  );
+}
+
+interface Props {
+  /** El periodo elegido en la cabecera. Solo la ruta 21 lo usa, para la lista de cursos. Sin él, la pantalla lo dice. */
+  periodo?: string;
+  /** El curso que trae el fragmento o el enlace de P7 y P8. Con él, la ruta 23 no espera a la lista de la ruta 21. */
+  asignaturaInicial?: string;
+  /** Cambia el fragmento al elegir otro curso, para que recargar la página deje el curso elegido. Sin él, P9 cambia sola. */
+  alCambiarCurso?: (asignatura: string) => void;
+}
+
+function mensajeDe(e: unknown): string {
+  return e instanceof ErrorApi ? e.detail : MSG_NO_RESPONDE;
+}
+
+const vacio = "rounded-tarjeta border border-dashed border-borde-campo bg-superficie p-tarjeta font-medium";
+
+/**
+ * P9. La evolución de un curso por PI y periodo con el filtro «Profesor». Pide la ruta 23 con el curso y el profesor elegidos,
+ * y cada cambio de filtro o de curso reemplaza los gráficos y la lista por la espera sin tocar la barra de filtros, así que el
+ * foco no se pierde. Las opciones de profesor se guardan aparte para que el selector no se desmonte mientras llega la
+ * respuesta filtrada. No guarda nada en el navegador.
+ */
+export function EvolucionCurso({ periodo, asignaturaInicial, alCambiarCurso }: Props) {
+  const [cursos, setCursos] = useState<CursosDelResumen["cursos"] | null>(null);
+  const [errorCursos, setErrorCursos] = useState<string | null>(null);
+  const [elegida, setElegida] = useState<string | undefined>(undefined);
+  const [profesor, setProfesor] = useState("");
+  const [opciones, setOpciones] = useState<string[]>([]);
+  const [evolucion, setEvolucion] = useState<RespuestaEvolucion | null>(null);
+  const [curso, setCurso] = useState<RespuestaEvolucion["asignatura"] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [aviso, setAviso] = useState("");
+  /** Verdadero tras elegir un filtro, para anunciar la respuesta nueva y no la primera carga. */
+  const anunciar = useRef(false);
+  const asignatura = elegida ?? asignaturaInicial ?? cursos?.[0]?.codigo;
+
+  // La ruta 21 da la lista de cursos del alcance. Con el curso del fragmento su falla no detiene a P9, que sigue sin selector.
+  useEffect(() => {
+    if (periodo === undefined) return;
+    let vigente = true;
+    listarCursosDelResumen(periodo)
+      .then((c) => vigente && setCursos(c.cursos))
+      .catch((e) => vigente && setErrorCursos(mensajeDe(e)));
+    return () => {
+      vigente = false;
+    };
+  }, [periodo]);
+
+  useEffect(() => {
+    if (periodo === undefined || asignatura === undefined) return;
+    let vigente = true;
+    setEvolucion(null);
+    setError(null);
+    obtenerEvolucionCurso(asignatura, profesor)
+      .then((r) => {
+        if (!vigente) return;
+        setEvolucion(r);
+        setCurso(r.asignatura);
+        setOpciones(r.profesores);
+        if (anunciar.current) {
+          anunciar.current = false;
+          setAviso(`Cifras actualizadas para ${profesor === "" ? "Todos" : profesor}.`);
+        }
+      })
+      .catch((e) => vigente && setError(mensajeDe(e)));
+    return () => {
+      vigente = false;
+    };
+  }, [periodo, asignatura, profesor]);
+
+  function elegirProfesor(nombre: string) {
+    anunciar.current = true;
+    setProfesor(nombre);
+  }
+
+  function elegirCurso(codigo: string) {
+    setProfesor("");
+    setOpciones([]);
+    setCurso(null);
+    setAviso("");
+    anunciar.current = false;
+    if (alCambiarCurso) alCambiarCurso(codigo);
+    else setElegida(codigo);
+  }
+
+  const sinCursos = cursos !== null && cursos.length === 0 && asignaturaInicial === undefined;
+  // El curso que llega del fragmento y no está en la ruta 21 encabeza el selector, para que lo elegido y lo mostrado coincidan.
+  const fueraDeLaLista = asignatura !== undefined && cursos !== null && !cursos.some((c) => c.codigo === asignatura);
+  const cursosDelSelector =
+    cursos === null ? [] : fueraDeLaLista ? [{ codigo: asignatura, nombre: curso?.codigo === asignatura ? (curso.nombre ?? "") : "" }, ...cursos] : cursos;
+  const errorVisible = error ?? (asignaturaInicial === undefined ? errorCursos : null);
+  const cargando = periodo !== undefined && !errorVisible && !sinCursos && evolucion === null;
+
+  return (
+    <>
+      <Titulo>{ROTULO_EVOLUCION}</Titulo>
+      {periodo === undefined && <p className={vacio}>Elija un periodo para ver la evolución del curso.</p>}
+      {sinCursos && <p className={vacio}>No hay cursos con plan de medición en este periodo para su cuenta.</p>}
+      {curso !== null && (
+        <p className="mb-4 max-w-prose text-sm text-tinta-suave">
+          {`${`${curso.codigo} ${curso.nombre ?? ""}`.trim()}, todos los periodos de su cuenta`}
+        </p>
+      )}
+      <div className="mb-5 flex flex-wrap items-end gap-x-4 gap-y-3">
+        {cursosDelSelector.length > 1 && (
+          <SelectorDeCurso
+            cursos={cursosDelSelector}
+            valor={asignatura}
+            alCambiar={elegirCurso}
+            clase="flex w-full flex-col gap-1 text-sm font-medium sm:w-auto sm:flex-row sm:items-center sm:gap-2"
+          />
+        )}
+        <SelectorDeProfesor opciones={opciones} valor={profesor} alCambiar={elegirProfesor} />
+      </div>
+      <p role="status" data-componente="cifras-actualizadas" className="sr-only">
+        {aviso}
+      </p>
+      {errorVisible && <Mensaje tipo="error">{errorVisible}</Mensaje>}
+      {cargando && <Espera>Cargando la evolución del curso…</Espera>}
+      {evolucion !== null && !error && (
+        evolucion.indicadores.length === 0 ? (
+          <p className={vacio}>
+            {profesor === "" ? "No hay cifras de este curso en los periodos de su cuenta." : "No hay cifras de este curso para el profesor elegido."}
+          </p>
+        ) : (
+          <ResultadoDeLaEvolucion evolucion={evolucion} />
+        )
+      )}
     </>
   );
 }

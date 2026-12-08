@@ -42,6 +42,7 @@ describe("US-71 · Rótulos de la coordinación del curso", () => {
     expect(menu.getAllByRole("button").map((b) => b.textContent)).toEqual([
       "Avance del registro del curso",
       "Resumen del curso",
+      "Evolución del curso",
       "Secciones del curso",
       "Cargas",
       "Ver los logros por SO del curso",

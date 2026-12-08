@@ -10,6 +10,7 @@ import type {
   CuerpoBorrador,
   CursosDelResumen,
   Declaracion,
+  EvolucionCurso,
   IndicadoresCarga,
   Mejora,
   Periodos,
@@ -26,6 +27,10 @@ const MSG_NO_DISPONIBLE = "El servicio no está disponible. Intente de nuevo.";
 const MSG_TAMANO = "El archivo supera el máximo de 1 MB.";
 const MSG_FORMA = "La petición no tiene la forma esperada.";
 const MSG_PERIODO = "El periodo no tiene la forma AAAA-C.";
+// Spec 011, contrato 17.6. El mismo texto que da la API al filtro de profesor mal formado, sin repetir el valor.
+const MSG_PROFESOR = "El nombre del profesor no es válido.";
+/** Spec 011, contrato 17.2. Un nombre de profesor mide de 1 a 120 caracteres, como ck_usuario_autorizado_nombre. */
+const MAX_PROFESOR = 120;
 
 /** AAAA-C con C de 0 a 2, el patrón cerrado de la API (contrato, secciones 15.2 y 15.5, y ck_periodo_ciclo). */
 const PERIODO = /^\d{4}-[0-2]$/;
@@ -364,6 +369,20 @@ export async function declarar(cargaId: number, version: number): Promise<Declar
 export async function obtenerResumenCurso(periodo: string, asignatura: string): Promise<ResumenCurso> {
   const ruta = conConsulta("/api/resumen-curso", { periodo: periodoCerrado(periodo), asignatura: asignaturaCerrada(asignatura) });
   return leer<ResumenCurso>(await pedir(ruta));
+}
+
+/**
+ * Spec 011, US-101. Evolución de un curso por PI y periodo, con filtro opcional por profesor (ruta 23, contrato, sección 17.3).
+ * «Todos» es no pasar el filtro: un valor vacío se omite porque la API lo rechazaría con 422. El nombre sale codificado por
+ * URLSearchParams, y uno de más de 120 caracteres no sale, con el mismo 422 que la API daría y sin repetir el valor.
+ */
+export async function obtenerEvolucionCurso(asignatura: string, profesor?: string): Promise<EvolucionCurso> {
+  const parametros: Record<string, string> = { asignatura: asignaturaCerrada(asignatura) };
+  if (profesor !== undefined && profesor !== "") {
+    if (typeof profesor !== "string" || profesor.length > MAX_PROFESOR) throw new ErrorApi(422, MSG_PROFESOR);
+    parametros.profesor = profesor;
+  }
+  return leer<EvolucionCurso>(await pedir(conConsulta("/api/resumen-curso/evolucion", parametros)));
 }
 
 /** Spec 009, US-93. Cursos con plan en el periodo dentro del alcance de la coordinación (ruta 21, contrato, sección 16.3). */

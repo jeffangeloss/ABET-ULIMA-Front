@@ -397,6 +397,7 @@ describe("US-92 · El menú y P7 llevan a P8 solo para la coordinación", () => 
     expect(menu.getAllByRole("button").map((b) => b.textContent)).toEqual([
       "Avance del registro del curso",
       "Resumen del curso",
+      "Evolución del curso",
       "Secciones del curso",
       "Cargas",
       "Ver los logros por SO del curso",

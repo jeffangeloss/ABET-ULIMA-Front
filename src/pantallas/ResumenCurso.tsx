@@ -42,6 +42,8 @@ interface Props {
   asignaturaInicial?: string;
   /** Cambia el fragmento al elegir otro curso, para que recargar la página deje el curso elegido. Sin él, P8 cambia sola. */
   alCambiarCurso?: (asignatura: string) => void;
+  /** Spec 011, US-101. Abre P9 del curso que P8 tiene a la vista. Sin esta función, P8 no ofrece el botón. */
+  alVerEvolucion?: (asignatura: string) => void;
 }
 
 function mensajeDe(e: unknown): string {
@@ -285,9 +287,20 @@ function BotonDelR18({ periodo, asignatura }: { periodo: string; asignatura: str
   );
 }
 
-export function SelectorDeCurso({ cursos, valor, alCambiar }: { cursos: CursosDelResumen["cursos"]; valor: string | undefined; alCambiar: (c: string) => void }) {
+export function SelectorDeCurso({
+  cursos,
+  valor,
+  alCambiar,
+  clase = "mb-5 flex flex-wrap items-center gap-2 text-sm font-medium",
+}: {
+  cursos: CursosDelResumen["cursos"];
+  valor: string | undefined;
+  alCambiar: (c: string) => void;
+  /** Spec 011. P9 lo pone en su barra de filtros, sin el margen inferior de P8. */
+  clase?: string;
+}) {
   return (
-    <label className="mb-5 flex flex-wrap items-center gap-2 text-sm font-medium">
+    <label className={clase}>
       Curso
       <select
         className="min-h-10 rounded-sm border border-borde-campo bg-superficie px-2 py-1 text-tinta focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foco"
@@ -305,7 +318,7 @@ export function SelectorDeCurso({ cursos, valor, alCambiar }: { cursos: CursosDe
 }
 
 /** P8. Las cifras del curso y de cada sección por PI, y el selector de curso cuando la cuenta alcanza más de uno. */
-export function ResumenCurso({ periodo, asignaturaInicial, alCambiarCurso }: Props) {
+export function ResumenCurso({ periodo, asignaturaInicial, alCambiarCurso, alVerEvolucion }: Props) {
   const [cursos, setCursos] = useState<CursosDelResumen["cursos"] | null>(null);
   const [errorCursos, setErrorCursos] = useState<string | null>(null);
   const [elegida, setElegida] = useState<string | undefined>(undefined);
@@ -352,6 +365,9 @@ export function ResumenCurso({ periodo, asignaturaInicial, alCambiarCurso }: Pro
   // Spec 016, US-132. El botón del R-18 va con el curso que tiene cifras a la vista, y un curso sin PI no tiene R-18 que pedir.
   const conBotonR18 = periodo !== undefined && asignatura !== undefined && resumen !== null && !errorResumen && resumen.indicadores.length > 0;
 
+  // Spec 011, US-101. P9 abre con el curso que P8 tiene a la vista, y un curso con error no tiene a dónde ir.
+  const conEvolucion = alVerEvolucion !== undefined && asignatura !== undefined && resumen !== null && !errorResumen;
+
   return (
     <>
       <Titulo>{ROTULO_RESUMEN}</Titulo>
@@ -370,9 +386,16 @@ export function ResumenCurso({ periodo, asignaturaInicial, alCambiarCurso }: Pro
       {cargando && <Espera>Cargando el resumen del curso…</Espera>}
       {resumen !== null && !errorResumen && (
         <>
-          <p className={`max-w-prose text-sm text-tinta-suave ${conBotonR18 ? "mb-3" : "mb-6"}`}>
+          <p className={`max-w-prose text-sm text-tinta-suave ${conBotonR18 || conEvolucion ? "mb-3" : "mb-6"}`}>
             {`${`${resumen.asignatura.codigo} ${resumen.asignatura.nombre ?? ""}`.trim()}, periodo ${resumen.periodo}`}
           </p>
+          {conEvolucion && (
+            <div className={conBotonR18 ? "mb-3" : "mb-6"}>
+              <button type="button" className={botonSecundario} onClick={() => alVerEvolucion(asignatura)}>
+                Ver la evolución del curso
+              </button>
+            </div>
+          )}
           {conBotonR18 && <BotonDelR18 key={`${periodo}-${asignatura}`} periodo={periodo} asignatura={asignatura} />}
           {resumen.indicadores.length === 0 ? (
             <p className="rounded-tarjeta border border-dashed border-borde-campo bg-superficie p-tarjeta font-medium">
