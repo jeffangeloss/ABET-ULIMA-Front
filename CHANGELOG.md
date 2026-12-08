@@ -4,6 +4,10 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+### Corregido
+
+- La guía de Ambiental 2026-2 describe la exportación CSV, la validación de columnas y filas, la confirmación de sección, el reemplazo de una carga y la declaración para descargar el R-17 en la versión 0.4.4.
+
 ## [0.4.4] - 2026-12-07
 
 ### Corregido

@@ -1,7 +1,7 @@
 # Guía del profesor de un curso de Ambiental
 
 - Cursos de Ingeniería Ambiental, periodo 2026-2.
-- Página oficial, versión 0.4.0.
+- Página oficial, versión 0.4.4.
 - Los resultados que salen son PROVISIONALES.
 
 Esta guía explica al profesor de un curso de Ambiental cómo armar en Blackboard la columna de cada indicador de desempeño (performance indicator, PI) de su curso, cómo descargar el export del Centro de calificaciones, cómo subirlo al sistema de medición ABET (Accreditation Board for Engineering and Technology) y cómo declarar el análisis, que debe hacerse antes de descargar el formato R-17, que registra la medición de la sección. A diferencia de Química, donde la Oficina de Calidad prepara el archivo, en Ambiental el profesor arma su propia columna, así que el nombre y la escala de la columna deciden si la carga sale bien a la primera.
@@ -14,14 +14,21 @@ Todos los ejemplos usan datos inventados. El correo docente.ambiental@example.in
 
 1. El plan de medición de la sección pide una columna por cada PI del curso. El de la sección 410 del curso 450002 tiene seis: 4.1, 4.2, 4.3, 5.1, 5.2 y 5.3.
 2. En el Centro de calificaciones se crea una columna por cada PI del plan. El nombre es exactamente `ABET SO` seguido del código del PI, por ejemplo `ABET SO5.1`, y después un espacio y el corchete que Blackboard agrega solo. La pantalla «Subir export» lo recuerda, en la sección 410, con «En Blackboard, una columna por PI, con el nombre ABET SO4.1, ABET SO4.2, ABET SO4.3, ABET SO5.1, ABET SO5.2 y ABET SO5.3.».
-3. El nombre no lleva guiones ni palabras entre el código y el corchete, porque el lector reconoce la columna por el código al comienzo del nombre. Un nombre como `PI 2.1 Proyecto` o `ABET-SO5.1` no es reconocido, y su columna queda fuera de la medición.
-4. La columna es de tipo puntos, con 4 puntos, y se califica con notas de 1 a 4, un entero por estudiante.
-5. Si un estudiante no tiene nota, su celda va vacía y nunca con 0. Un 0 o una nota fuera de 1 a 4 deja fuera la fila completa del estudiante, también de los otros PI. Una nota mayor que 4, como las de una escala de 20 o de 100, se rechaza en su fila.
-6. La columna Username (Nombre de usuario si Blackboard está en español) se conserva sin cambios, con el código del estudiante, por ejemplo 99000001.
+3. Para que el sistema reconozca una columna de PI, su encabezado empieza con un código como `ABET SO4.3`, `PI 4.3` o `4.3`, seguido del corchete `[` con hasta tres espacios entre ambos. El encabezado no lleva guiones ni palabras entre el código y el corchete. Si aparecen, la columna queda fuera de la medición.
+4. En Blackboard se recomienda una columna de tipo puntos, con 4 puntos. Cada nota es de 1 a 4, un entero por estudiante. Si el encabezado declara otro máximo y la carga se publica, el sistema muestra un aviso como el siguiente siempre que el PI no tenga rechazos de nivel.
+
+   > PI 4.1. La columna declara 100 puntos y sus notas están entre 1 y 4. Se cargó igual.
+
+5. Si un estudiante no tiene nota, su celda va vacía y nunca con 0. Un 0 o una nota fuera de 1 a 4 deja fuera la fila completa del estudiante, también de los otros PI. Una nota mayor que 4, como las de una escala de 20 o de 100, se rechaza en su fila. El sistema acepta `3,00`, `3.00` y `4.0` porque representan niveles enteros de la escala.
+6. La columna Username (Nombre de usuario si Blackboard está en español) se conserva sin cambios. Cada código debe tener exactamente 8 cifras, como 99000001. Un código inválido, por ejemplo el de una cuenta de vista previa, deja fuera solo esa fila. Si Username trae correos u otros valores inválidos en todas sus filas, se rechazan todas y la carga queda «Rechazada». El sistema solo recurre a Student ID (`ID de estudiante`) cuando falta Username. Este es un ejemplo del mensaje de rechazo por fila.
+
+   > Fila 3, el código de estudiante no tiene 8 cifras. La fila completa queda fuera.
 
 La sección 4 explica qué PI lleva cada curso y qué número se escribe en cada columna.
 
-Si el plan tiene un PI sin columna, el export completo se rechaza con el mensaje «Falta la columna del PI 5.2 que el plan de medición pide para esta sección.» y la pantalla «Resultado de la carga» agrega «Qué corregir.» con la indicación «Revise en Blackboard que cada PI del plan de esta sección tenga su columna». Cuando el rechazo empieza con esas palabras, se revisa primero el nombre de la columna, con las reglas de arriba: el código del PI, el espacio y el corchete, sin guion. Después de corregir la columna, se exporta otra vez y se sube el archivo nuevo.
+Si el plan tiene un PI sin columna, el export completo se rechaza con un mensaje como «Falta la columna del PI 5.2 que el plan de medición pide para esta sección.». El mensaje solo nombra el primer PI que falta. Cuando el rechazo empieza con esas palabras, se revisa primero el nombre de la columna indicada y luego se comprueban de una vez todas las columnas del plan, las seis en el caso de 450002.
+
+Duplicar una actividad sin cambiarle el nombre deja dos columnas del mismo PI. Si están todas las columnas del plan, la carga se rechaza con un mensaje como «El PI 4.1 aparece en dos columnas del archivo.». Después de corregir las columnas, se exporta otra vez y se sube el archivo nuevo.
 
 ## 2. Pantallas
 
@@ -48,13 +55,17 @@ Si no tiene contraseña o la olvidó, la pantalla dice «Si no tiene contraseña
 ### 3.2 Subir el export
 
 1. El sistema abre «Mis secciones», con una tarjeta por sección. Se pulsa «Subir export» en la tarjeta de la sección.
-2. El recuadro «Antes de subir» resume las reglas de la sección 1: el nombre de cada columna, el tipo puntos con 4 puntos, la nota entera de 1 a 4 y la celda vacía, no 0, del estudiante sin nota. Se revisa el export contra ese recuadro antes de subirlo.
-3. Se pulsa «Elegir archivo» y se elige el export completo del Centro de calificaciones, sin cambiarle el nombre.
+2. Se revisa el export con el recuadro «Antes de subir» y las reglas de la sección 1.
+3. Se pulsa «Elegir archivo» y se elige el export completo del Centro de calificaciones en `.csv`, con el nombre que le da Blackboard. En `.xlsx`, la sección que declara la hoja tiene prioridad sobre la del nombre del archivo. Como Excel limita el nombre de la hoja a 31 caracteres, el corte puede dejar un número de sección incompleto y provocar un rechazo.
 4. Se pulsa «Subir» y se espera a que el sistema termine.
+
+Si el sistema no identifica la sección por el nombre del CSV, muestra una pregunta como «El archivo no indica su sección. ¿Confirma que es de la sección 410 de 450002 en 2026-2?». Si el archivo corresponde a esa asignatura, sección y periodo, se pulsa «Sí, es de esta sección». Si corresponde a otros datos o hay dudas, se pulsa «No» y el archivo queda sin subir. Al confirmar, el sistema toma la asignatura, la sección y el periodo elegidos sin cotejarlos con el archivo. La carga publicada muestra en «Avisos» el mensaje «El archivo no indica su sección. Quien lo subió confirmó la sección elegida.».
 
 ### 3.3 Leer el resultado
 
 El sistema abre «Resultado de la carga». La línea «Estado de la carga: Publicada» confirma que la medición quedó registrada. Si una fila se rechaza, la tabla «Rechazos» dice la fila, el PI y el motivo. Un 0 o una nota fuera de la escala de 1 a 4 deja fuera la fila completa, también de los otros PI.
+
+Si la carga queda rechazada, se corrige el archivo en Blackboard y se sube un export nuevo. Si la carga se publica y hay filas que corregir, se usa «Reemplazar carga» en «Cargas». Si se sube un archivo nuevo por la vía de una carga normal, el sistema pregunta, por ejemplo, «La sección 410 ya tiene una carga publicada. ¿Desea reemplazarla?». Se pulsa «Sí, reemplazarla» para continuar o «No» para cancelar. Si el reemplazo queda rechazado, la carga anterior sigue publicada.
 
 La sección «Cómo va su sección» trae una tarjeta por cada PI del plan. Cada tarjeta dice si el PI «Llegó a la meta de 80 %» o «No llegó a la meta de 80 %», cuántos estudiantes alcanzaron el nivel esperado y cuántos faltaron o sobraron para la meta, y dibuja un cuadrito por estudiante calificado. La leyenda de los cuadritos dice «Lleno, llegó al nivel esperado», «Con borde doble, le faltó para la meta», «Vacío, no llegó» y «Borde grueso, ahí se cumple la meta». Un PI sin notas no muestra cuadritos, y un estudiante sin evidencia no entra en el porcentaje de ese PI.
 
@@ -63,8 +74,12 @@ La sección «Cómo va su sección» trae una tarjeta por cada PI del plan. Cada
 El análisis se declara antes de descargar el R-17. El sistema arma el R-17 con la causa probable y la acción de mejora de cada PI, así que, mientras falta la declaración, el botón de descarga aparece deshabilitado y la pantalla dice «El R-17 se habilita cuando registre y declare la causa y la acción de cada indicador.».
 
 1. En «Análisis por indicador» se escribe un texto en los dos campos de cada PI. En un PI que no llegó a la meta, los campos son «Causa probable» y «Acción de mejora». En un PI que llegó a la meta, son «Causa del logro» y «Buena práctica que conviene mantener o compartir». Un PI sin notas no pide texto.
-2. Se pulsa «Guardar declaración».
+2. Cada campo admite hasta 800 caracteres. El sistema rechaza los correos y los números de exactamente 8 cifras seguidas. Se pulsa «Guardar declaración».
 3. Se pulsa «Descargar R-17». El archivo se guarda en la carpeta de descargas del navegador, sin salir de la pantalla.
+
+Si el análisis no cabe en los recuadros A y B, la pantalla dice «El análisis no cabe en el R-17. Acorte la causa o la acción de algún indicador.». Si a un PI con notas le falta la meta o el nivel esperado, la pantalla muestra el mensaje «El conjunto de reglas no define la meta o el nivel esperado. La declaración espera a la Coordinación.».
+
+Si la carga publicada reemplaza a otra, la nueva recupera como borrador los textos de la declaración anterior o, si no hay declaración, los de su borrador. Solo recupera los textos de los PI que también requieren análisis en la carga nueva. Se revisa ese borrador y se pulsa «Guardar declaración» para habilitar el R-17 de la carga nueva.
 
 Si el sistema no puede armar el R-17 de la sección con la plantilla, la pantalla dice «El R-17 de esta sección no cabe en la plantilla.» y se escribe a la coordinación de su carrera, porque la medición queda publicada pero su R-17 no se puede descargar. Mientras el sistema arma el libro, el enlace dice «Preparando R-17…» y los clics siguientes se ignoran hasta que termina.
 
@@ -99,9 +114,9 @@ Cada SO trae todos sus PI como filas, iguales en las cuatro hojas, y el curso mi
 | 450004 | Refuerzo | SO6, hoja Refuerzo | `ABET SO6.1`, `ABET SO6.2` |
 | 450046 | Refuerzo | SO1, hoja Refuerzo | `ABET SO1.1`, `ABET SO1.2`, `ABET SO1.3` |
 
-La columna `ABET SO4.3` entra al plan del curso 450002 con esta versión.
+La columna `ABET SO4.3` corresponde al PI 4.3 del plan de medición registrado en la base para el curso 450002 en 2026-2. El sistema consulta el plan por curso y periodo al validar las columnas del export.
 
-Si Blackboard está en español, el export trae `Nombre de usuario` en lugar de `Username` y `[Puntos totales: 4 Puntuación]` en lugar de `[Total Pts: 4 Score]`. El sistema reconoce los dos idiomas desde que entra a Production la corrección de la spec 016.
+El sistema reconoce `Nombre de usuario` y `ID de estudiante` como equivalentes de `Username` y `Student ID`. También lee el máximo declarado en encabezados como `[Puntos totales: 4 Puntuación]` o `[Total Pts: 4 Score]`.
 
 ### 4.1 Calificar con las rúbricas de una fila por PI
 
@@ -119,7 +134,7 @@ Cada curso recibe de la coordinación un paquete con sus rúbricas. Cada rúbric
 Los pasos en Ultra son los siguientes. Los rótulos de Blackboard van entre comillas inglesas, y los textos del sistema, entre comillas latinas.
 
 1. En Contenido, "Más opciones para contenido del curso" > "Importar contenido" > "Importar contenido del curso" sube el paquete del curso que entrega la coordinación. La importación tarda menos de un minuto, no agrega contenido visible y deja las rúbricas, con el texto de sus cuatro niveles, en la lista de rúbricas del curso (probado en el Blackboard Ultra de staging el 2026-12-07 con los cuatro paquetes).
-2. En Contenido se crea una actividad por PI con el nombre `ABET SO<PI>`, por ejemplo `ABET SO6.1`, oculta para los estudiantes. El nombre termina en el número del PI, porque el sistema reconoce la columna por ese final, y una palabra agregada después, como en "ABET SO6.1 Refuerzo", hace que la columna no se reconozca. El estadío va solo en el nombre de la rúbrica. En Ajustes se elige Método de entrega "Entregas fuera de plataforma", Calificar de acuerdo con "Puntos", Puntuación máxima 4, y "Añadir rúbrica" con la rúbrica del mismo PI. Se guarda. Un elemento manual del libro de calificaciones no admite rúbrica.
+2. En Contenido se crea una actividad por PI con el nombre `ABET SO<PI>`, por ejemplo `ABET SO6.1`, oculta para los estudiantes. El nombre termina en el número del PI para que Blackboard agregue el corchete a continuación, como indica la sección 1. El estadío va solo en el nombre de la rúbrica. En Ajustes se elige Método de entrega "Entregas fuera de plataforma", Calificar de acuerdo con "Puntos", Puntuación máxima 4, y "Añadir rúbrica" con la rúbrica del mismo PI. Se guarda. Un elemento manual del libro de calificaciones no admite rúbrica.
 3. Para la segunda actividad sirve "Duplicar" la primera, cambiar el nombre y cambiar la rúbrica. La copia conserva la entrega fuera de plataforma y la puntuación máxima.
 4. En la pestaña Calificaciones de la actividad, el nombre de cada estudiante abre "Crear intento", y "Guardar" crea el intento fuera de plataforma y abre la rúbrica. Se marca el nivel y la nota queda en la columna. No hace falta publicarla para que salga en el export.
 5. En Libro de calificaciones > Ajustes se elige "Descargar calificaciones", "Libro de calificaciones completo", "Seleccionar todos los elementos", "Valores separados por comas (.csv)" y "Mi dispositivo".
