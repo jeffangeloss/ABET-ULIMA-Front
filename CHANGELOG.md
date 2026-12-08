@@ -18,6 +18,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Corregido
 
+- P10 en StrictMode solo toma la respuesta viva de cada efecto y cada resultado es exclusivo; `deCurso` crea token; la competencia efectiva sale del selector de la ruta 24; el aviso exige un resultado visible; y el detalle de una celda sin secciones no se dibuja (spec 011, revisión).
 - P10 usa un token por ruta: cada cambio de periodo, competencia o filtro retira el resultado y el error anteriores, ignora las respuestas de tokens viejos y anuncia «Cifras actualizadas» solo cuando terminan sin errores todas las rutas del token vigente (spec 011, revisión).
 - El tope de espera del ingreso aborta solo las peticiones de sesión que esperaba, para que no borren las cookies del ingreso nuevo, y deja registradas las que llegan durante la espera (spec 011, revisión).
 - P10 retira el resultado anterior al cambiar la competencia o el filtro «Profesor», muestra la espera, anuncia las cifras solo cuando llegan las de las rutas que corresponden y ante un error deja solo el mensaje (spec 011, revisión).

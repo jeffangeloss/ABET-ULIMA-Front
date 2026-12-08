@@ -452,8 +452,8 @@ describe("US-103 · El filtro «Profesor» de la matriz", () => {
     expect(filtro()).toHaveValue(PROFESOR_UNO);
   });
 
-  it("una celda abierta que el filtro deja sin secciones lo dice, no dibuja la tabla y su cierre devuelve el foco a la matriz", async () => {
-    // G3 en INICIAL tiene una sección, y el filtro la deja fuera.
+  it("una celda abierta que el filtro deja sin secciones no dibuja el detalle ni aria-controls, y vuelve con las cifras de Todos", async () => {
+    // G3 en INICIAL tiene una sección, y el filtro la deja fuera: la celda deja de ser interactiva.
     const sinSecciones = {
       ...competenciasAmbFiltradas,
       competencias: competenciasAmbFiltradas.competencias.map((c) =>
@@ -465,12 +465,19 @@ describe("US-103 · El filtro «Profesor» de la matriz", () => {
     abrir();
     await screen.findByRole("region", { name: "Matriz de competencias" });
     await u.click(celda("G3", "INICIAL"));
+    expect(await screen.findByRole("region", { name: "G3 en INICIAL, 2026-2" })).toBeInTheDocument();
     await u.selectOptions(filtro(), PROFESOR_UNO);
+    await screen.findByRole("region", { name: "Matriz de competencias" });
+    await waitFor(() => expect(screen.queryByRole("region", { name: "G3 en INICIAL, 2026-2" })).toBeNull());
+    expect(document.querySelector("[aria-controls]")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Cerrar el detalle" })).toBeNull();
+    expect(filtro()).toHaveFocus();
+    // Al volver a «Todos» la celda recupera sus secciones y el detalle vuelve con las cifras de Todos, sin mover el foco del filtro.
+    await u.selectOptions(filtro(), "Todos");
     const panel = await screen.findByRole("region", { name: "G3 en INICIAL, 2026-2" });
-    expect(within(panel).getByText("Ninguna sección aporta a esta celda con el filtro elegido.")).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "Secciones de G3 en INICIAL" })).toBeNull();
-    await u.click(within(panel).getByRole("button", { name: "Cerrar el detalle" }));
-    expect(screen.getByRole("region", { name: "Matriz de competencias" })).toHaveFocus();
+    expect(within(panel).getByText("2 de 5 mediciones en el nivel esperado o superior (40,0 %)")).toBeInTheDocument();
+    expect(celda("G3", "INICIAL")).toHaveAttribute("aria-controls", panel.id);
+    expect(filtro()).toHaveFocus();
   });
 
   it("una respuesta tardía de un filtro anterior no pisa la del filtro vigente", async () => {
