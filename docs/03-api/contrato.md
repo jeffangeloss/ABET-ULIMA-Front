@@ -1238,9 +1238,9 @@ El ejemplo muestra el objeto REFUERZO de 2024-2 que devuelve `GET /api/resumen-c
 }
 ```
 
-### 17.6 Detalles pendientes de la implementación
+### 17.6 Detalles que fijó la implementación
 
-Las rutas propuestas 23 a 25 se prueban en T030 a T032. La spec fija el estado 422 y la omisión del valor del filtro, y deja por definir el código y el texto de ese error, así como los códigos de validación de asignatura, carrera y competencia. También quedan por confirmar los valores de los metadatos de carrera y competencia en las respuestas vacías. J-73 propone una ruta propia para el histórico y una pantalla P9. J-74 ubica la consulta de competencias en `abet_carga/resultados.py` y deja una vista para el caso en que Power BI la pida. La propuesta de elegir la primera carrera por código se documenta en la sección 17.4.
+Las rutas 23 a 25 quedan implementadas en T030 a T032 de la spec 011 del Back (commit `b2ee37e` de `feat/011-historico-y-competencias`), y esta sección fija lo que la spec dejaba abierto. Cada 422 responde como el resto de la API, con el mensaje en `detail` y sin el valor recibido. El filtro mal formado da «El nombre del profesor no es válido.» (`PROFESOR_MAL_FORMADO`), la asignatura «La asignatura no tiene la forma de un código de 4 o 6 cifras.» (`ASIGNATURA_MAL_FORMADA`), la carrera «La carrera no tiene la forma de un código de 2 a 10 letras mayúsculas.» y la competencia «La competencia no tiene la forma de una letra G o E seguida de su número.». Con la carrera fuera del alcance, las rutas 24 y 25 traen `carrera` con `codigo` y `nombre` nulos. En la ruta 25 sin periodos visibles, `carrera` trae su `codigo` con `nombre` nulo y `competencia` trae su `codigo` con `nombre` y `so` nulos. Una competencia que el catálogo asocia a varios SO trae `so` nulo y sus estadíos con los indicadores de todos esos SO, un caso que ningún catálogo vigente tiene. J-73 propone una ruta propia para el histórico y una pantalla P9. J-74 ubica la consulta de competencias en `abet_carga/resultados.py` y deja una vista para el caso en que Power BI la pida. La propuesta de elegir la primera carrera por código se documenta en la sección 17.4.
 
 ## 18. Ruta de la spec 012, los R-17 del curso en un .zip para la coordinación
 

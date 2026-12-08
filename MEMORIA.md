@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-07
 - **Rama de trabajo**: `feat/011-historico-y-competencias` desde `develop` (`ac08367`)
 - **Versión publicada**: 0.4.4, con el Front en Production sobre `7c8c5d8` y el tag `v0.4.4` creado por el flujo Release el 2026-12-07.
-- **Último cambio**: contrato y registro de decisión de arquitectura (Architecture Decision Record, ADR) de la spec 011 para P9 y P10 (entrada del 2026-12-07 18:02).
+- **Último cambio**: la sección 17.6 del contrato fija lo que la implementación de las rutas 23 a 25 decidió (entrada del 2026-12-07 22:28).
 - **En curso**: PR borrador de T011 y T012 hacia `develop` (contrato de las rutas 23 a 25, ADR-011 y arquitectura de P9 y P10), sin fusionar antes del 2026-12-12 (J-56 y J-81).
-- **Siguiente paso**: la implementación por fases de la spec 011, primero el Back (T020 a T032) y después P9 y P10 (T040 a T045), según J-77 y T054. Queda para después del 2026-12-12 unir en una sola frase el motivo de una sección que no cabe en la plantilla, que P4 dice «El R-17 de esta sección no cabe en la plantilla.» y P7 «La sección supera las filas de la plantilla del R-17.»
+- **Siguiente paso**: P9 y P10 (T040 a T045), según J-77 y T054, ahora que el Back tiene T020 a T032 en `feat/011-historico-y-competencias`. Queda para después del 2026-12-12 unir en una sola frase el motivo de una sección que no cabe en la plantilla, que P4 dice «El R-17 de esta sección no cabe en la plantilla.» y P7 «La sección supera las filas de la plantilla del R-17.»
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson. D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad. Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back). El entrenamiento de IA del equipo de Vercel queda pendiente de que Jefferson lo desactive en Team Settings, Data Preferences (T070 del Back). D-32, D-38, D-59, D-60 y J-114 conservan sus valores provisionales.
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.3.0, con el tag `v0.3.0` sobre 3ff2c06 de `main`, PR #46, sin migraciones y con la rama principal de Neon en V1_11)
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-07 22:28 (Lima) · feat/011-historico-y-competencias · Contrato de las rutas 23 a 25 tras su implementación
+- Quién: el orquestador, a partir del código de T030 a T032 del Back (`b2ee37e`), que escribió Codex y aprobó un revisor de Claude Pro.
+- Qué cambió: la sección 17.6 de `docs/03-api/contrato.md` pasa de detalles pendientes a detalles que fijó la implementación. Recoge los cuatro mensajes 422 en `detail`, los metadatos de carrera y competencia en las respuestas vacías de las rutas 24 y 25 y el `so` nulo de una competencia con varios SO.
+- Por qué: la sección dejaba abiertos esos puntos hasta T030 a T032, y P9 y P10 (T040 a T045) se construyen sobre este contrato.
+- Lo que debe hacer, cómo se probó: cada mensaje y cada valor nulo se copió de `app/rutas/resumen_carrera.py`, `app/evolucion.py`, `app/configuracion.py` y `tests/test_validacion_evolucion_011.py` del Back en `b2ee37e`.
+- Lo que no debe hacer, cómo se probó: ningún archivo cita el título anterior de la sección 17.6 (`grep` en el repositorio), así que el cambio de título no rompe enlaces.
+- Correcciones: ninguna.
+- Cómo se reporta: PR borrador #69 y `CHANGELOG.md`.
+- Pendiente y siguiente paso: P9 y P10 (T040 a T045) después del martes a las 05:00, con las skills de UI y el MASTER.md, sin fusionar antes del 2026-12-12.
 
 ### 2026-12-07 18:02 (Lima) · feat/011-historico-y-competencias · Contrato y arquitectura de la spec 011
 - Quién: Codex escribió T011 y T012 y levantó después las observaciones de revisión; un revisor de Claude revisó la primera versión y otro de Claude Pro, la segunda; el orquestador integró y corrigió la fila 19.
