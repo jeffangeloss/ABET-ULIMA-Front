@@ -83,6 +83,13 @@ export class ErrorApi extends Error {
 type Oyente = (detail: string) => void;
 const oyentes = new Set<Oyente>();
 
+/**
+ * Hallazgo 2 de la revisión de la spec 011. Cuenta las sesiones del navegador: sube cuando un ingreso o la ruta 2 la confirman y
+ * cuando se cierra. Cada pedido anota la que vio al salir, y su 401 solo avisa el vencimiento si sigue siendo la misma, así que
+ * un 401 tardío de la sesión anterior no cierra la nueva.
+ */
+let generacionDeSesion = 0;
+
 /** Registra quien se entera de un 401 en una ruta con sesión. Devuelve la función que lo quita. */
 export function alSesionVencida(oyente: Oyente): () => void {
   oyentes.add(oyente);
@@ -180,6 +187,7 @@ async function aErrorApi(r: Response): Promise<ErrorApi> {
 
 /** avisar en false calla el aviso de vencimiento, para un pedido cuyo 401 ya resuelve quien lo hizo. */
 async function pedir(ruta: RutaApi, init: RequestInit = {}, avisar = true): Promise<Response> {
+  const generacion = generacionDeSesion;
   let r: Response;
   try {
     r = await fetch(ruta, { ...init, credentials: "same-origin" });
@@ -189,7 +197,7 @@ async function pedir(ruta: RutaApi, init: RequestInit = {}, avisar = true): Prom
   if (r.ok) return r;
   const error = await aErrorApi(r);
   // El 401 de /api/sesion lo resuelve la pantalla de ingreso o el arranque, no el aviso de vencimiento.
-  if (avisar && error.status === 401 && !ruta.startsWith("/api/sesion")) oyentes.forEach((o) => o(error.detail));
+  if (avisar && generacion === generacionDeSesion && error.status === 401 && !ruta.startsWith("/api/sesion")) oyentes.forEach((o) => o(error.detail));
   throw error;
 }
 
@@ -207,15 +215,23 @@ export async function iniciarSesion(correo: string, contrasena: string): Promise
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ correo, contrasena }),
   });
-  return leer<Usuario>(r);
+  const usuario = await leer<Usuario>(r);
+  generacionDeSesion += 1;
+  return usuario;
 }
 
 export async function sesionActual(): Promise<Usuario> {
-  return leer<Usuario>(await pedir("/api/sesion"));
+  const usuario = await leer<Usuario>(await pedir("/api/sesion"));
+  generacionDeSesion += 1;
+  return usuario;
 }
 
 export async function cerrarSesion(): Promise<void> {
-  await pedir("/api/sesion", { method: "DELETE" });
+  try {
+    await pedir("/api/sesion", { method: "DELETE" });
+  } finally {
+    generacionDeSesion += 1;
+  }
 }
 
 export async function listarSecciones(periodo?: string): Promise<Seccion[]> {
@@ -397,7 +413,8 @@ export async function obtenerEvolucionCurso(asignatura: string, profesor?: strin
 /** El filtro «Profesor» de las rutas 23 a 25, que «Todos» (vacío o ausente) omite, y un nombre fuera de su largo no sale. */
 function conProfesor(parametros: Record<string, string>, profesor: string | undefined): void {
   if (profesor === undefined || profesor === "") return;
-  if (typeof profesor !== "string" || profesor.length > MAX_PROFESOR) throw new ErrorApi(422, MSG_PROFESOR);
+  // Puntos de código, como len() del Back (app/evolucion.py): un carácter suplementario cuenta uno y no dos.
+  if (typeof profesor !== "string" || [...profesor].length > MAX_PROFESOR) throw new ErrorApi(422, MSG_PROFESOR);
   parametros.profesor = profesor;
 }
 

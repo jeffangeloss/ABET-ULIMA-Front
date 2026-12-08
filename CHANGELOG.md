@@ -18,6 +18,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Corregido
 
+- Un 401 tardío de una petición iniciada con una sesión anterior ya no cierra la sesión nueva, y el filtro «Profesor» cuenta el largo del nombre en puntos de código, como la API (spec 011, revisión).
 - En P10, la muestra de «Desaprobadas» de la leyenda de las barras al 100 % lleva el gris del tramo que nombra y no el ámbar de las secciones debajo de la meta (spec 011, revisión de interfaz).
 - La matriz de P10 cabe a 1100 px sin cortar la columna LOGRADO, con celdas de 176 px en vez de 192 (spec 011, revisión de interfaz).
 - La matriz de P10 a 375 px ya no desplaza la página de lado, porque el texto oculto de cada celda se posicionaba contra la página y no contra la región desplazable de la matriz (spec 011, T044).
