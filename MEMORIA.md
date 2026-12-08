@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-08
 - **Rama de trabajo**: `feat/011-historico-y-competencias` desde `develop`, con `develop` (`f27389b`) fusionada el 2026-12-08
 - **Versión publicada**: 0.4.4, con el tag `v0.4.4` en `main` (7c8c5d8, PR #68). Las notas de lanzamiento registran el despliegue del Front el 2026-12-07 a las 18:04 (Lima).
-- **Último cambio**: la fusión de `develop` con la guía de Ambiental (PR #70), que quita el choque del PR #69 (entrada del 2026-12-08 09:31). Antes: la sección 17.6 del contrato fija lo que la implementación de las rutas 23 a 25 decidió (entrada del 2026-12-07 22:28).
+- **Último cambio**: las páginas de diseño de P9 y P10 en `design-system/abet-ulima/pages/` (entrada del 2026-12-08 09:44). Antes: la fusión de `develop` con la guía de Ambiental (PR #70), que quita el choque del PR #69 (entrada del 2026-12-08 09:31).
 - **En curso**: PR borrador de T011 y T012 hacia `develop` (contrato de las rutas 23 a 25, ADR-011 y arquitectura de P9 y P10), sin fusionar antes del 2026-12-12 (J-56 y J-81).
-- **Siguiente paso**: P9 y P10 (T040 a T045), según J-77 y T054, ahora que el Back tiene T020 a T032 en `feat/011-historico-y-competencias`. Queda para después del 2026-12-12 unir en una sola frase el motivo de una sección que no cabe en la plantilla, que P4 dice «El R-17 de esta sección no cabe en la plantilla.» y P7 «La sección supera las filas de la plantilla del R-17.»
+- **Siguiente paso**: P9 y P10 (T040 a T045) según `design-system/abet-ulima/pages/p9-evolucion.md` y `p10-competencias.md`, que suman los tokens `rango-bajo` y `rango-alto` y nombran cada pieza. Queda para después del 2026-12-12 unir en una sola frase el motivo de una sección que no cabe en la plantilla, que P4 dice «El R-17 de esta sección no cabe en la plantilla.» y P7 «La sección supera las filas de la plantilla del R-17.»
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson. D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad. Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back). El entrenamiento de IA del equipo de Vercel queda pendiente de que Jefferson lo desactive en Team Settings, Data Preferences (T070 del Back). D-32, D-38, D-59, D-60 y J-114 conservan sus valores provisionales.
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.4.4, con el tag `v0.4.4` en `main`, 2a96419, PR #88).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-08 09:44 (Lima) · feat/011-historico-y-competencias · Páginas de diseño de P9 y P10
+- Quién: el agente de diseño de la sesión, sin subagentes, con las skills `ui-con-nombre` y `ui-ux-pro-max` (dominios `chart` y `ux`).
+- Qué cambió: nacen `design-system/abet-ulima/pages/p9-evolucion.md` y `p10-competencias.md`, overrides del `MASTER.md` para P9 y P10. Nombran el layout y cada pieza con su archivo, los gráficos SVG de área, barras agrupadas y barra al 100 % según FR-011, AD-109 y J-114, la tabla de secciones con color relativo al rango, el selector «Profesor» con «Todos», la matriz de P10 con su detalle por celda, los estados de carga, vacío y error con sus textos exactos, la franja provisional, 375 px, teclado y lector de pantalla. Suman dos tokens, `rango-bajo` (#f4a68c) y `rango-alto` (#8fcfc6), como excepción fechada del `MASTER.md`, porque FR-011 pide una escala de coral a verde azulado.
+- Por qué: US-101, US-103 y US-104 de la spec 011, antes de T040 a T045, y la regla del CLAUDE.md global de fijar el diseño antes de la pantalla.
+- Lo que debe hacer, cómo se probó: cada texto citado de un escenario se copió de `pantalla_evolucion_del_curso.feature` y `pantalla_competencias.feature` del Back, y cada mensaje 422 de la sección 17.6 del contrato. El contraste de `tinta` sobre los dos tokens nuevos y su mezcla al 50 % se calculó con la fórmula de `src/servicios/contraste.ts` (8,59, 9,57 y 8,76 a 1).
+- Lo que no debe hacer, cómo se probó: `git diff --cached --stat` muestra solo las dos páginas, `MEMORIA.md` y `CHANGELOG.md`, sin cambios en `src/`. Las páginas no traen números de ocho cifras, nombres reales ni correos (preflight).
+- Correcciones: ninguna.
+- Cómo se reporta: PR borrador #69 y `CHANGELOG.md`.
+- Pendiente y siguiente paso: T040 a T045 con estas páginas. Las dudas que la spec no resuelve quedan en la sección «Dudas abiertas» de cada página.
 
 ### 2026-12-08 09:31 (Lima) · feat/011-historico-y-competencias · Fusión de develop con la guía de Ambiental
 - Quién: el orquestador, sin subagentes.
