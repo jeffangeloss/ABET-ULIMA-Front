@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { alSesionVencida, iniciarSesion, listarSecciones, obtenerEvolucionCurso } from "../../src/servicios/api";
-import { json, simularApi } from "../ayudas";
+import { alSesionVencida, cerrarSesion, iniciarSesion, listarSecciones, obtenerEvolucionCurso, sesionActual } from "../../src/servicios/api";
+import { json, simularApi, type Respuesta } from "../ayudas";
 import { usuarioProfesor } from "../respuestas";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -54,5 +54,45 @@ describe("revisión de la spec 011. Servicios", () => {
     const { llamadas } = simularApi({});
     await expect(obtenerEvolucionCurso("5643", "😀".repeat(121))).rejects.toMatchObject({ status: 422 });
     expect(llamadas).toHaveLength(0);
+  });
+
+  // El navegador aplica los Set-Cookie de una respuesta aunque el JavaScript la ignore, así que el orden de las peticiones decide
+  // qué cookies quedan. Aquí la respuesta tardía «borra» la cookie compañera, como el Set-Cookie del Back, y el POST la «pone».
+  const cookie = () => document.cookie.split("; ").find((c) => c.startsWith("abet_hay_sesion=")) ?? "";
+
+  it.each([
+    ["el GET de arranque descartado", "GET", () => sesionActual().catch(() => undefined), json(401, { detail: "La sesión venció. Ingrese otra vez." })],
+    ["el DELETE de «Salir» tardío", "DELETE", () => cerrarSesion().catch(() => undefined), json(204)],
+  ] as const)("hallazgos 2 y 3. el ingreso espera a %s y sus cookies quedan al final", async (_nombre, metodo, iniciar, respuestaTardia) => {
+    document.cookie = "abet_hay_sesion=; max-age=0; path=/";
+    let soltar: (r: Respuesta) => void = () => undefined;
+    const { llamadas } = simularApi({
+      [`${metodo} /api/sesion`]: async () => {
+        const r = await new Promise<Respuesta>((ok) => (soltar = ok));
+        document.cookie = "abet_hay_sesion=; max-age=0; path=/"; // el Set-Cookie que borra la cookie compañera
+        return r;
+      },
+      "POST /api/sesion": () => {
+        document.cookie = "abet_hay_sesion=1; path=/"; // el Set-Cookie del ingreso nuevo
+        return json(200, usuarioProfesor);
+      },
+    });
+    const pendiente = iniciar();
+    const ingreso = iniciarSesion("a@example.invalid", "x");
+    await new Promise((r) => setTimeout(r, 20));
+    // Mientras la petición de sesión sigue en curso, el POST no sale.
+    expect(llamadas.map((l) => l.clave)).toEqual([`${metodo} /api/sesion`]);
+    soltar(respuestaTardia);
+    await pendiente;
+    await ingreso;
+    expect(llamadas.map((l) => l.clave)).toEqual([`${metodo} /api/sesion`, "POST /api/sesion"]);
+    expect(cookie()).toBe("abet_hay_sesion=1");
+    document.cookie = "abet_hay_sesion=; max-age=0; path=/";
+  });
+
+  it("sin peticiones de sesión en curso el ingreso sale de inmediato", async () => {
+    const { llamadas } = simularApi({ "POST /api/sesion": json(200, usuarioProfesor) });
+    await iniciarSesion("a@example.invalid", "x");
+    expect(llamadas.map((l) => l.clave)).toEqual(["POST /api/sesion"]);
   });
 });

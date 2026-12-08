@@ -90,6 +90,21 @@ const oyentes = new Set<Oyente>();
  */
 let generacionDeSesion = 0;
 
+/**
+ * Hallazgos 2 y 3 de la tercera verificación. El navegador aplica los Set-Cookie de una respuesta aunque el JavaScript la ignore:
+ * el 401 de un GET /api/sesion de arranque descartado borra la cookie compañera y un DELETE /api/sesion tardío borra las dos
+ * cookies del ingreso. Descartar la respuesta no basta, así que se ordenan las peticiones: las de sesión en curso se registran
+ * aquí y `iniciarSesion` espera a que terminen antes de enviar su POST, para que el ingreso nuevo ponga sus cookies al final.
+ */
+const sesionesEnCurso = new Set<Promise<unknown>>();
+
+function registrarDeSesion<T>(pedido: Promise<T>): Promise<T> {
+  sesionesEnCurso.add(pedido);
+  const quitar = () => sesionesEnCurso.delete(pedido);
+  pedido.then(quitar, quitar);
+  return pedido;
+}
+
 /** La generación de sesión actual, para que quien inicia un cierre pueda saber si un ingreso nuevo llegó antes de que termine. */
 export function generacionDeLaSesion(): number {
   return generacionDeSesion;
@@ -215,6 +230,7 @@ async function leer<T>(r: Response): Promise<T> {
 }
 
 export async function iniciarSesion(correo: string, contrasena: string): Promise<Usuario> {
+  if (sesionesEnCurso.size > 0) await Promise.allSettled([...sesionesEnCurso]);
   const r = await pedir("/api/sesion", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -226,11 +242,11 @@ export async function iniciarSesion(correo: string, contrasena: string): Promise
 }
 
 export async function sesionActual(): Promise<Usuario> {
-  return leer<Usuario>(await pedir("/api/sesion"));
+  return registrarDeSesion(pedir("/api/sesion").then((r) => leer<Usuario>(r)));
 }
 
 export async function cerrarSesion(): Promise<void> {
-  await pedir("/api/sesion", { method: "DELETE" });
+  await registrarDeSesion(pedir("/api/sesion", { method: "DELETE" }));
 }
 
 export async function listarSecciones(periodo?: string): Promise<Seccion[]> {

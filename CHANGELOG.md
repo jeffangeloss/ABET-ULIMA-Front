@@ -18,6 +18,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Corregido
 
+- El ingreso espera a que terminen el GET de arranque y el «Salir» en curso antes de enviar su POST, para que las cookies del ingreso nuevo no las borre una respuesta tardía (spec 011, revisión).
 - P10 pide la matriz sin filtro en cuanto el profesor elegido deja de estar entre las opciones, aunque la petición filtrada siga pendiente o termine con error (spec 011, revisión).
 - La tabla del detalle de P10 corta un nombre de profesor o de asignatura de 120 letras sin espacios en vez de ensancharse a 1100 px (spec 011, revisión).
 - «Profesor» de P10 vuelve a «Todos» al quitar la competencia si el nombre solo figuraba en su evolución, un GET de arranque descartado ya no silencia un 401 vigente en desarrollo, y un cierre de sesión pendiente ya no devuelve a P1 a quien volvió a ingresar (spec 011, revisión).
