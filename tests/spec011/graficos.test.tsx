@@ -1,6 +1,15 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { GraficoDeArea, GraficoDeBarras, LeyendaDeSeries, type CategoriaDeArea, type CategoriaDeBarras } from "../../src/componentes/Graficos";
+import {
+  BarraAlCien,
+  GraficoDeArea,
+  GraficoDeBarras,
+  LeyendaDeSeries,
+  type CategoriaDeArea,
+  type CategoriaDeBarras,
+  type FilaDeBarraAlCien,
+} from "../../src/componentes/Graficos";
+import { COLORES } from "../../src/pantallas/MisLogros";
 import { TRAMOS } from "../../src/pantallas/ResumenCurso";
 
 // US-101 de la spec 011 (FR-011, AD-109 y J-114). Los gráficos son SVG dibujados en el Front, sin biblioteca, con la cifra
@@ -185,5 +194,149 @@ describe("US-101 · GraficoDeBarras y LeyendaDeSeries", () => {
     expect(hueca).toHaveClass("bg-superficie");
     expect(hueca).toHaveStyle({ borderColor: TRAMOS.debajo, borderWidth: "2px" });
     expect(solida).not.toHaveClass("bg-superficie");
+  });
+});
+
+describe("US-104 · GraficoDeBarras y LeyendaDeSeries con los colores de la meta", () => {
+  const SECCIONES: CategoriaDeBarras[] = [
+    { rotulo: "2026-2", aprobados: 1, desaprobados: 0, sinDato: "", lectura: "2026-2, 1 sección en la meta y 0 debajo de la meta" },
+    { rotulo: "2024-2", aprobados: 0, desaprobados: 1, sinDato: "", lectura: "2024-2, 0 secciones en la meta y 1 debajo de la meta" },
+  ];
+  const colores = { solida: COLORES.enMeta, hueca: COLORES.debajo };
+
+  it("con colores propios la serie sólida se rellena con el verde de la meta y la hueca lleva el borde ámbar de 2 px", () => {
+    render(<GraficoDeBarras titulo="Secciones en la meta y debajo de la meta por periodo" orden="Periodos ordenados de mayor a menor número de secciones en la meta." categorias={SECCIONES} colores={colores} />);
+    const solida = document.querySelector("svg rect[data-serie='aprobados']") as SVGElement;
+    const hueca = document.querySelector("svg rect[data-serie='desaprobados']") as SVGElement;
+    expect(solida.getAttribute("fill")).toBe(COLORES.enMeta);
+    expect(solida.getAttribute("class") ?? "").not.toContain("fill-dato");
+    expect(hueca.getAttribute("stroke")).toBe(COLORES.debajo);
+    expect(hueca.getAttribute("stroke-width")).toBe("2");
+    expect(hueca.getAttribute("class")).toContain("fill-superficie");
+    expect(Array.from(document.querySelectorAll("svg [data-valor]"), (n) => n.textContent)).toEqual(["1", "0", "0", "1"]);
+  });
+
+  it("sin colores propios conserva el azul de los datos y el gris de P9", () => {
+    render(<GraficoDeBarras titulo="t" orden="o" categorias={SECCIONES} />);
+    expect((document.querySelector("svg rect[data-serie='aprobados']") as SVGElement).getAttribute("class")).toContain("fill-dato");
+    expect((document.querySelector("svg rect[data-serie='desaprobados']") as SVGElement).getAttribute("stroke")).toBe(TRAMOS.debajo);
+  });
+
+  it("la leyenda dibuja cada muestra con el color de su serie, sólida y hueca", () => {
+    render(
+      <LeyendaDeSeries
+        series={[
+          { texto: "Secciones en la meta", hueca: false, color: COLORES.enMeta },
+          { texto: "Secciones debajo de la meta", hueca: true, color: COLORES.debajo },
+        ]}
+      />,
+    );
+    const items = screen.getAllByRole("listitem");
+    const solida = items[0].querySelector("[data-muestra]") as HTMLElement;
+    const hueca = items[1].querySelector("[data-muestra]") as HTMLElement;
+    expect(solida).toHaveStyle({ backgroundColor: COLORES.enMeta });
+    expect(solida).not.toHaveClass("bg-dato");
+    expect(hueca).toHaveStyle({ borderColor: COLORES.debajo, borderWidth: "2px" });
+  });
+});
+
+describe("US-104 · BarraAlCien", () => {
+  const FILAS: FilaDeBarraAlCien[] = [
+    { rotulo: "2026-2", logradas: 12, desaprobadas: 3, calificadas: 15, pctLogradas: 80.0, metaPct: 80, sinDato: "" },
+    { rotulo: "2024-2", logradas: 9, desaprobadas: 6, calificadas: 15, pctLogradas: 60.0, metaPct: 80, sinDato: "" },
+  ];
+
+  function dibujar(filas = FILAS) {
+    render(
+      <BarraAlCien
+        titulo="Mediciones logradas y desaprobadas por periodo"
+        orden="Cada barra suma el 100 % de las mediciones calificadas. Periodos ordenados de mayor a menor número de logradas."
+        filas={filas}
+        leyenda={<LeyendaDeSeries series={[{ texto: "Logradas, en el nivel esperado o superior", hueca: false }, { texto: "Desaprobadas, debajo del nivel esperado", hueca: false, color: TRAMOS.debajo }]} />}
+      />,
+    );
+    return screen.getByRole("figure", { name: "Mediciones logradas y desaprobadas por periodo" });
+  }
+
+  it("dibuja un figure con su título y su orden visibles y una fila por periodo en el orden recibido", () => {
+    const figura = dibujar();
+    expect(within(figura).getByText("Mediciones logradas y desaprobadas por periodo").closest("figcaption")).toHaveTextContent(
+      "Cada barra suma el 100 % de las mediciones calificadas. Periodos ordenados de mayor a menor número de logradas.",
+    );
+    const filas = within(figura).getAllByRole("listitem").filter((li) => li.hasAttribute("data-fila"));
+    expect(filas.map((f) => f.getAttribute("data-fila"))).toEqual(["2026-2", "2024-2"]);
+  });
+
+  it("escribe en HTML las logradas y las desaprobadas con su porcentaje y el total de mediciones", () => {
+    dibujar();
+    expect(screen.getByText("12 logradas (80,0 %) y 3 desaprobadas (20,0 %) de 15 mediciones")).toBeInTheDocument();
+    expect(screen.getByText("9 logradas (60,0 %) y 6 desaprobadas (40,0 %) de 15 mediciones")).toBeInTheDocument();
+    expect(screen.getAllByText("Meta 80 %")).toHaveLength(2);
+  });
+
+  it("el SVG es un rectángulo de 100 por 16 sin texto, oculto al lector de pantalla y que se estira al ancho", () => {
+    const figura = dibujar();
+    const svg = figura.querySelector("svg") as SVGSVGElement;
+    expect(svg).toHaveAttribute("aria-hidden", "true");
+    expect(svg).toHaveAttribute("focusable", "false");
+    expect(svg).toHaveAttribute("viewBox", "0 0 100 16");
+    expect(svg).toHaveAttribute("preserveAspectRatio", "none");
+    expect(svg.querySelector("text")).toBeNull();
+  });
+
+  it("el tramo de logradas mide su porcentaje, el de desaprobadas el resto, y la línea de la meta cae en su porcentaje", () => {
+    const figura = dibujar();
+    const [primera] = Array.from(figura.querySelectorAll("li[data-fila]"));
+    const logradas = primera.querySelector("rect[data-tramo='logradas']") as SVGElement;
+    const desaprobadas = primera.querySelector("rect[data-tramo='desaprobadas']") as SVGElement;
+    expect(Number(logradas.getAttribute("x"))).toBe(0);
+    expect(Number(logradas.getAttribute("width"))).toBe(80);
+    expect(Number(desaprobadas.getAttribute("x"))).toBe(80);
+    expect(Number(desaprobadas.getAttribute("width"))).toBeCloseTo(20);
+    expect(logradas.getAttribute("class")).toContain("fill-dato");
+    expect(desaprobadas.getAttribute("fill")).toBe(TRAMOS.debajo);
+    const meta = primera.querySelector("line[data-meta]") as SVGElement;
+    expect(meta.getAttribute("x1")).toBe("80");
+    const segunda = Array.from(figura.querySelectorAll("li[data-fila]"))[1];
+    expect(Number((segunda.querySelector("rect[data-tramo='logradas']") as SVGElement).getAttribute("width"))).toBe(60);
+  });
+
+  it("sin meta no dibuja la línea ni escribe «Meta», y la desaprobada hueca de los colores forzados lleva su borde", () => {
+    const figura = dibujar([{ ...FILAS[0], metaPct: null }]);
+    expect(figura.querySelector("line[data-meta]")).toBeNull();
+    expect(screen.queryByText(/^Meta /)).toBeNull();
+    const desaprobadas = figura.querySelector("rect[data-tramo='desaprobadas']") as SVGElement;
+    expect(desaprobadas.getAttribute("class")).toContain("forced-colors:stroke-[CanvasText]");
+  });
+
+  it("una fila sin medición no lleva barra y dice por qué, sin porcentaje", () => {
+    const figura = dibujar([
+      FILAS[0],
+      { rotulo: "2024-2", logradas: null, desaprobadas: null, calificadas: 0, pctLogradas: null, metaPct: null, sinDato: "Sin medición en el periodo" },
+      { rotulo: "2023-2", logradas: null, desaprobadas: null, calificadas: 4, pctLogradas: null, metaPct: null, sinDato: "Sin nivel esperado definido" },
+    ]);
+    const filas = Array.from(figura.querySelectorAll("li[data-fila]"));
+    expect(filas[1].querySelector("svg")).toBeNull();
+    expect(filas[1]).toHaveTextContent("Sin medición en el periodo");
+    expect(filas[1].textContent).not.toContain("%");
+    expect(filas[2].querySelector("svg")).toBeNull();
+    expect(filas[2]).toHaveTextContent("Sin nivel esperado definido");
+  });
+
+  it("un cero de desaprobadas es un dato: el tramo mide 0 y la frase escribe «0 desaprobadas (0,0 %)»", () => {
+    const figura = dibujar([{ rotulo: "2026-2", logradas: 5, desaprobadas: 0, calificadas: 5, pctLogradas: 100, metaPct: 80, sinDato: "" }]);
+    expect(screen.getByText("5 logradas (100,0 %) y 0 desaprobadas (0,0 %) de 5 mediciones")).toBeInTheDocument();
+    expect(Number((figura.querySelector("rect[data-tramo='desaprobadas']") as SVGElement).getAttribute("width"))).toBe(0);
+  });
+
+  it("escribe el singular con una sola medición", () => {
+    dibujar([{ rotulo: "2026-2", logradas: 1, desaprobadas: 0, calificadas: 1, pctLogradas: 100, metaPct: null, sinDato: "" }]);
+    expect(screen.getByText("1 lograda (100,0 %) y 0 desaprobadas (0,0 %) de 1 medición")).toBeInTheDocument();
+  });
+
+  it("lleva la leyenda que recibe debajo de las filas y nunca la palabra «alumnos»", () => {
+    const figura = dibujar();
+    expect(within(figura).getByText("Logradas, en el nivel esperado o superior")).toBeInTheDocument();
+    expect(figura.textContent).not.toMatch(/alumno/i);
   });
 });

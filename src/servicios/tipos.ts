@@ -503,3 +503,22 @@ export interface CompetenciasDeLaCarrera {
   profesores: string[];
   competencias: CompetenciaDeLaMatriz[];
 }
+
+/** Spec 011, US-104. Un periodo de la ruta 25 con los tres estadíos de la competencia, sin las asignaturas de la ruta 24. */
+export interface PeriodoDeLaCompetencia {
+  /** AAAA-C. */
+  periodo: string;
+  estadios: CifrasDelEstadio[];
+}
+
+/**
+ * Spec 011, US-104. Cuerpo de GET /api/resumen-carrera/competencias/evolucion, la ruta 25 (contrato, secciones 17.5 y 17.6). Los
+ * periodos van en orden cronológico ascendente. `profesores` reúne los nombres visibles de la competencia en todos sus periodos
+ * antes del filtro. Sin periodos visibles, `carrera.nombre` y la competencia, salvo su código, llegan en null.
+ */
+export interface EvolucionDeCompetencia {
+  carrera: { codigo: string | null; nombre: string | null };
+  profesores: string[];
+  competencia: { codigo: string; nombre: string | null; so: number | null };
+  periodos: PeriodoDeLaCompetencia[];
+}

@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from "react";
 import { TRAMOS } from "../pantallas/ResumenCurso";
-import { promedio } from "../servicios/formato";
+import { mediciones, meta, porcentaje, porcentajeDeConteos, promedio } from "../servicios/formato";
+import { COLORES } from "../pantallas/MisLogros";
 
 // Spec 011, US-101, FR-011 y J-114. Los gráficos de P9 y P10 son SVG dibujados aquí, sin biblioteca ni canvas. Cada punto y cada
 // barra lleva su cifra escrita encima, el eje x es categórico (los periodos van en el orden de valor de AD-109, no en el del
@@ -212,11 +213,17 @@ export function GraficoDeBarras({
   orden,
   categorias,
   leyenda,
+  colores,
 }: {
   titulo: string;
   orden: string;
   categorias: CategoriaDeBarras[];
   leyenda?: ReactNode;
+  /**
+   * Los colores de las dos series. Sin ellos, la sólida es el azul de los datos y la hueca el gris de P9. P10 pasa el verde y
+   * el ámbar de la meta (COLORES de P6), que dicen si una sección cumple la meta, y la forma sigue distinguiéndolas.
+   */
+  colores?: { solida: string; hueca: string };
 }) {
   const ancho = anchoDe(categorias.length);
   const mayor = Math.max(1, ...categorias.flatMap((c) => [c.aprobados ?? 0, c.desaprobados ?? 0]));
@@ -247,8 +254,10 @@ export function GraficoDeBarras({
                     width={ANCHO_BARRA}
                     height={alto(b.valor)}
                     {...(b.serie === "aprobados"
-                      ? { className: "fill-dato" }
-                      : { className: "fill-superficie forced-colors:stroke-[CanvasText]", stroke: TRAMOS.debajo, strokeWidth: 2 })}
+                      ? colores
+                        ? { className: "forced-colors:fill-[CanvasText]", fill: colores.solida }
+                        : { className: "fill-dato" }
+                      : { className: "fill-superficie forced-colors:stroke-[CanvasText]", stroke: colores?.hueca ?? TRAMOS.debajo, strokeWidth: 2 })}
                   />
                   <text data-valor x={b.x + ANCHO_BARRA / 2} y={BASE - alto(b.valor) - 6} textAnchor="middle" className={`${claseDelTexto} fill-tinta font-semibold`}>
                     {b.valor}
@@ -266,9 +275,10 @@ export function GraficoDeBarras({
 
 /**
  * Spec 011, FR-011. La leyenda de las series de un gráfico de barras, con una muestra dibujada como la barra que nombra y su
- * texto, para distinguir cada serie sin depender del color.
+ * texto, para distinguir cada serie sin depender del color. `color` cambia el de la muestra: el relleno de la sólida o el borde
+ * de la hueca. Sin él, la sólida es azul de datos y la hueca lleva el borde gris de P9.
  */
-export function LeyendaDeSeries({ series }: { series: { texto: string; hueca: boolean }[] }) {
+export function LeyendaDeSeries({ series }: { series: { texto: string; hueca: boolean; color?: string }[] }) {
   return (
     <ul className="mt-2 space-y-1 text-sm text-tinta-suave">
       {series.map((s) => (
@@ -276,12 +286,106 @@ export function LeyendaDeSeries({ series }: { series: { texto: string; hueca: bo
           <span
             data-muestra
             aria-hidden="true"
-            className={`size-3 shrink-0 ${s.hueca ? "bg-superficie" : "bg-dato"}`}
-            style={s.hueca ? { borderColor: TRAMOS.debajo, borderWidth: "2px", borderStyle: "solid" } : undefined}
+            className={`size-3 shrink-0 ${s.hueca ? "bg-superficie" : s.color ? "" : "bg-dato"}`}
+            style={
+              s.hueca
+                ? { borderColor: s.color ?? TRAMOS.debajo, borderWidth: "2px", borderStyle: "solid" }
+                : s.color
+                  ? { backgroundColor: s.color }
+                  : undefined
+            }
           />
           {s.texto}
         </li>
       ))}
     </ul>
+  );
+}
+
+export interface FilaDeBarraAlCien {
+  /** El periodo, «2026-2». */
+  rotulo: string;
+  /** Las mediciones en el nivel esperado o superior. Null si la fila no tiene barra. */
+  logradas: number | null;
+  /** Las mediciones debajo del nivel esperado, que la API calcula como calificadas menos logradas. Null si no hay barra. */
+  desaprobadas: number | null;
+  calificadas: number;
+  /** El porcentaje de logradas tal como llegó, con un decimal. Null si no hay barra. */
+  pctLogradas: number | null;
+  /** La meta en porcentaje, o null si el periodo no tiene una sola meta. */
+  metaPct: number | null;
+  /** El motivo escrito cuando no hay barra: «Sin medición en el periodo» o «Sin nivel esperado definido». Vacío si hay barra. */
+  sinDato: string;
+}
+
+function frase(f: FilaDeBarraAlCien & { logradas: number; desaprobadas: number; pctLogradas: number }): string {
+  const pctDesaprobadas = porcentajeDeConteos(f.desaprobadas, f.calificadas);
+  const logradas = `${f.logradas} ${f.logradas === 1 ? "lograda" : "logradas"} (${porcentaje(f.pctLogradas)})`;
+  const desaprobadas = `${f.desaprobadas} ${f.desaprobadas === 1 ? "desaprobada" : "desaprobadas"} (${porcentaje(pctDesaprobadas)})`;
+  return `${logradas} y ${desaprobadas} de ${mediciones(f.calificadas)}`;
+}
+
+/** La barra de una fila: un rectángulo de 100 por 16 que se estira al ancho y que solo dibuja tramos y la línea de la meta. */
+function DibujoDeLaBarra({ f }: { f: FilaDeBarraAlCien & { logradas: number; desaprobadas: number; pctLogradas: number } }) {
+  const resto = 100 - f.pctLogradas;
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 100 16" preserveAspectRatio="none" className="block h-4 w-full">
+      <rect data-tramo="logradas" x={0} y={0} width={f.pctLogradas} height={16} className="fill-dato forced-colors:fill-[CanvasText]" />
+      <rect
+        data-tramo="desaprobadas"
+        x={f.pctLogradas}
+        y={0}
+        width={resto}
+        height={16}
+        fill={TRAMOS.debajo}
+        className="forced-colors:fill-[Canvas] forced-colors:stroke-[CanvasText] forced-colors:[stroke-width:2px]"
+        vectorEffect="non-scaling-stroke"
+      />
+      {f.pctLogradas > 0 && resto > 0 && (
+        <line x1={f.pctLogradas} x2={f.pctLogradas} y1={0} y2={16} className="stroke-superficie" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+      )}
+      {f.metaPct !== null && (
+        <>
+          <line x1={f.metaPct} x2={f.metaPct} y1={0} y2={16} className="stroke-superficie" strokeWidth={4} vectorEffect="non-scaling-stroke" />
+          <line data-meta x1={f.metaPct} x2={f.metaPct} y1={0} y2={16} stroke={COLORES.meta} strokeWidth={2} vectorEffect="non-scaling-stroke" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+/**
+ * Spec 011, FR-011. Barras al 100 %, una por periodo, con las mediciones logradas y las desaprobadas de una competencia en un
+ * estadío. El dibujo no lleva texto: la cifra va debajo, escrita en HTML, y es el equivalente para el lector de pantalla. Una
+ * fila sin dato no lleva barra y dice por qué. Con colores forzados la barra de desaprobadas pasa a hueca con borde.
+ */
+export function BarraAlCien({ titulo, orden, filas, leyenda }: { titulo: string; orden: string; filas: FilaDeBarraAlCien[]; leyenda?: ReactNode }) {
+  const idTitulo = useId();
+  return (
+    <figure aria-labelledby={idTitulo} className="my-4">
+      <figcaption>
+        <p id={idTitulo} className="text-sm font-semibold text-tinta">
+          {titulo}
+        </p>
+        <p className="text-sm text-tinta-suave">{orden}</p>
+      </figcaption>
+      <ul className="mt-2 space-y-3">
+        {filas.map((f) => (
+          <li key={f.rotulo} data-fila={f.rotulo} className="grid grid-cols-[4rem_1fr] items-start gap-x-3">
+            <span className="text-sm font-semibold text-tinta">{f.rotulo}</span>
+            {f.logradas === null || f.desaprobadas === null || f.pctLogradas === null ? (
+              <span className="text-sm text-tinta-suave">{f.sinDato}</span>
+            ) : (
+              <span className="block">
+                <DibujoDeLaBarra f={{ ...f, logradas: f.logradas, desaprobadas: f.desaprobadas, pctLogradas: f.pctLogradas }} />
+                <span className="mt-1 block text-sm text-tinta">{frase({ ...f, logradas: f.logradas, desaprobadas: f.desaprobadas, pctLogradas: f.pctLogradas })}</span>
+                {f.metaPct !== null && <span className="block text-xs text-tinta-suave">{`Meta ${meta(f.metaPct)}`}</span>}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+      {leyenda}
+    </figure>
   );
 }

@@ -1,9 +1,11 @@
 import type {
   AsignaturaDeLaCelda,
   CompetenciaDeLaMatriz,
+  CifrasDelEstadio,
   CompetenciasDeLaCarrera,
   ConteoDeSecciones,
   EstadioDeLaCompetencia,
+  EvolucionDeCompetencia,
   PiDelEstadio,
   SeccionDeLaCelda,
 } from "../src/servicios/tipos";
@@ -130,7 +132,8 @@ export const competencias2026_2: CompetenciaDeLaMatriz[] = [
   vacia("E3", "Competencia Inventada Once", 7),
 ];
 
-export const PROFESORES_2026_2 = [PROFESOR_401, PROFESOR_413, PROFESOR_UNO];
+/** Las opciones de la ruta 24 en el orden alfabético que da la API (contrato, sección 17.2). */
+export const PROFESORES_2026_2 = [PROFESOR_413, PROFESOR_401, PROFESOR_UNO];
 
 /** La ruta 24 de AMB en 2026-2 sin filtro (competencias_por_estadio.feature). */
 export const competenciasAmb2026_2: CompetenciasDeLaCarrera = {
@@ -180,3 +183,44 @@ export const competenciasFueraDeAlcance: CompetenciasDeLaCarrera = {
   profesores: [],
   competencias: [],
 };
+
+/** Las cifras de una celda sin la lista de asignaturas, que la ruta 25 no trae. */
+export function sinAsignaturas(e: EstadioDeLaCompetencia): CifrasDelEstadio {
+  const { asignaturas: _asignaturas, ...cifras } = e;
+  return cifras;
+}
+
+/** El REFUERZO de 2024-2 de G4, con las cifras del ejemplo de la sección 17.5 del contrato (60,0 %, provisional). */
+const g4Refuerzo2024_2 = celdaConMediciones(
+  "REFUERZO", 9, 15, 60.0, 2.73, false, [1, 5, 6, 3], { total: 1, publicadas: 1, en_meta: 0, debajo_de_la_meta: 1, sin_dato: 0 },
+  pis(["5.1", 3, 5, 60.0], ["5.2", 3, 5, 60.0], ["5.3", 3, 5, 60.0]), [], { provisional: true },
+);
+
+/** La ruta 25 de G4 sin filtro: 2024-2 antes de 2026-2 (contrato, sección 17.5), con INICIAL y LOGRADO sin medición en 2024-2. */
+export const evolucionG4: EvolucionDeCompetencia = {
+  carrera: { codigo: "AMB", nombre: "Ingeniería Ambiental" },
+  profesores: [PROFESOR_401, PROFESOR_413],
+  competencia: { codigo: "G4", nombre: "Competencia Inventada Cuatro", so: 5 },
+  periodos: [
+    { periodo: "2024-2", estadios: [celdaSinMediciones("INICIAL"), g4Refuerzo2024_2, celdaSinMediciones("LOGRADO")].map(sinAsignaturas) },
+    { periodo: "2026-2", estadios: [g4Inicial, g4Refuerzo, g4Logrado].map(sinAsignaturas) },
+  ],
+};
+
+/** G4 con «Profesor Inventado Uno»: solo REFUERZO de 2026-2 con 4 de 5. */
+export const evolucionG4Filtrada: EvolucionDeCompetencia = {
+  ...evolucionG4,
+  periodos: [
+    {
+      periodo: "2026-2",
+      estadios: [
+        sinAsignaturas(celdaSinMediciones("INICIAL")),
+        sinAsignaturas(celdaConMediciones("REFUERZO", 4, 5, 80.0, 3.2, true, [0, 1, 2, 2], { total: 1, publicadas: 1, en_meta: 1, debajo_de_la_meta: 0, sin_dato: 0 }, pis(["5.1", 4, 5, 80.0]), [])),
+        sinAsignaturas(celdaSinMediciones("LOGRADO")),
+      ],
+    },
+  ],
+};
+
+/** Una competencia sin periodos con secciones para la cuenta. */
+export const evolucionG4SinPeriodos: EvolucionDeCompetencia = { ...evolucionG4, periodos: [] };

@@ -6,6 +6,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Agregado
 
+- Evolución de una competencia en P10 «Competencias por estadío», con el selector «Competencia», el área del promedio, las barras al 100 % de mediciones logradas y desaprobadas, las barras de secciones en la meta y debajo de la meta por estadío, la tabla de valores por periodo y el filtro «Profesor» compartido con la matriz (spec 011, T043).
 - P10 «Competencias por estadío» para la coordinación de la carrera, con la matriz de competencia por estadío con la cifra escrita en cada celda, el detalle por celda con su tabla de secciones y profesores por porcentaje descendente y color relativo al rango, el filtro «Profesor», el botón del menú, la dirección `#/competencias` y la unidad «mediciones» (spec 011, T042).
 - P9 «Evolución del curso» para la coordinación, con el filtro «Profesor» y «Todos», el botón «Evolución del curso» del menú, la dirección `#/evolucion?asignatura=`, el enlace «Ver la evolución del curso» en P7 y P8 y el selector de curso (spec 011, T041).
 - Los gráficos de área y de barras en SVG, la tabla de secciones con el color del porcentaje por rango y la lista de periodos con sus secciones de P9 «Evolución del curso», con los dos tokens de la escala de coral a verde menta (spec 011, T040).

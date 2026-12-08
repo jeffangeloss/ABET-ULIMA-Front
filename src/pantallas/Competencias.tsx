@@ -1,15 +1,16 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Espera } from "../componentes/Espera";
 import { Mensaje } from "../componentes/Mensaje";
 import { SelectorDeProfesor } from "../componentes/SelectorDeProfesor";
 import { LeyendaDelRango, TablaPorRango } from "../componentes/TablaPorRango";
 import { Titulo } from "../componentes/Titulo";
 import { botonSecundario } from "../componentes/estilos";
-import { ErrorApi, obtenerCompetencias } from "../servicios/api";
+import { ErrorApi, obtenerCompetencias, obtenerEvolucionDeCompetencia } from "../servicios/api";
 import { seccionesDeLaCelda } from "../servicios/evolucion";
 import { enumerar, estadoDelCurso, estadoDeLaSeccion, medicionesEnElNivel, mediciones, porcentaje, promedio, seccionesEnLaMeta, seccionesSinCarga } from "../servicios/formato";
 import { ROTULO_COMPETENCIAS } from "../servicios/rotulos";
-import type { CifrasDelEstadio, CompetenciaDeLaMatriz, CompetenciasDeLaCarrera, EstadioDeLaCompetencia } from "../servicios/tipos";
+import type { CifrasDelEstadio, CompetenciaDeLaMatriz, CompetenciasDeLaCarrera, EstadioDeLaCompetencia, EvolucionDeCompetencia } from "../servicios/tipos";
+import { EvolucionDeLaCompetencia, evolucionProvisional } from "./EvolucionDeCompetencia";
 import { COLORES } from "./MisLogros";
 import { Franja, LineaDeMeta } from "./ResumenCurso";
 
@@ -310,6 +311,44 @@ function Matriz({
   );
 }
 
+/** Una opción del selector «Competencia»: «G4 · SO 5 · Nombre», sin las partes que la competencia no tiene. */
+interface OpcionDeCompetencia {
+  codigo: string;
+  rotulo: string;
+}
+
+/** Las competencias de la matriz que tienen estadíos: las que sin SO no tienen nada que evolucionar. */
+function opcionesDeCompetencia(competencias: CompetenciaDeLaMatriz[]): OpcionDeCompetencia[] {
+  return competencias
+    .filter((c) => c.estadios.length > 0)
+    .map((c) => ({ codigo: c.codigo, rotulo: [c.codigo, c.so === null ? null : `SO ${c.so}`, c.nombre].filter((x) => x !== null).join(" · ") }));
+}
+
+/** La unión sin repetidos de los profesores de las rutas 24 y 25, en orden alfabético. */
+function unirProfesores(a: readonly string[], b: readonly string[]): string[] {
+  return Array.from(new Set([...a, ...b])).sort((x, y) => x.localeCompare(y, "es"));
+}
+
+function SelectorDeCompetencia({ opciones, valor, alCambiar }: { opciones: OpcionDeCompetencia[]; valor: string; alCambiar: (codigo: string) => void }) {
+  return (
+    <label className="flex w-full flex-col gap-1 text-sm font-medium sm:w-auto sm:flex-row sm:items-center sm:gap-2">
+      Competencia
+      <select
+        className="min-h-10 w-full rounded-sm border border-borde-campo bg-superficie px-2 py-1 text-tinta focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foco sm:w-auto sm:max-w-md"
+        value={valor}
+        onChange={(e) => alCambiar(e.target.value)}
+      >
+        <option value="">Elija una competencia</option>
+        {opciones.map((o) => (
+          <option key={o.codigo} value={o.codigo}>
+            {o.rotulo}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 interface Props {
   /** El periodo elegido en la cabecera. Sin él, la ruta 24 no se pide y la pantalla lo dice. */
   periodo?: string;
@@ -326,6 +365,12 @@ interface Props {
 export function Competencias({ periodo, deCurso = false }: Props) {
   const [profesor, setProfesor] = useState("");
   const [opciones, setOpciones] = useState<string[]>([]);
+  const [opcionesEvolucion, setOpcionesEvolucion] = useState<string[]>([]);
+  /** Las competencias del selector, de la última respuesta buena de la ruta 24: no se vacían mientras la matriz recarga. */
+  const [selector, setSelector] = useState<OpcionDeCompetencia[]>([]);
+  const [competencia, setCompetencia] = useState("");
+  const [evolucion, setEvolucion] = useState<EvolucionDeCompetencia | null>(null);
+  const [errorEvolucion, setErrorEvolucion] = useState<string | null>(null);
   const [matriz, setMatriz] = useState<CompetenciasDeLaCarrera | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState("");
@@ -338,6 +383,7 @@ export function Competencias({ periodo, deCurso = false }: Props) {
   const volverA = useRef<string | null>(null);
   const regionRef = useRef<HTMLDivElement | null>(null);
   const idDetalle = useId();
+  const idEvolucion = useId();
 
   useEffect(() => {
     if (periodo === undefined || deCurso) return;
@@ -349,16 +395,41 @@ export function Competencias({ periodo, deCurso = false }: Props) {
         if (!vigente) return;
         setMatriz(r);
         setOpciones(r.profesores);
-        if (anunciar.current) {
-          anunciar.current = false;
-          setAviso(`Cifras actualizadas para ${profesor === "" ? "Todos" : profesor}.`);
-        }
+        setSelector(opcionesDeCompetencia(r.competencias));
       })
-      .catch((e) => vigente && setError(mensajeDe(e)));
+      .catch((e) => {
+        if (!vigente) return;
+        setError(mensajeDe(e));
+        setSelector([]);
+      });
     return () => {
       vigente = false;
     };
   }, [periodo, profesor, deCurso]);
+
+  // La ruta 25 con la competencia elegida y el mismo «Profesor». Sin competencia no se pide nada.
+  useEffect(() => {
+    if (competencia === "") return;
+    let vigente = true;
+    obtenerEvolucionDeCompetencia(competencia, profesor)
+      .then((r) => {
+        if (!vigente) return;
+        setEvolucion(r);
+        setOpcionesEvolucion(r.profesores);
+      })
+      .catch((e) => vigente && setErrorEvolucion(mensajeDe(e)));
+    return () => {
+      vigente = false;
+    };
+  }, [competencia, profesor]);
+
+  // El aviso espera a las dos rutas: la 24 y, con competencia elegida, la 25 (con su respuesta o su error).
+  useEffect(() => {
+    if (!anunciar.current || matriz === null) return;
+    if (competencia !== "" && evolucion === null && errorEvolucion === null) return;
+    anunciar.current = false;
+    setAviso(`Cifras actualizadas para ${profesor === "" ? "Todos" : profesor}.`);
+  }, [matriz, evolucion, errorEvolucion, competencia, profesor]);
 
   // Al cerrar el detalle, el foco vuelve a la celda que lo abrió o, si ya no es un botón, a la región de la matriz.
   useEffect(() => {
@@ -372,7 +443,15 @@ export function Competencias({ periodo, deCurso = false }: Props) {
   function elegirProfesor(nombre: string) {
     anunciar.current = true;
     setMatriz(null);
+    setEvolucion(null);
+    setErrorEvolucion(null);
     setProfesor(nombre);
+  }
+
+  function elegirCompetencia(codigo: string) {
+    setEvolucion(null);
+    setErrorEvolucion(null);
+    setCompetencia(codigo);
   }
 
   function elegirCelda(celda: CeldaElegida) {
@@ -393,7 +472,9 @@ export function Competencias({ periodo, deCurso = false }: Props) {
   const sinMapeo = matriz !== null && matriz.competencias.length === 0;
   const delElegido = elegida === null || matriz === null ? undefined : matriz.competencias.find((c) => c.codigo === elegida.codigo);
   const estadioElegido = delElegido?.estadios.find((e) => e.estadio === elegida?.estadio);
-  const provisional = matriz?.competencias.some((c) => c.estadios.some((e) => e.provisional)) ?? false;
+  const provisional = (matriz?.competencias.some((c) => c.estadios.some((e) => e.provisional)) ?? false) || evolucionProvisional(evolucion);
+  const profesores = useMemo(() => unirProfesores(opciones, opcionesEvolucion), [opciones, opcionesEvolucion]);
+  const cargandoEvolucion = competencia !== "" && evolucion === null && errorEvolucion === null;
   const carrera = matriz?.carrera.codigo ? `${matriz.carrera.codigo} ${matriz.carrera.nombre ?? ""}`.trim() : null;
 
   return (
@@ -407,7 +488,7 @@ export function Competencias({ periodo, deCurso = false }: Props) {
       {matriz !== null && !sinMapeo && <p className="mb-4 max-w-prose text-sm text-tinta-suave">Cada medición es el nivel de un estudiante en un PI.</p>}
       {!deCurso && (
         <div className="mb-5 flex flex-wrap items-end gap-x-4 gap-y-3">
-          <SelectorDeProfesor opciones={opciones} valor={profesor} alCambiar={elegirProfesor} />
+          <SelectorDeProfesor opciones={profesores} valor={profesor} alCambiar={elegirProfesor} />
         </div>
       )}
       <p role="status" data-componente="cifras-actualizadas" className="sr-only">
@@ -437,6 +518,20 @@ export function Competencias({ periodo, deCurso = false }: Props) {
             />
           )}
         </>
+      )}
+      {selector.length > 0 && (
+        <section aria-labelledby={idEvolucion} className="mt-8 border-t border-linea pt-6">
+          <h2 id={idEvolucion} className="mb-3 font-titulo text-seccion font-semibold text-tinta">
+            Evolución de una competencia
+          </h2>
+          <div className="mb-4 flex flex-wrap items-end gap-x-4 gap-y-3">
+            <SelectorDeCompetencia opciones={selector} valor={competencia} alCambiar={elegirCompetencia} />
+          </div>
+          {competencia === "" && <p className={vacio}>Elija una competencia para ver su evolución por periodo.</p>}
+          {errorEvolucion && <Mensaje tipo="error">{errorEvolucion}</Mensaje>}
+          {cargandoEvolucion && <Espera>Cargando la evolución de la competencia…</Espera>}
+          {evolucion !== null && competencia !== "" && <EvolucionDeLaCompetencia respuesta={evolucion} competencia={competencia} />}
+        </section>
       )}
     </>
   );

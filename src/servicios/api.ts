@@ -12,6 +12,7 @@ import type {
   CursosDelResumen,
   Declaracion,
   EvolucionCurso,
+  EvolucionDeCompetencia,
   IndicadoresCarga,
   Mejora,
   Periodos,
@@ -35,6 +36,10 @@ const MAX_PROFESOR = 120;
 
 /** AAAA-C con C de 0 a 2, el patrón cerrado de la API (contrato, secciones 15.2 y 15.5, y ck_periodo_ciclo). */
 const PERIODO = /^\d{4}-[0-2]$/;
+
+/** Spec 011, contrato 17.5. Una competencia es una G o una E seguida de su número, como G4 o E3. */
+const COMPETENCIA = /^[GE][1-9][0-9]?$/;
+const MSG_COMPETENCIA = "La competencia no tiene la forma de una letra G o E seguida de su número.";
 
 /** El código de una asignatura de la ruta 20, solo dígitos y a lo más doce, como 5643 o 450002 (contrato, sección 16.2). */
 const ASIGNATURA = /^[0-9]{1,12}$/;
@@ -93,6 +98,12 @@ export function alSesionVencida(oyente: Oyente): () => void {
 function periodoCerrado(periodo: string): string {
   if (typeof periodo !== "string" || !PERIODO.test(periodo)) throw new ErrorApi(422, MSG_PERIODO);
   return periodo;
+}
+
+/** Spec 011. Una competencia fuera de su patrón cerrado no sale a la red, con el 422 que la API daría. */
+function competenciaCerrada(codigo: string): string {
+  if (typeof codigo !== "string" || !COMPETENCIA.test(codigo)) throw new ErrorApi(422, MSG_COMPETENCIA);
+  return codigo;
 }
 
 /** Spec 009. Un código de asignatura fuera de su patrón cerrado no sale a la red, con el 422 que la API daría. */
@@ -398,6 +409,16 @@ export async function obtenerCompetencias(periodo: string, profesor?: string): P
   const parametros: Record<string, string> = { periodo: periodoCerrado(periodo) };
   conProfesor(parametros, profesor);
   return leer<CompetenciasDeLaCarrera>(await pedir(conConsulta("/api/resumen-carrera/competencias", parametros)));
+}
+
+/**
+ * Spec 011, US-104. La evolución de una competencia por periodo y estadío, con el mismo filtro opcional de profesor que la
+ * ruta 24 (ruta 25, contrato, sección 17.5). Tampoco manda `carrera`.
+ */
+export async function obtenerEvolucionDeCompetencia(competencia: string, profesor?: string): Promise<EvolucionDeCompetencia> {
+  const parametros: Record<string, string> = { competencia: competenciaCerrada(competencia) };
+  conProfesor(parametros, profesor);
+  return leer<EvolucionDeCompetencia>(await pedir(conConsulta("/api/resumen-carrera/competencias/evolucion", parametros)));
 }
 
 /** Spec 009, US-93. Cursos con plan en el periodo dentro del alcance de la coordinación (ruta 21, contrato, sección 16.3). */
