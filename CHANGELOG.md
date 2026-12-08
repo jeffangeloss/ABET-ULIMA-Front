@@ -18,6 +18,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Corregido
 
+- P10 pide la matriz sin filtro en cuanto el profesor elegido deja de estar entre las opciones, aunque la petición filtrada siga pendiente o termine con error (spec 011, revisión).
 - La tabla del detalle de P10 corta un nombre de profesor o de asignatura de 120 letras sin espacios en vez de ensancharse a 1100 px (spec 011, revisión).
 - «Profesor» de P10 vuelve a «Todos» al quitar la competencia si el nombre solo figuraba en su evolución, un GET de arranque descartado ya no silencia un 401 vigente en desarrollo, y un cierre de sesión pendiente ya no devuelve a P1 a quien volvió a ingresar (spec 011, revisión).
 - La escala de color del porcentaje de P9 y P10 tiene tres paradas, de coral a un neutro claro en el centro y a verde azulado, mezcladas en oklab, sin el beige pardo del medio y con el texto en tinta a 7 a 1 o más (spec 011, revisión).

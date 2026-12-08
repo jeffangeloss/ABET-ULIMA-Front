@@ -366,7 +366,7 @@ interface Props {
  * secciones que quedan. No guarda nada en el navegador.
  */
 export function Competencias({ periodo, deCurso = false }: Props) {
-  const [profesor, setProfesor] = useState("");
+  const [elegido, setProfesor] = useState("");
   const [opciones, setOpciones] = useState<string[]>([]);
   const [opcionesEvolucion, setOpcionesEvolucion] = useState<string[]>([]);
   /** Las competencias del selector, de la última respuesta buena de la ruta 24: no se vacían mientras la matriz recarga. */
@@ -387,6 +387,20 @@ export function Competencias({ periodo, deCurso = false }: Props) {
   const regionRef = useRef<HTMLDivElement | null>(null);
   const idDetalle = useId();
   const idEvolucion = useId();
+
+  // Sin competencia elegida, la evolución no cuenta: sus opciones (de la competencia anterior) ya no se ofrecen.
+  const profesores = useMemo(
+    () => (competencia === "" ? [...opciones].sort((x, y) => x.localeCompare(y, "es")) : unirProfesores(opciones, opcionesEvolucion)),
+    [competencia, opciones, opcionesEvolucion],
+  );
+  // Hallazgo 1 de la revisión. El filtro efectivo es el profesor elegido solo si sigue entre las opciones; si no, «Todos». Las dos
+  // rutas salen de este valor y no del estado, así que cada cambio del filtro pide de nuevo, la respuesta o el error de una
+  // petición vieja no pinta ni bloquea la nueva (su efecto la invalida) y no hace falta esperar a ninguna respuesta.
+  const profesor = elegido !== "" && profesores.includes(elegido) ? elegido : "";
+  // El estado se normaliza para que un nombre ya fuera de las opciones no reaparezca si vuelve a figurar en otra competencia.
+  useEffect(() => {
+    if (elegido !== "" && profesor === "") setProfesor("");
+  }, [elegido, profesor]);
 
   useEffect(() => {
     if (periodo === undefined || deCurso) return;
@@ -476,20 +490,8 @@ export function Competencias({ periodo, deCurso = false }: Props) {
   const delElegido = elegida === null || matriz === null ? undefined : matriz.competencias.find((c) => c.codigo === elegida.codigo);
   const estadioElegido = delElegido?.estadios.find((e) => e.estadio === elegida?.estadio);
   const provisional = (matriz?.competencias.some((c) => c.estadios.some((e) => e.provisional)) ?? false) || evolucionProvisional(evolucion);
-  // Sin competencia elegida, la evolución no cuenta: sus opciones (de la competencia anterior) ya no se ofrecen.
-  const profesores = useMemo(
-    () => (competencia === "" ? [...opciones].sort((x, y) => x.localeCompare(y, "es")) : unirProfesores(opciones, opcionesEvolucion)),
-    [competencia, opciones, opcionesEvolucion],
-  );
   const cargandoEvolucion = competencia !== "" && evolucion === null && errorEvolucion === null;
 
-  // Hallazgo 1 de la revisión. Un profesor que ya no está entre las opciones (solo figuraba en la evolución de otra competencia)
-  // vuelve a «Todos» y las dos rutas se piden sin él, en vez de enviar un nombre que el selector ya no muestra.
-  useEffect(() => {
-    if (profesor === "" || matriz === null) return;
-    if (competencia !== "" && evolucion === null && errorEvolucion === null) return;
-    if (!profesores.includes(profesor)) elegirProfesor("");
-  }, [profesor, matriz, competencia, evolucion, errorEvolucion, profesores]);
   const carrera = matriz?.carrera.codigo ? `${matriz.carrera.codigo} ${matriz.carrera.nombre ?? ""}`.trim() : null;
 
   return (

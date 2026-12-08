@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { TablaPorRango } from "../../src/componentes/TablaPorRango";
 import { Competencias } from "../../src/pantallas/Competencias";
-import { json, simularApi } from "../ayudas";
+import { json, simularApi, type Respuesta } from "../ayudas";
 import {
   asignaturaDeCelda,
   celdaConMediciones,
@@ -74,6 +74,33 @@ describe("hallazgo 1, segunda vuelta · sin competencia las opciones salen solo 
     await waitFor(() => expect(filtro()).toHaveValue(""));
     await waitFor(() => expect(llamadas.slice(antes).map((l) => l.clave)).toEqual([R24]));
     await screen.findByRole("region", { name: "Matriz de competencias" });
+  });
+});
+
+describe("hallazgo 1, tercera vuelta · la ruta 24 sale del filtro efectivo y una petición vieja no bloquea la nueva", () => {
+  it("si se quita G4 con la ruta 24 filtrada pendiente y esa petición termina con 500, la ruta 24 se pide sin filtro", async () => {
+    let fallar: (r: Respuesta) => void = () => undefined;
+    const filtrada = con(R24, PROFESOR_401);
+    const { llamadas } = simularApi({
+      [R24]: json(200, { ...competenciasAmb2026_2, profesores: [PROFESOR_413, PROFESOR_UNO] }),
+      [filtrada]: () => new Promise<Respuesta>((ok) => (fallar = ok)),
+      [R25_G4]: json(200, evolucionG4),
+      [con(R25_G4, PROFESOR_401)]: json(200, evolucionG4),
+    });
+    const u = userEvent.setup();
+    render(<Competencias periodo="2026-2" />);
+    await screen.findByRole("region", { name: "Matriz de competencias" });
+    await u.selectOptions(selectorCompetencia(), "G4");
+    await screen.findByRole("heading", { level: 3, name: "REFUERZO" });
+    await u.selectOptions(filtro(), PROFESOR_401);
+    await waitFor(() => expect(llamadas.map((l) => l.clave)).toContain(filtrada));
+    // Se quita G4 mientras la ruta 24 filtrada sigue pendiente, y esa petición vieja termina con 500.
+    await u.selectOptions(selectorCompetencia(), "");
+    fallar(json(500, { detail: "Error interno." }));
+    expect(await screen.findByRole("region", { name: "Matriz de competencias" })).toBeInTheDocument();
+    expect(filtro()).toHaveValue("");
+    expect(llamadas.at(-1)?.clave).toBe(R24);
+    expect(screen.queryByText("Error interno.")).toBeNull();
   });
 });
 
