@@ -104,6 +104,65 @@ describe("hallazgo 1, tercera vuelta · la ruta 24 sale del filtro efectivo y un
   });
 });
 
+describe("hallazgo 1, cuarta vuelta · el resultado anterior se retira y el aviso espera a las cifras nuevas", () => {
+  const VACIO = "Esta competencia no tiene periodos con secciones para su cuenta.";
+  const ESPERA = "Cargando la evolución de la competencia…";
+  const evolucionG3 = { ...evolucionG4, competencia: { codigo: "G3", nombre: "Competencia Inventada Tres", so: 3 }, profesores: [PROFESOR_413] };
+
+  async function enG3ConProfesorFuera(resp: { r24: () => Promise<Respuesta>; r25: () => Promise<Respuesta> }) {
+    simularApi({
+      [R24]: resp.r24,
+      [con(R24, PROFESOR_401)]: json(200, { ...competenciasAmbFiltradas, profesores: [PROFESOR_413, PROFESOR_UNO] }),
+      [R25_G4]: json(200, evolucionG4),
+      [con(R25_G4, PROFESOR_401)]: json(200, evolucionG4),
+      // La ruta 25 de G3 filtrada por el profesor que no dicta G3 responde sin periodos: el resultado vacío del profesor anterior.
+      [con(R25_G3, PROFESOR_401)]: json(200, { ...evolucionG3, periodos: [] }),
+      [R25_G3]: resp.r25,
+    });
+    const u = userEvent.setup();
+    render(<Competencias periodo="2026-2" />);
+    await screen.findByRole("region", { name: "Matriz de competencias" });
+    await u.selectOptions(selectorCompetencia(), "G4");
+    await screen.findByRole("heading", { level: 3, name: "REFUERZO" });
+    await u.selectOptions(filtro(), PROFESOR_401);
+    await screen.findAllByText(/Cifras actualizadas para/);
+    await u.selectOptions(selectorCompetencia(), "G3");
+    await waitFor(() => expect(filtro()).toHaveValue(""));
+  }
+
+  it("mientras las dos rutas sin filtro siguen pendientes se ve la espera, ni el vacío del profesor anterior ni un aviso de «Todos»", async () => {
+    let soltar24: (r: Respuesta) => void = () => undefined;
+    let soltar25: (r: Respuesta) => void = () => undefined;
+    let cargas24 = 0;
+    await enG3ConProfesorFuera({
+      // La primera ruta 24 sin filtro es la carga inicial; la segunda es la que sigue pendiente tras volver a «Todos».
+      r24: () => (++cargas24 === 1 ? Promise.resolve(json(200, competenciasAmb2026_2)) : new Promise<Respuesta>((ok) => (soltar24 = ok))),
+      r25: () => new Promise<Respuesta>((ok) => (soltar25 = ok)),
+    });
+    await new Promise((r) => setTimeout(r, 30));
+    expect(screen.queryByText(VACIO)).toBeNull();
+    expect(document.body).toHaveTextContent(ESPERA);
+    expect(screen.queryByRole("region", { name: "Matriz de competencias" })).toBeNull();
+    expect(document.querySelector("[data-componente='cifras-actualizadas']")).not.toHaveTextContent("Cifras actualizadas para Todos.");
+    soltar24(json(200, competenciasAmb2026_2));
+    await screen.findByRole("region", { name: "Matriz de competencias" });
+    // Con la ruta 25 todavía pendiente, el aviso sigue sin anunciar.
+    expect(document.querySelector("[data-componente='cifras-actualizadas']")).not.toHaveTextContent("Cifras actualizadas para Todos.");
+    soltar25(json(200, evolucionG3));
+    await waitFor(() => expect(document.querySelector("[data-componente='cifras-actualizadas']")).toHaveTextContent("Cifras actualizadas para Todos."));
+  });
+
+  it("si la ruta 25 nueva falla, queda solo el mensaje de error, sin el resultado del filtro anterior", async () => {
+    await enG3ConProfesorFuera({
+      r24: () => Promise.resolve(json(200, competenciasAmb2026_2)),
+      r25: () => Promise.resolve(json(500, { detail: "Error interno." })),
+    });
+    expect(await screen.findByText("Error interno.")).toBeInTheDocument();
+    expect(screen.queryByText(VACIO)).toBeNull();
+    expect(screen.queryByRole("heading", { level: 3, name: "REFUERZO" })).toBeNull();
+  });
+});
+
 describe("hallazgo 3 · cada cifra de la tabla por rango se muestra según su propia disponibilidad", () => {
   const sinNivel = { numero: "413", estado: "PUBLICADA" as const, profesores: [PROFESOR_413], logrados: null, calificados: 5, promedio_nivel: 2.4, pct_sobre_calificados: null, en_meta: null };
 

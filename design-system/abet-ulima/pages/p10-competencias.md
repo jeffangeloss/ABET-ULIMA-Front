@@ -62,6 +62,7 @@ La matriz no lleva el fondo del rango. Solo lo llevan las tablas de detalle (esc
 ### 4.1 Un solo «Profesor» para las rutas 24 y 25
 
 - Un solo `SelectorDeProfesor` filtra la matriz, el detalle y la evolución (FR-011, escenario «P10 aplica el mismo filtro de profesor a las rutas 24 y 25»). Al cambiarlo, P10 pide la ruta 24 y, si hay competencia elegida, la 25, las dos con el mismo `profesor` o las dos sin él con «Todos».
+- Cada resultado (matriz y evolución) se ve solo para la competencia y el filtro efectivo que lo pidieron. Al cambiar cualquiera de los dos, el resultado anterior se retira en el mismo dibujo y se ve la `Espera` de P9 («Cargando las competencias por estadío…» o «Cargando la evolución de la competencia…»); un error deja solo su `Mensaje`, y el aviso «Cifras actualizadas para …» anuncia cuando llegan las cifras nuevas de las rutas que corresponden.
 - Opciones: la unión sin repetidos y en orden alfabético (`localeCompare` con `"es"`) de `profesores` de la ruta 24 y de la ruta 25. FR-010 da a la 24 las opciones del periodo y a la 25 las de la competencia en todos sus periodos, así que un docente que solo dictó en 2024-2 aparece en la 25 y no en la 24. Con la unión, nada que la evolución pueda filtrar queda fuera del selector. Elegirlo deja la matriz con celdas sin mediciones, que es la respuesta correcta de la ruta 24.
 
 ## 5. Matriz de competencias

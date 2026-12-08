@@ -372,10 +372,13 @@ export function Competencias({ periodo, deCurso = false }: Props) {
   /** Las competencias del selector, de la última respuesta buena de la ruta 24: no se vacían mientras la matriz recarga. */
   const [selector, setSelector] = useState<OpcionDeCompetencia[]>([]);
   const [competencia, setCompetencia] = useState("");
-  const [evolucion, setEvolucion] = useState<EvolucionDeCompetencia | null>(null);
-  const [errorEvolucion, setErrorEvolucion] = useState<string | null>(null);
-  const [matriz, setMatriz] = useState<CompetenciasDeLaCarrera | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  // Cada resultado lleva la clave de la petición que lo produjo (periodo o competencia, y filtro efectivo). Solo se ve el que
+  // corresponde a la clave actual: al cambiar la competencia o el filtro el anterior se retira en el mismo dibujo, sin esperar a
+  // un efecto, y se ve la espera. Un error es otro resultado con su clave, así que deja solo el mensaje y nunca cifras viejas.
+  const [matrizDe, setMatrizDe] = useState<{ clave: string; r: CompetenciasDeLaCarrera } | null>(null);
+  const [errorDe, setErrorDe] = useState<{ clave: string; texto: string } | null>(null);
+  const [evolucionDe, setEvolucionDe] = useState<{ clave: string; r: EvolucionDeCompetencia } | null>(null);
+  const [errorEvolucionDe, setErrorEvolucionDe] = useState<{ clave: string; texto: string } | null>(null);
   const [aviso, setAviso] = useState("");
   const [elegida, setElegida] = useState<CeldaElegida | null>(null);
   /** Verdadero tras elegir un filtro, para anunciar la respuesta nueva y no la primera carga. */
@@ -401,22 +404,33 @@ export function Competencias({ periodo, deCurso = false }: Props) {
   useEffect(() => {
     if (elegido !== "" && profesor === "") setProfesor("");
   }, [elegido, profesor]);
+  const clave24 = JSON.stringify([periodo, profesor]);
+  const clave25 = JSON.stringify([competencia, profesor]);
+  const matriz = matrizDe?.clave === clave24 ? matrizDe.r : null;
+  const error = errorDe?.clave === clave24 ? errorDe.texto : null;
+  const evolucion = evolucionDe?.clave === clave25 && competencia !== "" ? evolucionDe.r : null;
+  const errorEvolucion = errorEvolucionDe?.clave === clave25 && competencia !== "" ? errorEvolucionDe.texto : null;
+  // El aviso anuncia las cifras de cada cambio del filtro efectivo, también el que sale de que el nombre deje las opciones.
+  const filtroAnterior = useRef(profesor);
+  useEffect(() => {
+    if (filtroAnterior.current !== profesor) anunciar.current = true;
+    filtroAnterior.current = profesor;
+  }, [profesor]);
 
   useEffect(() => {
     if (periodo === undefined || deCurso) return;
     let vigente = true;
-    setMatriz(null);
-    setError(null);
+    const clave = JSON.stringify([periodo, profesor]);
     obtenerCompetencias(periodo, profesor)
       .then((r) => {
         if (!vigente) return;
-        setMatriz(r);
+        setMatrizDe({ clave, r });
         setOpciones(r.profesores);
         setSelector(opcionesDeCompetencia(r.competencias));
       })
       .catch((e) => {
         if (!vigente) return;
-        setError(mensajeDe(e));
+        setErrorDe({ clave, texto: mensajeDe(e) });
         setSelector([]);
       });
     return () => {
@@ -428,13 +442,14 @@ export function Competencias({ periodo, deCurso = false }: Props) {
   useEffect(() => {
     if (competencia === "") return;
     let vigente = true;
+    const clave = JSON.stringify([competencia, profesor]);
     obtenerEvolucionDeCompetencia(competencia, profesor)
       .then((r) => {
         if (!vigente) return;
-        setEvolucion(r);
+        setEvolucionDe({ clave, r });
         setOpcionesEvolucion(r.profesores);
       })
-      .catch((e) => vigente && setErrorEvolucion(mensajeDe(e)));
+      .catch((e) => vigente && setErrorEvolucionDe({ clave, texto: mensajeDe(e) }));
     return () => {
       vigente = false;
     };
@@ -459,15 +474,10 @@ export function Competencias({ periodo, deCurso = false }: Props) {
 
   function elegirProfesor(nombre: string) {
     anunciar.current = true;
-    setMatriz(null);
-    setEvolucion(null);
-    setErrorEvolucion(null);
     setProfesor(nombre);
   }
 
   function elegirCompetencia(codigo: string) {
-    setEvolucion(null);
-    setErrorEvolucion(null);
     setCompetencia(codigo);
   }
 
