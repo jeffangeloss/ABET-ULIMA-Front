@@ -559,8 +559,28 @@ export function Competencias({ periodo, deCurso = false }: Props) {
       const el = e.target instanceof Element ? e.target : null;
       ultimoFoco.current = { el, enProfesor: el !== null && filtroRef.current?.contains(el) === true };
     };
+    // Si el foco sale de «Profesor» hacia una zona no enfocable no hay `focusin`: la salida se comprueba diferida, porque algunos
+    // navegadores disparan `focusout` también al quitar un elemento enfocado, y entonces el `useLayoutEffect` del commit corre
+    // antes y la comprobación, ya con el elemento desconectado, no hace nada.
+    const temporizadores = new Set<ReturnType<typeof setTimeout>>();
+    const alPerder = (e: FocusEvent) => {
+      const el = e.target instanceof Element ? e.target : null;
+      if (el === null || filtroRef.current?.contains(el) !== true) return;
+      const t = setTimeout(() => {
+        temporizadores.delete(t);
+        if (el.isConnected && filtroRef.current?.contains(document.activeElement) !== true && ultimoFoco.current.el === el) {
+          ultimoFoco.current = { el: null, enProfesor: false };
+        }
+      }, 0);
+      temporizadores.add(t);
+    };
     document.addEventListener("focusin", alEnfocar);
-    return () => document.removeEventListener("focusin", alEnfocar);
+    document.addEventListener("focusout", alPerder);
+    return () => {
+      document.removeEventListener("focusin", alEnfocar);
+      document.removeEventListener("focusout", alPerder);
+      temporizadores.forEach(clearTimeout);
+    };
   }, []);
   useLayoutEffect(() => {
     const { el, enProfesor } = ultimoFoco.current;

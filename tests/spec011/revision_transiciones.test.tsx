@@ -244,9 +244,11 @@ describe("P10 · una lista transitoria no provoca cambios en cadena", () => {
   // `SelectorDeProfesor` no dibuja nada sin opciones. Si «Profesor» tiene el foco cuando la lista queda vacía, P10 pasa el foco al
   // select «Competencia» y no lo deja caer al body.
   it.each([
-    ["con el foco en «Profesor», pasa a «Competencia»", true],
-    ["con el foco en otro control, no se mueve", false],
-  ] as const)("G: la 25 de G3 llega sin docentes y «Profesor» desaparece: %s", async (_nombre, enProfesor) => {
+    ["con el foco en «Profesor», pasa a «Competencia»", "profesor"],
+    ["con el foco en otro control, no se mueve", "otro"],
+    ["con el foco ya fuera de «Profesor», en una zona no enfocable, no se mueve y sigue en el body", "body"],
+  ] as const)("G: la 25 de G3 llega sin docentes y «Profesor» desaparece: %s", async (_nombre, donde) => {
+    const enProfesor = donde === "profesor";
     const G3 = "GET /api/resumen-carrera/competencias/evolucion?competencia=G3";
     const g3SinDocentes = { ...evolucionG4, competencia: { ...evolucionG4.competencia, codigo: "G3" }, profesores: [] };
     let soltar25: (r: Respuesta) => void = () => undefined;
@@ -268,9 +270,15 @@ describe("P10 · una lista transitoria no provoca cambios en cadena", () => {
     await u.selectOptions(filtro(), PROFESOR_UNO);
     await u.selectOptions(selector(), "G3");
     expect(filtro().value).toBe(PROFESOR_UNO);
-    if (enProfesor) filtro().focus();
-    else selector().focus();
-    const enfocado = enProfesor ? filtro() : selector();
+    if (donde === "otro") selector().focus();
+    else filtro().focus();
+    if (donde === "body") {
+      // Se enfoca «Profesor» y se sale a una zona no enfocable antes de la respuesta: el foco cae al body sin `focusin`.
+      filtro().blur();
+      await pausa();
+      expect(document.body).toHaveFocus();
+    }
+    const enfocado = enProfesor ? filtro() : donde === "otro" ? selector() : document.body;
     expect(enfocado).toHaveFocus();
     soltar25(json(200, g3SinDocentes));
     await waitFor(() => expect(screen.queryByRole("combobox", { name: "Profesor" })).toBeNull());
@@ -278,9 +286,12 @@ describe("P10 · una lista transitoria no provoca cambios en cadena", () => {
     if (enProfesor) {
       expect(document.activeElement, "el foco no cae al body").not.toBe(document.body);
       expect(selector()).toHaveFocus();
-    } else {
+    } else if (donde === "otro") {
       expect(selector()).toHaveFocus();
       expect(document.activeElement).toBe(enfocado);
+    } else {
+      expect(selector()).not.toHaveFocus();
+      expect(document.body).toHaveFocus();
     }
   });
 });
