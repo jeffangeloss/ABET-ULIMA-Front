@@ -3,6 +3,7 @@ import { ordenDescendente } from "../servicios/evolucion";
 import { estadoDeLaSeccion, medicionesEnElNivel, promedio, seccionesEnLaMeta } from "../servicios/formato";
 import type { CifrasDelEstadio, EvolucionDeCompetencia as Respuesta } from "../servicios/tipos";
 import { COLORES } from "./MisLogros";
+import { TRAMOS } from "./ResumenCurso";
 
 // P10, evolución de una competencia (spec 011, US-104, FR-011 y AD-109). Escribe lo que trae GET
 // /api/resumen-carrera/competencias/evolucion (ruta 25) sin recalcular ninguna cifra (BR-RESULTADOS-11): por estadío, un área del
@@ -72,7 +73,7 @@ function BarrasAlCienDelEstadio({ puntos }: { puntos: Punto[] }) {
         <LeyendaDeSeries
           series={[
             { texto: "Logradas, en el nivel esperado o superior", hueca: false },
-            { texto: "Desaprobadas, debajo del nivel esperado", hueca: false, color: COLORES.debajo },
+            { texto: "Desaprobadas, debajo del nivel esperado", hueca: false, color: TRAMOS.debajo },
           ]}
         />
       }

@@ -428,6 +428,8 @@ test.describe("US-82 · Uso a 375 px y con teclado", () => {
       const medidas = await matriz.evaluate((el) => ({ contenido: el.scrollWidth, visible: el.clientWidth, derecha: el.getBoundingClientRect().right }));
       expect(medidas.derecha).toBeLessThanOrEqual(ancho);
       if (ancho === ANCHOS[0]) expect(medidas.contenido).toBeGreaterThan(medidas.visible);
+      // A 1100 px la matriz de tres estadíos cabe en la columna y ninguna celda de LOGRADO queda cortada.
+      else expect(medidas.contenido).toBeLessThanOrEqual(medidas.visible);
       const g4 = matriz.getByRole("row").filter({ has: page.getByRole("rowheader", { name: /^G4 · SO 5 · PI 5\.1, 5\.2 y 5\.3/ }) });
       await expect(g4.getByRole("cell").nth(0)).toContainText("3 de 5 mediciones en el nivel esperado o superior (60,0 %)");
       await expect(g4.getByRole("cell").nth(1)).toContainText("12 de 15 mediciones en el nivel esperado o superior (80,0 %)");

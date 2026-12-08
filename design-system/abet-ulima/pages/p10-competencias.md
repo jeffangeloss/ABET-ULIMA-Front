@@ -76,7 +76,7 @@ Una `table` con `aria-label="Competencias por estadío de 2026-2"`, dentro de la
   - «G4 · SO 5 · PI 5.1, 5.2 y 5.3», en `font-semibold text-tinta`, con `enumerar()` de los `pis` de la competencia. Sin PI en el periodo queda «G4 · SO 5».
   - El `nombre` de la competencia en `text-sm text-tinta-suave`.
 - Competencia sin SO (`so` nulo): el encabezado dice solo «G1» y su nombre, y una celda con `colSpan={3}` dice «Sin SO asociado» en `tinta-suave`, sin cifra ni botón.
-- Las celdas tienen `min-w-48`, `p-3` y `align-top`. Con tres estadíos la tabla mide unos 750 px, así que a 375 px se desplaza dentro de su región y la página no (escenario de 375 px de P10).
+- Las celdas tienen `min-w-44`, `p-3` y `align-top`. Con tres estadíos la tabla mide unos 704 px y cabe en los 734 px de la región a 1100 px, sin cortar LOGRADO, y a 375 px se desplaza dentro de su región y la página no (escenario de 375 px de P10).
 
 ### 5.2 Celda
 

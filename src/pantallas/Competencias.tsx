@@ -107,16 +107,16 @@ function CeldaDeLaMatriz({
   idDetalle: string;
   alElegir: () => void;
 }) {
-  if (e === undefined) return <td className="min-w-48 p-3 align-top text-sm text-tinta-suave">{SIN_MEDICION}</td>;
+  if (e === undefined) return <td className="min-w-44 p-3 align-top text-sm text-tinta-suave">{SIN_MEDICION}</td>;
   if (tipoDeCelda(e) === "sin-secciones") {
     return (
-      <td className="min-w-48 p-3 align-top">
+      <td className="min-w-44 p-3 align-top">
         <ContenidoDeLaCelda e={e} />
       </td>
     );
   }
   return (
-    <td className="min-w-48 p-0 align-top">
+    <td className="min-w-44 p-0 align-top">
       <button
         type="button"
         data-celda={`${competencia}-${e.estadio}`}

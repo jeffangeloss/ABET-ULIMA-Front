@@ -18,6 +18,8 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Corregido
 
+- En P10, la muestra de «Desaprobadas» de la leyenda de las barras al 100 % lleva el gris del tramo que nombra y no el ámbar de las secciones debajo de la meta (spec 011, revisión de interfaz).
+- La matriz de P10 cabe a 1100 px sin cortar la columna LOGRADO, con celdas de 176 px en vez de 192 (spec 011, revisión de interfaz).
 - La matriz de P10 a 375 px ya no desplaza la página de lado, porque el texto oculto de cada celda se posicionaba contra la página y no contra la región desplazable de la matriz (spec 011, T044).
 - La guía de Ambiental 2026-2 describe la exportación CSV, la validación de columnas y filas, la confirmación de sección, el reemplazo de una carga y la declaración para descargar el R-17 en la versión 0.4.4.
 

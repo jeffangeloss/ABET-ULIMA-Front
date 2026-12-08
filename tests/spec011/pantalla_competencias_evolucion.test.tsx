@@ -116,6 +116,18 @@ describe("US-104 · P10 elige una competencia y pide la ruta 25", () => {
     expect(within(barras).getByText("Desaprobadas, debajo del nivel esperado")).toBeInTheDocument();
   });
 
+  it("la muestra de «Desaprobadas» de la leyenda lleva el mismo color que el tramo de desaprobadas de la barra", async () => {
+    simularApi({ [R24]: json(200, competenciasAmb2026_2), [R25]: json(200, evolucionG4) });
+    await conG4();
+    const barras = figura("REFUERZO", CIEN);
+    const tramo = barras.querySelector("svg rect[data-tramo='desaprobadas']")?.getAttribute("fill");
+    const muestra = within(barras).getByText("Desaprobadas, debajo del nivel esperado").querySelector("[data-muestra]") as HTMLElement;
+    expect(tramo).toBe("#64748b");
+    expect(muestra.style.backgroundColor).toBe("rgb(100, 116, 139)");
+    // Y no el ámbar de las secciones debajo de la meta, que es otra serie.
+    expect(muestra.style.backgroundColor).not.toBe("rgb(180, 83, 9)");
+  });
+
   it("ve las barras de secciones en la meta y debajo de la meta con 1 y 0, y 0 y 1", async () => {
     simularApi({ [R24]: json(200, competenciasAmb2026_2), [R25]: json(200, evolucionG4) });
     await conG4();
