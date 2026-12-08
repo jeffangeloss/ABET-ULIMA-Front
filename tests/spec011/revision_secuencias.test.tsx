@@ -91,29 +91,30 @@ async function correr(pasos: Paso[]) {
   const llamadas = montar();
   const u = userEvent.setup();
   render(<Competencias periodo="2026-2" />);
-  // El modelo de lo que P10 debe mostrar. `opciones` son las del selector (vacío tras un 500 de la ruta 24 vigente), `c` la
-  // competencia elegida (se conserva tras un 500 y se retira cuando un 200 vigente no la trae) y `cEf` la efectiva.
+  // El modelo de lo que P10 debe mostrar, escrito a partir de las reglas y no del código. `p` y `c` son las elecciones: solo las
+  // cambian el usuario o un 200 vigente de la ruta 24 que no trae la competencia. `opciones` son las del selector confirmado: solo
+  // las cambia un 200 vigente de la ruta 24, y un 500 no las toca ni toca las elecciones, así que la ruta 25 de la elección vigente
+  // sigue pidiéndose. La sección de la evolución se ve con selector confirmado y sin error de la ruta 24 vigente.
   let p: Prof = "T";
   let c: Comp = "";
   let opciones: string[] = [];
   let desde24 = 0;
   let desde25 = 0;
   let armado = false;
-  const cEfDe = () => (c !== "" && opciones.includes(c) ? c : "");
-  let cEf = cEfDe();
   const llamadaDe = (ruta: Ruta, prof: Prof, desde: number) => llamadas.find((l) => l.ruta === ruta && l.p === prof && l.n >= desde);
-  const ruta25 = (): Ruta => (cEf === "G4" ? "25G4" : "25G3");
+  const ruta25 = (): Ruta => (c === "G4" ? "25G4" : "25G3");
 
   async function comprobar(paso: string) {
     await waitFor(() => {
       expect(llamadaDe("24", p, desde24), `${paso}: la ruta 24 del token vigente sale`).toBeDefined();
-      if (cEf !== "") expect(llamadaDe(ruta25(), p, desde25), `${paso}: la ruta 25 del token vigente sale`).toBeDefined();
+      if (c !== "") expect(llamadaDe(ruta25(), p, desde25), `${paso}: la ruta 25 del token vigente sale`).toBeDefined();
     });
     await new Promise((r) => setTimeout(r, 25));
     const v24 = llamadaDe("24", p, desde24)!;
-    const v25 = cEf === "" ? undefined : llamadaDe(ruta25(), p, desde25)!;
+    const v25 = c === "" ? undefined : llamadaDe(ruta25(), p, desde25)!;
+    const seccion = opciones.length > 0 && v24.estado !== 500;
     // Sin competencia efectiva, la ruta 25 no se pide: ninguna llamada de la 25 nace después del cambio.
-    if (cEf === "") expect(llamadas.filter((l) => l.ruta !== "24" && l.n >= desde25), `${paso}: sin competencia no hay ruta 25`).toEqual([]);
+    if (c === "") expect(llamadas.filter((l) => l.ruta !== "24" && l.n >= desde25), `${paso}: sin competencia no hay ruta 25`).toEqual([]);
     const texto = document.body.textContent ?? "";
     const matriz = screen.queryByRole("region", { name: "Matriz de competencias" });
     // 1. Lo visible corresponde solo a la llamada del token vigente, que cada 200 marca con su número.
@@ -127,25 +128,24 @@ async function correr(pasos: Paso[]) {
     }
     expect(texto.includes("Cargando las competencias por estadío…"), `${paso}: espera de la matriz`).toBe(v24.estado === "pendiente");
     const valores = screen.queryByRole("region", { name: /^Valores por periodo de / });
-    expect(valores !== null, `${paso}: evolución`).toBe(v25?.estado === 200);
+    expect(valores !== null, `${paso}: evolución`).toBe(seccion && v25?.estado === 200);
     if (valores) {
-      expect(valores.getAttribute("aria-label"), `${paso}: evolución de la competencia efectiva`).toBe(`Valores por periodo de ${cEf}`);
+      expect(valores.getAttribute("aria-label"), `${paso}: evolución de la competencia efectiva`).toBe(`Valores por periodo de ${c}`);
       expect(valores.textContent, `${paso}: la evolución es la de ${NOMBRE[p]}`).toContain(p === "T" ? "12 de 15" : "4 de 5");
       if (p === "X") expect(valores.textContent).not.toContain("12 de 15");
     }
-    const hayEvolucion = opciones.length > 0;
-    expect(texto.includes("Cargando la evolución de la competencia…"), `${paso}: espera de la evolución`).toBe(pendiente(v25));
-    if (hayEvolucion) expect((screen.getByRole("combobox", { name: "Competencia" }) as HTMLSelectElement).value, `${paso}: valor del selector`).toBe(cEf);
+    expect(texto.includes("Cargando la evolución de la competencia…"), `${paso}: espera de la evolución`).toBe(seccion && pendiente(v25));
+    if (seccion) expect((screen.getByRole("combobox", { name: "Competencia" }) as HTMLSelectElement).value, `${paso}: valor del selector`).toBe(c);
     else expect(screen.queryByRole("combobox", { name: "Competencia" }), `${paso}: sin selector`).toBeNull();
     const marcas = Array.from(new Set(texto.match(/‹\d+›/g) ?? [])).sort();
-    const esperadasMarcas = [veMatriz ? v24 : undefined, v25?.estado === 200 ? v25 : undefined]
+    const esperadasMarcas = [veMatriz ? v24 : undefined, seccion && v25?.estado === 200 ? v25 : undefined]
       .filter((l): l is Llamada => l !== undefined)
       .map((l) => `‹${l.n}›`)
       .sort();
     expect(marcas, `${paso}: solo se ven las marcas de las llamadas vigentes`).toEqual(esperadasMarcas);
     // 2. Ningún error de un token viejo: solo los 500 de las peticiones del token vigente, cada uno una vez.
     const visibles = (texto.match(/Falla simulada \d+/g) ?? []).sort();
-    const esperados = [v24, v25].filter((l): l is Llamada => l !== undefined && l.estado === 500).map((l) => `Falla simulada ${l.n}`).sort();
+    const esperados = [v24, seccion ? v25 : undefined].filter((l): l is Llamada => l !== undefined && l.estado === 500).map((l) => `Falla simulada ${l.n}`).sort();
     expect(visibles, `${paso}: errores visibles`).toEqual(esperados);
     // 3. El éxito solo se anuncia con el token vigente terminado sin errores.
     const aviso = document.querySelector("[data-componente='cifras-actualizadas']")?.textContent ?? "";
@@ -172,7 +172,6 @@ async function correr(pasos: Paso[]) {
     } else if (paso.k === "comp") {
       desde25 = llamadas.length;
       c = paso.v;
-      cEf = cEfDe();
       await u.selectOptions(selector(), paso.v);
     } else {
       const l = llamadas.filter((x) => x.ruta === paso.ruta && x.p === paso.p)[paso.i];
@@ -180,11 +179,11 @@ async function correr(pasos: Paso[]) {
       l.estado = paso.s;
       l.v = paso.v ?? "normal";
       if (paso.ruta === "24" && l === llamadaDe("24", p, desde24)) {
-        opciones = paso.s === 200 ? OPCIONES[l.v] : [];
-        if (paso.s === 200 && c !== "" && !opciones.includes(c)) c = "";
-        const nueva = cEfDe();
-        if (nueva !== cEf) desde25 = llamadas.length;
-        cEf = nueva;
+        if (paso.s === 200) opciones = OPCIONES[l.v];
+        if (paso.s === 200 && c !== "" && !opciones.includes(c)) {
+          c = "";
+          desde25 = llamadas.length;
+        }
       }
       l.soltar(paso.s === 200 ? json(200, cuerpo(l)) : json(500, { detail: `Falla simulada ${l.n}` }));
     }
@@ -248,6 +247,10 @@ const SECUENCIAS: Array<[string, Paso[]]> = [
   [
     "un 200 que trae solo G3: el selector queda en blanco y la evolución de G4 se retira",
     [r("24", "T", 0, 200), comp("G4"), r("25G4", "T", 0, 200), prof("X"), r("24", "X", 0, 200, "g3"), r("25G4", "X", 0, 200)],
+  ],
+  [
+    "G4, G3 y G4 con dos peticiones diferidas de G4: la vieja se resuelve primero y se ignora, y después llega la nueva",
+    [r("24", "T", 0, 200), comp("G4"), comp("G3"), comp("G4"), r("25G4", "T", 0, 200), r("25G4", "T", 1, 200)],
   ],
   [
     "G4, un 500 de la 24 y la recuperación con G4: la elección vuelve y la 25 se pide otra vez",

@@ -46,15 +46,27 @@ describe("P10 · StrictMode: solo cuenta la respuesta de la ejecución viva del 
       </StrictMode>,
     );
     await waitFor(() => expect(pedidas.length).toBe(2));
-    for (const n of orden) pedidas[n].soltar(n === conDosCientos ? json(200, competenciasAmb2026_2) : falla(n));
-    await pausa();
-    if (conDosCientos === 1) {
-      expect(screen.getByRole("region", MATRIZ)).toBeInTheDocument();
-      expect(screen.queryByText(/Falla simulada/)).toBeNull();
-    } else {
-      expect(screen.getByText("Falla simulada 1")).toBeInTheDocument();
-      expect(screen.queryByText("Falla simulada 0")).toBeNull();
-      expect(screen.queryByRole("region", MATRIZ)).toBeNull();
+    // Se resuelven una por una y se comprueba lo visible después de cada una: la primera llamada (la invalidada) nunca dibuja nada.
+    const visible = (n: number) => {
+      if (conDosCientos === 1) {
+        expect(screen.getByRole("region", MATRIZ), `tras la llamada ${n}`).toBeInTheDocument();
+        expect(screen.queryByText(/Falla simulada/), `tras la llamada ${n}`).toBeNull();
+      } else {
+        expect(screen.getByText("Falla simulada 1"), `tras la llamada ${n}`).toBeInTheDocument();
+        expect(screen.queryByText("Falla simulada 0"), `tras la llamada ${n}`).toBeNull();
+        expect(screen.queryByRole("region", MATRIZ), `tras la llamada ${n}`).toBeNull();
+      }
+    };
+    for (const [i, n] of orden.entries()) {
+      pedidas[n].soltar(n === conDosCientos ? json(200, competenciasAmb2026_2) : falla(n));
+      await pausa();
+      if (n === 0 && i === 0) {
+        expect(screen.queryByRole("region", MATRIZ)).toBeNull();
+        expect(screen.queryByText(/Falla simulada/)).toBeNull();
+        expect(screen.getByText("Cargando las competencias por estadío…")).toBeInTheDocument();
+      } else {
+        visible(n);
+      }
     }
   });
 
