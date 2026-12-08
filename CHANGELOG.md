@@ -4,6 +4,10 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+### Agregado
+
+- Contrato propuesto de las rutas 23 a 25 y ADR-011 para la evolución del curso y las competencias por estadío con filtro de profesor en P9 y P10 (spec 011).
+
 ## [0.4.4] - 2026-12-07
 
 ### Corregido

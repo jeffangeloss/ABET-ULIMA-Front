@@ -644,6 +644,32 @@ Cada PI con las tres cifras suma la frase de alumnos de `fraseDeAlumnos()` en un
 
 `tests/spec015/` cubre los 26 escenarios `@delegado_a_vitest` de la spec 015, con un `it` por escenario y su título exacto, y `e2e/meta_de_la_seccion.spec.ts` los 2 escenarios `@playwright` con la API simulada de `e2e/api_simulada.ts`, que suma las claves nuevas. Las pruebas de la spec 005 sobre P4 siguen pasando.
 
+## 17. Spec 011, evolución del curso y competencias por estadío
+
+La coordinación consulta P9 y P10 con el filtro «Profesor». El valor inicial «Todos» omite `profesor` de la consulta. Al elegir un docente, las pantallas actualizan sus cifras con la respuesta del Back. La excepción de D-57 y BR-RESULTADOS-10 permite nombres de docentes y orden por resultado solo en P9, P10 y las rutas 23 a 25. P6 y P8 conservan el orden por sección y la omisión de esos nombres. [ADR-011](../00-vision/adr/ADR-011-evolucion-y-competencias.md).
+
+### 17.1 P9 «Evolución del curso» (US-101)
+
+P9 atiende a la cuenta COORDINADOR. El menú la sitúa después de «Resumen del curso» y P7 y P8 enlazan al curso con `#/evolucion?asignatura=`. Se propone montar P9 con una clave por asignatura y reutilizar `Franja` y `SelectorDeCurso` de P8. La ruta 21 ofrece los cursos a la coordinación de la carrera y la ruta 23 entrega el histórico para la asignatura seleccionada.
+
+P9 escribe las cifras de cada periodo y dibuja el área del promedio y las barras de alumnos aprobados y desaprobados. Al abrir un periodo, la tabla muestra sección, profesor, aprobados, promedio y porcentaje. A 375 px, la pantalla se recorre con teclado y el ancho de la página se ajusta al de la ventana.
+
+### 17.2 P10 «Competencias por estadío» (US-103 y US-104)
+
+P10 aparece en el menú de la cuenta COORDINADOR con alcance CARRERA, en `#/competencias`. La ruta 24 usa el periodo de la cabecera y devuelve la matriz de competencias por estadío con el resultado del estudiante (student outcome, SO) y los indicadores de desempeño (performance indicators, PI). La matriz conserva el orden de G1 a G8, E1 a E3 y los estadíos INICIAL, REFUERZO y LOGRADO. Una fila sin SO dice «Sin SO asociado». El detalle de una celda añade la asignatura a las columnas de P9 y ordena todas las secciones en una sola tabla.
+
+El selector «Competencia» abre la evolución por estadío desde la ruta 25. P10 comparte el profesor seleccionado entre las rutas 24 y 25. La evolución muestra por periodo el área del promedio, barras al 100 % de mediciones aprobadas y desaprobadas, barras de secciones en la meta y debajo de la meta y una tabla de valores. Cada celda usa la unidad «mediciones».
+
+A 375 px, la matriz y la tabla se desplazan dentro de sus regiones. El teclado alcanza el filtro, la región «Matriz de competencias» y el detalle. Una coordinación con alcance CURSO que abre el fragmento lee «Las competencias son de la coordinación de la carrera.». Si la carrera carece de mapeo, lee «La carrera aún no tiene el mapeo de competencias por estadío.» (D-60).
+
+### 17.3 Presentación de las cifras (FR-011, AD-109 y J-114)
+
+El área se ordena por promedio descendente, las barras de aprobados por su conteo descendente y las de secciones por el conteo en la meta descendente. Los nulos van al final y los empates se resuelven por año y ciclo ascendente. El promedio nulo deja un hueco en el área. Sin calificados o sin nivel esperado, el periodo queda sin barra de alumnos o mediciones.
+
+Cada tabla ordena por porcentaje descendente, con nulos al final y empate por código de asignatura y número de sección. El fondo del porcentaje va de coral a verde azulado según el mínimo y máximo de la tabla después del filtro. Los porcentajes iguales comparten color, un único valor recibe fondo neutro y los nulos quedan sin color. La meta absoluta, los porcentajes, los valores de los gráficos y sus leyendas se muestran en texto.
+
+Las pantallas representan los indicadores del Back sin recalcularlos y muestran «Cifras provisionales.» si alguna cifra de la respuesta es provisional. J-114 propone gráficos vectoriales escalables (Scalable Vector Graphics, SVG) dibujados en el Front sin dependencias nuevas. Una biblioteca queda como alternativa si la revisión identifica una necesidad que el SVG no cubre.
+
 ## Arreglos de pantalla de la spec 013 (2026-12-06)
 
 Para el profesor de la sección 410 de Ambiental con la versión 0.4.0, sin pantallas nuevas.
