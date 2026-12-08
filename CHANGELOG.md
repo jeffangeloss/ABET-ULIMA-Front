@@ -6,6 +6,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Agregado
 
+- Los gráficos de área y de barras en SVG, la tabla de secciones con el color del porcentaje por rango y la lista de periodos con sus secciones de P9 «Evolución del curso», con los dos tokens de la escala de coral a verde menta (spec 011, T040). La pantalla con el selector «Profesor» y el menú llegan con T041.
 - Páginas de diseño de P9 «Evolución del curso» y P10 «Competencias por estadío» en `design-system/abet-ulima/pages/`, con los gráficos SVG, la tabla por rango, los textos de cada estado y dos tokens nuevos para la escala de coral a verde azulado (spec 011).
 - La sección 17.6 del contrato fija los mensajes 422 y los valores nulos de las rutas 23 a 25 que implementó el Back en T030 a T032 de la spec 011.
 - Contrato propuesto de las rutas 23 a 25 y ADR-011 para la evolución del curso y las competencias por estadío con filtro de profesor en P9 y P10 (spec 011).

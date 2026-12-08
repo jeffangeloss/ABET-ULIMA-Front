@@ -380,3 +380,47 @@ export interface CursosDelResumen {
   periodo: string;
   cursos: { codigo: string; nombre: string }[];
 }
+
+/**
+ * Spec 011, US-100. El curso de un periodo en la ruta 23 (contrato, sección 17.3). Suma `desaprobados`, que la API resta
+ * (calificados menos logrados) y el Front escribe sin volver a restar. Con un periodo sin cargas publicadas, `logrados` y
+ * `desaprobados` pueden llegar nulos y el resto, en cero o en null.
+ */
+export interface CifrasDeLaEvolucion extends Omit<CifrasDelCurso, "logrados"> {
+  logrados: number | null;
+  desaprobados: number | null;
+}
+
+/** Spec 011, US-100. Una sección de un periodo de la ruta 23, con todos sus profesores en orden alfabético (FR-010). */
+export interface SeccionDeLaEvolucion extends SeccionDelResumen {
+  profesores: string[];
+}
+
+/** Spec 011, US-100. Un periodo de un PI, en porcentaje descendente con nulos al final y el año y el ciclo como desempate. */
+export interface PeriodoDeLaEvolucion {
+  /** AAAA-C. */
+  periodo: string;
+  nivel_esperado: number | null;
+  meta_pct: number | null;
+  provisional: boolean;
+  curso: CifrasDeLaEvolucion;
+  conteo_secciones: ConteoDeSecciones;
+  secciones: SeccionDeLaEvolucion[];
+}
+
+/** Spec 011, US-100. Un PI con sus periodos, en el orden de la respuesta. */
+export interface IndicadorDeLaEvolucion {
+  so: number;
+  pi: string;
+  periodos: PeriodoDeLaEvolucion[];
+}
+
+/**
+ * Spec 011, US-100. Cuerpo de GET /api/resumen-curso/evolucion, la ruta 23. `profesores` reúne las opciones del filtro antes de
+ * filtrar, en orden alfabético. Un curso fuera del alcance trae `indicadores` y `profesores` vacíos y el nombre en null.
+ */
+export interface EvolucionCurso {
+  asignatura: { codigo: string; nombre: string | null };
+  profesores: string[];
+  indicadores: IndicadorDeLaEvolucion[];
+}

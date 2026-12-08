@@ -89,3 +89,26 @@ export function franjaProvisional(s: {
 export function horaCorta(iso: string): string {
   return horaDeLima(iso).slice(-5);
 }
+
+/** «1 alumno» o «12 alumnos», el rótulo de FR-011 que P8, P9 y P10 escriben igual. */
+export function alumnos(n: number): string {
+  return n === 1 ? "1 alumno" : `${n} alumnos`;
+}
+
+/** «Debajo de la meta, meta 80 %», o que la meta no está definida, que es el caso de un curso con metas distintas. */
+export function estadoDelCurso(c: { en_meta: boolean | null }, metaPct: number | null): string {
+  if (c.en_meta === null || metaPct === null) return "Sin meta definida";
+  return `${c.en_meta ? "En la meta" : "Debajo de la meta"}, meta ${meta(metaPct)}`;
+}
+
+/** «En la meta», «Debajo de la meta» o «Sin meta definida», el estado de una sección frente a la meta de su PI. */
+export function estadoDeLaSeccion(enMeta: boolean | null): string {
+  if (enMeta === null) return "Sin meta definida";
+  return enMeta ? "En la meta" : "Debajo de la meta";
+}
+
+/** «A», «A y B» o «A, B y C», para los profesores de una sección y los PI de una competencia. Una lista vacía da texto vacío. */
+export function enumerar(lista: readonly string[]): string {
+  if (lista.length <= 1) return lista[0] ?? "";
+  return `${lista.slice(0, -1).join(", ")} y ${lista[lista.length - 1]}`;
+}

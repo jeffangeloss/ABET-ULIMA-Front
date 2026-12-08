@@ -23,6 +23,13 @@
   --color-marca: #ff5117;
   /* El color de los datos en la barra del logro de P4, igual al tramo del curso de P8 (J-92). Nunca es acción. */
   --color-dato: #1e3a8a;
+  /*
+   * Spec 011, FR-011. Los dos extremos de la escala de coral a verde menta de la tabla por rango de P9 y P10. Son la única
+   * excepción a «sin colores nuevos» del MASTER.md (design-system/abet-ulima/pages/p9-evolucion.md, sección 3.1). Encima va
+   * solo el texto en tinta, y el tono intermedio sale de color-mix en el estilo del componente, sin escribir otro hexadecimal.
+   */
+  --color-rango-bajo: #f4a68c;
+  --color-rango-alto: #8fcfc6;
 
   --color-ahora-texto: #6e3f00;
   --color-ahora-fondo: #fdf1dc;

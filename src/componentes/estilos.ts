@@ -50,6 +50,9 @@ export const paresDeTexto: ReadonlyArray<readonly [texto: string, fondo: string]
   ["error-texto", "error-fondo"],
   ["aviso-texto", "aviso-fondo"],
   ["confirmacion-texto", "confirmacion-fondo"],
+  // Spec 011, FR-011. El porcentaje de la tabla por rango, en tinta sobre cada extremo de la escala (la mezcla queda entre los dos).
+  ["tinta", "rango-bajo"],
+  ["tinta", "rango-alto"],
 ];
 
 /** Bordes, anillo de foco y marcas del camino contra su fondo. Cada uno tiene al menos 3 a 1 (AA de componentes). */

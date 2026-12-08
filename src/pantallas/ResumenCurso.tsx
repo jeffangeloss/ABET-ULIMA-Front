@@ -5,7 +5,7 @@ import { Titulo } from "../componentes/Titulo";
 import { botonSecundario, tarjeta } from "../componentes/estilos";
 import { descargarR18DelCurso, ErrorApi, listarCursosDelResumen, obtenerResumenCurso } from "../servicios/api";
 import { guardarArchivo } from "../servicios/archivo";
-import { fraccion, meta, porcentaje, porcentajeDeConteos, promedio } from "../servicios/formato";
+import { alumnos, estadoDeLaSeccion, estadoDelCurso, fraccion, meta, porcentaje, porcentajeDeConteos, promedio } from "../servicios/formato";
 import { ROTULO_RESUMEN } from "../servicios/rotulos";
 import type {
   CifrasDelCurso,
@@ -48,22 +48,7 @@ function mensajeDe(e: unknown): string {
   return e instanceof ErrorApi ? e.detail : MSG_NO_RESPONDE;
 }
 
-function alumnos(n: number): string {
-  return n === 1 ? "1 alumno" : `${n} alumnos`;
-}
-
-/** «Debajo de la meta, meta 80 %», o que la meta no está definida, que es el caso de un curso con metas distintas. */
-function estadoDelCurso(c: CifrasDelCurso, metaPct: number | null): string {
-  if (c.en_meta === null || metaPct === null) return "Sin meta definida";
-  return `${c.en_meta ? "En la meta" : "Debajo de la meta"}, meta ${meta(metaPct)}`;
-}
-
-function estadoDeLaSeccion(enMeta: boolean | null): string {
-  if (enMeta === null) return "Sin meta definida";
-  return enMeta ? "En la meta" : "Debajo de la meta";
-}
-
-function Franja() {
+export function Franja() {
   return (
     <p className="my-3 rounded-sm border border-aviso-borde bg-aviso-fondo px-3 py-2 text-sm text-aviso-texto">
       Cifras provisionales. Las reglas de la carrera aún no están aprobadas o no definen todos los parámetros que usan estas
@@ -300,7 +285,7 @@ function BotonDelR18({ periodo, asignatura }: { periodo: string; asignatura: str
   );
 }
 
-function SelectorDeCurso({ cursos, valor, alCambiar }: { cursos: CursosDelResumen["cursos"]; valor: string | undefined; alCambiar: (c: string) => void }) {
+export function SelectorDeCurso({ cursos, valor, alCambiar }: { cursos: CursosDelResumen["cursos"]; valor: string | undefined; alCambiar: (c: string) => void }) {
   return (
     <label className="mb-5 flex flex-wrap items-center gap-2 text-sm font-medium">
       Curso

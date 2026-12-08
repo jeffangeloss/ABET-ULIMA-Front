@@ -1,0 +1,44 @@
+// Spec 011, FR-011 y AD-109. Ayudas puras de P9 y P10 para ordenar y colorear lo que la API ya calculó. Ninguna recalcula un
+// porcentaje, un promedio ni un conteo (BR-RESULTADOS-11): solo ponen en orden y en una escala lo que llega.
+
+/**
+ * Orden de AD-109 para un eje que va por valor: de mayor a menor, los nulos al final y, a igual valor, el periodo AAAA-C en
+ * orden ascendente, que como texto ya ordena por año y ciclo. Devuelve una lista nueva y no cambia la que recibe.
+ */
+export function ordenDescendente<T>(elementos: readonly T[], valor: (e: T) => number | null, periodo: (e: T) => string): T[] {
+  return [...elementos].sort((a, b) => {
+    const va = valor(a);
+    const vb = valor(b);
+    if (va === null && vb !== null) return 1;
+    if (va !== null && vb === null) return -1;
+    if (va !== null && vb !== null && va !== vb) return vb - va;
+    const pa = periodo(a);
+    const pb = periodo(b);
+    return pa < pb ? -1 : pa > pb ? 1 : 0;
+  });
+}
+
+/** Dónde cae un valor entre el menor y el mayor de una tabla: un entero de 0 a 100, «neutro» sin rango o null para un nulo. */
+export type PosicionEnRango = number | "neutro" | null;
+
+/** Posición de un porcentaje en el rango de los visibles de su tabla. Los nulos no cuentan para el mínimo ni para el máximo. */
+export function posicionEnRango(valor: number | null, visibles: ReadonlyArray<number | null>): PosicionEnRango {
+  if (valor === null) return null;
+  const numeros = visibles.filter((v): v is number => v !== null);
+  const minimo = Math.min(...numeros);
+  const maximo = Math.max(...numeros);
+  if (maximo === minimo) return "neutro";
+  return Math.round(((valor - minimo) / (maximo - minimo)) * 100);
+}
+
+/**
+ * El fondo CSS de una posición, con los tokens de @theme y sin ningún valor hexadecimal (frontend.md, sección 17). Los dos
+ * extremos usan el token, el medio una mezcla en sRGB y un rango neutro el fondo neutro. Un nulo no lleva fondo.
+ */
+export function colorDeRango(posicion: PosicionEnRango): string | undefined {
+  if (posicion === null) return undefined;
+  if (posicion === "neutro") return "var(--color-pendiente-fondo)";
+  if (posicion <= 0) return "var(--color-rango-bajo)";
+  if (posicion >= 100) return "var(--color-rango-alto)";
+  return `color-mix(in srgb, var(--color-rango-bajo), var(--color-rango-alto) ${posicion}%)`;
+}
