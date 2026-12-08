@@ -98,6 +98,23 @@ let generacionDeSesion = 0;
  */
 const sesionesEnCurso = new Set<Promise<unknown>>();
 
+/** Lo más que el ingreso espera a esas peticiones. Una que se queda colgada no lo retiene más: el POST sale igual a los 8 s. */
+const ESPERA_MAXIMA_SESION_MS = 8_000;
+
+/** Espera a las peticiones de sesión en curso, hasta el tope. Pasado el tope, las colgadas dejan de ordenar el ingreso. */
+async function esperarSesionesEnCurso(): Promise<void> {
+  if (sesionesEnCurso.size === 0) return;
+  let temporizador: ReturnType<typeof setTimeout> | undefined;
+  const tope = new Promise<"tope">((ok) => {
+    temporizador = setTimeout(() => ok("tope"), ESPERA_MAXIMA_SESION_MS);
+  });
+  try {
+    if ((await Promise.race([Promise.allSettled([...sesionesEnCurso]).then(() => "listas" as const), tope])) === "tope") sesionesEnCurso.clear();
+  } finally {
+    clearTimeout(temporizador);
+  }
+}
+
 function registrarDeSesion<T>(pedido: Promise<T>): Promise<T> {
   sesionesEnCurso.add(pedido);
   const quitar = () => sesionesEnCurso.delete(pedido);
@@ -230,7 +247,7 @@ async function leer<T>(r: Response): Promise<T> {
 }
 
 export async function iniciarSesion(correo: string, contrasena: string): Promise<Usuario> {
-  if (sesionesEnCurso.size > 0) await Promise.allSettled([...sesionesEnCurso]);
+  await esperarSesionesEnCurso();
   const r = await pedir("/api/sesion", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

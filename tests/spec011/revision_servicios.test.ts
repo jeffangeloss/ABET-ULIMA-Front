@@ -95,4 +95,26 @@ describe("revisión de la spec 011. Servicios", () => {
     await iniciarSesion("a@example.invalid", "x");
     expect(llamadas.map((l) => l.clave)).toEqual(["POST /api/sesion"]);
   });
+
+  it("una petición de sesión que nunca termina retiene el ingreso 8 s como máximo y el POST sale igual", async () => {
+    vi.useFakeTimers();
+    try {
+      const { llamadas } = simularApi({
+        "GET /api/sesion": () => new Promise<Respuesta>(() => undefined),
+        "POST /api/sesion": json(200, usuarioProfesor),
+      });
+      void sesionActual().catch(() => undefined);
+      const ingreso = iniciarSesion("a@example.invalid", "x");
+      await vi.advanceTimersByTimeAsync(7_999);
+      expect(llamadas.map((l) => l.clave)).toEqual(["GET /api/sesion"]);
+      await vi.advanceTimersByTimeAsync(1);
+      await ingreso;
+      expect(llamadas.map((l) => l.clave)).toEqual(["GET /api/sesion", "POST /api/sesion"]);
+      // La petición colgada ya no ordena nada: el ingreso siguiente sale de inmediato.
+      await iniciarSesion("a@example.invalid", "x");
+      expect(llamadas.map((l) => l.clave).filter((c) => c === "POST /api/sesion")).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
