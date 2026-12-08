@@ -18,6 +18,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Corregido
 
+- La escala de color del porcentaje de P9 y P10 tiene tres paradas, de coral a un neutro claro en el centro y a verde azulado, mezcladas en oklab, sin el beige pardo del medio y con el texto en tinta a 7 a 1 o más (spec 011, revisión).
 - El color intermedio de la escala de rango de P9 y P10 se mezcla en oklab y las pruebas de humo cotejan también los promedios de P9 y P10 con el oráculo del Back (spec 011, revisión).
 - P10 vuelve a «Todos» y pide las rutas 24 y 25 sin filtro cuando el profesor elegido deja de estar en las opciones; P9 y P10 muestran el promedio de una sección publicada aunque su porcentaje sea nulo; P10 dice «sin nivel esperado definido» en un PI con calificados y sin logrados; la tabla del detalle de P10 se ve entera a 1100 px; y `aria-controls` de la matriz apunta solo a un detalle que existe (spec 011, revisión).
 - Un 401 tardío de una petición iniciada con una sesión anterior ya no cierra la sesión nueva, y el filtro «Profesor» cuenta el largo del nombre en puntos de código, como la API (spec 011, revisión).

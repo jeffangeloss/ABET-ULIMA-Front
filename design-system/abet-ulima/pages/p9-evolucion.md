@@ -54,12 +54,13 @@ El MASTER.md prohíbe colores nuevos (sección 4), pero FR-011 exige «una escal
 | --- | --- | --- | --- |
 | `--color-rango-bajo` | #f4a68c | 8,59 a 1 | Coral claro, el extremo inferior de la tabla |
 | `--color-rango-alto` | #8fcfc6 | 9,57 a 1 | Verde azulado claro, el extremo superior |
-| Mezcla al 50 % | `color-mix(in oklab, …)` da #c9bdaa | 9,12 a 1 | El tono intermedio nunca baja del extremo más oscuro |
+| Centro de la escala | `pendiente-fondo` (existente, #ededed) en la posición 50 | 14,42 a 1 | Neutro claro del MASTER.md: la mezcla directa de coral con verde azulado caía en un beige pardo (#c9bdaa), más oscuro que el neutro |
 | `pendiente-fondo` (existente) | #ededed | 14,42 a 1 | Fondo neutro cuando la tabla tiene un solo valor |
 
 - Encima va solo `tinta`, nunca `tinta-suave` (3,56 a 1 sobre el coral).
 - Se suman a `@theme` de `src/index.css` y los pares `["tinta", "rango-bajo"]` y `["tinta", "rango-alto"]` a `paresDeTexto` de `src/componentes/estilos.ts`, para que la prueba de contraste los recorra.
-- El color intermedio se escribe en `style` con `color-mix(in oklab, var(--color-rango-bajo), var(--color-rango-alto) N%)`, así que ningún valor hexadecimal entra a los componentes. N es `(valor − mínimo) / (máximo − mínimo) × 100`, redondeado a entero.
+- **Escala divergente de tres paradas** (`dataviz`, «dos tonos y un neutro de gris en el centro, con pasos iguales por brazo»): `rango-bajo`, `pendiente-fondo` y `rango-alto`. La posición P es `(valor − mínimo) / (máximo − mínimo) × 100`, redondeada a entero. P 0 usa `var(--color-rango-bajo)`, P 100 `var(--color-rango-alto)` y P 50 `var(--color-pendiente-fondo)`. Entre 1 y 49 se escribe en `style` `color-mix(in oklab, var(--color-rango-bajo), var(--color-pendiente-fondo) 2P%)`, y entre 51 y 99 `color-mix(in oklab, var(--color-pendiente-fondo), var(--color-rango-alto) 2(P−50)%)`. Ningún valor hexadecimal entra a los componentes.
+- La luminosidad sube de forma monótona hacia el centro en cada brazo, y `tinta` conserva al menos 7 a 1 en toda la escala (8,59 a 1 sobre coral, el peor caso, y 14,42 a 1 en el centro). `tests/spec011/tokens_de_rango.test.ts` recorre las 101 posiciones con la mezcla de oklab y lo comprueba.
 - El color no dice si la sección cumple la meta. Eso lo dice el texto «En la meta» o «Debajo de la meta» de la misma fila (FR-011, «la meta absoluta conserva su texto»).
 
 ## 4. Piezas por su nombre
@@ -197,7 +198,7 @@ Encima de la tabla, dentro del disclosure, una nota `text-sm text-tinta-suave`: 
 - Orden: el de la respuesta, que ya es porcentaje descendente con nulos al final y número ascendente (FR-003). El Front no reordena.
 - Cada cifra de una sección publicada se escribe según su propia disponibilidad: sin nivel esperado, «Aprobados» dice «Sin nivel esperado» y «Porcentaje» «Sin porcentaje», pero el promedio y el estado siguen a la vista si existen. Solo una sección sin ninguna cifra ni calificados usa la celda de `colSpan={4}` con los textos de abajo.
 - Una sección `SIN_CARGA` escribe el número, el profesor (o «Sin profesor asignado») y, en una celda con `colSpan={4}`, «Sin carga publicada», sin fondo de rango. Una sección publicada sin calificados reutiliza los textos de `FilaDeSeccion` de P8 («Sin nivel esperado, sin porcentaje» o «Sin calificaciones (N sin evidencia)»).
-- Fondo del rango: `posicionEnRango` sobre los porcentajes no nulos de esa tabla, después del filtro. El mínimo usa `var(--color-rango-bajo)`, el máximo `var(--color-rango-alto)`, el intermedio `color-mix` y un solo valor (o todos iguales) `bg-pendiente-fondo`. Con la demostración, en 2025-2 el 80,0 % toma el extremo superior y el 33,3 % el inferior, y en 2026-1 el mismo 80,0 % queda en la mitad (escenario «El detalle de un periodo ordena…»).
+- Fondo del rango: `posicionEnRango` sobre los porcentajes no nulos de esa tabla, después del filtro. El mínimo usa `var(--color-rango-bajo)`, el máximo `var(--color-rango-alto)`, el intermedio la mezcla en oklab por tramos de arriba y un solo valor (o todos iguales) `bg-pendiente-fondo`. Con la demostración, en 2025-2 el 80,0 % toma el extremo superior y el 33,3 % el inferior, y en 2026-1 el mismo 80,0 % queda hacia el centro, casi neutro (escenario «El detalle de un periodo ordena…»).
 - `data-rango` en la celda del porcentaje con `bajo`, `alto`, `neutro`, `ninguno` o el entero, para que Vitest compruebe el color sin leer estilos calculados.
 
 `LeyendaDelRango`, una sola vez antes del primer PI: una muestra de 48 por 12 px con `linear-gradient(to right, var(--color-rango-bajo), var(--color-rango-alto))`, `aria-hidden`, y el texto `text-sm text-tinta-suave` «Color del porcentaje en cada tabla de secciones: coral el menor y verde azulado el mayor. No indica la meta.».

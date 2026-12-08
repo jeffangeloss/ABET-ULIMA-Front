@@ -33,15 +33,19 @@ export function posicionEnRango(valor: number | null, visibles: ReadonlyArray<nu
 }
 
 /**
- * El fondo CSS de una posición, con los tokens de @theme y sin ningún valor hexadecimal (frontend.md, sección 17). Los dos
- * extremos usan el token, el medio una mezcla en oklab y un rango neutro el fondo neutro. Un nulo no lleva fondo.
+ * El fondo CSS de una posición, con los tokens de @theme y sin ningún valor hexadecimal (frontend.md, sección 17). Es una escala
+ * divergente de tres paradas: rango-bajo, el neutro claro pendiente-fondo y rango-alto, mezcladas en oklab por tramos (la
+ * posición 0 a 49 entre coral y el neutro, 50 el neutro y 51 a 99 entre el neutro y verde azulado). Así la luminosidad sube hacia
+ * el centro en cada brazo y no hay el beige pardo de mezclar coral con verde azulado. Un rango sin extensión usa el mismo neutro,
+ * y un nulo no lleva fondo.
  */
 export function colorDeRango(posicion: PosicionEnRango): string | undefined {
   if (posicion === null) return undefined;
-  if (posicion === "neutro") return "var(--color-pendiente-fondo)";
+  if (posicion === "neutro" || posicion === 50) return "var(--color-pendiente-fondo)";
   if (posicion <= 0) return "var(--color-rango-bajo)";
   if (posicion >= 100) return "var(--color-rango-alto)";
-  return `color-mix(in oklab, var(--color-rango-bajo), var(--color-rango-alto) ${posicion}%)`;
+  if (posicion < 50) return `color-mix(in oklab, var(--color-rango-bajo), var(--color-pendiente-fondo) ${posicion * 2}%)`;
+  return `color-mix(in oklab, var(--color-pendiente-fondo), var(--color-rango-alto) ${(posicion - 50) * 2}%)`;
 }
 
 /** Una sección de una celda de P10 con la asignatura que la dicta, lista para la tabla por rango. */

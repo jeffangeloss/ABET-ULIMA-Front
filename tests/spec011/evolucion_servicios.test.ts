@@ -80,7 +80,10 @@ describe("US-101 · posicionEnRango y colorDeRango (FR-011)", () => {
   it("colorDeRango usa los extremos del token, la mezcla en medio y ningún color para un nulo o un neutro", () => {
     expect(colorDeRango(0)).toBe("var(--color-rango-bajo)");
     expect(colorDeRango(100)).toBe("var(--color-rango-alto)");
-    expect(colorDeRango(50)).toBe("color-mix(in oklab, var(--color-rango-bajo), var(--color-rango-alto) 50%)");
+    // Escala divergente en tres paradas: coral, el neutro claro de @theme y verde azulado, mezcladas en oklab por tramos.
+    expect(colorDeRango(50)).toBe("var(--color-pendiente-fondo)");
+    expect(colorDeRango(25)).toBe("color-mix(in oklab, var(--color-rango-bajo), var(--color-pendiente-fondo) 50%)");
+    expect(colorDeRango(75)).toBe("color-mix(in oklab, var(--color-pendiente-fondo), var(--color-rango-alto) 50%)");
     expect(colorDeRango("neutro")).toBe("var(--color-pendiente-fondo)");
     expect(colorDeRango(null)).toBeUndefined();
   });

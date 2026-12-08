@@ -26,7 +26,7 @@
   /*
    * Spec 011, FR-011. Los dos extremos de la escala de coral a verde menta de la tabla por rango de P9 y P10. Son la única
    * excepción a «sin colores nuevos» del MASTER.md (design-system/abet-ulima/pages/p9-evolucion.md, sección 3.1). Encima va
-   * solo el texto en tinta, y el tono intermedio sale de color-mix en el estilo del componente, sin escribir otro hexadecimal.
+   * solo el texto en tinta, y las posiciones intermedias salen de color-mix en oklab en el estilo del componente, con pendiente-fondo como neutro del centro, sin escribir otro hexadecimal.
    */
   --color-rango-bajo: #f4a68c;
   --color-rango-alto: #8fcfc6;

@@ -58,7 +58,7 @@ describe("US-101 · TablaPorRango", () => {
     expect(celdas.map((c) => c.getAttribute("data-rango"))).toEqual(["alto", "89", "bajo"]);
     expect(celdas[0].getAttribute("style")).toContain("var(--color-rango-alto)");
     expect(celdas[2].getAttribute("style")).toContain("var(--color-rango-bajo)");
-    expect(celdas[1].getAttribute("style")).toContain("color-mix(in oklab, var(--color-rango-bajo), var(--color-rango-alto) 89%)");
+    expect(celdas[1].getAttribute("style")).toContain("color-mix(in oklab, var(--color-pendiente-fondo), var(--color-rango-alto) 78%)");
     // La celda del porcentaje lleva su texto en tinta, el único texto que contrasta con los dos extremos.
     expect(celdas[0]).toHaveClass("text-tinta");
   });
