@@ -47,7 +47,7 @@ function FilaDeRango({
   const ancho = deCarrera ? "min-w-32" : "min-w-40";
   const numero = deCarrera ? <td className={`${celda} font-semibold text-tinta`}>{s.numero}</td> : null;
   const encabezado = deCarrera ? (
-    <th scope="row" className={`${celda} ${ancho} text-tinta`}>
+    <th scope="row" className={`${celda} ${ancho} wrap-anywhere text-tinta`}>
       <span className="block font-semibold">{s.asignatura?.codigo}</span>
       <span className="block text-xs font-normal text-tinta-suave">{s.asignatura?.nombre}</span>
     </th>
@@ -58,9 +58,9 @@ function FilaDeRango({
   );
   const profesor =
     s.profesores.length === 0 ? (
-      <td className={`${celda} ${ancho} text-tinta-suave`}>Sin profesor asignado</td>
+      <td className={`${celda} ${ancho} wrap-anywhere text-tinta-suave`}>Sin profesor asignado</td>
     ) : (
-      <td className={`${celda} ${ancho}`}>{enumerar(s.profesores)}</td>
+      <td className={`${celda} ${ancho} wrap-anywhere`}>{enumerar(s.profesores)}</td>
     );
   // Cada cifra se escribe según su propia disponibilidad: sin nivel esperado no hay logrados ni porcentaje, pero el promedio sí.
   const hayCifra = s.promedio_nivel !== null || s.pct_sobre_calificados !== null || (s.calificados ?? 0) > 0;

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { simularApi, type Cuenta } from "./api_simulada";
-import { PROFESOR_UNO } from "../tests/respuestas_competencias";
+import { competenciasAmb2026_2, PROFESOR_UNO } from "../tests/respuestas_competencias";
 import { PROFESOR_701 } from "../tests/respuestas_evolucion";
 
 // Escenarios @playwright de US-82 en specs/008-ciclo-quimica-industrial/aceptacion/sistema_visual.feature del Back
@@ -475,6 +475,41 @@ test.describe("US-82 · Uso a 375 px y con teclado", () => {
       else expect(mt.contenido, "la tabla del detalle cabe sin desplazarse a 1100 px").toBeLessThanOrEqual(mt.visible);
       await sinDesplazamientoLateral(page);
       await controlesDe24(page);
+      expect(api.sinRespuesta).toEqual([]);
+      await page.unrouteAll({ behavior: "ignoreErrors" });
+    }
+  });
+
+  test("Un nombre de profesor válido de 120 letras sin espacios no desborda la tabla del detalle de P10", async ({ page }) => {
+    const largo = "Z".repeat(120);
+    for (const ancho of ANCHOS) {
+      await page.setViewportSize({ width: ancho, height: ALTO });
+      const api = await simularApi(page, "director_ambiental");
+      // La ruta 24 con el nombre largo en las secciones de G4 en REFUERZO. Esta ruta se registra después y gana a la simulada.
+      await page.route((url) => url.pathname === "/api/resumen-carrera/competencias", (ruta) =>
+        ruta.fulfill({
+          json: {
+            ...competenciasAmb2026_2,
+            competencias: competenciasAmb2026_2.competencias.map((c) => ({
+              ...c,
+              estadios: c.estadios.map((e) => ({
+                ...e,
+                asignaturas: e.asignaturas.map((a) => ({ ...a, secciones: a.secciones.map((x) => ({ ...x, profesores: x.profesores.length > 0 ? [largo] : [] })) })),
+              })),
+            })),
+          },
+        }),
+      );
+      await page.goto("/");
+      await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Competencias por estadío" }).click();
+      await page.getByRole("button", { name: /^Ver el detalle de G4 en REFUERZO/ }).click();
+      const tabla = page.getByRole("region", { name: "Secciones de G4 en REFUERZO" });
+      await expect(tabla.getByText(largo)).toBeVisible();
+      const m = await tabla.evaluate((el) => ({ contenido: el.scrollWidth, visible: el.clientWidth }));
+      // Hallazgo 7, segunda vuelta: la palabra se corta en vez de ensanchar la tabla a 1100 px, y a 375 px la región sigue desplazándose.
+      if (ancho === ANCHOS[0]) expect(m.contenido).toBeGreaterThan(m.visible);
+      else expect(m.contenido, "la tabla con el nombre largo cabe sin desplazarse a 1100 px").toBeLessThanOrEqual(m.visible);
+      await sinDesplazamientoLateral(page);
       expect(api.sinRespuesta).toEqual([]);
       await page.unrouteAll({ behavior: "ignoreErrors" });
     }
