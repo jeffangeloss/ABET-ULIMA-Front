@@ -352,6 +352,59 @@ function SelectorDeCompetencia({ opciones, valor, alCambiar }: { opciones: Opcio
   );
 }
 
+/**
+ * El estado de las dos rutas de P10, con un token por ruta. El resultado y el error guardados son siempre los del token vigente.
+ * `armado` queda verdadero cuando cambia el filtro efectivo, y el aviso se anuncia cuando terminan todas las rutas que pide el
+ * token vigente sin ningún error.
+ */
+interface EstadoDeRutas {
+  t24: number;
+  sel24: { periodo: string | undefined; profesor: string };
+  matriz: CompetenciasDeLaCarrera | null;
+  errMatriz: string | null;
+  t25: number;
+  sel25: { competencia: string; profesor: string };
+  evolucion: EvolucionDeCompetencia | null;
+  errEvolucion: string | null;
+  /** Las opciones de «Profesor» de la última ruta 24 y de la última ruta 25 buenas: no son resultados, no se retiran. */
+  opciones: string[];
+  opcionesEvolucion: string[];
+  /** Las competencias del selector, de la última ruta 24 buena: no se vacían mientras la matriz recarga. */
+  selector: OpcionDeCompetencia[];
+  armado: boolean;
+  aviso: string;
+}
+
+function estadoInicial(periodo: string | undefined): EstadoDeRutas {
+  return {
+    t24: 0, sel24: { periodo, profesor: "" }, matriz: null, errMatriz: null,
+    t25: 0, sel25: { competencia: "", profesor: "" }, evolucion: null, errEvolucion: null,
+    opciones: [], opcionesEvolucion: [], selector: [], armado: false, aviso: "",
+  };
+}
+
+/** Crea el token nuevo de cada ruta cuyo parámetro cambió, retirando su resultado, su error y el aviso. Sin cambios, el mismo objeto. */
+function conTokens(e: EstadoDeRutas, periodo: string | undefined, competencia: string, profesor: string, deCurso: boolean): EstadoDeRutas {
+  let n = e;
+  if (n.sel24.periodo !== periodo || n.sel24.profesor !== profesor) {
+    n = { ...n, t24: n.t24 + 1, sel24: { periodo, profesor }, matriz: null, errMatriz: null, aviso: "", armado: n.armado || e.sel24.profesor !== profesor };
+  }
+  if (n.sel25.competencia !== competencia || n.sel25.profesor !== profesor) {
+    n = { ...n, t25: n.t25 + 1, sel25: { competencia, profesor }, evolucion: null, errEvolucion: null, aviso: "", armado: n.armado || e.sel25.profesor !== profesor };
+  }
+  return n === e ? e : cerrarAviso(n, deCurso);
+}
+
+/** Anuncia las cifras cuando terminaron todas las rutas del token vigente y ninguna falló. Con algún error no anuncia éxito. */
+function cerrarAviso(n: EstadoDeRutas, deCurso: boolean): EstadoDeRutas {
+  if (!n.armado) return n;
+  const listo24 = deCurso || n.sel24.periodo === undefined || n.matriz !== null || n.errMatriz !== null;
+  const listo25 = n.sel25.competencia === "" || n.evolucion !== null || n.errEvolucion !== null;
+  if (!listo24 || !listo25) return n;
+  if (n.errMatriz !== null || n.errEvolucion !== null) return { ...n, armado: false };
+  return { ...n, armado: false, aviso: `Cifras actualizadas para ${n.sel24.profesor === "" ? "Todos" : n.sel24.profesor}.` };
+}
+
 interface Props {
   /** El periodo elegido en la cabecera. Sin él, la ruta 24 no se pide y la pantalla lo dice. */
   periodo?: string;
@@ -367,22 +420,9 @@ interface Props {
  */
 export function Competencias({ periodo, deCurso = false }: Props) {
   const [elegido, setProfesor] = useState("");
-  const [opciones, setOpciones] = useState<string[]>([]);
-  const [opcionesEvolucion, setOpcionesEvolucion] = useState<string[]>([]);
-  /** Las competencias del selector, de la última respuesta buena de la ruta 24: no se vacían mientras la matriz recarga. */
-  const [selector, setSelector] = useState<OpcionDeCompetencia[]>([]);
   const [competencia, setCompetencia] = useState("");
-  // Cada resultado lleva la clave de la petición que lo produjo (periodo o competencia, y filtro efectivo). Solo se ve el que
-  // corresponde a la clave actual: al cambiar la competencia o el filtro el anterior se retira en el mismo dibujo, sin esperar a
-  // un efecto, y se ve la espera. Un error es otro resultado con su clave, así que deja solo el mensaje y nunca cifras viejas.
-  const [matrizDe, setMatrizDe] = useState<{ clave: string; r: CompetenciasDeLaCarrera } | null>(null);
-  const [errorDe, setErrorDe] = useState<{ clave: string; texto: string } | null>(null);
-  const [evolucionDe, setEvolucionDe] = useState<{ clave: string; r: EvolucionDeCompetencia } | null>(null);
-  const [errorEvolucionDe, setErrorEvolucionDe] = useState<{ clave: string; texto: string } | null>(null);
-  const [aviso, setAviso] = useState("");
+  const [estado, setEstado] = useState<EstadoDeRutas>(() => estadoInicial(periodo));
   const [elegida, setElegida] = useState<CeldaElegida | null>(null);
-  /** Verdadero tras elegir un filtro, para anunciar la respuesta nueva y no la primera carga. */
-  const anunciar = useRef(false);
   /** Verdadero solo cuando el usuario abre una celda: el detalle que vuelve a dibujarse tras un filtro no roba el foco. */
   const pendienteDeFoco = useRef(false);
   /** La celda que debe recibir el foco cuando el detalle se cierre. */
@@ -393,75 +433,53 @@ export function Competencias({ periodo, deCurso = false }: Props) {
 
   // Sin competencia elegida, la evolución no cuenta: sus opciones (de la competencia anterior) ya no se ofrecen.
   const profesores = useMemo(
-    () => (competencia === "" ? [...opciones].sort((x, y) => x.localeCompare(y, "es")) : unirProfesores(opciones, opcionesEvolucion)),
-    [competencia, opciones, opcionesEvolucion],
+    () =>
+      competencia === ""
+        ? [...estado.opciones].sort((x, y) => x.localeCompare(y, "es"))
+        : unirProfesores(estado.opciones, estado.opcionesEvolucion),
+    [competencia, estado.opciones, estado.opcionesEvolucion],
   );
-  // Hallazgo 1 de la revisión. El filtro efectivo es el profesor elegido solo si sigue entre las opciones; si no, «Todos». Las dos
-  // rutas salen de este valor y no del estado, así que cada cambio del filtro pide de nuevo, la respuesta o el error de una
-  // petición vieja no pinta ni bloquea la nueva (su efecto la invalida) y no hace falta esperar a ninguna respuesta.
+  // El filtro efectivo es el profesor elegido solo si sigue entre las opciones; si no, «Todos».
   const profesor = elegido !== "" && profesores.includes(elegido) ? elegido : "";
   // El estado se normaliza para que un nombre ya fuera de las opciones no reaparezca si vuelve a figurar en otra competencia.
   useEffect(() => {
     if (elegido !== "" && profesor === "") setProfesor("");
   }, [elegido, profesor]);
-  const clave24 = JSON.stringify([periodo, profesor]);
-  const clave25 = JSON.stringify([competencia, profesor]);
-  const matriz = matrizDe?.clave === clave24 ? matrizDe.r : null;
-  const error = errorDe?.clave === clave24 ? errorDe.texto : null;
-  const evolucion = evolucionDe?.clave === clave25 && competencia !== "" ? evolucionDe.r : null;
-  const errorEvolucion = errorEvolucionDe?.clave === clave25 && competencia !== "" ? errorEvolucionDe.texto : null;
-  // El aviso anuncia las cifras de cada cambio del filtro efectivo, también el que sale de que el nombre deje las opciones.
-  const filtroAnterior = useRef(profesor);
-  useEffect(() => {
-    if (filtroAnterior.current !== profesor) anunciar.current = true;
-    filtroAnterior.current = profesor;
-  }, [profesor]);
+
+  // Tokens. Cada cambio de periodo o de filtro efectivo crea un token nuevo para la ruta 24, y cada cambio de competencia o de
+  // filtro efectivo uno para la 25, también al volver a una selección anterior: no se reutiliza nada guardado. El resultado y el
+  // error del token anterior se retiran en este mismo dibujo (el cambio se hace durante el dibujo, antes de pintar), se ve la
+  // espera y las peticiones salen con el token nuevo. Una respuesta o un error con otro token no cambia nada.
+  const actual = conTokens(estado, periodo, competencia, profesor, deCurso);
+  if (actual !== estado) setEstado(actual);
+  const { matriz, errMatriz: error, evolucion, errEvolucion: errorEvolucion, selector, aviso } = actual;
 
   useEffect(() => {
     if (periodo === undefined || deCurso) return;
-    let vigente = true;
-    const clave = JSON.stringify([periodo, profesor]);
-    obtenerCompetencias(periodo, profesor)
-      .then((r) => {
-        if (!vigente) return;
-        setMatrizDe({ clave, r });
-        setOpciones(r.profesores);
-        setSelector(opcionesDeCompetencia(r.competencias));
-      })
-      .catch((e) => {
-        if (!vigente) return;
-        setErrorDe({ clave, texto: mensajeDe(e) });
-        setSelector([]);
-      });
-    return () => {
-      vigente = false;
-    };
-  }, [periodo, profesor, deCurso]);
+    const token = actual.t24;
+    obtenerCompetencias(periodo, actual.sel24.profesor)
+      .then((r) => aplicar24(token, { matriz: r, opciones: r.profesores, selector: opcionesDeCompetencia(r.competencias) }))
+      .catch((e) => aplicar24(token, { errMatriz: mensajeDe(e), selector: [] }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- el token es la única entrada: lo demás sale del estado de ese token.
+  }, [actual.t24]);
 
   // La ruta 25 con la competencia elegida y el mismo «Profesor». Sin competencia no se pide nada.
   useEffect(() => {
     if (competencia === "") return;
-    let vigente = true;
-    const clave = JSON.stringify([competencia, profesor]);
-    obtenerEvolucionDeCompetencia(competencia, profesor)
-      .then((r) => {
-        if (!vigente) return;
-        setEvolucionDe({ clave, r });
-        setOpcionesEvolucion(r.profesores);
-      })
-      .catch((e) => vigente && setErrorEvolucionDe({ clave, texto: mensajeDe(e) }));
-    return () => {
-      vigente = false;
-    };
-  }, [competencia, profesor]);
+    const token = actual.t25;
+    obtenerEvolucionDeCompetencia(competencia, actual.sel25.profesor)
+      .then((r) => aplicar25(token, { evolucion: r, opcionesEvolucion: r.profesores }))
+      .catch((e) => aplicar25(token, { errEvolucion: mensajeDe(e) }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- el token es la única entrada: lo demás sale del estado de ese token.
+  }, [actual.t25]);
 
-  // El aviso espera a las dos rutas: la 24 y, con competencia elegida, la 25 (con su respuesta o su error).
-  useEffect(() => {
-    if (!anunciar.current || matriz === null) return;
-    if (competencia !== "" && evolucion === null && errorEvolucion === null) return;
-    anunciar.current = false;
-    setAviso(`Cifras actualizadas para ${profesor === "" ? "Todos" : profesor}.`);
-  }, [matriz, evolucion, errorEvolucion, competencia, profesor]);
+  function aplicar24(token: number, cambio: Partial<EstadoDeRutas>) {
+    setEstado((previo) => (previo.t24 === token ? cerrarAviso({ ...previo, ...cambio }, deCurso) : previo));
+  }
+
+  function aplicar25(token: number, cambio: Partial<EstadoDeRutas>) {
+    setEstado((previo) => (previo.t25 === token ? cerrarAviso({ ...previo, ...cambio }, deCurso) : previo));
+  }
 
   // Al cerrar el detalle, el foco vuelve a la celda que lo abrió o, si ya no es un botón, a la región de la matriz.
   useEffect(() => {
@@ -473,7 +491,6 @@ export function Competencias({ periodo, deCurso = false }: Props) {
   }, [elegida]);
 
   function elegirProfesor(nombre: string) {
-    anunciar.current = true;
     setProfesor(nombre);
   }
 
