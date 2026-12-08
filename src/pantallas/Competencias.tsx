@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Espera } from "../componentes/Espera";
 import { Mensaje } from "../componentes/Mensaje";
 import { SelectorDeProfesor } from "../componentes/SelectorDeProfesor";
@@ -332,11 +332,22 @@ function unirProfesores(a: readonly string[], b: readonly string[]): string[] {
   return Array.from(new Set([...a, ...b])).sort((x, y) => x.localeCompare(y, "es"));
 }
 
-function SelectorDeCompetencia({ opciones, valor, alCambiar }: { opciones: OpcionDeCompetencia[]; valor: string; alCambiar: (codigo: string) => void }) {
+function SelectorDeCompetencia({
+  opciones,
+  valor,
+  alCambiar,
+  selectRef,
+}: {
+  opciones: OpcionDeCompetencia[];
+  valor: string;
+  alCambiar: (codigo: string) => void;
+  selectRef: { current: HTMLSelectElement | null };
+}) {
   return (
     <label className="flex w-full flex-col gap-1 text-sm font-medium sm:w-auto sm:flex-row sm:items-center sm:gap-2">
       Competencia
       <select
+        ref={selectRef}
         className="min-h-10 w-full rounded-sm border border-borde-campo bg-superficie px-2 py-1 text-tinta focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foco sm:w-auto sm:max-w-md"
         value={valor}
         onChange={(e) => alCambiar(e.target.value)}
@@ -518,6 +529,10 @@ export function Competencias({ periodo, deCurso = false }: Props) {
   /** La celda que debe recibir el foco cuando el detalle se cierre. */
   const volverA = useRef<string | null>(null);
   const regionRef = useRef<HTMLDivElement | null>(null);
+  const filtroRef = useRef<HTMLDivElement | null>(null);
+  const competenciaRef = useRef<HTMLSelectElement | null>(null);
+  /** El último elemento que recibió el foco y si estaba dentro de «Profesor»: `SelectorDeProfesor` no dibuja nada sin opciones. */
+  const ultimoFoco = useRef<{ el: Element | null; enProfesor: boolean }>({ el: null, enProfesor: false });
   const idDetalle = useId();
   const idEvolucion = useId();
 
@@ -536,6 +551,23 @@ export function Competencias({ periodo, deCurso = false }: Props) {
     return profesor !== "" && !confirmados.includes(profesor) ? unirProfesores(confirmados, [profesor]) : confirmados;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo dependen de estas listas y de las elecciones.
   }, [actual.opciones24, actual.opciones25, competencia, profesor]);
+
+  // Si «Profesor» deja de dibujarse mientras tiene el foco (la lista queda vacía), el foco pasa al select «Competencia» en lugar de
+  // caer al body. No se usa onBlur, porque los navegadores no lo disparan igual al quitar un elemento enfocado.
+  useEffect(() => {
+    const alEnfocar = (e: FocusEvent) => {
+      const el = e.target instanceof Element ? e.target : null;
+      ultimoFoco.current = { el, enProfesor: el !== null && filtroRef.current?.contains(el) === true };
+    };
+    document.addEventListener("focusin", alEnfocar);
+    return () => document.removeEventListener("focusin", alEnfocar);
+  }, []);
+  useLayoutEffect(() => {
+    const { el, enProfesor } = ultimoFoco.current;
+    if (profesores.length > 0 || !enProfesor || el === null || el.isConnected) return;
+    ultimoFoco.current = { el: null, enProfesor: false };
+    competenciaRef.current?.focus();
+  }, [profesores.length]);
 
   // Un efecto por ruta, que depende solo de su token, pide con la clave de ese token y devuelve su limpieza: en StrictMode la
   // primera ejecución se invalida y solo cuenta la segunda. Con la clave null no pide nada.
@@ -619,7 +651,7 @@ export function Competencias({ periodo, deCurso = false }: Props) {
       )}
       {matriz !== null && !sinMapeo && <p className="mb-4 max-w-prose text-sm text-tinta-suave">Cada medición es el nivel de un estudiante en un PI.</p>}
       {!deCurso && (
-        <div className="mb-5 flex flex-wrap items-end gap-x-4 gap-y-3">
+        <div ref={filtroRef} className="mb-5 flex flex-wrap items-end gap-x-4 gap-y-3">
           <SelectorDeProfesor opciones={profesores} valor={profesor} alCambiar={elegirProfesor} />
         </div>
       )}
@@ -658,7 +690,7 @@ export function Competencias({ periodo, deCurso = false }: Props) {
             Evolución de una competencia
           </h2>
           <div className="mb-4 flex flex-wrap items-end gap-x-4 gap-y-3">
-            <SelectorDeCompetencia opciones={selector} valor={competencia} alCambiar={elegirCompetencia} />
+            <SelectorDeCompetencia opciones={selector} valor={competencia} alCambiar={elegirCompetencia} selectRef={competenciaRef} />
           </div>
           {competencia === "" && <p className={vacio}>Elija una competencia para ver su evolución por periodo.</p>}
           {errorEvolucion && <Mensaje tipo="error">{errorEvolucion}</Mensaje>}

@@ -240,4 +240,47 @@ describe("P10 · una lista transitoria no provoca cambios en cadena", () => {
     expect(veces(api.llamadas, RUTA)).toBe(2);
     expect(veces(api.llamadas, G3)).toBe(1);
   });
+
+  // `SelectorDeProfesor` no dibuja nada sin opciones. Si «Profesor» tiene el foco cuando la lista queda vacía, P10 pasa el foco al
+  // select «Competencia» y no lo deja caer al body.
+  it.each([
+    ["con el foco en «Profesor», pasa a «Competencia»", true],
+    ["con el foco en otro control, no se mueve", false],
+  ] as const)("G: la 25 de G3 llega sin docentes y «Profesor» desaparece: %s", async (_nombre, enProfesor) => {
+    const G3 = "GET /api/resumen-carrera/competencias/evolucion?competencia=G3";
+    const g3SinDocentes = { ...evolucionG4, competencia: { ...evolucionG4.competencia, codigo: "G3" }, profesores: [] };
+    let soltar25: (r: Respuesta) => void = () => undefined;
+    simularApi({
+      [RUTA]: json(200, { ...competenciasAmb2026_2, profesores: [] }),
+      [RUTA_G4]: json(200, { ...evolucionG4, profesores: [PROFESOR_UNO] }),
+      [FILTRADA]: () => new Promise<Respuesta>(() => undefined),
+      [G4_FILTRADA]: () => new Promise<Respuesta>(() => undefined),
+      [`${G3}&profesor=Profesor+Inventado+Uno`]: () => new Promise<Respuesta>((ok) => (soltar25 = ok)),
+      [G3]: () => new Promise<Respuesta>(() => undefined),
+    });
+    const u = userEvent.setup();
+    render(<Competencias periodo="2026-2" />);
+    await screen.findByRole("region", MATRIZ);
+    expect(screen.queryByRole("combobox", { name: "Profesor" })).toBeNull();
+    await u.selectOptions(selector(), "G4");
+    await screen.findByRole("region", VALORES_G4);
+    // Con un solo docente, que solo figura en la 25 de G4, se elige y se cambia a G3 mientras carga.
+    await u.selectOptions(filtro(), PROFESOR_UNO);
+    await u.selectOptions(selector(), "G3");
+    expect(filtro().value).toBe(PROFESOR_UNO);
+    if (enProfesor) filtro().focus();
+    else selector().focus();
+    const enfocado = enProfesor ? filtro() : selector();
+    expect(enfocado).toHaveFocus();
+    soltar25(json(200, g3SinDocentes));
+    await waitFor(() => expect(screen.queryByRole("combobox", { name: "Profesor" })).toBeNull());
+    await pausa();
+    if (enProfesor) {
+      expect(document.activeElement, "el foco no cae al body").not.toBe(document.body);
+      expect(selector()).toHaveFocus();
+    } else {
+      expect(selector()).toHaveFocus();
+      expect(document.activeElement).toBe(enfocado);
+    }
+  });
 });

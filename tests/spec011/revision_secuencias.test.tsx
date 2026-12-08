@@ -84,15 +84,23 @@ function montar() {
         llamadas.push(llamada);
       });
   }
-  simularApi(rutas);
-  return llamadas;
+  const api = simularApi(rutas);
+  // `registro` es el registro completo de `fetch`: también cuenta las URL que nadie simuló, aunque su error se descarte.
+  return { llamadas, registro: api.llamadas };
+}
+
+/** La URL que pide cada clave del modelo (`24|p` o `25|c|p`). */
+function urlDe(clave: string): string {
+  const [ruta, a, b] = clave.split("|");
+  const filtro = (p: string) => (p === "X" ? filtroX : "");
+  return ruta === "24" ? `${base}?periodo=2026-2${filtro(a)}` : `${base}/evolucion?competencia=${a}${filtro(b)}`;
 }
 
 const pendiente = (l: Llamada | undefined) => l !== undefined && l.estado === "pendiente";
 const OPCIONES: Record<Variante, string[]> = { normal: ["G3", "G4"], g3: ["G3"], vacio: [] };
 
 async function correr(pasos: Paso[]) {
-  const llamadas = montar();
+  const { llamadas, registro } = montar();
   const u = userEvent.setup();
   render(<Competencias periodo="2026-2" />);
   // El modelo de lo que P10 debe mostrar, escrito a partir de las reglas y no del código. `p` y `c` son las elecciones: solo las
@@ -180,11 +188,13 @@ async function correr(pasos: Paso[]) {
   const filtro = () => screen.getByRole("combobox", { name: "Profesor" });
   const selector = () => screen.getByRole("combobox", { name: "Competencia" });
   await comprobar("arranque");
+  expect(registro.map((x) => x.clave), "arranque: la única petición es la 24 de Todos").toEqual([urlDe("24|T")]);
   const avisos: string[] = [];
   for (const [i, paso] of pasos.entries()) {
     const nombre = `paso ${i + 1} ${JSON.stringify(paso)}`;
     const antes = claves();
     const nAntes = llamadas.length;
+    const rAntes = registro.length;
     let respuesta: (() => void) | undefined;
     if (paso.k === "prof") {
       expect(paso.v, `${nombre}: elegir el mismo profesor no es un paso`).not.toBe(p);
@@ -222,6 +232,9 @@ async function correr(pasos: Paso[]) {
     else respuesta!();
     const { aviso, v24, v25 } = await comprobar(nombre);
     expect(llamadas.length - nAntes, `${nombre}: llamadas nuevas exactas`).toBe(esperadas);
+    // Y en el registro completo de `fetch`, las URL nuevas son exactamente las que el modelo espera: ninguna de más, simulada o no.
+    const urlsEsperadas = despues.filter((k, j) => k !== null && k !== antes[j]).map((k) => urlDe(k!));
+    expect(registro.slice(rAntes).map((x) => x.clave).sort(), `${nombre}: URL nuevas del registro completo`).toEqual(urlsEsperadas.sort());
     avisos.push(aviso);
     // Completitud: con un filtro cambiado y las rutas del token vigente terminadas en 200, el aviso sí se anuncia, en cualquier
     // paso (también al quitar la competencia con la ruta 24 ya lista).

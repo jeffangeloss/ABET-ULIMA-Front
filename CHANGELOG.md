@@ -18,6 +18,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Corregido
 
+- P10 pasa el foco al select «Competencia» cuando «Profesor» deja de dibujarse con el foco puesto, y las secuencias de prueba exigen las URL exactas pedidas en cada paso (spec 011, revisión).
 - Pruebas y diseño de P10: se fija que el profesor pasa a Todos con las listas confirmadas del periodo y de la competencia vigentes aunque la 24 filtrada falle o siga pendiente, y se exige el conteo exacto de llamadas en StrictMode y en las secuencias (spec 011, revisión).
 - P10 reescribe su estado como transiciones explícitas: las claves de petición salen de las elecciones y las props, nunca de listas de respuestas; un 500 conserva profesor y competencia, y el profesor solo pasa a Todos cuando están confirmadas las listas del contexto vigente (spec 011, revisión).
 - P10 en StrictMode solo toma la respuesta viva de cada efecto y cada resultado es exclusivo; `deCurso` crea token; la competencia efectiva sale del selector de la ruta 24; el aviso exige un resultado visible; y el detalle de una celda sin secciones no se dibuja (spec 011, revisión).
