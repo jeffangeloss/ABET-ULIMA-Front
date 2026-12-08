@@ -424,3 +424,82 @@ export interface EvolucionCurso {
   profesores: string[];
   indicadores: IndicadorDeLaEvolucion[];
 }
+
+/** Spec 011, US-102. Un PI de una celda de la ruta 24, con sus mediciones logradas y calificadas (contrato, sección 17.4). */
+export interface PiDelEstadio {
+  pi: string;
+  logrados: number;
+  calificados: number;
+  /** Null cuando el PI no tiene mediciones calificadas. */
+  pct_sobre_calificados: number | null;
+}
+
+/** Spec 011, US-102. Una sección de una celda, sin `seccion_id`: la ruta 24 la identifica por su asignatura y su número. */
+export interface SeccionDeLaCelda {
+  numero: string;
+  estado: EstadoSeccion;
+  /** Todos los profesores de la sección, en orden alfabético y vacía si no tiene ninguno. */
+  profesores: string[];
+  /** Los cinco valores de logro llegan en null con `SIN_CARGA`. */
+  logrados: number | null;
+  calificados: number | null;
+  promedio_nivel: number | null;
+  pct_sobre_calificados: number | null;
+  en_meta: boolean | null;
+}
+
+/** Spec 011, US-102. Una asignatura de una celda con sus secciones, por porcentaje descendente. */
+export interface AsignaturaDeLaCelda {
+  codigo: string;
+  nombre: string;
+  secciones: SeccionDeLaCelda[];
+}
+
+/**
+ * Spec 011, US-102 y US-104. Las cifras de una competencia en un estadío, con la unidad «medición» (un estudiante en un PI).
+ * Las comparten las rutas 24 y 25. Sin mediciones, `calificados` es 0 y el porcentaje, el promedio y `en_meta` llegan en null.
+ */
+export interface CifrasDelEstadio {
+  /** INICIAL, REFUERZO o LOGRADO, tal como llega. */
+  estadio: string;
+  nivel_esperado: number | null;
+  meta_pct: number | null;
+  provisional: boolean;
+  mediciones_por_nivel: number[];
+  logrados: number | null;
+  desaprobados: number | null;
+  calificados: number;
+  sin_evidencia: number;
+  pct_sobre_calificados: number | null;
+  promedio_nivel: number | null;
+  en_meta: boolean | null;
+  conteo_secciones: ConteoDeSecciones;
+  pis: PiDelEstadio[];
+}
+
+/** Spec 011, US-102. Una celda de la matriz de la ruta 24: las cifras del estadío y las asignaturas que las aportan. */
+export interface EstadioDeLaCompetencia extends CifrasDelEstadio {
+  asignaturas: AsignaturaDeLaCelda[];
+}
+
+/** Spec 011, US-102. Una competencia G1 a G8 o E1 a E3. Sin SO trae `so` y `estadios` vacíos, y con varios SO, `so` nulo con estadíos. */
+export interface CompetenciaDeLaMatriz {
+  codigo: string;
+  nombre: string | null;
+  so: number | null;
+  /** Los PI del plan que aportan a sus celdas, por código. */
+  pis: string[];
+  estadios: EstadioDeLaCompetencia[];
+}
+
+/**
+ * Spec 011, US-102. Cuerpo de GET /api/resumen-carrera/competencias, la ruta 24. Una cuenta con alcance CURSO, una carrera fuera
+ * del alcance o sin mapeo trae `competencias` y `profesores` vacíos, y la carrera fuera del alcance trae `codigo` y `nombre` nulos.
+ */
+export interface CompetenciasDeLaCarrera {
+  periodo: string;
+  carrera: { codigo: string | null; nombre: string | null };
+  /** Las opciones del filtro «Profesor» antes de filtrar, en orden alfabético. */
+  profesores: string[];
+  competencias: CompetenciaDeLaMatriz[];
+}

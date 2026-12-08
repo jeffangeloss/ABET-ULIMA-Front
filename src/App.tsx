@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Textos } from "./componentes/AnalisisPorIndicador";
 import { Avance } from "./pantallas/Avance";
 import { Cargas } from "./pantallas/Cargas";
+import { Competencias } from "./pantallas/Competencias";
 import { EvolucionCurso } from "./pantallas/EvolucionCurso";
 import { Ingreso } from "./pantallas/Ingreso";
 import { MisLogros } from "./pantallas/MisLogros";
@@ -11,7 +12,7 @@ import { ResumenCurso } from "./pantallas/ResumenCurso";
 import { SubirExport } from "./pantallas/SubirExport";
 import { botonSecundario } from "./componentes/estilos";
 import { alSesionVencida, cerrarSesion, listarPeriodos, sesionActual } from "./servicios/api";
-import { ROTULO_EVOLUCION, ROTULO_RESUMEN, rotuloDeAvance, rotuloDeLogros, rotuloDeSecciones } from "./servicios/rotulos";
+import { puedeVerCompetencias, ROTULO_COMPETENCIAS, ROTULO_EVOLUCION, ROTULO_RESUMEN, rotuloDeAvance, rotuloDeLogros, rotuloDeSecciones } from "./servicios/rotulos";
 import type { Constancia, Periodos, Seccion, Usuario } from "./servicios/tipos";
 
 type Vista =
@@ -34,7 +35,9 @@ type Vista =
   /** Spec 009, US-92. P8, solo de la coordinación. La asignatura viene del enlace de P7 y va en el fragmento. */
   | { pantalla: "resumen"; asignatura?: string }
   /** Spec 011, US-101. P9, solo de la coordinación, con la misma asignatura opcional en el fragmento. */
-  | { pantalla: "evolucion"; asignatura?: string };
+  | { pantalla: "evolucion"; asignatura?: string }
+  /** Spec 011, US-103. P10, de la coordinación: la de la carrera ve la matriz y la del curso, que no es suya. */
+  | { pantalla: "competencias" };
 
 type Pantalla = Vista["pantalla"];
 
@@ -57,6 +60,7 @@ const RUTAS_FIJAS: Record<string, Vista> = {
   "#/secciones": { pantalla: "secciones" },
   "#/cargas": { pantalla: "cargas" },
   "#/logros": { pantalla: "logros" },
+  "#/competencias": { pantalla: "competencias" },
 };
 
 /** El fragmento de cada pantalla (frontend.md, sección 10.3). */
@@ -77,11 +81,11 @@ export function fragmentoDe(v: Vista): string {
 
 /**
  * La pantalla de un fragmento, o null si es desconocido. P3 necesita la sección, así que solo vuelve si esta sesión ya la
- * abrió, y P3 recargada cae a la pantalla de llegada. P7, P8 y P9 son solo de la coordinación.
+ * abrió, y P3 recargada cae a la pantalla de llegada. P7, P8, P9 y P10 son solo de la coordinación.
  */
 function vistaDe(fragmento: string, usuario: Usuario, secciones: Map<number, Seccion>): Vista | null {
   const fija = RUTAS_FIJAS[fragmento];
-  if (fija) return fija.pantalla === "avance" && usuario.rol !== "COORDINADOR" ? null : fija;
+  if (fija) return (fija.pantalla === "avance" || fija.pantalla === "competencias") && usuario.rol !== "COORDINADOR" ? null : fija;
   const resumen = RUTA_RESUMEN.exec(fragmento);
   if (resumen) return usuario.rol === "COORDINADOR" ? { pantalla: "resumen", asignatura: resumen[1] } : null;
   const evolucion = RUTA_EVOLUCION.exec(fragmento);
@@ -305,6 +309,7 @@ export function App() {
   const verLogros = () => ir({ pantalla: "logros" });
   const verResumen = (asignatura?: string) => ir({ pantalla: "resumen", asignatura });
   const verEvolucion = (asignatura?: string) => ir({ pantalla: "evolucion", asignatura });
+  const verCompetencias = () => ir({ pantalla: "competencias" });
   const verCarga = (cargaId: number) => ir({ pantalla: "resultado", cargaId });
   const subir = (seccion: Seccion, reemplaza?: number) => {
     seccionesRef.current.set(seccion.seccion_id, seccion);
@@ -378,6 +383,16 @@ export function App() {
                     {ROTULO_EVOLUCION}
                   </button>
                 )}
+                {puedeVerCompetencias(usuario) && (
+                  <button
+                    type="button"
+                    className={botonDelMenu}
+                    aria-current={actual(vista.pantalla, "competencias")}
+                    onClick={verCompetencias}
+                  >
+                    {ROTULO_COMPETENCIAS}
+                  </button>
+                )}
                 <button type="button" className={botonDelMenu} aria-current={actual(vista.pantalla, "secciones")} onClick={volver}>
                   {rotuloDeSecciones(usuario)}
                 </button>
@@ -449,6 +464,9 @@ export function App() {
           )}
           {usuario && periodoListo && vista.pantalla === "evolucion" && usuario.rol === "COORDINADOR" && (
             <EvolucionCurso key={`${llave}-${vista.asignatura ?? ""}`} periodo={periodo} asignaturaInicial={vista.asignatura} alCambiarCurso={verEvolucion} />
+          )}
+          {usuario && periodoListo && vista.pantalla === "competencias" && usuario.rol === "COORDINADOR" && (
+            <Competencias key={llave} periodo={periodo} deCurso={!puedeVerCompetencias(usuario)} />
           )}
           {usuario && periodoListo && vista.pantalla === "secciones" && (
             <MisSecciones

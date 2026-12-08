@@ -7,7 +7,7 @@ import { LeyendaDelRango, TablaPorRango } from "../componentes/TablaPorRango";
 import { Titulo } from "../componentes/Titulo";
 import { ErrorApi, listarCursosDelResumen, obtenerEvolucionCurso } from "../servicios/api";
 import { ordenDescendente } from "../servicios/evolucion";
-import { alumnos, estadoDelCurso, fraccion, porcentaje, promedio } from "../servicios/formato";
+import { alumnos, estadoDelCurso, fraccion, porcentaje, promedio, seccionesEnLaMeta, seccionesSinCarga } from "../servicios/formato";
 import { ROTULO_EVOLUCION } from "../servicios/rotulos";
 import type {
   CursosDelResumen,
@@ -104,8 +104,8 @@ function CifrasDelPeriodo({ p }: { p: PeriodoDeLaEvolucion }) {
           </li>
         )}
         {curso.promedio_nivel !== null && <li className="text-tinta">{`Promedio de calificación ${promedio(curso.promedio_nivel)} de 4`}</li>}
-        <li className="text-tinta">{`${conteo.en_meta} de ${conteo.publicadas} ${conteo.publicadas === 1 ? "sección publicada" : "secciones publicadas"} en la meta`}</li>
-        {faltantes > 0 && <li className="text-tinta">{`${faltantes} ${faltantes === 1 ? "sección" : "secciones"} sin carga publicada`}</li>}
+        <li className="text-tinta">{seccionesEnLaMeta(conteo.en_meta, conteo.publicadas)}</li>
+        {faltantes > 0 && <li className="text-tinta">{seccionesSinCarga(faltantes)}</li>}
         {curso.sin_evidencia > 0 && (
           <li className="text-sm text-tinta-suave">
             {curso.sin_evidencia === 1

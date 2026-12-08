@@ -1,5 +1,6 @@
 // Spec 011, FR-011 y AD-109. Ayudas puras de P9 y P10 para ordenar y colorear lo que la API ya calculó. Ninguna recalcula un
 // porcentaje, un promedio ni un conteo (BR-RESULTADOS-11): solo ponen en orden y en una escala lo que llega.
+import type { AsignaturaDeLaCelda, SeccionDeLaCelda } from "./tipos";
 
 /**
  * Orden de AD-109 para un eje que va por valor: de mayor a menor, los nulos al final y, a igual valor, el periodo AAAA-C en
@@ -41,4 +42,28 @@ export function colorDeRango(posicion: PosicionEnRango): string | undefined {
   if (posicion <= 0) return "var(--color-rango-bajo)";
   if (posicion >= 100) return "var(--color-rango-alto)";
   return `color-mix(in srgb, var(--color-rango-bajo), var(--color-rango-alto) ${posicion}%)`;
+}
+
+/** Una sección de una celda de P10 con la asignatura que la dicta, lista para la tabla por rango. */
+export interface SeccionConAsignatura extends SeccionDeLaCelda {
+  asignatura: { codigo: string; nombre: string };
+}
+
+/**
+ * Orden de AD-109 y FR-011 para el detalle de una celda de P10. La ruta 24 ordena las secciones dentro de cada asignatura y no
+ * entre asignaturas, así que el Front las junta y las pone por porcentaje descendente, con los nulos al final y, a igual
+ * porcentaje, por código de asignatura como texto (el orden de la API) y por número de sección como número. Es el único orden
+ * que P10 calcula. Devuelve una lista nueva y no cambia la que recibe.
+ */
+export function seccionesDeLaCelda(asignaturas: readonly AsignaturaDeLaCelda[]): SeccionConAsignatura[] {
+  const filas = asignaturas.flatMap((a) => a.secciones.map((s) => ({ ...s, asignatura: { codigo: a.codigo, nombre: a.nombre } })));
+  return filas.sort((a, b) => {
+    const pa = a.pct_sobre_calificados;
+    const pb = b.pct_sobre_calificados;
+    if (pa === null && pb !== null) return 1;
+    if (pa !== null && pb === null) return -1;
+    if (pa !== null && pb !== null && pa !== pb) return pb - pa;
+    if (a.asignatura.codigo !== b.asignatura.codigo) return a.asignatura.codigo < b.asignatura.codigo ? -1 : 1;
+    return Number(a.numero) - Number(b.numero) || (a.numero < b.numero ? -1 : a.numero > b.numero ? 1 : 0);
+  });
 }

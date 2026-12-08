@@ -112,3 +112,23 @@ export function enumerar(lista: readonly string[]): string {
   if (lista.length <= 1) return lista[0] ?? "";
   return `${lista.slice(0, -1).join(", ")} y ${lista[lista.length - 1]}`;
 }
+
+/** «1 medición» o «15 mediciones», la unidad de P10 en lugar de «alumnos» (FR-011): una medición es un estudiante en un PI. */
+export function mediciones(n: number): string {
+  return n === 1 ? "1 medición" : `${n} mediciones`;
+}
+
+/** «1 de 1 sección publicada en la meta» o «2 de 3 secciones publicadas en la meta», la frase de P8, P9 y P10. */
+export function seccionesEnLaMeta(enMeta: number, publicadas: number): string {
+  return `${enMeta} de ${publicadas} ${publicadas === 1 ? "sección publicada" : "secciones publicadas"} en la meta`;
+}
+
+/** «1 sección sin carga publicada» o «5 secciones sin carga publicada», con las que faltan para llegar al total. */
+export function seccionesSinCarga(faltantes: number): string {
+  return `${faltantes} ${faltantes === 1 ? "sección" : "secciones"} sin carga publicada`;
+}
+
+/** «12 de 15 mediciones en el nivel esperado o superior (80,0 %)», la cifra de una celda de P10 tal como llega. */
+export function medicionesEnElNivel(logrados: number, calificados: number, pct: number): string {
+  return `${logrados} de ${mediciones(calificados)} en el nivel esperado o superior (${porcentaje(pct)})`;
+}

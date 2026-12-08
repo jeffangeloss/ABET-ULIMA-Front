@@ -6,6 +6,7 @@ import type {
   Borrador,
   BorradorGuardado,
   CargaResumida,
+  CompetenciasDeLaCarrera,
   Constancia,
   CuerpoBorrador,
   CursosDelResumen,
@@ -378,11 +379,25 @@ export async function obtenerResumenCurso(periodo: string, asignatura: string): 
  */
 export async function obtenerEvolucionCurso(asignatura: string, profesor?: string): Promise<EvolucionCurso> {
   const parametros: Record<string, string> = { asignatura: asignaturaCerrada(asignatura) };
-  if (profesor !== undefined && profesor !== "") {
-    if (typeof profesor !== "string" || profesor.length > MAX_PROFESOR) throw new ErrorApi(422, MSG_PROFESOR);
-    parametros.profesor = profesor;
-  }
+  conProfesor(parametros, profesor);
   return leer<EvolucionCurso>(await pedir(conConsulta("/api/resumen-curso/evolucion", parametros)));
+}
+
+/** El filtro «Profesor» de las rutas 23 a 25, que «Todos» (vacío o ausente) omite, y un nombre fuera de su largo no sale. */
+function conProfesor(parametros: Record<string, string>, profesor: string | undefined): void {
+  if (profesor === undefined || profesor === "") return;
+  if (typeof profesor !== "string" || profesor.length > MAX_PROFESOR) throw new ErrorApi(422, MSG_PROFESOR);
+  parametros.profesor = profesor;
+}
+
+/**
+ * Spec 011, US-103. La matriz de competencias por estadío de un periodo, con filtro opcional por profesor (ruta 24, contrato,
+ * sección 17.4). No manda `carrera`: la API toma la primera del alcance, y ninguna historia pide elegirla (D-59).
+ */
+export async function obtenerCompetencias(periodo: string, profesor?: string): Promise<CompetenciasDeLaCarrera> {
+  const parametros: Record<string, string> = { periodo: periodoCerrado(periodo) };
+  conProfesor(parametros, profesor);
+  return leer<CompetenciasDeLaCarrera>(await pedir(conConsulta("/api/resumen-carrera/competencias", parametros)));
 }
 
 /** Spec 009, US-93. Cursos con plan en el periodo dentro del alcance de la coordinación (ruta 21, contrato, sección 16.3). */

@@ -1,6 +1,7 @@
-import { render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { LeyendaDelRango, TablaPorRango } from "../../src/componentes/TablaPorRango";
+import { seccionesDeLaCelda } from "../../src/servicios/evolucion";
 import {
   periodo2025_2,
   periodo2026_1,
@@ -10,6 +11,7 @@ import {
   seccionEvolucion,
   seccionSinCargaEvolucion,
 } from "../respuestas_evolucion";
+import { asignaturaDeCelda, PROFESOR_401, PROFESOR_413, seccionDeCelda, seccionSinCargaDeCelda } from "../respuestas_competencias";
 
 // US-101 de la spec 011 (FR-011 y AD-109). La tabla de secciones de un periodo con el color del porcentaje relativo al rango de
 // esa misma tabla. La API ya trae el orden (porcentaje descendente y nulos al final), así que la tabla no reordena.
@@ -120,5 +122,87 @@ describe("US-101 · TablaPorRango", () => {
       screen.getByText("Color del porcentaje en cada tabla de secciones: coral el menor y verde azulado el mayor. No indica la meta."),
     ).toBeInTheDocument();
     expect(document.querySelector("[data-muestra-rango]")).toHaveAttribute("aria-hidden", "true");
+  });
+});
+
+// US-103 de la spec 011 (FR-011 y AD-109). La misma tabla en P10: la primera columna es la asignatura, la unidad son mediciones
+// y la columna dice «Aprobadas». La tabla no reordena: P10 junta las asignaturas y las ordena antes (seccionesDeLaCelda).
+describe("US-103 · TablaPorRango en P10", () => {
+  const filasDeLaCelda = seccionesDeLaCelda([
+    asignaturaDeCelda("450002", "Principios de Ingeniería Sostenible", [
+      seccionDeCelda("413", 12, 15, 80.0, 3.07, true, [PROFESOR_413]),
+      seccionSinCargaDeCelda("410"),
+    ]),
+    asignaturaDeCelda("5674", "Curso Inventado Cinco Seis", [
+      seccionDeCelda("401", 9, 10, 90.0, 3.3, true, [PROFESOR_401]),
+      seccionDeCelda("402", 3, 5, 60.0, 2.5, false, [PROFESOR_401]),
+    ]),
+  ]);
+
+  function dibujar(secciones = filasDeLaCelda) {
+    return render(<TablaPorRango variante="carrera" etiqueta="Secciones de G4 en REFUERZO" secciones={secciones} nivelEsperado={3} metaPct={80} />);
+  }
+
+  it("trae la columna «Asignatura» primero, «Aprobadas» y la región con el nombre que recibe", () => {
+    dibujar();
+    const region = screen.getByRole("region", { name: "Secciones de G4 en REFUERZO" });
+    expect(region).toHaveAttribute("tabindex", "0");
+    expect(within(region).getAllByRole("columnheader").map((c) => c.textContent)).toEqual([
+      "Asignatura", "Sección", "Profesor", "Aprobadas", "Promedio", "Porcentaje", "Estado",
+    ]);
+    expect(screen.getByText("Meta 80 %.")).toBeInTheDocument();
+  });
+
+  it("escribe el código y el nombre de la asignatura como encabezado de la fila y la sección en su propia celda", () => {
+    dibujar();
+    const [primera] = filas();
+    expect(within(primera).getByRole("rowheader")).toHaveTextContent("5674");
+    expect(within(primera).getByRole("rowheader")).toHaveTextContent("Curso Inventado Cinco Seis");
+    expect(within(primera).getAllByRole("cell").map((c) => c.textContent)).toEqual([
+      "401", PROFESOR_401, "9 de 10 mediciones", "3,30", "90,0 %", "En la meta",
+    ]);
+  });
+
+  it("escribe las mediciones con el plural y nunca la palabra «alumnos»", () => {
+    dibujar();
+    const celdas = filas().map((f) => within(f).queryAllByRole("cell").map((c) => c.textContent));
+    expect(celdas[1][2]).toBe("12 de 15 mediciones");
+    expect(document.body.textContent).not.toMatch(/alumno/i);
+    cleanup();
+    render(
+      <TablaPorRango
+        variante="carrera"
+        etiqueta="t"
+        secciones={seccionesDeLaCelda([asignaturaDeCelda("450002", "A", [seccionDeCelda("413", 1, 1, 100, 4, true, [PROFESOR_413])])])}
+        nivelEsperado={3}
+        metaPct={80}
+      />,
+    );
+    expect(screen.getByText("1 de 1 medición")).toBeInTheDocument();
+  });
+
+  it("conserva el orden que recibe y colorea cada porcentaje con el rango de esa tabla, el nulo sin color", () => {
+    dibujar();
+    expect(filas().map((f) => within(f).getAllByRole("cell")[0].textContent)).toEqual(["401", "413", "402", "410"]);
+    const marcas = filas().map((f) => f.querySelector("[data-rango]")?.getAttribute("data-rango") ?? null);
+    expect(marcas).toEqual(["alto", "67", "bajo", null]);
+  });
+
+  it("una sección sin carga dice «Sin carga publicada» en cuatro columnas y sin profesor dice «Sin profesor asignado»", () => {
+    dibujar();
+    const ultima = filas()[3];
+    expect(within(ultima).getByText("Sin profesor asignado")).toBeInTheDocument();
+    expect(within(ultima).getByText("Sin carga publicada")).toHaveAttribute("colspan", "4");
+  });
+
+  it("con un solo porcentaje visible el fondo es el neutro, como al filtrar por un profesor", () => {
+    dibujar(seccionesDeLaCelda([asignaturaDeCelda("450002", "A", [seccionDeCelda("413", 4, 5, 80.0, 3.2, true, [PROFESOR_413])])]));
+    expect(document.querySelector("[data-rango]")).toHaveAttribute("data-rango", "neutro");
+  });
+
+  it("una publicada sin porcentaje dice por qué sin inventar las evidencias que la ruta 24 no trae", () => {
+    const fila = { ...seccionDeCelda("413", 0, 0, 0, 0, false, []), logrados: null, calificados: null, pct_sobre_calificados: null, promedio_nivel: null, en_meta: null };
+    dibujar(seccionesDeLaCelda([asignaturaDeCelda("450002", "A", [fila])]));
+    expect(screen.getByText("Sin calificaciones")).toBeInTheDocument();
   });
 });

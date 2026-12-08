@@ -5,7 +5,7 @@ import { Titulo } from "../componentes/Titulo";
 import { botonSecundario, tarjeta } from "../componentes/estilos";
 import { descargarR18DelCurso, ErrorApi, listarCursosDelResumen, obtenerResumenCurso } from "../servicios/api";
 import { guardarArchivo } from "../servicios/archivo";
-import { alumnos, estadoDeLaSeccion, estadoDelCurso, fraccion, meta, porcentaje, porcentajeDeConteos, promedio } from "../servicios/formato";
+import { alumnos, estadoDeLaSeccion, estadoDelCurso, fraccion, meta, porcentaje, porcentajeDeConteos, promedio, seccionesEnLaMeta, seccionesSinCarga } from "../servicios/formato";
 import { ROTULO_RESUMEN } from "../servicios/rotulos";
 import type {
   CifrasDelCurso,
@@ -59,9 +59,11 @@ export function Franja() {
   );
 }
 
-function LineaDeMeta({ metaPct }: { metaPct: number | null }) {
+/** La línea de la meta sobre una barra, en el porcentaje de la meta. P8 y las celdas de P10 la comparten. */
+export function LineaDeMeta({ metaPct }: { metaPct: number | null }) {
   if (metaPct === null) return null;
-  return <div data-meta className="absolute -top-1 h-6 w-0.5 shadow-[0_0_0_1px_var(--color-superficie)]" style={{ left: `${metaPct}%`, backgroundColor: COLORES.meta }} />;
+  // Un span y no un div, para que las celdas de P10 la lleven dentro de un botón (contenido de frase).
+  return <span data-meta className="absolute -top-1 block h-6 w-0.5 shadow-[0_0_0_1px_var(--color-superficie)]" style={{ left: `${metaPct}%`, backgroundColor: COLORES.meta }} />;
 }
 
 /** La barra de dos tramos del curso. El dibujo se oculta al lector de pantalla y la leyenda escribe cada cifra. */
@@ -105,7 +107,6 @@ function CifrasDelCursoBloque({ indicador }: { indicador: IndicadorDelResumen })
   }
   // Sin carga publicada es lo que falta para llegar al total. sin_dato también cuenta las publicadas sin veredicto.
   const faltantes = conteo.total - conteo.publicadas;
-  const sinCarga = `${faltantes} ${faltantes === 1 ? "sección" : "secciones"} sin carga publicada`;
   return (
     <>
       <ul className="space-y-1">
@@ -117,8 +118,8 @@ function CifrasDelCursoBloque({ indicador }: { indicador: IndicadorDelResumen })
           </li>
         )}
         {curso.promedio_nivel !== null && <li className="text-tinta">{`Promedio de calificación ${promedio(curso.promedio_nivel)} de 4`}</li>}
-        <li className="text-tinta">{`${conteo.en_meta} de ${conteo.publicadas} ${conteo.publicadas === 1 ? "sección publicada" : "secciones publicadas"} en la meta`}</li>
-        {faltantes > 0 && <li className="text-tinta">{sinCarga}</li>}
+        <li className="text-tinta">{seccionesEnLaMeta(conteo.en_meta, conteo.publicadas)}</li>
+        {faltantes > 0 && <li className="text-tinta">{seccionesSinCarga(faltantes)}</li>}
         {curso.sin_evidencia > 0 && (
           <li className="text-sm text-tinta-suave">
             {curso.sin_evidencia === 1

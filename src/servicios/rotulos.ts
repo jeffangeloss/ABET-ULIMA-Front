@@ -38,6 +38,14 @@ export const ROTULO_RESUMEN = "Resumen del curso";
 /** Botón del menú y título de P9, solo de la coordinación (spec 011, US-101). */
 export const ROTULO_EVOLUCION = "Evolución del curso";
 
+/** Botón del menú y título de P10, solo de la coordinación de la carrera (spec 011, US-103). */
+export const ROTULO_COMPETENCIAS = "Competencias por estadío";
+
+/** P10 es de la coordinación de la carrera: la del curso y el profesor no la ven en el menú. */
+export function puedeVerCompetencias(usuario: Usuario): boolean {
+  return cuentaDe(usuario) === "CARRERA";
+}
+
 /** Enlace a P6, que no se parece a «Ver resultado», el de P4 (spec 004, AD-11). */
 export function rotuloDeLogros(usuario: Usuario): string {
   return segun(usuario, {

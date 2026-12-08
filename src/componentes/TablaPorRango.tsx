@@ -1,10 +1,23 @@
 import { colorDeRango, posicionEnRango, type PosicionEnRango } from "../servicios/evolucion";
-import { estadoDeLaSeccion, fraccion, meta, porcentaje, promedio, enumerar } from "../servicios/formato";
-import type { SeccionDeLaEvolucion } from "../servicios/tipos";
+import { enumerar, estadoDeLaSeccion, fraccion, mediciones, meta, porcentaje, promedio } from "../servicios/formato";
+import type { SeccionDeLaCelda } from "../servicios/tipos";
 
 // Spec 011, US-101 y FR-011. La tabla de secciones de un periodo con su profesor, y el porcentaje con un fondo de coral a verde
 // azulado según su lugar entre el menor y el mayor de esa misma tabla. El color no dice si la sección cumple la meta: eso lo
-// dice el texto de su fila. La tabla no reordena ni recalcula nada (BR-RESULTADOS-11), porque la API ya trae el orden.
+// dice el texto de su fila. La tabla no reordena ni recalcula nada (BR-RESULTADOS-11), porque la API ya trae el orden. La usan P9,
+// con la sección como encabezado de la fila y alumnos, y P10 (US-103), con la asignatura como encabezado y mediciones.
+
+/**
+ * Una fila de la tabla. Las secciones de la ruta 23 traen además `seccion_id` y `sin_evidencia`, y las de la ruta 24, que
+ * P10 junta con su asignatura, no traen ninguno de los dos.
+ */
+export type FilaDeSeccion = Pick<
+  SeccionDeLaCelda,
+  "numero" | "estado" | "profesores" | "logrados" | "calificados" | "promedio_nivel" | "pct_sobre_calificados" | "en_meta"
+> & { sin_evidencia?: number | null; asignatura?: { codigo: string; nombre: string } };
+
+/** «curso» es P9, con alumnos y la sección primero. «carrera» es P10, con mediciones y la asignatura primero. */
+export type Variante = "curso" | "carrera";
 
 const celda = "px-3 py-2 align-top";
 
@@ -16,8 +29,25 @@ function marcaDeRango(posicion: PosicionEnRango): string {
   return posicion >= 100 ? "alto" : String(posicion);
 }
 
-function FilaDeRango({ s, nivelEsperado, visibles }: { s: SeccionDeLaEvolucion; nivelEsperado: number | null; visibles: Array<number | null> }) {
-  const encabezado = (
+function FilaDeRango({
+  s,
+  nivelEsperado,
+  visibles,
+  variante,
+}: {
+  s: FilaDeSeccion;
+  nivelEsperado: number | null;
+  visibles: Array<number | null>;
+  variante: Variante;
+}) {
+  const deCarrera = variante === "carrera";
+  const numero = deCarrera ? <td className={`${celda} font-semibold text-tinta`}>{s.numero}</td> : null;
+  const encabezado = deCarrera ? (
+    <th scope="row" className={`${celda} min-w-40 text-tinta`}>
+      <span className="block font-semibold">{s.asignatura?.codigo}</span>
+      <span className="block text-xs font-normal text-tinta-suave">{s.asignatura?.nombre}</span>
+    </th>
+  ) : (
     <th scope="row" className={`${celda} font-semibold text-tinta`}>
       {s.numero}
     </th>
@@ -34,10 +64,13 @@ function FilaDeRango({ s, nivelEsperado, visibles }: { s: SeccionDeLaEvolucion; 
         ? "Sin carga publicada"
         : nivelEsperado === null
           ? "Sin nivel esperado, sin porcentaje"
-          : `Sin calificaciones (${s.sin_evidencia ?? 0} sin evidencia)`;
+          : s.sin_evidencia === undefined
+            ? "Sin calificaciones"
+            : `Sin calificaciones (${s.sin_evidencia ?? 0} sin evidencia)`;
     return (
       <tr className="border-b border-linea last:border-b-0">
         {encabezado}
+        {numero}
         {profesor}
         <td colSpan={4} className={`${celda} text-tinta-suave`}>
           {texto}
@@ -49,9 +82,10 @@ function FilaDeRango({ s, nivelEsperado, visibles }: { s: SeccionDeLaEvolucion; 
   return (
     <tr className="border-b border-linea last:border-b-0">
       {encabezado}
+      {numero}
       {profesor}
       <td className={`${celda} whitespace-nowrap`}>
-        {`${fraccion(s.logrados, s.calificados)} ${s.calificados === 1 ? "alumno" : "alumnos"}`}
+        {deCarrera ? `${s.logrados} de ${mediciones(s.calificados)}` : `${fraccion(s.logrados, s.calificados)} ${s.calificados === 1 ? "alumno" : "alumnos"}`}
         {(s.sin_evidencia ?? 0) > 0 && <span className="block text-xs text-tinta-suave">{`${s.sin_evidencia} sin evidencia`}</span>}
       </td>
       <td className={`${celda} whitespace-nowrap`}>{s.promedio_nivel === null ? "Sin dato" : promedio(s.promedio_nivel)}</td>
@@ -76,13 +110,16 @@ export function TablaPorRango({
   secciones,
   nivelEsperado,
   metaPct,
+  variante = "curso",
 }: {
   /** El nombre de la región, como «Secciones de 2025-2 del PI 6.1». */
   etiqueta: string;
-  secciones: SeccionDeLaEvolucion[];
+  secciones: readonly FilaDeSeccion[];
   nivelEsperado: number | null;
   metaPct: number | null;
+  variante?: Variante;
 }) {
+  const deCarrera = variante === "carrera";
   const visibles = secciones.map((s) => s.pct_sobre_calificados);
   return (
     <>
@@ -96,9 +133,10 @@ export function TablaPorRango({
         <table className="w-full border-collapse text-left text-sm">
           <thead className="bg-pendiente-fondo text-tinta">
             <tr className="border-b border-borde-campo">
+              {deCarrera && <th scope="col" className="px-3 py-2 font-semibold">Asignatura</th>}
               <th scope="col" className="px-3 py-2 font-semibold">Sección</th>
               <th scope="col" className="px-3 py-2 font-semibold">Profesor</th>
-              <th scope="col" className="px-3 py-2 font-semibold">Aprobados</th>
+              <th scope="col" className="px-3 py-2 font-semibold">{deCarrera ? "Aprobadas" : "Aprobados"}</th>
               <th scope="col" className="px-3 py-2 font-semibold">Promedio</th>
               <th scope="col" className="px-3 py-2 font-semibold">Porcentaje</th>
               <th scope="col" className="px-3 py-2 font-semibold">Estado</th>
@@ -106,7 +144,7 @@ export function TablaPorRango({
           </thead>
           <tbody>
             {secciones.map((s) => (
-              <FilaDeRango key={s.seccion_id} s={s} nivelEsperado={nivelEsperado} visibles={visibles} />
+              <FilaDeRango key={`${s.asignatura?.codigo ?? ""}-${s.numero}`} s={s} nivelEsperado={nivelEsperado} visibles={visibles} variante={variante} />
             ))}
           </tbody>
         </table>
