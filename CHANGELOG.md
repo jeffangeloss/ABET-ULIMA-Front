@@ -18,6 +18,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Corregido
 
+- P10 vuelve a «Todos» y pide las rutas 24 y 25 sin filtro cuando el profesor elegido deja de estar en las opciones; P9 y P10 muestran el promedio de una sección publicada aunque su porcentaje sea nulo; P10 dice «sin nivel esperado definido» en un PI con calificados y sin logrados; la tabla del detalle de P10 se ve entera a 1100 px; y `aria-controls` de la matriz apunta solo a un detalle que existe (spec 011, revisión).
 - Un 401 tardío de una petición iniciada con una sesión anterior ya no cierra la sesión nueva, y el filtro «Profesor» cuenta el largo del nombre en puntos de código, como la API (spec 011, revisión).
 - En P10, la muestra de «Desaprobadas» de la leyenda de las barras al 100 % lleva el gris del tramo que nombra y no el ámbar de las secciones debajo de la meta (spec 011, revisión de interfaz).
 - La matriz de P10 cabe a 1100 px sin cortar la columna LOGRADO, con celdas de 176 px en vez de 192 (spec 011, revisión de interfaz).

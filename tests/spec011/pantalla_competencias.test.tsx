@@ -213,13 +213,12 @@ describe("US-103 · P10 tiene un estado vacío con texto para cada caso", () => 
 });
 
 describe("US-103 · El detalle de una celda", () => {
-  it("cada celda con secciones es un botón con aria-expanded cerrado y aria-controls hacia su detalle", async () => {
+  it("cada celda con secciones es un botón con aria-expanded cerrado y, solo al abrirse, aria-controls hacia su detalle", async () => {
     await conMatriz();
     const boton = celda("G4", "REFUERZO");
     expect(boton).toHaveAttribute("aria-expanded", "false");
-    expect(boton).toHaveAttribute("aria-controls");
+    expect(boton).not.toHaveAttribute("aria-controls");
     expect(boton).toHaveAccessibleName(/^Ver el detalle de G4 en REFUERZO:\s?12 de 15 mediciones en el nivel esperado o superior \(80,0 %\)/);
-    expect(document.getElementById(boton.getAttribute("aria-controls")!)).toBeNull();
   });
 
   it("despliega G4 en REFUERZO con su título, su cifra, sus frases de sección y sus PI", async () => {

@@ -471,6 +471,8 @@ test.describe("US-82 · Uso a 375 px y con teclado", () => {
       const mt = await tabla.evaluate((el) => ({ contenido: el.scrollWidth, visible: el.clientWidth, derecha: el.getBoundingClientRect().right }));
       expect(mt.derecha).toBeLessThanOrEqual(ancho);
       if (ancho === ANCHOS[0]) expect(mt.contenido).toBeGreaterThan(mt.visible);
+      // Hallazgo 7 de la revisión: a 1100 px la tabla de 7 columnas se ve entera, con «Porcentaje» y «Estado», sin desplazarse.
+      else expect(mt.contenido, "la tabla del detalle cabe sin desplazarse a 1100 px").toBeLessThanOrEqual(mt.visible);
       await sinDesplazamientoLateral(page);
       await controlesDe24(page);
       expect(api.sinRespuesta).toEqual([]);

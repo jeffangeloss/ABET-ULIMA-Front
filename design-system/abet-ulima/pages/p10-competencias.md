@@ -87,7 +87,7 @@ Una `table` con `aria-label="Competencias por estadío de 2026-2"`, dentro de la
 | Sin secciones (`conteo_secciones.total` 0), como G3 en REFUERZO | «Sin medición en el periodo» en `text-sm text-tinta-suave`. Sin barra ni porcentaje | Ninguna, es texto |
 | Con mediciones y sin nivel esperado | «Sin nivel esperado definido» en lugar de la frase, sin barra | Toggle button |
 
-El toggle button ocupa toda la celda (`block w-full text-left`), tiene `aria-expanded`, `aria-controls` hacia el panel de detalle y un prefijo `sr-only` «Ver el detalle de G4 en REFUERZO: », de modo que su nombre accesible empieza con la acción y sigue con la cifra. Dentro solo lleva `span` con `block`, nunca `div`. Hover `bg-papel`, foco con el anillo de `foco` y, si está abierta, el anillo interior de 2 px en `tinta`. Una sola celda abierta a la vez. Pulsar la celda abierta la cierra.
+El toggle button ocupa toda la celda (`block w-full text-left`), tiene `aria-expanded`, `aria-controls` hacia el panel de detalle solo mientras está abierta (cerrada, el panel no existe y el atributo no se escribe) y un prefijo `sr-only` «Ver el detalle de G4 en REFUERZO: », de modo que su nombre accesible empieza con la acción y sigue con la cifra. Dentro solo lleva `span` con `block`, nunca `div`. Hover `bg-papel`, foco con el anillo de `foco` y, si está abierta, el anillo interior de 2 px en `tinta`. Una sola celda abierta a la vez. Pulsar la celda abierta la cierra.
 
 La palabra «alumnos» no aparece en ninguna celda ni en el detalle (escenario «P10 rotula mediciones…»).
 
@@ -105,7 +105,7 @@ Contenido, en orden de lectura:
    - «5 secciones sin carga publicada», con `total − publicadas`, solo si es mayor que 0.
    - «N mediciones sin evidencia, que no entran en el porcentaje ni en el promedio», solo si `sin_evidencia` es mayor que 0, en `text-sm text-tinta-suave`.
 3. «Debajo de la meta, meta 80 %» o su variante, con `estadoDelCurso`, y «Nivel esperado 3 de 4».
-4. `h4` «Indicadores de la celda» (`text-sm font-semibold text-tinta-suave`) y una `ul` con una línea por PI en el orden de `pis`: «PI 5.1, 4 de 5 (80,0 %)». Un PI sin calificados dice «PI 5.1, sin medición».
+4. `h4` «Indicadores de la celda» (`text-sm font-semibold text-tinta-suave`) y una `ul` con una línea por PI en el orden de `pis`: «PI 5.1, 4 de 5 (80,0 %)». Un PI sin calificados dice «PI 5.1, sin medición», y uno con calificados y sin `logrados` (el estadío no tiene un solo nivel esperado) dice «PI 5.1, sin nivel esperado definido».
 5. La `TablaPorRango` de la celda, con nota «Meta 80 %.» encima.
 6. Un `botonSecundario` «Cerrar el detalle».
 
@@ -114,6 +114,7 @@ Contenido, en orden de lectura:
 - Región con `aria-label="Secciones de G4 en REFUERZO"`.
 - Primera columna «Asignatura» con «450002» y, debajo, el nombre en `text-xs text-tinta-suave`. La sección deja de ser el `th scope="row"`: lo es la asignatura, y la sección es la segunda columna.
 - «Aprobadas» en lugar de «Aprobados», con «12 de 15 mediciones».
+- Siete columnas en los 734 px de la columna a 1100 px: esta variante usa `px-2` en vez de `px-3`, deja que «12 de 15 mediciones» baje de línea y da a Asignatura y Profesor `min-w-32` (128 px). A 1100 px la tabla se ve entera, con «Porcentaje» y «Estado», sin desplazarse (`e2e/visual.spec.ts`), y a 375 px se desplaza dentro de su región con nombre.
 - Una sola tabla con todas las secciones de todas las asignaturas de la celda. El Front aplana `asignaturas[].secciones[]` y ordena por porcentaje descendente, nulos al final y empate por código de asignatura y número de sección (FR-011). Es el único orden que el Front calcula en P10, porque la ruta 24 ordena las secciones dentro de cada asignatura y no entre asignaturas.
 - El rango se toma entre todos los porcentajes no nulos de esa tabla. Con un solo porcentaje visible, como al filtrar por «Profesor Inventado Uno», el fondo es neutro (`pendiente-fondo`).
 - Una celda sin secciones tras el filtro deja la tabla fuera y escribe «Ninguna sección aporta a esta celda con el filtro elegido.».

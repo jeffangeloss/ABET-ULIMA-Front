@@ -19,7 +19,9 @@ export type FilaDeSeccion = Pick<
 /** «curso» es P9, con alumnos y la sección primero. «carrera» es P10, con mediciones y la asignatura primero. */
 export type Variante = "curso" | "carrera";
 
-const celda = "px-3 py-2 align-top";
+// La variante «carrera» tiene siete columnas y va en los 734 px de la columna a 1100 px: reparte con menos relleno, deja que
+// «12 de 15 mediciones» baje de línea y da a profesor y asignatura 128 px. A 375 px la región sigue desplazándose por dentro.
+const celdaDe = (deCarrera: boolean) => `${deCarrera ? "px-2" : "px-3"} py-2 align-top`;
 
 /** El valor de data-rango de una posición, para que Vitest compruebe el color sin leer estilos calculados. */
 function marcaDeRango(posicion: PosicionEnRango): string {
@@ -41,9 +43,11 @@ function FilaDeRango({
   variante: Variante;
 }) {
   const deCarrera = variante === "carrera";
+  const celda = celdaDe(deCarrera);
+  const ancho = deCarrera ? "min-w-32" : "min-w-40";
   const numero = deCarrera ? <td className={`${celda} font-semibold text-tinta`}>{s.numero}</td> : null;
   const encabezado = deCarrera ? (
-    <th scope="row" className={`${celda} min-w-40 text-tinta`}>
+    <th scope="row" className={`${celda} ${ancho} text-tinta`}>
       <span className="block font-semibold">{s.asignatura?.codigo}</span>
       <span className="block text-xs font-normal text-tinta-suave">{s.asignatura?.nombre}</span>
     </th>
@@ -54,11 +58,13 @@ function FilaDeRango({
   );
   const profesor =
     s.profesores.length === 0 ? (
-      <td className={`${celda} min-w-40 text-tinta-suave`}>Sin profesor asignado</td>
+      <td className={`${celda} ${ancho} text-tinta-suave`}>Sin profesor asignado</td>
     ) : (
-      <td className={`${celda} min-w-40`}>{enumerar(s.profesores)}</td>
+      <td className={`${celda} ${ancho}`}>{enumerar(s.profesores)}</td>
     );
-  if (s.pct_sobre_calificados === null || s.logrados === null || s.calificados === null) {
+  // Cada cifra se escribe según su propia disponibilidad: sin nivel esperado no hay logrados ni porcentaje, pero el promedio sí.
+  const hayCifra = s.promedio_nivel !== null || s.pct_sobre_calificados !== null || (s.calificados ?? 0) > 0;
+  if (s.estado !== "PUBLICADA" || !hayCifra) {
     const texto =
       s.estado !== "PUBLICADA"
         ? "Sin carga publicada"
@@ -79,13 +85,17 @@ function FilaDeRango({
     );
   }
   const posicion = posicionEnRango(s.pct_sobre_calificados, visibles);
+  let aprobados: string;
+  if (s.logrados === null || s.calificados === null) aprobados = "Sin nivel esperado";
+  else if (deCarrera) aprobados = `${s.logrados} de ${mediciones(s.calificados)}`;
+  else aprobados = `${fraccion(s.logrados, s.calificados)} ${s.calificados === 1 ? "alumno" : "alumnos"}`;
   return (
     <tr className="border-b border-linea last:border-b-0">
       {encabezado}
       {numero}
       {profesor}
-      <td className={`${celda} whitespace-nowrap`}>
-        {deCarrera ? `${s.logrados} de ${mediciones(s.calificados)}` : `${fraccion(s.logrados, s.calificados)} ${s.calificados === 1 ? "alumno" : "alumnos"}`}
+      <td className={`${celda} ${deCarrera ? "" : "whitespace-nowrap"}`}>
+        {aprobados}
         {(s.sin_evidencia ?? 0) > 0 && <span className="block text-xs text-tinta-suave">{`${s.sin_evidencia} sin evidencia`}</span>}
       </td>
       <td className={`${celda} whitespace-nowrap`}>{s.promedio_nivel === null ? "Sin dato" : promedio(s.promedio_nivel)}</td>
@@ -94,7 +104,7 @@ function FilaDeRango({
         className={`${celda} whitespace-nowrap font-semibold text-tinta`}
         style={{ backgroundColor: colorDeRango(posicion) }}
       >
-        {porcentaje(s.pct_sobre_calificados)}
+        {s.pct_sobre_calificados === null ? <span className="font-normal">Sin porcentaje</span> : porcentaje(s.pct_sobre_calificados)}
       </td>
       <td className={celda}>{estadoDeLaSeccion(s.en_meta)}</td>
     </tr>
@@ -121,6 +131,7 @@ export function TablaPorRango({
 }) {
   const deCarrera = variante === "carrera";
   const visibles = secciones.map((s) => s.pct_sobre_calificados);
+  const columna = deCarrera ? "px-2 py-2" : "px-3 py-2";
   return (
     <>
       {metaPct !== null && <p className="mb-2 text-sm text-tinta-suave">{`Meta ${meta(metaPct)}.`}</p>}
@@ -133,13 +144,13 @@ export function TablaPorRango({
         <table className="w-full border-collapse text-left text-sm">
           <thead className="bg-pendiente-fondo text-tinta">
             <tr className="border-b border-borde-campo">
-              {deCarrera && <th scope="col" className="px-3 py-2 font-semibold">Asignatura</th>}
-              <th scope="col" className="px-3 py-2 font-semibold">Sección</th>
-              <th scope="col" className="px-3 py-2 font-semibold">Profesor</th>
-              <th scope="col" className="px-3 py-2 font-semibold">{deCarrera ? "Aprobadas" : "Aprobados"}</th>
-              <th scope="col" className="px-3 py-2 font-semibold">Promedio</th>
-              <th scope="col" className="px-3 py-2 font-semibold">Porcentaje</th>
-              <th scope="col" className="px-3 py-2 font-semibold">Estado</th>
+              {deCarrera && <th scope="col" className={`${columna} font-semibold`}>Asignatura</th>}
+              <th scope="col" className={`${columna} font-semibold`}>Sección</th>
+              <th scope="col" className={`${columna} font-semibold`}>Profesor</th>
+              <th scope="col" className={`${columna} font-semibold`}>{deCarrera ? "Aprobadas" : "Aprobados"}</th>
+              <th scope="col" className={`${columna} font-semibold`}>Promedio</th>
+              <th scope="col" className={`${columna} font-semibold`}>Porcentaje</th>
+              <th scope="col" className={`${columna} font-semibold`}>Estado</th>
             </tr>
           </thead>
           <tbody>

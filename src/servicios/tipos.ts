@@ -428,7 +428,8 @@ export interface EvolucionCurso {
 /** Spec 011, US-102. Un PI de una celda de la ruta 24, con sus mediciones logradas y calificadas (contrato, sección 17.4). */
 export interface PiDelEstadio {
   pi: string;
-  logrados: number;
+  /** Null cuando el PI tiene calificados pero el estadío no tiene un solo nivel esperado (abet_carga/resultados.py). */
+  logrados: number | null;
   calificados: number;
   /** Null cuando el PI no tiene mediciones calificadas. */
   pct_sobre_calificados: number | null;

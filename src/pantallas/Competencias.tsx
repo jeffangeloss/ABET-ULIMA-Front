@@ -9,7 +9,7 @@ import { ErrorApi, obtenerCompetencias, obtenerEvolucionDeCompetencia } from "..
 import { seccionesDeLaCelda } from "../servicios/evolucion";
 import { enumerar, estadoDelCurso, estadoDeLaSeccion, medicionesEnElNivel, mediciones, porcentaje, promedio, seccionesEnLaMeta, seccionesSinCarga } from "../servicios/formato";
 import { ROTULO_COMPETENCIAS } from "../servicios/rotulos";
-import type { CifrasDelEstadio, CompetenciaDeLaMatriz, CompetenciasDeLaCarrera, EstadioDeLaCompetencia, EvolucionDeCompetencia } from "../servicios/tipos";
+import type { CifrasDelEstadio, CompetenciaDeLaMatriz, CompetenciasDeLaCarrera, EstadioDeLaCompetencia, EvolucionDeCompetencia, PiDelEstadio } from "../servicios/tipos";
 import { EvolucionDeLaCompetencia, evolucionProvisional } from "./EvolucionDeCompetencia";
 import { COLORES } from "./MisLogros";
 import { Franja, LineaDeMeta } from "./ResumenCurso";
@@ -121,7 +121,7 @@ function CeldaDeLaMatriz({
         type="button"
         data-celda={`${competencia}-${e.estadio}`}
         aria-expanded={abierta}
-        aria-controls={idDetalle}
+        aria-controls={abierta ? idDetalle : undefined}
         onClick={alElegir}
         className={`block w-full p-3 text-left hover:bg-papel ${foco} focus-visible:outline-offset-[-2px] aria-expanded:ring-2 aria-expanded:ring-inset aria-expanded:ring-tinta forced-colors:aria-expanded:outline-2 forced-colors:aria-expanded:outline-[CanvasText]`}
       >
@@ -169,6 +169,13 @@ function FilaDeLaMatriz({
       )}
     </tr>
   );
+}
+
+/** «PI 5.1, 4 de 5 (80,0 %)». Con calificados y sin logrados falta el nivel esperado, y sin calificados falta la medición. */
+function textoDelPi(p: PiDelEstadio): string {
+  if (p.calificados === 0) return `PI ${p.pi}, sin medición`;
+  if (p.logrados === null || p.pct_sobre_calificados === null) return `PI ${p.pi}, ${SIN_NIVEL.toLowerCase()}`;
+  return `PI ${p.pi}, ${p.logrados} de ${p.calificados} (${porcentaje(p.pct_sobre_calificados)})`;
 }
 
 /** Las frases del detalle, en las unidades de P8 y con «mediciones». Lo que no se mide se dice con texto. */
@@ -238,11 +245,7 @@ function DetalleDeLaCelda({
           <h4 className="mt-4 text-sm font-semibold text-tinta-suave">Indicadores de la celda</h4>
           <ul className="mt-1 space-y-1 text-tinta">
             {e.pis.map((p) => (
-              <li key={p.pi}>
-                {p.calificados > 0 && p.pct_sobre_calificados !== null
-                  ? `PI ${p.pi}, ${p.logrados} de ${p.calificados} (${porcentaje(p.pct_sobre_calificados)})`
-                  : `PI ${p.pi}, sin medición`}
-              </li>
+              <li key={p.pi}>{textoDelPi(p)}</li>
             ))}
           </ul>
         </>
@@ -475,6 +478,14 @@ export function Competencias({ periodo, deCurso = false }: Props) {
   const provisional = (matriz?.competencias.some((c) => c.estadios.some((e) => e.provisional)) ?? false) || evolucionProvisional(evolucion);
   const profesores = useMemo(() => unirProfesores(opciones, opcionesEvolucion), [opciones, opcionesEvolucion]);
   const cargandoEvolucion = competencia !== "" && evolucion === null && errorEvolucion === null;
+
+  // Hallazgo 1 de la revisión. Un profesor que ya no está entre las opciones (solo figuraba en la evolución de otra competencia)
+  // vuelve a «Todos» y las dos rutas se piden sin él, en vez de enviar un nombre que el selector ya no muestra.
+  useEffect(() => {
+    if (profesor === "" || matriz === null) return;
+    if (competencia !== "" && evolucion === null && errorEvolucion === null) return;
+    if (!profesores.includes(profesor)) elegirProfesor("");
+  }, [profesor, matriz, competencia, evolucion, errorEvolucion, profesores]);
   const carrera = matriz?.carrera.codigo ? `${matriz.carrera.codigo} ${matriz.carrera.nombre ?? ""}`.trim() : null;
 
   return (
