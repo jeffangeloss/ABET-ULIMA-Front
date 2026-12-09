@@ -86,6 +86,15 @@ Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`, 2026-12
 
 A 375 px el botón y su aviso se apilan en una columna, con el botón al ancho de su texto o de la pantalla si no cabe, y la página no se desplaza a lo ancho. A 1100 px quedan en la misma columna que la línea del curso, alineados a la izquierda.
 
+### Cambio del 2026-12-08, el tope por campo del R-17 en P4
+
+Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`, formularios, ayuda antes del error). Ninguna pieza pide un color, un icono ni una fuente nueva.
+
+| Pieza | Nombre | Regla |
+| --- | --- | --- |
+| Contador del campo | Character counter bajo cada textarea, «N de {tope} caracteres» | `text-xs` en `tinta-suave`. Pasado el tope pasa a `font-semibold` en `error-texto`, junto a `aria-invalid`, así que el estado nunca depende solo del color. El tope sale de `tope_por_campo` de la ruta 14 y, sin él, vale 800 |
+| Línea de ayuda del tope | Helper text una vez por pantalla, bajo la nota de datos y antes de los bloques | `text-sm` y `tinta-suave`, sin fondo ni borde, porque no es un aviso de error. Solo existe con un tope menor de 800 y dice cuántos indicadores hay, el tope y que cada salto de línea ocupa un renglón. No se repite en cada campo |
+
 ## 4. Lo que no se hace
 
 - Tres tarjetas iguales en fila con un número grande, el cliché de tablero. Las tarjetas de la meta van una debajo de otra, con la frase como protagonista y no un porcentaje gigante.
