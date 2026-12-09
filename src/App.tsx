@@ -463,6 +463,8 @@ export function App() {
                 alCambiarPendiente={(p) => {
                   pendienteRef.current = p;
                 }}
+                // «Salir» deja usuarioRef en null y otro usuario lo deja con otro correo: en los dos P4 descarta sin enviar.
+                descartaAlSalir={() => usuarioRef.current?.correo !== quien.correo}
                 alVolver={volver}
                 alVerLogros={verLogros}
                 rotuloLogros={rotuloDeLogros(quien)}

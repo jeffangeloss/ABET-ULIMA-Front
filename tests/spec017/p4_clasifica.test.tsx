@@ -155,10 +155,10 @@ describe("US-148 · P4 muestra las casillas de categoría con su ayuda y exige c
     expect(within(region).queryByText(/Falta clasificar/)).toBeNull();
   });
 
-  it("El texto de lo que falta nombra todos los campos sin clasificar, en el orden de la pantalla", async () => {
+  it("El texto de lo que falta nombra los primeros campos sin clasificar, en el orden de la pantalla, y cuenta el resto", async () => {
     montar({ mejora: { ...mejoraVaciaConCatalogo, borrador: borradorDe(indicadores410, textos410, 3, { "5.2": TODAS["5.2"] }) } });
     const region = await analisis();
-    expect(within(region).getByText("Falta clasificar la causa de 5.1, la acción de 5.1, la causa de 5.3 y la acción de 5.3.")).toBeInTheDocument();
+    expect(within(region).getByText("Falta clasificar la causa de 5.1, la acción de 5.1, la causa de 5.3 y 1 campo más.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Guardar declaración" })).toBeDisabled();
   });
 

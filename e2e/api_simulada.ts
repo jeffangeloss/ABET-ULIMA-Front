@@ -14,7 +14,17 @@ import {
 } from "../tests/respuestas";
 import { avanceVacio2026_2, resumen450002, seccion450002, seccion450004, usuarioDirector } from "../tests/respuestas_r18";
 import { catalogo } from "../tests/respuestas_mejora";
-import type { CargaResumida, Constancia, IndicadoresCarga, Mejora, Rechazo, Resultados, Seccion, Usuario } from "../src/servicios/tipos";
+import type {
+  CargaResumida,
+  Constancia,
+  CuerpoBorrador,
+  IndicadoresCarga,
+  Mejora,
+  Rechazo,
+  Resultados,
+  Seccion,
+  Usuario,
+} from "../src/servicios/tipos";
 
 // API simulada de los escenarios @playwright de US-82 de la spec 008 (e2e/visual.spec.ts). El navegador nunca sale de
 // la página: page.route responde cada /api con las respuestas del contrato y datos inventados de tests/respuestas.ts, la
@@ -161,6 +171,9 @@ export function mejora31Con(clasificacion: Clasificacion): Mejora {
 /** El 422 de la ruta 16 con la exigencia encendida (contrato, sección 20.5). */
 export const MSG_422_CLASIFICACION = "Clasifique la causa y la acción de cada indicador con al menos una categoría.";
 
+/** El 422 que la ruta 15 da a una clave fuera del contrato, como las categorías en un Back anterior a la 017 (sección 20.4). */
+export const MSG_422_CLAVES = "El cuerpo trae claves que esta ruta no admite.";
+
 export type Cuenta = "ninguna" | "docente701" | "coordinacion_curso" | "director_ambiental";
 
 const USUARIOS: Record<Exclude<Cuenta, "ninguna">, Usuario> = {
@@ -196,6 +209,8 @@ export async function simularApi(page: Page, cuenta: Cuenta, opciones: OpcionesD
   /** La ruta 22 en espera, para las pruebas que miran el botón mientras el libro se arma. */
   let soltarR18: () => void = () => undefined;
   const liberaR18 = new Promise<void>((resolver) => (soltarR18 = resolver));
+  /** El último cuerpo que aceptó la ruta 15, de donde la ruta 16 copia el texto y las listas (contrato, sección 20.5). */
+  let ultimoPut: CuerpoBorrador | null = null;
   const responder = (ruta: Route, status: number, cuerpo: unknown) =>
     ruta.fulfill({ status, contentType: "application/json", body: JSON.stringify(cuerpo) });
 
@@ -204,6 +219,29 @@ export async function simularApi(page: Page, cuenta: Cuenta, opciones: OpcionesD
   if (cuenta !== "ninguna") {
     await page.context().addCookies([{ name: "abet_hay_sesion", value: "1", url: "http://localhost" }]);
   }
+
+  const anterior = (opciones.clasificacion ?? "anterior") === "anterior";
+  /** El 201 de la ruta 16 copia el borrador de esa versión, con las listas en el orden del catálogo, y sin ellas en un Back anterior. */
+  const declaradaDelUltimoPut = () => {
+    if (ultimoPut === null) {
+      // Sin ningún guardado de la sesión, declara el borrador que trajo la ruta 14.
+      const d = declarada31(CLASIFICADA);
+      return anterior ? { ...d, indicadores: d.indicadores.map(({ categorias_causa: _c, categorias_accion: _a, ...sin }) => sin) } : d;
+    }
+    const orden = catalogo.map((c) => c.codigo);
+    const enOrden = (l: string[] = []) => orden.filter((c) => l.includes(c));
+    return {
+      declarada_en: "2026-12-09T15:10:00-05:00",
+      indicadores: ultimoPut.indicadores.map((r) => ({
+        pi: r.pi,
+        tipo: r.tipo,
+        causa: r.causa,
+        accion: r.accion,
+        ...(anterior ? {} : { categorias_causa: enOrden(r.categorias_causa), categorias_accion: enOrden(r.categorias_accion) }),
+        estado: "PROPUESTA" as const,
+      })),
+    };
+  };
 
   await page.route(/\/api\//, async (ruta) => {
     const peticion = ruta.request();
@@ -220,12 +258,17 @@ export async function simularApi(page: Page, cuenta: Cuenta, opciones: OpcionesD
     }
     // Spec 017, T050. El guardado y la declaración de la 31, para las pruebas que marcan casillas.
     if (clave === "PUT /api/cargas/31/mejora/borrador") {
-      return responder(ruta, 200, { version: 4, actualizado_en: "2026-12-09T15:10:00-05:00" });
+      const cuerpo = peticion.postDataJSON() as CuerpoBorrador;
+      // Un Back anterior a la 017 rechaza las claves que no conoce, como las categorías (sección 20.4).
+      if (anterior && cuerpo.indicadores.some((r) => "categorias_causa" in r || "categorias_accion" in r)) {
+        return responder(ruta, 422, { detail: MSG_422_CLAVES });
+      }
+      ultimoPut = cuerpo;
+      return responder(ruta, 200, { version: cuerpo.version + 1, actualizado_en: "2026-12-09T15:10:00-05:00" });
     }
     if (clave === "POST /api/cargas/31/mejora/declaracion") {
-      return opciones.declarar422
-        ? responder(ruta, 422, { detail: MSG_422_CLASIFICACION })
-        : responder(ruta, 201, declarada31(CLASIFICADA));
+      if (opciones.declarar422) return responder(ruta, 422, { detail: MSG_422_CLASIFICACION });
+      return responder(ruta, 201, declaradaDelUltimoPut());
     }
     if (clave === "GET /api/resumen-curso/r18.xlsx") {
       const r18 = opciones.r18 ?? "libro";

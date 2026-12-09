@@ -66,6 +66,8 @@ interface Props {
   textosTraidos?: Textos;
   /** Avisa a App si hay texto sin guardar, para que un 401 deje P4 oculta bajo el ingreso en vez de desmontarla. */
   alCambiarPendiente?: (pendiente: boolean) => void;
+  /** Al desmontarse con texto sin guardar, P4 lo envía salvo que esto responda que la salida lo descarta («Salir», otro usuario). */
+  descartaAlSalir?: () => boolean;
   alDeclarar: (declaracion: Declaracion) => void;
   alVerCarga?: (cargaId: number, textos: Textos) => void;
 }
@@ -332,10 +334,18 @@ export function AnalisisPorIndicador(props: Props) {
   return <Edicion {...props} />;
 }
 
-function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendiente, alDeclarar, alVerCarga }: Props) {
+function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendiente, descartaAlSalir, alDeclarar, alVerCarga }: Props) {
   const base = useId();
   const [textos, setTextos] = useState<Textos>(() => textosIniciales(datos, mejora, textosTraidos));
-  const [guardado, setGuardado] = useState<Guardado>({ tipo: "nada" });
+  const [guardado, setGuardadoCrudo] = useState<Guardado>({ tipo: "nada" });
+  // El error o el rechazo del último guardado sigue en pantalla mientras sale el siguiente, para que quitarlo no desplace las
+  // casillas entre el mousedown y el mouseup del clic que lo provoca. Lo quita la respuesta del Back.
+  const [fallo, setFallo] = useState<Extract<Guardado, { tipo: "error" | "rechazo" }> | null>(null);
+  function setGuardado(g: Guardado) {
+    setGuardadoCrudo(g);
+    if (g.tipo === "error" || g.tipo === "rechazo") setFallo(g);
+    else if (g.tipo !== "guardando") setFallo(null);
+  }
   const [declaracion, setDeclaracion] = useState<Declaracion | null>(mejora.declaracion);
   const [declarando, setDeclarando] = useState(false);
   // El borrador corregido después de declarar: el Back lo marca con borrador_pendiente y un guardado de esta sesión lo enciende.
@@ -355,6 +365,8 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
   const esperaSesionRef = useRef(false);
   const avisarRef = useRef(alCambiarPendiente);
   avisarRef.current = alCambiarPendiente;
+  const descartaRef = useRef(descartaAlSalir);
+  descartaRef.current = descartaAlSalir;
 
   const registros = conRegistro(datos);
   const tope = topeDe(mejora);
@@ -495,9 +507,10 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
     window.addEventListener("pagehide", alOcultar);
     return () => {
       window.removeEventListener("pagehide", alOcultar);
-      // Dejar P4 descarta lo que no se guardó, como pide «Salir» (AD-22). Pulsar otro botón saca antes el foco del campo,
-      // y esa salida ya envía el guardado. «Atrás» del navegador no lo saca, así que App lo hace antes de cambiar la vista.
+      // Dejar P4 con texto o casillas sin guardar envía el guardado con keepalive, porque Safari y Firefox de macOS no enfocan
+      // la casilla con el clic y su salida de foco nunca ocurre. «Salir» y el cambio de usuario descartan (AD-22).
       limpiarTemporizador();
+      if (sucioRef.current && !detenidoRef.current && !descartaRef.current?.()) void guardarRef.current(true);
       avisarRef.current?.(false);
     };
   }, []);
@@ -573,8 +586,8 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
         {guardado.tipo === "guardando" && <p>{MSG_GUARDANDO}</p>}
         {guardado.tipo === "guardado" && <p>Borrador guardado a las {guardado.hora}</p>}
       </div>
-      {guardado.tipo === "error" && <Mensaje tipo="error">{MSG_NO_GUARDO}</Mensaje>}
-      {guardado.tipo === "rechazo" && <Mensaje tipo="error">{guardado.detalle}</Mensaje>}
+      {fallo?.tipo === "error" && <Mensaje tipo="error">{MSG_NO_GUARDO}</Mensaje>}
+      {fallo?.tipo === "rechazo" && <Mensaje tipo="error">{fallo.detalle}</Mensaje>}
       {guardado.tipo === "conflicto" && (
         <Mensaje tipo="aviso">
           <p>{guardado.detalle}</p>
@@ -656,11 +669,10 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
         );
       })}
       {errorDeclaracion && <Mensaje tipo="error">{errorDeclaracion}</Mensaje>}
-      {porClasificar.length > 0 && (
-        <p id={`${base}-falta`} className="my-2 max-w-prose text-sm text-tinta">
-          {textoDeLoQueFalta(porClasificar)}
-        </p>
-      )}
+      {/* Región de estado desde el primer dibujo, vacía cuando nada falta, para que el lector de pantalla anuncie cada cambio. */}
+      <div id={`${base}-falta`} role="status" className="my-2 max-w-prose text-sm text-tinta">
+        {porClasificar.length > 0 && textoDeLoQueFalta(porClasificar)}
+      </div>
       <button
         type="button"
         className={boton}

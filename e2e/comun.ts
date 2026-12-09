@@ -168,7 +168,10 @@ export function porcentajeDeP6(valor: number): string {
  * Se llama antes de escribir los textos, para que el guardado del último campo lleve las categorías.
  */
 export async function clasificarTodo(analisis: Locator) {
+  // La región se pinta cuando la ruta 14 responde, así que se espera a ella y a sus bloques antes de contar los grupos.
+  await expect(analisis).toBeVisible();
   const bloques = analisis.locator("[data-pi]");
+  await expect(bloques.first(), "bloques de PI en «Análisis por indicador»").toBeVisible();
   const n = await bloques.count();
   for (let i = 0; i < n; i++) {
     const bloque = bloques.nth(i);
@@ -176,6 +179,13 @@ export async function clasificarTodo(analisis: Locator) {
     if ((await causa.count()) === 0) continue;
     await causa.getByRole("checkbox", { name: "Alumnos", exact: true }).check();
     await bloque.getByRole("group", { name: /^Categorías de la acción de / }).getByRole("checkbox", { name: "Metodología", exact: true }).check();
+  }
+  // Con catálogo, cada grupo de categorías queda con al menos una casilla marcada. Con un Back anterior no hay grupos y no se afirma nada.
+  const grupos = analisis.getByRole("group", { name: /^Categorías de (la causa|la acción) de / });
+  const total = await grupos.count();
+  for (let i = 0; i < total; i++) {
+    const grupo = grupos.nth(i);
+    await expect.poll(() => grupo.getByRole("checkbox", { checked: true }).count(), `casillas marcadas del grupo ${i + 1} de ${total}`).toBeGreaterThanOrEqual(1);
   }
 }
 

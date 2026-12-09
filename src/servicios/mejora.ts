@@ -31,10 +31,21 @@ export function enOrdenDelCatalogo(codigos: readonly CodigoCategoria[], catalogo
   return catalogo.map((c) => c.codigo).filter((codigo) => codigos.includes(codigo));
 }
 
-/** Spec 017, US-148. Lo que dice el texto junto a «Guardar declaración» con los campos sin clasificar, por ejemplo «la acción de 5.3». */
+/** Spec 017, US-148. Cuántos campos nombra el texto de lo que falta antes de contar el resto. */
+const CAMPOS_NOMBRADOS = 3;
+
+/**
+ * Spec 017, US-148. Lo que dice la región de estado junto a «Guardar declaración» con los campos sin clasificar. Nombra hasta
+ * tres, por ejemplo «la acción de 5.3», y cuenta el resto («y 9 campos más»), porque el lector de pantalla la vuelve a leer entera
+ * en cada cambio y con seis PI y nada marcado serían doce campos.
+ */
 export function textoDeLoQueFalta(campos: readonly string[]): string {
-  const lista = campos.length > 1 ? `${campos.slice(0, -1).join(", ")} y ${campos[campos.length - 1]}` : campos[0];
-  return `Falta clasificar ${lista}.`;
+  if (campos.length <= CAMPOS_NOMBRADOS) {
+    const lista = campos.length > 1 ? `${campos.slice(0, -1).join(", ")} y ${campos[campos.length - 1]}` : campos[0];
+    return `Falta clasificar ${lista}.`;
+  }
+  const resto = campos.length - CAMPOS_NOMBRADOS;
+  return `Falta clasificar ${campos.slice(0, CAMPOS_NOMBRADOS).join(", ")} y ${resto} ${resto === 1 ? "campo" : "campos"} más.`;
 }
 
 /**
