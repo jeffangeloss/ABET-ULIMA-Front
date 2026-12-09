@@ -47,7 +47,7 @@ En local, `scripts/api_local.sh --sin-https` del Back define `ABET_COOKIE_SIN_SE
 | 19 | GET | `/api/resumen-curso/r17.zip?periodo=2026-1&asignatura=5643` | Sí | 200 | Entrega a la coordinación, en un solo .zip, el R-17 de cada sección del curso con su R-17 listo, sección 18 (propuesta hasta su código) | US-109 y US-110 (spec 012) | BR-R17-15 y BR-R17-16 (propuestas) | spec 012 |
 | 20 | GET | `/api/resumen-curso?periodo=2026-1&asignatura=5643` | Sí | 200 | Devuelve a la coordinación las cifras del curso y de cada sección por PI, sección 16 (propuesta hasta su código) | US-91 (spec 009) | BR-RESULTADOS-12 a BR-RESULTADOS-14 y BR-ACCESO-13 | spec 009 |
 | 21 | GET | `/api/resumen-curso/cursos?periodo=2026-1` | Sí | 200 | Devuelve a la coordinación los cursos con plan en el periodo dentro de su alcance, sección 16 (propuesta) | US-93 (spec 009) | BR-RESULTADOS-12 y BR-ACCESO-13 | spec 009 |
-| 22 | GET | `/api/resumen-curso/r18.xlsx?periodo=2026-2&asignatura=450002` | Sí | 200 | Entrega a la coordinación el R-18 propuesto de un curso en un libro de cinco hojas, sección 19 (propuesta hasta su código) | US-129 a US-132 y US-142 (spec 016) | BR-R18-01 a BR-R18-07 (propuestas) y BR-ACCESO-12 | spec 016 |
+| 22 | GET | `/api/resumen-curso/r18.xlsx?periodo=2026-2&asignatura=450002` | Sí | 200 | Entrega a la coordinación el R-18 propuesto de un curso en un libro de seis hojas desde la spec 017 (cinco en la spec 016), sección 19 (propuesta hasta su código) | US-129 a US-132 y US-142 (spec 016) | BR-R18-01 a BR-R18-07 (propuestas) y BR-ACCESO-12 | spec 016 |
 
 ## 3. Convenciones
 
@@ -1213,7 +1213,7 @@ Reglas y por qué existen.
 
 | # | Método | Ruta | Sesión | Éxito | Qué hace | Historia | Reglas | Cambio |
 |---|---|---|---|---|---|---|---|---|
-| 22 | GET | `/api/resumen-curso/r18.xlsx?periodo=2026-2&asignatura=450002` | Sí | 200 | Entrega a la coordinación el R-18 propuesto de un curso en un libro de cinco hojas | US-129 a US-132 y US-142 | BR-R18-01 a BR-R18-07 | nueva (propuesta) |
+| 22 | GET | `/api/resumen-curso/r18.xlsx?periodo=2026-2&asignatura=450002` | Sí | 200 | Entrega a la coordinación el R-18 propuesto de un curso en un libro de seis hojas desde la spec 017 (cinco en la spec 016) | US-129 a US-132 y US-142 | BR-R18-01 a BR-R18-07 | nueva (propuesta) |
 | 4 | GET | `/api/secciones?periodo=2026-2` | Sí | 200 | Suma a cada sección el booleano `puede_subir` | US-135 | BR-ACCESO-17 | aditivo (propuesta) |
 
 La ruta 22 existe porque la coordinación necesita llevar a la reunión de mejora las cifras de todas las secciones de un curso sin armarlas a mano, y porque «Solo coordinación» fue la respuesta de Jefferson a quién la descarga. Las rutas 7, 19 y 20 no cambian de forma, de código ni de mensajes.
@@ -1235,7 +1235,7 @@ Cache-Control: no-store
 X-Content-Type-Options: nosniff
 
 // Hojas del libro, en orden
-Curso · Indicadores del curso · Por sección · Acciones de mejora · Constancia
+Curso · Indicadores del curso · Por sección · Acciones de mejora · Síntesis por PI · Constancia
 ```
 
 Reglas y por qué existen.
@@ -1243,6 +1243,7 @@ Reglas y por qué existen.
 - La celda A1 de cada hoja dice «PROPUESTA. Este formato no es la plantilla oficial del R-18 de la carrera.», las cabeceras de cada tabla empiezan en la fila 2 o más abajo, y el título y el asunto del libro dicen «R-18 propuesto». El nombre del archivo termina en `_PROPUESTA` para que nadie lo confunda con el formato oficial.
 - «Curso» trae el documento, la carrera, el periodo, el código y el nombre de la asignatura, las secciones del curso y las que tienen carga publicada, si los indicadores son provisionales y la hora de generación en Lima. «Indicadores del curso» trae una fila por PI con los niveles 1 a 4, los sin evidencia, el total, los calificados, los logrados, el logro sobre calificados, si está en la meta y los conteos de secciones en la meta, debajo de la meta y sin dato. «Por sección» trae lo mismo por PI y sección, con la sección sin carga publicada y sus cifras vacías. Una cifra nula queda como celda vacía y nunca como 0.
 - «Acciones de mejora» copia, de la declaración vigente de cada carga, el tipo, la causa, la acción, el logro y la meta declarados, el semáforo y la fecha. No lee el borrador y no trae quién declaró ni responsable, plazo o estado. «Constancia» dice de qué carga sale cada sección incluida, su carrera y su conjunto de reglas, y el motivo de cada sección omitida, `SIN_CARGA_PUBLICADA` o `DECLARACION_PENDIENTE`.
+- Cambio del 2026-12-08 (spec 017, propuesta). El libro pasa a seis hojas, con «Síntesis por PI» entre «Acciones de mejora» y «Constancia», y «Acciones de mejora» pasa a trece columnas con «Categorías de la causa» y «Categorías de la acción» al final. La enmienda fechada de la spec 016 del Back llega con su tarea T012, antes del primer código de la 017, y mientras tanto las reglas del libro son BR-R18-02, BR-R18-04 y BR-R18-08 a BR-R18-15 de `specs/features/r18/r18.spec.md`. Donde esta sección dice cinco hojas o once columnas, rige la cifra de la 017.
 - El libro no lleva códigos de estudiante, correos ni nombres de profesores. La causa y la acción se copian tal como las declara el profesor, bajo BR-MEJORA-10.
 - La ruta lee en una sola transacción de solo lectura con aislamiento REPEATABLE READ, no escribe en la base y no necesita migraciones. Cada descarga deja una línea de registro `abet.api` con `evento=descarga_r18`, `usuario_id`, `periodo`, `asignatura` y las secciones incluidas y omitidas, sin correos ni nombres.
 - El navegador la pide con `fetch` y credenciales y lee el nombre del archivo en `Content-Disposition` solo si cumple el patrón `[A-Za-z0-9][A-Za-z0-9._-]{0,120}.xlsx`. Si no lo cumple, guarda el archivo como `R018_{asignatura}_{periodo}_PROPUESTA.xlsx`. Una navegación directa no muestra el `detail` de un 409, por eso P8 no usa un enlace. Un 200 cuyo tipo no sea un libro de Excel no se guarda como archivo.
@@ -1410,7 +1411,7 @@ El cuerpo sigue cerrado. Cada elemento de `indicadores` admite ahora estas clave
 }
 ```
 
-Respuesta 200 sin cambios, `{ "version": 4, "actualizado_en": "..." }`. Las categorías se guardan con el texto bajo la misma versión, y el 409 de otra pestaña devuelve el borrador con sus categorías.
+Respuesta 200 sin cambios, `{ "version": 4, "actualizado_en": "..." }`. Las categorías se guardan con el texto bajo la misma versión, y el 409 de otra pestaña devuelve el borrador con sus categorías. Un cliente que no encuentra la clave `categorias` en la ruta 14 no envía `categorias_causa` ni `categorias_accion`, ni siquiera como arreglos vacíos, porque un Back anterior rechaza esas claves con 422 «El cuerpo trae claves que esta ruta no admite.».
 
 Errores, en el orden en que se evalúan. Los marcados con «nuevo» son de la spec 017.
 
@@ -1460,9 +1461,9 @@ Errores, en el orden en que se evalúan.
 | 2 | 422 | Cuerpo mal formado o con claves ajenas | Los dos mensajes de la sección 13.5 |
 | 3 | 409 | La carga no está publicada | «La carga no está publicada y no admite causas ni acciones.» (propuesta) |
 | 4 | 409 | El conjunto de reglas no define la meta o el nivel esperado | «El conjunto de reglas no define la meta o el nivel esperado. La declaración espera a la Coordinación.» (propuesta) |
-| 5 | 422 | No hay borrador, o falta un texto | «Complete la causa y la acción de cada indicador.» (propuesta) |
+| 5 | 422 | No existe borrador | «Complete la causa y la acción de cada indicador.» (propuesta) |
 | 6 | 409 | El borrador cambió después de este guardado | «El borrador cambió después de este guardado. Guarde otra vez antes de declarar.» (propuesta) |
-| 7 | 422 | Un indicador con calificados trae un texto en blanco | «Complete la causa y la acción de cada indicador.» (propuesta) |
+| 7 | 422 | Un indicador con calificados trae la causa o la acción ausente o en blanco | «Complete la causa y la acción de cada indicador.» (propuesta) |
 | 8 | 422 | Con `EXIGIR_CLASIFICACION` igual a 1, algún indicador con calificados trae una de las dos listas vacías. Con la variable en 0, un indicador trae una lista llena y la otra vacía, y los dos campos vacíos se aceptan (nuevo, sin código) | «Clasifique la causa y la acción de cada indicador con al menos una categoría.» (propuesta) |
 | 9 | 422 | Una causa o una acción de más de 800 caracteres, con un carácter de control o con códigos o correos, evaluadas en ese orden | Los tres mensajes de la sección 13.5 |
 | 10 | 422 | El análisis no cabe en las celdas del R-17 | «El análisis no cabe en el R-17. Acorte la causa o la acción de algún indicador.» (propuesta) |
@@ -1477,7 +1478,7 @@ Reglas y por qué existen.
 
 ### 20.6 Lo que esta sección no cubre
 
-1. **El libro de la ruta 22.** Su forma de respuesta no cambia, pero el libro pasa a 6 hojas, con «Síntesis por PI» entre «Acciones de mejora» y «Constancia», y «Acciones de mejora» suma al final las columnas «Categorías de la causa» y «Categorías de la acción». Su contrato de archivo vive en la spec viva `r18` del Back (BR-R18-08 a BR-R18-15) y la sección 19.2 no lo describe todavía.
+1. **El libro de la ruta 22.** Su forma de respuesta no cambia, pero el libro pasa a 6 hojas, con «Síntesis por PI» entre «Acciones de mejora» y «Constancia», y «Acciones de mejora» suma al final las columnas «Categorías de la causa» y «Categorías de la acción». El cambio fechado a seis hojas y trece columnas está en las filas de la ruta 22 y en la sección 19. Su contrato de archivo vive en la spec viva `r18` del Back (BR-R18-08 a BR-R18-15) y la sección 19.2 no lo describe todavía.
 2. **Un detalle escrito por categoría, el rechazo de textos de relleno y una causa opcional en la buena práctica** (D-81 y D-82).
 3. **Guardar la síntesis del coordinador en la aplicación** (D-80).
-4. **El código de las tres rutas**, que construyen T030 a T039 del Back y T050 a T056 del Front. Hasta entonces las pruebas del Front usan la API simulada.
+4. **El código de las tres rutas**, que construyen T030 a T035 del Back y T050 a T055 del Front. Hasta entonces las pruebas del Front usan la API simulada.
