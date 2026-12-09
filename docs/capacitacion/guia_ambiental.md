@@ -74,10 +74,10 @@ La sección «Cómo va su sección» trae una tarjeta por cada PI del plan. Cada
 El análisis se declara antes de descargar el R-17. El sistema arma el R-17 con la causa probable y la acción de mejora de cada PI, así que, mientras falta la declaración, el botón de descarga aparece deshabilitado y la pantalla dice «El R-17 se habilita cuando registre y declare la causa y la acción de cada indicador.».
 
 1. En «Análisis por indicador» se escribe un texto en los dos campos de cada PI. En un PI que no llegó a la meta, los campos son «Causa probable» y «Acción de mejora». En un PI que llegó a la meta, son «Causa del logro» y «Buena práctica que conviene mantener o compartir». Un PI sin notas no pide texto.
-2. Cada campo admite hasta 800 caracteres. El sistema rechaza los correos y los números de exactamente 8 cifras seguidas. Se pulsa «Guardar declaración».
+2. Cada campo admite hasta 800 caracteres con cuatro PI o menos, 748 con cinco y 561 con seis, y el contador de cada campo cuenta contra el tope de la carga. Con menos de 800, una línea de ayuda dice cuántos indicadores tiene la carga y cuántos caracteres admite cada campo. Cada salto de línea ocupa un renglón del R-17. El sistema rechaza los correos y los números de exactamente 8 cifras seguidas. Se pulsa «Guardar declaración».
 3. Se pulsa «Descargar R-17». El archivo se guarda en la carpeta de descargas del navegador, sin salir de la pantalla.
 
-Si el análisis no cabe en los recuadros A y B, la pantalla dice «El análisis no cabe en el R-17. Acorte la causa o la acción de algún indicador.». Si a un PI con notas le falta la meta o el nivel esperado, la pantalla muestra el mensaje «El conjunto de reglas no define la meta o el nivel esperado. La declaración espera a la Coordinación.».
+Si el análisis no cabe en los recuadros A y B, la pantalla dice «El análisis no cabe en el R-17.» y añade cuántos indicadores tiene la carga y cuántos caracteres admite cada campo, para acortar la causa o la acción de algún indicador. Si a un PI con notas le falta la meta o el nivel esperado, la pantalla muestra el mensaje «El conjunto de reglas no define la meta o el nivel esperado. La declaración espera a la Coordinación.».
 
 Si la carga publicada reemplaza a otra, la nueva recupera como borrador los textos de la declaración anterior o, si no hay declaración, los de su borrador. Solo recupera los textos de los PI que también requieren análisis en la carga nueva. Se revisa ese borrador y se pulsa «Guardar declaración» para habilitar el R-17 de la carga nueva.
 

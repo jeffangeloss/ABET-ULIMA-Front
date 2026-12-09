@@ -1,12 +1,18 @@
 // Spec 005. Textos y reglas de P4 que no calculan nada de la API. El semáforo, el hallazgo y el tipo de cada PI llegan
 // decididos de la ruta 13, y aquí solo se eligen sus palabras (contrato, sección 13, y frontend.md, sección 10.2).
 import { meta } from "./formato";
-import type { IndicadorDeCarga, Semaforo, TipoRegistro } from "./tipos";
+import type { IndicadorDeCarga, Mejora, Semaforo, TipoRegistro } from "./tipos";
 
-/** J-39. Tope de cada causa y de cada acción, en puntos de código, el mismo que cuenta el Back. */
+/** J-39. Tope de cada causa y de cada acción, en puntos de código, el mismo que cuenta el Back. Solo respalda al tope de la respuesta. */
 export const TOPE_DE_CARACTERES = 800;
 
-export const MSG_TOPE = "Cada campo admite hasta 800 caracteres.";
+/** El tope por campo de la ruta 14, que baja de 800 con más de cuatro PI, o el respaldo si la respuesta no lo trae. */
+export const topeDe = (mejora: Mejora): number => mejora.tope_por_campo ?? TOPE_DE_CARACTERES;
+
+export const msgTope = (tope: number) => `Cada campo admite hasta ${tope} caracteres.`;
+/** La ayuda de P4 cuando el R-17 admite menos de 800 caracteres por campo, con n los PI de la carga. */
+export const ayudaDelTope = (n: number, tope: number) =>
+  `Con ${n} indicadores, el R-17 admite hasta ${tope} caracteres por campo. Cada salto de línea ocupa un renglón.`;
 export const MSG_GUARDANDO = "Guardando…";
 export const MSG_NO_GUARDO = "No se pudo guardar el borrador. Su texto sigue en pantalla.";
 /** Ronda 2, h10. Tras declarar, el texto corregido queda en el borrador y el R-17 sigue con la declaración anterior (D-37). */
