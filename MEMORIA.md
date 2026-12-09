@@ -13,9 +13,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-09
-- **Rama de trabajo**: `docs/018-activacion-por-enlace` desde `develop` (ac36a4d, con la versión 0.6.0 y las P2 de la spec 017 fusionadas)
+- **Rama de trabajo**: `chore/licencia-mit` desde `develop`, en la copia `wt/front-licencia`, con su PR hacia `develop`
 - **Versión publicada**: 0.6.0, con el tag `v0.6.0` en `main` (0b6a6ff), en Production desde el 2026-12-09 a las 02:23 (Lima), con el Back 0.6.0 (2947dfa).
-- **Último cambio**: la documentación de la spec 018, la activación de la cuenta por enlace personal (entrada del 2026-12-09 13:43), con las rutas 26 y 27 en la sección 21 del contrato, P11 «Activar cuenta» en la sección 18 de la arquitectura y ADR-014. Antes: el número de versión 0.6.0, con las P2 de la spec 017 (entrada del 2026-12-09 01:55).
+- **Último cambio**: la licencia MIT del repositorio (entrada del 2026-12-09 16:48). Antes: la documentación de la spec 018, la activación de la cuenta por enlace personal (entrada del 2026-12-09 13:43), con las rutas 26 y 27 en la sección 21 del contrato, P11 «Activar cuenta» en la sección 18 de la arquitectura y ADR-014.
 - **En curso**: la spec 018 como propuesta, solo documentos, que se aprueba con la fusión de su PR a `develop` (pedido de Jefferson del 2026-12-09 por la sesión madre: trabajo autónomo).
 - **Siguiente paso**: después de fusionar la spec 018, la sección de MASTER.md para P11, la pantalla P11 con sus pruebas, el texto nuevo de P1, las cabeceras de `vercel.json` y el humo en local, en `feat/018-activacion-por-enlace`, y la versión 0.7.0 después del Back.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-09 16:48 (Lima) · chore/licencia-mit · Licencia MIT del repositorio
+- Quién: Claude Code (Opus), a pedido de Jefferson, sin subagentes.
+- Qué cambió: `LICENSE` nuevo, con el texto estándar de la licencia MIT y «Copyright (c) 2026 Jefferson Sanchez». El mismo archivo entra en `jeffangeloss/ABET-ULIMA-Back`. No cambia código, configuración ni datos.
+- Por qué: pedido de Jefferson del 2026-12-09 («hazlo»), para postular a Claude for Open Source, cuyos términos piden al menos un proyecto con una licencia aprobada por la OSI. Hasta hoy el repositorio era público sin licencia, así que nadie tenía permiso de reutilizar el código.
+- Lo que debe hacer, cómo se probó: `LICENSE` queda en la raíz de `develop`, la rama por defecto, donde GitHub detecta la licencia. Después de la fusión, `gh api repos/jeffangeloss/ABET-ULIMA-Front --jq .license.spdx_id` debe dar `MIT`.
+- Lo que no debe hacer, cómo se probó: `git diff --stat origin/develop` muestra solo `LICENSE`, `MEMORIA.md` y `CHANGELOG.md`. Ninguna corrida tocó Neon, Preview, Production ni localhost:5432, y lo que ven los profesores de Química en la vista previa no cambia.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, `CHANGELOG.md` y el PR hacia `develop`.
+- Pendiente y siguiente paso: ninguno por este cambio; la licencia llega a `main` con la versión siguiente.
 
 ### 2026-12-09 13:43 (Lima) · docs/018-activacion-por-enlace · Documentación de la spec 018, activación de la cuenta por enlace
 - Quién: Claude Code (Sonnet), redactor, por encargo del líder (Opus), que entrega la síntesis de la auditoría de la spec 018 (`sintesis.md` del 2026-12-09, con `contexto.md` y `critico.md`, fuera de git). La prosa pasó por `redaccion-ieee-q1`. El redactor comprobó el texto contra la síntesis con los comandos de abajo, y la revisión del líder queda pendiente. Sin otros subagentes.
