@@ -4,6 +4,8 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+## [0.4.5] - 2026-12-08
+
 ### Corregido
 
 - P4 «Análisis por indicador» cuenta los caracteres de cada campo y bloquea el guardado contra el `tope_por_campo` de la ruta 14, que baja a 561 con seis PI y a 748 con cinco, y con menos de 800 explica en una línea cuántos indicadores hay y que cada salto de línea ocupa un renglón. Sin el campo cuenta contra 800. El contrato (13.3 y 13.5), la arquitectura del Front, el MASTER.md y la guía de Ambiental lo dicen.
