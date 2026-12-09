@@ -1,7 +1,7 @@
 // Spec 005. Textos y reglas de P4 que no calculan nada de la API. El semáforo, el hallazgo y el tipo de cada PI llegan
 // decididos de la ruta 13, y aquí solo se eligen sus palabras (contrato, sección 13, y frontend.md, sección 10.2).
 import { meta } from "./formato";
-import type { IndicadorDeCarga, Mejora, Semaforo, TipoRegistro } from "./tipos";
+import type { Categoria, CodigoCategoria, IndicadorDeCarga, Mejora, Semaforo, TipoRegistro } from "./tipos";
 
 /** J-39. Tope de cada causa y de cada acción, en puntos de código, el mismo que cuenta el Back. Solo respalda al tope de la respuesta. */
 export const TOPE_DE_CARACTERES = 800;
@@ -19,9 +19,23 @@ export const MSG_NO_GUARDO = "No se pudo guardar el borrador. Su texto sigue en 
 export const MSG_SIN_DECLARAR = "Tiene cambios sin declarar. El R-17 sale con la declaración anterior hasta que pulse Guardar declaración.";
 export const NOTA_DATOS = "No escriba nombres, códigos ni correos de estudiantes.";
 export const NOTA_RECUADROS = "Sus textos van a los recuadros A y B del R-17.";
+/** Spec 017, US-149. El aviso al profesor cuya declaración vigente se hizo sin categorías, y la insignia de cada PI sin ellas. */
+export const MSG_SIN_CLASIFICACION = "Su declaración no tiene clasificación. Clasifique y declare de nuevo.";
+export const SIN_CLASIFICAR = "Sin clasificar";
 export const SIN_DECLARAR_COORDINADOR = "El profesor todavía no declara el análisis por indicador.";
 export const R17_PROFESOR = "El R-17 se habilita cuando registre y declare la causa y la acción de cada indicador.";
 export const R17_COORDINADOR = "El R-17 se habilita cuando el profesor de la sección declare el análisis por indicador.";
+
+/** Spec 017. Las categorías sin repetir y en el orden del catálogo, como las guarda y las devuelve la ruta 15. */
+export function enOrdenDelCatalogo(codigos: readonly CodigoCategoria[], catalogo: readonly Categoria[]): CodigoCategoria[] {
+  return catalogo.map((c) => c.codigo).filter((codigo) => codigos.includes(codigo));
+}
+
+/** Spec 017, US-148. Lo que dice el texto junto a «Guardar declaración» con los campos sin clasificar, por ejemplo «la acción de 5.3». */
+export function textoDeLoQueFalta(campos: readonly string[]): string {
+  const lista = campos.length > 1 ? `${campos.slice(0, -1).join(", ")} y ${campos[campos.length - 1]}` : campos[0];
+  return `Falta clasificar ${lista}.`;
+}
 
 /**
  * Cuenta como el Back (AD-10). Normaliza a NFC, cambia \r\n por \n y cuenta puntos de código, de modo que un emoji vale
