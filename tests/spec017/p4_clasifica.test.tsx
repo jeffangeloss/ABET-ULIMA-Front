@@ -89,6 +89,14 @@ describe("US-148 · P4 muestra las casillas de categoría con su ayuda y exige c
     expect(puts(llamadas)[1].indicadores[0].categorias_accion).toEqual(["METODOLOGIA"]);
   });
 
+  it("La región de estado reserva el alto de una línea, para que «Guardando…» no desplace el clic de la casilla siguiente", async () => {
+    montar();
+    const region = await analisis();
+    const estado = region.querySelector("[aria-live=polite]");
+    expect(estado).toHaveClass("min-h-5");
+    expect(estado).toBeEmptyDOMElement();
+  });
+
   it("Mover el foco de una casilla a otra del mismo grupo no guarda, y salir del grupo sí", async () => {
     const { llamadas } = montar({ rutas: { "PUT /api/cargas/7/mejora/borrador": json(200, GUARDADO) } });
     const u = userEvent.setup();

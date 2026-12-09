@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync } from "nod
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { inflateRawSync } from "node:zlib";
-import { ARCHIVO_CLAVES, capturar, celdasDelLibro, ingresar, omitirProteccion, todasLasCeldas } from "./comun";
+import { ARCHIVO_CLAVES, capturar, celdasDelLibro, clasificarTodo, ingresar, omitirProteccion, todasLasCeldas } from "./comun";
 
 // Humo de P7 «Avance del registro del curso» con la descarga del .zip de los R-17 (spec 012, T050, US-112), con el escenario
 // @playwright «El humo descarga el .zip desde P7» de pantalla_zip_en_p7.feature del Back. Corre contra la API local de
@@ -105,6 +105,8 @@ async function subirYDeclarar(page: Page, correo: string, seccion: string) {
   const analisis = page.getByRole("region", { name: "Análisis por indicador" });
   const bloques = analisis.locator("[data-pi]");
   expect(await bloques.count(), "bloques de PI de la carga").toBeGreaterThan(0);
+  // Spec 017, T054. Una categoría en la causa y otra en la acción de cada PI, antes de los textos.
+  await clasificarTodo(analisis);
   for (let i = 0; i < (await bloques.count()); i++) {
     await bloques.nth(i).getByLabel("Causa probable").fill(TEXTOS.causa);
     await bloques.nth(i).getByLabel("Acción de mejora").fill(TEXTOS.accion);

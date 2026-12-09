@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { simularApi, type Clasificacion } from "./api_simulada";
+import { clasificarTodo, declararSiHaceFalta } from "./comun";
 
 // Escenario @playwright de US-148 en specs/017-clasificacion-y-sintesis/aceptacion/p4_clasifica.feature del Back (T052 y
 // T064). La API es la simulada de e2e/api_simulada.ts con datos inventados, así que basta el Front de Vite que levanta
@@ -121,3 +122,34 @@ for (const ancho of ANCHOS) {
     });
   });
 }
+
+test.describe("US-148 · Los humos que declaran marcan una categoría en cada campo", () => {
+  test("clasificarTodo marca una categoría en la causa y otra en la acción de cada PI, y declararSiHaceFalta declara", async ({ page }) => {
+    const cuerpos: unknown[] = [];
+    const { api, region } = await abrirP4(page, "vacia", 1100);
+    page.on("request", (r) => r.method() === "PUT" && cuerpos.push(r.postDataJSON()));
+    await clasificarTodo(region);
+    const causa = region.getByRole("group", { name: "Categorías de la causa de 6.1" });
+    const accion = region.getByRole("group", { name: "Categorías de la acción de 6.1" });
+    await expect(causa.getByRole("checkbox", { name: "Alumnos" })).toBeChecked();
+    await expect(causa.getByRole("checkbox", { checked: true })).toHaveCount(1);
+    await expect(accion.getByRole("checkbox", { name: "Metodología" })).toBeChecked();
+    await expect(accion.getByRole("checkbox", { checked: true })).toHaveCount(1);
+    await declararSiHaceFalta(page);
+    await expect(region.getByText(/^Declarado el \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/)).toBeVisible();
+    expect(cuerpos.length, "guardados antes de declarar").toBeGreaterThan(0);
+    expect(cuerpos.at(-1)).toMatchObject({ indicadores: [{ pi: "6.1", categorias_causa: ["ALUMNOS"], categorias_accion: ["METODOLOGIA"] }] });
+    expect(api.sinRespuesta).toEqual([]);
+  });
+
+  test("con un Back anterior a la 017 clasificarTodo no hace nada y el PUT no trae categorías", async ({ page }) => {
+    const cuerpos: unknown[] = [];
+    const { api, region } = await abrirP4(page, "anterior", 1100);
+    page.on("request", (r) => r.method() === "PUT" && cuerpos.push(r.postDataJSON()));
+    await clasificarTodo(region);
+    await expect(region.getByRole("checkbox")).toHaveCount(0);
+    await declararSiHaceFalta(page);
+    expect(JSON.stringify(cuerpos)).not.toContain("categorias");
+    expect(api.sinRespuesta).toEqual([]);
+  });
+});

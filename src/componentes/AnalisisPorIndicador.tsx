@@ -550,7 +550,8 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
       {tope < TOPE_DE_CARACTERES && (
         <p className="my-2 max-w-prose text-sm text-tinta-suave">{ayudaDelTope(datos.indicadores.length, tope)}</p>
       )}
-      <div aria-live="polite" className="text-sm text-tinta-suave">
+      {/* Con el alto de una línea reservado, «Guardando…» no empuja los controles de abajo entre el mousedown y el mouseup del clic que sacó el foco del campo. */}
+      <div aria-live="polite" className="min-h-5 text-sm text-tinta-suave">
         {guardado.tipo === "guardando" && <p>{MSG_GUARDANDO}</p>}
         {guardado.tipo === "guardado" && <p>Borrador guardado a las {guardado.hora}</p>}
       </div>

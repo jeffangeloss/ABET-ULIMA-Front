@@ -5,6 +5,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Textos } from "../../src/componentes/AnalisisPorIndicador";
 import { ResultadoCarga } from "../../src/pantallas/ResultadoCarga";
 import type { Constancia, CuerpoBorrador, IndicadoresCarga, Mejora, Rol } from "../../src/servicios/tipos";
 import { json, simularApi, type Respuesta } from "../ayudas";
@@ -31,8 +32,8 @@ interface Opciones {
   mejora?: Mejora;
   rol?: Rol;
   rutas?: Record<string, Ruta>;
-  alVerCarga?: (cargaId: number, textos?: Record<string, { causa: string; accion: string }>) => void;
-  textosTraidos?: Record<string, { causa: string; accion: string }>;
+  alVerCarga?: (cargaId: number, textos?: Textos) => void;
+  textosTraidos?: Textos;
 }
 
 /** P4 de la carga de la 412 (carga 9) o de la 410 (carga 7), con las rutas 13 y 14 simuladas. */

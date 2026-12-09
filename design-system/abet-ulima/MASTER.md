@@ -112,6 +112,8 @@ Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`, con una
 | Bloque de lo declarado | Description list pequeña, en dos filas, «Causa» y «Acción», bajo el hallazgo del PI | En edición muestra lo que la declaración vigente dice, que puede diferir de las casillas, que muestran el borrador. En lectura para la coordinación va entre el hallazgo y los textos. Sin la clave de las listas en la declaración, el bloque no existe |
 | Aviso de la declaración sin clasificar | `Mensaje tipo="aviso"`, una vez por pantalla, antes de los bloques | Dice «Su declaración no tiene clasificación. Clasifique y declare de nuevo.» y solo lo ve quien puede editar la sección. La coordinación ve «Sin clasificar» en cada PI y no ve el aviso, porque no puede declarar. Convive con el aviso de cambios sin declarar, que dice otra cosa |
 
+La región de estado de P4, la que dice «Guardando…» y «Borrador guardado», reserva el alto de una línea (`min-h-5`) aunque esté vacía, porque el guardado sale al sacar el foco de un grupo y, sin ese alto, el mensaje empujaba los controles de abajo entre el mousedown y el mouseup del clic siguiente, que no cambiaba la casilla.
+
 A 375 px los grupos se apilan, las insignias bajan de renglón entre una y otra y la página no se desplaza a lo ancho. A 1100 px las casillas van en dos columnas dentro del ancho de la tarjeta y la ayuda se lee sin recortes.
 
 ## 4. Lo que no se hace
