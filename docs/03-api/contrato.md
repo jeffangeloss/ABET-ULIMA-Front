@@ -1,7 +1,7 @@
 # Contrato de la API
 
 > **Cambio del 2026-12-08 (tope por campo del R-17, Back y Front de `fix/cabida-r17`).** La sección 13.3 suma a la ruta 14 el entero `tope_por_campo`, los caracteres por campo que siempre caben en el R-17 con los PI de la carga (561 con 6 PI con calificaciones, 748 con 5 y 800 con 4 o menos, y un escalón menos cuando un PI sin calificaciones ocupa su línea), y la sección 13.5 cambia el mensaje del 422 NO_CABE para que diga cuántos indicadores hay y cuántos caracteres admite cada campo. P4 cuenta contra ese tope y, si falta el campo, contra 800. Ninguna otra ruta, camino ni código de error cambia. Los textos marcados «(propuesta)» siguen como propuestas.
-> **Cambio del 2026-12-08 (T013 de la spec 017 del Back, propuesta pendiente de la aprobación de Jefferson, T003).** La sección 20 suma a las rutas 14, 15 y 16 la clasificación de la causa y de la acción de cada indicador en cuatro categorías (Contenido, Metodología, Alumnos y Articulación curricular), con claves aditivas, antes de su código en la rama `feat/017-clasificacion-y-sintesis` del Back y del Front. No nace ninguna ruta, y las secciones 13.3, 13.4 y 13.5 llevan su cambio fechado. La ruta 22 conserva su forma, pero su libro pasa a seis hojas (sección 20.6). La comprobación de la sección 10 suma los escenarios de la spec 017. Los textos marcados «(propuesta)» siguen como propuestas.
+> **Cambio del 2026-12-08 (T013 de la spec 017 del Back, propuesta pendiente de la aprobación de Jefferson, T003).** La sección 20 suma a las rutas 14, 15 y 16 la clasificación de la causa y de la acción de cada indicador en cuatro categorías (Contenido, Metodología, Alumnos y Articulación curricular), con claves aditivas y con las decisiones D-77 a D-82, J-115 a J-120 y AD-194 a AD-203 de esa spec en su valor provisional, antes de su código en la rama `feat/017-clasificacion-y-sintesis` del Back y del Front. No nace ninguna ruta, y las secciones 13.3, 13.4 y 13.5 llevan su cambio fechado. La ruta 22 conserva su forma, pero su libro pasa a seis hojas (sección 20.6). La comprobación de la sección 10 suma los escenarios de la spec 017. Los textos marcados «(propuesta)» siguen como propuestas.
 
 > **Cambio del 2026-12-07 (T014 de la spec 016 del Back, propuesta pendiente de la aprobación de Jefferson, T003).** La sección 19 fija la ruta 22, `GET /api/resumen-curso/r18.xlsx`, que entrega a la coordinación el R-18 propuesto de un curso, y el campo aditivo `puede_subir` de la ruta 4, antes de su código en la rama `feat/016-r18-y-doble-rol` del Back y del Front. La tabla de la sección 2 suma la ruta 22 y la comprobación de la sección 10 suma los escenarios de la spec 016. Ninguna otra ruta cambia de forma, de código ni de mensajes, y la ruta 5 conserva su forma y sus mensajes, pero acepta desde la spec 016 a la coordinación que dicta la sección (sección 6, ruta 5). Los textos marcados «(propuesta)» siguen como propuestas.
 
@@ -1312,7 +1312,7 @@ Reglas y por qué existen.
 
 ## 20. Rutas de la spec 017, clasificación de causas y acciones por categoría
 
-> **Contrato del 2026-12-08 (T013 de la spec 017 del Back, propuesta pendiente de la aprobación de Jefferson).** Esta sección traslada los cambios aditivos de las rutas 14 a 16 de la spec 017 del Back (`specs/017-clasificacion-y-sintesis/`, US-143 a US-147, con AD-194 a AD-203, D-77 a D-80 y J-115 a J-118 en su valor provisional) antes de su código. Sus reglas serán BR-MEJORA-17 a BR-MEJORA-21 y BR-MEJORA-23 de `specs/features/mejora/mejora.spec.md`, todas propuestas. Los ejemplos usan solo datos inventados.
+> **Contrato del 2026-12-08 (T013 de la spec 017 del Back, propuesta pendiente de la aprobación de Jefferson).** Esta sección traslada los cambios aditivos de las rutas 14 a 16 de la spec 017 del Back (`specs/017-clasificacion-y-sintesis/`, US-143 a US-147, con AD-194 a AD-203, D-77 a D-82 y J-115 a J-120 en su valor provisional) antes de su código. Las rutas 14 a 16 dependen de J-119 (la variable `EXIGIR_CLASIFICACION` en dos pasos) y de J-120 (la herencia del reemplazo con cambio de tipo). Sus reglas serán BR-MEJORA-17 a BR-MEJORA-21, BR-MEJORA-23 y BR-MEJORA-24 de `specs/features/mejora/mejora.spec.md`, todas propuestas. Los ejemplos usan solo datos inventados.
 
 ### 20.1 Resumen
 
@@ -1324,7 +1324,7 @@ No nace ninguna ruta. Las rutas 14, 15 y 16 de la sección 13 suman las categor�
 | 15 | `PUT /api/cargas/{carga_id}/mejora/borrador` | Las claves opcionales `categorias_causa` y `categorias_accion` en cada elemento de `indicadores`, y dos 422 nuevos | US-145 | BR-MEJORA-19 | aditivo (propuesta) |
 | 16 | `POST /api/cargas/{carga_id}/mejora/declaracion` | Las dos listas en cada elemento de la respuesta 201, y un 422 nuevo que depende de `EXIGIR_CLASIFICACION` | US-146 | BR-MEJORA-20 y BR-MEJORA-23 | aditivo (propuesta) |
 
-La clasificación existe porque la coordinación necesita contar cuántas causas y acciones de un curso son de contenido, de metodología, de los alumnos o de articulación curricular sin leer cada texto. El profesor la marca en la misma pantalla donde escribe la causa y la acción (P4).
+La clasificación existe porque la coordinación necesita contar cuántas causas y acciones de un curso son de contenido, de metodología, de los alumnos o de articulación curricular sin leer cada texto. El profesor la marca en la misma pantalla donde escribe la causa y la acción, la pantalla P4, «Análisis por indicador».
 
 ### 20.2 El catálogo
 
@@ -1337,7 +1337,7 @@ Cuatro categorías, en este orden fijo, iguales para toda carga y para todo rol.
 | `ALUMNOS` | Alumnos | Asistencia, motivación, involucramiento y responsabilidad, y dificultades para aplicar conocimientos y habilidades cognitivas, técnicas y comunicativas. Por ejemplo, inasistencia, baja motivación, comprensión lectora o capacidad de análisis. Describa el grupo, sin nombres, códigos ni correos de estudiantes. |
 | `ARTICULACION_CURRICULAR` | Articulación curricular | Alineamiento entre asignaturas y dominio de las competencias que el curso supone aprendidas antes. Por ejemplo, el manejo de un software o de una técnica que el curso da por sabida. Describa el grupo, sin nombres, códigos ni correos de estudiantes. |
 
-### 20.3 `GET /api/cargas/{carga_id}/mejora`: las categorías de la declaración y del borrador
+### 20.3 `GET /api/cargas/{carga_id}/mejora`, las categorías de la declaración y del borrador
 
 Sin cuerpo y con el mismo alcance de la sección 13.3. La respuesta suma `categorias` al nivel superior y las dos listas a cada indicador.
 
@@ -1391,7 +1391,7 @@ Reglas y por qué existen.
 - Un cliente que no encuentra la clave `categorias` trata el Back como anterior a la 017 y no muestra casillas. P4 queda entonces como en la spec 016.
 - Errores 401 y 403 como en la sección 13.3.
 
-### 20.4 `PUT /api/cargas/{carga_id}/mejora/borrador`: guardar las categorías con el texto
+### 20.4 `PUT /api/cargas/{carga_id}/mejora/borrador`, guardar las categorías con el texto
 
 El cuerpo sigue cerrado. Cada elemento de `indicadores` admite ahora estas claves, `pi`, `tipo`, `causa`, `accion`, `categorias_causa` y `categorias_accion`. Las dos últimas son opcionales, y una clave ausente deja la lista vacía. Un indicador que falta en el cuerpo queda con su causa, su acción y sus dos listas vacías. Una categoría sin texto es válida en el borrador (J-117).
 
@@ -1425,12 +1425,13 @@ Errores, en el orden en que se evalúan. Los marcados con «nuevo» son de la sp
 | 7 | 422 | Una lista repite un código, lo que incluye toda lista de más de cuatro elementos (nuevo) | «Cada categoría va una sola vez en cada lista.» (propuesta) |
 | 8 | 409 | Carga RECHAZADA o REEMPLAZADA, con `reemplazada_por` en la REEMPLAZADA | «La carga no está publicada y no admite causas ni acciones.» (propuesta) |
 | 9 | 422 | Un PI ajeno a la carga, un PI sin dato o un `tipo` que no es el que fija el semáforo | Los tres mensajes de la sección 13.4 |
-| 10 | 409 | `version` distinta de la guardada, con `borrador` | «Otra pestaña guardó un texto más reciente.» (propuesta) |
-| 11 | 422 | La base rechaza el texto (códigos o correos) o una lista que la API dejó pasar | «La declaración no puede llevar códigos ni correos. Describa las causas y las acciones sin datos de estudiantes.» (propuesta) o «La categoría no pertenece al catálogo.» (propuesta) |
+| 10 | 422 | Una causa o una acción de más de 800 caracteres, con un carácter de control o con códigos o correos, evaluadas en ese orden y después de normalizar el texto | Los tres mensajes de la sección 13.4 |
+| 11 | 409 | `version` distinta de la guardada, con `borrador` | «Otra pestaña guardó un texto más reciente.» (propuesta) |
+| 12 | 422 | La base rechaza el texto (códigos o correos) o una lista que la API dejó pasar | «La declaración no puede llevar códigos ni correos. Describa las causas y las acciones sin datos de estudiantes.» (propuesta) o «La categoría no pertenece al catálogo.» (propuesta) |
 
-Los 422 de las categorías no repiten el valor recibido, y el registro del servidor guarda solo el SQLSTATE y la restricción. Ningún CHECK de la base sale como 500. Los demás 422 de la sección 13.4, como el de los 800 caracteres, conservan su lugar y su mensaje.
+Los 422 de las categorías no repiten el valor recibido, y el registro del servidor guarda solo el SQLSTATE y la restricción. Ningún CHECK de la base sale como 500. Los 422 de la fila 10 son los de la sección 13.4 y conservan su lugar y su mensaje, después de los de las categorías y antes del 409 de la versión.
 
-### 20.5 `POST /api/cargas/{carga_id}/mejora/declaracion`: declarar con categorías
+### 20.5 `POST /api/cargas/{carga_id}/mejora/declaracion`, declarar con categorías
 
 El cuerpo no cambia, `{ "version": N }`. La respuesta 201 suma a cada elemento de `indicadores` las claves `categorias_causa` y `categorias_accion`, copiadas del borrador de esa versión.
 
@@ -1449,7 +1450,7 @@ El cuerpo no cambia, `{ "version": N }`. La respuesta 201 suma a cada elemento d
 }
 ```
 
-La variable de entorno `EXIGIR_CLASIFICACION` del Back vale 0 por defecto, 1 enciende la exigencia y cualquier otro valor impide el arranque. El orden de despliegue es V1_17 en Neon, el Back con 0, el Front con las casillas y, con el Front publicado y su humo pasado, 1 en Production (AD-195). Con el Back en 1 y un Front anterior, la declaración recibe el 422 de la clasificación sin poder resolverlo, y por eso el orden importa.
+La variable de entorno `EXIGIR_CLASIFICACION` del Back vale 0 por defecto, 1 enciende la exigencia y cualquier otro valor impide el arranque. El Back la lee y la valida una sola vez, al construir sus ajustes, y en Vercel un cambio rige solo después de un despliegue nuevo. El orden de despliegue es V1_17 en Neon, el Back con 0, el Front con las casillas y, con el Front publicado y su humo pasado, 1 en Production (AD-195). Con el Back en 1 y un Front anterior, la declaración recibe el 422 de la clasificación sin poder resolverlo, y por eso el orden importa.
 
 Errores, en el orden en que se evalúan.
 
@@ -1463,12 +1464,13 @@ Errores, en el orden en que se evalúan.
 | 6 | 409 | El borrador cambió después de este guardado | «El borrador cambió después de este guardado. Guarde otra vez antes de declarar.» (propuesta) |
 | 7 | 422 | Un indicador con calificados trae un texto en blanco | «Complete la causa y la acción de cada indicador.» (propuesta) |
 | 8 | 422 | Con `EXIGIR_CLASIFICACION` igual a 1, algún indicador con calificados trae una de las dos listas vacías. Con la variable en 0, un indicador trae una lista llena y la otra vacía, y los dos campos vacíos se aceptan (nuevo, sin código) | «Clasifique la causa y la acción de cada indicador con al menos una categoría.» (propuesta) |
-| 9 | 422 | El análisis no cabe en las celdas del R-17 | «El análisis no cabe en el R-17. Acorte la causa o la acción de algún indicador.» (propuesta) |
-| 10 | 422 | La base rechaza el texto o la clasificación que la API dejó pasar | «La declaración no puede llevar códigos ni correos. Describa las causas y las acciones sin datos de estudiantes.» (propuesta) o el mensaje de la fila 8 |
+| 9 | 422 | Una causa o una acción de más de 800 caracteres, con un carácter de control o con códigos o correos, evaluadas en ese orden | Los tres mensajes de la sección 13.5 |
+| 10 | 422 | El análisis no cabe en las celdas del R-17 | «El análisis no cabe en el R-17. Acorte la causa o la acción de algún indicador.» (propuesta) |
+| 11 | 422 | La base rechaza el texto o la clasificación que la API dejó pasar | «La declaración no puede llevar códigos ni correos. Describa las causas y las acciones sin datos de estudiantes.» (propuesta) o el mensaje de la fila 8 |
 
 Reglas y por qué existen.
 
-- El 422 de la fila 8 va después de los dos «Complete…» y antes del de cabida, y no inserta filas. No repite textos ni categorías, y el CHECK de la base responde el mismo 422 y nunca 500. Los errores nuevos llevan solo `detail`, como los de la sección 13.
+- El 422 de la fila 8 va después de los dos «Complete…» y antes de los de la fila 9, que normalizan el texto, y del de cabida, y no inserta filas. No repite textos ni categorías, y el CHECK de la base responde el mismo 422 y nunca 500. Los errores nuevos llevan solo `detail`, como los de la sección 13.
 - Reclasificar es declarar otra vez desde un borrador clasificado. La declaración anterior sigue guardada sin cambios, y la nueva pasa a ser la vigente.
 - El R-17 no lleva las categorías y sale igual celda por celda con o sin ellas. El mensaje `NO_LOGRADO` del R-17 no cambia.
 - La declaración guarda las categorías de cada PI, también las de una buena práctica.
