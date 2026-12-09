@@ -1,5 +1,10 @@
 # Contrato de la API
 
+> **Cambio del 2026-12-09 (spec 018 del Back, propuesta pendiente de la aprobación de Jefferson).** La sección 21 fija las rutas 26 y 27, `POST /api/activacion/consulta` y `POST /api/activacion`, con las que una persona autorizada activa su cuenta y escribe su propia contraseña desde un enlace personal de un solo uso, antes de su código en la rama de la spec 018 del Back y del Front. La tabla de la sección 2 suma las dos rutas, la sección 10 anota sus caminos y la lista cerrada de rutas públicas de BR-ACCESO-10 pasa de cuatro a seis rutas. Ninguna otra ruta, cuerpo ni código de error cambia. Los textos marcados «(propuesta)» siguen como propuestas.
+
+> **Cambio del 2026-12-08 (tope por campo del R-17, Back y Front de `fix/cabida-r17`).** La sección 13.3 suma a la ruta 14 el entero `tope_por_campo`, los caracteres por campo que siempre caben en el R-17 con los PI de la carga (561 con 6 PI con calificaciones, 748 con 5 y 800 con 4 o menos, y un escalón menos cuando un PI sin calificaciones ocupa su línea), y la sección 13.5 cambia el mensaje del 422 NO_CABE para que diga cuántos indicadores hay y cuántos caracteres admite cada campo. P4 cuenta contra ese tope y, si falta el campo, contra 800. Ninguna otra ruta, camino ni código de error cambia. Los textos marcados «(propuesta)» siguen como propuestas.
+> **Cambio del 2026-12-08 (T013 de la spec 017 del Back, propuesta pendiente de la aprobación de Jefferson, T003).** La sección 20 suma a las rutas 14, 15 y 16 la clasificación de la causa y de la acción de cada indicador en cuatro categorías (Contenido, Metodología, Alumnos y Articulación curricular), con claves aditivas y con las decisiones D-77 a D-82, J-115 a J-120 y AD-194 a AD-203 de esa spec en su valor provisional, antes de su código en la rama `feat/017-clasificacion-y-sintesis` del Back y del Front. No nace ninguna ruta, y las secciones 13.3, 13.4 y 13.5 llevan su cambio fechado. La ruta 22 conserva su forma, pero su libro pasa a seis hojas (sección 20.6). La comprobación de la sección 10 suma los escenarios de la spec 017. Los textos marcados «(propuesta)» siguen como propuestas.
+
 > **Cambio del 2026-12-07 (T011 de la spec 011 del Back).** La sección 17 fija las rutas 23 a 25 para el histórico del curso y las competencias por estadío, con el filtro opcional de profesor para la coordinación. La tabla de la sección 2 y la comprobación de OpenAPI de la sección 10 suman las tres rutas propuestas. La ruta 19 sigue como la fija la sección 18 de la spec 012.
 
 > **Cambio del 2026-12-07 (T014 de la spec 016 del Back, propuesta pendiente de la aprobación de Jefferson, T003).** La sección 19 fija la ruta 22, `GET /api/resumen-curso/r18.xlsx`, que entrega a la coordinación el R-18 propuesto de un curso, y el campo aditivo `puede_subir` de la ruta 4, antes de su código en la rama `feat/016-r18-y-doble-rol` del Back y del Front. La tabla de la sección 2 suma la ruta 22 y la comprobación de la sección 10 suma los escenarios de la spec 016. Ninguna otra ruta cambia de forma, de código ni de mensajes, y la ruta 5 conserva su forma y sus mensajes, pero acepta desde la spec 016 a la coordinación que dicta la sección (sección 6, ruta 5). Los textos marcados «(propuesta)» siguen como propuestas.
@@ -38,18 +43,20 @@ En local, `scripts/api_local.sh --sin-https` del Back define `ABET_COOKIE_SIN_SE
 | 10 | POST | `/api/sesion/codigo` | No | 202 | Envía el código de acceso al correo, con la misma respuesta exista o no | US-20 | BR-ACCESO-09 | 2 |
 | 12 | GET | `/api/resultados?periodo=2026-2` | Sí | 200 | Devuelve los logros por SO y PI de las secciones al alcance del usuario (sección 12) | US-37 a US-44 (spec 004) | BR-RESULTADOS-01 a BR-RESULTADOS-11, BR-ACCESO-07 y BR-ACCESO-10 | spec 004 |
 | 13 | GET | `/api/cargas/{carga_id}/indicadores` | Sí | 200 | Devuelve, por PI de una carga publicada, los conteos por nivel, el logro, la meta, el semáforo, el hallazgo y el tipo de registro, sección 13.2 | US-45 y US-46 (spec 005) | BR-MEJORA-NN (propuesta) y BR-ACCESO-08 | spec 005 |
-| 14 | GET | `/api/cargas/{carga_id}/mejora` | Sí | 200 | Devuelve la declaración vigente y el borrador por PI, con el estado PROPUESTA derivado y `puede_editar`, sección 13.3 | US-47, US-48 y US-54 (spec 005) | BR-MEJORA-NN (propuesta) y BR-ACCESO-07 | spec 005 |
-| 15 | PUT | `/api/cargas/{carga_id}/mejora/borrador` | Sí | 200 | Guarda el borrador de la causa y la acción de cada PI, con una sola versión por carga, sección 13.4 | US-47, US-48 y US-53 (spec 005) | BR-MEJORA-NN (propuesta) y BR-ACCESO-08 | spec 005 |
-| 16 | POST | `/api/cargas/{carga_id}/mejora/declaracion` | Sí | 201 | Declara una versión exacta y completa del borrador, que habilita el R-17, sección 13.5 | US-47 y US-49 a US-53 (spec 005) | BR-MEJORA-NN (propuesta) y BR-ACCESO-08 | spec 005 |
+| 14 | GET | `/api/cargas/{carga_id}/mejora` | Sí | 200 | Devuelve la declaración vigente y el borrador por PI, con el estado PROPUESTA derivado y `puede_editar`, sección 13.3 y, desde la spec 017, `categorias` y las listas por indicador (sección 20.3) | US-47, US-48 y US-54 (spec 005) | BR-MEJORA-NN (propuesta) y BR-ACCESO-07 | spec 005 |
+| 15 | PUT | `/api/cargas/{carga_id}/mejora/borrador` | Sí | 200 | Guarda el borrador de la causa y la acción de cada PI, con una sola versión por carga, sección 13.4 y, desde la spec 017, las listas de categorías por indicador (sección 20.4) | US-47, US-48 y US-53 (spec 005) | BR-MEJORA-NN (propuesta) y BR-ACCESO-08 | spec 005 |
+| 16 | POST | `/api/cargas/{carga_id}/mejora/declaracion` | Sí | 201 | Declara una versión exacta y completa del borrador, que habilita el R-17, sección 13.5 y, desde la spec 017, las categorías y el 422 de clasificar (sección 20.5) | US-47 y US-49 a US-53 (spec 005) | BR-MEJORA-NN (propuesta) y BR-ACCESO-08 | spec 005 |
 | 17 | GET | `/api/avance?periodo=2026-2` | Sí | 200 | Devuelve a la coordinación la etapa de cada sección de su carrera o de su curso en el periodo y el conteo por etapa, secciones 14 y 15.5, y, desde la spec 012, el campo aditivo `r17` de cada sección, sección 18.3 | US-64 a US-66 (spec 007), US-79 (spec 008) y US-111 (spec 012) | Las reglas BR-AVANCE de la spec 007, BR-AVANCE-06 (propuesta), BR-R17-16 (propuesta), BR-ACCESO-07, BR-ACCESO-12 y BR-ACCESO-13 | specs 007, 008 y 012 |
 | 18 | GET | `/api/periodos` | Sí | 200 | Periodo vigente y periodos con secciones al alcance, sección 15.2 | US-73 (spec 008) | BR-PERIODO-05 | spec 008 |
 | 19 | GET | `/api/resumen-curso/r17.zip?periodo=2026-1&asignatura=5643` | Sí | 200 | Entrega a la coordinación, en un solo .zip, el R-17 de cada sección del curso con su R-17 listo, sección 18 (propuesta hasta su código) | US-109 y US-110 (spec 012) | BR-R17-15 y BR-R17-16 (propuestas) | spec 012 |
 | 20 | GET | `/api/resumen-curso?periodo=2026-1&asignatura=5643` | Sí | 200 | Devuelve a la coordinación las cifras del curso y de cada sección por PI, sección 16 (propuesta hasta su código) | US-91 (spec 009) | BR-RESULTADOS-12 a BR-RESULTADOS-14 y BR-ACCESO-13 | spec 009 |
 | 21 | GET | `/api/resumen-curso/cursos?periodo=2026-1` | Sí | 200 | Devuelve a la coordinación los cursos con plan en el periodo dentro de su alcance, sección 16 (propuesta) | US-93 (spec 009) | BR-RESULTADOS-12 y BR-ACCESO-13 | spec 009 |
-| 22 | GET | `/api/resumen-curso/r18.xlsx?periodo=2026-2&asignatura=450002` | Sí | 200 | Entrega a la coordinación el R-18 propuesto de un curso en un libro de cinco hojas, sección 19 (propuesta hasta su código) | US-129 a US-132 y US-142 (spec 016) | BR-R18-01 a BR-R18-07 (propuestas) y BR-ACCESO-12 | spec 016 |
+| 22 | GET | `/api/resumen-curso/r18.xlsx?periodo=2026-2&asignatura=450002` | Sí | 200 | Entrega a la coordinación el R-18 propuesto de un curso en un libro de seis hojas desde la spec 017 (cinco en la spec 016), sección 19 (propuesta hasta su código) | US-129 a US-132 y US-142 (spec 016) | BR-R18-01 a BR-R18-07 (propuestas) y BR-ACCESO-12 | spec 016 |
 | 23 | GET | `/api/resumen-curso/evolucion` | Sí | 200 | Histórico del curso por PI y periodo para la coordinación, sección 17 (propuesta) | US-100 (spec 011) | BR-RESULTADOS-16 y BR-RESULTADOS-18 | spec 011 |
 | 24 | GET | `/api/resumen-carrera/competencias` | Sí | 200 | Competencias por estadío en el periodo para la coordinación, sección 17 (propuesta) | US-102 (spec 011) | BR-RESULTADOS-17 y BR-RESULTADOS-18 | spec 011 |
 | 25 | GET | `/api/resumen-carrera/competencias/evolucion` | Sí | 200 | Evolución de una competencia por periodo y estadío para la coordinación, sección 17 (propuesta) | US-104 (spec 011) | BR-RESULTADOS-17 y BR-RESULTADOS-18 | spec 011 |
+| 26 | POST | `/api/activacion/consulta` | No | 200 | Dice si un enlace de activación sirve y devuelve el correo de su cuenta, sin escribir nada, sección 21.2 (propuesta hasta su código) | US-158, US-161, US-162 y US-164 (spec 018) | BR-ACCESO-22 y BR-ACCESO-10 | spec 018 |
+| 27 | POST | `/api/activacion` | No | 200 | Fija la contraseña que la persona escribe, gasta el enlace y abre la sesión en una sola transacción, sección 21.3 (propuesta hasta su código) | US-159, US-161, US-163, US-164 y US-165 (spec 018) | BR-ACCESO-22 a BR-ACCESO-24 y BR-ACCESO-10 | spec 018 |
 
 ## 3. Convenciones
 
@@ -83,6 +90,7 @@ Toda respuesta de `/api`, de éxito o de error, lleva `Cache-Control: no-store`,
 | 403 | La sección o la carga no está a cargo del usuario | Elige una sección propia |
 | 404 | La ruta no existe (propuesta). Una sección o una carga que no existe recibe por ahora el mismo 403 que una ajena (propuesta, sección 9) | Vuelve a P2 |
 | 409 | La sección ya tiene otra carga publicada, el archivo ya está publicado en otra sección, se pide el R-17 de una carga que no está PUBLICADA o la coordinación pide el .zip de un curso sin R-17 listo (sección 18.2) | Lee el `detail` |
+| 410 | El enlace de activación no sirve, sea por vencido, usado, anulado, desconocido o de una cuenta dada de baja (rutas 26 y 27, sección 21, propuesta) | Responde al correo que trajo el enlace para pedir uno nuevo, o ingresa con su contraseña si ya activó su cuenta |
 | 413 | El .zip de los R-17 de un curso supera el tamaño que el servidor puede entregar (sección 18.2, propuesta) | Descarga los R-17 de cada sección en Cargas |
 | 422 | El archivo no se puede cargar o espera la confirmación de su sección (corte 2), la sección no tiene plan de medición, el cuerpo o el periodo de la petición no tienen la forma esperada o el R-17 no cabe en la plantilla. No se guarda nada | Lee el `detail` y corrige el archivo o la petición |
 | 429 | Demasiados intentos de ingreso | Espera y vuelve a intentar |
@@ -412,7 +420,7 @@ El código se verifica en `POST /api/sesion` con el correo y el código (propues
 
 ## 10. Cómo verificar este documento
 
-Cuando exista el Back, cada ruta de la tabla 2 debe aparecer en el esquema OpenAPI que publica FastAPI. Las rutas 17 y 18 entran en esta comprobación desde la fase de contrato de la spec 008 (T011, 2026-11-23), y cada una aparece en el esquema cuando llega su código (T038 y T033 del Back). Las rutas 20 y 21 de la spec 009 entran desde el 2026-11-24 (T011 de esa spec) y aparecen en el esquema con su código (T021 y T022 del Back), con 11 y 12 caminos. Las rutas 13 a 16 de la spec 005 entran el mismo día (T011 de la spec 005) y suman cuatro caminos, `/api/cargas/{carga_id}/indicadores`, `/api/cargas/{carga_id}/mejora`, `/api/cargas/{carga_id}/mejora/borrador` y `/api/cargas/{carga_id}/mejora/declaracion`, que aparecen en el esquema con su código (T031 y T032 del Back). La ruta 19 de la spec 012 entra el 2026-12-02 (T011 de esa spec), suma el camino `/api/resumen-curso/r17.zip` y aparece en el esquema con su código (T023 del Back). Las rutas 23 a 25 de la spec 011 entran el 2026-12-07 (T011 de esa spec) y aparecen en el esquema con su código (T030 a T032 del Back).
+Cuando exista el Back, cada ruta de la tabla 2 debe aparecer en el esquema OpenAPI que publica FastAPI. Las rutas 17 y 18 entran en esta comprobación desde la fase de contrato de la spec 008 (T011, 2026-11-23), y cada una aparece en el esquema cuando llega su código (T038 y T033 del Back). Las rutas 20 y 21 de la spec 009 entran desde el 2026-11-24 (T011 de esa spec) y aparecen en el esquema con su código (T021 y T022 del Back), con 11 y 12 caminos. Las rutas 13 a 16 de la spec 005 entran el mismo día (T011 de la spec 005) y suman cuatro caminos, `/api/cargas/{carga_id}/indicadores`, `/api/cargas/{carga_id}/mejora`, `/api/cargas/{carga_id}/mejora/borrador` y `/api/cargas/{carga_id}/mejora/declaracion`, que aparecen en el esquema con su código (T031 y T032 del Back). La ruta 19 de la spec 012 entra el 2026-12-02 (T011 de esa spec), suma el camino `/api/resumen-curso/r17.zip` y aparece en el esquema con su código (T023 del Back). Las rutas 23 a 25 de la spec 011 entran el 2026-12-07 (T011 de esa spec) y aparecen en el esquema con su código (T030 a T032 del Back). Las rutas 26 y 27 de la spec 018 entran el 2026-12-09 y suman los caminos `/api/activacion/consulta` y `/api/activacion`, que aparecen en el esquema con su código del Back. Los escenarios de la spec 018 entran a la tupla `carpetas` de la segunda comprobación cuando el Back cree su carpeta de aceptación, y mientras tanto los mensajes de la sección 21 llevan la marca «(propuesta)», que la comprobación no exige.
 
 ```bash
 # Esperado: 5 caminos en el corte 1 (las 7 rutas, porque /api/sesion reúne tres métodos), 6 con el corte 2
@@ -424,10 +432,12 @@ Cuando exista el Back, cada ruta de la tabla 2 debe aparecer en el esquema OpenA
 # La ruta 22 de la spec 016 suma /api/resumen-curso/r18.xlsx con su código (T033 del Back).
 # Las rutas 23 a 25 de la spec 011 suman /api/resumen-curso/evolucion, /api/resumen-carrera/competencias
 # y /api/resumen-carrera/competencias/evolucion con su código (T030 a T032 del Back).
+# La spec 017 no suma caminos, porque solo cambia las rutas 14 a 16.
+# La spec 018 suma /api/activacion/consulta y /api/activacion con su código del Back, sin sesión.
 curl -s "$URL_FRONT/api/openapi.json" | python -c "import json,sys; print('\n'.join(sorted(json.load(sys.stdin)['paths'])))"
 ```
 
-Los mensajes literales de este contrato y los de los escenarios de las specs 001, 003, 004, 005, 008, 012 y 016 coinciden en los dos sentidos. La comprobación corre desde la carpeta que contiene los dos repositorios, y las variables `BACK` y `FRONT` cambian sus rutas si viven en otro lugar.
+Los mensajes literales de este contrato y los de los escenarios de las specs 001, 003, 004, 005, 008, 012, 016 y 017 coinciden en los dos sentidos. La comprobación corre desde la carpeta que contiene los dos repositorios, y las variables `BACK` y `FRONT` cambian sus rutas si viven en otro lugar.
 
 ```bash
 # Esperado: «0 mensajes del contrato sin escenario» y «0 mensajes de los escenarios sin contrato».
@@ -446,7 +456,7 @@ contrato = pathlib.Path(os.environ["FRONT"], "docs/03-api/contrato.md").read_tex
 carpetas = [pathlib.Path(os.environ["BACK"], "specs", c, "aceptacion")
             for c in ("001-mvp-carga-r17", "003-exports-blackboard", "004-reportes-docente",
                       "005-oportunidades-de-mejora", "008-ciclo-quimica-industrial", "012-zip-r17-coordinacion",
-                      "016-r18-y-doble-rol")]
+                      "016-r18-y-doble-rol", "017-clasificacion-y-sintesis")]
 escenarios = "\n".join(p.read_text(encoding="utf-8") for c in carpetas for p in sorted(c.glob("*.feature")))
 
 del_contrato = {
@@ -654,6 +664,8 @@ Errores 401, 403 («La sección no está a su cargo.»), también para una carga
 
 ### 13.3 `GET /api/cargas/{carga_id}/mejora`: declaración y borrador por indicador
 
+**Cambio del 2026-12-08 (spec 017, propuesta).** La respuesta suma la clave `categorias` con el catálogo de cuatro categorías y, en cada elemento de `borrador.indicadores` y de `declaracion.indicadores`, las listas `categorias_causa` y `categorias_accion`, vacías en toda declaración anterior a V1_17. Un Back anterior no manda `categorias`, y P4 no muestra casillas. La sección 20.3 lo describe.
+
 Sin cuerpo. Alcance de `puede_leer()`, con `puede_editar` verdadero solo para el profesor asignado a la sección. P4 la pide al abrirse, para llenar la sección «Análisis por indicador» y para decidir si ofrece el R-17.
 
 ```jsonc
@@ -691,12 +703,14 @@ Sin cuerpo. Alcance de `puede_leer()`, con `puede_editar` verdadero solo para el
   },
   "borrador_pendiente": false,
   "heredado_de": null,
-  "puede_editar": true
+  "puede_editar": true,
+  "tope_por_campo": 800
 }
 ```
 
 Reglas y por qué existen.
 
+- `tope_por_campo` (cambio del 2026-12-08) es un entero con los caracteres por campo, en puntos de código, que siempre caben en el R-17 con los PI de esa carga. Vale 561 con 6 PI con calificaciones, 748 con 5 y 800 con 4 o menos. Un PI sin calificaciones ocupa una línea en cada recuadro y puede bajar el tope un escalón, así que 5 PI con calificaciones y 1 sin ellas dan 561, y 4 con calificaciones y 2 sin ellas dan 748. El tope supone textos sin saltos de línea, y cada salto ocupa un renglón, de modo que un texto por debajo del tope con muchos saltos puede recibir el 422 NO_CABE de la sección 13.5. P4 lo usa para el contador de cada campo y para bloquear el guardado, y si la respuesta no lo trae cuenta contra 800. La ruta lo trae también para el coordinador.
 - Una carga sin texto responde 200 con `declaracion` nulo, `borrador` nulo y `puede_editar` verdadero para su profesor. P4 arma entonces, con la respuesta de la ruta 13, un bloque vacío por cada PI que lleva registro y un bloque con solo el hallazgo por cada PI SIN_DATO.
 - `borrador.indicadores` trae un elemento por cada PI que lleva registro, con `causa` o `accion` nulos si el profesor todavía no los escribe, y su `tipo` es el `tipo_registro` vigente de la ruta 13. Un PI SIN_DATO no lleva registro (D-40), así que no tiene elemento en el borrador.
 - La declaración vigente de una carga es la última fila de `abet.mejora_declaracion`, que la aplicación solo inserta, con sus filas de `abet.mejora_declaracion_pi`, una por PI con calificaciones (J-30 y J-38). `declaracion.indicadores` trae el `tipo` guardado al declarar, que no cambia aunque cambie después la meta del conjunto de reglas (J-40). Un PI SIN_DATO no tiene fila ni elemento.
@@ -709,6 +723,8 @@ Reglas y por qué existen.
 Errores 401 y 403 («La sección no está a su cargo.»), también para una carga que no existe.
 
 ### 13.4 `PUT /api/cargas/{carga_id}/mejora/borrador`: guardar el borrador por indicador
+
+**Cambio del 2026-12-08 (spec 017, propuesta).** Cada elemento de `indicadores` admite las claves opcionales `categorias_causa` y `categorias_accion`, y la ruta suma dos 422, «La categoría no pertenece al catálogo.» y «Cada categoría va una sola vez en cada lista.», con su lugar en el orden de los errores. La sección 20.4 lo describe.
 
 Cuerpo JSON con `version`, la que la persona leyó, e `indicadores`, un arreglo con un elemento por PI que lleva `pi`, `tipo`, `causa` y `accion`. `causa` y `accion` son opcionales para admitir un borrador parcial. `tipo` copia el `tipo_registro` de la ruta 13, porque lo fija el sistema con el semáforo, y el Back comprueba que coincida. Escribe solo el profesor asignado, por `puede_declarar()`.
 
@@ -731,7 +747,7 @@ Reglas y por qué existen.
 - Cada `pi` debe ser un PI de la carga, que la base exige con la clave foránea de `abet.mejora_borrador_pi` hacia `abet.carga_columna`. Un PI ajeno, como 2.1 en la 410 de 450002, responde 422 «El indicador 2.1 no pertenece a esta carga.» (propuesta). Un PI repetido en el arreglo responde 422 «Cada indicador va una sola vez en el cuerpo.» (propuesta).
 - Un PI SIN_DATO no lleva registro (D-40). Un elemento de ese PI en el arreglo responde 422 «El indicador 5.3 no lleva registro porque su semáforo no tiene dato.» (propuesta).
 - El `tipo` de cada elemento debe ser el `tipo_registro` que la ruta 13 devuelve para ese PI. Un tipo distinto, como BUENA_PRACTICA en el 5.2 ROJO de la 412 de 450002, responde 422 «El tipo de registro de cada indicador lo fija su semáforo.» (propuesta), y la base lo impide además en la declaración con `ck_mejora_declaracion_pi_coherencia`.
-- El Back normaliza cada campo a la forma NFC de Unicode, cambia `\r\n` por `\n`, rechaza los caracteres de control salvo `\n` y `\t` y cuenta puntos de código, hasta 800 por campo (AD-10 y J-39). El tope baja de 2000 a 800 para que el análisis de todos los PI quepa en los recuadros A y B del R-17. El Front cuenta igual y no usa `maxLength`.
+- El Back normaliza cada campo a la forma NFC de Unicode, cambia `\r\n` por `\n`, rechaza los caracteres de control salvo `\n` y `\t` y cuenta puntos de código, hasta 800 por campo (AD-10 y J-39). El tope baja de 2000 a 800 para que el análisis de todos los PI quepa en los recuadros A y B del R-17, y con más de cuatro PI baja más, hasta `tope_por_campo` de la ruta 14 (cambio del 2026-12-08). El Front cuenta igual y no usa `maxLength`.
 - La validación corre después del 403 y busca códigos de estudiante y correos en cada campo de cada PI, con el mismo patrón ASCII de la ruta 16 y de los CHECK de las tablas por PI. Ni la respuesta ni el registro de la aplicación repiten el texto (AD-11). La violación de un CHECK sale como 422 y nunca como 500.
 - Un cuerpo con una clave que esta sección no nombra, como `responsable`, `plazo` o `estado`, en la raíz o dentro de un indicador, responde 422 «El cuerpo trae claves que esta ruta no admite.» (propuesta).
 - Un borrador con 422 no se guarda, tampoco en parte.
@@ -775,6 +791,8 @@ El 409 de la carga que no está PUBLICADA manda sobre el de la versión. Un núm
 
 ### 13.5 `POST /api/cargas/{carga_id}/mejora/declaracion`: declarar una versión completa del borrador
 
+**Cambio del 2026-12-08 (spec 017, propuesta).** Cada elemento de `indicadores` de la respuesta 201 suma `categorias_causa` y `categorias_accion`, y la ruta suma un 422, «Clasifique la causa y la acción de cada indicador con al menos una categoría.», que depende de la variable `EXIGIR_CLASIFICACION` del Back. La sección 20.5 lo describe.
+
 Cuerpo JSON `{ "version": 3 }`, que declara esa versión exacta del borrador con todos sus PI. Escribe solo el profesor asignado, por `puede_declarar()`. La declaración no se edita, y una corrección es una declaración nueva que reemplaza a la anterior en el R-17 siguiente (D-37).
 
 ```jsonc
@@ -794,7 +812,7 @@ Reglas y por qué existen.
 
 - La declaración exige causa y acción, sin vacío ni espacios solos, en cada PI con calificaciones de la carga, y un PI SIN_DATO no las exige (D-40). Con un PI incompleto la ruta responde 422 «Complete la causa y la acción de cada indicador.» (propuesta) y no crea ninguna fila. La completitud se comprueba sobre el borrador guardado con esa versión.
 - La declaración inserta, en una sola transacción, una fila en `abet.mejora_declaracion` y una fila por PI con calificaciones en `abet.mejora_declaracion_pi`, con su tipo, su causa, su acción y la foto de su logro, su meta y su semáforo, leídos de la misma instantánea de `abet.v_r17_por_pi` (J-38 y J-40). Una restricción de la base exige que el tipo y el semáforo de la foto coincidan. Las filas anteriores quedan guardadas, y un GET posterior de la ruta 14 devuelve la declaración nueva con `borrador_pendiente` falso.
-- La ruta aplica a cada campo el mismo tope de 800 puntos de código y el mismo control de caracteres y de códigos que la ruta 15, y además comprueba que los recuadros A y B compuestos quepan en el alto de fila que calcula `r17.py`, con la misma función que escribe el R-17. Si no caben, responde 422 «El análisis no cabe en el R-17. Acorte la causa o la acción de algún indicador.» (propuesta).
+- La ruta aplica a cada campo el mismo tope de 800 puntos de código y el mismo control de caracteres y de códigos que la ruta 15, y además comprueba que los recuadros A y B compuestos quepan en el alto de fila que calcula `r17.py`, con la misma función que escribe el R-17. Si no caben, responde 422 «El análisis no cabe en el R-17. Con {n} indicadores, cada campo admite hasta {tope} caracteres, y cada salto de línea ocupa un renglón. Acorte la causa o la acción de algún indicador.» (propuesta, cambio del 2026-12-08), con `{n}` los PI de la carga y `{tope}` el `tope_por_campo` de la ruta 14. P4 muestra ese `detail` tal como llega.
 - Un cuerpo con otra clave que `version`, como `responsable`, `plazo` o `estado`, responde 422 «El cuerpo trae claves que esta ruta no admite.» (propuesta), el mismo texto de la ruta 15.
 - Si un PI con calificaciones queda SIN_DATO porque el conjunto de reglas no define META_LOGRO o NIVEL_ESPERADO, la ruta responde 409 «El conjunto de reglas no define la meta o el nivel esperado. La declaración espera a la Coordinación.» (propuesta) y no crea ninguna fila. Ese 409 manda sobre el 422 de la declaración incompleta, porque ningún texto del profesor lo resuelve.
 - Una carga cuyos PI son todos SIN_DATO por falta de calificaciones se declara con un borrador guardado con el arreglo vacío (sección 13.4), y la declaración no tiene filas por PI.
@@ -809,7 +827,7 @@ Errores en este orden.
 | 422 | Cuerpo que no es JSON | «La petición no tiene la forma esperada.» (propuesta) |
 | 422 | Una clave distinta de `version`, como `responsable`, `plazo` o `estado` | «El cuerpo trae claves que esta ruta no admite.» (propuesta) |
 | 422 | Un PI con calificaciones sin causa o sin acción, o `version` 0 sin ningún borrador guardado | «Complete la causa y la acción de cada indicador.» (propuesta) |
-| 422 | Los recuadros A o B compuestos no caben en el alto de fila del R-17 | «El análisis no cabe en el R-17. Acorte la causa o la acción de algún indicador.» (propuesta) |
+| 422 | Los recuadros A o B compuestos no caben en el alto de fila del R-17 | «El análisis no cabe en el R-17. Con {n} indicadores, cada campo admite hasta {tope} caracteres, y cada salto de línea ocupa un renglón. Acorte la causa o la acción de algún indicador.», con n igual a los PI de la ruta 13, con calificaciones o sin ellas, y tope igual al `tope_por_campo` de la ruta 14 (propuesta, cambio del 2026-12-08) |
 | 422 | Los otros casos de la ruta 15 (largo, control, códigos y correos) | Los mismos textos de la ruta 15 |
 | 409 | Carga RECHAZADA o REEMPLAZADA, con `reemplazada_por` en la REEMPLAZADA (AD-27) | «La carga no está publicada y no admite causas ni acciones.» (propuesta) |
 | 409 | Un PI con calificaciones queda SIN_DATO porque el conjunto de reglas no define META_LOGRO o NIVEL_ESPERADO | «El conjunto de reglas no define la meta o el nivel esperado. La declaración espera a la Coordinación.» (propuesta) |
@@ -1357,7 +1375,7 @@ Reglas y por qué existen.
 
 | # | Método | Ruta | Sesión | Éxito | Qué hace | Historia | Reglas | Cambio |
 |---|---|---|---|---|---|---|---|---|
-| 22 | GET | `/api/resumen-curso/r18.xlsx?periodo=2026-2&asignatura=450002` | Sí | 200 | Entrega a la coordinación el R-18 propuesto de un curso en un libro de cinco hojas | US-129 a US-132 y US-142 | BR-R18-01 a BR-R18-07 | nueva (propuesta) |
+| 22 | GET | `/api/resumen-curso/r18.xlsx?periodo=2026-2&asignatura=450002` | Sí | 200 | Entrega a la coordinación el R-18 propuesto de un curso en un libro de seis hojas desde la spec 017 (cinco en la spec 016) | US-129 a US-132 y US-142 | BR-R18-01 a BR-R18-07 | nueva (propuesta) |
 | 4 | GET | `/api/secciones?periodo=2026-2` | Sí | 200 | Suma a cada sección el booleano `puede_subir` | US-135 | BR-ACCESO-17 | aditivo (propuesta) |
 
 La ruta 22 existe porque la coordinación necesita llevar a la reunión de mejora las cifras de todas las secciones de un curso sin armarlas a mano, y porque «Solo coordinación» fue la respuesta de Jefferson a quién la descarga. Las rutas 7, 19 y 20 no cambian de forma, de código ni de mensajes.
@@ -1379,7 +1397,7 @@ Cache-Control: no-store
 X-Content-Type-Options: nosniff
 
 // Hojas del libro, en orden
-Curso · Indicadores del curso · Por sección · Acciones de mejora · Constancia
+Curso · Indicadores del curso · Por sección · Acciones de mejora · Síntesis por PI · Constancia
 ```
 
 Reglas y por qué existen.
@@ -1387,6 +1405,7 @@ Reglas y por qué existen.
 - La celda A1 de cada hoja dice «PROPUESTA. Este formato no es la plantilla oficial del R-18 de la carrera.», las cabeceras de cada tabla empiezan en la fila 2 o más abajo, y el título y el asunto del libro dicen «R-18 propuesto». El nombre del archivo termina en `_PROPUESTA` para que nadie lo confunda con el formato oficial.
 - «Curso» trae el documento, la carrera, el periodo, el código y el nombre de la asignatura, las secciones del curso y las que tienen carga publicada, si los indicadores son provisionales y la hora de generación en Lima. «Indicadores del curso» trae una fila por PI con los niveles 1 a 4, los sin evidencia, el total, los calificados, los logrados, el logro sobre calificados, si está en la meta y los conteos de secciones en la meta, debajo de la meta y sin dato. «Por sección» trae lo mismo por PI y sección, con la sección sin carga publicada y sus cifras vacías. Una cifra nula queda como celda vacía y nunca como 0.
 - «Acciones de mejora» copia, de la declaración vigente de cada carga, el tipo, la causa, la acción, el logro y la meta declarados, el semáforo y la fecha. No lee el borrador y no trae quién declaró ni responsable, plazo o estado. «Constancia» dice de qué carga sale cada sección incluida, su carrera y su conjunto de reglas, y el motivo de cada sección omitida, `SIN_CARGA_PUBLICADA` o `DECLARACION_PENDIENTE`.
+- Cambio del 2026-12-08 (spec 017, propuesta). El libro pasa a seis hojas, con «Síntesis por PI» entre «Acciones de mejora» y «Constancia», y «Acciones de mejora» pasa a trece columnas con «Categorías de la causa» y «Categorías de la acción» al final. La enmienda fechada de la spec 016 del Back llega con su tarea T012, antes del primer código de la 017, y mientras tanto las reglas del libro son BR-R18-02, BR-R18-04 y BR-R18-08 a BR-R18-15 de `specs/features/r18/r18.spec.md`. Donde esta sección dice cinco hojas o once columnas, rige la cifra de la 017.
 - El libro no lleva códigos de estudiante, correos ni nombres de profesores. La causa y la acción se copian tal como las declara el profesor, bajo BR-MEJORA-10.
 - La ruta lee en una sola transacción de solo lectura con aislamiento REPEATABLE READ, no escribe en la base y no necesita migraciones. Cada descarga deja una línea de registro `abet.api` con `evento=descarga_r18`, `usuario_id`, `periodo`, `asignatura` y las secciones incluidas y omitidas, sin correos ni nombres.
 - El navegador la pide con `fetch` y credenciales y lee el nombre del archivo en `Content-Disposition` solo si cumple el patrón `[A-Za-z0-9][A-Za-z0-9._-]{0,120}.xlsx`. Si no lo cumple, guarda el archivo como `R018_{asignatura}_{periodo}_PROPUESTA.xlsx`. Una navegación directa no muestra el `detail` de un 409, por eso P8 no usa un enlace. Un 200 cuyo tipo no sea un libro de Excel no se guarda como archivo.
@@ -1453,3 +1472,295 @@ Reglas y por qué existen.
 2. **Los alumnos que faltan para la meta y el promedio de nivel.** Jefferson pide el porcentaje que llega a la meta, y esas columnas quedan fuera de alcance.
 3. **Un R-18 de toda la carrera o de varios cursos.** La ruta entrega un curso por pedido.
 4. **El código de la ruta 22 y del campo `puede_subir`**, que construyen T030 a T037 del Back. Hasta entonces las pruebas del Front usan la API simulada.
+
+## 20. Rutas de la spec 017, clasificación de causas y acciones por categoría
+
+> **Contrato del 2026-12-08 (T013 de la spec 017 del Back, propuesta pendiente de la aprobación de Jefferson).** Esta sección traslada los cambios aditivos de las rutas 14 a 16 de la spec 017 del Back (`specs/017-clasificacion-y-sintesis/`, US-143 a US-147, con AD-194 a AD-203, D-77 a D-82 y J-115 a J-120 en su valor provisional) antes de su código. Las rutas 14 a 16 dependen de J-119 (la variable `EXIGIR_CLASIFICACION` en dos pasos) y de J-120 (la herencia del reemplazo con cambio de tipo). Sus reglas serán BR-MEJORA-17 a BR-MEJORA-21, BR-MEJORA-23 y BR-MEJORA-24 de `specs/features/mejora/mejora.spec.md`, todas propuestas. Los ejemplos usan solo datos inventados.
+
+### 20.1 Resumen
+
+No nace ninguna ruta. Las rutas 14, 15 y 16 de la sección 13 suman las categorías de la causa y de la acción de cada indicador de desempeño (performance indicator, PI), y todas las claves nuevas son aditivas. Un cliente que no las conoce sigue funcionando mientras la variable `EXIGIR_CLASIFICACION` del Back valga 0. Las rutas 7 y 22 no cambian de forma, y el libro de la ruta 22 pasa a seis hojas (sección 20.6).
+
+| # | Ruta | Cambio | Historia | Reglas | Estado |
+|---|---|---|---|---|---|
+| 14 | `GET /api/cargas/{carga_id}/mejora` | Clave `categorias` con el catálogo, y `categorias_causa` y `categorias_accion` en cada elemento de `borrador.indicadores` y de `declaracion.indicadores` | US-144, US-145 y US-147 | BR-MEJORA-17, BR-MEJORA-18 y BR-MEJORA-21 | aditivo (propuesta) |
+| 15 | `PUT /api/cargas/{carga_id}/mejora/borrador` | Las claves opcionales `categorias_causa` y `categorias_accion` en cada elemento de `indicadores`, y dos 422 nuevos | US-145 | BR-MEJORA-19 | aditivo (propuesta) |
+| 16 | `POST /api/cargas/{carga_id}/mejora/declaracion` | Las dos listas en cada elemento de la respuesta 201, y un 422 nuevo que depende de `EXIGIR_CLASIFICACION` | US-146 | BR-MEJORA-20 y BR-MEJORA-23 | aditivo (propuesta) |
+
+La clasificación existe porque la coordinación necesita contar cuántas causas y acciones de un curso son de contenido, de metodología, de los alumnos o de articulación curricular sin leer cada texto. El profesor la marca en la misma pantalla donde escribe la causa y la acción, la pantalla P4, «Análisis por indicador».
+
+### 20.2 El catálogo
+
+Cuatro categorías, en este orden fijo, iguales para toda carga y para todo rol. El Front no escribe la lista ni la ayuda, las lee de la clave `categorias` de la ruta 14. Los textos de ayuda son una propuesta que la Coordinación confirma (D-78).
+
+| `codigo` | `nombre` | `ayuda` |
+|---|---|---|
+| `CONTENIDO` | Contenido | Secuencia, distribución, alcance y pertinencia de los contenidos del curso. Por ejemplo, un tema que se desarrolla tarde o un trabajo final demasiado amplio. Describa el grupo, sin nombres, códigos ni correos de estudiantes. |
+| `METODOLOGIA` | Metodología | Estrategias pedagógicas, actividades prácticas y dinámicas de aprendizaje, y criterios, rúbricas e instrumentos de evaluación. Por ejemplo, talleres, exposiciones, coevaluación o la mejora de una rúbrica. Describa el grupo, sin nombres, códigos ni correos de estudiantes. |
+| `ALUMNOS` | Alumnos | Asistencia, motivación, involucramiento y responsabilidad, y dificultades para aplicar conocimientos y habilidades cognitivas, técnicas y comunicativas. Por ejemplo, inasistencia, baja motivación, comprensión lectora o capacidad de análisis. Describa el grupo, sin nombres, códigos ni correos de estudiantes. |
+| `ARTICULACION_CURRICULAR` | Articulación curricular | Alineamiento entre asignaturas y dominio de las competencias que el curso supone aprendidas antes. Por ejemplo, el manejo de un software o de una técnica que el curso da por sabida. Describa el grupo, sin nombres, códigos ni correos de estudiantes. |
+
+### 20.3 `GET /api/cargas/{carga_id}/mejora`, las categorías de la declaración y del borrador
+
+Sin cuerpo y con el mismo alcance de la sección 13.3. La respuesta suma `categorias` al nivel superior y las dos listas a cada indicador.
+
+```jsonc
+// Respuesta 200 para docente410@example.invalid con la 410 de 450002 declarada y clasificada. Los textos son inventados.
+{
+  "categorias": [
+    { "codigo": "CONTENIDO", "nombre": "Contenido", "ayuda": "..." },
+    { "codigo": "METODOLOGIA", "nombre": "Metodología", "ayuda": "..." },
+    { "codigo": "ALUMNOS", "nombre": "Alumnos", "ayuda": "..." },
+    { "codigo": "ARTICULACION_CURRICULAR", "nombre": "Articulación curricular", "ayuda": "..." }
+  ],
+  "declaracion": {
+    "declarada_en": "2026-12-09T15:10:00-05:00",
+    "indicadores": [
+      {
+        "pi": "5.1", "tipo": "OPORTUNIDAD_MEJORA", "estado": "PROPUESTA",
+        "causa": "La entrega coincidió con la semana de parciales.",
+        "accion": "Mover la entrega a la semana 10 y revisar el avance en clase.",
+        "categorias_causa": ["ALUMNOS"],
+        "categorias_accion": ["CONTENIDO", "METODOLOGIA"]
+      }
+    ]
+  },
+  "borrador": {
+    "version": 3,
+    "actualizado_en": "2026-12-09T15:09:00-05:00",
+    "indicadores": [
+      {
+        "pi": "5.1", "tipo": "OPORTUNIDAD_MEJORA",
+        "causa": "La entrega coincidió con la semana de parciales.",
+        "accion": "Mover la entrega a la semana 10 y revisar el avance en clase.",
+        "categorias_causa": ["ALUMNOS"],
+        "categorias_accion": ["CONTENIDO", "METODOLOGIA"]
+      }
+    ]
+  },
+  "borrador_pendiente": false,
+  "heredado_de": null,
+  "puede_editar": true
+}
+```
+
+Reglas y por qué existen.
+
+- `categorias` está siempre, también con `declaracion` y `borrador` nulos y también para la coordinación. Tiene cuatro elementos con `codigo`, `nombre` y `ayuda`, en el orden del catálogo, y cada `ayuda` cierra con «Describa el grupo, sin nombres, códigos ni correos de estudiantes.».
+- `categorias_causa` y `categorias_accion` son arreglos de códigos, nunca nulos. Van sin repetir y en el orden del catálogo, no en el orden en que el profesor las marcó. Una categoría pertenece al campo que clasifica.
+- Una lista vacía significa «sin clasificar». Es el valor de toda declaración hecha antes de la migración V1_17, que el Back no reescribe porque la declaración es de solo INSERT (BR-MEJORA-09). Esa declaración se sigue leyendo, se sigue descargando en el R-17 y se corrige declarando otra vez desde un borrador clasificado. Un borrador anterior a V1_17 también trae las listas vacías.
+- La herencia del reemplazo (`heredado_de` distinto de nulo) copia las categorías de un campo solo si copia su texto, y las copia aunque el tipo del indicador cambie.
+- La coordinación que no dicta la sección recibe `borrador` nulo y, por tanto, ninguna categoría del borrador. Sí recibe las de `declaracion`.
+- Un cliente que no encuentra la clave `categorias` trata el Back como anterior a la 017 y no muestra casillas. P4 queda entonces como en la spec 016.
+- Errores 401 y 403 como en la sección 13.3.
+
+### 20.4 `PUT /api/cargas/{carga_id}/mejora/borrador`, guardar las categorías con el texto
+
+El cuerpo sigue cerrado. Cada elemento de `indicadores` admite ahora estas claves, `pi`, `tipo`, `causa`, `accion`, `categorias_causa` y `categorias_accion`. Las dos últimas son opcionales, y una clave ausente deja la lista vacía. Un indicador que falta en el cuerpo queda con su causa, su acción y sus dos listas vacías. Una categoría sin texto es válida en el borrador (J-117).
+
+```jsonc
+{
+  "version": 3,
+  "indicadores": [
+    {
+      "pi": "5.1", "tipo": "OPORTUNIDAD_MEJORA",
+      "causa": "La entrega coincidió con la semana de parciales.",
+      "accion": "Mover la entrega a la semana 10 y revisar el avance en clase.",
+      "categorias_causa": ["ALUMNOS"],
+      "categorias_accion": ["METODOLOGIA", "CONTENIDO"]
+    }
+  ]
+}
+```
+
+Respuesta 200 sin cambios, `{ "version": 4, "actualizado_en": "..." }`. Las categorías se guardan con el texto bajo la misma versión, y el 409 de otra pestaña devuelve el borrador con sus categorías. Un cliente que no encuentra la clave `categorias` en la ruta 14 no envía `categorias_causa` ni `categorias_accion`, ni siquiera como arreglos vacíos, porque un Back anterior rechaza esas claves con 422 «El cuerpo trae claves que esta ruta no admite.».
+
+Errores, en el orden en que se evalúan. Los marcados con «nuevo» son de la spec 017.
+
+| Orden | Código | Cuándo | `detail` |
+|---|---|---|---|
+| 1 | 401 y 403 | Sin sesión, o una sección que no está a su cargo | Los de la sección 13.4 |
+| 2 | 422 | El cuerpo no es un objeto JSON | «La petición no tiene la forma esperada.» (propuesta) |
+| 3 | 422 | Una clave ajena en el cuerpo o dentro de un indicador | «El cuerpo trae claves que esta ruta no admite.» (propuesta) |
+| 4 | 422 | La versión, `indicadores` o un elemento están mal formados, o una clave de categorías está presente y no es un arreglo de textos, también con el valor nulo (nuevo para esas claves) | «La petición no tiene la forma esperada.» (propuesta) |
+| 5 | 422 | Un PI repetido en el arreglo | «Cada indicador va una sola vez en el cuerpo.» (propuesta) |
+| 6 | 422 | Un código que no es uno de los cuatro, con las mayúsculas exactas (nuevo) | «La categoría no pertenece al catálogo.» (propuesta) |
+| 7 | 422 | Una lista repite un código, lo que incluye toda lista de más de cuatro elementos (nuevo) | «Cada categoría va una sola vez en cada lista.» (propuesta) |
+| 8 | 409 | Carga RECHAZADA o REEMPLAZADA, con `reemplazada_por` en la REEMPLAZADA | «La carga no está publicada y no admite causas ni acciones.» (propuesta) |
+| 9 | 422 | Un PI ajeno a la carga, un PI sin dato o un `tipo` que no es el que fija el semáforo | Los tres mensajes de la sección 13.4 |
+| 10 | 422 | Una causa o una acción de más de 800 caracteres, con un carácter de control o con códigos o correos, evaluadas en ese orden y después de normalizar el texto | Los tres mensajes de la sección 13.4 |
+| 11 | 409 | `version` distinta de la guardada, con `borrador` | «Otra pestaña guardó un texto más reciente.» (propuesta) |
+| 12 | 422 | La base rechaza el texto (códigos o correos) o una lista que la API dejó pasar | «La declaración no puede llevar códigos ni correos. Describa las causas y las acciones sin datos de estudiantes.» (propuesta) o «La categoría no pertenece al catálogo.» (propuesta) |
+
+Los 422 de las categorías no repiten el valor recibido, y el registro del servidor guarda solo el SQLSTATE y la restricción. Ningún CHECK de la base sale como 500. Los 422 de la fila 10 son los de la sección 13.4 y conservan su lugar y su mensaje, después de los de las categorías y antes del 409 de la versión.
+
+### 20.5 `POST /api/cargas/{carga_id}/mejora/declaracion`, declarar con categorías
+
+El cuerpo no cambia, `{ "version": N }`. La respuesta 201 suma a cada elemento de `indicadores` las claves `categorias_causa` y `categorias_accion`, copiadas del borrador de esa versión.
+
+```jsonc
+{
+  "declarada_en": "2026-12-09T15:10:00-05:00",
+  "indicadores": [
+    {
+      "pi": "5.1", "tipo": "OPORTUNIDAD_MEJORA", "estado": "PROPUESTA",
+      "causa": "La entrega coincidió con la semana de parciales.",
+      "accion": "Mover la entrega a la semana 10 y revisar el avance en clase.",
+      "categorias_causa": ["ALUMNOS"],
+      "categorias_accion": ["CONTENIDO", "METODOLOGIA"]
+    }
+  ]
+}
+```
+
+La variable de entorno `EXIGIR_CLASIFICACION` del Back vale 0 por defecto, 1 enciende la exigencia y cualquier otro valor impide el arranque. El Back la lee y la valida una sola vez, al construir sus ajustes, y en Vercel un cambio rige solo después de un despliegue nuevo. El orden de despliegue es V1_17 en Neon, el Back con 0, el Front con las casillas y, con el Front publicado y su humo pasado, 1 en Production (AD-195). Con el Back en 1 y un Front anterior, la declaración recibe el 422 de la clasificación sin poder resolverlo, y por eso el orden importa.
+
+Errores, en el orden en que se evalúan.
+
+| Orden | Código | Cuándo | `detail` |
+|---|---|---|---|
+| 1 | 401 y 403 | Sin sesión, o una sección que no está a su cargo | Los de la sección 13.5 |
+| 2 | 422 | Cuerpo mal formado o con claves ajenas | Los dos mensajes de la sección 13.5 |
+| 3 | 409 | La carga no está publicada | «La carga no está publicada y no admite causas ni acciones.» (propuesta) |
+| 4 | 409 | El conjunto de reglas no define la meta o el nivel esperado | «El conjunto de reglas no define la meta o el nivel esperado. La declaración espera a la Coordinación.» (propuesta) |
+| 5 | 422 | No existe borrador | «Complete la causa y la acción de cada indicador.» (propuesta) |
+| 6 | 409 | El borrador cambió después de este guardado | «El borrador cambió después de este guardado. Guarde otra vez antes de declarar.» (propuesta) |
+| 7 | 422 | Un indicador con calificados trae la causa o la acción ausente o en blanco | «Complete la causa y la acción de cada indicador.» (propuesta) |
+| 8 | 422 | Con `EXIGIR_CLASIFICACION` igual a 1, algún indicador con calificados trae una de las dos listas vacías. Con la variable en 0, un indicador trae una lista llena y la otra vacía, y los dos campos vacíos se aceptan (nuevo, sin código) | «Clasifique la causa y la acción de cada indicador con al menos una categoría.» (propuesta) |
+| 9 | 422 | Una causa o una acción de más de 800 caracteres, con un carácter de control o con códigos o correos, evaluadas en ese orden | Los tres mensajes de la sección 13.5 |
+| 10 | 422 | El análisis no cabe en las celdas del R-17 | «El análisis no cabe en el R-17. Acorte la causa o la acción de algún indicador.» (propuesta) |
+| 11 | 422 | La base rechaza el texto o la clasificación que la API dejó pasar | «La declaración no puede llevar códigos ni correos. Describa las causas y las acciones sin datos de estudiantes.» (propuesta) o el mensaje de la fila 8 |
+
+Reglas y por qué existen.
+
+- El 422 de la fila 8 va después de los dos «Complete…» y antes de los de la fila 9, que normalizan el texto, y del de cabida, y no inserta filas. No repite textos ni categorías, y el CHECK de la base responde el mismo 422 y nunca 500. Los errores nuevos llevan solo `detail`, como los de la sección 13.
+- Reclasificar es declarar otra vez desde un borrador clasificado. La declaración anterior sigue guardada sin cambios, y la nueva pasa a ser la vigente.
+- El R-17 no lleva las categorías y sale igual celda por celda con o sin ellas. El mensaje `NO_LOGRADO` del R-17 no cambia.
+- La declaración guarda las categorías de cada PI, también las de una buena práctica.
+
+### 20.6 Lo que esta sección no cubre
+
+1. **El libro de la ruta 22.** Su forma de respuesta no cambia, pero el libro pasa a 6 hojas, con «Síntesis por PI» entre «Acciones de mejora» y «Constancia», y «Acciones de mejora» suma al final las columnas «Categorías de la causa» y «Categorías de la acción». El cambio fechado a seis hojas y trece columnas está en las filas de la ruta 22 y en la sección 19. Su contrato de archivo vive en la spec viva `r18` del Back (BR-R18-08 a BR-R18-15) y la sección 19.2 no lo describe todavía.
+2. **Un detalle escrito por categoría, el rechazo de textos de relleno y una causa opcional en la buena práctica** (D-81 y D-82).
+3. **Guardar la síntesis del coordinador en la aplicación** (D-80).
+4. **El código de las tres rutas**, que construyen T030 a T035 del Back y T050 a T055 del Front. Hasta entonces las pruebas del Front usan la API simulada.
+
+## 21. Activación de la cuenta por enlace (spec 018)
+
+> **Contrato del 2026-12-09 (spec 018 del Back, propuesta pendiente de la aprobación de Jefferson).** Esta sección traslada las rutas 26 y 27 de la spec 018 del Back (US-157 a US-174, con D-83 a D-87, J-121 a J-125 y AD-204 a AD-235 en su valor provisional) antes de su código. Sus reglas serán BR-ACCESO-21 a BR-ACCESO-26 de `specs/features/acceso/acceso.spec.md`, con cambios fechados de BR-ACCESO-10, BR-ACCESO-16 y BR-ACCESO-19, todas propuestas. Los ejemplos usan solo datos inventados y ningún ejemplo trae un token real.
+
+### 21.1 Resumen
+
+| # | Método | Ruta | Sesión | Éxito | Qué hace | Historia | Reglas | Cambio |
+|---|---|---|---|---|---|---|---|---|
+| 26 | POST | `/api/activacion/consulta` | No | 200 | Dice si un enlace de activación sirve y devuelve el correo de su cuenta, sin escribir nada | US-158, US-161, US-162 y US-164 | BR-ACCESO-22 y BR-ACCESO-10 | nueva (propuesta) |
+| 27 | POST | `/api/activacion` | No | 200 | Fija la contraseña que la persona escribe, gasta el enlace y abre la sesión en una sola transacción | US-159, US-161, US-163, US-164 y US-165 | BR-ACCESO-22 a BR-ACCESO-24 y BR-ACCESO-10 | nueva (propuesta) |
+
+Las dos rutas existen porque hoy Jefferson asigna cada contraseña con `asignar_claves.py` y, por tanto, conoce la contraseña de cada persona real. Con la spec 018, la persona abre un enlace personal de un solo uso que Jefferson le envía, escribe su propia contraseña y entra, y Jefferson deja de conocerla (D-83). La spec 011 reserva las rutas 23 a 25, así que las nuevas empiezan en la 26. El sistema no envía correos, y la herramienta que genera los enlaces, `generar_enlaces.py`, no es una ruta de la API y queda fuera de este contrato (sección 21.5).
+
+### 21.2 `POST /api/activacion/consulta`, comprobar el enlace (BR-ACCESO-22)
+
+Cuerpo JSON con un campo.
+
+| Campo | Tipo | Obl. |
+|---|---|---|
+| `token` | texto de hasta 128 caracteres | Sí |
+
+```jsonc
+// Petición, con un token inventado
+{ "token": "<token del enlace>" }
+
+// Respuesta 200 para un enlace vigente de docente410@example.invalid, sin Set-Cookie
+{ "correo": "docente410@example.invalid" }
+
+// Respuesta 410 para un enlace vencido, usado, anulado, desconocido o de una cuenta dada de baja
+{ "detail": "Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo que lo trajo para pedir uno nuevo." }
+```
+
+Reglas y por qué existen.
+
+- La ruta es pública. No pide la cookie `abet_sesion`, no fija ninguna cookie y no lee ni escribe `acceso.intento_fallido`, así que ningún token falso suma intentos fallidos ni bloquea una cuenta (BR-ACCESO-22).
+- La API llama a `acceso.consultar_enlace(p_token)`, una función de la base que corre con los privilegios de su dueño (SECURITY DEFINER) y no escribe. Calcula adentro el SHA-256 del token, de modo que la API nunca lee la tabla de enlaces ni el hash. Abrir el enlace no lo gasta (BR-ACCESO-22).
+- Responde 200 con el correo solo si el token tiene de 1 a 128 caracteres, su SHA-256 coincide con un enlace sin uso y sin anulación, el enlace no venció según la hora de la base y la cuenta está activa. El correo se devuelve a quien tiene el token para que la pantalla muestre de qué cuenta se trata.
+- En cualquier otro caso responde el mismo 410 con el mismo texto, sin distinguir entre un enlace vencido, usado, anulado, desconocido o de una cuenta dada de baja, y también para un token vacío (J-125). El texto cubre a quien ya activó su cuenta y manda a pedir un enlace nuevo respondiendo al correo que trajo el enlace. La alternativa de distinguir un 404 de un 410 con textos propios queda descartada y registrada en J-125.
+- Un cuerpo mal formado, sin `token` o con un token de más de 128 caracteres recibe el 422 genérico de la sección 3.1, antes de tocar la base.
+- La respuesta, de éxito o de error, lleva `Cache-Control: no-store`.
+
+Errores.
+
+| Código | Cuándo | `detail` |
+|---|---|---|
+| 410 | El enlace no sirve, por cualquiera de los motivos de arriba | «Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo que lo trajo para pedir uno nuevo.» (propuesta) |
+| 422 | El cuerpo no es un objeto JSON, falta `token` o el token pasa de 128 caracteres | «La petición no tiene la forma esperada.» (propuesta) |
+| 500 | Error no previsto | «Ocurrió un error interno. Intente de nuevo.» (propuesta) |
+
+### 21.3 `POST /api/activacion`, activar la cuenta (BR-ACCESO-22 a BR-ACCESO-24)
+
+Cuerpo JSON con dos campos.
+
+| Campo | Tipo | Obl. |
+|---|---|---|
+| `token` | texto de hasta 128 caracteres | Sí |
+| `contrasena` | texto de hasta 1024 caracteres, como en la ruta 1 | Sí |
+
+```jsonc
+// Petición, con un token inventado
+{ "token": "<token del enlace>", "contrasena": "<la que escribe la persona>" }
+
+// Respuesta 200 para docente410@example.invalid, con las cabeceras Set-Cookie de abet_sesion y de abet_hay_sesion
+{ "correo": "docente410@example.invalid", "rol": "PROFESOR" }
+
+// Respuesta 422 para una contraseña de menos de 15 caracteres
+{ "detail": "La contraseña debe tener entre 15 y 128 caracteres." }
+```
+
+El orden de las comprobaciones es fijo (AD-224).
+
+| Orden | Qué hace la API | Si falla |
+|---|---|---|
+| 1 | Valida la forma del cuerpo y los topes de 128 caracteres del token y de 1024 de la contraseña | 422 «La petición no tiene la forma esperada.» (propuesta) |
+| 2 | Llama a `acceso.consultar_enlace(p_token)`, la misma función de la ruta 26 | 410 con el texto de la sección 21.2, sin calcular ningún hash |
+| 3 | Comprueba que la contraseña tenga de 15 a 128 caracteres | 422 con el texto de la fila siguiente |
+| 4 | Comprueba que la contraseña no sea el correo del enlace, sin distinguir mayúsculas y después de recortar espacios | 422 con el texto de la fila siguiente |
+| 5 | Calcula el hash Argon2id (la función de hash de contraseñas de la ruta 1) con `PasswordHasher()` | No falla por la contraseña |
+| 6 | En una sola transacción llama a `acceso.activar_cuenta(p_token, p_hash_clave)`, vence la sesión de la cookie `abet_sesion` que traiga la petición y abre la sesión nueva | 410 si la función devuelve NULL, o 500 sin gastar el enlace |
+| 7 | Responde 200 con el correo y el rol, y fija las dos cookies | |
+
+Errores, en el orden en que se evalúan.
+
+| Orden | Código | Cuándo | `detail` |
+|---|---|---|---|
+| 1 | 422 | El cuerpo no es un objeto JSON, falta un campo, el token pasa de 128 caracteres o la contraseña pasa de 1024 | «La petición no tiene la forma esperada.» (propuesta) |
+| 2 | 410 | El enlace no sirve, o lo gastó otra petición entre la consulta y la activación | «Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo que lo trajo para pedir uno nuevo.» (propuesta) |
+| 3 | 422 | La contraseña tiene menos de 15 o más de 128 caracteres | «La contraseña debe tener entre 15 y 128 caracteres.» (propuesta) |
+| 4 | 422 | La contraseña es el correo del enlace | «La contraseña no puede ser su correo.» (propuesta) |
+| 5 | 500 | Un fallo al abrir la sesión deshace la transacción y deja el enlace sin usar | «Ocurrió un error interno. Intente de nuevo.» (propuesta) |
+
+Reglas y por qué existen.
+
+- La ruta es pública. La cookie `abet_sesion` no se exige, y si la petición la trae, la API la trata como una sesión previa del mismo navegador y la vence con `sesion.cerrar` dentro de la misma transacción. Esa sesión puede ser de otra cuenta, y por eso la ruta la cierra además de lo que hace la función.
+- El Argon2id corre solo con un enlace vigente. Una ruta pública sin sesión costaría un hash por petición de cualquiera si se calculara antes de comprobar el enlace, y por eso la consulta va primero (AD-224).
+- `acceso.activar_cuenta` bloquea con `FOR UPDATE` la fila del enlace pendiente de una cuenta activa, toma una sola hora de la base, guarda o reemplaza el hash en `acceso.credencial`, marca el enlace como usado y vence todas las sesiones abiertas de esa cuenta. Si dos peticiones llegan a la vez con el mismo token, una recibe 200 y la otra 410 (US-159).
+- Una cuenta que ya tenía contraseña recibe un reemplazo. La contraseña vieja deja de valer en el mismo instante, y las sesiones que abrió con ella se vencen (BR-ACCESO-24 y US-165). D-84 deja sin borrar la contraseña de quien nunca usa su enlace, y esa contraseña vale hasta que el enlace se use.
+- Los dos 422 de la contraseña se responden antes de gastar el enlace, así que la persona corrige el texto y reenvía con el mismo enlace. El largo de 15 a 128 caracteres es el valor provisional de D-86 (BR-ACCESO-23). El valor viene de la recomendación del Instituto Nacional de Estándares y Tecnología de Estados Unidos (National Institute of Standards and Technology, NIST) en su publicación SP 800-63B-4, que pide 15 caracteres cuando la contraseña es el único factor, y el cliente puede bajarlo a 10 o a 12 sin cambiar la forma de la ruta.
+- La respuesta 200 abre una sesión igual a la de la ruta 1, con `abet_sesion` (HttpOnly, Secure, SameSite=Lax, `Path=/` y Max-Age 43200) y `abet_hay_sesion=1` (sección 4). Reinicia la serie de intentos de BR-ACCESO-05 por la misma regla de la ruta 1, que cuenta solo los fallos posteriores a la última sesión creada. El cuerpo trae solo `correo` y `rol`, sin el campo `alcance` de la ruta 2 (sección 15.3).
+- Ni la consulta ni la activación leen o escriben `acceso.intento_fallido`. Un 410 o un 422 no suma intentos ni deja filas, y no fija ninguna cookie.
+- Ningún registro de la aplicación guarda el token ni la contraseña (Principio II de la constitución del Back).
+
+### 21.4 Lo que comparten las dos rutas
+
+- Las dos rutas son públicas. Entran a la lista cerrada de rutas públicas que recorre `tests/rutas_registradas.py` (`PUBLICAS`), que pasa de cuatro a seis rutas, y BR-ACCESO-10 recibe un cambio fechado del 2026-12-09 que suma las rutas 26 y 27. Ningún otro router cambia, y `tests/test_rutas_protegidas.py` sigue recorriendo las rutas con sesión.
+- Toda respuesta lleva `Cache-Control: no-store` por el middleware de `app/main.py`, también el 410 y el 422 (sección 3.1).
+- El token viaja solo en el cuerpo de un POST, nunca en la ruta ni en la consulta de la dirección. En el navegador nace en el fragmento `#/activar/<token>`, que no viaja al servidor y no queda en los registros de Vercel ni en la cabecera Referer (`docs/01-arquitectura/frontend.md`, sección 18).
+- La base guarda solo el SHA-256 del token en hexadecimal (J-122). Las funciones reciben el token y calculan el hash adentro, porque un hash recibido se volvería una credencial al portador para quien lea una copia de la tabla.
+- Un enlace vale 7 días por defecto y 14 como tope, sirve una sola vez y cada cuenta tiene un solo enlace pendiente. Un enlace nuevo anula los pendientes de la cuenta en la misma transacción de la herramienta (J-121).
+- Las rutas no tienen límite de peticiones. La consulta cuesta una búsqueda por índice y el Argon2id corre solo con un enlace vigente.
+- Los lectores de correo que revisan enlaces, como Safe Links de Microsoft, pueden abrir el enlace antes que la persona. La consulta no escribe, así que esa apertura no lo gasta, aunque Microsoft vea la dirección con su fragmento.
+
+### 21.5 Lo que esta sección no cubre
+
+1. La generación de los enlaces. La hace Jefferson con `db/herramientas/generar_enlaces.py`, desde su Windows, con el token nacido en la Mac y solo el SHA-256 en la base, y deja un archivo por persona fuera de git con el texto del mensaje. Ninguna ruta de la API crea, lista o anula enlaces (D-83 y AD-204).
+2. El reenvío de un enlace vencido o perdido. Jefferson vuelve a correr la herramienta con ese correo, que anula el pendiente y crea otro (J-124). La ruta de reenvío en la app queda diferida.
+3. La emisión por la coordinación. Las historias C-139 a C-144 de la auditoría quedan diferidas, porque exigirían una función emisora propia con su rastro `generado_por` y una ampliación de los privilegios de `abet_app`.
+4. El envío de correos. El sistema no envía correos. Jefferson envía cada enlace.
+5. El código. Lo construyen las tareas de la spec 018 en el Back y en el Front. Hasta entonces las pruebas del Front usan la API simulada.

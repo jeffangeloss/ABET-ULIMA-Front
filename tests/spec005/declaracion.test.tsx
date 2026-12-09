@@ -5,6 +5,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Textos } from "../../src/componentes/AnalisisPorIndicador";
 import { ResultadoCarga } from "../../src/pantallas/ResultadoCarga";
 import type { Constancia, CuerpoBorrador, IndicadoresCarga, Mejora, Rol } from "../../src/servicios/tipos";
 import { json, simularApi, type Respuesta } from "../ayudas";
@@ -31,8 +32,8 @@ interface Opciones {
   mejora?: Mejora;
   rol?: Rol;
   rutas?: Record<string, Ruta>;
-  alVerCarga?: (cargaId: number, textos?: Record<string, { causa: string; accion: string }>) => void;
-  textosTraidos?: Record<string, { causa: string; accion: string }>;
+  alVerCarga?: (cargaId: number, textos?: Textos) => void;
+  textosTraidos?: Textos;
 }
 
 /** P4 de la carga de la 412 (carga 9) o de la 410 (carga 7), con las rutas 13 y 14 simuladas. */
@@ -371,7 +372,7 @@ describe("US-49 · El R-17 solo con la declaración vigente completa", () => {
   });
 
   it("el 422 de un análisis que no cabe en el R-17 se muestra junto al botón y conserva el texto", async () => {
-    const detalle = "El análisis no cabe en el R-17. Acorte la causa o la acción de algún indicador.";
+    const detalle = "El análisis no cabe en el R-17. Con 3 indicadores, cada campo admite hasta 800 caracteres, y cada salto de línea ocupa un renglón. Acorte la causa o la acción de algún indicador.";
     montar({
       indicadores: indicadores410,
       mejora: { ...mejoraVacia, borrador: borradorDe(indicadores410, textos410, 2) },

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Textos } from "./componentes/AnalisisPorIndicador";
+import { ActivarCuenta } from "./pantallas/ActivarCuenta";
 import { Avance } from "./pantallas/Avance";
 import { Cargas } from "./pantallas/Cargas";
 import { Competencias } from "./pantallas/Competencias";
@@ -98,6 +99,28 @@ function vistaDe(fragmento: string, usuario: Usuario, secciones: Map<number, Sec
   return null;
 }
 
+/**
+ * Spec 018, AD-225. P11 «Activar cuenta» vive en el fragmento «#/activar/<token>». El token se lee al cargar el módulo, antes
+ * de que App pida la ruta 2 ni nada más, y la barra pasa a «#/activar» con history.replaceState, que no agrega una entrada
+ * al historial. El token queda solo en memoria: no entra a history.state, ni a la dirección de ninguna ruta, ni al
+ * almacenamiento del navegador. Devuelve el token, null si la dirección es «#/activar» sin token, o undefined si no es P11.
+ */
+const ENLACE_ACTIVAR = /^#\/activar(?:\/(.*))?$/;
+function tomarEnlaceDeLaDireccion(): string | null | undefined {
+  const m = ENLACE_ACTIVAR.exec(window.location.hash);
+  if (!m) return undefined;
+  if (m[1] === undefined) return null;
+  window.history.replaceState(null, "", "#/activar");
+  return m[1] === "" ? null : m[1];
+}
+const enlaceDeCarga = tomarEnlaceDeLaDireccion();
+
+/** P11 en pantalla: el token en memoria (o null sin él) y una llave que monta la pantalla de nuevo con un enlace nuevo. */
+interface EnlaceActivar {
+  token: string | null;
+  llave: number;
+}
+
 let marcas = 0;
 /** Marca de un ingreso, que distingue las entradas del historial de esta sesión de las de otra. */
 function nuevaMarca(): string {
@@ -153,11 +176,26 @@ export function haySesionMarcada(): boolean {
   return document.cookie.split(";").some((c) => c.trim() === "abet_hay_sesion=1");
 }
 
+/** El logo y el nombre del sistema de la cabecera, que P11 comparte con las pantallas de la sesión. */
+function MarcaDelSistema() {
+  return (
+    <div className="flex items-center gap-3">
+      <img src={`${import.meta.env.BASE_URL}logo-ulima.svg`} alt="Universidad de Lima" width={130} height={32} className="h-8 w-auto" />
+      <span className="font-titulo text-lg font-bold uppercase tracking-[0.02em] text-tinta">ABET ULIMA, carga del R-17</span>
+    </div>
+  );
+}
+
 /** Sesión actual, periodo elegido (spec 008) y pantalla visible. El resto del estado vive en la pantalla que lo usa. */
 export function App() {
   // Sin la cookie compañera, P1 sale en el primer render y la ruta 2 no se pide.
   const [usuario, setUsuario] = useState<Usuario | null | undefined>(() => (haySesionMarcada() ? undefined : null));
   const [vista, setVista] = useState<Vista>({ pantalla: "secciones" });
+  /** Spec 018. Mientras haya un enlace, P11 se muestra fuera del árbol de la sesión, y ni vistaDe ni la ruta 2 deciden si aparece. */
+  const [enlace, setEnlace] = useState<EnlaceActivar | null>(() =>
+    enlaceDeCarga === undefined ? null : { token: enlaceDeCarga, llave: 0 },
+  );
+  const enP11 = enlace !== null;
   const [aviso, setAviso] = useState<string | undefined>(undefined);
   const [estadoPeriodo, setEstadoPeriodo] = useState<EstadoPeriodo | null>(null);
   /** Spec 005, AD-22. El usuario cuya P4 queda oculta bajo el ingreso tras un 401, con su texto en memoria. */
@@ -195,27 +233,37 @@ export function App() {
     ir(desdeFragmento ?? pantallaDeLlegada(u), true);
   }
 
+  // Spec 018. La sesión se pregunta cuando P11 no está en pantalla: con un enlace abierto la ruta 2 no se pide, y si la
+  // persona sale de P11 sin activar, se pide entonces.
   useEffect(() => {
+    if (enP11 || usuarioRef.current !== undefined) return;
     let vigente = true;
     // Con la cookie compañera, la ruta 2 y la 18 salen juntas. Si la sesión no vuelve, nadie lee esa ruta 18, así que su
     // rechazo se atiende aquí, y el ingreso que siga la pide otra vez.
-    if (usuarioRef.current === undefined) {
-      sesionActual()
-        .then((u) => {
-          if (!vigente) return;
-          setUsuario(u);
-          abrirSesion(u, true);
-        })
-        .catch(() => {
-          if (!vigente) return;
-          periodosRef.current = null;
-          setUsuario(null);
-        });
-      // Sin aviso de vencimiento: su 401 llega con el de la ruta 2 y no debe cerrar un ingreso posterior.
-      const periodos = listarPeriodos(false);
-      void periodos.catch(() => undefined);
-      periodosRef.current = periodos;
-    }
+    sesionActual()
+      .then((u) => {
+        if (!vigente) return;
+        setUsuario(u);
+        abrirSesion(u, true);
+      })
+      .catch(() => {
+        if (!vigente) return;
+        periodosRef.current = null;
+        setUsuario(null);
+      });
+    // Sin aviso de vencimiento: su 401 llega con el de la ruta 2 y no debe cerrar un ingreso posterior.
+    const periodos = listarPeriodos(false);
+    void periodos.catch(() => undefined);
+    periodosRef.current = periodos;
+    return () => {
+      vigente = false;
+      // Si P11 aparece antes de que vuelva la sesión, los periodos pedidos con ella no son de la cuenta que active el
+      // enlace: la ruta 18 sale otra vez con la sesión nueva (revisión externa de la spec 018).
+      if (periodosRef.current === periodos) periodosRef.current = null;
+    };
+  }, [enP11]);
+
+  useEffect(() => {
     const quitar = alSesionVencida((detail) => {
       const actual = usuarioRef.current;
       // Sin usuario la sesión ya estaba vencida o cerrada: un 401 tardío ni pone el aviso ni desmonta la P4 retenida.
@@ -235,7 +283,8 @@ export function App() {
     const alCambiarDireccion = () => {
       const u = usuarioRef.current;
       const fragmento = window.location.hash;
-      if (!u || fragmento === fragmentoRef.current) return;
+      // Spec 018. Un fragmento de P11 no es una pantalla de la sesión: lo atiende alAbrirEnlace.
+      if (!u || fragmento === fragmentoRef.current || ENLACE_ACTIVAR.test(fragmento)) return;
       fragmentoRef.current = fragmento;
       // Atrás no saca el foco del campo y P4 descarta al desmontarse lo que no se guardó. Con texto pendiente se quita el
       // foco antes de cambiar la vista, para que el onBlur de P4 envíe el guardado con la sesión vigente.
@@ -253,11 +302,26 @@ export function App() {
     window.addEventListener("popstate", alCambiarDireccion);
     window.addEventListener("hashchange", alCambiarDireccion);
     return () => {
-      vigente = false;
       quitar();
       window.removeEventListener("popstate", alCambiarDireccion);
       window.removeEventListener("hashchange", alCambiarDireccion);
     };
+  }, []);
+
+  // Spec 018. Pegar un enlace en la misma pestaña solo cambia el fragmento y no carga el módulo de nuevo, así que el token
+  // se lee también aquí, con el mismo reemplazo de la barra. Salir del fragmento de P11 deja la pantalla de la sesión.
+  useEffect(() => {
+    const alAbrirEnlace = () => {
+      const token = tomarEnlaceDeLaDireccion();
+      setEnlace((anterior) => {
+        if (token === undefined) return null;
+        // «#/activar» sin token, que es lo que deja el reemplazo, no cambia la pantalla que ya está.
+        if (token === null && anterior) return anterior;
+        return { token, llave: (anterior?.llave ?? 0) + 1 };
+      });
+    };
+    window.addEventListener("hashchange", alAbrirEnlace);
+    return () => window.removeEventListener("hashchange", alAbrirEnlace);
   }, []);
 
   // Spec 008, US-73. La ruta 18 se pide una vez por sesión, antes de P2, o se toma la que sale con la ruta 2 al arrancar.
@@ -308,6 +372,27 @@ export function App() {
     abrirSesion(u, false);
   }
 
+  /** Spec 018. La ruta 27 abrió la sesión y P11 ya pidió la ruta 2: se llega con reemplazo a la pantalla del rol. */
+  function alActivar(u: Usuario) {
+    setEnlace(null);
+    setAviso(undefined);
+    setRetenido(null);
+    setUsuario(u);
+    abrirSesion(u, false);
+  }
+
+  /** Spec 018. «Ir a ingresar» de P11: sin sesión, P1 en «#/ingreso», y con una sesión abierta, su pantalla de llegada. */
+  function salirDeActivar() {
+    setEnlace(null);
+    const u = usuarioRef.current;
+    if (u) {
+      ir(pantallaDeLlegada(u), true);
+    } else {
+      window.history.replaceState(null, "", "#/ingreso");
+      fragmentoRef.current = "#/ingreso";
+    }
+  }
+
   const volver = () => ir({ pantalla: "secciones" });
   const verLogros = () => ir({ pantalla: "logros" });
   const verResumen = (asignatura?: string) => ir({ pantalla: "resumen", asignatura });
@@ -332,6 +417,24 @@ export function App() {
   // Cambiar el periodo monta de nuevo P2, P5 y P6, que piden sus rutas con el periodo elegido.
   const llave = periodo ?? "vigente";
 
+  if (enlace) {
+    // Spec 018. P11 va fuera del árbol de la sesión, sin el correo, el menú ni «Salir», aunque haya una sesión abierta.
+    return (
+      <div className="min-h-screen border-t-4 border-marca bg-papel text-tinta md:border-t-0 md:border-l-8">
+        <header className="border-b border-linea bg-superficie">
+          <div className="mx-auto max-w-3xl px-pagina py-4">
+            <MarcaDelSistema />
+          </div>
+        </header>
+        <div className="mx-auto max-w-3xl px-pagina pb-12 pt-8">
+          <main>
+            <ActivarCuenta key={enlace.llave} token={enlace.token} alActivar={alActivar} alIrAIngresar={salirDeActivar} />
+          </main>
+        </div>
+      </div>
+    );
+  }
+
   return (
     // La franja naranja es el borde de la página, sin nodos propios: arriba por debajo de 768 px y a la izquierda desde 768 px.
     <div className="min-h-screen border-t-4 border-marca bg-papel text-tinta md:border-t-0 md:border-l-8">
@@ -340,10 +443,7 @@ export function App() {
       <header className="border-b border-linea bg-superficie">
         <div className="mx-auto max-w-3xl px-pagina py-4">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <div className="flex items-center gap-3">
-              <img src={`${import.meta.env.BASE_URL}logo-ulima.svg`} alt="Universidad de Lima" width={130} height={32} className="h-8 w-auto" />
-              <span className="font-titulo text-lg font-bold uppercase tracking-[0.02em] text-tinta">ABET ULIMA, carga del R-17</span>
-            </div>
+            <MarcaDelSistema />
             {usuario && (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
                 <span className="break-all text-tinta-suave">{usuario.correo}</span>
@@ -513,6 +613,8 @@ export function App() {
                 alCambiarPendiente={(p) => {
                   pendienteRef.current = p;
                 }}
+                // «Salir» deja usuarioRef en null y otro usuario lo deja con otro correo: en los dos P4 descarta sin enviar.
+                descartaAlSalir={() => usuarioRef.current?.correo !== quien.correo}
                 alVolver={volver}
                 alVerLogros={verLogros}
                 rotuloLogros={rotuloDeLogros(quien)}

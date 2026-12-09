@@ -39,6 +39,50 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 - En P10, la muestra de «Desaprobadas» de la leyenda de las barras al 100 % lleva el gris del tramo que nombra y no el ámbar de las secciones debajo de la meta (spec 011, revisión de interfaz).
 - La matriz de P10 cabe a 1100 px sin cortar la columna LOGRADO, con celdas de 176 px en vez de 192 (spec 011, revisión de interfaz).
 - La matriz de P10 a 375 px ya no desplaza la página de lado, porque el texto oculto de cada celda se posicionaba contra la página y no contra la región desplazable de la matriz (spec 011, T044).
+
+## [0.7.0] - 2026-12-09
+
+### Agregado
+
+- Spec 018 del Back, activación de la cuenta por enlace personal de un solo uso. La pantalla P11 «Activar cuenta» (`src/pantallas/ActivarCuenta.tsx`) lee `#/activar/<token>`, quita el token de la barra antes de cualquier petición, consulta el enlace con la ruta 26 y activa la cuenta con la ruta 27, con la contraseña que escribe el profesor y su repetición. Muestra los estados comprobando, enlace vigente, enlace que no sirve, falla de red y sin token, y el 410 no dice por qué el enlace no sirve. El token no entra a `history.state` ni al almacenamiento, y `App.tsx` lo lee también con cada `hashchange`.
+- Humo `activacion` de Playwright contra la API local del Back, con el ayudante `e2e/humo_activacion_local.ts`, y la sección de P11 en `design-system/abet-ulima/MASTER.md`.
+- Licencia MIT en `LICENSE`. El código del repositorio, que ya era público, puede reutilizarse con esa licencia.
+
+### Cambiado
+
+- La línea de orientación de P1 dice «Si recibió un enlace para activar su cuenta, ábralo desde ese correo. Si no tiene contraseña o la olvidó, escriba a la coordinación de su carrera, que pedirá un enlace nuevo.» (D-85), y la guía de Ambiental explica la activación.
+
+### Seguridad
+
+- `vercel.json` suma, para toda ruta, `Referrer-Policy: no-referrer`, una defensa barata porque el fragmento con el token no viaja en el `Referer` por norma, y `Content-Security-Policy: frame-ancestors 'none'`, que impide cargar las pantallas dentro de otra página (AD-226).
+
+## [0.6.0] - 2026-12-09
+
+### Agregado
+
+- Humo de la clasificación y de la síntesis (spec 017, US-156, T056 y T066). `e2e/humo.spec.ts` suma un bloque que corre solo con `HUMO_017=1` contra la API local del Back, con `EXIGIR_CLASIFICACION` en 0 y en 1. El profesor inventado de la 410 clasifica los tres PI y declara, con la exigencia encendida un PI sin clasificar deja «Guardar declaración» deshabilitado sin enviar nada, y la coordinación inventada descarga el R-18 y lee los conteos de «Síntesis por PI». `e2e/comun.ts` suma `guardaDeLocalhost()`, que corta el humo antes de abrir el navegador si `URL_FRONT` o `URL_API` no son de esta máquina, y `conteosDeSintesis()`, que lee el cuadro de conteos de un PI por sus rótulos.
+
+## [0.5.0] - 2026-12-08
+
+### Agregado
+
+- P4 «Análisis por indicador» clasifica la causa y la acción de cada PI con las cuatro categorías de la ruta 14 (spec 017). Cada campo trae un grupo de casillas con solo su nombre y, bajo su leyenda, un disclosure «Ver qué cubre cada categoría» cerrado con la ayuda de las cuatro, que cada casilla enlaza con aria-describedby, el guardado automático envía las listas con el texto, «Guardar declaración» exige al menos una categoría en cada campo y un texto dice qué falta, y la declaración vigente muestra insignias con el nombre de la categoría y «Sin clasificar» con el aviso «Su declaración no tiene clasificación. Clasifique y declare de nuevo.». Con un Back anterior, sin la clave `categorias`, P4 queda como antes.
+- Los humos que declaran marcan una categoría en cada campo con `clasificarTodo()` de `e2e/comun.ts`, y la API simulada de `e2e/api_simulada.ts` trae el catálogo, las listas y el 422 de la clasificación.
+- Las guías de Ambiental y de Química explican la clasificación, la regla de declarar, la declaración anterior sin clasificar y el 422, y la de Química suma el paso de declarar el análisis con su tabla de mensajes.
+
+### Corregido
+
+- El mensaje «Guardando…» de P4 reserva el alto de una línea, porque al salir de un campo empujaba los controles de abajo entre el mousedown y el mouseup y el clic siguiente se perdía.
+
+### Documentación
+
+- El contrato del Front suma la sección 20, con las categorías de la causa y de la acción de las rutas 14 a 16 de la spec 017 del Back, como propuesta antes de su código.
+
+## [0.4.5] - 2026-12-08
+
+### Corregido
+
+- P4 «Análisis por indicador» cuenta los caracteres de cada campo y bloquea el guardado contra el `tope_por_campo` de la ruta 14, que baja a 561 con seis PI y a 748 con cinco, y con menos de 800 explica en una línea cuántos indicadores hay y que cada salto de línea ocupa un renglón. Sin el campo cuenta contra 800. El contrato (13.3 y 13.5), la arquitectura del Front, el MASTER.md y la guía de Ambiental lo dicen.
 - La guía de Ambiental 2026-2 describe la exportación CSV, la validación de columnas y filas, la confirmación de sección, el reemplazo de una carga y la declaración para descargar el R-17 en la versión 0.4.4.
 
 ## [0.4.4] - 2026-12-07

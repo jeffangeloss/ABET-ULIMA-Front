@@ -34,6 +34,7 @@ Duplicar una actividad sin cambiarle el nombre deja dos columnas del mismo PI. S
 
 | Pantalla | Título en la pantalla |
 |---|---|
+| P11 | «Activar cuenta» |
 | P1 | «Ingreso» |
 | P2 | «Mis secciones» |
 | P3 | «Subir export» |
@@ -43,14 +44,24 @@ Duplicar una actividad sin cambiarle el nombre deja dos columnas del mismo PI. S
 
 ## 3. Pasos en las pantallas
 
-### 3.1 Ingresar
+### 3.1 Activar la cuenta e ingresar
+
+La primera vez, la cuenta se activa con el enlace personal que llega por correo. El enlace sirve una sola vez y vence en la fecha que indica ese correo.
+
+1. Se abre el enlace desde el correo. La pantalla muestra «Activar cuenta» con el correo de la cuenta.
+2. En «Contraseña nueva» se escribe una contraseña de 15 a 128 caracteres, distinta del correo, y en «Repita la contraseña» se escribe la misma.
+3. Se pulsa «Activar cuenta». El sistema abre la sesión sin pedir otra vez el correo ni la contraseña.
+
+Si el enlace venció o ya se usó, la pantalla dice «Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo que lo trajo para pedir uno nuevo.».
+
+Las veces siguientes, el ingreso usa el correo y la contraseña elegida al activar la cuenta.
 
 1. Se abre la página oficial del sistema de medición ABET. La pantalla muestra «Ingreso».
 2. En «Correo» se escribe el correo de la tarjeta, por ejemplo docente.ambiental@example.invalid.
-3. En «Contraseña» se escribe la contraseña que llega por un canal aparte.
+3. En «Contraseña» se escribe la contraseña elegida al activar la cuenta.
 4. Se pulsa «Ingresar».
 
-Si no tiene contraseña o la olvidó, la pantalla dice «Si no tiene contraseña o la olvidó, escriba a la coordinación de su carrera.».
+Si no tiene contraseña o la olvidó, la pantalla dice «Si recibió un enlace para activar su cuenta, ábralo desde ese correo. Si no tiene contraseña o la olvidó, escriba a la coordinación de su carrera, que pedirá un enlace nuevo.».
 
 ### 3.2 Subir el export
 
@@ -74,10 +85,13 @@ La sección «Cómo va su sección» trae una tarjeta por cada PI del plan. Cada
 El análisis se declara antes de descargar el R-17. El sistema arma el R-17 con la causa probable y la acción de mejora de cada PI, así que, mientras falta la declaración, el botón de descarga aparece deshabilitado y la pantalla dice «El R-17 se habilita cuando registre y declare la causa y la acción de cada indicador.».
 
 1. En «Análisis por indicador» se escribe un texto en los dos campos de cada PI. En un PI que no llegó a la meta, los campos son «Causa probable» y «Acción de mejora». En un PI que llegó a la meta, son «Causa del logro» y «Buena práctica que conviene mantener o compartir». Un PI sin notas no pide texto.
-2. Cada campo admite hasta 800 caracteres. El sistema rechaza los correos y los números de exactamente 8 cifras seguidas. Se pulsa «Guardar declaración».
-3. Se pulsa «Descargar R-17». El archivo se guarda en la carpeta de descargas del navegador, sin salir de la pantalla.
+2. Debajo de cada campo hay un grupo de cuatro casillas que clasifica ese texto, con la leyenda «Categorías de la causa de 5.1» o «Categorías de la acción de 5.1», según el campo y el PI. Las categorías son Contenido, Metodología, Alumnos y Articulación curricular, y cada casilla muestra solo su nombre. Debajo de la leyenda, «Ver qué cubre cada categoría» abre la ayuda de las cuatro, que dice qué incluye cada una, y se abre y se cierra con el ratón, con el dedo o con la tecla Enter. Para declarar se marca al menos una categoría en la causa y al menos una en la acción de cada PI, y se pueden marcar varias. Mientras falte alguna, «Guardar declaración» queda deshabilitado y un texto dice qué indicador y qué campo falta, por ejemplo «Falta clasificar la acción de 5.3.». Si faltan más de tres campos, el texto nombra los tres primeros y cuenta el resto. La clasificación describe el grupo, así que el texto sigue sin llevar nombres, códigos ni correos de estudiantes.
+3. Cada campo admite hasta 800 caracteres con cuatro PI con notas o menos, 748 con cinco y 561 con seis. Un PI sin notas ocupa una línea del R-17 y puede bajar el tope un escalón. El contador de cada campo cuenta contra el tope de la carga. Con menos de 800, una línea de ayuda dice cuántos indicadores tiene la carga y cuántos caracteres admite cada campo. Cada salto de línea ocupa un renglón del R-17. El sistema rechaza los correos y los números de exactamente 8 cifras seguidas. Se pulsa «Guardar declaración».
+4. Se pulsa «Descargar R-17». El archivo se guarda en la carpeta de descargas del navegador, sin salir de la pantalla.
 
-Si el análisis no cabe en los recuadros A y B, la pantalla dice «El análisis no cabe en el R-17. Acorte la causa o la acción de algún indicador.». Si a un PI con notas le falta la meta o el nivel esperado, la pantalla muestra el mensaje «El conjunto de reglas no define la meta o el nivel esperado. La declaración espera a la Coordinación.».
+Una declaración hecha antes de que existiera la clasificación queda sin categorías. En ese caso «Análisis por indicador» muestra «Su declaración no tiene clasificación. Clasifique y declare de nuevo.» y cada PI dice «Sin clasificar». Esa declaración se conserva y se corrige marcando las categorías y pulsando «Guardar declaración» otra vez. Si el sistema responde «Clasifique la causa y la acción de cada indicador con al menos una categoría.», falta una categoría en la causa o en la acción de algún indicador, y se marca antes de declarar de nuevo.
+
+Si el análisis no cabe en los recuadros A y B, la pantalla dice «El análisis no cabe en el R-17.» y añade cuántos indicadores tiene la carga y cuántos caracteres admite cada campo, para acortar la causa o la acción de algún indicador. Si a un PI con notas le falta la meta o el nivel esperado, la pantalla muestra el mensaje «El conjunto de reglas no define la meta o el nivel esperado. La declaración espera a la Coordinación.».
 
 Si la carga publicada reemplaza a otra, la nueva recupera como borrador los textos de la declaración anterior o, si no hay declaración, los de su borrador. Solo recupera los textos de los PI que también requieren análisis en la carga nueva. Se revisa ese borrador y se pulsa «Guardar declaración» para habilitar el R-17 de la carga nueva.
 

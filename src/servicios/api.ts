@@ -284,6 +284,32 @@ export async function iniciarSesion(correo: string, contrasena: string): Promise
   return usuario;
 }
 
+/** Spec 018. Pide la ruta 26. El token viaja solo en el cuerpo y un 401 no avisa de sesión vencida, porque la ruta es pública. */
+export async function consultarEnlace(token: string): Promise<{ correo: string }> {
+  const r = await pedir(
+    "/api/activacion/consulta",
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token }) },
+    false,
+  );
+  const cuerpo = await leer<{ correo?: unknown }>(r);
+  if (typeof cuerpo?.correo !== "string") throw new ErrorApi(r.status, MSG_NO_RESPONDE);
+  return { correo: cuerpo.correo };
+}
+
+/** Spec 018. Pide la ruta 27, que fija la contraseña, gasta el enlace y abre la sesión. Nada de esto sale en la dirección. */
+export async function activarCuenta(token: string, contrasena: string): Promise<Usuario> {
+  const r = await pedir(
+    "/api/activacion",
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, contrasena }) },
+    false,
+  );
+  const cuerpo = await leer<{ correo?: unknown; rol?: unknown }>(r);
+  if (typeof cuerpo?.correo !== "string" || (cuerpo.rol !== "PROFESOR" && cuerpo.rol !== "COORDINADOR")) {
+    throw new ErrorApi(r.status, MSG_NO_RESPONDE);
+  }
+  return { correo: cuerpo.correo, rol: cuerpo.rol };
+}
+
 export async function sesionActual(): Promise<Usuario> {
   return registrarDeSesion((signal) => pedir("/api/sesion", { signal }).then((r) => leer<Usuario>(r)));
 }
@@ -427,7 +453,15 @@ export async function guardarBorrador(
 ): Promise<BorradorGuardado> {
   const cerrado: CuerpoBorrador = {
     version: cuerpo.version,
-    indicadores: cuerpo.indicadores.map(({ pi, tipo, causa, accion }) => ({ pi, tipo, causa, accion })),
+    // Spec 017. Las dos listas viajan solo si vienen, porque un Back anterior rechaza con 422 las claves que no conoce.
+    indicadores: cuerpo.indicadores.map(({ pi, tipo, causa, accion, categorias_causa, categorias_accion }) => ({
+      pi,
+      tipo,
+      causa,
+      accion,
+      ...(categorias_causa !== undefined ? { categorias_causa } : {}),
+      ...(categorias_accion !== undefined ? { categorias_accion } : {}),
+    })),
   };
   const r = await pedir(`/api/cargas/${idCerrado(cargaId)}/mejora/borrador`, {
     method: "PUT",
