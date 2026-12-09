@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-08
-- **Rama de trabajo**: `feat/017-clasificacion-y-sintesis`, desde `develop` (ba7a799), con la sección 20 del contrato
+- **Rama de trabajo**: `chore/version-0.5.0` desde `develop` (60da4c1, con la spec 017 fusionada por el PR #75)
 - **Versión publicada**: 0.4.5, con el tag `v0.4.5` en `main` (e0c6d40, PR #73), en Production desde el 2026-12-08 a las 20:30 (Lima).
-- **Último cambio**: la comprobación final del Front de la 017, con Vitest en 738 aprobadas y 1 pendiente, y las 7 pruebas del arreglo de P4 confirmadas contra el `src/` anterior (entrada del 2026-12-08 22:45). Antes: casilla guardada al dejar P4, «Falta clasificar…» en una región de estado y más corta, mensaje de error que no desplaza las casillas, API simulada fiel al contrato y pruebas de e2e que miden (entrada del 2026-12-08 21:08).
-- **En curso**: la spec 017 hacia `develop`, con el PR del Back primero y este después (excepción J-119). Sin migraciones en el Front
-- **Siguiente paso**: el PR de este repo a `develop` tras el del Back, la versión 0.5.0 y Production con `EXIGIR_CLASIFICACION` en 0; después T056 y T066 (P2). Queda para después del 2026-12-12 unir en una sola frase el motivo de una sección que no cabe en la plantilla, que P4 dice «El R-17 de esta sección no cabe en la plantilla.» y P7 «La sección supera las filas de la plantilla del R-17.»
+- **Último cambio**: el número de versión 0.5.0, con las P1 de la spec 017 (entrada del 2026-12-08 23:07). Antes: la comprobación final del Front de la 017, con Vitest en 738 aprobadas y 1 pendiente, y las 7 pruebas del arreglo de P4 confirmadas contra el `src/` anterior (entrada del 2026-12-08 22:45). Antes: casilla guardada al dejar P4, «Falta clasificar…» en una región de estado y más corta, mensaje de error que no desplaza las casillas, API simulada fiel al contrato y pruebas de e2e que miden (entrada del 2026-12-08 21:08).
+- **En curso**: la versión 0.5.0 hacia `main`, después del Back, porque las categorías salen de la ruta 14 y se guardan por la ruta 15. Sin migraciones en el Front
+- **Siguiente paso**: el PR «Versión 0.5.0» de `develop` a `main` tras el del Back, el tag `v0.5.0` y Production con `EXIGIR_CLASIFICACION` en 0 en el Back; después T056 y T066 (P2). Queda para después del 2026-12-12 unir en una sola frase el motivo de una sección que no cabe en la plantilla, que P4 dice «El R-17 de esta sección no cabe en la plantilla.» y P7 «La sección supera las filas de la plantilla del R-17.»
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.4.5, con el tag `v0.4.5` en `main`, f67db9d, PR #93).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-08 23:07 (Lima) · chore/version-0.5.0 · Número de versión 0.5.0
+- Quién: Claude Code (Opus), orquestador, sin subagentes en este paso.
+- Qué cambió: el número de versión pasa a 0.5.0 (`VERSION`) y `CHANGELOG.md` abre «[0.5.0] - 2026-12-08» con lo que estaba en «Sin publicar».
+- Por qué: P4 clasifica la causa y la acción de cada PI (spec 017, US-143 a US-147), una función nueva que sube el número menor, y los profesores de Ambiental declaran estos días, antes del cierre de notas del 14 de diciembre.
+- Lo que debe hacer, cómo se probó: el `src/` es el de 60da4c1, con `npm run build` sin errores y `CI=1 npx vitest run` en 738 aprobadas y 1 pendiente (entrada del 2026-12-08 22:45), y la CI del PR #75 en verde.
+- Lo que no debe hacer, cómo se probó: el commit no cambia código ni el contrato.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, `CHANGELOG.md` y el PR a `develop`.
+- Pendiente y siguiente paso: el PR «Versión 0.5.0» de `develop` a `main` después del Back, el tag `v0.5.0` y Production con `EXIGIR_CLASIFICACION` en 0 en el Back.
 
 ### 2026-12-08 22:45 (Lima) · feat/017-clasificacion-y-sintesis · Comprobación final del Front de la 017
 - Quién: Claude Code (Opus), líder de la spec 017, sin subagentes en este cambio. Toma el reporte del agente Sonnet de la revisión adversarial que corrió el Playwright de P4 sin el arreglo, y repite Vitest con dos copias del Front.
