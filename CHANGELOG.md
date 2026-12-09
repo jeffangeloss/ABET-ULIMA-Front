@@ -4,6 +4,10 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+### Documentación
+
+- El contrato del Front suma la sección 20, con las categorías de la causa y de la acción de las rutas 14 a 16 de la spec 017 del Back, como propuesta antes de su código.
+
 ## [0.4.5] - 2026-12-08
 
 ### Corregido
