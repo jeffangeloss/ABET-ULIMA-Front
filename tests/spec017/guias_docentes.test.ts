@@ -26,8 +26,9 @@ describe("US-150 · Las guías de Ambiental y Química explican la clasificació
         expect(guia, `${nombre} no nombra ${categoria}`).toContain(categoria);
       }
       expect(guia, nombre).toMatch(/al menos una categoría en la causa y al menos una en la acción de cada (?:PI|indicador)/);
-      // La ayuda de cada casilla y la leyenda de cada grupo, tal como las pinta P4.
-      expect(guia, nombre).toContain("cada una trae debajo su ayuda");
+      // La ayuda de cada categoría vive en el disclosure de cada grupo, y la leyenda es la que pinta P4.
+      expect(guia, nombre).toContain("«Ver qué cubre cada categoría»");
+      expect(guia, nombre).not.toContain("trae debajo su ayuda");
       expect(guia, nombre).toMatch(/«Categorías de la causa de \d\.\d»/);
     }
   });

@@ -3,6 +3,7 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { simularApi, type Clasificacion } from "./api_simulada";
 import { clasificarTodo, declararSiHaceFalta } from "./comun";
+import { indicadoresConPi, mejoraVaciaConCatalogo } from "../tests/respuestas_mejora";
 
 // Escenario @playwright de US-148 en specs/017-clasificacion-y-sintesis/aceptacion/p4_clasifica.feature del Back (T052 y
 // T064). La API es la simulada de e2e/api_simulada.ts con datos inventados, así que basta el Front de Vite que levanta
@@ -11,6 +12,7 @@ import { clasificarTodo, declararSiHaceFalta } from "./comun";
 const ANCHOS = [375, 1100] as const;
 const SECCION_701 = "5643 Química General, sección 701, 2026-1";
 const CATEGORIAS = ["Contenido", "Metodología", "Alumnos", "Articulación curricular"];
+const CATEGORIAS_AYUDA_CONTENIDO = "Secuencia, distribución, alcance y pertinencia de los contenidos del curso.";
 
 test.use({ baseURL: `http://localhost:${process.env.PUERTO_VISUAL ?? 5199}` });
 
@@ -63,8 +65,18 @@ for (const ancho of ANCHOS) {
         }
       }
 
-      // El teclado recorre las casillas en orden, con su nombre y su ayuda, y el foco se ve.
+      // La ayuda vive en un disclosure cerrado por grupo, y su resumen mide 44 px de alto como mínimo.
+      const resumen = region.getByRole("group", { name: "Categorías de la causa de 6.1" }).locator("summary");
+      await expect(resumen).toHaveText(/Ver qué cubre cada categoría/);
+      expect((await resumen.boundingBox())!.height, "alto del resumen").toBeGreaterThanOrEqual(44);
+      await expect(region.locator("details[open]")).toHaveCount(0);
+      await expect(region.getByText(CATEGORIAS_AYUDA_CONTENIDO).first()).toBeHidden();
+
+      // El teclado recorre cada grupo en el orden leyenda, resumen y cuatro casillas, con su nombre y su ayuda, y el foco se ve.
       await region.getByLabel("Causa probable").focus();
+      await page.keyboard.press("Tab");
+      await expect(resumen).toBeFocused();
+      expect(await resumen.evaluate((el) => getComputedStyle(el).outlineStyle), "foco del resumen").not.toBe("none");
       await page.keyboard.press("Tab");
       for (let i = 0; i < 4; i++) {
         const foco = await page.evaluate(() => {
@@ -80,7 +92,15 @@ for (const ancho of ANCHOS) {
       await page.keyboard.press("Tab");
       await expect(region.getByLabel("Acción de mejora")).toBeFocused();
       await page.keyboard.press("Tab");
-      await expect(region.getByRole("group", { name: "Categorías de la acción de 6.1" }).getByRole("checkbox").first()).toBeFocused();
+      await expect(region.getByRole("group", { name: "Categorías de la acción de 6.1" }).locator("summary")).toBeFocused();
+      // Con el teclado el resumen abre y cierra la ayuda, y abierta se lee.
+      await page.keyboard.press("Enter");
+      await expect(region.getByRole("group", { name: "Categorías de la acción de 6.1" }).locator("details")).toHaveAttribute("open", "");
+      await expect(region.getByText(CATEGORIAS_AYUDA_CONTENIDO).last()).toBeVisible();
+      await sinDesplazamientoLateral(page);
+      await capturar(region, `p4_despues_${ancho}_ayuda_abierta.png`);
+      await page.keyboard.press("Enter");
+      await expect(region.locator("details[open]")).toHaveCount(0);
 
       // Marcar una casilla no desplaza la página, y con colores forzados las casillas siguen a la vista.
       await region.getByRole("group", { name: "Categorías de la causa de 6.1" }).getByRole("checkbox", { name: "Alumnos" }).check();
@@ -152,4 +172,32 @@ test.describe("US-148 · Los humos que declaran marcan una categoría en cada ca
     expect(JSON.stringify(cuerpos)).not.toContain("categorias");
     expect(api.sinRespuesta).toEqual([]);
   });
+});
+
+/** Altos medidos de P4 con seis PI, el tope del R-17, antes y después de pasar la ayuda a un disclosure por grupo. */
+test.describe("US-148 · La ayuda en un disclosure mantiene corto a P4 con seis PI", () => {
+  // Antes, con la ayuda visible junto a cada casilla, la región medía 7536 px a 1100 px y 12 584 px a 375 px. Después mide 4512 px y 5768 px.
+  const TOPE = { 1100: 4800, 375: 6200 } as const;
+  for (const ancho of ANCHOS) {
+    test(`A ${ancho} px la región con seis PI no supera ${TOPE[ancho]} px, con la ayuda cerrada`, async ({ page }) => {
+      await page.setViewportSize({ width: ancho, height: 900 });
+      await simularApi(page, "docente701", { clasificacion: "vacia" });
+      const pis = ["4.1", "4.2", "4.3", "5.1", "5.2", "5.3"];
+      await page.route("**/api/cargas/31/indicadores", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(indicadoresConPi(pis, 31)) }));
+      await page.route("**/api/cargas/31/mejora", (r) =>
+        r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ...mejoraVaciaConCatalogo, tope_por_campo: 561 }) }),
+      );
+      await page.goto("/");
+      await page.getByRole("listitem").filter({ hasText: SECCION_701 }).getByRole("button", { name: "Ver resultado" }).click();
+      const region = page.getByRole("region", { name: "Análisis por indicador" });
+      await expect(region.locator("[data-pi]")).toHaveCount(6);
+      await expect(region.locator("details")).toHaveCount(12);
+      const alto = await region.evaluate((e) => Math.round(e.getBoundingClientRect().height));
+      const pagina = await page.evaluate(() => document.documentElement.scrollHeight);
+      console.log(`ALTO ${ancho}: región ${alto} px, página ${pagina} px`);
+      expect(alto, "alto de la región").toBeLessThan(TOPE[ancho]);
+      await sinDesplazamientoLateral(page);
+      await capturar(region, `p4_despues_${ancho}_seis_pi_cerrada.png`);
+    });
+  }
 });

@@ -42,8 +42,21 @@ describe("US-148 · P4 muestra las casillas de categoría con su ayuda y exige c
       expect(g.querySelector("legend")).toHaveTextContent(`Categorías de la ${campo} de 5.1`);
       expect(g.querySelector("legend")).not.toHaveTextContent(/Causa probable|Acción de mejora/);
       const casillas = within(g).getAllByRole("checkbox");
+      // Cada casilla deja visible solo su nombre: la ayuda no vive en su etiqueta.
       expect(casillas.map((c) => (c as HTMLInputElement).labels?.[0]?.textContent)).toEqual(NOMBRES);
+      // Debajo de la leyenda va un disclosure cerrado, y la ayuda vive en su description list, en el orden del catálogo.
+      const detalles = g.querySelector("details")!;
+      expect(g.children[0].tagName).toBe("LEGEND");
+      expect(g.children[1]).toBe(detalles);
+      expect(detalles).not.toHaveAttribute("open");
+      expect(detalles.querySelector("summary")).toHaveTextContent("Ver qué cubre cada categoría");
+      const terminos = Array.from(detalles.querySelectorAll("dt"));
+      const definiciones = Array.from(detalles.querySelectorAll("dd"));
+      expect(terminos.map((t) => t.textContent)).toEqual(NOMBRES);
+      expect(definiciones.map((d) => d.textContent)).toEqual(catalogo.map((c) => c.ayuda));
       casillas.forEach((c, i) => {
+        // La ayuda llega por aria-describedby al dd, con el disclosure cerrado: la descripción accesible incluye el nodo oculto.
+        expect(c.getAttribute("aria-describedby")).toBe(definiciones[i].id);
         expect(c).toHaveAccessibleDescription(catalogo[i].ayuda);
         // Ninguna viene marcada si la respuesta trae las listas vacías.
         expect(c).not.toBeChecked();
@@ -52,6 +65,23 @@ describe("US-148 · P4 muestra las casillas de categoría con su ayuda y exige c
     // Los dos campos de texto siguen con su rótulo propio y una sola coincidencia.
     expect(within(b).getByLabelText("Causa probable")).toBeInstanceOf(HTMLTextAreaElement);
     expect(within(b).getByLabelText("Acción de mejora")).toBeInstanceOf(HTMLTextAreaElement);
+  });
+
+  it("El teclado recorre cada grupo en el orden leyenda, resumen y cuatro casillas", async () => {
+    montar();
+    const u = userEvent.setup();
+    const region = await analisis();
+    const b = bloque(region, "5.1");
+    const g = grupo(b, "causa", "5.1");
+    await u.click(within(b).getByLabelText("Causa probable"));
+    await u.tab();
+    expect(g.querySelector("summary")).toHaveFocus();
+    for (const nombre of NOMBRES) {
+      await u.tab();
+      expect(casilla(g, nombre)).toHaveFocus();
+    }
+    await u.tab();
+    expect(within(b).getByLabelText("Acción de mejora")).toHaveFocus();
   });
 
   it("Marcar casillas guarda las categorías con el texto en el mismo PUT", async () => {

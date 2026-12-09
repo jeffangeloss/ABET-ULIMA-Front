@@ -166,9 +166,11 @@ function CategoriasDeclaradas({ registro, catalogo }: { registro: RegistroDeclar
 }
 
 /**
- * Spec 017, US-148. Las cuatro categorías de un campo como un fieldset con su legend y una casilla por categoría, con su
- * nombre escrito y su ayuda enlazada con aria-describedby. El orden es el del catálogo de la ruta 14, y la ayuda va visible.
- * El guardado sale al sacar el foco del grupo y no entre una casilla y otra.
+ * Spec 017, US-148. Las cuatro categorías de un campo como un fieldset con su legend y una casilla por categoría, que deja
+ * visible solo su nombre. Debajo de la leyenda va un disclosure nativo cerrado, con la ayuda de la ruta 14 en una description
+ * list en el orden del catálogo, y cada casilla la enlaza con aria-describedby hacia su dd, que la descripción accesible
+ * incluye aunque el disclosure esté cerrado. El orden del foco es leyenda, resumen y cuatro casillas. El guardado sale al
+ * sacar el foco del grupo y no entre una casilla y otra.
  */
 function GrupoDeCategorias({
   id,
@@ -193,23 +195,39 @@ function GrupoDeCategorias({
       }}
     >
       <legend className="text-sm font-medium text-tinta">{leyenda}</legend>
+      <details className="group">
+        <summary className="flex min-h-11 w-fit cursor-pointer items-center gap-2 text-sm font-medium text-institucional underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco">
+          <span aria-hidden="true" className="w-3 text-center group-open:hidden">
+            +
+          </span>
+          <span aria-hidden="true" className="hidden w-3 text-center group-open:inline">
+            −
+          </span>
+          Ver qué cubre cada categoría
+        </summary>
+        <dl className="grid gap-y-3 pb-2 pt-1 text-sm sm:grid-cols-2 sm:gap-x-6">
+          {catalogo.map((c) => (
+            <div key={c.codigo}>
+              <dt className="font-medium text-tinta">{c.nombre}</dt>
+              <dd id={`${id}-${c.codigo}-ayuda`} className="text-tinta-suave">
+                {c.ayuda}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </details>
       <div className="grid gap-x-6 sm:grid-cols-2">
         {catalogo.map((c) => (
-          <div key={c.codigo} className="pb-2">
-            <label className="flex min-h-11 items-center gap-2 text-sm font-medium text-tinta">
-              <input
-                type="checkbox"
-                className="h-5 w-5 shrink-0 accent-institucional focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco"
-                checked={marcadas.includes(c.codigo)}
-                aria-describedby={`${id}-${c.codigo}-ayuda`}
-                onChange={(e) => alCambiar(c.codigo, e.target.checked)}
-              />
-              {c.nombre}
-            </label>
-            <p id={`${id}-${c.codigo}-ayuda`} className="pl-7 text-sm text-tinta-suave">
-              {c.ayuda}
-            </p>
-          </div>
+          <label key={c.codigo} className="flex min-h-11 items-center gap-2 text-sm font-medium text-tinta">
+            <input
+              type="checkbox"
+              className="h-5 w-5 shrink-0 accent-institucional focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco"
+              checked={marcadas.includes(c.codigo)}
+              aria-describedby={`${id}-${c.codigo}-ayuda`}
+              onChange={(e) => alCambiar(c.codigo, e.target.checked)}
+            />
+            {c.nombre}
+          </label>
         ))}
       </div>
     </fieldset>
