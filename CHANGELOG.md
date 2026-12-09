@@ -4,6 +4,16 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+### Agregado
+
+- P4 «Análisis por indicador» clasifica la causa y la acción de cada PI con las cuatro categorías de la ruta 14 (spec 017). Cada campo trae un grupo de casillas con la ayuda de cada categoría, el guardado automático envía las listas con el texto, «Guardar declaración» exige al menos una categoría en cada campo y un texto dice qué falta, y la declaración vigente muestra insignias con el nombre de la categoría y «Sin clasificar» con el aviso «Su declaración no tiene clasificación. Clasifique y declare de nuevo.». Con un Back anterior, sin la clave `categorias`, P4 queda como antes.
+- Los humos que declaran marcan una categoría en cada campo con `clasificarTodo()` de `e2e/comun.ts`, y la API simulada de `e2e/api_simulada.ts` trae el catálogo, las listas y el 422 de la clasificación.
+- Las guías de Ambiental y de Química explican la clasificación, la regla de declarar, la declaración anterior sin clasificar y el 422, y la de Química suma el paso de declarar el análisis con su tabla de mensajes.
+
+### Corregido
+
+- El mensaje «Guardando…» de P4 reserva el alto de una línea, porque al salir de un campo empujaba los controles de abajo entre el mousedown y el mouseup y el clic siguiente se perdía.
+
 ### Documentación
 
 - El contrato del Front suma la sección 20, con las categorías de la causa y de la acción de las rutas 14 a 16 de la spec 017 del Back, como propuesta antes de su código.
