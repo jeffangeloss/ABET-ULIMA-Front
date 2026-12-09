@@ -264,8 +264,28 @@ export interface IndicadoresCarga {
   indicadores: IndicadorDeCarga[];
 }
 
+/** Spec 017. Los cuatro códigos del catálogo de la ruta 14, que el Front lee y nunca escribe (contrato, sección 20.2). */
+export type CodigoCategoria = "CONTENIDO" | "METODOLOGIA" | "ALUMNOS" | "ARTICULACION_CURRICULAR";
+
+/** Spec 017. Una categoría del catálogo con su nombre escrito y su ayuda, en el orden fijo de la ruta 14. */
+export interface Categoria {
+  codigo: CodigoCategoria;
+  nombre: string;
+  ayuda: string;
+}
+
+/**
+ * Spec 017. Las categorías de la causa y de la acción de un PI, en el orden del catálogo y sin repetir. Son opcionales
+ * porque un Back anterior a la 017 no las manda y rechaza con 422 un PUT que las trae (contrato, sección 20.4). Con el
+ * catálogo presente, una lista vacía significa «sin clasificar».
+ */
+export interface Clasificacion {
+  categorias_causa?: CodigoCategoria[];
+  categorias_accion?: CodigoCategoria[];
+}
+
 /** Spec 005. La causa y la acción de un PI en el borrador, nulas mientras el profesor no las escribe. */
-export interface RegistroBorrador {
+export interface RegistroBorrador extends Clasificacion {
   pi: string;
   tipo: TipoRegistro;
   causa: string | null;
@@ -280,7 +300,7 @@ export interface Borrador {
 }
 
 /** Spec 005, D-42. Un registro declarado, con el estado PROPUESTA que deriva la ruta 14 sin guardarlo. */
-export interface RegistroDeclarado {
+export interface RegistroDeclarado extends Clasificacion {
   pi: string;
   tipo: TipoRegistro;
   causa: string;
@@ -303,6 +323,8 @@ export interface Mejora {
   /** US-54. La carga que esta reemplaza, si el borrador viene de ella, o null. */
   heredado_de: number | null;
   puede_editar: boolean;
+  /** Spec 017. El catálogo de la ruta 14. Si falta, el Back es anterior a la 017 y P4 no muestra casillas (contrato, 20.3). */
+  categorias?: Categoria[];
   /** Los caracteres por campo que siempre caben en el R-17 con los PI de la carga (561 con 6 PI, 748 con 5, 800 con 4 o menos). */
   tope_por_campo?: number;
 }

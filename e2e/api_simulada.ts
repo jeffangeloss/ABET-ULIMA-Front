@@ -13,6 +13,7 @@ import {
   usuarioDocente701,
 } from "../tests/respuestas";
 import { avanceVacio2026_2, resumen450002, seccion450002, seccion450004, usuarioDirector } from "../tests/respuestas_r18";
+import { catalogo } from "../tests/respuestas_mejora";
 import type { CargaResumida, Constancia, IndicadoresCarga, Mejora, Rechazo, Resultados, Seccion, Usuario } from "../src/servicios/tipos";
 
 // API simulada de los escenarios @playwright de US-82 de la spec 008 (e2e/visual.spec.ts). El navegador nunca sale de
@@ -106,6 +107,60 @@ export const indicadores31: IndicadoresCarga = {
 /** Spec 005. La ruta 14 de la carga 31 sin texto, para su profesor. */
 const mejora31: Mejora = { declaracion: null, borrador: null, borrador_pendiente: false, heredado_de: null, puede_editar: true };
 
+/** Spec 017, T050. El catálogo y las listas de la ruta 14 de la 31, con textos inventados. */
+const TEXTO_CAUSA = "La entrega coincidió con la semana de parciales.";
+const TEXTO_ACCION = "Mover la entrega a la semana 10 y revisar el avance en clase.";
+const registro31 = (listas: { categorias_causa: ("ALUMNOS" | "CONTENIDO" | "METODOLOGIA")[]; categorias_accion: ("ALUMNOS" | "CONTENIDO" | "METODOLOGIA")[] }) => ({
+  pi: "6.1",
+  tipo: "OPORTUNIDAD_MEJORA" as const,
+  causa: TEXTO_CAUSA,
+  accion: TEXTO_ACCION,
+  ...listas,
+});
+const declarada31 = (listas: Parameters<typeof registro31>[0]) => ({
+  declarada_en: "2026-12-09T15:10:00-05:00",
+  indicadores: [{ ...registro31(listas), estado: "PROPUESTA" as const }],
+});
+
+/**
+ * Cómo responde la ruta 14 de la carga 31. «anterior» es un Back sin la 017, que no manda `categorias`. «vacia» trae el
+ * catálogo y ningún texto. «borrador» trae un borrador clasificado. «declaracion_sin_clasificar» es la de antes de V1_17, con
+ * las listas vacías, y «declaracion» una declarada con categorías. «coordinacion» es la lectura de la declaración sin clasificar.
+ */
+export type Clasificacion = "anterior" | "vacia" | "borrador" | "declaracion_sin_clasificar" | "declaracion" | "coordinacion";
+
+const CLASIFICADA = { categorias_causa: ["ALUMNOS" as const], categorias_accion: ["CONTENIDO" as const, "METODOLOGIA" as const] };
+const SIN_LISTAS = { categorias_causa: [], categorias_accion: [] };
+
+export function mejora31Con(clasificacion: Clasificacion): Mejora {
+  const con = { ...mejora31, categorias: catalogo };
+  switch (clasificacion) {
+    case "anterior":
+      return mejora31;
+    case "vacia":
+      return con;
+    case "borrador":
+      return { ...con, borrador: { version: 3, actualizado_en: "2026-12-09T15:09:00-05:00", indicadores: [registro31(CLASIFICADA)] } };
+    case "declaracion_sin_clasificar":
+      return {
+        ...con,
+        declaracion: declarada31(SIN_LISTAS),
+        borrador: { version: 3, actualizado_en: "2026-12-09T15:09:00-05:00", indicadores: [registro31(SIN_LISTAS)] },
+      };
+    case "declaracion":
+      return {
+        ...con,
+        declaracion: declarada31(CLASIFICADA),
+        borrador: { version: 3, actualizado_en: "2026-12-09T15:09:00-05:00", indicadores: [registro31(CLASIFICADA)] },
+      };
+    case "coordinacion":
+      return { ...con, declaracion: declarada31(SIN_LISTAS), puede_editar: false };
+  }
+}
+
+/** El 422 de la ruta 16 con la exigencia encendida (contrato, sección 20.5). */
+export const MSG_422_CLASIFICACION = "Clasifique la causa y la acción de cada indicador con al menos una categoría.";
+
 export type Cuenta = "ninguna" | "docente701" | "coordinacion_curso" | "director_ambiental";
 
 const USUARIOS: Record<Exclude<Cuenta, "ninguna">, Usuario> = {
@@ -122,6 +177,10 @@ export type RespuestaR18 = "libro" | { status: number; detail: string } | "lento
 
 export interface OpcionesDeLaApi {
   r18?: RespuestaR18;
+  /** Spec 017. Qué trae la ruta 14 de la carga 31, y sin esta opción, la de un Back anterior. */
+  clasificacion?: Clasificacion;
+  /** Spec 017. Si la ruta 16 de la carga 31 responde el 422 de la clasificación en vez del 201. Por omisión, el 201. */
+  declarar422?: boolean;
 }
 
 /** Dos periodos, para que la cabecera muestre el selector «Periodo» (contrato, sección 15.2). */
@@ -159,6 +218,15 @@ export async function simularApi(page: Page, cuenta: Cuenta, opciones: OpcionesD
       sinRespuesta.push(clave);
       return responder(ruta, 500, { detail: "Ruta no simulada." });
     }
+    // Spec 017, T050. El guardado y la declaración de la 31, para las pruebas que marcan casillas.
+    if (clave === "PUT /api/cargas/31/mejora/borrador") {
+      return responder(ruta, 200, { version: 4, actualizado_en: "2026-12-09T15:10:00-05:00" });
+    }
+    if (clave === "POST /api/cargas/31/mejora/declaracion") {
+      return opciones.declarar422
+        ? responder(ruta, 422, { detail: MSG_422_CLASIFICACION })
+        : responder(ruta, 201, declarada31(CLASIFICADA));
+    }
     if (clave === "GET /api/resumen-curso/r18.xlsx") {
       const r18 = opciones.r18 ?? "libro";
       if (typeof r18 === "object") return responder(ruta, r18.status, { detail: r18.detail });
@@ -179,7 +247,7 @@ export async function simularApi(page: Page, cuenta: Cuenta, opciones: OpcionesD
       "GET /api/cargas": [carga31, cargaRechazada701],
       "GET /api/cargas/31": constancia31,
       "GET /api/cargas/31/indicadores": indicadores31,
-      "GET /api/cargas/31/mejora": mejora31,
+      "GET /api/cargas/31/mejora": mejora31Con(opciones.clasificacion ?? "anterior"),
       "GET /api/resultados": resultados701,
       "GET /api/avance": director ? avanceVacio2026_2 : avance5643,
       // Spec 009, T032. Las rutas 20 y 21 de la coordinación del curso (contrato, sección 16).
