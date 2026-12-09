@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-09
-- **Rama de trabajo**: `feat/017-p2-sintesis` desde `develop` (c07f82c, la versión 0.5.0)
+- **Rama de trabajo**: `chore/version-0.6.0` desde `develop` (538c007, con las P2 de la spec 017 fusionadas por el PR #78)
 - **Versión publicada**: 0.5.0, con el tag `v0.5.0` en `main` (1cda4ed), en Production desde el 2026-12-08 a las 23:33 (Lima).
-- **Último cambio**: el humo de la clasificación y de la síntesis de la spec 017 (T056 y T066, US-156), con la exigencia en 0 y en 1 (entrada del 2026-12-09 01:18). Antes: el número de versión 0.5.0, con las P1 de la spec 017 (entrada del 2026-12-08 23:07).
-- **En curso**: las historias P2 de la spec 017 hacia `develop` y `main`, después del Back, porque la hoja «Síntesis por PI» la arma el Back. Sin cambios de pantallas ni migraciones en el Front
-- **Siguiente paso**: la revisión de otro proveedor, el PR a `develop` tras el del Back, la versión 0.6.0, `main` y Production. Queda para después del 2026-12-12 unir en una sola frase el motivo de una sección que no cabe en la plantilla, que P4 dice «El R-17 de esta sección no cabe en la plantilla.» y P7 «La sección supera las filas de la plantilla del R-17.»
+- **Último cambio**: el número de versión 0.6.0, con las P2 de la spec 017 (entrada del 2026-12-09 01:55). Antes: el humo de la clasificación y de la síntesis de la spec 017 (T056 y T066, US-156), con la exigencia en 0 y en 1 (entrada del 2026-12-09 01:18).
+- **En curso**: la versión 0.6.0 hacia `main`, después del Back. Sin migraciones ni pantallas nuevas en el Front
+- **Siguiente paso**: el PR «Versión 0.6.0» de `develop` a `main` después del Back, el tag `v0.6.0` y Production; después Q23 en las dos ramas de Neon (T086, del Back).
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.5.0, con el tag `v0.5.0` en `main`, a6822ad).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-09 01:55 (Lima) · chore/version-0.6.0 · Número de versión 0.6.0
+- Quién: Claude Code (Opus), orquestador, sin subagentes en este paso.
+- Qué cambió: el número de versión pasa a 0.6.0 (`VERSION`) y `CHANGELOG.md` abre «[0.6.0] - 2026-12-09» con lo que estaba en «Sin publicar».
+- Por qué: el humo de US-156 (spec 017, P2) acompaña al Back 0.6.0, que arma la hoja «Síntesis por PI» del R-18, y las dos versiones van juntas, antes del 15 de diciembre (J-119).
+- Lo que debe hacer, cómo se probó: el `src/` es el de la 0.5.0, con `npm run build` sin errores y `CI=1 npx vitest run` en 47 archivos, 738 aprobadas y 1 pendiente (corrida de las 01:44 sobre 1235281), y la CI del PR #78 en verde.
+- Lo que no debe hacer, cómo se probó: el commit no cambia código, pantallas ni el contrato.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, `CHANGELOG.md` y el PR a `develop`.
+- Pendiente y siguiente paso: el PR «Versión 0.6.0» de `develop` a `main` después del Back, el tag `v0.6.0` y Production; después Q23 en las dos ramas de Neon (T086, del Back).
 
 ### 2026-12-09 01:18 (Lima) · feat/017-p2-sintesis · Humo de la clasificación y de la síntesis (T056 y T066)
 - Quién: Claude Code (Opus), líder de las P2 de la spec 017. Un subagente Implementer (Sonnet) escribió el bloque US-156 de `e2e/humo.spec.ts`, `guardaDeLocalhost()` y `conteosDeSintesis()` de `e2e/comun.ts` y el guion de la corrida (fuera de git), y comprobó `npm run build` y `playwright test --list`. El líder revisó el diff y quitó el envoltorio «Humo de P1 a P6», que cambiaba el título de las cinco pruebas anteriores. También movió la guarda de localhost a la carga del archivo, admitió la llegada de una coordinación con alcance de carrera, reutilizó `TEXTOS_410`, guardó el R-18 descargado junto a las capturas y corrió los humos.

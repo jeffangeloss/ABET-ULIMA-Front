@@ -4,6 +4,8 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+## [0.6.0] - 2026-12-09
+
 ### Agregado
 
 - Humo de la clasificación y de la síntesis (spec 017, US-156, T056 y T066). `e2e/humo.spec.ts` suma un bloque que corre solo con `HUMO_017=1` contra la API local del Back, con `EXIGIR_CLASIFICACION` en 0 y en 1. El profesor inventado de la 410 clasifica los tres PI y declara, con la exigencia encendida un PI sin clasificar deja «Guardar declaración» deshabilitado sin enviar nada, y la coordinación inventada descarga el R-18 y lee los conteos de «Síntesis por PI». `e2e/comun.ts` suma `guardaDeLocalhost()`, que corta el humo antes de abrir el navegador si `URL_FRONT` o `URL_API` no son de esta máquina, y `conteosDeSintesis()`, que lee el cuadro de conteos de un PI por sus rótulos.
