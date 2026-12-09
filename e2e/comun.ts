@@ -276,6 +276,19 @@ function carpetaDelBack(): string {
   return process.env.BACK_DIR ?? candidatas.find((c) => existsSync(path.join(c, "db/herramientas"))) ?? candidatas[1];
 }
 
+/**
+ * Python del entorno que uv arma en el Back (.venv), por su ruta absoluta, para no buscar el programa en el PATH (regla
+ * S4036 de SonarCloud). generar_enlaces.py usa solo la biblioteca estándar, y api_local.sh, que el humo necesita arriba,
+ * ya dejó ese entorno armado.
+ */
+function pythonDelBack(carpeta: string): string {
+  const python = path.resolve(carpeta, ".venv", "bin", "python");
+  if (!existsSync(python)) {
+    throw new Error(`Falta ${python}. Arranque antes scripts/api_local.sh en el Back, que arma su entorno con uv.`);
+  }
+  return python;
+}
+
 /** Todos los .txt bajo la carpeta de salida de generar_enlaces.py, con su texto. */
 function archivosDeLaCorrida(carpeta: string): { ruta: string; texto: string }[] {
   return readdirSync(carpeta).flatMap((nombre) => {
@@ -292,12 +305,14 @@ function archivosDeLaCorrida(carpeta: string): { ruta: string; texto: string }[]
  * fuera de git y se borra al terminar, y ni la salida ni los errores del humo repiten un token ni una dirección.
  */
 export function generarEnlaces(correos: string[]): Record<string, string> {
+  const back = carpetaDelBack();
+  const python = pythonDelBack(back);
   const salida = mkdtempSync(path.join(os.tmpdir(), "enlaces_humo_"));
   try {
     execFileSync(
-      "uv",
-      ["run", "--frozen", "python", "db/herramientas/generar_enlaces.py", "--local", "--correos", correos.join(","), "--incluir-con-clave", "--aplicar", "--salida", salida],
-      { cwd: carpetaDelBack(), env: process.env, stdio: ["ignore", "ignore", "pipe"] },
+      python,
+      ["-I", "db/herramientas/generar_enlaces.py", "--local", "--correos", correos.join(","), "--incluir-con-clave", "--aplicar", "--salida", salida],
+      { cwd: back, env: process.env, stdio: ["ignore", "ignore", "pipe"] },
     );
     const archivos = archivosDeLaCorrida(salida);
     return Object.fromEntries(

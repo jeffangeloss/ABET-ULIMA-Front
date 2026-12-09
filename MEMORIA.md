@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-09
 - **Rama de trabajo**: `feat/018-activacion-por-enlace` desde `develop` (31dae70, con la documentación de la spec 018 fusionada, PR #81)
 - **Versión publicada**: 0.6.0, con el tag `v0.6.0` en `main` (0b6a6ff), en Production desde el 2026-12-09 a las 02:23 (Lima), con el Back 0.6.0 (2947dfa).
-- **Último cambio**: dos respuestas tardías de P11 que ya no deciden la pantalla, tras la revisión externa (entrada del 2026-12-09 14:29). Antes: P11 «Activar cuenta», el texto nuevo de P1, las cabeceras de `vercel.json` y el humo de la activación.
-- **En curso**: la implementación de la spec 018, con el Back en su propia rama `feat/018-activacion-por-enlace`.
-- **Siguiente paso**: el humo completo con la API local del Back, la revisión de otro proveedor, la fusión a `develop` después de V1_18 en la rama develop de Neon y la versión 0.7.0 después del Back.
+- **Último cambio**: el humo de la activación llama al Python del Back por su ruta absoluta, por la regla S4036 de SonarCloud (entrada del 2026-12-09 16:49). Antes: dos respuestas tardías de P11 que ya no deciden la pantalla, tras la revisión externa (entrada del 2026-12-09 14:29).
+- **En curso**: la spec 018 en el PR #82 hacia `develop`, que se fusiona después del PR #102 del Back, con V1_18 en la rama develop de Neon desde el 2026-12-09 16:27.
+- **Siguiente paso**: fusionar el PR #82 después del PR #102 del Back, el humo de T084 con los dos `develop` y la versión 0.7.0 después del Back.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.6.0, con el tag `v0.6.0` en `main`, 2947dfa).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-09 16:49 (Lima) · feat/018-activacion-por-enlace · El humo de la activación llama al Python del Back por su ruta absoluta
+- Quién: Claude Code (Opus), líder, sin subagentes. Leyó el hallazgo en la API pública de SonarCloud, escribió el cambio y corrió el humo contra la API local del Back.
+- Qué cambió: `e2e/comun.ts` suma `pythonDelBack()`, que devuelve la ruta absoluta del Python del entorno que uv arma en el Back (`.venv/bin/python`) y falla con un mensaje claro si no existe, y `generarEnlaces()` corre `generar_enlaces.py` con ese Python y `-I`, en lugar de buscar `uv` en el PATH.
+- Por qué: el quality gate de SonarCloud del PR #82 falló con la calificación de seguridad del código nuevo en B, por la regla S4036 («Make sure the "PATH" variable only contains fixed, unwriteable directories») en la llamada a `uv` del humo de US-174. `generar_enlaces.py` usa solo la biblioteca estándar, así que no necesita `uv run`.
+- Lo que debe hacer, cómo se probó: con `scripts/api_local.sh --sin-https` del Back de la 018 y Vite en el 5173, `BACK_DIR=<wt/back-018> DATABASE_URL=<conexión del dueño que imprime api_local.sh> npx playwright test --project=activacion` da 8 aprobadas.
+- Lo que no debe hacer, cómo se probó: con `BACK_DIR` en una carpeta sin `.venv`, el humo falla con «Falta …/.venv/bin/python» antes de buscar ningún programa en el PATH.
+- Correcciones: ninguna más.
+- Cómo se reporta: este registro y el PR #82 hacia `develop`.
+- Pendiente y siguiente paso: el análisis nuevo de SonarCloud en el PR #82, su fusión después del PR #102 del Back, el humo de T084 y la versión 0.7.0.
 
 ### 2026-12-09 14:29 (Lima) · feat/018-activacion-por-enlace · Respuestas tardías de P11 tras la revisión externa
 - Quién: Claude Code (Opus), líder, que verificó cada hallazgo en el código, escribió las dos pruebas y los dos arreglos. La revisión de solo lectura la hizo Copilot (modelo automático, gpt-6-luna), un proveedor distinto del autor Sonnet, sobre fe70063 contra `develop` (31dae70) por la API de GitHub, y dejó dos hallazgos de gravedad media y ninguno grave.
