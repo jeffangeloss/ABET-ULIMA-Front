@@ -4,6 +4,8 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+## [0.5.0] - 2026-12-08
+
 ### Agregado
 
 - P4 «Análisis por indicador» clasifica la causa y la acción de cada PI con las cuatro categorías de la ruta 14 (spec 017). Cada campo trae un grupo de casillas con solo su nombre y, bajo su leyenda, un disclosure «Ver qué cubre cada categoría» cerrado con la ayuda de las cuatro, que cada casilla enlaza con aria-describedby, el guardado automático envía las listas con el texto, «Guardar declaración» exige al menos una categoría en cada campo y un texto dice qué falta, y la declaración vigente muestra insignias con el nombre de la categoría y «Sin clasificar» con el aviso «Su declaración no tiene clasificación. Clasifique y declare de nuevo.». Con un Back anterior, sin la clave `categorias`, P4 queda como antes.
