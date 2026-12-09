@@ -48,6 +48,15 @@ export function ActivarCuenta({ token, alActivar, alIrAIngresar }: Props) {
   const raiz = useRef<HTMLDivElement>(null);
   const campoNueva = useRef<HTMLInputElement>(null);
   const focoAlTitulo = useRef(false);
+  /** Un enlace nuevo monta otra P11 y desmonta esta: la respuesta tardía de esta ya no decide la pantalla. */
+  const montada = useRef(true);
+
+  useEffect(() => {
+    montada.current = true;
+    return () => {
+      montada.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (token === null) return;
@@ -94,8 +103,10 @@ export function ActivarCuenta({ token, alActivar, alIrAIngresar }: Props) {
     setEnviando(true);
     try {
       const usuario = await activarCuenta(token, nueva);
+      if (!montada.current) return;
       // Como P1 tras ingresar: la ruta 2 trae el alcance de la coordinación, y si falla sigue el usuario de la ruta 27.
-      alActivar(await sesionActual().catch(() => usuario));
+      const actual = await sesionActual().catch(() => usuario);
+      if (montada.current) alActivar(actual);
     } catch (falla) {
       if (falla instanceof ErrorApi && falla.status === 410) {
         focoAlTitulo.current = true;

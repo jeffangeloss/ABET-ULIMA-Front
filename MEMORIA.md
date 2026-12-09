@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-09
 - **Rama de trabajo**: `feat/018-activacion-por-enlace` desde `develop` (31dae70, con la documentación de la spec 018 fusionada, PR #81)
 - **Versión publicada**: 0.6.0, con el tag `v0.6.0` en `main` (0b6a6ff), en Production desde el 2026-12-09 a las 02:23 (Lima), con el Back 0.6.0 (2947dfa).
-- **Último cambio**: P11 «Activar cuenta», el texto nuevo de P1, las cabeceras de `vercel.json` y el humo de la activación (entrada del 2026-12-09 14:20). Antes: la documentación de la spec 018 (entrada del 2026-12-09 13:43).
+- **Último cambio**: dos respuestas tardías de P11 que ya no deciden la pantalla, tras la revisión externa (entrada del 2026-12-09 14:29). Antes: P11 «Activar cuenta», el texto nuevo de P1, las cabeceras de `vercel.json` y el humo de la activación.
 - **En curso**: la implementación de la spec 018, con el Back en su propia rama `feat/018-activacion-por-enlace`.
 - **Siguiente paso**: el humo completo con la API local del Back, la revisión de otro proveedor, la fusión a `develop` después de V1_18 en la rama develop de Neon y la versión 0.7.0 después del Back.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-09 14:29 (Lima) · feat/018-activacion-por-enlace · Respuestas tardías de P11 tras la revisión externa
+- Quién: Claude Code (Opus), líder, que verificó cada hallazgo en el código, escribió las dos pruebas y los dos arreglos. La revisión de solo lectura la hizo Copilot (modelo automático, gpt-6-luna), un proveedor distinto del autor Sonnet, sobre fe70063 contra `develop` (31dae70) por la API de GitHub, y dejó dos hallazgos de gravedad media y ninguno grave.
+- Qué cambió: `src/App.tsx` suelta, al aparecer P11, la petición de la ruta 18 que salió con la sesión previa todavía sin respuesta, así que la cuenta que activa el enlace pide sus periodos con su propia sesión. `src/pantallas/ActivarCuenta.tsx` deja de llamar `alActivar` cuando un enlace nuevo ya desmontó la pantalla que envió la activación. Nace `tests/spec018/respuestas_tardias.test.tsx` con las dos pruebas.
+- Por qué: hallazgos de la revisión externa de la spec 018 sobre `src/App.tsx` (la promesa de periodos que sobrevivía a la sesión previa) y sobre `src/pantallas/ActivarCuenta.tsx` (la respuesta de una pantalla desmontada que reemplazaba a la P11 del enlace nuevo).
+- Lo que debe hacer, cómo se probó: `npx vitest run tests/spec018` da 74 aprobadas. `npm test` da 812 aprobadas y 1 pendiente en 54 archivos, `npm run build` compila y `bash scripts/preflight.sh` sale sin fallas.
+- Lo que no debe hacer, cómo se probó: antes de los arreglos, la primera prueba falló con «expected [ 'GET /api/periodos' ] to have a length of 2 but got 1», porque la cuenta nueva reutilizaba los periodos de la sesión previa, y la segunda con «Unable to find an accessible element with the role "heading" and name "Activar cuenta"», porque la activación del primer enlace reemplazaba la P11 del segundo.
+- Correcciones: las dos de esta entrada, que son de la revisión externa; ninguna cambia el contrato ni los textos de la pantalla.
+- Cómo se reporta: este registro y el PR de `feat/018-activacion-por-enlace` hacia `develop`.
+- Pendiente y siguiente paso: el humo completo con la API local del Back cuando exista `generar_enlaces.py` y la versión 0.7.0 después del Back.
 
 ### 2026-12-09 14:20 (Lima) · feat/018-activacion-por-enlace · P11 «Activar cuenta», texto nuevo de P1 y cabeceras (T013 y T050 a T055)
 - Quién: Claude Code (Opus), líder, que leyó el diff de `App.tsx`, `ActivarCuenta.tsx`, `Ingreso.tsx` y `vercel.json`, corrió la suite completa y la compilación, corrigió la guía de Ambiental y documentó la lectura con `hashchange`. Un Implementer Sonnet escribió la sección de P11 en MASTER.md después de las skills `ui-con-nombre` y `ui-ux-pro-max`, las pruebas de `tests/spec018/` antes del código, P11, las rutas 26 y 27 en `api.ts`, el texto de P1, las cabeceras de `vercel.json` y el humo con su ayudante.

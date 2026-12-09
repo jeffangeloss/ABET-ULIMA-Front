@@ -245,6 +245,9 @@ export function App() {
     periodosRef.current = periodos;
     return () => {
       vigente = false;
+      // Si P11 aparece antes de que vuelva la sesión, los periodos pedidos con ella no son de la cuenta que active el
+      // enlace: la ruta 18 sale otra vez con la sesión nueva (revisión externa de la spec 018).
+      if (periodosRef.current === periodos) periodosRef.current = null;
     };
   }, [enP11]);
 
