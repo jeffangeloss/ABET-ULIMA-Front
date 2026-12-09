@@ -214,3 +214,52 @@ export async function declararSiHaceFalta(page: Page) {
   await expect(analisis.getByText(/^Declarado el \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/)).toBeVisible();
   await expect(enlace).toBeVisible();
 }
+
+/**
+ * Spec 017, T056 (FR-058). Guarda del humo de la clasificación y de la síntesis: solo corre contra el Front y la API de esta
+ * máquina, porque declarar escribe una declaración que no se borra. Un nombre de host que no sea localhost, 127.0.0.1 o ::1
+ * (una vista previa de Vercel, Production, un host con subdominio de localhost) la rechaza. El mensaje nombra la variable y
+ * no repite el valor.
+ */
+export function guardaDeLocalhost(env: Record<string, string | undefined>): { ok: true } | { ok: false; mensaje: string } {
+  const pares: [string, string][] = [
+    ["URL_FRONT", env.URL_FRONT ?? "http://localhost:5173"],
+    ["URL_API", env.URL_API ?? "http://127.0.0.1:8000"],
+  ];
+  for (const [variable, valor] of pares) {
+    let host = "";
+    try {
+      host = new URL(valor).hostname;
+    } catch {
+      return { ok: false, mensaje: `${variable} no es una dirección válida; el humo de la clasificación no corre.` };
+    }
+    if (!["localhost", "127.0.0.1", "[::1]", "::1"].includes(host)) {
+      return { ok: false, mensaje: `${variable} no apunta a localhost; el humo de la clasificación solo corre contra la API local y no declara.` };
+    }
+  }
+  return { ok: true };
+}
+
+/**
+ * Spec 017, T056. Conteos de «Síntesis por PI» del bloque de un PI, buscados por rótulos y sin direcciones fijas. La fila
+ * cuya columna A es «Conteo por categoría del PI <pi>» trae en la misma fila las cabeceras de las columnas, y las cuatro
+ * filas de debajo (A «Oportunidad de mejora · Causas», «… · Acciones», «Buena práctica · Causas» y «… · Acciones») traen los
+ * conteos. Devuelve fila de conteo -> cabecera -> valor.
+ */
+export function conteosDeSintesis(celdas: Record<string, string | null>, pi: string): Record<string, Record<string, string | null>> {
+  const referencias = Object.keys(celdas);
+  const filaDe = (r: string) => Number(/\d+$/.exec(r)?.[0]);
+  const columnaDe = (r: string) => r.replace(/\d+$/, "");
+  const titulo = referencias.find((r) => columnaDe(r) === "A" && celdas[r] === `Conteo por categoría del PI ${pi}`);
+  if (!titulo) throw new Error(`«Síntesis por PI» no tiene la fila «Conteo por categoría del PI ${pi}»`);
+  const fila = filaDe(titulo);
+  const cabeceras = referencias.filter((r) => filaDe(r) === fila && columnaDe(r) !== "A" && celdas[r]);
+  const rotulos = ["Oportunidad de mejora · Causas", "Oportunidad de mejora · Acciones", "Buena práctica · Causas", "Buena práctica · Acciones"];
+  const resultado: Record<string, Record<string, string | null>> = {};
+  for (const rotulo of rotulos) {
+    const celda = referencias.find((r) => columnaDe(r) === "A" && filaDe(r) > fila && filaDe(r) <= fila + rotulos.length && celdas[r] === rotulo);
+    if (!celda) throw new Error(`«Síntesis por PI» no tiene la fila «${rotulo}» bajo el conteo del PI ${pi}`);
+    resultado[rotulo] = Object.fromEntries(cabeceras.map((c) => [celdas[c] as string, celdas[`${columnaDe(c)}${filaDe(celda)}`] ?? null]));
+  }
+  return resultado;
+}

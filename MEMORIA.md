@@ -12,14 +12,14 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-08
-- **Rama de trabajo**: `chore/version-0.5.0` desde `develop` (60da4c1, con la spec 017 fusionada por el PR #75)
-- **Versión publicada**: 0.4.5, con el tag `v0.4.5` en `main` (e0c6d40, PR #73), en Production desde el 2026-12-08 a las 20:30 (Lima).
-- **Último cambio**: el número de versión 0.5.0, con las P1 de la spec 017 (entrada del 2026-12-08 23:07). Antes: la comprobación final del Front de la 017, con Vitest en 738 aprobadas y 1 pendiente, y las 7 pruebas del arreglo de P4 confirmadas contra el `src/` anterior (entrada del 2026-12-08 22:45). Antes: casilla guardada al dejar P4, «Falta clasificar…» en una región de estado y más corta, mensaje de error que no desplaza las casillas, API simulada fiel al contrato y pruebas de e2e que miden (entrada del 2026-12-08 21:08).
-- **En curso**: la versión 0.5.0 hacia `main`, después del Back, porque las categorías salen de la ruta 14 y se guardan por la ruta 15. Sin migraciones en el Front
-- **Siguiente paso**: el PR «Versión 0.5.0» de `develop` a `main` tras el del Back, el tag `v0.5.0` y Production con `EXIGIR_CLASIFICACION` en 0 en el Back; después T056 y T066 (P2). Queda para después del 2026-12-12 unir en una sola frase el motivo de una sección que no cabe en la plantilla, que P4 dice «El R-17 de esta sección no cabe en la plantilla.» y P7 «La sección supera las filas de la plantilla del R-17.»
+- **Fecha**: 2026-12-09
+- **Rama de trabajo**: `feat/017-p2-sintesis` desde `develop` (c07f82c, la versión 0.5.0)
+- **Versión publicada**: 0.5.0, con el tag `v0.5.0` en `main` (1cda4ed), en Production desde el 2026-12-08 a las 23:33 (Lima).
+- **Último cambio**: el humo de la clasificación y de la síntesis de la spec 017 (T056 y T066, US-156), con la exigencia en 0 y en 1 (entrada del 2026-12-09 01:18). Antes: el número de versión 0.5.0, con las P1 de la spec 017 (entrada del 2026-12-08 23:07).
+- **En curso**: las historias P2 de la spec 017 hacia `develop` y `main`, después del Back, porque la hoja «Síntesis por PI» la arma el Back. Sin cambios de pantallas ni migraciones en el Front
+- **Siguiente paso**: la revisión de otro proveedor, el PR a `develop` tras el del Back, la versión 0.6.0, `main` y Production. Queda para después del 2026-12-12 unir en una sola frase el motivo de una sección que no cabe en la plantilla, que P4 dice «El R-17 de esta sección no cabe en la plantilla.» y P7 «La sección supera las filas de la plantilla del R-17.»
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.4.5, con el tag `v0.4.5` en `main`, f67db9d, PR #93).
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.5.0, con el tag `v0.5.0` en `main`, a6822ad).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-09 01:18 (Lima) · feat/017-p2-sintesis · Humo de la clasificación y de la síntesis (T056 y T066)
+- Quién: Claude Code (Opus), líder de las P2 de la spec 017. Un subagente Implementer (Sonnet) escribió el bloque US-156 de `e2e/humo.spec.ts`, `guardaDeLocalhost()` y `conteosDeSintesis()` de `e2e/comun.ts` y el guion de la corrida (fuera de git), y comprobó `npm run build` y `playwright test --list`. El líder revisó el diff y quitó el envoltorio «Humo de P1 a P6», que cambiaba el título de las cinco pruebas anteriores. También movió la guarda de localhost a la carga del archivo, admitió la llegada de una coordinación con alcance de carrera, reutilizó `TEXTOS_410`, guardó el R-18 descargado junto a las capturas y corrió los humos.
+- Qué cambió: `e2e/humo.spec.ts` suma el bloque US-156, que corre solo con `HUMO_017=1` sobre una API local recién arrancada. El profesor inventado de la 410 sube su export, clasifica los tres PI (5.1 con «Alumnos» en la causa y «Metodología» y «Contenido» en la acción) y declara. Con la exigencia encendida, la acción de 5.3 sin categoría deja «Guardar declaración» deshabilitado sin ningún POST. La coordinación inventada descarga el R-18, lo guarda en `DIR_CAPTURAS/sintesis` y lee los conteos de 5.1 en «Síntesis por PI». `e2e/comun.ts` suma `guardaDeLocalhost()` y `conteosDeSintesis()`, y `docs/01-arquitectura/frontend.md` y `CHANGELOG.md` lo describen.
+- Por qué: US-156, FR-058 y SC-032 de la spec 017 del Back (T056 y T066).
+- Lo que debe hacer, cómo se probó: el guion de la corrida (fuera de git), con `scripts/api_local.sh --sin-https` del Back de las P2 y Vite en el 5173, da 4 aprobadas y 1 omitida con `EXIGIR_CLASIFICACION` en 0, porque la omitida es la que pide la exigencia en 1, y 5 aprobadas con 1. `npm run build` pasa, y `playwright test --list` conserva el título de las cinco pruebas anteriores. Los cinco humos anteriores dan lo mismo con la exigencia en 0 y en 1, con 7 aprobadas y 5 omitidas en `humo` y `humo_csv` (las de antes, la prueba nueva de la guarda y los 4 pasos de US-156, que se omiten sin `HUMO_017=1`), 1 en `humo_ambiental`, 5 en `humo_zip` y 11 en `humo_quimica`. `CI=1 npx vitest run` da 47 archivos, 738 aprobadas y 1 pendiente.
+- Lo que no debe hacer, cómo se probó: con `HUMO_017=1` y `URL_FRONT` de Vercel, Playwright termina con «URL_FRONT no apunta a localhost…» sin correr pruebas y sin ninguna línea de `DEBUG=pw:browser*`, mientras la corrida de control con localhost muestra 7. El mensaje nombra la variable y no repite la dirección. Con el conteo de categorías mutado en `abet_carga/r18.py` del Back, el humo con la exigencia en 0 falla en «Alumnos en las causas de 5.1» (esperaba 1 y recibió 0).
+- Correcciones: la primera corrida falló en el ingreso de la coordinación, porque coordinacion@example.invalid tiene alcance de carrera y llega a «Avance del registro», y la espera admitía solo las llegadas de una cuenta de curso. El `.feature` del Back nombraba a direccion.amb, que `api_local.sh` no crea, y queda corregido con fecha en el Back.
+- Cómo se reporta: este registro, `CHANGELOG.md`, `audit.md` de la spec 017 del Back y el PR a `develop`.
+- Pendiente y siguiente paso: la revisión de otro proveedor, el PR a `develop` después del del Back, la versión 0.6.0, `main` y Production.
 
 ### 2026-12-08 23:07 (Lima) · chore/version-0.5.0 · Número de versión 0.5.0
 - Quién: Claude Code (Opus), orquestador, sin subagentes en este paso.

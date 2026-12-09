@@ -7,10 +7,13 @@ import {
   capturar,
   celdasDelLibro,
   clasificarTodo,
+  conteosDeSintesis,
   exportInventado,
+  guardaDeLocalhost,
   ingresar,
   omitirProteccion,
   porcentajeDeP6,
+  todasLasCeldas,
 } from "./comun";
 
 // Spec 005 (T046). Desde US-49 el R-17 sale solo con el análisis por indicador declarado, así que la carga con error
@@ -251,4 +254,157 @@ test(`${AJENO.correo} no ve la 410 en su P6`, async ({ page }) => {
   expect(cuerpo.secciones.map((s) => String(s.seccion_id))).not.toContain(seccion410);
   expect(cuerpo.secciones.some((s) => s.numero === "410" && s.asignatura.codigo === "450002")).toBe(false);
   await capturar(page, AJENO.captura.replace("P2_mis_secciones", "P6_mis_logros"));
+});
+
+// Spec 017, T056 (US-156 y FR-058). Humo de la clasificación y de la síntesis: el profesor inventado de la 410 clasifica los tres
+// PI, declara, y la coordinación inventada descarga el R-18 y lee «Síntesis por PI». Corre solo con HUMO_017=1, sobre una API
+// local recién arrancada (scripts/api_local.sh del Back, clúster desechable) y con --grep "US-156", porque sube la carga de la
+// 410 y declara una sola vez. EXIGIR_CLASIFICACION («0» o «1») es el mismo valor con que arrancó la API. La cuenta de la
+// coordinación es coordinacion@example.invalid, la que crea api_local.sh.
+// Una declaración no se borra, así que con HUMO_017=1 la guarda de localhost corre al cargar este archivo: si URL_FRONT o
+// URL_API no son de esta máquina, Playwright termina con el error antes de abrir el navegador y no corre ninguna prueba.
+const HUMO_017 = process.env.HUMO_017 === "1";
+const EXIGIR = process.env.EXIGIR_CLASIFICACION ?? "";
+if (HUMO_017) {
+  const guardia = guardaDeLocalhost(process.env);
+  if (!guardia.ok) throw new Error(guardia.mensaje);
+  if (!["0", "1"].includes(EXIGIR)) throw new Error("EXIGIR_CLASIFICACION debe ser 0 o 1, el valor con que arrancó la API local.");
+}
+const COORDINACION = "coordinacion@example.invalid";
+// coordinacion@example.invalid tiene alcance de carrera en la base de api_local.sh, así que llega a «Avance del registro»;
+// la expresión admite también la llegada de una cuenta con alcance de curso.
+const LLEGADA_COORDINACION = /^(Avance del registro( del curso)?|Secciones (de la carrera|del curso))$/;
+const BOTON_R18 = "Descargar el R-18 del curso (propuesta)";
+const ESPERA_R18 = 30_000;
+
+test.describe("US-156 · Guarda del humo de la clasificación", () => {
+  test("La guarda acepta solo localhost, 127.0.0.1 y ::1 y no repite la dirección rechazada", async () => {
+    expect(guardaDeLocalhost({}).ok).toBe(true);
+    expect(guardaDeLocalhost({ URL_FRONT: "http://localhost:5173", URL_API: "http://127.0.0.1:8000" }).ok).toBe(true);
+    expect(guardaDeLocalhost({ URL_FRONT: "http://[::1]:5173" }).ok).toBe(true);
+    for (const malo of ["https://abet-ulima-front.vercel.app", "http://localhost.example.com:5173", "http://192.168.1.5:5173", "no es una url"]) {
+      const r = guardaDeLocalhost({ URL_FRONT: malo });
+      expect(r.ok, malo).toBe(false);
+      if (!r.ok) {
+        expect(r.mensaje).toContain("URL_FRONT");
+        expect(r.mensaje).not.toContain(malo);
+      }
+    }
+    const api = guardaDeLocalhost({ URL_FRONT: "http://localhost:5173", URL_API: "https://api.example.com" });
+    expect(api.ok).toBe(false);
+    if (!api.ok) expect(api.mensaje).toContain("URL_API");
+  });
+});
+
+test.describe("US-156 · Del borrador clasificado al R-18 con síntesis", () => {
+  test.skip(!HUMO_017, "Corre solo con HUMO_017=1 sobre una API local recién arrancada.");
+  test.describe.configure({ mode: "serial" });
+
+  let carga = "";
+
+  test("docente410 sube el export correcto y abre P4 con la carga PUBLICADA", async ({ page }) => {
+    await ingresar(page, "docente410@example.invalid");
+    const tarjeta = page.getByRole("listitem").filter({ hasText: "450002" });
+    await expect(tarjeta).toHaveCount(1);
+    await tarjeta.getByRole("button", { name: "Subir export" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Subir export" })).toBeVisible();
+    await page.locator("#archivo").setInputFiles(EXPORT_CORRECTO);
+    await page.getByRole("button", { name: "Subir", exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Resultado de la carga" })).toBeVisible();
+    await expect(page.getByText("Estado de la carga: Publicada")).toBeVisible();
+    carga = /#\/cargas\/(\d+)$/.exec(page.url())?.[1] ?? "";
+    expect(carga).not.toBe("");
+  });
+
+  test("Con la exigencia encendida un PI sin clasificar no se declara desde la pantalla", async ({ page }) => {
+    test.skip(EXIGIR !== "1", "Solo con EXIGIR_CLASIFICACION igual a 1.");
+    const declaraciones: string[] = [];
+    page.on("request", (r) => {
+      if (r.method() === "POST" && new URL(r.url()).pathname.endsWith("/mejora/declaracion")) declaraciones.push(r.url());
+    });
+    await ingresar(page, "docente410@example.invalid");
+    await page.goto(`/#/cargas/${carga}`);
+    const analisis = page.getByRole("region", { name: "Análisis por indicador" });
+    await clasificarTodo(analisis);
+    // La acción de 5.3 queda sin categoría.
+    const accion53 = analisis.locator('[data-pi="5.3"]').getByRole("group", { name: /^Categorías de la acción de / });
+    await accion53.getByRole("checkbox", { name: "Metodología", exact: true }).uncheck();
+    await expect(accion53.getByRole("checkbox", { checked: true })).toHaveCount(0);
+    for (const pi of ["5.1", "5.2", "5.3"]) {
+      const bloque = analisis.locator(`[data-pi="${pi}"]`);
+      await bloque.getByLabel("Causa probable").fill(TEXTOS_410[pi].causa);
+      await bloque.getByLabel("Acción de mejora").fill(TEXTOS_410[pi].accion);
+    }
+    await analisis.getByLabel("Acción de mejora").last().blur();
+    await expect(analisis.getByRole("button", { name: "Guardar declaración" })).toBeDisabled();
+    expect(declaraciones, "peticiones POST a la declaración").toEqual([]);
+  });
+
+  test("docente410 clasifica los tres PI, declara y ve la declaración con sus insignias", async ({ page }) => {
+    const respuestas: number[] = [];
+    page.on("response", (r) => {
+      if (r.request().method() === "POST" && new URL(r.url()).pathname.endsWith("/mejora/declaracion")) respuestas.push(r.status());
+    });
+    await ingresar(page, "docente410@example.invalid");
+    await page.goto(`/#/cargas/${carga}`);
+    const analisis = page.getByRole("region", { name: "Análisis por indicador" });
+    await clasificarTodo(analisis);
+    // 5.1. «Alumnos» en la causa (de clasificarTodo) y «Metodología» y «Contenido» en la acción.
+    const accion51 = analisis.locator('[data-pi="5.1"]').getByRole("group", { name: /^Categorías de la acción de / });
+    await accion51.getByRole("checkbox", { name: "Contenido", exact: true }).check();
+    for (const pi of ["5.1", "5.2", "5.3"]) {
+      const bloque = analisis.locator(`[data-pi="${pi}"]`);
+      await bloque.getByLabel("Causa probable").fill(TEXTOS_410[pi].causa);
+      await bloque.getByLabel("Acción de mejora").fill(TEXTOS_410[pi].accion);
+    }
+    await analisis.getByLabel("Acción de mejora").last().blur();
+    await expect(analisis.getByText(/^Borrador guardado a las \d{2}:\d{2}$/)).toBeVisible();
+    await analisis.getByRole("button", { name: "Guardar declaración" }).click();
+    await expect(analisis.getByText(/^Declarado el \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/)).toBeVisible();
+    expect(respuestas, "respuestas de la declaración").toEqual([201]);
+
+    const insignias51 = analisis.getByRole("group", { name: "Categorías declaradas de 5.1" });
+    await expect(insignias51.getByText("Alumnos", { exact: true })).toBeVisible();
+    await expect(insignias51.getByText("Metodología", { exact: true })).toBeVisible();
+    await expect(insignias51.getByText("Contenido", { exact: true })).toBeVisible();
+    for (const pi of ["5.2", "5.3"]) {
+      const insignias = analisis.getByRole("group", { name: `Categorías declaradas de ${pi}` });
+      await expect(insignias.getByText("Alumnos", { exact: true })).toBeVisible();
+      await expect(insignias.getByText("Metodología", { exact: true })).toBeVisible();
+    }
+    await capturar(page, "P4_declaracion_con_insignias_017.png");
+  });
+
+  test("La coordinación descarga el R-18 y «Síntesis por PI» cuenta las categorías declaradas", async ({ page }) => {
+    await ingresar(page, COORDINACION, LLEGADA_COORDINACION);
+    await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Resumen del curso" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Resumen del curso", exact: true })).toBeVisible();
+    const curso = page.getByLabel("Curso");
+    if (await curso.count()) await curso.selectOption("450002");
+    await expect(page.getByText(/^450002 .*, periodo 2026-2$/)).toBeVisible({ timeout: ESPERA_R18 });
+
+    const descarga = page.waitForEvent("download", { timeout: ESPERA_R18 });
+    await page.getByRole("button", { name: BOTON_R18 }).click();
+    const archivo = await descarga;
+    const libro = readFileSync(await archivo.path());
+    expect(libro.subarray(0, 2).toString()).toBe("PK");
+    // Como el R-17 del reemplazo, el R-18 queda junto a las capturas, con el nombre que fija la API, para revisarlo a mano.
+    if (DIR_CAPTURAS) {
+      const carpeta = path.join(DIR_CAPTURAS, "sintesis");
+      mkdirSync(carpeta, { recursive: true });
+      await archivo.saveAs(path.join(carpeta, archivo.suggestedFilename()));
+    }
+
+    const conteos = conteosDeSintesis(todasLasCeldas(libro, "Síntesis por PI"), "5.1");
+    const causas = conteos["Oportunidad de mejora · Causas"];
+    const acciones = conteos["Oportunidad de mejora · Acciones"];
+    expect(causas["Alumnos"], "Alumnos en las causas de 5.1").toBe("1");
+    expect(causas["Metodología"], "Metodología en las causas de 5.1").toBe("0");
+    expect(causas["Sin clasificar"], "Sin clasificar en las causas de 5.1").toBe("0");
+    expect(causas["Textos"], "Textos en las causas de 5.1").toBe("1");
+    expect(acciones["Metodología"], "Metodología en las acciones de 5.1").toBe("1");
+    expect(acciones["Contenido"], "Contenido en las acciones de 5.1").toBe("1");
+    expect(acciones["Alumnos"], "Alumnos en las acciones de 5.1").toBe("0");
+    expect(conteos["Buena práctica · Causas"]["Textos"], "Textos de buena práctica en 5.1").toBe("0");
+  });
 });
