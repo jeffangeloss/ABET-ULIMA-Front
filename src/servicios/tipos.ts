@@ -303,6 +303,8 @@ export interface Mejora {
   /** US-54. La carga que esta reemplaza, si el borrador viene de ella, o null. */
   heredado_de: number | null;
   puede_editar: boolean;
+  /** Los caracteres por campo que siempre caben en el R-17 con los PI de la carga (561 con 6 PI, 748 con 5, 800 con 4 o menos). */
+  tope_por_campo?: number;
 }
 
 /** Spec 005. Cuerpo del PUT de la ruta 15, que reemplaza el borrador entero (contrato, sección 13.4). */

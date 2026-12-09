@@ -4,16 +4,18 @@ import { boton, botonSecundario, campo, tarjeta } from "./estilos";
 import { declarar, ErrorApi, guardarBorrador } from "../servicios/api";
 import { horaCorta, horaDeLima } from "../servicios/formato";
 import {
+  ayudaDelTope,
   contarCaracteres,
   MSG_GUARDANDO,
   MSG_NO_GUARDO,
   MSG_SIN_DECLARAR,
-  MSG_TOPE,
+  msgTope,
   NOTA_DATOS,
   NOTA_RECUADROS,
   ROTULOS,
   SIN_DECLARAR_COORDINADOR,
   TOPE_DE_CARACTERES,
+  topeDe,
 } from "../servicios/mejora";
 import type { Borrador, CuerpoBorrador, Declaracion, IndicadorDeCarga, IndicadoresCarga, Mejora } from "../servicios/tipos";
 
@@ -66,8 +68,8 @@ function textosDelBorrador(datos: IndicadoresCarga, borrador: Borrador): Textos 
   return textosIniciales(datos, { declaracion: null, borrador, borrador_pendiente: false, heredado_de: null, puede_editar: true });
 }
 
-const excede = (textos: Textos) =>
-  Object.values(textos).some((t) => contarCaracteres(t.causa) > TOPE_DE_CARACTERES || contarCaracteres(t.accion) > TOPE_DE_CARACTERES);
+const excede = (textos: Textos, tope: number) =>
+  Object.values(textos).some((t) => contarCaracteres(t.causa) > tope || contarCaracteres(t.accion) > tope);
 
 function Encabezado({ indicador, tipo, propuesta }: { indicador: IndicadorDeCarga; tipo: string | null; propuesta: boolean }) {
   return (
@@ -106,15 +108,17 @@ function Campo({
   valor,
   alCambiar,
   alSalir,
+  tope,
 }: {
   id: string;
   rotulo: string;
+  tope: number;
   valor: string;
   alCambiar: (valor: string) => void;
   alSalir: () => void;
 }) {
   const cuenta = contarCaracteres(valor);
-  const demasiado = cuenta > TOPE_DE_CARACTERES;
+  const demasiado = cuenta > tope;
   return (
     <div className="mt-3">
       <label htmlFor={id} className="text-sm font-medium text-tinta">
@@ -132,7 +136,7 @@ function Campo({
         onBlur={alSalir}
       />
       <p id={`${id}-cuenta`} className={`mt-1 text-xs ${demasiado ? "font-semibold text-error-texto" : "text-tinta-suave"}`}>
-        {cuenta} de {TOPE_DE_CARACTERES} caracteres
+        {cuenta} de {tope} caracteres
       </p>
     </div>
   );
@@ -192,6 +196,7 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
   avisarRef.current = alCambiarPendiente;
 
   const registros = conRegistro(datos);
+  const tope = topeDe(mejora);
 
   function armar(t: Textos): CuerpoBorrador {
     return {
@@ -223,8 +228,8 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
     limpiarTemporizador();
     if (enVueloRef.current || detenidoRef.current) return false;
     const t = textosRef.current;
-    if (excede(t)) {
-      setGuardado({ tipo: "rechazo", detalle: MSG_TOPE });
+    if (excede(t, tope)) {
+      setGuardado({ tipo: "rechazo", detalle: msgTope(tope) });
       return false;
     }
     const cuerpo = armar(t);
@@ -374,6 +379,9 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
       </h2>
       <p className="max-w-prose text-sm text-tinta">{NOTA_RECUADROS}</p>
       <p className="my-2 max-w-prose text-sm font-semibold text-tinta">{NOTA_DATOS}</p>
+      {tope < TOPE_DE_CARACTERES && (
+        <p className="my-2 max-w-prose text-sm text-tinta-suave">{ayudaDelTope(datos.indicadores.length, tope)}</p>
+      )}
       <div aria-live="polite" className="text-sm text-tinta-suave">
         {guardado.tipo === "guardando" && <p>{MSG_GUARDANDO}</p>}
         {guardado.tipo === "guardado" && <p>Borrador guardado a las {guardado.hora}</p>}
@@ -423,6 +431,7 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
                   valor={textos[i.pi].causa}
                   alCambiar={(v) => cambiar(i.pi, "causa", v)}
                   alSalir={salir}
+                  tope={tope}
                 />
                 <Campo
                   id={`${base}-${i.pi}-accion`}
@@ -430,6 +439,7 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
                   valor={textos[i.pi].accion}
                   alCambiar={(v) => cambiar(i.pi, "accion", v)}
                   alSalir={salir}
+                  tope={tope}
                 />
               </>
             )}
@@ -437,7 +447,7 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
         );
       })}
       {errorDeclaracion && <Mensaje tipo="error">{errorDeclaracion}</Mensaje>}
-      <button type="button" className={boton} disabled={!completo || excede(textos) || declarando} onClick={() => void guardarDeclaracion()}>
+      <button type="button" className={boton} disabled={!completo || excede(textos, tope) || declarando} onClick={() => void guardarDeclaracion()}>
         Guardar declaración
       </button>
     </section>

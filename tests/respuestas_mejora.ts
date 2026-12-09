@@ -128,3 +128,8 @@ export function declaracionDe(ind: IndicadoresCarga, textos: Record<string, { ca
 
 /** Escenario 2 de US-47. Una carga sin texto, para su profesor. */
 export const mejoraVacia: Mejora = { declaracion: null, borrador: null, borrador_pendiente: false, heredado_de: null, puede_editar: true };
+
+/** Una carga con los PI dados, todos en ROJO y con registro, para probar el tope por campo que depende de cuántos son. */
+export function indicadoresConPi(pis: string[], cargaId = 21): IndicadoresCarga {
+  return { ...cabecera, carga_id: cargaId, indicadores: pis.map((pi) => indicador(pi, [1, 3, 4, 3], 7, 63.6, "ROJO")) };
+}

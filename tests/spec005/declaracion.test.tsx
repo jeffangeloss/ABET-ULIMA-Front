@@ -371,7 +371,7 @@ describe("US-49 · El R-17 solo con la declaración vigente completa", () => {
   });
 
   it("el 422 de un análisis que no cabe en el R-17 se muestra junto al botón y conserva el texto", async () => {
-    const detalle = "El análisis no cabe en el R-17. Acorte la causa o la acción de algún indicador.";
+    const detalle = "El análisis no cabe en el R-17. Con 3 indicadores, cada campo admite hasta 800 caracteres, y cada salto de línea ocupa un renglón. Acorte la causa o la acción de algún indicador.";
     montar({
       indicadores: indicadores410,
       mejora: { ...mejoraVacia, borrador: borradorDe(indicadores410, textos410, 2) },
