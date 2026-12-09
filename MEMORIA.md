@@ -13,10 +13,10 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-08
-- **Rama de trabajo**: `docs/017-clasificacion-y-sintesis`, rebasada sobre `develop` (fe5a65b, con el arreglo 0.4.5 del tope)
+- **Rama de trabajo**: `docs/017-clasificacion-y-sintesis`, con `develop` fusionada (4f28017, versión 0.4.5 del tope por campo)
 - **Versión publicada**: 0.4.4, con el tag `v0.4.4` en `main` (7c8c5d8, PR #68). Las notas de lanzamiento registran el despliegue del Front el 2026-12-07 a las 18:04 (Lima).
-- **Último cambio**: la sección 19 y las filas de la ruta 22 pasan a seis hojas, 20.5 y 20.6 se corrigen con la ronda 2 de la auditoría de la spec 017, y el PUT sin clave `categorias` se documenta (entrada del 2026-12-08 20:02). Antes: la ronda 1 de la auditoría de la sección 20.
-- **En curso**: la spec 017 del Back (clasificación de causas y acciones) en auditoría de historias; este Front solo trae su contrato (T013).
+- **Último cambio**: la fusión de `develop` con la versión 0.4.5 en la rama del contrato de la spec 017 (entrada del 2026-12-08 20:15). Antes: la sección 19 y las filas de la ruta 22 pasan a seis hojas, 20.5 y 20.6 se corrigen con la ronda 2 de la auditoría de la spec 017, y el PUT sin clave `categorias` se documenta (entrada del 2026-12-08 20:02). Antes: el número de versión 0.4.5, con el tope por campo del R-17 (entrada del 2026-12-08 20:02). Antes: el contrato (13.3 y 13.5), la guía y la arquitectura dicen cómo un PI sin calificaciones baja el tope y el texto nuevo del 422 NO_CABE, por la revisión de Codex (entrada del 2026-12-08 19:58). Antes: P4 cuenta contra el `tope_por_campo` de la ruta 14 (561 con 6 PI) y lo explica con una línea de ayuda (entrada del 2026-12-08 19:25). Antes: la guía del profesor de Ambiental queda alineada con el código de la 0.4.4 (entrada del 2026-12-07 20:33). Antes: el número de versión 0.4.4, con la spec 016 (entrada del 2026-12-07 17:09). Antes: la fusión de `develop` con la versión 0.4.3 en la rama de la 016 (entrada del 2026-12-07 16:15). Antes: la subsección 4.1 de la guía de Ambiental para calificar con las rúbricas de una fila por PI (entrada del 2026-12-07 16:14). Antes: el contrato, la arquitectura del Front y la guía de Química dicen que la coordinación que dicta la sección sube desde la spec 016 y que el 422 del R-17 sale por más de seis PI, y el mensaje de COLUMNA_CODIGO_AUSENTE del contrato lleva el nombre en español (entrada del 2026-12-07 15:25). Antes: la guía de Ambiental y los textos que decían «más de cinco PI» pasan a seis PI, con el 4.3 dentro del plan de 450002 (entrada del 2026-12-07 14:53). Antes: los textos de ayuda que nombran Username o Student ID dicen también el nombre en español, la sección «De la rúbrica a las columnas» de la guía de Ambiental y la línea de «Subir export» de la coordinación en `docs/01-arquitectura/frontend.md` (entrada del 2026-12-07 14:52). Antes: el consejo de SECCION_NO_COINCIDE para la coordinación, neutro para la que dicta y la que no (revisión de la spec 016, entrada del 2026-12-07 14:13). Antes: el humo `e2e/humo_r18.spec.ts` de solo lectura con la cuenta del Director, el orden del foco de P8 con el botón nuevo y las cifras finales de la parte Front de la spec 016 (rama `feat/016-r18-y-doble-rol`, entrada del 2026-12-07 12:16). Antes: el botón del R-18 propuesto en P8, «Subir export» según `puede_subir` en P2 y el texto del R-17 de P4 para la coordinación que dicta, con pruebas primero (rama `feat/016-r18-y-doble-rol`, entrada del 2026-12-07 12:15). Antes: la sección 19 del contrato (ruta 22 y `puede_subir` de la ruta 4) y la revisión del MASTER.md de la spec 016 (rama `feat/016-r18-y-doble-rol`, entrada del 2026-12-07 12:05). Antes: las pruebas e2e al día con el producto (entrada del 2026-12-07 06:56). Antes: el número de versión 0.4.2 (entrada del 2026-12-07 02:01). Antes: consejo de nivel por fila para la carga RECHAZADA con filas aceptadas (rama `fix/consejo-rechazo-por-niveles`, en «Sin publicar»; entrada del 2026-12-07 01:45). Antes: seis arreglos de la ronda 2 de revisión en P3, P4 y P8 (rama `fix/subida-resumen-y-aviso-sin-declarar`, en «Sin publicar»; entrada del 2026-12-07 01:30). Antes: el segundo 401 con P4 retenida y el 401 tardío tras «Salir» ya no pierden el texto ni ponen el aviso, y P4 no dice «falta declarar» si la ruta 13 o la 14 falla (rama `fix/sesion-vencida-y-aviso-r17`, en «Sin publicar»). Antes: «Preparando R-17…» de P4 llega al lector de pantalla por una región `aria-live` y el enlace ocupado se ve deshabilitado (rama `fix/preparando-r17-accesible`, en «Sin publicar»)
+- **En curso**: la versión 0.4.5 hacia `main`, con el Back primero; la spec 017 en PR a `develop` (#92 del Back y #74 de este repo), cuyo merge la aprueba. Sin migraciones en el Front
 - **Siguiente paso**: fusionar en `develop` el PR de la guía, que solo cambia documentos y una prueba. Queda para después del 2026-12-12 unir en una sola frase el motivo de una sección que no cabe en la plantilla, que P4 dice «El R-17 de esta sección no cabe en la plantilla.» y P7 «La sección supera las filas de la plantilla del R-17.»
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.4.4, con el tag `v0.4.4` en `main`, 2a96419, PR #88).
@@ -37,6 +37,15 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-08 20:15 (Lima) · docs/017-clasificacion-y-sintesis · Fusión de develop con la versión 0.4.5
+- Quién: Claude Code (Opus), orquestador, sin subagentes en este paso.
+- Qué cambió: la rama del contrato de la spec 017 recibe `develop` (4f28017), con `VERSION` en 0.4.5; `CHANGELOG.md` deja la sección 20 en «Sin publicar», encima de «[0.4.5] - 2026-12-08», y este registro conserva las dos entradas de las 20:02.
+- Por qué: el PR #74 chocaba con `develop` en `CHANGELOG.md` y `MEMORIA.md` tras el PR #72 de la versión.
+- Lo que debe hacer, cómo se probó: `git diff origin/develop` muestra solo los cambios del contrato (`contrato.md`, `api-contracts.md`, `frontend.md`), `CHANGELOG.md` y `MEMORIA.md`; el hook `pre-commit` pasa.
+- Lo que no debe hacer, cómo se probó: no cambia código, tipos ni pruebas, y ningún dato real entra, comprobado con el hook.
+- Correcciones: ninguna.
+- Pendiente y siguiente paso: fusionar el #92 del Back, que aprueba la spec, y después este PR; luego T050 a T056 del Front.
+
 ### 2026-12-08 20:02 (Lima) · docs/017-clasificacion-y-sintesis · Corrección de la sección 20 tras la ronda 2 de la auditoría
 - Quién: Claude Code, por encargo del líder, que aplica los hallazgos de la ronda 2 que tocan este repo; la prosa pasó por `redaccion-ieee-q1`.
 - Qué cambió: `docs/03-api/contrato.md` (las filas de la ruta 22 y la sección 19 con seis hojas desde la spec 017 y un cambio fechado, 20.4 con el PUT sin claves de categorías ante un Back anterior, 20.5 con los errores 5 y 7 en su precedencia real y 20.6 con las tareas T030 a T035 y T050 a T055 y la cita de la enmienda) y `docs/specs/api-contracts.md` (la fila de la ruta 22).
@@ -46,6 +55,15 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: ninguna en entradas anteriores. La enmienda de la spec 016 del Back llega con su T012, antes del primer código.
 - Cómo se reporta: la rama `docs/017-clasificacion-y-sintesis`, sin empujar, y el commit del Back.
 - Pendiente y siguiente paso: la respuesta de Jefferson sobre D-77 a D-82 y J-115 a J-120, y el código de T050 en adelante.
+
+### 2026-12-08 20:02 (Lima) · chore/version-0.4.5 · Número de versión 0.4.5
+- Quién: Claude Code (Opus), orquestador, sin subagentes en este paso.
+- Qué cambió: el número de versión pasa a 0.4.5 (`VERSION`) y `CHANGELOG.md` abre «[0.4.5] - 2026-12-08» con lo que estaba en «Sin publicar».
+- Por qué: la profesora de 450002/410 puede declarar en cualquier momento, y con seis PI la pantalla de la 0.4.4 promete 800 caracteres que el R-17 no admite.
+- Lo que debe hacer, cómo se probó: el arnés `herramientas_neon/e2e_ambiental_cinco` con los exports de formato real de Blackboard staging dio 14 de 14 en Playwright y 38 de 38 controles; con seis PI la pantalla bloquea 780 y 562 caracteres y declara con 561.
+- Lo que no debe hacer, cómo se probó: el commit no cambia código; las 700 pruebas del PR #71 siguen.
+- Correcciones: ninguna.
+- Pendiente y siguiente paso: el PR «Versión 0.4.5» de `develop` a `main`, el tag `v0.4.5` y el despliegue de Production después del Back.
 
 ### 2026-12-08 19:58 (Lima) · fix/cabida-r17 · Contrato del tope con PI sin calificaciones
 - Quién: Claude Code (Opus), orquestador; Codex (gpt-6.2-sol, solo lectura) revisó los dos diffs del arreglo.
