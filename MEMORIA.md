@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-09
-- **Rama de trabajo**: `chore/version-0.7.0` en la copia `wt/front-070` desde `develop` (336f65c)
-- **Versión publicada**: 0.6.0, con el tag `v0.6.0` en `main` (0b6a6ff), en Production desde el 2026-12-09 a las 02:23 (Lima), con el Back 0.6.0 (2947dfa).
-- **Último cambio**: el número de versión 0.7.0 (entrada del 2026-12-09 16:54). Antes: la spec 018 fusionada en `develop` con el PR #82.
-- **En curso**: la versión 0.7.0 rumbo a `main` y a Production, después del Back 0.7.0
-- **Siguiente paso**: el PR «Versión 0.7.0» a `main` después del Back, el tag `v0.7.0`, Production y T087 con `comprobar_produccion_sin_claves.sh`.
+- **Rama de trabajo**: `docs/018-cierre` en la copia `wt/front-cierre-018` desde `develop` (5aa5ecf)
+- **Versión publicada**: 0.7.0, con el tag `v0.7.0` en `main` (4139ed4), en Production desde el 2026-12-09 a las 17:31 (Lima), con el Back 0.7.0 (b673c76).
+- **Último cambio**: el registro de la 0.7.0 en Production (entrada del 2026-12-09 17:37). Antes: el número de versión 0.7.0.
+- **En curso**: nada de la spec 018; los profesores reales activan su cuenta con el enlace que les envía Jefferson
+- **Siguiente paso**: la versión siguiente con lo que entre a `develop`.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.6.0, con el tag `v0.6.0` en `main`, 2947dfa).
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.7.0, con el tag `v0.7.0` en `main`, b673c76).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-09 17:37 (Lima) · docs/018-cierre · La 0.7.0 en Production
+- Quién: Claude Code (Opus), orquestador, sin subagentes en este paso.
+- Qué cambió: solo esta memoria, con el «Punto actual» de la 0.7.0 publicada. No cambia código.
+- Por qué: el PR #85 llevó la 0.7.0 a `main` a las 17:31, después del Back 0.7.0 (PR #105 del Back), y Vercel la publicó en Production a las 17:31.
+- Lo que debe hacer, cómo se probó: `comprobar_produccion_sin_claves.sh "Repita la contraseña"` (T087 de la spec 018) salió con 0 a las 17:32, con el alias de Production en 4139ed4, el texto de P11 en el JS publicado, las rutas 26 y 27 en 410 sin cookies y con `no-store` por el Front y las cabeceras `Referrer-Policy: no-referrer` y `frame-ancestors 'none'`.
+- Lo que no debe hacer, cómo se probó: la misma corrida comprobó que `/api/cargas` sigue en 401 sin cookie, por el Front y directo.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR hacia `develop`.
+- Pendiente y siguiente paso: nada de la 018 en el Front. Jefferson envía los enlaces reales, que abren P11 en Production.
 
 ### 2026-12-09 16:54 (Lima) · chore/version-0.7.0 · Número de versión 0.7.0
 - Quién: Claude Code (Opus), orquestador, sin subagentes en este paso.
