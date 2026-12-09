@@ -315,7 +315,10 @@ describe("El consejo de P4 no manda a Ambiental a la Oficina de Calidad", () => 
 });
 
 describe("P1 · Ingreso dice a quién acudir sin contraseña", () => {
-  const LINEA = "Si no tiene contraseña o la olvidó, escriba a la coordinación de su carrera.";
+  // Spec 018 (D-85, T054). La línea nombra el enlace de activación y dice que la coordinación pedirá uno nuevo.
+  const LINEA =
+    "Si recibió un enlace para activar su cuenta, ábralo desde ese correo. " +
+    "Si no tiene contraseña o la olvidó, escriba a la coordinación de su carrera, que pedirá un enlace nuevo.";
 
   it("muestra la línea bajo el formulario, sin correos ni nombres", () => {
     render(<Ingreso alIngresar={vi.fn()} />);

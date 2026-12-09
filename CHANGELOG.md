@@ -4,6 +4,22 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+## [0.7.0] - 2026-12-09
+
+### Agregado
+
+- Spec 018 del Back, activación de la cuenta por enlace personal de un solo uso. La pantalla P11 «Activar cuenta» (`src/pantallas/ActivarCuenta.tsx`) lee `#/activar/<token>`, quita el token de la barra antes de cualquier petición, consulta el enlace con la ruta 26 y activa la cuenta con la ruta 27, con la contraseña que escribe el profesor y su repetición. Muestra los estados comprobando, enlace vigente, enlace que no sirve, falla de red y sin token, y el 410 no dice por qué el enlace no sirve. El token no entra a `history.state` ni al almacenamiento, y `App.tsx` lo lee también con cada `hashchange`.
+- Humo `activacion` de Playwright contra la API local del Back, con el ayudante `e2e/humo_activacion_local.ts`, y la sección de P11 en `design-system/abet-ulima/MASTER.md`.
+- Licencia MIT en `LICENSE`. El código del repositorio, que ya era público, puede reutilizarse con esa licencia.
+
+### Cambiado
+
+- La línea de orientación de P1 dice «Si recibió un enlace para activar su cuenta, ábralo desde ese correo. Si no tiene contraseña o la olvidó, escriba a la coordinación de su carrera, que pedirá un enlace nuevo.» (D-85), y la guía de Ambiental explica la activación.
+
+### Seguridad
+
+- `vercel.json` suma, para toda ruta, `Referrer-Policy: no-referrer`, una defensa barata porque el fragmento con el token no viaja en el `Referer` por norma, y `Content-Security-Policy: frame-ancestors 'none'`, que impide cargar las pantallas dentro de otra página (AD-226).
+
 ## [0.6.0] - 2026-12-09
 
 ### Agregado

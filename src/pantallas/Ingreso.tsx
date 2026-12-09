@@ -58,8 +58,10 @@ export function Ingreso({ alIngresar, aviso }: Props) {
           {enviando ? "Ingresando" : "Ingresar"}
         </button>
       </form>
-      {/* Spec 013. Sin correos ni nombres: la coordinación de cada carrera entrega la contraseña. */}
-      <p className="mt-3 max-w-sm text-sm text-tinta-suave">Si no tiene contraseña o la olvidó, escriba a la coordinación de su carrera.</p>
+      {/* Specs 013 y 018 (D-85). Sin correos ni nombres: quien recibió un enlace lo abre desde su correo y la coordinación de cada carrera pide uno nuevo. */}
+      <p className="mt-3 max-w-sm text-sm text-tinta-suave">
+        Si recibió un enlace para activar su cuenta, ábralo desde ese correo. Si no tiene contraseña o la olvidó, escriba a la coordinación de su carrera, que pedirá un enlace nuevo.
+      </p>
     </>
   );
 }

@@ -31,7 +31,10 @@ export default defineConfig({
   projects: [
     { name: "humo", testMatch: /humo\.spec\.ts$/ },
     { name: "csv", testMatch: /humo_csv\.spec\.ts$/, dependencies: ["humo"] },
-    { name: "otros", testIgnore: /humo(_csv)?\.spec\.ts$/ },
+    // Spec 018, T055. El humo de la activación necesita la API local y Vite en el 5173, y genera sus propios enlaces, así que
+    // va en su propio proyecto y no entre «otros», que corre sin API.
+    { name: "activacion", testMatch: /humo_activacion\.spec\.ts$/ },
+    { name: "otros", testIgnore: /humo(_csv|_activacion)?\.spec\.ts$/ },
   ],
   use: {
     baseURL: process.env.URL_FRONT ?? "http://localhost:5173",

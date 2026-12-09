@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-09
-- **Rama de trabajo**: `chore/version-0.6.0` desde `develop` (538c007, con las P2 de la spec 017 fusionadas por el PR #78)
-- **Versión publicada**: 0.5.0, con el tag `v0.5.0` en `main` (1cda4ed), en Production desde el 2026-12-08 a las 23:33 (Lima).
-- **Último cambio**: el número de versión 0.6.0, con las P2 de la spec 017 (entrada del 2026-12-09 01:55). Antes: el humo de la clasificación y de la síntesis de la spec 017 (T056 y T066, US-156), con la exigencia en 0 y en 1 (entrada del 2026-12-09 01:18).
-- **En curso**: la versión 0.6.0 hacia `main`, después del Back. Sin migraciones ni pantallas nuevas en el Front
-- **Siguiente paso**: el PR «Versión 0.6.0» de `develop` a `main` después del Back, el tag `v0.6.0` y Production; después Q23 en las dos ramas de Neon (T086, del Back).
+- **Rama de trabajo**: `chore/version-0.7.0` en la copia `wt/front-070` desde `develop` (336f65c)
+- **Versión publicada**: 0.6.0, con el tag `v0.6.0` en `main` (0b6a6ff), en Production desde el 2026-12-09 a las 02:23 (Lima), con el Back 0.6.0 (2947dfa).
+- **Último cambio**: el número de versión 0.7.0 (entrada del 2026-12-09 16:54). Antes: la spec 018 fusionada en `develop` con el PR #82.
+- **En curso**: la versión 0.7.0 rumbo a `main` y a Production, después del Back 0.7.0
+- **Siguiente paso**: el PR «Versión 0.7.0» a `main` después del Back, el tag `v0.7.0`, Production y T087 con `comprobar_produccion_sin_claves.sh`.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.5.0, con el tag `v0.5.0` en `main`, a6822ad).
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.6.0, con el tag `v0.6.0` en `main`, 2947dfa).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,66 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-09 16:54 (Lima) · chore/version-0.7.0 · Número de versión 0.7.0
+- Quién: Claude Code (Opus), orquestador, sin subagentes en este paso.
+- Qué cambió: `VERSION` pasa a 0.7.0 y `CHANGELOG.md` abre «[0.7.0] - 2026-12-09» con la licencia MIT del PR #83, que ya estaba en «Sin publicar», y con lo que no estaba ahí: la spec 018, la pantalla P11 «Activar cuenta», la línea nueva de P1, el humo de la activación y las cabeceras de `vercel.json`.
+- Por qué: la spec 018 suma la pantalla P11 y sus llamadas a las rutas 26 y 27 del Back, funciones nuevas que suben el número menor, por el pedido de Jefferson de que cada profesor active su cuenta con un enlace personal.
+- Lo que debe hacer, cómo se probó: la CI del PR #82 pasó, y el humo de T084 con los dos `develop` (7 aprobadas y 5 omitidas por diseño en `humo` y `csv`, y 8 aprobadas en `activacion`) recorrió el enlace de punta a punta contra la API local del Back.
+- Lo que no debe hacer, cómo se probó: el commit no cambia código. El Front 0.7.0 sale a Production solo después del Back 0.7.0, que trae las rutas 26 y 27.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, `CHANGELOG.md` y el PR a `develop`.
+- Pendiente y siguiente paso: el PR «Versión 0.7.0» de `develop` a `main` y el tag `v0.7.0` después del Back, Production y T087.
+
+### 2026-12-09 16:49 (Lima) · feat/018-activacion-por-enlace · El humo de la activación llama al Python del Back por su ruta absoluta
+- Quién: Claude Code (Opus), líder, sin subagentes. Leyó el hallazgo en la API pública de SonarCloud, escribió el cambio y corrió el humo contra la API local del Back.
+- Qué cambió: `e2e/comun.ts` suma `pythonDelBack()`, que devuelve la ruta absoluta del Python del entorno que uv arma en el Back (`.venv/bin/python`) y falla con un mensaje claro si no existe, y `generarEnlaces()` corre `generar_enlaces.py` con ese Python y `-I`, en lugar de buscar `uv` en el PATH.
+- Por qué: el quality gate de SonarCloud del PR #82 falló con la calificación de seguridad del código nuevo en B, por la regla S4036 («Make sure the "PATH" variable only contains fixed, unwriteable directories») en la llamada a `uv` del humo de US-174. `generar_enlaces.py` usa solo la biblioteca estándar, así que no necesita `uv run`.
+- Lo que debe hacer, cómo se probó: con `scripts/api_local.sh --sin-https` del Back de la 018 y Vite en el 5173, `BACK_DIR=<wt/back-018> DATABASE_URL=<conexión del dueño que imprime api_local.sh> npx playwright test --project=activacion` da 8 aprobadas.
+- Lo que no debe hacer, cómo se probó: con `BACK_DIR` en una carpeta sin `.venv`, el humo falla con «Falta …/.venv/bin/python» antes de buscar ningún programa en el PATH.
+- Correcciones: ninguna más.
+- Cómo se reporta: este registro y el PR #82 hacia `develop`.
+- Pendiente y siguiente paso: el análisis nuevo de SonarCloud en el PR #82, su fusión después del PR #102 del Back, el humo de T084 y la versión 0.7.0.
+
+### 2026-12-09 16:48 (Lima) · chore/licencia-mit · Licencia MIT del repositorio
+- Quién: Claude Code (Opus), a pedido de Jefferson, sin subagentes.
+- Qué cambió: `LICENSE` nuevo, con el texto estándar de la licencia MIT y «Copyright (c) 2026 Jefferson Sanchez». El mismo archivo entra en `jeffangeloss/ABET-ULIMA-Back`. No cambia código, configuración ni datos.
+- Por qué: pedido de Jefferson del 2026-12-09 («hazlo»), para postular a Claude for Open Source, cuyos términos piden al menos un proyecto con una licencia aprobada por la OSI. Hasta hoy el repositorio era público sin licencia, así que nadie tenía permiso de reutilizar el código.
+- Lo que debe hacer, cómo se probó: `LICENSE` queda en la raíz de `develop`, la rama por defecto, donde GitHub detecta la licencia. Después de la fusión, `gh api repos/jeffangeloss/ABET-ULIMA-Front --jq .license.spdx_id` debe dar `MIT`.
+- Lo que no debe hacer, cómo se probó: `git diff --stat origin/develop` muestra solo `LICENSE`, `MEMORIA.md` y `CHANGELOG.md`. Ninguna corrida tocó Neon, Preview, Production ni localhost:5432, y lo que ven los profesores de Química en la vista previa no cambia.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, `CHANGELOG.md` y el PR hacia `develop`.
+- Pendiente y siguiente paso: ninguno por este cambio; la licencia llega a `main` con la versión siguiente.
+
+### 2026-12-09 14:29 (Lima) · feat/018-activacion-por-enlace · Respuestas tardías de P11 tras la revisión externa
+- Quién: Claude Code (Opus), líder, que verificó cada hallazgo en el código, escribió las dos pruebas y los dos arreglos. La revisión de solo lectura la hizo Copilot (modelo automático, gpt-6-luna), un proveedor distinto del autor Sonnet, sobre fe70063 contra `develop` (31dae70) por la API de GitHub, y dejó dos hallazgos de gravedad media y ninguno grave.
+- Qué cambió: `src/App.tsx` suelta, al aparecer P11, la petición de la ruta 18 que salió con la sesión previa todavía sin respuesta, así que la cuenta que activa el enlace pide sus periodos con su propia sesión. `src/pantallas/ActivarCuenta.tsx` deja de llamar `alActivar` cuando un enlace nuevo ya desmontó la pantalla que envió la activación. Nace `tests/spec018/respuestas_tardias.test.tsx` con las dos pruebas.
+- Por qué: hallazgos de la revisión externa de la spec 018 sobre `src/App.tsx` (la promesa de periodos que sobrevivía a la sesión previa) y sobre `src/pantallas/ActivarCuenta.tsx` (la respuesta de una pantalla desmontada que reemplazaba a la P11 del enlace nuevo).
+- Lo que debe hacer, cómo se probó: `npx vitest run tests/spec018` da 74 aprobadas. `npm test` da 812 aprobadas y 1 pendiente en 54 archivos, `npm run build` compila y `bash scripts/preflight.sh` sale sin fallas.
+- Lo que no debe hacer, cómo se probó: antes de los arreglos, la primera prueba falló con «expected [ 'GET /api/periodos' ] to have a length of 2 but got 1», porque la cuenta nueva reutilizaba los periodos de la sesión previa, y la segunda con «Unable to find an accessible element with the role "heading" and name "Activar cuenta"», porque la activación del primer enlace reemplazaba la P11 del segundo.
+- Correcciones: las dos de esta entrada, que son de la revisión externa; ninguna cambia el contrato ni los textos de la pantalla.
+- Cómo se reporta: este registro y el PR de `feat/018-activacion-por-enlace` hacia `develop`.
+- Pendiente y siguiente paso: el humo completo con la API local del Back cuando exista `generar_enlaces.py` y la versión 0.7.0 después del Back.
+
+### 2026-12-09 14:20 (Lima) · feat/018-activacion-por-enlace · P11 «Activar cuenta», texto nuevo de P1 y cabeceras (T013 y T050 a T055)
+- Quién: Claude Code (Opus), líder, que leyó el diff de `App.tsx`, `ActivarCuenta.tsx`, `Ingreso.tsx` y `vercel.json`, corrió la suite completa y la compilación, corrigió la guía de Ambiental y documentó la lectura con `hashchange`. Un Implementer Sonnet escribió la sección de P11 en MASTER.md después de las skills `ui-con-nombre` y `ui-ux-pro-max`, las pruebas de `tests/spec018/` antes del código, P11, las rutas 26 y 27 en `api.ts`, el texto de P1, las cabeceras de `vercel.json` y el humo con su ayudante.
+- Qué cambió: `src/pantallas/ActivarCuenta.tsx` (nuevo) es P11, con los estados comprobando, vigente, enlace que no sirve, falla de red y sin token. `src/App.tsx` lee `#/activar/<token>` al cargar el módulo y con cada `hashchange`, reemplaza el fragmento por `#/activar` y muestra P11 fuera del árbol de la sesión, sin pedir la ruta 2 mientras P11 está en pantalla. `src/servicios/api.ts` suma `consultarEnlace` y `activarCuenta`, `src/pantallas/Ingreso.tsx` cambia la línea de orientación de P1 y `vercel.json` suma `Referrer-Policy: no-referrer` y `Content-Security-Policy: frame-ancestors 'none'`. `design-system/abet-ulima/MASTER.md` suma la sección de P11. `e2e/comun.ts`, `e2e/humo_activacion.spec.ts`, `e2e/humo_activacion_local.ts` y `playwright.config.ts` suman el humo con el proyecto `activacion`. `docs/capacitacion/guia_ambiental.md` explica la activación y el ingreso con la contraseña elegida, y `frontend.md` (18.1 y 18.2) y ADR-014 suman la lectura con `hashchange`.
+- Por qué: US-162 a US-165 y FR-067 de la spec 018 del Back, con D-85 para el texto de P1 y AD-225 para el token en el fragmento.
+- Lo que debe hacer, cómo se probó: `npm test` da 810 aprobadas y 1 pendiente en 53 archivos, con 48 pruebas nuevas en `tests/spec018/`, que llevan el título exacto de los escenarios `@delegado_a_vitest`, y 24 del ayudante del humo. `npm run build` compila sin errores. El implementador corrió `bash scripts/preflight.sh` sin fallas y los dos escenarios del humo que no usan la API, con Vite en el 5173.
+- Lo que no debe hacer, cómo se probó: las pruebas de la pantalla comprueban que el token sale de la barra antes de cualquier petición, que no entra a `history.state` ni al almacenamiento, que la ruta 2 no se pide con P11 en pantalla y que el 410 no dice por qué el enlace no sirve. Antes del código fallaron las 12 de la API con «activarCuenta is not a function», las 31 de la pantalla con el fragmento todavía en `#/activar/T1` y las 5 del texto de P1 y de las cabeceras.
+- Correcciones: pegar el enlace en una pestaña abierta solo cambia el fragmento y no vuelve a cargar el módulo, así que `App.tsx` escucha también `hashchange`; queda documentado aquí y falta enmendar FR-067 en la spec del Back. Las pruebas `tests/spec013/guia_del_profesor_ambiental.test.ts` y `tests/spec017/guias_docentes.test.ts` fallaban porque la guía de Ambiental citaba el texto viejo de P1; su sección 3.1 se reescribe sin nombrar «Mis secciones» antes de «Ingresar», que la prueba de orden exige. La guía de Química no cambia, porque describe la capacitación en la vista previa congelada hasta el 2026-12-12, donde las contraseñas ya entregadas siguen valiendo (D-84). La revisión previa del commit marcó como posible secreto (regla 4) la contraseña de prueba escrita en `e2e/humo_activacion.spec.ts`; las dos contraseñas del humo nacen ahora en cada corrida con `randomBytes` y no quedan en el repositorio.
+- Cómo se reporta: este registro y el PR de `feat/018-activacion-por-enlace` hacia `develop`, junto con el del Back.
+- Pendiente y siguiente paso: el humo completo con la API local del Back cuando exista `generar_enlaces.py`, la revisión de otro proveedor y la versión 0.7.0 después del Back. Con colores forzados, `boton` de `componentes/estilos.ts` no dibuja borde; es anterior a la 018 y queda para otro cambio.
+
+### 2026-12-09 13:43 (Lima) · docs/018-activacion-por-enlace · Documentación de la spec 018, activación de la cuenta por enlace
+- Quién: Claude Code (Sonnet), redactor, por encargo del líder (Opus), que entrega la síntesis de la auditoría de la spec 018 (`sintesis.md` del 2026-12-09, con `contexto.md` y `critico.md`, fuera de git). La prosa pasó por `redaccion-ieee-q1`. El redactor comprobó el texto contra la síntesis con los comandos de abajo, y la revisión del líder queda pendiente. Sin otros subagentes.
+- Qué cambió: `docs/03-api/contrato.md` suma la sección 21 (rutas 26 y 27, orden de las comprobaciones, 410 y 422 con su `detail`, cookies, rutas públicas y lo que no cubre), las filas 26 y 27 de la tabla 2, la fila 410 de la sección 3.2, un cambio fechado al comienzo y la anotación de la sección 10. `docs/specs/api-contracts.md` suma sus dos filas, la nota de estado y la lista de rutas públicas de cuatro a seis. `docs/01-arquitectura/frontend.md` suma P11 en la tabla de la sección 4 y la sección 18 (token en memoria, `history.replaceState`, estados con sus textos, foco, navegación con reemplazo, funciones de `api.ts`, texto nuevo de P1, cabeceras de `vercel.json`, orden de publicación y lo abierto). `docs/00-vision/adr/ADR-014-activacion-por-enlace.md` y su fila en el índice registran la decisión con D-83 a D-87, J-121 a J-125 y US-157 a US-174.
+- Por qué: pedido de Jefferson del 2026-12-09, que cada profesor active su cuenta y escriba su propia contraseña desde un enlace personal, sin que él la conozca. La documentación va antes del código, como exige `docs/specs/api-contracts.md`.
+- Lo que debe hacer, cómo se probó: cifras de partida de las corridas del 2026-12-09 sobre `develop` (ac36a4d), no repetidas porque el cambio es solo de documentos. `npx vitest run` da 47 archivos, 738 pruebas aprobadas y 1 pendiente, y `npm run build` termina sin errores. `grep -cF` de los textos de `ENLACE_NO_SIRVE`, `CONTRASENA_LARGO` y `CONTRASENA_CORREO` da 1 en la síntesis y los encuentra, idénticos, en el contrato y en la arquitectura.
+- Lo que no debe hacer, cómo se probó: `git status --short` muestra solo `docs/` y `MEMORIA.md`, sin `src/`, `tests/`, `e2e/` ni `vercel.json`. `grep -rn "vence_en\|/api/activaciones\|404" docs/03-api/contrato.md | grep -i activ` da una sola línea, la de la alternativa descartada de J-125. Ningún número de 8 cifras ni correo real entra en lo agregado, solo `@example.invalid` y un token marcado.
+- Correcciones: la síntesis escribe `pantallaDeLlegada(rol)` y el código recibe el usuario, así que los documentos dicen «con ese usuario». La respuesta de la ruta 27 no trae `alcance`, así que el líder fija que P11 pida la ruta 2 al activar, igual que P1 después de ingresar (`src/pantallas/Ingreso.tsx:31`), y fija también el foco cuando las dos contraseñas no coinciden y que P11 no muestra la cabecera de la sesión. La arquitectura usa la sección 18 y no la 17, porque `feat/011-historico-y-competencias` ya la ocupa.
+- Cómo se reporta: este registro. La spec 018 sigue propuesta hasta la aprobación de Jefferson, y los mensajes de la sección 21 llevan «(propuesta)».
+- Pendiente y siguiente paso: la sección de `design-system/abet-ulima/MASTER.md` para P11, la pantalla P11, sus pruebas y el humo, después de aprobar la spec. Cuando el Back cree su carpeta de aceptación de la 018, sumarla a la tupla `carpetas` de la sección 10 del contrato.
 
 ### 2026-12-09 01:55 (Lima) · chore/version-0.6.0 · Número de versión 0.6.0
 - Quién: Claude Code (Opus), orquestador, sin subagentes en este paso.

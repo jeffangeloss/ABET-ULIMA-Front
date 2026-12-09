@@ -1,5 +1,7 @@
 # Sistema de diseño de ABET-ULIMA-Front
 
+> **Cambio del 2026-12-09 (T013 de la spec 018).** Se agrega la sección «Cambio del 2026-12-09, P11 Activar cuenta» con la tarjeta del formulario, los dos campos de contraseña, el `Mensaje` de error, el estado del enlace que no sirve, los estados de espera y de red, y el orden del foco, y cuatro reglas a «Lo que no se hace». No se agrega ningún token, ningún color ni ninguna clase nueva de `estilos.ts`.
+
 > **Cambio del 2026-12-08 (T014 de la spec 017).** Se agrega la sección «Cambio del 2026-12-08, la clasificación de la causa y de la acción en P4», con el grupo de casillas con su ayuda, la insignia de categoría con su nombre escrito y el aviso de la declaración sin clasificar, y tres reglas a «Lo que no se hace». No se agrega ningún token, ningún color ni ninguna clase nueva de `estilos.ts`.
 
 > **Cambio del 2026-12-07 (T015 de la spec 016).** Se agregan la sección «Spec 016» de piezas (el botón secundario del R-18 de P8 con su aviso de propuesta y el «Subir export» de P2 según `puede_subir`) y dos reglas a «Lo que no se hace». No se agrega ningún token, ningún color ni ninguna clase nueva de `estilos.ts`.
@@ -116,6 +118,27 @@ La región de estado de P4, la que dice «Guardando…» y «Borrador guardado»
 
 A 375 px los grupos se apilan, las insignias bajan de renglón entre una y otra y la página no se desplaza a lo ancho. A 1100 px las casillas van en dos columnas dentro del ancho de la tarjeta y la ayuda abierta se lee sin recortes.
 
+### Cambio del 2026-12-09, P11 Activar cuenta (spec 018)
+
+Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`, con una búsqueda por cada concepto, el error pegado al campo, el foco tras un envío fallido, conservar lo escrito y el botón en vuelo). Ninguna pieza pide un color, un icono ni una fuente nueva, y ninguna pareja de colores sale de `paresDeTexto` ni de `paresDeComponente`. P11 vive fuera de la sesión, así que no lleva el correo de la cuenta abierta, el menú ni «Salir»: solo la marca del sistema de la cabecera. No hay portada ni titular de bienvenida, y el `h1` es «Activar cuenta», alineado a la izquierda como el de las demás pantallas.
+
+| Pieza | Nombre | Regla |
+| --- | --- | --- |
+| Distribución | Single column con la tarjeta pegada a la izquierda, `max-w-sm` como P1 | Título y tarjeta en una sola columna, sin split screen ni ilustración al lado. A 1100 px la tarjeta mide lo mismo que la de P1 y queda alineada con el título. A 375 px ocupa el ancho de la página y no se desplaza a lo ancho |
+| Tarjeta del formulario | Form card, `tarjeta` de `estilos.ts`, con `space-y-4` | Una por pantalla, con una sola acción principal. Los seis estados (comprobando, vigente, no sirve, error de red, sin token y activando) usan esta misma tarjeta, para que nada salte de sitio al pasar de uno a otro |
+| Cuenta del enlace | Read-only field, texto y no campo, con la leyenda «Cuenta» en `text-sm` y `font-semibold` y el correo en `tinta` con `break-all` | El correo no se edita ni se pide, y un `input` deshabilitado se leería como un campo roto. `break-all` evita el desborde de un correo largo a 375 px. Sin rótulo de «ya tenía contraseña», porque la pantalla es la misma con o sin contraseña anterior |
+| Campos de contraseña | Password field, «Contraseña nueva» y «Repita la contraseña», con su rótulo visible encima y la clase `campo` | `type="password"`, `autoComplete="new-password"` en los dos para que el gestor de contraseñas ofrezca guardar la nueva y no rellene la vieja, y `required`. Sin texto de ayuda con el largo, porque el Front no valida el largo ni el correo y D-86 cambia en un solo lugar, el Back. Sin botón de «mostrar contraseña», porque pediría un icono o un control nuevo y el campo de repetición ya cubre el error de tecleo |
+| Error del formulario | Inline alert, `Mensaje tipo="error"` con `role="alert"`, dentro de la tarjeta, entre los campos y el botón | Escribe el `detail` de un 422 sin reescribirlo, «Las dos contraseñas no coinciden.» o «No se pudo activar la cuenta. Intente de nuevo.». Los dos campos llevan `aria-invalid` y «Contraseña nueva» lo enlaza con `aria-describedby`, así que el error no depende del color. Los dos campos quedan vacíos tras un 422 o tras una discrepancia, y tras un fallo de red o un 500 conservan lo escrito, porque el enlace no se gastó |
+| Botón de activar | Primary button, `boton` a todo el ancho de la tarjeta | Dice «Activar cuenta». Mientras la ruta 27 responde dice «Activando», queda `disabled` y un segundo clic no envía nada, como «Ingresando» en P1. Nunca está deshabilitado de antemano: pulsarlo con los campos vacíos no envía nada y cada campo `required` lo dice por sí mismo |
+| Espera | Loading state con `Espera`, sin spinner propio | «Comprobando el enlace», sin campos ni botón mientras la ruta 26 responde. La tarjeta no reserva el alto del formulario, porque la espera dura una consulta |
+| Enlace que no sirve | Inline alert de error más Primary button «Ir a ingresar», sin campos | El texto del 410 es una constante del Front con las palabras del contrato, porque el 410 es único y la pantalla no puede decir por qué. El botón lleva a «#/ingreso». Desaparecen los campos y el botón de activar, así que no queda ninguna acción que gaste un enlace muerto. El foco vuelve al `h1`, que es lo que lee el lector de pantalla al llegar |
+| Error de red | Inline alert de error más Primary button «Intentar de nuevo» | Cubre un fallo de red, un 404 de un Back sin la ruta 26 y un 500, con el texto «No se pudo comprobar el enlace. Intente de nuevo.». Nunca dice que el enlace no sirve, porque no se sabe |
+| Sin token | Inline alert de error más un enlace «Ir a ingresar» con el estilo de `boton` | Es un `<a href="#/ingreso">` y no un botón, porque navega. Sin correos, sin pistas de qué enlace era |
+
+Foco. Al abrir, el foco va al `h1` «Activar cuenta» y no se mueve cuando el estado pasa de «Comprobando» a «Vigente». Tras un 422 o dos contraseñas distintas, va a «Contraseña nueva». Tras un 410 de la ruta 27 o un «Intentar de nuevo» que funciona, va al `h1`, porque el botón que tenía el foco desaparece. El orden de Tab en el estado vigente es «Contraseña nueva», «Repita la contraseña» y «Activar cuenta», y `focus-visible` usa el anillo `foco` de `campo` y de `boton`.
+
+A 375 px la tarjeta y el título se apilan, los dos campos y el botón ocupan el ancho de la tarjeta, el correo parte la línea donde haga falta y la página no se desplaza a lo ancho. A 1100 px la tarjeta no se estira, queda a la izquierda con el ancho de la de P1 y deja el resto de la página vacía, sin columna de relleno.
+
 ## 4. Lo que no se hace
 
 - Tres tarjetas iguales en fila con un número grande, el cliché de tablero. Las tarjetas de la meta van una debajo de otra, con la frase como protagonista y no un porcentaje gigante.
@@ -129,6 +152,10 @@ A 375 px los grupos se apilan, las insignias bajan de renglón entre una y otra 
 - Un tooltip, un `title` o un globo al pasar el mouse como único lugar de la ayuda de una categoría, porque no existe con el teclado ni en el teléfono.
 - Una insignia de categoría que se distinga solo por su color, o una lista desplegable múltiple en lugar de las cuatro casillas visibles (AD-198).
 - Un texto de error rojo para lo que falta clasificar antes de que la persona intente declarar.
+- Mostrar el token del enlace en pantalla, en un mensaje o en el título del documento, o escribirlo en el almacenamiento del navegador. El token vive solo en memoria y sale de la barra antes de cualquier petición.
+- Decir por qué un enlace no sirve (vencido, usado, anulado o desconocido), o que la cuenta ya tenía contraseña. El 410 es único y la pantalla es la misma con o sin contraseña anterior.
+- Un medidor de fuerza, una lista de reglas con marcas o un botón de «mostrar contraseña» en P11, porque el Front no valida el largo ni el correo y no agrega controles que el contrato no pide.
+- Mostrar en P11 la cabecera de la sesión, el menú o «Salir», aunque el navegador tenga una sesión abierta de otra cuenta.
 
 ## 5. Lista de chequeo antes de entregar una pantalla
 
