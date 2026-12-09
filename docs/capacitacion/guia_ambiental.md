@@ -34,6 +34,7 @@ Duplicar una actividad sin cambiarle el nombre deja dos columnas del mismo PI. S
 
 | Pantalla | Título en la pantalla |
 |---|---|
+| P11 | «Activar cuenta» |
 | P1 | «Ingreso» |
 | P2 | «Mis secciones» |
 | P3 | «Subir export» |
@@ -43,14 +44,24 @@ Duplicar una actividad sin cambiarle el nombre deja dos columnas del mismo PI. S
 
 ## 3. Pasos en las pantallas
 
-### 3.1 Ingresar
+### 3.1 Activar la cuenta e ingresar
+
+La primera vez, la cuenta se activa con el enlace personal que llega por correo. El enlace sirve una sola vez y vence en la fecha que indica ese correo.
+
+1. Se abre el enlace desde el correo. La pantalla muestra «Activar cuenta» con el correo de la cuenta.
+2. En «Contraseña nueva» se escribe una contraseña de 15 a 128 caracteres, distinta del correo, y en «Repita la contraseña» se escribe la misma.
+3. Se pulsa «Activar cuenta». El sistema abre la sesión sin pedir otra vez el correo ni la contraseña.
+
+Si el enlace venció o ya se usó, la pantalla dice «Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo que lo trajo para pedir uno nuevo.».
+
+Las veces siguientes, el ingreso usa el correo y la contraseña elegida al activar la cuenta.
 
 1. Se abre la página oficial del sistema de medición ABET. La pantalla muestra «Ingreso».
 2. En «Correo» se escribe el correo de la tarjeta, por ejemplo docente.ambiental@example.invalid.
-3. En «Contraseña» se escribe la contraseña que llega por un canal aparte.
+3. En «Contraseña» se escribe la contraseña elegida al activar la cuenta.
 4. Se pulsa «Ingresar».
 
-Si no tiene contraseña o la olvidó, la pantalla dice «Si no tiene contraseña o la olvidó, escriba a la coordinación de su carrera.».
+Si no tiene contraseña o la olvidó, la pantalla dice «Si recibió un enlace para activar su cuenta, ábralo desde ese correo. Si no tiene contraseña o la olvidó, escriba a la coordinación de su carrera, que pedirá un enlace nuevo.».
 
 ### 3.2 Subir el export
 

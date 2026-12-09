@@ -1,8 +1,11 @@
 import { expect, type BrowserContext, type Locator, type Page } from "@playwright/test";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import os from "node:os";
 import { inflateRawSync } from "node:zlib";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { archivoDeCorreo, fragmentoDelArchivo } from "./humo_activacion_local";
 
 // Ayudas comunes de las pruebas de humo (e2e/humo.spec.ts, e2e/humo_csv.spec.ts y e2e/humo_quimica.spec.ts). Las
 // contraseñas se leen del archivo temporal de ABET_CLAVES_ARCHIVO (líneas "correo clave") que imprimen api_local.sh del
@@ -262,4 +265,65 @@ export function conteosDeSintesis(celdas: Record<string, string | null>, pi: str
     resultado[rotulo] = Object.fromEntries(cabeceras.map((c) => [celdas[c] as string, celdas[`${columnaDe(c)}${filaDe(celda)}`] ?? null]));
   }
   return resultado;
+}
+
+// Spec 018, T055 y US-174. Ayudas del humo de la activación (e2e/humo_activacion.spec.ts). Las contraseñas de abajo son
+// valores de prueba inventados y solo viven en la base desechable de scripts/api_local.sh del Back.
+
+/** Carpeta del Back que trae db/herramientas/generar_enlaces.py: BACK_DIR o la carpeta hermana ABET-ULIMA-Back. */
+function carpetaDelBack(): string {
+  const candidatas = ["../../ABET-ULIMA-Back", "../../../ABET-ULIMA-Back"].map((c) => path.resolve(AQUI, c));
+  return process.env.BACK_DIR ?? candidatas.find((c) => existsSync(path.join(c, "db/herramientas"))) ?? candidatas[1];
+}
+
+/** Todos los .txt bajo la carpeta de salida de generar_enlaces.py, con su texto. */
+function archivosDeLaCorrida(carpeta: string): { ruta: string; texto: string }[] {
+  return readdirSync(carpeta).flatMap((nombre) => {
+    const ruta = path.join(carpeta, nombre);
+    if (statSync(ruta).isDirectory()) return archivosDeLaCorrida(ruta);
+    return nombre.endsWith(".txt") ? [{ ruta, texto: readFileSync(ruta, "utf8") }] : [];
+  });
+}
+
+/**
+ * Corre «generar_enlaces.py --local --aplicar --incluir-con-clave --salida <carpeta temporal>» contra la base desechable de
+ * api_local.sh y devuelve el fragmento «#/activar/<token>» de cada correo. La bandera deja pasar también a las cuentas que
+ * api_local.sh ya dejó con contraseña. Cada corrida anula los enlaces pendientes de esas cuentas. La carpeta temporal queda
+ * fuera de git y se borra al terminar, y ni la salida ni los errores del humo repiten un token ni una dirección.
+ */
+export function generarEnlaces(correos: string[]): Record<string, string> {
+  const salida = mkdtempSync(path.join(os.tmpdir(), "enlaces_humo_"));
+  try {
+    execFileSync(
+      "uv",
+      ["run", "--frozen", "python", "db/herramientas/generar_enlaces.py", "--local", "--correos", correos.join(","), "--incluir-con-clave", "--aplicar", "--salida", salida],
+      { cwd: carpetaDelBack(), env: process.env, stdio: ["ignore", "ignore", "pipe"] },
+    );
+    const archivos = archivosDeLaCorrida(salida);
+    return Object.fromEntries(
+      correos.map((c) => [c, fragmentoDelArchivo(archivos.find((a) => a.ruta === archivoDeCorreo(archivos, c))!.texto).fragmento]),
+    );
+  } catch (falla) {
+    // El código ENLACES_* de la herramienta es lo único útil. El resto de la salida podría traer un enlace.
+    const salidaDeErrores = String((falla as { stderr?: Buffer }).stderr ?? "");
+    const codigo = /ENLACES_[A-Z_]+/.exec(salidaDeErrores)?.[0];
+    throw new Error(`generar_enlaces.py no generó los enlaces${codigo ? ` (${codigo})` : ""}. Revise que la API local y su base desechable estén arriba y que BACK_DIR apunte al Back con la herramienta.`);
+  } finally {
+    rmSync(salida, { recursive: true, force: true });
+  }
+}
+
+/** P11. Escribe la contraseña en los dos campos y pulsa «Activar cuenta». */
+export async function activarEnPantalla(page: Page, contrasena: string) {
+  await page.getByLabel("Contraseña nueva", { exact: true }).fill(contrasena);
+  await page.getByLabel("Repita la contraseña", { exact: true }).fill(contrasena);
+  await page.getByRole("button", { name: "Activar cuenta" }).click();
+}
+
+/** P1. Ingresa con una contraseña dada, sin leerla del archivo de claves, y espera la pantalla de llegada. */
+export async function ingresarConClave(page: Page, correo: string, contrasena: string, llegada: string | RegExp = "Mis secciones") {
+  await page.getByLabel("Correo").fill(correo);
+  await page.getByLabel("Contraseña", { exact: true }).fill(contrasena);
+  await page.getByRole("button", { name: "Ingresar" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: llegada })).toBeVisible();
 }
