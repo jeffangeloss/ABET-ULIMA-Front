@@ -336,7 +336,15 @@ export async function guardarBorrador(
 ): Promise<BorradorGuardado> {
   const cerrado: CuerpoBorrador = {
     version: cuerpo.version,
-    indicadores: cuerpo.indicadores.map(({ pi, tipo, causa, accion }) => ({ pi, tipo, causa, accion })),
+    // Spec 017. Las dos listas viajan solo si vienen, porque un Back anterior rechaza con 422 las claves que no conoce.
+    indicadores: cuerpo.indicadores.map(({ pi, tipo, causa, accion, categorias_causa, categorias_accion }) => ({
+      pi,
+      tipo,
+      causa,
+      accion,
+      ...(categorias_causa !== undefined ? { categorias_causa } : {}),
+      ...(categorias_accion !== undefined ? { categorias_accion } : {}),
+    })),
   };
   const r = await pedir(`/api/cargas/${idCerrado(cargaId)}/mejora/borrador`, {
     method: "PUT",

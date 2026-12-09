@@ -1,4 +1,4 @@
-import { expect, type BrowserContext, type Page } from "@playwright/test";
+import { expect, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { inflateRawSync } from "node:zlib";
 import path from "node:path";
@@ -162,8 +162,37 @@ export function porcentajeDeP6(valor: number): string {
 }
 
 /**
+ * Spec 017, T054. Marca una categoría en la causa («Alumnos») y otra en la acción («Metodología») de cada PI con registro de
+ * la región «Análisis por indicador», porque con las casillas de la 017 «Guardar declaración» las exige y, con
+ * EXIGIR_CLASIFICACION igual a 1, la ruta 16 también. Con un Back anterior a la 017 P4 no pinta casillas y no hace nada.
+ * Se llama antes de escribir los textos, para que el guardado del último campo lleve las categorías.
+ */
+export async function clasificarTodo(analisis: Locator) {
+  // La región se pinta cuando la ruta 14 responde, así que se espera a ella y a sus bloques antes de contar los grupos.
+  await expect(analisis).toBeVisible();
+  const bloques = analisis.locator("[data-pi]");
+  await expect(bloques.first(), "bloques de PI en «Análisis por indicador»").toBeVisible();
+  const n = await bloques.count();
+  for (let i = 0; i < n; i++) {
+    const bloque = bloques.nth(i);
+    const causa = bloque.getByRole("group", { name: /^Categorías de la causa de / });
+    if ((await causa.count()) === 0) continue;
+    await causa.getByRole("checkbox", { name: "Alumnos", exact: true }).check();
+    await bloque.getByRole("group", { name: /^Categorías de la acción de / }).getByRole("checkbox", { name: "Metodología", exact: true }).check();
+  }
+  // Con catálogo, cada grupo de categorías queda con al menos una casilla marcada. Con un Back anterior no hay grupos y no se afirma nada.
+  const grupos = analisis.getByRole("group", { name: /^Categorías de (la causa|la acción) de / });
+  const total = await grupos.count();
+  for (let i = 0; i < total; i++) {
+    const grupo = grupos.nth(i);
+    await expect.poll(() => grupo.getByRole("checkbox", { checked: true }).count(), `casillas marcadas del grupo ${i + 1} de ${total}`).toBeGreaterThanOrEqual(1);
+  }
+}
+
+/**
  * Spec 005, J-32. P4 ofrece «Descargar R-17» solo con la declaración del profesor (causa y acción por PI). Si la carga
- * ya tiene declaración vigente, el enlace ya está y no se declara de nuevo; si no, se llenan los PI con textos inventados.
+ * ya tiene declaración vigente, el enlace ya está y no se declara de nuevo; si no, se clasifican y se llenan los PI con textos
+ * inventados (spec 017, T054).
  */
 export async function declararSiHaceFalta(page: Page) {
   const analisis = page.getByRole("region", { name: "Análisis por indicador" });
@@ -174,6 +203,7 @@ export async function declararSiHaceFalta(page: Page) {
   const bloques = analisis.locator("[data-pi]");
   const n = await bloques.count();
   expect(n, "bloques de PI en «Análisis por indicador»").toBeGreaterThan(0);
+  await clasificarTodo(analisis);
   for (let i = 0; i < n; i++) {
     const bloque = bloques.nth(i);
     const pi = await bloque.getAttribute("data-pi");

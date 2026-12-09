@@ -33,6 +33,8 @@ interface Props {
   sesion?: number;
   /** Spec 005, AD-22. Avisa si hay texto sin guardar en «Análisis por indicador». */
   alCambiarPendiente?: (pendiente: boolean) => void;
+  /** Spec 005, AD-22. Responde si dejar P4 descarta el texto sin guardar, como «Salir» o el ingreso de otro usuario. */
+  descartaAlSalir?: () => boolean;
   /** Spec 005, US-52. Tras una subida RECHAZADA, vuelve a P3 de la misma sección, porque P4 reemplazó su entrada. */
   alSubirOtro?: () => void;
 }
@@ -103,6 +105,7 @@ export function ResultadoCarga({
   textosTraidos,
   sesion,
   alCambiarPendiente,
+  descartaAlSalir,
   alSubirOtro,
 }: Props) {
   const [constancia, setConstancia] = useState<Constancia | null>(constanciaInicial ?? null);
@@ -226,6 +229,7 @@ export function ResultadoCarga({
               sesion={sesion}
               textosTraidos={textosTraidos}
               alCambiarPendiente={alCambiarPendiente}
+              descartaAlSalir={descartaAlSalir}
               alDeclarar={() => setDeclarada(true)}
               alVerCarga={alVerCarga}
             />
