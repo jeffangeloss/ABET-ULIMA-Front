@@ -4,6 +4,10 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+### Agregado
+
+- Licencia MIT en `LICENSE`. El código del repositorio, que ya era público, puede reutilizarse con esa licencia.
+
 ## [0.6.0] - 2026-12-09
 
 ### Agregado

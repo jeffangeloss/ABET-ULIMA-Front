@@ -16,7 +16,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Rama de trabajo**: `feat/018-activacion-por-enlace` desde `develop` (31dae70, con la documentación de la spec 018 fusionada, PR #81)
 - **Versión publicada**: 0.6.0, con el tag `v0.6.0` en `main` (0b6a6ff), en Production desde el 2026-12-09 a las 02:23 (Lima), con el Back 0.6.0 (2947dfa).
 - **Último cambio**: el humo de la activación llama al Python del Back por su ruta absoluta, por la regla S4036 de SonarCloud (entrada del 2026-12-09 16:49). Antes: dos respuestas tardías de P11 que ya no deciden la pantalla, tras la revisión externa (entrada del 2026-12-09 14:29).
-- **En curso**: la spec 018 en el PR #82 hacia `develop`, que se fusiona después del PR #102 del Back, con V1_18 en la rama develop de Neon desde el 2026-12-09 16:27.
+- **En curso**: la spec 018 en el PR #82 hacia `develop`, con la licencia MIT de `develop` (PR #83) ya fusionada en la rama, que se fusiona después del PR #102 del Back, con V1_18 en la rama develop de Neon desde el 2026-12-09 16:27.
 - **Siguiente paso**: fusionar el PR #82 después del PR #102 del Back, el humo de T084 con los dos `develop` y la versión 0.7.0 después del Back.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.6.0, con el tag `v0.6.0` en `main`, 2947dfa).
@@ -46,6 +46,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: ninguna más.
 - Cómo se reporta: este registro y el PR #82 hacia `develop`.
 - Pendiente y siguiente paso: el análisis nuevo de SonarCloud en el PR #82, su fusión después del PR #102 del Back, el humo de T084 y la versión 0.7.0.
+
+### 2026-12-09 16:48 (Lima) · chore/licencia-mit · Licencia MIT del repositorio
+- Quién: Claude Code (Opus), a pedido de Jefferson, sin subagentes.
+- Qué cambió: `LICENSE` nuevo, con el texto estándar de la licencia MIT y «Copyright (c) 2026 Jefferson Sanchez». El mismo archivo entra en `jeffangeloss/ABET-ULIMA-Back`. No cambia código, configuración ni datos.
+- Por qué: pedido de Jefferson del 2026-12-09 («hazlo»), para postular a Claude for Open Source, cuyos términos piden al menos un proyecto con una licencia aprobada por la OSI. Hasta hoy el repositorio era público sin licencia, así que nadie tenía permiso de reutilizar el código.
+- Lo que debe hacer, cómo se probó: `LICENSE` queda en la raíz de `develop`, la rama por defecto, donde GitHub detecta la licencia. Después de la fusión, `gh api repos/jeffangeloss/ABET-ULIMA-Front --jq .license.spdx_id` debe dar `MIT`.
+- Lo que no debe hacer, cómo se probó: `git diff --stat origin/develop` muestra solo `LICENSE`, `MEMORIA.md` y `CHANGELOG.md`. Ninguna corrida tocó Neon, Preview, Production ni localhost:5432, y lo que ven los profesores de Química en la vista previa no cambia.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, `CHANGELOG.md` y el PR hacia `develop`.
+- Pendiente y siguiente paso: ninguno por este cambio; la licencia llega a `main` con la versión siguiente.
 
 ### 2026-12-09 14:29 (Lima) · feat/018-activacion-por-enlace · Respuestas tardías de P11 tras la revisión externa
 - Quién: Claude Code (Opus), líder, que verificó cada hallazgo en el código, escribió las dos pruebas y los dos arreglos. La revisión de solo lectura la hizo Copilot (modelo automático, gpt-6-luna), un proveedor distinto del autor Sonnet, sobre fe70063 contra `develop` (31dae70) por la API de GitHub, y dejó dos hallazgos de gravedad media y ninguno grave.
