@@ -61,6 +61,34 @@ describe("api.ts, rutas 13 a 16 de la spec 005", () => {
     expect(Object.keys(enviado.indicadores[0]).sort()).toEqual(["accion", "causa", "pi", "tipo"]);
   });
 
+  it("guardarBorrador copia categorias_causa y categorias_accion solo si vienen, y sigue descartando plazo y estado", async () => {
+    const { llamadas } = simularApi({ "PUT /api/cargas/9/mejora/borrador": json(200, { version: 1, actualizado_en: null }) });
+    await guardarBorrador(9, {
+      version: 0,
+      indicadores: [
+        { pi: "5.1", tipo: "OPORTUNIDAD_MEJORA", causa: "a", accion: "b", categorias_causa: ["ALUMNOS"], categorias_accion: ["CONTENIDO", "METODOLOGIA"], plazo: "c", estado: "d" } as never,
+        { pi: "5.2", tipo: "OPORTUNIDAD_MEJORA", causa: "a", accion: "b", categorias_causa: [], categorias_accion: [] },
+        { pi: "5.3", tipo: "OPORTUNIDAD_MEJORA", causa: "a", accion: "b" },
+      ],
+    });
+    const [con, vacias, sin] = JSON.parse(String(llamadas[0].init!.body)).indicadores;
+    expect(con).toEqual({ pi: "5.1", tipo: "OPORTUNIDAD_MEJORA", causa: "a", accion: "b", categorias_causa: ["ALUMNOS"], categorias_accion: ["CONTENIDO", "METODOLOGIA"] });
+    // Una lista vacía viaja tal cual, porque con el catálogo presente significa «sin clasificar».
+    expect(vacias).toMatchObject({ categorias_causa: [], categorias_accion: [] });
+    // Con un Back anterior la clave ni siquiera viaja vacía, porque esa ruta rechaza las claves que no conoce con 422.
+    expect(Object.keys(sin).sort()).toEqual(["accion", "causa", "pi", "tipo"]);
+  });
+
+  it("el 409 de dos pestañas trae las categorías del borrador guardado en el ErrorApi", async () => {
+    const guardado = {
+      ...borradorDe(indicadores412, textos412, 3),
+      indicadores: borradorDe(indicadores412, textos412, 3).indicadores.map((r) => ({ ...r, categorias_causa: ["CONTENIDO"], categorias_accion: [] })),
+    };
+    simularApi({ "PUT /api/cargas/9/mejora/borrador": json(409, { detail: "Otra pestaña guardó un texto más reciente.", borrador: guardado }) });
+    const error = await guardarBorrador(9, CUERPO).catch((e: unknown) => e);
+    expect(error).toMatchObject({ status: 409, borrador: guardado });
+  });
+
   it("el 409 de dos pestañas trae el borrador guardado en el ErrorApi", async () => {
     const guardado = borradorDe(indicadores412, textos412, 3);
     simularApi({

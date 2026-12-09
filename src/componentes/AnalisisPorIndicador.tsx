@@ -6,21 +6,41 @@ import { horaCorta, horaDeLima } from "../servicios/formato";
 import {
   ayudaDelTope,
   contarCaracteres,
+  enOrdenDelCatalogo,
   MSG_GUARDANDO,
   MSG_NO_GUARDO,
+  MSG_SIN_CLASIFICACION,
   MSG_SIN_DECLARAR,
   msgTope,
   NOTA_DATOS,
   NOTA_RECUADROS,
   ROTULOS,
+  SIN_CLASIFICAR,
   SIN_DECLARAR_COORDINADOR,
+  textoDeLoQueFalta,
   TOPE_DE_CARACTERES,
   topeDe,
 } from "../servicios/mejora";
-import type { Borrador, CuerpoBorrador, Declaracion, IndicadorDeCarga, IndicadoresCarga, Mejora } from "../servicios/tipos";
+import type {
+  Borrador,
+  Categoria,
+  Clasificacion,
+  CodigoCategoria,
+  CuerpoBorrador,
+  Declaracion,
+  IndicadorDeCarga,
+  IndicadoresCarga,
+  Mejora,
+  RegistroDeclarado,
+} from "../servicios/tipos";
 
-/** La causa y la acción que el profesor escribe en cada PI que lleva registro, por código de PI. */
-export type Textos = Record<string, { causa: string; accion: string }>;
+/**
+ * La causa y la acción que el profesor escribe en cada PI que lleva registro, por código de PI, y con la ruta 14 de la
+ * spec 017 también sus categorías. Las listas son opcionales porque un Back anterior no las manda (contrato, sección 20).
+ */
+export type Textos = Record<string, { causa: string; accion: string } & Clasificacion>;
+
+type CampoDeCategorias = "categorias_causa" | "categorias_accion";
 
 /** J-30. 2,5 s después de la última tecla, con un máximo de 15 s si se escribe sin pausa. */
 const PAUSA_MS = 2500;
@@ -46,6 +66,8 @@ interface Props {
   textosTraidos?: Textos;
   /** Avisa a App si hay texto sin guardar, para que un 401 deje P4 oculta bajo el ingreso en vez de desmontarla. */
   alCambiarPendiente?: (pendiente: boolean) => void;
+  /** Al desmontarse con texto sin guardar, P4 lo envía salvo que esto responda que la salida lo descarta («Salir», otro usuario). */
+  descartaAlSalir?: () => boolean;
   alDeclarar: (declaracion: Declaracion) => void;
   alVerCarga?: (cargaId: number, textos: Textos) => void;
 }
@@ -60,12 +82,20 @@ function textosIniciales(datos: IndicadoresCarga, mejora: Mejora, traidos?: Text
     const deDeclaracion = mejora.declaracion?.indicadores.find((r) => r.pi === i.pi);
     const fuente = traidos?.[i.pi] ?? (mejora.borrador ? deBorrador : deDeclaracion);
     textos[i.pi] = { causa: fuente?.causa ?? "", accion: fuente?.accion ?? "" };
+    // Spec 017. Con el catálogo, cada PI lleva sus dos listas, vacías si la fuente no las trae. Sin él, el texto queda como antes.
+    if (hayCatalogo(mejora)) {
+      textos[i.pi].categorias_causa = enOrdenDelCatalogo(fuente?.categorias_causa ?? [], mejora.categorias!);
+      textos[i.pi].categorias_accion = enOrdenDelCatalogo(fuente?.categorias_accion ?? [], mejora.categorias!);
+    }
   }
   return textos;
 }
 
-function textosDelBorrador(datos: IndicadoresCarga, borrador: Borrador): Textos {
-  return textosIniciales(datos, { declaracion: null, borrador, borrador_pendiente: false, heredado_de: null, puede_editar: true });
+/** Spec 017, FR-045. La clave `categorias` de la ruta 14 decide si P4 clasifica, y sin ella queda como en la spec 016. */
+const hayCatalogo = (mejora: Mejora) => (mejora.categorias?.length ?? 0) > 0;
+
+function textosDelBorrador(datos: IndicadoresCarga, borrador: Borrador, categorias?: Categoria[]): Textos {
+  return textosIniciales(datos, { declaracion: null, borrador, borrador_pendiente: false, heredado_de: null, puede_editar: true, categorias });
 }
 
 const excede = (textos: Textos, tope: number) =>
@@ -82,14 +112,147 @@ function Encabezado({ indicador, tipo, propuesta }: { indicador: IndicadorDeCarg
   );
 }
 
+/** Badge de texto, con el nombre escrito. La categoría nunca es solo un color, y el nombre no se parte (MASTER.md, spec 017). */
+const insignia =
+  "inline-flex items-center whitespace-nowrap rounded-sm border border-borde-campo px-2 py-0.5 text-sm font-medium text-tinta";
+
+function Insignia({ children, sinClasificar = false }: { children: string; sinClasificar?: boolean }) {
+  return <span className={`${insignia} ${sinClasificar ? "bg-pendiente-fondo" : "bg-superficie"}`}>{children}</span>;
+}
+
+/** Spec 017, US-149. Una declaración sin ninguna categoría, que es la de antes de V1_17 o la hecha con la exigencia apagada. */
+const estaSinClasificar = (r: RegistroDeclarado) =>
+  r.categorias_causa !== undefined && r.categorias_causa.length === 0 && (r.categorias_accion ?? []).length === 0;
+
+function FilaDeInsignias({ rotulo, codigos, catalogo }: { rotulo: string; codigos: CodigoCategoria[]; catalogo: Categoria[] }) {
+  return (
+    <>
+      <dt className="font-medium text-tinta-suave">{rotulo}</dt>
+      <dd>
+        <ul className="flex flex-wrap gap-2">
+          {codigos.length === 0 ? (
+            <li>
+              <Insignia sinClasificar>{SIN_CLASIFICAR}</Insignia>
+            </li>
+          ) : (
+            codigos.map((c) => (
+              <li key={c}>
+                <Insignia>{catalogo.find((k) => k.codigo === c)?.nombre ?? c}</Insignia>
+              </li>
+            ))
+          )}
+        </ul>
+      </dd>
+    </>
+  );
+}
+
+/**
+ * Spec 017, US-149. Las categorías de lo declarado, para el profesor y para la coordinación. Sin la clave de las listas en
+ * la declaración (un Back anterior) no existe, y con las dos listas vacías dice «Sin clasificar» una vez por PI.
+ */
+function CategoriasDeclaradas({ registro, catalogo }: { registro: RegistroDeclarado | undefined; catalogo: Categoria[] | undefined }) {
+  if (!registro || !catalogo || registro.categorias_causa === undefined) return null;
+  return (
+    <div role="group" aria-label={`Categorías declaradas de ${registro.pi}`} className="mt-2 text-sm text-tinta">
+      {estaSinClasificar(registro) ? (
+        <Insignia sinClasificar>{SIN_CLASIFICAR}</Insignia>
+      ) : (
+        <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1">
+          <FilaDeInsignias rotulo="Causa" codigos={registro.categorias_causa} catalogo={catalogo} />
+          <FilaDeInsignias rotulo="Acción" codigos={registro.categorias_accion ?? []} catalogo={catalogo} />
+        </dl>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Spec 017, US-148. Las cuatro categorías de un campo como un fieldset con su legend y una casilla por categoría, que deja
+ * visible solo su nombre. Debajo de la leyenda va un disclosure nativo cerrado, con la ayuda de la ruta 14 en una description
+ * list en el orden del catálogo, y cada casilla la enlaza con aria-describedby hacia su dd, que la descripción accesible
+ * incluye aunque el disclosure esté cerrado. El orden del foco es leyenda, resumen y cuatro casillas. El guardado sale al
+ * sacar el foco del grupo y no entre una casilla y otra.
+ */
+function GrupoDeCategorias({
+  id,
+  leyenda,
+  catalogo,
+  marcadas,
+  alCambiar,
+  alSalir,
+}: {
+  id: string;
+  leyenda: string;
+  catalogo: Categoria[];
+  marcadas: CodigoCategoria[];
+  alCambiar: (codigo: CodigoCategoria, marcada: boolean) => void;
+  alSalir: () => void;
+}) {
+  return (
+    <fieldset
+      className="mt-3 min-w-0"
+      onBlur={(e) => {
+        if (!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget)) alSalir();
+      }}
+    >
+      <legend className="text-sm font-medium text-tinta">{leyenda}</legend>
+      <details className="group">
+        <summary className="flex min-h-11 w-fit cursor-pointer items-center gap-2 text-sm font-medium text-institucional underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco">
+          <span aria-hidden="true" className="w-3 text-center group-open:hidden">
+            +
+          </span>
+          <span aria-hidden="true" className="hidden w-3 text-center group-open:inline">
+            −
+          </span>
+          Ver qué cubre cada categoría
+        </summary>
+        <dl className="grid gap-y-3 pb-2 pt-1 text-sm sm:grid-cols-2 sm:gap-x-6">
+          {catalogo.map((c) => (
+            <div key={c.codigo}>
+              <dt className="font-medium text-tinta">{c.nombre}</dt>
+              <dd id={`${id}-${c.codigo}-ayuda`} className="text-tinta-suave">
+                {c.ayuda}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </details>
+      <div className="grid gap-x-6 sm:grid-cols-2">
+        {catalogo.map((c) => (
+          <label key={c.codigo} className="flex min-h-11 items-center gap-2 text-sm font-medium text-tinta">
+            <input
+              type="checkbox"
+              className="h-5 w-5 shrink-0 accent-institucional focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco"
+              checked={marcadas.includes(c.codigo)}
+              aria-describedby={`${id}-${c.codigo}-ayuda`}
+              onChange={(e) => alCambiar(c.codigo, e.target.checked)}
+            />
+            {c.nombre}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 /** El bloque de un PI sin campos, con lo declarado si lo hay, para el coordinador (US-47, escenario del coordinador). */
-function BloqueDeLectura({ indicador, declaracion }: { indicador: IndicadorDeCarga; declaracion: Declaracion }) {
+function BloqueDeLectura({
+  indicador,
+  declaracion,
+  catalogo,
+}: {
+  indicador: IndicadorDeCarga;
+  declaracion: Declaracion;
+  catalogo: Categoria[] | undefined;
+}) {
   const registro = declaracion.indicadores.find((r) => r.pi === indicador.pi);
   const rotulos = registro ? ROTULOS[registro.tipo] : null;
   return (
     <div data-pi={indicador.pi} className={`my-3 ${tarjeta}`}>
       <Encabezado indicador={indicador} tipo={rotulos?.tipo ?? null} propuesta={registro !== undefined} />
       <p className="mt-1 text-sm text-tinta-suave">{indicador.hallazgo}</p>
+      <CategoriasDeclaradas registro={registro} catalogo={catalogo} />
       {registro && rotulos && (
         <dl className="mt-3 space-y-2 text-sm text-tinta [&>dt]:font-medium [&>dt]:text-tinta-suave">
           <dt>{rotulos.causa}</dt>
@@ -161,7 +324,7 @@ export function AnalisisPorIndicador(props: Props) {
           <>
             <p className="text-sm text-tinta-suave">Declarado el {horaDeLima(mejora.declaracion.declarada_en)}</p>
             {datos.indicadores.map((i) => (
-              <BloqueDeLectura key={i.pi} indicador={i} declaracion={mejora.declaracion!} />
+              <BloqueDeLectura key={i.pi} indicador={i} declaracion={mejora.declaracion!} catalogo={mejora.categorias} />
             ))}
           </>
         )}
@@ -171,10 +334,18 @@ export function AnalisisPorIndicador(props: Props) {
   return <Edicion {...props} />;
 }
 
-function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendiente, alDeclarar, alVerCarga }: Props) {
+function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendiente, descartaAlSalir, alDeclarar, alVerCarga }: Props) {
   const base = useId();
   const [textos, setTextos] = useState<Textos>(() => textosIniciales(datos, mejora, textosTraidos));
-  const [guardado, setGuardado] = useState<Guardado>({ tipo: "nada" });
+  const [guardado, setGuardadoCrudo] = useState<Guardado>({ tipo: "nada" });
+  // El error o el rechazo del último guardado sigue en pantalla mientras sale el siguiente, para que quitarlo no desplace las
+  // casillas entre el mousedown y el mouseup del clic que lo provoca. Lo quita la respuesta del Back.
+  const [fallo, setFallo] = useState<Extract<Guardado, { tipo: "error" | "rechazo" }> | null>(null);
+  function setGuardado(g: Guardado) {
+    setGuardadoCrudo(g);
+    if (g.tipo === "error" || g.tipo === "rechazo") setFallo(g);
+    else if (g.tipo !== "guardando") setFallo(null);
+  }
   const [declaracion, setDeclaracion] = useState<Declaracion | null>(mejora.declaracion);
   const [declarando, setDeclarando] = useState(false);
   // El borrador corregido después de declarar: el Back lo marca con borrador_pendiente y un guardado de esta sesión lo enciende.
@@ -194,9 +365,13 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
   const esperaSesionRef = useRef(false);
   const avisarRef = useRef(alCambiarPendiente);
   avisarRef.current = alCambiarPendiente;
+  const descartaRef = useRef(descartaAlSalir);
+  descartaRef.current = descartaAlSalir;
 
   const registros = conRegistro(datos);
   const tope = topeDe(mejora);
+  const clasifica = hayCatalogo(mejora);
+  const catalogo = mejora.categorias ?? [];
 
   function armar(t: Textos): CuerpoBorrador {
     return {
@@ -206,6 +381,10 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
         tipo: i.tipo_registro!,
         causa: t[i.pi].causa === "" ? null : t[i.pi].causa,
         accion: t[i.pi].accion === "" ? null : t[i.pi].accion,
+        // Spec 017, FR-046. Con un Back anterior ni siquiera viajan vacías, porque su ruta 15 rechaza las claves que no conoce.
+        ...(clasifica
+          ? { categorias_causa: t[i.pi].categorias_causa ?? [], categorias_accion: t[i.pi].categorias_accion ?? [] }
+          : {}),
       })),
     };
   }
@@ -288,6 +467,17 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
     programar();
   }
 
+  function marcar(pi: string, campo: CampoDeCategorias, codigo: CodigoCategoria, marcada: boolean) {
+    const actuales = textosRef.current[pi][campo] ?? [];
+    const nuevas = enOrdenDelCatalogo(marcada ? [...actuales, codigo] : actuales.filter((c) => c !== codigo), catalogo);
+    const nuevos = { ...textosRef.current, [pi]: { ...textosRef.current[pi], [campo]: nuevas } };
+    textosRef.current = nuevos;
+    setTextos(nuevos);
+    sucioRef.current = true;
+    avisarRef.current?.(true);
+    programar();
+  }
+
   function salir() {
     if (sucioRef.current) void guardar();
   }
@@ -317,9 +507,10 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
     window.addEventListener("pagehide", alOcultar);
     return () => {
       window.removeEventListener("pagehide", alOcultar);
-      // Dejar P4 descarta lo que no se guardó, como pide «Salir» (AD-22). Pulsar otro botón saca antes el foco del campo,
-      // y esa salida ya envía el guardado. «Atrás» del navegador no lo saca, así que App lo hace antes de cambiar la vista.
+      // Dejar P4 con texto o casillas sin guardar envía el guardado con keepalive, porque Safari y Firefox de macOS no enfocan
+      // la casilla con el clic y su salida de foco nunca ocurre. «Salir» y el cambio de usuario descartan (AD-22).
       limpiarTemporizador();
+      if (sucioRef.current && !detenidoRef.current && !descartaRef.current?.()) void guardarRef.current(true);
       avisarRef.current?.(false);
     };
   }, []);
@@ -332,7 +523,7 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
   }
 
   function usarGuardado(b: Borrador) {
-    const nuevos = textosDelBorrador(datos, b);
+    const nuevos = textosDelBorrador(datos, b, mejora.categorias);
     textosRef.current = nuevos;
     setTextos(nuevos);
     versionRef.current = b.version;
@@ -370,7 +561,15 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
   }
 
   const completo = registros.every((i) => textos[i.pi].causa.trim() !== "" && textos[i.pi].accion.trim() !== "");
+  // Spec 017, FR-046. Con el catálogo, declarar exige al menos una categoría en la causa y en la acción de cada PI con registro.
+  const porClasificar = clasifica
+    ? registros.flatMap((i) => [
+        ...((textos[i.pi].categorias_causa ?? []).length === 0 ? [`la causa de ${i.pi}`] : []),
+        ...((textos[i.pi].categorias_accion ?? []).length === 0 ? [`la acción de ${i.pi}`] : []),
+      ])
+    : [];
   const declarados = new Set(declaracion?.indicadores.map((r) => r.pi) ?? []);
+  const declaracionSinClasificar = clasifica && (declaracion?.indicadores.some(estaSinClasificar) ?? false);
 
   return (
     <section aria-labelledby="titulo-analisis" className="my-5">
@@ -382,12 +581,13 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
       {tope < TOPE_DE_CARACTERES && (
         <p className="my-2 max-w-prose text-sm text-tinta-suave">{ayudaDelTope(datos.indicadores.length, tope)}</p>
       )}
-      <div aria-live="polite" className="text-sm text-tinta-suave">
+      {/* Con el alto de una línea reservado, «Guardando…» no empuja los controles de abajo entre el mousedown y el mouseup del clic que sacó el foco del campo. */}
+      <div aria-live="polite" className="min-h-5 text-sm text-tinta-suave">
         {guardado.tipo === "guardando" && <p>{MSG_GUARDANDO}</p>}
         {guardado.tipo === "guardado" && <p>Borrador guardado a las {guardado.hora}</p>}
       </div>
-      {guardado.tipo === "error" && <Mensaje tipo="error">{MSG_NO_GUARDO}</Mensaje>}
-      {guardado.tipo === "rechazo" && <Mensaje tipo="error">{guardado.detalle}</Mensaje>}
+      {fallo?.tipo === "error" && <Mensaje tipo="error">{MSG_NO_GUARDO}</Mensaje>}
+      {fallo?.tipo === "rechazo" && <Mensaje tipo="error">{fallo.detalle}</Mensaje>}
       {guardado.tipo === "conflicto" && (
         <Mensaje tipo="aviso">
           <p>{guardado.detalle}</p>
@@ -416,6 +616,7 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
         </Mensaje>
       )}
       {declaracion && <p className="my-2 text-sm font-medium text-tinta">Declarado el {horaDeLima(declaracion.declarada_en)}</p>}
+      {declaracionSinClasificar && <Mensaje tipo="aviso">{MSG_SIN_CLASIFICACION}</Mensaje>}
       {declaracion && sinDeclarar && !declarando && <Mensaje tipo="aviso">{MSG_SIN_DECLARAR}</Mensaje>}
       {datos.indicadores.map((i) => {
         const rotulos = i.tipo_registro ? ROTULOS[i.tipo_registro] : null;
@@ -423,6 +624,7 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
           <div key={i.pi} data-pi={i.pi} className={`my-3 ${tarjeta}`}>
             <Encabezado indicador={i} tipo={rotulos?.tipo ?? null} propuesta={declarados.has(i.pi)} />
             <p className="mt-1 text-sm text-tinta-suave">{i.hallazgo}</p>
+            <CategoriasDeclaradas registro={declaracion?.indicadores.find((r) => r.pi === i.pi)} catalogo={clasifica ? catalogo : undefined} />
             {rotulos && (
               <>
                 <Campo
@@ -433,6 +635,16 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
                   alSalir={salir}
                   tope={tope}
                 />
+                {clasifica && (
+                  <GrupoDeCategorias
+                    id={`${base}-${i.pi}-categorias-causa`}
+                    leyenda={`Categorías de la causa de ${i.pi}`}
+                    catalogo={catalogo}
+                    marcadas={textos[i.pi].categorias_causa ?? []}
+                    alCambiar={(c, m) => marcar(i.pi, "categorias_causa", c, m)}
+                    alSalir={salir}
+                  />
+                )}
                 <Campo
                   id={`${base}-${i.pi}-accion`}
                   rotulo={rotulos.accion}
@@ -441,13 +653,33 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
                   alSalir={salir}
                   tope={tope}
                 />
+                {clasifica && (
+                  <GrupoDeCategorias
+                    id={`${base}-${i.pi}-categorias-accion`}
+                    leyenda={`Categorías de la acción de ${i.pi}`}
+                    catalogo={catalogo}
+                    marcadas={textos[i.pi].categorias_accion ?? []}
+                    alCambiar={(c, m) => marcar(i.pi, "categorias_accion", c, m)}
+                    alSalir={salir}
+                  />
+                )}
               </>
             )}
           </div>
         );
       })}
       {errorDeclaracion && <Mensaje tipo="error">{errorDeclaracion}</Mensaje>}
-      <button type="button" className={boton} disabled={!completo || excede(textos, tope) || declarando} onClick={() => void guardarDeclaracion()}>
+      {/* Región de estado desde el primer dibujo, vacía cuando nada falta, para que el lector de pantalla anuncie cada cambio. */}
+      <div id={`${base}-falta`} role="status" className="my-2 max-w-prose text-sm text-tinta">
+        {porClasificar.length > 0 && textoDeLoQueFalta(porClasificar)}
+      </div>
+      <button
+        type="button"
+        className={boton}
+        disabled={!completo || porClasificar.length > 0 || excede(textos, tope) || declarando}
+        aria-describedby={porClasificar.length > 0 ? `${base}-falta` : undefined}
+        onClick={() => void guardarDeclaracion()}
+      >
         Guardar declaración
       </button>
     </section>

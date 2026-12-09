@@ -2,6 +2,8 @@
 // semaforo.feature del Back, que salen de NIVELES_410 y NIVELES_450002_412 de scripts/generar_exports_inventados.py.
 import type {
   Borrador,
+  Categoria,
+  Clasificacion,
   Declaracion,
   IndicadorDeCarga,
   IndicadoresCarga,
@@ -115,16 +117,73 @@ export function registrosDe(ind: IndicadoresCarga, textos: Record<string, { caus
     .map((i) => ({ pi: i.pi, tipo: i.tipo_registro!, causa: textos[i.pi]?.causa ?? null, accion: textos[i.pi]?.accion ?? null }));
 }
 
-export function borradorDe(ind: IndicadoresCarga, textos: Record<string, { causa: string; accion: string }>, version = 3): Borrador {
-  return { version, actualizado_en: "2026-11-21T15:09:00-05:00", indicadores: registrosDe(ind, textos) };
-}
+/** Spec 017. Las categorías de cada PI, por su código de PI. Un PI que falta queda con las dos listas vacías. */
+export type Clasificaciones = Record<string, Clasificacion>;
 
-export function declaracionDe(ind: IndicadoresCarga, textos: Record<string, { causa: string; accion: string }>): Declaracion {
+const conLasListas = (pi: string, clasificaciones?: Clasificaciones): Clasificacion =>
+  clasificaciones
+    ? { categorias_causa: clasificaciones[pi]?.categorias_causa ?? [], categorias_accion: clasificaciones[pi]?.categorias_accion ?? [] }
+    : {};
+
+/** Con `clasificaciones`, cada registro trae sus dos listas como la ruta 14 de la spec 017, y sin ellas, como un Back anterior. */
+export function borradorDe(
+  ind: IndicadoresCarga,
+  textos: Record<string, { causa: string; accion: string }>,
+  version = 3,
+  clasificaciones?: Clasificaciones,
+): Borrador {
   return {
-    declarada_en: "2026-11-21T15:10:00-05:00",
-    indicadores: registrosDe(ind, textos).map((r) => ({ ...r, causa: r.causa!, accion: r.accion!, estado: "PROPUESTA" as const })),
+    version,
+    actualizado_en: "2026-11-21T15:09:00-05:00",
+    indicadores: registrosDe(ind, textos).map((r) => ({ ...r, ...conLasListas(r.pi, clasificaciones) })),
   };
 }
+
+export function declaracionDe(
+  ind: IndicadoresCarga,
+  textos: Record<string, { causa: string; accion: string }>,
+  clasificaciones?: Clasificaciones,
+): Declaracion {
+  return {
+    declarada_en: "2026-11-21T15:10:00-05:00",
+    indicadores: registrosDe(ind, textos).map((r) => ({
+      ...r,
+      causa: r.causa!,
+      accion: r.accion!,
+      ...conLasListas(r.pi, clasificaciones),
+      estado: "PROPUESTA" as const,
+    })),
+  };
+}
+
+/** Spec 017. El catálogo de la ruta 14, con los nombres y las ayudas de la sección 20.2 del contrato (propuesta de D-78). */
+export const catalogo: Categoria[] = [
+  {
+    codigo: "CONTENIDO",
+    nombre: "Contenido",
+    ayuda:
+      "Secuencia, distribución, alcance y pertinencia de los contenidos del curso. Por ejemplo, un tema que se desarrolla tarde o un trabajo final demasiado amplio. Describa el grupo, sin nombres, códigos ni correos de estudiantes.",
+  },
+  {
+    codigo: "METODOLOGIA",
+    nombre: "Metodología",
+    ayuda:
+      "Estrategias pedagógicas, actividades prácticas y dinámicas de aprendizaje, y criterios, rúbricas e instrumentos de evaluación. Por ejemplo, talleres, exposiciones, coevaluación o la mejora de una rúbrica. Describa el grupo, sin nombres, códigos ni correos de estudiantes.",
+  },
+  {
+    codigo: "ALUMNOS",
+    nombre: "Alumnos",
+    ayuda:
+      "Asistencia, motivación, involucramiento y responsabilidad, y dificultades para aplicar conocimientos y habilidades cognitivas, técnicas y comunicativas. Por ejemplo, inasistencia, baja motivación, comprensión lectora o capacidad de análisis. Describa el grupo, sin nombres, códigos ni correos de estudiantes.",
+  },
+  {
+    codigo: "ARTICULACION_CURRICULAR",
+    nombre: "Articulación curricular",
+    ayuda:
+      "Alineamiento entre asignaturas y dominio de las competencias que el curso supone aprendidas antes. Por ejemplo, el manejo de un software o de una técnica que el curso da por sabida. Describa el grupo, sin nombres, códigos ni correos de estudiantes.",
+  },
+];
+
 
 /** Escenario 2 de US-47. Una carga sin texto, para su profesor. */
 export const mejoraVacia: Mejora = { declaracion: null, borrador: null, borrador_pendiente: false, heredado_de: null, puede_editar: true };
@@ -133,3 +192,6 @@ export const mejoraVacia: Mejora = { declaracion: null, borrador: null, borrador
 export function indicadoresConPi(pis: string[], cargaId = 21): IndicadoresCarga {
   return { ...cabecera, carga_id: cargaId, indicadores: pis.map((pi) => indicador(pi, [1, 3, 4, 3], 7, 63.6, "ROJO")) };
 }
+
+/** Spec 017. Una carga sin texto de un Back con la 017, para su profesor: trae el catálogo y ninguna lista. */
+export const mejoraVaciaConCatalogo: Mejora = { ...mejoraVacia, categorias: catalogo };

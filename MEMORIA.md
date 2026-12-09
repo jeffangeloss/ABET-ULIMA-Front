@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-08
-- **Rama de trabajo**: `chore/version-0.4.5` desde `develop` (fe5a65b, con el arreglo del tope del PR #71)
-- **Versión publicada**: 0.4.4, con el tag `v0.4.4` en `main` (7c8c5d8, PR #68). Las notas de lanzamiento registran el despliegue del Front el 2026-12-07 a las 18:04 (Lima).
-- **Último cambio**: el número de versión 0.4.5, con el tope por campo del R-17 (entrada del 2026-12-08 20:02). Antes: el contrato (13.3 y 13.5), la guía y la arquitectura dicen cómo un PI sin calificaciones baja el tope y el texto nuevo del 422 NO_CABE, por la revisión de Codex (entrada del 2026-12-08 19:58). Antes: P4 cuenta contra el `tope_por_campo` de la ruta 14 (561 con 6 PI) y lo explica con una línea de ayuda (entrada del 2026-12-08 19:25). Antes: la guía del profesor de Ambiental queda alineada con el código de la 0.4.4 (entrada del 2026-12-07 20:33). Antes: el número de versión 0.4.4, con la spec 016 (entrada del 2026-12-07 17:09). Antes: la fusión de `develop` con la versión 0.4.3 en la rama de la 016 (entrada del 2026-12-07 16:15). Antes: la subsección 4.1 de la guía de Ambiental para calificar con las rúbricas de una fila por PI (entrada del 2026-12-07 16:14). Antes: el contrato, la arquitectura del Front y la guía de Química dicen que la coordinación que dicta la sección sube desde la spec 016 y que el 422 del R-17 sale por más de seis PI, y el mensaje de COLUMNA_CODIGO_AUSENTE del contrato lleva el nombre en español (entrada del 2026-12-07 15:25). Antes: la guía de Ambiental y los textos que decían «más de cinco PI» pasan a seis PI, con el 4.3 dentro del plan de 450002 (entrada del 2026-12-07 14:53). Antes: los textos de ayuda que nombran Username o Student ID dicen también el nombre en español, la sección «De la rúbrica a las columnas» de la guía de Ambiental y la línea de «Subir export» de la coordinación en `docs/01-arquitectura/frontend.md` (entrada del 2026-12-07 14:52). Antes: el consejo de SECCION_NO_COINCIDE para la coordinación, neutro para la que dicta y la que no (revisión de la spec 016, entrada del 2026-12-07 14:13). Antes: el humo `e2e/humo_r18.spec.ts` de solo lectura con la cuenta del Director, el orden del foco de P8 con el botón nuevo y las cifras finales de la parte Front de la spec 016 (rama `feat/016-r18-y-doble-rol`, entrada del 2026-12-07 12:16). Antes: el botón del R-18 propuesto en P8, «Subir export» según `puede_subir` en P2 y el texto del R-17 de P4 para la coordinación que dicta, con pruebas primero (rama `feat/016-r18-y-doble-rol`, entrada del 2026-12-07 12:15). Antes: la sección 19 del contrato (ruta 22 y `puede_subir` de la ruta 4) y la revisión del MASTER.md de la spec 016 (rama `feat/016-r18-y-doble-rol`, entrada del 2026-12-07 12:05). Antes: las pruebas e2e al día con el producto (entrada del 2026-12-07 06:56). Antes: el número de versión 0.4.2 (entrada del 2026-12-07 02:01). Antes: consejo de nivel por fila para la carga RECHAZADA con filas aceptadas (rama `fix/consejo-rechazo-por-niveles`, en «Sin publicar»; entrada del 2026-12-07 01:45). Antes: seis arreglos de la ronda 2 de revisión en P3, P4 y P8 (rama `fix/subida-resumen-y-aviso-sin-declarar`, en «Sin publicar»; entrada del 2026-12-07 01:30). Antes: el segundo 401 con P4 retenida y el 401 tardío tras «Salir» ya no pierden el texto ni ponen el aviso, y P4 no dice «falta declarar» si la ruta 13 o la 14 falla (rama `fix/sesion-vencida-y-aviso-r17`, en «Sin publicar»). Antes: «Preparando R-17…» de P4 llega al lector de pantalla por una región `aria-live` y el enlace ocupado se ve deshabilitado (rama `fix/preparando-r17-accesible`, en «Sin publicar»)
-- **En curso**: la versión 0.4.5 hacia `main`; el Back sale antes o junto con el Front, porque `tope_por_campo` es de la ruta 14 del Back. Sin migraciones
-- **Siguiente paso**: fusionar en `develop` el PR de la guía, que solo cambia documentos y una prueba. Queda para después del 2026-12-12 unir en una sola frase el motivo de una sección que no cabe en la plantilla, que P4 dice «El R-17 de esta sección no cabe en la plantilla.» y P7 «La sección supera las filas de la plantilla del R-17.»
+- **Rama de trabajo**: `chore/version-0.5.0` desde `develop` (60da4c1, con la spec 017 fusionada por el PR #75)
+- **Versión publicada**: 0.4.5, con el tag `v0.4.5` en `main` (e0c6d40, PR #73), en Production desde el 2026-12-08 a las 20:30 (Lima).
+- **Último cambio**: el número de versión 0.5.0, con las P1 de la spec 017 (entrada del 2026-12-08 23:07). Antes: la comprobación final del Front de la 017, con Vitest en 738 aprobadas y 1 pendiente, y las 7 pruebas del arreglo de P4 confirmadas contra el `src/` anterior (entrada del 2026-12-08 22:45). Antes: casilla guardada al dejar P4, «Falta clasificar…» en una región de estado y más corta, mensaje de error que no desplaza las casillas, API simulada fiel al contrato y pruebas de e2e que miden (entrada del 2026-12-08 21:08).
+- **En curso**: la versión 0.5.0 hacia `main`, después del Back, porque las categorías salen de la ruta 14 y se guardan por la ruta 15. Sin migraciones en el Front
+- **Siguiente paso**: el PR «Versión 0.5.0» de `develop` a `main` tras el del Back, el tag `v0.5.0` y Production con `EXIGIR_CLASIFICACION` en 0 en el Back; después T056 y T066 (P2). Queda para después del 2026-12-12 unir en una sola frase el motivo de una sección que no cabe en la plantilla, que P4 dice «El R-17 de esta sección no cabe en la plantilla.» y P7 «La sección supera las filas de la plantilla del R-17.»
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.4.4, con el tag `v0.4.4` en `main`, 2a96419, PR #88).
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.4.5, con el tag `v0.4.5` en `main`, f67db9d, PR #93).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,115 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-08 23:07 (Lima) · chore/version-0.5.0 · Número de versión 0.5.0
+- Quién: Claude Code (Opus), orquestador, sin subagentes en este paso.
+- Qué cambió: el número de versión pasa a 0.5.0 (`VERSION`) y `CHANGELOG.md` abre «[0.5.0] - 2026-12-08» con lo que estaba en «Sin publicar».
+- Por qué: P4 clasifica la causa y la acción de cada PI (spec 017, US-143 a US-147), una función nueva que sube el número menor, y los profesores de Ambiental declaran estos días, antes del cierre de notas del 14 de diciembre.
+- Lo que debe hacer, cómo se probó: el `src/` es el de 60da4c1, con `npm run build` sin errores y `CI=1 npx vitest run` en 738 aprobadas y 1 pendiente (entrada del 2026-12-08 22:45), y la CI del PR #75 en verde.
+- Lo que no debe hacer, cómo se probó: el commit no cambia código ni el contrato.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, `CHANGELOG.md` y el PR a `develop`.
+- Pendiente y siguiente paso: el PR «Versión 0.5.0» de `develop` a `main` después del Back, el tag `v0.5.0` y Production con `EXIGIR_CLASIFICACION` en 0 en el Back.
+
+### 2026-12-08 22:45 (Lima) · feat/017-clasificacion-y-sintesis · Comprobación final del Front de la 017
+- Quién: Claude Code (Opus), líder de la spec 017, sin subagentes en este cambio. Toma el reporte del agente Sonnet de la revisión adversarial que corrió el Playwright de P4 sin el arreglo, y repite Vitest con dos copias del Front.
+- Qué cambió: solo esta entrada y «Punto actual», que corrige las versiones publicadas (0.4.5 en los dos repos) y el estado de la 017. El código del Front queda en ead12a9.
+- Por qué: T054, T057, T061 y T070 de la spec 017, y la regla de registrar cada comprobación con su comando.
+- Lo que debe hacer, cómo se probó: `npm run build` y `CI=1 npx vitest run` dan 47 archivos y 738 aprobadas con 1 pendiente. Los cinco humos (`humo`, `humo_csv`, `humo_ambiental`, `humo_zip` y `humo_quimica`) contra `scripts/api_local.sh --sin-https` del Back de la 017 pasan igual con `EXIGIR_CLASIFICACION` en 0 y en 1 (entrada del Back del 2026-12-08 21:29). El arnés local de los cinco cursos de Ambiental, con datos inventados, pasa con la exigencia en 0 y en 1, con Playwright 14 de 14 y la revisión de los R-17, R-18 y el .zip 38 de 38.
+- Lo que no debe hacer, cómo se probó: con las pruebas de ead12a9 y el `src/` de c4a954b fallan 9 de las 739 pruebas de Vitest, y con el `src/` de ead12a9 fallan 2. Las 7 que se arreglan son de la 017 (una de `p4_clasifica.test.tsx` y seis de `p4_revision.test.tsx`), y las 2 que quedan piden `dist/`, que las copias no tenían. Las 10 pruebas de `e2e/clasificacion_p4.spec.ts` pasan con el `src/` anterior y con el nuevo, así que protegen lo que miden y no el arreglo.
+- Correcciones: la entrada de las 21:08 daba el conteo de 7 pruebas en rojo sin la salida de Vitest, y esta corrida lo confirma. «Punto actual» decía que la 0.4.4 estaba publicada y que la 0.4.5 iba hacia `main`, y la 0.4.5 está en `main` desde el 2026-12-08 a las 20:30. También pedía fusionar el PR de la guía, que se fusionó el 2026-12-07 (PR #70).
+- Cómo se reporta: `audit.md` de la spec 017 en el Back (pruebas de Playwright del Front y tabla de la corrida final) y el PR del Front de la 017.
+- Pendiente y siguiente paso: el PR del Back y después el de este repo a `develop` (excepción J-119), la versión 0.5.0 y Production con `EXIGIR_CLASIFICACION` en 0; después T056 y T066 (P2).
+
+### 2026-12-08 21:08 (Lima) · feat/017-clasificacion-y-sintesis · Arreglos de la revisión adversarial del Front de la 017
+- Quién: Claude Code (Sonnet), agente Implementer del líder, a partir de los hallazgos confirmados de /private/tmp/claude-501/s/596377546454/scratchpad/revision_front_017.json y de la revisión de OpenCode; sin subagentes.
+- Qué cambió: `src/componentes/AnalisisPorIndicador.tsx` (al desmontarse con guardado pendiente envía el PUT con keepalive, salvo `descartaAlSalir`; el error o rechazo se mantiene hasta que responde el PUT; «Falta clasificar…» en un `div role="status"` desde el primer dibujo), `src/pantallas/ResultadoCarga.tsx` y `src/App.tsx` (`descartaAlSalir`, que es verdadero tras «Salir» y con otro usuario), `src/servicios/mejora.ts` (`textoDeLoQueFalta` nombra tres campos y cuenta el resto), `e2e/api_simulada.ts` (PUT con version+1, 422 en el modo «anterior», 201 con las listas del último PUT en el orden del catálogo), `e2e/comun.ts` (`clasificarTodo` espera la región y afirma una casilla por grupo), `e2e/clasificacion_p4.spec.ts` (descripción accesible real, colores forzados medidos, contrastes de 4,5 y 3 a 1, guardados > 0), `tests/spec017/p4_revision.test.tsx`, MASTER.md, las dos guías y el CHANGELOG.
+- Por qué: En Safari y Firefox de macOS el clic no enfoca la casilla y salir de P4 antes de 2,5 s perdía la marca; la región de «Falta clasificar…» no se anunciaba; con seis PI el texto nombraba doce campos; el mensaje de error desaparecía al guardar y desplazaba las casillas; el simulador no copiaba el borrador al declarar.
+- Lo que debe hacer, cómo se probó: Vitest primero, 7 pruebas en rojo (casilla sin foco al desmontar, región de estado, mensaje que persiste, textos de 4 y 12 campos, seis PI y el cambio de la prueba de 4 campos) y 738 pruebas en verde. Cifra de partida de develop, 700 pruebas y 1 todo. Playwright de `clasificacion_p4` y `visual` pasa 22 de 22; con seis PI la región mide 4472 px a 1100 px y 5708 px a 375 px. Contrastes medidos, texto de 5,08 a 21 a 1 y contorno del foco de 5,85 a 19,09 a 1, con colores forzados también.
+- Lo que no debe hacer, cómo se probó: «Salir» sigue sin enviar el guardado (prueba de tests/spec005/app.test.tsx en verde), dejar P4 sin cambios no envía ningún PUT y un Back anterior a la 017 sigue sin claves de categorías en el PUT.
+- Correcciones: Corrige el comentario de AD-22 de la limpieza de P4, que descartaba todo al desmontar; ahora solo descartan «Salir» y el cambio de usuario.
+- Cómo se reporta: Informe del agente al líder; con push de la rama por pedido del líder.
+- Pendiente y siguiente paso: La rama «otro usuario» de `descartaAlSalir` se cubre solo por el correo distinto en App y no tiene prueba propia. Los cinco humos contra la API local los corre el líder.
+
+### 2026-12-08 20:54 (Lima) · feat/017-clasificacion-y-sintesis · Ayuda de las categorías en un disclosure por grupo (decisión del líder)
+- Quién: Claude Code (Sonnet), agente Implementer del líder, por decisión del líder sobre el alto de la página; sin subagentes. Diseño con `ui-con-nombre` y `ui-ux-pro-max` y prosa del MASTER.md y las guías con `redaccion-ieee-q1`.
+- Qué cambió: `src/componentes/AnalisisPorIndicador.tsx` (`GrupoDeCategorias` deja visible solo el nombre de cada casilla y trae, bajo la leyenda, un `details` cerrado con el `summary` «Ver qué cubre cada categoría» y una description list con la `ayuda` de la ruta 14 sin reescribir; cada casilla enlaza su `dd` con `aria-describedby`), `design-system/abet-ulima/MASTER.md` (filas «Grupo de casillas», «Casilla» y «Ayuda de la categoría», con la razón medida), las dos guías (nombran «Ver qué cubre cada categoría» y ya no dicen que la ayuda va debajo de cada casilla), `tests/spec017/`, `e2e/clasificacion_p4.spec.ts` y la línea de P4 en el CHANGELOG.
+- Por qué: Con seis PI la ayuda visible repetía 48 párrafos; la región «Análisis por indicador» medía 7536 px a 1100 px y 12 584 px a 375 px, y su página 10 405 y 16 663 px. Divulgación progresiva en lugar de la ayuda siempre abierta (US-148, FR-045, AD-198).
+- Lo que debe hacer, cómo se probó: Vitest primero, 2 pruebas en rojo (el disclosure y el orden del foco) y 27 de 27 en verde en `tests/spec017`; la descripción accesible de cada casilla es la `ayuda` con el disclosure cerrado, comprobada con `toHaveAccessibleDescription` y con el `id` del `dd`. `npx playwright test e2e/clasificacion_p4.spec.ts e2e/visual.spec.ts --project=otros` pasa 22 de 22: el resumen mide 44 px o más, el foco recorre leyenda, resumen y cuatro casillas, Enter abre y cierra, y con seis PI la región mide 4512 px a 1100 px y 5768 px a 375 px (página de 7381 y 9847 px). `npm run build` y `npm test` pasan, 729 pruebas.
+- Lo que no debe hacer, cómo se probó: La ayuda no se muestra sin abrir (`toBeHidden` con el disclosure cerrado), ninguna casilla lleva la ayuda en su etiqueta (la etiqueta es solo el nombre) y la página no se desplaza a lo ancho a 375 px ni con colores forzados; el cotejo de las guías (`tests/spec013`, `tests/spec008`, `tests/spec012` y `tests/spec017/guias_docentes.test.ts`) sigue en verde.
+- Correcciones: Corrige la decisión de la entrada de las casillas, que dejaba la ayuda visible y alargaba la página; esa entrada ya anotaba el riesgo.
+- Cómo se reporta: Informe del agente al líder; sin push ni PR.
+- Pendiente y siguiente paso: Los cinco humos contra la API local, con la exigencia en 0 y en 1 (los corre el líder). Falta probar con un lector de pantalla real que el «+» y el «−» no se lean y que la descripción llegue con el disclosure cerrado.
+
+### 2026-12-08 20:49 (Lima) · feat/017-clasificacion-y-sintesis · Guías de Ambiental y Química con la clasificación (T055)
+- Quién: Claude Code (Sonnet), agente Implementer del líder; sin subagentes. La prosa pasó por `redaccion-ieee-q1` (presente, sin primera persona ni dos puntos en la prosa).
+- Qué cambió: `docs/capacitacion/guia_ambiental.md` (un paso nuevo en 3.4, el 422 y la declaración anterior en su párrafo), `docs/capacitacion/guia_quimica.md` (la sección 2.5 pasa a «Declarar el análisis y descargar el R-17», con el paso de clasificar antes del de declarar y la tabla de mensajes con el 422), `tests/spec017/guias_docentes.test.ts` y `CHANGELOG.md`. Las categorías se nombran sin comillas latinas, porque salen de la ruta 14 y no existen en `src/`.
+- Por qué: US-150 (FR-049, SC-023): la guía decía que se escribe un texto en los dos campos y queda falsa frente al 422 nuevo.
+- Lo que debe hacer, cómo se probó: `npx vitest run tests/spec017/guias_docentes.test.ts` falló 3 de 4 con las guías anteriores (se guardaron con `git stash`) y pasa 4 de 4; `npx vitest run tests/spec013 tests/spec008 tests/spec012` pasa, 144 pruebas, con el cotejo de cada texto entre comillas latinas contra `src/` y el contrato.
+- Lo que no debe hacer, cómo se probó: El cotejo sigue rechazando un texto citado que no existe (casos propios de `tests/spec008/guia_y_privacidad.test.ts`), y ninguna guía cita las categorías entre comillas ni trae datos de las notas de origen.
+- Correcciones: La guía de Química no tenía el paso de declarar el análisis antes de descargar el R-17; se agrega con este cambio.
+- Cómo se reporta: Informe del agente al líder; sin push ni PR. CHANGELOG en «Sin publicar».
+- Pendiente y siguiente paso: Cifra final con `npm run build` y `npm test`; capturas de T064 en la carpeta del scratchpad.
+
+### 2026-12-08 20:48 (Lima) · feat/017-clasificacion-y-sintesis · Humos con clasificarTodo() y alto reservado del estado de P4 (T054)
+- Quién: Claude Code (Sonnet), agente Implementer del líder; sin subagentes. El humo contra la API local no se corrió, por encargo del líder.
+- Qué cambió: `e2e/comun.ts` (`clasificarTodo()` marca «Alumnos» en la causa y «Metodología» en la acción de cada PI, y no hace nada con un Back anterior; `declararSiHaceFalta` lo llama antes de escribir los textos), `e2e/humo.spec.ts`, `e2e/humo_ambiental.spec.ts` y `e2e/humo_zip.spec.ts` (lo llaman antes de los textos), `e2e/clasificacion_p4.spec.ts` (dos pruebas con la API simulada de `clasificarTodo()` y `declararSiHaceFalta`, con la 017 y con un Back anterior), `tests/spec005/declaracion.test.tsx` (`Textos` en lugar del tipo escrito a mano) y `AnalisisPorIndicador.tsx` (la región `aria-live` reserva `min-h-5`), con su línea en el MASTER.md y una prueba en `tests/spec017/`. `humo_csv.spec.ts` y `humo_quimica.spec.ts` no cambian, porque ya usan `declararSiHaceFalta`.
+- Por qué: US-148 (FR-048, SC-021) y T054, puerta de T084: sin las categorías, «Guardar declaración» queda deshabilitado en los humos.
+- Lo que debe hacer, cómo se probó: `npx playwright test e2e/clasificacion_p4.spec.ts --project=otros` pasa 8 de 8 con la API simulada, también las dos pruebas del ayudante; `npm run build` y `npm test` pasan completos.
+- Lo que no debe hacer, cómo se probó: Con un Back anterior el ayudante no encuentra grupos, no marca nada y el PUT no trae categorías (prueba de Playwright). Antes del arreglo la segunda casilla no cambiaba al marcarla justo después de salir de otro grupo, porque «Guardando…» empujaba los controles de abajo entre el mousedown y el mouseup, y la prueba de `clasificarTodo()` lo mostró; con `min-h-5` pasa.
+- Correcciones: El desplazamiento del clic por «Guardando…» venía de la spec 005 y afectaba a cualquier clic que sacara el foco de un campo; queda corregido en este commit y anotado en el MASTER.md.
+- Cómo se reporta: Informe del agente al líder; sin push ni PR.
+- Pendiente y siguiente paso: Los cinco humos contra la API local, con la exigencia en 0 y en 1 (los corre el líder); `e2e/humo_csv.spec.ts` y `e2e/humo_quimica.spec.ts` heredan el cambio por `declararSiHaceFalta`.
+
+### 2026-12-08 20:45 (Lima) · feat/017-clasificacion-y-sintesis · Casillas de categoría e insignias en P4 (T052 y T053)
+- Quién: Claude Code (Sonnet), agente Implementer del líder; sin subagentes. Diseño con `ui-con-nombre` y `ui-ux-pro-max` sobre el MASTER.md del commit anterior; pruebas primero (`superpowers:test-driven-development`).
+- Qué cambió: `src/componentes/AnalisisPorIndicador.tsx` (`GrupoDeCategorias`, un `fieldset` con `legend` y cuatro casillas con su ayuda enlazada; `CategoriasDeclaradas` con `Insignia` y «Sin clasificar»; `Textos` con las listas opcionales, que viajan en `armar`, `textosIniciales`, `usarGuardado`, `conservarPantalla` y `alVerCarga`; la condición `completo` y el texto de lo que falta junto al botón; el aviso de la declaración sin clasificar; la lectura de la coordinación), `src/servicios/mejora.ts` (textos y dos ayudantes), `tests/spec017/` (21 pruebas, una por escenario `@delegado_a_vitest` de `p4_clasifica.feature` y algunas de borde) y `e2e/clasificacion_p4.spec.ts` (el escenario de 375 px con la API simulada, con capturas si hay `DIR_CAPTURAS`). `App.tsx` y `ResultadoCarga.tsx` no cambian, porque `Textos` ya fluye por sus propiedades.
+- Por qué: US-148 y US-149 (FR-045 a FR-047), BR-MEJORA-22 y AD-198.
+- Lo que debe hacer, cómo se probó: `npx vitest run tests/spec017` falló 16 de 21 antes del código (no había grupos ni insignias) y pasa 21 de 21; `npm run build` y `npm test` pasan completos; `npx playwright test e2e/clasificacion_p4.spec.ts --project=otros` pasa 6 de 6 a 375 y 1100 px, con objetivos de 44 px, orden del foco, foco visible y colores forzados.
+- Lo que no debe hacer, cómo se probó: Con un Back sin `categorias` no hay casillas, el PUT no trae ninguna clave de categorías y declarar se habilita como en la spec 016 (dos pruebas); la coordinación no ve casillas ni el aviso; mover el foco entre casillas del mismo grupo no dispara un PUT.
+- Correcciones: Ninguna.
+- Cómo se reporta: Informe del agente al líder; sin push ni PR.
+- Pendiente y siguiente paso: T054 y T055. La ayuda va visible en cada casilla, lo que alarga la página a 375 px; si el líder prefiere un `details`, es un cambio de `GrupoDeCategorias` y del MASTER.md.
+
+### 2026-12-08 20:44 (Lima) · feat/017-clasificacion-y-sintesis · Tipos, guardado y API simulada de las categorías (T050 y T051)
+- Quién: Claude Code (Sonnet), agente Implementer del líder; sin subagentes.
+- Qué cambió: `src/servicios/tipos.ts` (`CodigoCategoria`, `Categoria`, `Clasificacion` y `Mejora.categorias`, todo opcional en `RegistroBorrador` y `RegistroDeclarado`), `src/servicios/api.ts` (`guardarBorrador` copia `categorias_causa` y `categorias_accion` solo si vienen y descarta cualquier otra clave), `e2e/api_simulada.ts` (opciones `clasificacion` y `declarar422`, el PUT y el POST de la 31 y `mejora31Con()`), `tests/respuestas_mejora.ts` (el catálogo de la sección 20.2 y `borradorDe` y `declaracionDe` con listas opcionales) y `tests/servicios/api_mejora.test.ts`.
+- Por qué: US-148 (FR-045 y FR-046), T050 y T051; un Front nuevo debe funcionar con el Back actual, así que las claves nuevas son opcionales (contrato, sección 20.4).
+- Lo que debe hacer, cómo se probó: `npx vitest run tests/servicios/api_mejora.test.ts` falló antes del cambio (el cuerpo no traía las listas) y pasa después, 16 pruebas; el 409 trae las categorías del borrador guardado.
+- Lo que no debe hacer, cómo se probó: La misma prueba exige que un registro sin listas no lleve ni siquiera las claves vacías y que `plazo` y `estado` sigan descartados; `npx tsc --noEmit` pasa con las fixtures anteriores sin tocarlas.
+- Correcciones: Ninguna.
+- Cómo se reporta: Informe del agente al líder; sin push ni PR.
+- Pendiente y siguiente paso: T052 y T053 (pantalla), T054 (humos) y T055 (guías).
+
+### 2026-12-08 20:39 (Lima) · feat/017-clasificacion-y-sintesis · Revisión del MASTER.md para la clasificación de P4 (T014)
+- Quién: Claude Code (Sonnet), agente Implementer del líder; sin subagentes. La prosa pasó por `redaccion-ieee-q1` y el diseño por `ui-con-nombre` y `ui-ux-pro-max` (tres búsquedas del dominio `ux`).
+- Qué cambió: `design-system/abet-ulima/MASTER.md` suma la sección «Cambio del 2026-12-08, la clasificación de la causa y de la acción en P4» (grupo de casillas, casilla, ayuda, texto de lo que falta, insignia de categoría, insignia «Sin clasificar», bloque de lo declarado y aviso) y tres reglas a «Lo que no se hace». Ningún token ni clase nueva.
+- Por qué: US-148 y US-149 (FR-045 y FR-047), AD-198 y T014: el diseño se fija antes del código.
+- Lo que debe hacer, cómo se probó: Cada pieza lleva nombre, regla y su par de colores ya existente en `estilos.ts`; la prueba de contraste y la de documentación corren completas en el commit de código que sigue (`npm test`).
+- Lo que no debe hacer, cómo se probó: No agrega colores ni fuentes, y la ayuda no vive en un tooltip; lo vigilan las reglas nuevas de la sección 4 y, en el commit de código, la prueba de contraste.
+- Correcciones: Ninguna.
+- Cómo se reporta: Informe del agente al líder; sin push ni PR.
+- Pendiente y siguiente paso: T050 y T051 (API simulada, tipos y `guardarBorrador`), después T052 y T053 (casillas e insignias).
+
+### 2026-12-08 20:15 (Lima) · docs/017-clasificacion-y-sintesis · Fusión de develop con la versión 0.4.5
+- Quién: Claude Code (Opus), orquestador, sin subagentes en este paso.
+- Qué cambió: la rama del contrato de la spec 017 recibe `develop` (4f28017), con `VERSION` en 0.4.5; `CHANGELOG.md` deja la sección 20 en «Sin publicar», encima de «[0.4.5] - 2026-12-08», y este registro conserva las dos entradas de las 20:02.
+- Por qué: el PR #74 chocaba con `develop` en `CHANGELOG.md` y `MEMORIA.md` tras el PR #72 de la versión.
+- Lo que debe hacer, cómo se probó: `git diff origin/develop` muestra solo los cambios del contrato (`contrato.md`, `api-contracts.md`, `frontend.md`), `CHANGELOG.md` y `MEMORIA.md`; el hook `pre-commit` pasa.
+- Lo que no debe hacer, cómo se probó: no cambia código, tipos ni pruebas, y ningún dato real entra, comprobado con el hook.
+- Correcciones: ninguna.
+- Pendiente y siguiente paso: fusionar el #92 del Back, que aprueba la spec, y después este PR; luego T050 a T056 del Front.
+
+### 2026-12-08 20:02 (Lima) · docs/017-clasificacion-y-sintesis · Corrección de la sección 20 tras la ronda 2 de la auditoría
+- Quién: Claude Code, por encargo del líder, que aplica los hallazgos de la ronda 2 que tocan este repo; la prosa pasó por `redaccion-ieee-q1`.
+- Qué cambió: `docs/03-api/contrato.md` (las filas de la ruta 22 y la sección 19 con seis hojas desde la spec 017 y un cambio fechado, 20.4 con el PUT sin claves de categorías ante un Back anterior, 20.5 con los errores 5 y 7 en su precedencia real y 20.6 con las tareas T030 a T035 y T050 a T055 y la cita de la enmienda) y `docs/specs/api-contracts.md` (la fila de la ruta 22).
+- Por qué: hallazgos de la ronda 2, contrastados con `app/rutas/mejora.py` del Back, donde el 422 «Complete…» por texto en blanco va después del 409 de la versión.
+- Lo que debe hacer, cómo se probó: el contrato y la sección 20 del plan del Back dicen lo mismo en los errores de la ruta 16, comprobado por lectura de las dos tablas; el hook `pre-commit` pasa en este commit.
+- Lo que no debe hacer, cómo se probó: no cambia código ni tipos, y ningún dato real entra, comprobado con el hook.
+- Correcciones: ninguna en entradas anteriores. La enmienda de la spec 016 del Back llega con su T012, antes del primer código.
+- Cómo se reporta: la rama `docs/017-clasificacion-y-sintesis`, sin empujar, y el commit del Back.
+- Pendiente y siguiente paso: la respuesta de Jefferson sobre D-77 a D-82 y J-115 a J-120, y el código de T050 en adelante.
 
 ### 2026-12-08 20:02 (Lima) · chore/version-0.4.5 · Número de versión 0.4.5
 - Quién: Claude Code (Opus), orquestador, sin subagentes en este paso.
@@ -55,6 +164,27 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: el mensaje de 13.5 era el anterior a 0.4.5.
 - Pendiente y siguiente paso: los PR de `fix/cabida-r17` a `develop` en el Back y el Front y la versión 0.4.5.
 
+### 2026-12-08 19:45 (Lima) · docs/017-clasificacion-y-sintesis · Corrección de la sección 20 tras la ronda 1 de la auditoría
+- Quién: Claude Code, por encargo del líder; la prosa pasó por `redaccion-ieee-q1`.
+- Qué cambió: `docs/03-api/contrato.md` agrega a las tablas de errores de 20.4 y 20.5 la fila de los 422 de 800 caracteres, control y códigos o correos, con su lugar antes del 409 de la versión en la ruta 15 y después de la clasificación en la ruta 16. El aviso de la sección 20 cita D-77 a D-82, J-115 a J-120 y BR-MEJORA-24, y 20.1 nombra la pantalla P4. Los títulos de 20.3 a 20.5 usan coma. La nota de `EXIGIR_CLASIFICACION` dice que el Back la lee una sola vez, al arrancar. `docs/01-arquitectura/frontend.md` dice «Guardar declaración» en lugar de «Declarar» y suma `api.ts`, `App.tsx` y `ResultadoCarga.tsx` a lo que cambia.
+- Por qué: hallazgos de la ronda 1 de la auditoría de la spec 017 del Back, con el código real de `app/rutas/mejora.py` y de `src/servicios/api.ts` como respaldo.
+- Lo que debe hacer, cómo se probó: el orden de las dos tablas coincide con `_guardar()` y `_declarar()` de `develop`, leídos en el worktree del Back.
+- Lo que no debe hacer, cómo se probó: ningún dato real ni código de estudiante entra, y no se tocó `src/` ni `tests/`.
+- Correcciones: la entrada del 2026-12-08 19:39 omitía los tres 422 de `normalizar()` en los órdenes de errores y daba D-77 a D-80 y J-115 a J-118.
+- Cómo se reporta: este registro, junto con el commit de la spec en el Back.
+- Pendiente y siguiente paso: T051 a T056 del Front tras la aprobación de Jefferson (T003).
+
+
+### 2026-12-08 19:39 (Lima) · docs/017-clasificacion-y-sintesis · Sección 20 del contrato, categorías de las rutas 14 a 16
+- Quién: Claude Code, por encargo del líder, sobre el texto de «Contrato de la API que copia el Front» de `specs/017-clasificacion-y-sintesis/plan.md` del Back; la prosa pasó por `redaccion-ieee-q1`.
+- Qué cambió: `docs/03-api/contrato.md` suma la sección 20 (catálogo, rutas 14 a 16, errores en orden, declaraciones sin clasificar, `EXIGIR_CLASIFICACION`), un cambio fechado en 13.3, 13.4 y 13.5, la nota de cabecera, las filas 14 a 16 de la tabla 2 y los escenarios de la 017 en la comprobación de la sección 10. `docs/specs/api-contracts.md` suma su nota de estado y la mención de la spec 017 en las filas de las rutas 14 a 16. `docs/01-arquitectura/frontend.md` anota lo que P4 mostrará.
+- Por qué: T013 y FR-060 de la spec 017 (US-144 a US-149), antes del código. Las guías de capacitación no se tocan, porque T055 las ajusta con el código y su cotejo exige que cada texto exista en `src/`.
+- Lo que debe hacer, cómo se probó: la comprobación de la sección 10 da «0 mensajes de los escenarios sin contrato» con los escenarios de la 017; los 3 mensajes nuevos del contrato salen de ellos.
+- Lo que no debe hacer, cómo se probó: la sección solo usa textos inventados, sin códigos de estudiante, correos reales ni datos de las notas de origen. No se corrió Vitest, porque el cambio es solo de documentos y el worktree no tiene `node_modules`.
+- Correcciones: la comprobación marca 2 mensajes del contrato sin escenario («La base de DATABASE_URL…» y «Todavía no hay cargas publicadas en este curso.»), que no son de esta sección.
+- Cómo se reporta: este registro. La spec 017 sigue propuesta hasta la aprobación de Jefferson (T003).
+- Pendiente y siguiente paso: T050 a T056 del Front tras la aprobación.
+
 ### 2026-12-08 19:25 (Lima) · fix/cabida-r17 · P4 muestra el tope real que admite el R-17
 - Quién: Claude Code (Sonnet), solo en este paso, sin subagentes; el contrato del Back lo implementa otro agente en paralelo.
 - Qué cambió: `AnalisisPorIndicador.tsx` cuenta y bloquea contra `tope_por_campo` y muestra la línea de ayuda con menos de 800; `mejora.ts` (`topeDe`, `msgTope`, `ayudaDelTope`) y `tipos.ts` (campo opcional); contrato 13.3 y 13.5, `frontend.md`, MASTER.md y la guía de Ambiental.
@@ -64,6 +194,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: la guía de Ambiental no cita «N de 561 caracteres» porque la prueba de la guía exige que cada cita exista en `src/` o en el contrato.
 - Cómo se reporta: «Sin publicar» de `CHANGELOG.md` y informe al líder; sin PR.
 - Pendiente y siguiente paso: unir con el Back (`tope_por_campo` y el mensaje nuevo del 422) y abrir el PR hacia `develop`.
+
 
 ### 2026-12-07 20:33 (Lima) · docs/guia-ambiental-044 · Guía de Ambiental para la versión 0.4.4
 - Quién: Codex (`codex-guia-ambiental-044`) corrigió la guía, el orquestador actualizó la aserción de la spec 013 sobre el PI 4.3 y una frase del rechazo de la declaración, y Claude Pro revisó el cambio.

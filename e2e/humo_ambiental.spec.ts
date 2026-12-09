@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { existsSync, readFileSync } from "node:fs";
-import { ARCHIVO_CLAVES, capturar, ingresar, omitirProteccion } from "./comun";
+import { ARCHIVO_CLAVES, capturar, clasificarTodo, ingresar, omitirProteccion } from "./comun";
 
 // Humo de la guía del profesor de Ambiental (spec 013, T041, US-118 y SC-004). Con un export inventado de un curso de
 // Ambiental, el profesor sube en P2, declara el análisis en P4 y descarga un R-17 PROVISIONAL, que es lo que la guía
@@ -56,6 +56,8 @@ test("El profesor de Ambiental sube su export, declara y descarga un R-17 PROVIS
   const bloques = analisis.locator("[data-pi]");
   const total = await bloques.count();
   expect(total, "al menos un PI en el análisis").toBeGreaterThan(0);
+  // Spec 017, T054. Una categoría en la causa y otra en la acción de cada PI, antes de los textos.
+  await clasificarTodo(analisis);
   for (let i = 0; i < total; i++) {
     const campos = bloques.nth(i).locator("textarea");
     await campos.nth(0).fill("Causa inventada de la prueba de Ambiental.");

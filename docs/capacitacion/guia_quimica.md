@@ -63,9 +63,21 @@ Al terminar la subida, el sistema abre «Resultado de la carga». La línea «Es
 
 Si algunas filas se rechazaron, la tabla «Rechazos» dice la fila, el PI y el motivo, y el párrafo «Qué corregir.» explica qué cambiar en el archivo. La carga sigue publicada con las filas aceptadas.
 
-### 2.5 Descargar el R-17
+### 2.5 Declarar el análisis y descargar el R-17
 
-Pulse «Descargar R-17» en P4. El archivo se guarda en la carpeta de descargas del navegador y es el formato que la carrera usa como evidencia de la medición de la sección.
+El R-17 sale con el análisis que el profesor declara, así que «Descargar R-17» aparece deshabilitado y la pantalla dice «El R-17 se habilita cuando registre y declare la causa y la acción de cada indicador.» hasta que se declara.
+
+1. En «Análisis por indicador», escriba un texto en «Causa probable» y otro en «Acción de mejora» del PI 6.1. Si el PI llegó a la meta, los campos son «Causa del logro» y «Buena práctica que conviene mantener o compartir». El texto no lleva nombres, códigos ni correos de estudiantes.
+2. Clasifique cada texto con el grupo de casillas de debajo, que lleva la leyenda «Categorías de la causa de 6.1» o «Categorías de la acción de 6.1». Las categorías son Contenido, Metodología, Alumnos y Articulación curricular, y cada casilla muestra solo su nombre. Debajo de la leyenda, «Ver qué cubre cada categoría» abre la ayuda de las cuatro, que dice qué incluye cada una. Declarar exige al menos una categoría en la causa y al menos una en la acción de cada indicador, y se pueden marcar varias. Mientras falte alguna, «Guardar declaración» queda deshabilitado y un texto dice qué falta, por ejemplo «Falta clasificar la acción de 6.1.». Si faltan más de tres campos, el texto nombra los tres primeros y cuenta el resto.
+3. Pulse «Guardar declaración». La pantalla dice cuándo se declaró y habilita «Descargar R-17».
+4. Pulse «Descargar R-17». El archivo se guarda en la carpeta de descargas del navegador y es el formato que la carrera usa como evidencia de la medición de la sección.
+
+Una declaración hecha antes de que existiera la clasificación queda «Sin clasificar», y se corrige declarando otra vez desde un borrador clasificado. Estos son los mensajes de la clasificación.
+
+| Mensaje en la pantalla | Qué significa |
+|---|---|
+| «Clasifique la causa y la acción de cada indicador con al menos una categoría.» | A algún indicador le falta una categoría en la causa o en la acción. Se marca y se pulsa «Guardar declaración» otra vez |
+| «Su declaración no tiene clasificación. Clasifique y declare de nuevo.» | La declaración vigente no trae categorías. Se marcan en cada campo y se declara de nuevo, porque la declaración anterior se conserva sin cambios |
 
 ### 2.6 Ver los logros en P6
 

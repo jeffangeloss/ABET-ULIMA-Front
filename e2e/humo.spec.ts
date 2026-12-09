@@ -6,6 +6,7 @@ import {
   VISTA_PREVIA,
   capturar,
   celdasDelLibro,
+  clasificarTodo,
   exportInventado,
   ingresar,
   omitirProteccion,
@@ -145,6 +146,8 @@ test("docente410 reemplaza en P5 la carga con error por el export correcto", asy
   // Spec 005, US-47 y US-48. Un bloque por PI con su hallazgo y el rótulo de la OM, y el borrador que se guarda solo. La
   // carga con error del primer test no tiene texto, así que la carga nueva no hereda nada (US-54).
   const analisis = page.getByRole("region", { name: "Análisis por indicador" });
+  // Spec 017, T054. Una categoría en la causa y otra en la acción de cada PI, antes de los textos, porque «Guardar declaración» las exige.
+  await clasificarTodo(analisis);
   for (const pi of ["5.1", "5.2", "5.3"]) {
     const bloque = analisis.locator(`[data-pi="${pi}"]`);
     await expect(bloque.getByRole("heading", { name: `${pi} · Oportunidad de mejora` })).toBeVisible();
