@@ -1,5 +1,7 @@
 # Sistema de diseño de ABET-ULIMA-Front
 
+> **Cambio del 2026-12-08 (T014 de la spec 017).** Se agrega la sección «Cambio del 2026-12-08, la clasificación de la causa y de la acción en P4», con el grupo de casillas con su ayuda, la insignia de categoría con su nombre escrito y el aviso de la declaración sin clasificar, y tres reglas a «Lo que no se hace». No se agrega ningún token, ningún color ni ninguna clase nueva de `estilos.ts`.
+
 > **Cambio del 2026-12-07 (T015 de la spec 016).** Se agregan la sección «Spec 016» de piezas (el botón secundario del R-18 de P8 con su aviso de propuesta y el «Subir export» de P2 según `puede_subir`) y dos reglas a «Lo que no se hace». No se agrega ningún token, ningún color ni ninguna clase nueva de `estilos.ts`.
 
 > **Cambio del 2026-12-06 (T039 de la spec 015).** La marca de la meta pasa de un borde derecho de `tinta` sobre el cuadrito a una barra en el hueco de su derecha, porque sobre un cuadrito lleno la `tinta` da 1,63 a 1 contra `dato` y con colores forzados se perdía, y la separación entre columnas sube de 4 a 10 px para que la barra tenga blanco a cada lado.
@@ -95,6 +97,23 @@ Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`, formula
 | Contador del campo | Character counter bajo cada textarea, «N de {tope} caracteres» | `text-xs` en `tinta-suave`. Pasado el tope pasa a `font-semibold` en `error-texto`, junto a `aria-invalid`, así que el estado nunca depende solo del color. El tope sale de `tope_por_campo` de la ruta 14 y, sin él, vale 800 |
 | Línea de ayuda del tope | Helper text una vez por pantalla, bajo la nota de datos y antes de los bloques | `text-sm` y `tinta-suave`, sin fondo ni borde, porque no es un aviso de error. Solo existe con un tope menor de 800 y dice cuántos indicadores hay, el tope y que cada salto de línea ocupa un renglón. No se repite en cada campo |
 
+### Cambio del 2026-12-08, la clasificación de la causa y de la acción en P4
+
+Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`, con una búsqueda por cada concepto, el grupo de casillas, la insignia que no parte su nombre y el tamaño del objetivo). Ninguna pieza pide un color, un icono ni una fuente nueva, y ninguna pareja de colores sale de `paresDeTexto` ni de `paresDeComponente`. El catálogo de las cuatro categorías y su ayuda llegan de la clave `categorias` de la ruta 14, así que el Front no escribe ninguna de las dos listas.
+
+| Pieza | Nombre | Regla |
+| --- | --- | --- |
+| Grupo de casillas | Checkbox group dentro de un `fieldset` con su `legend`, uno por campo y por PI, debajo del textarea que clasifica | La leyenda dice «Categorías de la causa de 5.1» o «Categorías de la acción de 5.1», sin «Causa probable» ni «Acción de mejora», porque `getByLabel` busca por subcadena y los humos usan `.last()`. Sin borde ni fondo propios, para que no compita con la tarjeta del PI. Las cuatro casillas van en el orden del catálogo, en una columna a 375 px y en dos desde 640 px |
+| Casilla | Checkbox nativa con su nombre escrito en el `label` | La fila entera es el objetivo y mide 44 px de alto como mínimo. La casilla usa el color de acento `institucional` y el foco usa `focus-visible` con el anillo `foco`, como `botonSecundario`. Con colores forzados el navegador pinta la casilla con los colores del sistema, así que el estado marcado se distingue sin otro recurso |
+| Ayuda de la categoría | Helper text visible en `text-sm` y `tinta-suave`, debajo del nombre y enlazado con `aria-describedby` | Es el texto de `ayuda` de la ruta 14, sin reescribir. Va visible y no en un tooltip, porque un globo que sale al pasar el mouse no existe en el teléfono ni con teclado, y la ayuda es lo que decide dónde clasificar. No se repite en cada PI como párrafo suelto, porque cada casilla la enlaza desde su propio `id` |
+| Texto de lo que falta | Helper text de `text-sm` y `tinta` junto al botón «Guardar declaración», enlazado con `aria-describedby` | Mientras falte una categoría con el catálogo presente dice qué indicador y qué campo falta, por ejemplo «Falta clasificar la acción de 5.3.». No usa el color de error, porque todavía nadie se equivocó, y desaparece al marcar la última. Sin el catálogo no existe |
+| Insignia de categoría | Badge de texto, no un chip de color, con el nombre escrito («Alumnos», «Articulación curricular») | `rounded-sm`, borde `borde-campo`, fondo `superficie`, `text-sm` y `font-medium` en `tinta`, con `whitespace-nowrap`, para que el nombre no se parta. La categoría nunca es solo un color, porque las cuatro insignias se ven iguales y se distinguen por su texto. Van en una línea que baja de renglón entre insignias y no dentro de una |
+| Insignia «Sin clasificar» | El mismo badge con fondo `pendiente-fondo` | Una sola por PI cuando las dos listas están vacías, en lugar de las insignias de la causa y de la acción. El fondo la separa de una categoría, y su texto sigue siendo lo que la dice |
+| Bloque de lo declarado | Description list pequeña, en dos filas, «Causa» y «Acción», bajo el hallazgo del PI | En edición muestra lo que la declaración vigente dice, que puede diferir de las casillas, que muestran el borrador. En lectura para la coordinación va entre el hallazgo y los textos. Sin la clave de las listas en la declaración, el bloque no existe |
+| Aviso de la declaración sin clasificar | `Mensaje tipo="aviso"`, una vez por pantalla, antes de los bloques | Dice «Su declaración no tiene clasificación. Clasifique y declare de nuevo.» y solo lo ve quien puede editar la sección. La coordinación ve «Sin clasificar» en cada PI y no ve el aviso, porque no puede declarar. Convive con el aviso de cambios sin declarar, que dice otra cosa |
+
+A 375 px los grupos se apilan, las insignias bajan de renglón entre una y otra y la página no se desplaza a lo ancho. A 1100 px las casillas van en dos columnas dentro del ancho de la tarjeta y la ayuda se lee sin recortes.
+
 ## 4. Lo que no se hace
 
 - Tres tarjetas iguales en fila con un número grande, el cliché de tablero. Las tarjetas de la meta van una debajo de otra, con la frase como protagonista y no un porcentaje gigante.
@@ -105,6 +124,9 @@ Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`, formula
 - Bibliotecas de gráficos. Barras y rejillas son HTML y Tailwind (J-24).
 - Marcar el R-18 como propuesta con un chip de color, un badge «Beta» o una franja nueva. La marca es la palabra «propuesta» en el nombre del botón y su aviso de texto, y A1 del propio libro.
 - Distinguir a la coordinación que dicta una sección con un estilo propio de «Subir export». La pantalla no explica por qué puede subir y no repite la regla del Back, solo obedece `puede_subir`.
+- Un tooltip, un `title` o un globo al pasar el mouse como único lugar de la ayuda de una categoría, porque no existe con el teclado ni en el teléfono.
+- Una insignia de categoría que se distinga solo por su color, o una lista desplegable múltiple en lugar de las cuatro casillas visibles (AD-198).
+- Un texto de error rojo para lo que falta clasificar antes de que la persona intente declarar.
 
 ## 5. Lista de chequeo antes de entregar una pantalla
 
