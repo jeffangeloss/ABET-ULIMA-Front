@@ -2,6 +2,8 @@
 
 > **Regla de oro.** `src/servicios/api.ts` del Front llama solo a estas rutas. Cualquier cambio de una ruta se refleja aquí y en [`docs/03-api/contrato.md`](../03-api/contrato.md) antes de implementarse, en una solicitud de integración (pull request, PR) del Front que cita el PR de la spec viva del Back que la cambia.
 
+> **Estado 2026-12-09.** La sección 21 de `docs/03-api/contrato.md` fija las rutas 26 y 27 de la spec 018 del Back, la consulta y la activación de una cuenta por enlace personal, antes de su código. Son rutas públicas, sin sesión, y la lista cerrada de rutas públicas de BR-ACCESO-10 pasa de cuatro a seis. Es una propuesta pendiente de la aprobación de Jefferson, y el sistema sigue sin enviar correos.
+
 > **Estado 2026-12-08.** La sección 20 de `docs/03-api/contrato.md` fija los cambios aditivos de las rutas 14, 15 y 16 de la spec 017 del Back (T013), la clasificación de la causa y de la acción de cada indicador en cuatro categorías, antes de su código. No nace ninguna ruta. Es una propuesta pendiente de la aprobación de Jefferson (T003), y la variable `EXIGIR_CLASIFICACION` del Back, en 0 por defecto, mantiene compatible a un Front anterior.
 
 > **Estado 2026-12-07.** La sección 19 de `docs/03-api/contrato.md` fija la ruta 22 de la spec 016 del Back (T014), el R-18 propuesto de un curso para la coordinación, y el campo aditivo `puede_subir` de la ruta 4, antes de su código. Es una propuesta pendiente de la aprobación de Jefferson (T003) y la plantilla oficial del R-18 sigue en D-72.
@@ -22,6 +24,7 @@ Este archivo es el índice corto del contrato de la API, que sigue el estilo de 
 - Todo error tiene la forma `{ "detail": "mensaje" }`, en español para la persona que usa la pantalla, sin valores leídos, códigos de estudiante ni nombres. Una ruta de sección o de carga fuera del alcance del usuario responde 403 con «La sección no está a su cargo.».
 - Las secciones y las cargas se identifican por los enteros `seccion_id` y `carga_id` que devuelve la propia API.
 - Solo datos inventados mientras `GUARDIA_DATOS_INVENTADOS=1`.
+- Las rutas públicas, las que no piden la cookie `abet_sesion`, son una lista cerrada que recorre `tests/rutas_registradas.py` del Back (BR-ACCESO-10). Desde la spec 018 la lista pasa de cuatro a seis rutas, con `POST /api/activacion/consulta` y `POST /api/activacion` (cambio fechado del 2026-12-09, propuesta).
 
 ## Rutas
 
@@ -48,6 +51,8 @@ Este archivo es el índice corto del contrato de la API, que sigue el estilo de 
 | GET | `/api/resumen-curso/r17.zip?periodo=2026-1&asignatura=5643` | Sí | .zip con el R-17 de cada sección del curso con su R-17 listo, para subirlo al Portafolio de Medición con «Cargar paquete ZIP», ruta 19 del contrato (sección 18, propuesta hasta su código) | US-109 y US-110 (spec 012) | BR-R17-15 y BR-R17-16 (propuestas) | spec 012 |
 | GET | `/api/avance?periodo=2026-1` | Sí | Etapa de cada sección al alcance de la coordinación de la carrera o del curso y, desde la spec 012, el campo aditivo `r17` con `listo` y `motivo`, ruta 17 del contrato (secciones 14, 15.5 y 18.3) | US-64 a US-66 (spec 007), US-79 (spec 008) y US-111 (spec 012) | Las reglas BR-AVANCE de la spec 007, BR-AVANCE-06 (propuesta), BR-R17-16 (propuesta), BR-ACCESO-07 y BR-ACCESO-13 | specs 007, 008 y 012 |
 | GET | `/api/resumen-curso/r18.xlsx?periodo=2026-2&asignatura=450002` | Sí | R-18 propuesto de un curso en un libro de seis hojas desde la spec 017 (Curso, Indicadores del curso, Por sección, Acciones de mejora, Síntesis por PI y Constancia; cinco en la spec 016), solo para la coordinación, ruta 22 del contrato (sección 19, propuesta hasta su código) | US-129 a US-132 y US-142 (spec 016) | BR-R18-01 a BR-R18-07 (propuestas) y BR-ACCESO-12 | spec 016 |
+| POST | `/api/activacion/consulta` | No | Dice si un enlace de activación sirve y devuelve el correo de su cuenta, sin escribir nada, con un 410 único para el enlace que no sirve, ruta 26 del contrato (sección 21.2, propuesta hasta su código) | US-158, US-161, US-162 y US-164 (spec 018) | BR-ACCESO-22 y BR-ACCESO-10 | spec 018 |
+| POST | `/api/activacion` | No | Fija la contraseña que la persona escribe, gasta el enlace y abre la sesión con `abet_sesion` y `abet_hay_sesion` en una sola transacción, ruta 27 del contrato (sección 21.3, propuesta hasta su código) | US-159, US-161, US-163, US-164 y US-165 (spec 018) | BR-ACCESO-22 a BR-ACCESO-24 y BR-ACCESO-10 | spec 018 |
 
 La ruta 7 suma, con la spec 005, un 409 para una carga publicada sin declaración, y con el cambio del 2026-11-21 compone los recuadros A y B con un párrafo por PI. La sección 13.6 de `docs/03-api/contrato.md` lo describe, y la tabla de la sección 2 de ese contrato y su sección 10 traen las rutas 13 a 16 desde T011 (2026-11-24).
 

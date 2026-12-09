@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-09
-- **Rama de trabajo**: `chore/version-0.6.0` desde `develop` (538c007, con las P2 de la spec 017 fusionadas por el PR #78)
-- **Versión publicada**: 0.5.0, con el tag `v0.5.0` en `main` (1cda4ed), en Production desde el 2026-12-08 a las 23:33 (Lima).
-- **Último cambio**: el número de versión 0.6.0, con las P2 de la spec 017 (entrada del 2026-12-09 01:55). Antes: el humo de la clasificación y de la síntesis de la spec 017 (T056 y T066, US-156), con la exigencia en 0 y en 1 (entrada del 2026-12-09 01:18).
-- **En curso**: la versión 0.6.0 hacia `main`, después del Back. Sin migraciones ni pantallas nuevas en el Front
-- **Siguiente paso**: el PR «Versión 0.6.0» de `develop` a `main` después del Back, el tag `v0.6.0` y Production; después Q23 en las dos ramas de Neon (T086, del Back).
+- **Rama de trabajo**: `docs/018-activacion-por-enlace` desde `develop` (ac36a4d, con la versión 0.6.0 y las P2 de la spec 017 fusionadas)
+- **Versión publicada**: 0.6.0, con el tag `v0.6.0` en `main` (0b6a6ff), en Production desde el 2026-12-09 a las 02:23 (Lima), con el Back 0.6.0 (2947dfa).
+- **Último cambio**: la documentación de la spec 018, la activación de la cuenta por enlace personal (entrada del 2026-12-09 13:43), con las rutas 26 y 27 en la sección 21 del contrato, P11 «Activar cuenta» en la sección 18 de la arquitectura y ADR-014. Antes: el número de versión 0.6.0, con las P2 de la spec 017 (entrada del 2026-12-09 01:55).
+- **En curso**: la spec 018 como propuesta, solo documentos, que se aprueba con la fusión de su PR a `develop` (pedido de Jefferson del 2026-12-09 por la sesión madre: trabajo autónomo).
+- **Siguiente paso**: después de fusionar la spec 018, la sección de MASTER.md para P11, la pantalla P11 con sus pruebas, el texto nuevo de P1, las cabeceras de `vercel.json` y el humo en local, en `feat/018-activacion-por-enlace`, y la versión 0.7.0 después del Back.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.5.0, con el tag `v0.5.0` en `main`, a6822ad).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-09 13:43 (Lima) · docs/018-activacion-por-enlace · Documentación de la spec 018, activación de la cuenta por enlace
+- Quién: Claude Code (Sonnet), redactor, por encargo del líder (Opus), que entrega la síntesis de la auditoría de la spec 018 (`sintesis.md` del 2026-12-09, con `contexto.md` y `critico.md`, fuera de git). La prosa pasó por `redaccion-ieee-q1`. El redactor comprobó el texto contra la síntesis con los comandos de abajo, y la revisión del líder queda pendiente. Sin otros subagentes.
+- Qué cambió: `docs/03-api/contrato.md` suma la sección 21 (rutas 26 y 27, orden de las comprobaciones, 410 y 422 con su `detail`, cookies, rutas públicas y lo que no cubre), las filas 26 y 27 de la tabla 2, la fila 410 de la sección 3.2, un cambio fechado al comienzo y la anotación de la sección 10. `docs/specs/api-contracts.md` suma sus dos filas, la nota de estado y la lista de rutas públicas de cuatro a seis. `docs/01-arquitectura/frontend.md` suma P11 en la tabla de la sección 4 y la sección 18 (token en memoria, `history.replaceState`, estados con sus textos, foco, navegación con reemplazo, funciones de `api.ts`, texto nuevo de P1, cabeceras de `vercel.json`, orden de publicación y lo abierto). `docs/00-vision/adr/ADR-014-activacion-por-enlace.md` y su fila en el índice registran la decisión con D-83 a D-87, J-121 a J-125 y US-157 a US-174.
+- Por qué: pedido de Jefferson del 2026-12-09, que cada profesor active su cuenta y escriba su propia contraseña desde un enlace personal, sin que él la conozca. La documentación va antes del código, como exige `docs/specs/api-contracts.md`.
+- Lo que debe hacer, cómo se probó: cifras de partida de las corridas del 2026-12-09 sobre `develop` (ac36a4d), no repetidas porque el cambio es solo de documentos. `npx vitest run` da 47 archivos, 738 pruebas aprobadas y 1 pendiente, y `npm run build` termina sin errores. `grep -cF` de los textos de `ENLACE_NO_SIRVE`, `CONTRASENA_LARGO` y `CONTRASENA_CORREO` da 1 en la síntesis y los encuentra, idénticos, en el contrato y en la arquitectura.
+- Lo que no debe hacer, cómo se probó: `git status --short` muestra solo `docs/` y `MEMORIA.md`, sin `src/`, `tests/`, `e2e/` ni `vercel.json`. `grep -rn "vence_en\|/api/activaciones\|404" docs/03-api/contrato.md | grep -i activ` da una sola línea, la de la alternativa descartada de J-125. Ningún número de 8 cifras ni correo real entra en lo agregado, solo `@example.invalid` y un token marcado.
+- Correcciones: la síntesis escribe `pantallaDeLlegada(rol)` y el código recibe el usuario, así que los documentos dicen «con ese usuario». La respuesta de la ruta 27 no trae `alcance`, así que el líder fija que P11 pida la ruta 2 al activar, igual que P1 después de ingresar (`src/pantallas/Ingreso.tsx:31`), y fija también el foco cuando las dos contraseñas no coinciden y que P11 no muestra la cabecera de la sesión. La arquitectura usa la sección 18 y no la 17, porque `feat/011-historico-y-competencias` ya la ocupa.
+- Cómo se reporta: este registro. La spec 018 sigue propuesta hasta la aprobación de Jefferson, y los mensajes de la sección 21 llevan «(propuesta)».
+- Pendiente y siguiente paso: la sección de `design-system/abet-ulima/MASTER.md` para P11, la pantalla P11, sus pruebas y el humo, después de aprobar la spec. Cuando el Back cree su carpeta de aceptación de la 018, sumarla a la tupla `carpetas` de la sección 10 del contrato.
 
 ### 2026-12-09 01:55 (Lima) · chore/version-0.6.0 · Número de versión 0.6.0
 - Quién: Claude Code (Opus), orquestador, sin subagentes en este paso.

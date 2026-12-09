@@ -1,5 +1,7 @@
 # Contrato de la API
 
+> **Cambio del 2026-12-09 (spec 018 del Back, propuesta pendiente de la aprobación de Jefferson).** La sección 21 fija las rutas 26 y 27, `POST /api/activacion/consulta` y `POST /api/activacion`, con las que una persona autorizada activa su cuenta y escribe su propia contraseña desde un enlace personal de un solo uso, antes de su código en la rama de la spec 018 del Back y del Front. La tabla de la sección 2 suma las dos rutas, la sección 10 anota sus caminos y la lista cerrada de rutas públicas de BR-ACCESO-10 pasa de cuatro a seis rutas. Ninguna otra ruta, cuerpo ni código de error cambia. Los textos marcados «(propuesta)» siguen como propuestas.
+
 > **Cambio del 2026-12-08 (tope por campo del R-17, Back y Front de `fix/cabida-r17`).** La sección 13.3 suma a la ruta 14 el entero `tope_por_campo`, los caracteres por campo que siempre caben en el R-17 con los PI de la carga (561 con 6 PI con calificaciones, 748 con 5 y 800 con 4 o menos, y un escalón menos cuando un PI sin calificaciones ocupa su línea), y la sección 13.5 cambia el mensaje del 422 NO_CABE para que diga cuántos indicadores hay y cuántos caracteres admite cada campo. P4 cuenta contra ese tope y, si falta el campo, contra 800. Ninguna otra ruta, camino ni código de error cambia. Los textos marcados «(propuesta)» siguen como propuestas.
 > **Cambio del 2026-12-08 (T013 de la spec 017 del Back, propuesta pendiente de la aprobación de Jefferson, T003).** La sección 20 suma a las rutas 14, 15 y 16 la clasificación de la causa y de la acción de cada indicador en cuatro categorías (Contenido, Metodología, Alumnos y Articulación curricular), con claves aditivas y con las decisiones D-77 a D-82, J-115 a J-120 y AD-194 a AD-203 de esa spec en su valor provisional, antes de su código en la rama `feat/017-clasificacion-y-sintesis` del Back y del Front. No nace ninguna ruta, y las secciones 13.3, 13.4 y 13.5 llevan su cambio fechado. La ruta 22 conserva su forma, pero su libro pasa a seis hojas (sección 20.6). La comprobación de la sección 10 suma los escenarios de la spec 017. Los textos marcados «(propuesta)» siguen como propuestas.
 
@@ -48,6 +50,8 @@ En local, `scripts/api_local.sh --sin-https` del Back define `ABET_COOKIE_SIN_SE
 | 20 | GET | `/api/resumen-curso?periodo=2026-1&asignatura=5643` | Sí | 200 | Devuelve a la coordinación las cifras del curso y de cada sección por PI, sección 16 (propuesta hasta su código) | US-91 (spec 009) | BR-RESULTADOS-12 a BR-RESULTADOS-14 y BR-ACCESO-13 | spec 009 |
 | 21 | GET | `/api/resumen-curso/cursos?periodo=2026-1` | Sí | 200 | Devuelve a la coordinación los cursos con plan en el periodo dentro de su alcance, sección 16 (propuesta) | US-93 (spec 009) | BR-RESULTADOS-12 y BR-ACCESO-13 | spec 009 |
 | 22 | GET | `/api/resumen-curso/r18.xlsx?periodo=2026-2&asignatura=450002` | Sí | 200 | Entrega a la coordinación el R-18 propuesto de un curso en un libro de seis hojas desde la spec 017 (cinco en la spec 016), sección 19 (propuesta hasta su código) | US-129 a US-132 y US-142 (spec 016) | BR-R18-01 a BR-R18-07 (propuestas) y BR-ACCESO-12 | spec 016 |
+| 26 | POST | `/api/activacion/consulta` | No | 200 | Dice si un enlace de activación sirve y devuelve el correo de su cuenta, sin escribir nada, sección 21.2 (propuesta hasta su código) | US-158, US-161, US-162 y US-164 (spec 018) | BR-ACCESO-22 y BR-ACCESO-10 | spec 018 |
+| 27 | POST | `/api/activacion` | No | 200 | Fija la contraseña que la persona escribe, gasta el enlace y abre la sesión en una sola transacción, sección 21.3 (propuesta hasta su código) | US-159, US-161, US-163, US-164 y US-165 (spec 018) | BR-ACCESO-22 a BR-ACCESO-24 y BR-ACCESO-10 | spec 018 |
 
 ## 3. Convenciones
 
@@ -81,6 +85,7 @@ Toda respuesta de `/api`, de éxito o de error, lleva `Cache-Control: no-store`,
 | 403 | La sección o la carga no está a cargo del usuario | Elige una sección propia |
 | 404 | La ruta no existe (propuesta). Una sección o una carga que no existe recibe por ahora el mismo 403 que una ajena (propuesta, sección 9) | Vuelve a P2 |
 | 409 | La sección ya tiene otra carga publicada, el archivo ya está publicado en otra sección, se pide el R-17 de una carga que no está PUBLICADA o la coordinación pide el .zip de un curso sin R-17 listo (sección 18.2) | Lee el `detail` |
+| 410 | El enlace de activación no sirve, sea por vencido, usado, anulado, desconocido o de una cuenta dada de baja (rutas 26 y 27, sección 21, propuesta) | Responde al correo que trajo el enlace para pedir uno nuevo, o ingresa con su contraseña si ya activó su cuenta |
 | 413 | El .zip de los R-17 de un curso supera el tamaño que el servidor puede entregar (sección 18.2, propuesta) | Descarga los R-17 de cada sección en Cargas |
 | 422 | El archivo no se puede cargar o espera la confirmación de su sección (corte 2), la sección no tiene plan de medición, el cuerpo o el periodo de la petición no tienen la forma esperada o el R-17 no cabe en la plantilla. No se guarda nada | Lee el `detail` y corrige el archivo o la petición |
 | 429 | Demasiados intentos de ingreso | Espera y vuelve a intentar |
@@ -410,7 +415,7 @@ El código se verifica en `POST /api/sesion` con el correo y el código (propues
 
 ## 10. Cómo verificar este documento
 
-Cuando exista el Back, cada ruta de la tabla 2 debe aparecer en el esquema OpenAPI que publica FastAPI. Las rutas 17 y 18 entran en esta comprobación desde la fase de contrato de la spec 008 (T011, 2026-11-23), y cada una aparece en el esquema cuando llega su código (T038 y T033 del Back). Las rutas 20 y 21 de la spec 009 entran desde el 2026-11-24 (T011 de esa spec) y aparecen en el esquema con su código (T021 y T022 del Back), con 11 y 12 caminos. Las rutas 13 a 16 de la spec 005 entran el mismo día (T011 de la spec 005) y suman cuatro caminos, `/api/cargas/{carga_id}/indicadores`, `/api/cargas/{carga_id}/mejora`, `/api/cargas/{carga_id}/mejora/borrador` y `/api/cargas/{carga_id}/mejora/declaracion`, que aparecen en el esquema con su código (T031 y T032 del Back). La ruta 19 de la spec 012 entra el 2026-12-02 (T011 de esa spec), suma el camino `/api/resumen-curso/r17.zip` y aparece en el esquema con su código (T023 del Back).
+Cuando exista el Back, cada ruta de la tabla 2 debe aparecer en el esquema OpenAPI que publica FastAPI. Las rutas 17 y 18 entran en esta comprobación desde la fase de contrato de la spec 008 (T011, 2026-11-23), y cada una aparece en el esquema cuando llega su código (T038 y T033 del Back). Las rutas 20 y 21 de la spec 009 entran desde el 2026-11-24 (T011 de esa spec) y aparecen en el esquema con su código (T021 y T022 del Back), con 11 y 12 caminos. Las rutas 13 a 16 de la spec 005 entran el mismo día (T011 de la spec 005) y suman cuatro caminos, `/api/cargas/{carga_id}/indicadores`, `/api/cargas/{carga_id}/mejora`, `/api/cargas/{carga_id}/mejora/borrador` y `/api/cargas/{carga_id}/mejora/declaracion`, que aparecen en el esquema con su código (T031 y T032 del Back). La ruta 19 de la spec 012 entra el 2026-12-02 (T011 de esa spec), suma el camino `/api/resumen-curso/r17.zip` y aparece en el esquema con su código (T023 del Back). Las rutas 26 y 27 de la spec 018 entran el 2026-12-09 y suman los caminos `/api/activacion/consulta` y `/api/activacion`, que aparecen en el esquema con su código del Back. Los escenarios de la spec 018 entran a la tupla `carpetas` de la segunda comprobación cuando el Back cree su carpeta de aceptación, y mientras tanto los mensajes de la sección 21 llevan la marca «(propuesta)», que la comprobación no exige.
 
 ```bash
 # Esperado: 5 caminos en el corte 1 (las 7 rutas, porque /api/sesion reúne tres métodos), 6 con el corte 2
@@ -421,6 +426,7 @@ Cuando exista el Back, cada ruta de la tabla 2 debe aparecer en el esquema OpenA
 # La ruta 19 de la spec 012 suma /api/resumen-curso/r17.zip con su código (T023 del Back).
 # La ruta 22 de la spec 016 suma /api/resumen-curso/r18.xlsx con su código (T033 del Back).
 # La spec 017 no suma caminos, porque solo cambia las rutas 14 a 16.
+# La spec 018 suma /api/activacion/consulta y /api/activacion con su código del Back, sin sesión.
 curl -s "$URL_FRONT/api/openapi.json" | python -c "import json,sys; print('\n'.join(sorted(json.load(sys.stdin)['paths'])))"
 ```
 
@@ -1482,3 +1488,123 @@ Reglas y por qué existen.
 2. **Un detalle escrito por categoría, el rechazo de textos de relleno y una causa opcional en la buena práctica** (D-81 y D-82).
 3. **Guardar la síntesis del coordinador en la aplicación** (D-80).
 4. **El código de las tres rutas**, que construyen T030 a T035 del Back y T050 a T055 del Front. Hasta entonces las pruebas del Front usan la API simulada.
+
+## 21. Activación de la cuenta por enlace (spec 018)
+
+> **Contrato del 2026-12-09 (spec 018 del Back, propuesta pendiente de la aprobación de Jefferson).** Esta sección traslada las rutas 26 y 27 de la spec 018 del Back (US-157 a US-174, con D-83 a D-87, J-121 a J-125 y AD-204 a AD-235 en su valor provisional) antes de su código. Sus reglas serán BR-ACCESO-21 a BR-ACCESO-26 de `specs/features/acceso/acceso.spec.md`, con cambios fechados de BR-ACCESO-10, BR-ACCESO-16 y BR-ACCESO-19, todas propuestas. Los ejemplos usan solo datos inventados y ningún ejemplo trae un token real.
+
+### 21.1 Resumen
+
+| # | Método | Ruta | Sesión | Éxito | Qué hace | Historia | Reglas | Cambio |
+|---|---|---|---|---|---|---|---|---|
+| 26 | POST | `/api/activacion/consulta` | No | 200 | Dice si un enlace de activación sirve y devuelve el correo de su cuenta, sin escribir nada | US-158, US-161, US-162 y US-164 | BR-ACCESO-22 y BR-ACCESO-10 | nueva (propuesta) |
+| 27 | POST | `/api/activacion` | No | 200 | Fija la contraseña que la persona escribe, gasta el enlace y abre la sesión en una sola transacción | US-159, US-161, US-163, US-164 y US-165 | BR-ACCESO-22 a BR-ACCESO-24 y BR-ACCESO-10 | nueva (propuesta) |
+
+Las dos rutas existen porque hoy Jefferson asigna cada contraseña con `asignar_claves.py` y, por tanto, conoce la contraseña de cada persona real. Con la spec 018, la persona abre un enlace personal de un solo uso que Jefferson le envía, escribe su propia contraseña y entra, y Jefferson deja de conocerla (D-83). La spec 011 reserva las rutas 23 a 25, así que las nuevas empiezan en la 26. El sistema no envía correos, y la herramienta que genera los enlaces, `generar_enlaces.py`, no es una ruta de la API y queda fuera de este contrato (sección 21.5).
+
+### 21.2 `POST /api/activacion/consulta`, comprobar el enlace (BR-ACCESO-22)
+
+Cuerpo JSON con un campo.
+
+| Campo | Tipo | Obl. |
+|---|---|---|
+| `token` | texto de hasta 128 caracteres | Sí |
+
+```jsonc
+// Petición, con un token inventado
+{ "token": "<token del enlace>" }
+
+// Respuesta 200 para un enlace vigente de docente410@example.invalid, sin Set-Cookie
+{ "correo": "docente410@example.invalid" }
+
+// Respuesta 410 para un enlace vencido, usado, anulado, desconocido o de una cuenta dada de baja
+{ "detail": "Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo que lo trajo para pedir uno nuevo." }
+```
+
+Reglas y por qué existen.
+
+- La ruta es pública. No pide la cookie `abet_sesion`, no fija ninguna cookie y no lee ni escribe `acceso.intento_fallido`, así que ningún token falso suma intentos fallidos ni bloquea una cuenta (BR-ACCESO-22).
+- La API llama a `acceso.consultar_enlace(p_token)`, una función de la base que corre con los privilegios de su dueño (SECURITY DEFINER) y no escribe. Calcula adentro el SHA-256 del token, de modo que la API nunca lee la tabla de enlaces ni el hash. Abrir el enlace no lo gasta (BR-ACCESO-22).
+- Responde 200 con el correo solo si el token tiene de 1 a 128 caracteres, su SHA-256 coincide con un enlace sin uso y sin anulación, el enlace no venció según la hora de la base y la cuenta está activa. El correo se devuelve a quien tiene el token para que la pantalla muestre de qué cuenta se trata.
+- En cualquier otro caso responde el mismo 410 con el mismo texto, sin distinguir entre un enlace vencido, usado, anulado, desconocido o de una cuenta dada de baja, y también para un token vacío (J-125). El texto cubre a quien ya activó su cuenta y manda a pedir un enlace nuevo respondiendo al correo que trajo el enlace. La alternativa de distinguir un 404 de un 410 con textos propios queda descartada y registrada en J-125.
+- Un cuerpo mal formado, sin `token` o con un token de más de 128 caracteres recibe el 422 genérico de la sección 3.1, antes de tocar la base.
+- La respuesta, de éxito o de error, lleva `Cache-Control: no-store`.
+
+Errores.
+
+| Código | Cuándo | `detail` |
+|---|---|---|
+| 410 | El enlace no sirve, por cualquiera de los motivos de arriba | «Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo que lo trajo para pedir uno nuevo.» (propuesta) |
+| 422 | El cuerpo no es un objeto JSON, falta `token` o el token pasa de 128 caracteres | «La petición no tiene la forma esperada.» (propuesta) |
+| 500 | Error no previsto | «Ocurrió un error interno. Intente de nuevo.» (propuesta) |
+
+### 21.3 `POST /api/activacion`, activar la cuenta (BR-ACCESO-22 a BR-ACCESO-24)
+
+Cuerpo JSON con dos campos.
+
+| Campo | Tipo | Obl. |
+|---|---|---|
+| `token` | texto de hasta 128 caracteres | Sí |
+| `contrasena` | texto de hasta 1024 caracteres, como en la ruta 1 | Sí |
+
+```jsonc
+// Petición, con un token inventado
+{ "token": "<token del enlace>", "contrasena": "<la que escribe la persona>" }
+
+// Respuesta 200 para docente410@example.invalid, con las cabeceras Set-Cookie de abet_sesion y de abet_hay_sesion
+{ "correo": "docente410@example.invalid", "rol": "PROFESOR" }
+
+// Respuesta 422 para una contraseña de menos de 15 caracteres
+{ "detail": "La contraseña debe tener entre 15 y 128 caracteres." }
+```
+
+El orden de las comprobaciones es fijo (AD-224).
+
+| Orden | Qué hace la API | Si falla |
+|---|---|---|
+| 1 | Valida la forma del cuerpo y los topes de 128 caracteres del token y de 1024 de la contraseña | 422 «La petición no tiene la forma esperada.» (propuesta) |
+| 2 | Llama a `acceso.consultar_enlace(p_token)`, la misma función de la ruta 26 | 410 con el texto de la sección 21.2, sin calcular ningún hash |
+| 3 | Comprueba que la contraseña tenga de 15 a 128 caracteres | 422 con el texto de la fila siguiente |
+| 4 | Comprueba que la contraseña no sea el correo del enlace, sin distinguir mayúsculas y después de recortar espacios | 422 con el texto de la fila siguiente |
+| 5 | Calcula el hash Argon2id (la función de hash de contraseñas de la ruta 1) con `PasswordHasher()` | No falla por la contraseña |
+| 6 | En una sola transacción llama a `acceso.activar_cuenta(p_token, p_hash_clave)`, vence la sesión de la cookie `abet_sesion` que traiga la petición y abre la sesión nueva | 410 si la función devuelve NULL, o 500 sin gastar el enlace |
+| 7 | Responde 200 con el correo y el rol, y fija las dos cookies | |
+
+Errores, en el orden en que se evalúan.
+
+| Orden | Código | Cuándo | `detail` |
+|---|---|---|---|
+| 1 | 422 | El cuerpo no es un objeto JSON, falta un campo, el token pasa de 128 caracteres o la contraseña pasa de 1024 | «La petición no tiene la forma esperada.» (propuesta) |
+| 2 | 410 | El enlace no sirve, o lo gastó otra petición entre la consulta y la activación | «Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo que lo trajo para pedir uno nuevo.» (propuesta) |
+| 3 | 422 | La contraseña tiene menos de 15 o más de 128 caracteres | «La contraseña debe tener entre 15 y 128 caracteres.» (propuesta) |
+| 4 | 422 | La contraseña es el correo del enlace | «La contraseña no puede ser su correo.» (propuesta) |
+| 5 | 500 | Un fallo al abrir la sesión deshace la transacción y deja el enlace sin usar | «Ocurrió un error interno. Intente de nuevo.» (propuesta) |
+
+Reglas y por qué existen.
+
+- La ruta es pública. La cookie `abet_sesion` no se exige, y si la petición la trae, la API la trata como una sesión previa del mismo navegador y la vence con `sesion.cerrar` dentro de la misma transacción. Esa sesión puede ser de otra cuenta, y por eso la ruta la cierra además de lo que hace la función.
+- El Argon2id corre solo con un enlace vigente. Una ruta pública sin sesión costaría un hash por petición de cualquiera si se calculara antes de comprobar el enlace, y por eso la consulta va primero (AD-224).
+- `acceso.activar_cuenta` bloquea con `FOR UPDATE` la fila del enlace pendiente de una cuenta activa, toma una sola hora de la base, guarda o reemplaza el hash en `acceso.credencial`, marca el enlace como usado y vence todas las sesiones abiertas de esa cuenta. Si dos peticiones llegan a la vez con el mismo token, una recibe 200 y la otra 410 (US-159).
+- Una cuenta que ya tenía contraseña recibe un reemplazo. La contraseña vieja deja de valer en el mismo instante, y las sesiones que abrió con ella se vencen (BR-ACCESO-24 y US-165). D-84 deja sin borrar la contraseña de quien nunca usa su enlace, y esa contraseña vale hasta que el enlace se use.
+- Los dos 422 de la contraseña se responden antes de gastar el enlace, así que la persona corrige el texto y reenvía con el mismo enlace. El largo de 15 a 128 caracteres es el valor provisional de D-86 (BR-ACCESO-23). El valor viene de la recomendación del Instituto Nacional de Estándares y Tecnología de Estados Unidos (National Institute of Standards and Technology, NIST) en su publicación SP 800-63B-4, que pide 15 caracteres cuando la contraseña es el único factor, y el cliente puede bajarlo a 10 o a 12 sin cambiar la forma de la ruta.
+- La respuesta 200 abre una sesión igual a la de la ruta 1, con `abet_sesion` (HttpOnly, Secure, SameSite=Lax, `Path=/` y Max-Age 43200) y `abet_hay_sesion=1` (sección 4). Reinicia la serie de intentos de BR-ACCESO-05 por la misma regla de la ruta 1, que cuenta solo los fallos posteriores a la última sesión creada. El cuerpo trae solo `correo` y `rol`, sin el campo `alcance` de la ruta 2 (sección 15.3).
+- Ni la consulta ni la activación leen o escriben `acceso.intento_fallido`. Un 410 o un 422 no suma intentos ni deja filas, y no fija ninguna cookie.
+- Ningún registro de la aplicación guarda el token ni la contraseña (Principio II de la constitución del Back).
+
+### 21.4 Lo que comparten las dos rutas
+
+- Las dos rutas son públicas. Entran a la lista cerrada de rutas públicas que recorre `tests/rutas_registradas.py` (`PUBLICAS`), que pasa de cuatro a seis rutas, y BR-ACCESO-10 recibe un cambio fechado del 2026-12-09 que suma las rutas 26 y 27. Ningún otro router cambia, y `tests/test_rutas_protegidas.py` sigue recorriendo las rutas con sesión.
+- Toda respuesta lleva `Cache-Control: no-store` por el middleware de `app/main.py`, también el 410 y el 422 (sección 3.1).
+- El token viaja solo en el cuerpo de un POST, nunca en la ruta ni en la consulta de la dirección. En el navegador nace en el fragmento `#/activar/<token>`, que no viaja al servidor y no queda en los registros de Vercel ni en la cabecera Referer (`docs/01-arquitectura/frontend.md`, sección 18).
+- La base guarda solo el SHA-256 del token en hexadecimal (J-122). Las funciones reciben el token y calculan el hash adentro, porque un hash recibido se volvería una credencial al portador para quien lea una copia de la tabla.
+- Un enlace vale 7 días por defecto y 14 como tope, sirve una sola vez y cada cuenta tiene un solo enlace pendiente. Un enlace nuevo anula los pendientes de la cuenta en la misma transacción de la herramienta (J-121).
+- Las rutas no tienen límite de peticiones. La consulta cuesta una búsqueda por índice y el Argon2id corre solo con un enlace vigente.
+- Los lectores de correo que revisan enlaces, como Safe Links de Microsoft, pueden abrir el enlace antes que la persona. La consulta no escribe, así que esa apertura no lo gasta, aunque Microsoft vea la dirección con su fragmento.
+
+### 21.5 Lo que esta sección no cubre
+
+1. La generación de los enlaces. La hace Jefferson con `db/herramientas/generar_enlaces.py`, desde su Windows, con el token nacido en la Mac y solo el SHA-256 en la base, y deja un archivo por persona fuera de git con el texto del mensaje. Ninguna ruta de la API crea, lista o anula enlaces (D-83 y AD-204).
+2. El reenvío de un enlace vencido o perdido. Jefferson vuelve a correr la herramienta con ese correo, que anula el pendiente y crea otro (J-124). La ruta de reenvío en la app queda diferida.
+3. La emisión por la coordinación. Las historias C-139 a C-144 de la auditoría quedan diferidas, porque exigirían una función emisora propia con su rastro `generado_por` y una ampliación de los privilegios de `abet_app`.
+4. El envío de correos. El sistema no envía correos. Jefferson envía cada enlace.
+5. El código. Lo construyen las tareas de la spec 018 en el Back y en el Front. Hasta entonces las pruebas del Front usan la API simulada.
