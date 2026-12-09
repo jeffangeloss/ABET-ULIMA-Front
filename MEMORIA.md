@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-09
-- **Rama de trabajo**: `feat/018-activacion-por-enlace` desde `develop` (31dae70, con la documentación de la spec 018 fusionada, PR #81)
+- **Rama de trabajo**: `chore/version-0.7.0` en la copia `wt/front-070` desde `develop` (336f65c)
 - **Versión publicada**: 0.6.0, con el tag `v0.6.0` en `main` (0b6a6ff), en Production desde el 2026-12-09 a las 02:23 (Lima), con el Back 0.6.0 (2947dfa).
-- **Último cambio**: el humo de la activación llama al Python del Back por su ruta absoluta, por la regla S4036 de SonarCloud (entrada del 2026-12-09 16:49). Antes: dos respuestas tardías de P11 que ya no deciden la pantalla, tras la revisión externa (entrada del 2026-12-09 14:29).
-- **En curso**: la spec 018 en el PR #82 hacia `develop`, con la licencia MIT de `develop` (PR #83) ya fusionada en la rama, que se fusiona después del PR #102 del Back, con V1_18 en la rama develop de Neon desde el 2026-12-09 16:27.
-- **Siguiente paso**: fusionar el PR #82 después del PR #102 del Back, el humo de T084 con los dos `develop` y la versión 0.7.0 después del Back.
+- **Último cambio**: el número de versión 0.7.0 (entrada del 2026-12-09 16:54). Antes: la spec 018 fusionada en `develop` con el PR #82.
+- **En curso**: la versión 0.7.0 rumbo a `main` y a Production, después del Back 0.7.0
+- **Siguiente paso**: el PR «Versión 0.7.0» a `main` después del Back, el tag `v0.7.0`, Production y T087 con `comprobar_produccion_sin_claves.sh`.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.6.0, con el tag `v0.6.0` en `main`, 2947dfa).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-09 16:54 (Lima) · chore/version-0.7.0 · Número de versión 0.7.0
+- Quién: Claude Code (Opus), orquestador, sin subagentes en este paso.
+- Qué cambió: `VERSION` pasa a 0.7.0 y `CHANGELOG.md` abre «[0.7.0] - 2026-12-09» con la licencia MIT del PR #83, que ya estaba en «Sin publicar», y con lo que no estaba ahí: la spec 018, la pantalla P11 «Activar cuenta», la línea nueva de P1, el humo de la activación y las cabeceras de `vercel.json`.
+- Por qué: la spec 018 suma la pantalla P11 y sus llamadas a las rutas 26 y 27 del Back, funciones nuevas que suben el número menor, por el pedido de Jefferson de que cada profesor active su cuenta con un enlace personal.
+- Lo que debe hacer, cómo se probó: la CI del PR #82 pasó, y el humo de T084 con los dos `develop` (7 aprobadas y 5 omitidas por diseño en `humo` y `csv`, y 8 aprobadas en `activacion`) recorrió el enlace de punta a punta contra la API local del Back.
+- Lo que no debe hacer, cómo se probó: el commit no cambia código. El Front 0.7.0 sale a Production solo después del Back 0.7.0, que trae las rutas 26 y 27.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, `CHANGELOG.md` y el PR a `develop`.
+- Pendiente y siguiente paso: el PR «Versión 0.7.0» de `develop` a `main` y el tag `v0.7.0` después del Back, Production y T087.
 
 ### 2026-12-09 16:49 (Lima) · feat/018-activacion-por-enlace · El humo de la activación llama al Python del Back por su ruta absoluta
 - Quién: Claude Code (Opus), líder, sin subagentes. Leyó el hallazgo en la API pública de SonarCloud, escribió el cambio y corrió el humo contra la API local del Back.
