@@ -13,9 +13,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-09
-- **Rama de trabajo**: `docs/011-cierre`, desde `develop` (3ee0186), en la copia `wt/front-cierre-011`
+- **Rama de trabajo**: `fix/foco-en-pruebas`, desde `develop` (07e87c4), en la copia `wt/front-foco-fix`
 - **Versión publicada**: 0.8.0, con el tag `v0.8.0` en `main` (bb2847c), en Production desde el 2026-12-09 a las 20:38 (Lima), con el Back 0.8.0 (1ca6dea).
-- **Último cambio**: la 0.8.0 en Production y tres comentarios de `e2e/visual.spec.ts` que citaban archivos `.feature` inexistentes (entrada del 2026-12-09 20:42). Antes: el número de versión 0.8.0.
+- **Último cambio**: tres aserciones de foco de las pruebas de Vitest, dos que no esperaban el efecto que da el foco y la del selector de carrera de P8 a P10, que no lo comprobaba (entrada del 2026-12-09 21:25). Antes: la 0.8.0 en Production y tres comentarios de `e2e/visual.spec.ts`.
 - **En curso**: nada de la spec 011 en el código; T080 del Back espera que Jefferson revise las capturas lado a lado y decida J-130 y J-131.
 - **Siguiente paso**: T080 y la demostración en `demo-011` (T052 y T053 del Back) cuando Jefferson lo decida, y la versión siguiente con lo que entre a `develop`.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-09 21:25 (Lima) · fix/foco-en-pruebas · Tres aserciones de foco que no esperaban el efecto o no lo comprobaban
+- Quién: Claude Code (Opus), líder. Un primer flujo diagnosticó la falla: un Implementer la reprodujo en una copia temporal, un Explore revisó el código del ingreso sin hallar un camino que pierda el foco y otro Explore buscó el mismo patrón en `tests/`. Un segundo Implementer comprobó las otras dos pruebas que ese Explore marcó, un tercero hizo el arreglo y un verificador aparte repitió el retraso y los mutantes sobre el diff y confirmó las tres. El líder ajustó el comentario de `carrera_y_memoria.test.tsx`, volvió a correr los tres archivos (51 pruebas) y escribió esta entrada.
+- Qué cambió: `tests/App.test.tsx` («con la cookie y un 401 de la ruta 2…») y `tests/spec018/activar_y_entrar.test.tsx` («Un 410 al activar lleva al mismo estado de la pantalla») esperan con `waitFor` el foco del título. `tests/tablero/carrera_y_memoria.test.tsx` («…y el foco no se pierde») pasa el foco al body mientras carga la otra carrera, como hace el navegador al deshabilitar el selector, y espera que el selector lo recupere.
+- Por qué: la primera CI del PR #89 (cierre de la spec 011) falló en `tests/App.test.tsx:440` con el foco en `<body>`. `findByRole` resuelve apenas aparece el título, y el foco llega después, en el `useEffect` de `Titulo`, que React corre con `setImmediate`, mientras Testing Library drena con un solo `setTimeout(0)`. La prueba del selector, de la spec 011, pasaba aunque se borrara el `focus()` del efecto, porque jsdom deja el foco en un `<select>` deshabilitado.
+- Lo que debe hacer, cómo se probó: con un archivo de setup temporal que retrasa 100 ms el `setImmediate` de React, las dos aserciones originales fallan siempre con el foco en `<body>` y las corregidas pasan; sin retraso, la de `App.test.tsx` falló 2 de 120 veces bajo carga en la Mac. `npx tsc --noEmit`, `npm run build` y `npx vitest run` (70 archivos, 998 pruebas y 1 todo) pasan.
+- Lo que no debe hacer, cómo se probó: sin el `focus()` de `Titulo.tsx`, de `ActivarCuenta.tsx` o de `PantallaDelTablero.tsx`, la prueba corregida que le corresponde falla, con retraso y sin él, en dos corridas por caso. El diff solo toca tres archivos de `tests/` y `MEMORIA.md`, sin cambiar títulos de pruebas ni código de `src/`.
+- Correcciones: el encargo pedía `carrera().blur()`, que jsdom ignora en un campo deshabilitado, y el Implementer pasó el foco al body con un `tabindex` temporal.
+- Cómo se reporta: este registro y el PR hacia `develop`.
+- Pendiente y siguiente paso: nada de este cambio. Con el retraso artificial de 100 ms fallan otras pruebas que no son de foco; no se verificó si alguna tiene una carrera real.
 
 ### 2026-12-09 20:42 (Lima) · docs/011-cierre · La 0.8.0 en Production y tres comentarios de las pruebas visuales
 - Quién: Claude Code (Opus), sin subagentes en este paso. El subagente que redactó el cierre del Back señaló el comentario de P8, y el líder encontró los de P9 y P10 buscando los `.feature` que cita el Front.
