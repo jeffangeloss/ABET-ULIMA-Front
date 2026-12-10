@@ -1,5 +1,9 @@
 # P8, P9 y P10, el tablero de Stefanny dentro del sistema
 
+> **Cambio del 2026-12-10 (enmienda de la spec 011, P8).** Jefferson pide «Especificar a los coordinadores tanto de los G4 y de los outcomes». El lienzo de P8 no cambia: la caja «Competencia» sigue en 193 por 101 y no cabe más. Debajo del lienzo, fuera de él, se agrega la leyenda de la sección «Cambio del 2026-12-10, la leyenda de competencias y SO». No se agrega ningún token, ningún color ni ninguna clase nueva de `estilos.ts`.
+
+> **Cambio del 2026-12-10, a las 16:34 (enmienda de la spec 011, P8, las cajas del PI y de PROFESOR).** Jefferson: «PI se ve comprimido y profesor muy grande». Con 6 PI, la caja «PI» de 77 de alto cortaba la segunda fila de mosaicos, y la de «PROFESOR», de 387, daba un solo mosaico enorme. La caja del PI crece a 180 y la de PROFESOR empieza en 449 y mide 284. Las dos terminan donde terminaba PROFESOR (733), así que ninguna otra caja se mueve. Detalle en «Cambio del 2026-12-10, las cajas del PI y de PROFESOR».
+
 > **Origen (2026-12-09).** Jefferson pide «necesito que aparezca IDENTICO PARA AYUDAR AL PROFESOR». Esta página reemplaza a `p9-evolucion.md` y a `p10-competencias.md` y manda sobre `MASTER.md` dentro del lienzo de las tres pantallas. Fuera del lienzo, el título, la franja provisional y el botón del R-18 siguen el `MASTER.md`. Las medidas salen de las definiciones del propio `.pbix` (formato PBIR) y de las capturas al 100 % del 2026-12-09, fuera de todo repositorio, y la enmienda de la spec 011 del Back (US-180 en adelante) las justifica.
 
 ## 1. Las tres pantallas y sus páginas
@@ -56,7 +60,7 @@ Tipografía. Dentro del lienzo la familia es `Verdana, Tahoma, "DejaVu Sans", sa
 
 ## 3. Disposición
 
-P8, P9 y P10 usan todo el ancho del contenedor de `App.tsx`, de hasta 1920 px. Desde la enmienda del 2026-12-10 (ancho estable) ese contenedor y la cabecera miden lo mismo en todas las pantallas, y las demás ponen su contenido en una columna de `max-w-3xl` alineada a la izquierda (MASTER.md, «Cambio del 2026-12-10, el ancho estable de la página»). Desde 1180 px de ancho del contenedor, el lienzo es una caja con `aspect-ratio: 16 / 9` y cada visual va en posición absoluta con su caja del `.pbix` en porcentajes del lienzo de 1920 por 1080 (`left = x / 19,2 %`, `top = y / 10,8 %`, `width = w / 19,2 %` y `height = h / 10,8 %`). Por debajo de 1180 px, los visuales se apilan en una columna en el orden de lectura de las tablas, cada gráfico con un alto mínimo de 280 px y cada segmentador con su alto natural. Por debajo de 640 px, el gráfico de columnas y las barras con muchas categorías se desplazan de lado dentro de su propia región, que es enfocable, tiene nombre y nunca desplaza la página. La barra apilada al 100 % tiene un alto mínimo de 14 px por fila (8 px de barra y 6 de aire) más 24 px si lleva eje: si la caja es más baja, la región se desplaza hacia abajo y la barra no se recorta. La consulta es de contenedor (`@container`), no de la ventana, y la página no se desplaza de lado a ningún ancho.
+P8, P9 y P10 usan todo el ancho del contenedor de `App.tsx`, de hasta 1920 px. Desde la enmienda del 2026-12-10 (ancho estable) ese contenedor y la cabecera miden lo mismo en todas las pantallas, y las demás ponen su contenido en una columna de `max-w-3xl` centrada en el marco desde la spec 021 (J-162; MASTER.md, fila «Columna de lectura»). Desde 1180 px de ancho del contenedor, el lienzo es una caja con `aspect-ratio: 16 / 9` y cada visual va en posición absoluta con su caja del `.pbix` en porcentajes del lienzo de 1920 por 1080 (`left = x / 19,2 %`, `top = y / 10,8 %`, `width = w / 19,2 %` y `height = h / 10,8 %`). Por debajo de 1180 px, los visuales se apilan en una columna en el orden de lectura de las tablas, cada gráfico con un alto mínimo de 280 px y cada segmentador con su alto natural. Por debajo de 640 px, el gráfico de columnas y las barras con muchas categorías se desplazan de lado dentro de su propia región, que es enfocable, tiene nombre y nunca desplaza la página. La barra apilada al 100 % tiene un alto mínimo de 14 px por fila (8 px de barra y 6 de aire) más 24 px si lleva eje: si la caja es más baja, la región se desplaza hacia abajo y la barra no se recorta. La consulta es de contenedor (`@container`), no de la ventana, y la página no se desplaza de lado a ningún ancho.
 
 Dos cajas del `.pbix` se pisan: «CURSO» entra 27 px en la caja del PI en «Resumen Curso» y «AÑO, CICLO» entra 10 px en la del curso en «Histórico por Profesor». Con los datos de las capturas no se nota, pero con varios cursos o varios años abiertos el contenido de una tapaba el título de la otra, así que esas dos cajas terminan donde empieza la de abajo. Ninguna otra medida cambia.
 
@@ -66,8 +70,8 @@ P8 «Resumen Curso».
 | --- | --- | --- | --- | --- |
 | Segmentador jerárquico «AÑO, CICLO» | 24 | 41 | 446 | 109 |
 | Segmentador de lista «CURSO» | 24 | 160 | 426 | 81 (108 en el `.pbix`) |
-| Segmentador de mosaico «PI» | 24 | 241 | 426 | 77 |
-| Segmentador de mosaico «PROFESOR» | 24 | 346 | 426 | 387 |
+| Segmentador de mosaico «PI» | 24 | 241 | 426 | 180 (77 en el `.pbix`) |
+| Segmentador de mosaico «PROFESOR» | 24 | 449 (346 en el `.pbix`) | 426 | 284 (387 en el `.pbix`) |
 | Segmentador de mosaico «SECCIÓN» | 24 | 755 | 426 | 164 |
 | Segmentador de mosaico «Nivel» | 24 | 942 | 207 | 101 |
 | Segmentador de mosaico «Competencia» | 241 | 942 | 193 | 101 |
@@ -165,3 +169,24 @@ Con un solo periodo, el área y las líneas dibujan solo sus marcadores, como en
 - Usar los tokens `tablero-` fuera del lienzo, o los colores de la universidad dentro de él.
 - Ordenar la tabla de P8 por porcentaje o la de P10 por profesor, porque cada una sigue a su página.
 - Un tooltip como único lugar de una cifra.
+- Meter la leyenda de competencias y SO dentro del lienzo, o agrandar la caja «Competencia» para que quepa. Va debajo del lienzo y con los tokens del sistema.
+- Escribir «Sin Student Outcome asociado.» para todas las competencias cuando el Back no manda `nombre` ni `so`. Sin esas claves no hay leyenda.
+
+## Cambio del 2026-12-10, la leyenda de competencias y SO
+
+Fuera del lienzo rige `MASTER.md`. La pieza se llama **leyenda de definiciones** (definition list, `dl`) y va debajo del lienzo de P8, una sola vez, con el ancho de lectura de `max-w-3xl` y a la izquierda del marco, como las demás piezas de fuera del lienzo.
+
+| Pieza | Nombre | Regla |
+| --- | --- | --- |
+| Título | `h2` «Competencias y Student Outcomes» | `font-titulo`, `text-seccion`, semibold, `tinta`, con `aria-labelledby` en la sección. Es la glosa del SO de la pantalla |
+| Término | `dt` «G4 · Trabajo colaborativo» | Una por cada competencia que ofrece el segmentador «Competencia» en ese momento, en su orden y sin «(En blanco)». Semibold, `tinta`. Sin `nombre` en la ruta 28 se escribe solo «G4» |
+| Definición | `dd` «SO 5. Habilidad para trabajar efectivamente…» | Un `dd` por SO, un SO por renglón, en orden de número, en `tinta-suave` y `text-sm`. Un SO cuya descripción no llega se escribe solo «SO 5». Una competencia sin SO dice «Sin Student Outcome asociado.» |
+| Ausencia | Sin pieza | Si ninguna competencia de la respuesta trae `nombre` ni `so` (un Back anterior), no se escribe ni el título |
+
+Las filas siguen al segmentador: si el periodo o la carrera dejan menos competencias, la leyenda trae menos. Los pares de color son `tinta` y `tinta-suave` sobre el fondo de la página, ya medidos por `paresDeTexto`. A 375 px la leyenda ocupa el ancho de la página y no la desplaza a lo ancho.
+
+## Cambio del 2026-12-10, las cajas del PI y de PROFESOR
+
+El segmentador de botones reparte el alto de su caja entre las filas a la vista, hasta 3, con un mínimo de 24 px por fila. Con 77 de los 1080 del lienzo, la caja del PI no daba dos filas de 24 px ni a 1920 px de ancho, y un curso con 6 PI (3 columnas y 2 filas) quedaba cortado. La caja del PI pasa a 180 y da 3 filas enteras desde el lienzo más angosto, con 1180 px de contenedor; la prueba lo mide con una ventana de 1240 px. PROFESOR cede ese alto: empieza en 449, 28 por debajo del PI, como antes, y mide 284, que todavía da 3 filas de profesores a la vista. SECCIÓN sigue en 755.
+
+La prueba de navegador `e2e/p8_cajas_pi_y_profesor.spec.ts` lo comprueba a 1240, 1366 y 1920 px con 6 y con 9 PI: cada mosaico del PI cabe entero en su caja, ninguna fila queda escondida, las cajas PI, PROFESOR y SECCIÓN no se pisan y SECCIÓN no se mueve. Con las medidas anteriores fallan sus 6 primeras pruebas.

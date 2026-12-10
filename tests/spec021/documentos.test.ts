@@ -15,6 +15,7 @@ const documentos = import.meta.glob<string>(
     "../../docs/capacitacion/guia_quimica.md",
     "../../docs/01-arquitectura/frontend.md",
     "../../design-system/abet-ulima/MASTER.md",
+    "../../design-system/abet-ulima/pages/tableros.md",
   ],
   { query: "?raw", import: "default", eager: true },
 );
@@ -47,6 +48,7 @@ const DESCRIPCIONES_RETIRADAS: readonly RegExp[] = [
   /columna de (?:lectura|`max-w-3xl`)[^.|]*(?:alinead|pegad)[oa]s? (?:a la izquierda|al borde izquierdo)/i,
   /pegad[oa] al borde izquierdo/i,
   /sin `mx-auto`/,
+  /centrar la columna de lectura/i,
 ];
 
 /** Cada línea no fechada que describe una pieza retirada, con su número y la expresión que la delata. */
@@ -109,6 +111,11 @@ describe("US-245 · Las guías y los documentos describen P4 como queda", () => 
 
     expect(retiradasFueraDeLoFechado(master)).toEqual([]);
     expect(retiradasFueraDeLoFechado(frontend)).toEqual([]);
+
+    // tableros.md nombra «cuadrito» en los segmentadores de Power BI, así que de él solo se vigila la columna.
+    const tableros = leer("design-system/abet-ulima/pages/tableros.md");
+    expect(tableros, "falta tableros.md").not.toBe("");
+    expect(retiradasFueraDeLoFechado(tableros).filter((r) => /columna|borde|mx-auto/.test(r))).toEqual([]);
   });
 
   it("una línea fechada puede nombrar lo retirado y una línea común no", () => {

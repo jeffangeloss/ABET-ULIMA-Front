@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-10
-- **Rama de trabajo**: `feat/021-p4-tabla-y-pestanas`, desde `develop` d591e32 (PR #101), en la copia `wt/front-021`
+- **Rama de trabajo**: `feat/021-p4-tabla-y-pestanas`, desde `develop` d591e32 (PR #101), con `develop` c1e7527 (PR #102) fusionado el 2026-12-10 16:42, en la copia `wt/front-021`
 - **Versión publicada**: 0.10.1, con el tag `v0.10.1` en `main` (dc9a644), en Production desde el 2026-12-10 a las 15:00 (Lima), con el Back 0.10.0 (24c355f) en Production desde las 14:35.
-- **Último cambio**: P4 con la tabla sola, qué mide cada PI, una pestaña por PI con su estado y sus cifras, y la columna centrada (T251 a T258 de la spec 021 del Back, entrada del 2026-12-10 16:35). Antes: las guías, `frontend.md`, el MASTER.md y `tests/spec021/documentos.test.ts` (resto de T233).
-- **En curso**: la spec 021 del Back en P4, con la descripción del PI, la tabla de niveles sola, una pestaña por PI con su estado y sus cifras, y la columna centrada (T233 y T250 a T259).
-- **Siguiente paso**: el PR de la rama a `develop` sin fusionar, para la vista previa de Vercel; la revisión de Jefferson con Claudia; recién después el merge y Production (AD-326 del Back). El humo con la API local queda para la publicación.
+- **Último cambio**: `develop` c1e7527 fusionado en la rama, con la leyenda y las cajas de P8 del PR #102 (entrada del 2026-12-10 16:42). Antes: P4 con la tabla sola, qué mide cada PI, una pestaña por PI con su estado y sus cifras, y la columna centrada (T251 a T258, entrada del 2026-12-10 16:35).
+- **En curso**: el PR #103 espera la revisión de Jefferson con Claudia en su vista previa (AD-326 del Back); la sesión de P8 publica la 0.11.0 (Back #122 y Front #104) sin la spec 021, y nada de la 021 entra a `develop` hasta que esté en Production.
+- **Siguiente paso**: la revisión de Jefferson con Claudia en la vista previa del PR #103; el merge del #103 solo después de esa revisión y de que la 0.11.0 esté en Production, y luego la publicación de la 021 en Production (AD-326 del Back). El humo con la API local queda para la publicación. Quedan sin medir P6 entre 391 y 639 px y P2 con secciones sin carga, con rechazo o sin plan.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.10.0, con el tag `v0.10.0` en `main`, 24c355f; el cierre de la spec 020 va en su `docs/020-cierre`).
 
@@ -36,6 +36,36 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-10 16:49 (Lima) · feat/021-p4-tabla-y-pestanas · develop con el PR #102 fusionado en la rama de la spec 021
+- Quién: Claude Code (Opus 5.5) hizo la fusión. Tres agentes la revisaron, cada uno con una lente distinta (textos de MEMORIA y del MASTER contra los dos padres, código fusionado solo, y P8 frente a la columna centrada), y otro agente intentó refutar cada hallazgo. Los cinco que se sostuvieron están en «Correcciones»; Claude Code los comprobó con `git show` y `grep` antes de corregirlos.
+- Qué cambió: `git merge origin/develop` (c1e7527) trae a la rama la leyenda «Competencias y Student Outcomes» y las cajas del PI y de PROFESOR de P8 (PR #102). Hubo dos choques. En el MASTER.md quedan las dos notas fechadas, la de la spec 021 y la de la leyenda de P8. En este archivo, «Punto actual» sigue con la spec 021 y el registro guarda las seis entradas de las dos ramas en orden de hora. `frontend.md`, `contrato.md` y `e2e/api_simulada.ts` se fusionaron solos.
+- Por qué: la sesión de P8 avisó que el PR #102 entró a `develop` y que el #103 iba a chocar en MEMORIA.md, CHANGELOG.md, `ResumenCurso.tsx` y `e2e/api_simulada.ts`.
+- Lo que debe hacer, cómo se probó: `npm run build` y `npx tsc --noEmit` sin errores; `npx vitest run`, 91 archivos, 1182 aprobadas y 1 pendiente; `npx playwright test --project=otros`, 126 aprobadas y 6 omitidas. Las 3 que fallan (`humo_quimica`, `humo_tablero` y `humo_zip`) piden la API local y el archivo de claves («falta ABET_CLAVES_ARCHIVO»), como antes de la fusión.
+- Lo que no debe hacer, cómo se probó: ninguna entrada del registro se pierde ni se repite (un guion contó las 203 entradas de cada lado en el resultado, una vez cada una), y ningún marcador de choque queda en el árbol (la búsqueda de marcadores con `git grep` sale vacía). `tests/spec021/documentos.test.ts` lee ahora también `pages/tableros.md` y prohíbe «centrar la columna de lectura» en una línea sin fecha; con cada frase vieja devuelta a su archivo la prueba falla, y con las corregidas pasan sus 4 casos.
+- Correcciones: «Siguiente paso» pedía abrir un PR que ya es el #103 y había perdido el pendiente de medir P6 y P2, que vuelve; esta entrada no traía las cifras de las pruebas; `pages/tableros.md` decía que la columna de las demás pantallas va alineada a la izquierda, y el MASTER.md prohibía centrarla en «Lo que no se hace», las dos cosas contrarias a J-162.
+- Cómo se reporta: este registro y el PR #103.
+- Pendiente y siguiente paso: la revisión de Jefferson con Claudia; el merge del #103 solo después de que la 0.11.0 esté en Production y de esa revisión.
+
+### 2026-12-10 16:38 (Lima) · feat/so-y-competencias · La leyenda de P8 ordena las carreras con localeCompare
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: en `leyendaDeCompetencias()` de `src/servicios/tablero_vistas.ts`, las carreras se ordenan con `localeCompare(b, "es")` en vez de `.sort()` sin comparador. En `tests/tablero/leyenda_de_competencias.test.tsx`, el caso de dos carreras recibe IND antes que AMB.
+- Por qué: SonarCloud reprobó el PR #102 con «D Reliability Rating on New Code» por un único hallazgo, la regla typescript:S2871 en esa línea (leído en `api/issues/search` del proyecto público).
+- Lo que debe hacer, cómo se probó: `npx vitest run tests/tablero/leyenda_de_competencias.test.tsx`, 9 pasan; `npx vitest run tests/tablero`, 222 pasan; `npx tsc --noEmit` sin errores.
+- Lo que no debe hacer, cómo se probó: sin ordenar (`slice()` en lugar del `sort`) la prueba de dos carreras falla (1 de 9), porque la entrada trae IND primero; con `localeCompare` vuelve a pasar.
+- Correcciones: la prueba anterior traía AMB primero y no distinguía si la leyenda ordenaba o solo seguía el orden de llegada.
+- Cómo se reporta: PR #102 hacia develop y esta entrada.
+- Pendiente y siguiente paso: que SonarCloud vuelva a analizar el PR #102, fusionarlo y publicar la 0.11.0.
+
+### 2026-12-10 16:37 (Lima) · feat/so-y-competencias · P8 con la caja del PI más alta y la de PROFESOR más baja
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: en `src/pantallas/ResumenCurso.tsx`, `POS.pi` pasa de 77 a 180 de alto y `POS.profesor` empieza en 449 y mide 284 (antes 346 y 387); las dos terminan en 733, así que SECCIÓN y las demás cajas no se mueven. `e2e/api_simulada.ts` acepta la opción `tablero` para la ruta 28. Prueba nueva `e2e/p8_cajas_pi_y_profesor.spec.ts`. Tabla de medidas, nota y sección nueva en `design-system/abet-ulima/pages/tableros.md`, y línea en `CHANGELOG.md`.
+- Por qué: Jefferson, con una captura de P8: «PI se ve comprimido y profesor muy grande». Con 6 PI (3 columnas y 2 filas) la caja de 77 no daba dos filas de 24 px y cortaba la segunda; PROFESOR, con un solo profesor, daba un mosaico de casi 400 de alto. Enmienda del 2026-12-10 de la spec 011, P8 (US-180).
+- Lo que debe hacer, cómo se probó: `npx playwright test e2e/p8_cajas_pi_y_profesor.spec.ts --project otros`, 9 pasan: a 1240, 1366 y 1920 px, con 6 y con 9 PI, cada mosaico del PI cabe entero en su caja, mide al menos 24 px y la rejilla no esconde filas; las cajas PI, PROFESOR y SECCIÓN no se pisan y SECCIÓN sigue en 755. Capturas a 1240, 1366 y 1920 revisadas a ojo, fuera del repositorio. `npx tsc --noEmit` sin errores, `npx vitest run` 87 archivos y 1182 pruebas pasan, `npm run build` sin errores, y `npx playwright test --project otros` da 121 pasan, 6 omitidas y 3 fallan solo por `falta ABET_CLAVES_ARCHIVO` (humos que piden la API local).
+- Lo que no debe hacer, cómo se probó: con las medidas anteriores (77 y 346/387) las 6 pruebas de 1366 y 1920 px fallaron antes del cambio (mosaicos fuera de la caja y PROFESOR de 0,358 del lienzo). A 1220 px el lienzo ya se apila y la prueba no aplica (probado y descartado: «el lienzo es el fijo de 16:9» recibe `static`).
+- Correcciones: la propuesta inicial de 145 de alto daba 3 filas solo a 1920 px; a 1180 px de contenedor 3 filas piden unos 110 px (21,5 del título y 88 de la rejilla), así que el PI quedó en 180.
+- Cómo se reporta: PR #102 hacia develop, `CHANGELOG.md` en «Sin publicar», esta entrada.
+- Pendiente y siguiente paso: fusionar el PR #102 cuando pase la CI y publicar la 0.11.0.
 
 ### 2026-12-10 16:35 (Lima) · feat/021-p4-tabla-y-pestanas · P4 con la tabla sola, una pestaña por PI con sus cifras y la columna centrada
 - Quién: codex-p4-021 (Codex gpt-6.2-sol, esfuerzo alto) escribió T251 a T256 y T258 (`ResultadoCarga.tsx`, `ComoVaSuSeccion.tsx`, `AnalisisPorIndicador.tsx`, `tipos.ts`, `meta.ts`, `mejora.ts`, el borrado de `TarjetaDeLaMeta.tsx`, `tests/spec021/`, `e2e/p4_pestanas.spec.ts`, la carga 9 de `e2e/api_simulada.ts` y las pruebas de las specs 005, 014, 015, 017 y 020). opencode-centrado-021 (OpenCode DeepSeek gratis) dejó T257 en `App.tsx`, `Ingreso.tsx`, `ActivarCuenta.tsx`, `tests/ancho_estable.test.tsx`, `tests/spec021/columna_centrada.test.tsx` y `e2e/ancho_estable.spec.ts` y se detuvo sin informe al acabarse su cupo. review-codex-p4-021 (Copilot gpt-6-luna, solo lectura) revisó a codex: build y Vitest bien, el selector de `e2e/p4_pestanas.spec.ts:70` demasiado amplio y la entrada de MEMORIA faltante. Claude Code (Opus 5.5) terminó T257, corrigió lo de abajo, revisó a mano el guardado al cambiar de pestaña y el teclado, y cruzó los títulos.
@@ -66,6 +96,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: ninguna.
 - Cómo se reporta: este registro y el PR de `feat/021-p4-tabla-y-pestanas` hacia `develop`, que se abre con el código de P4.
 - Pendiente y siguiente paso: el resto de T233 (guías, arquitectura y MASTER.md) y T250 a T259.
+
+### 2026-12-10 15:55 (Lima) · feat/so-y-competencias · P8 con la leyenda de competencias y Student Outcomes
+- Quién: Claude Code (Sonnet 5.5) como implementador del líder, sin subagentes. Cambio de alcance del líder: Jefferson eligió «Solo la tabla (Claudia)» para P4, que lleva la spec 021 de otra sesión, así que esta rama trae solo P8 (se rehízo con `git reset --soft origin/develop`).
+- Qué cambió: `servicios/tablero.ts` suma `nombre?` y `so?` a la competencia de una fila y `so_descripcion?` a la fila; `servicios/tablero_vistas.ts`, `leyendaDeCompetencias()`; `pantallas/ResumenCurso.tsx`, la leyenda `dl` «Competencias y Student Outcomes» debajo del lienzo. Documentos: `docs/03-api/contrato.md` (17.2), `docs/01-arquitectura/frontend.md` (nota de P8), `design-system/abet-ulima/MASTER.md` (nota de P8), `pages/tableros.md` (leyenda) y `CHANGELOG.md`. Sin tokens ni colores nuevos.
+- Por qué: pedido de Jefferson del 2026-12-10, «Especificar a los coordinadores tanto de los G4 y de los outcomes», como enmienda de la spec 011.
+- Lo que debe hacer, cómo se probó: `tests/tablero/leyenda_de_competencias.test.tsx` (8) prueba G4 → SO 5, G8 → SO 4, G2 sin SO, varios SO por renglón, «SO 5» sin descripción, solo «G4» sin nombre, la leyenda fuera del lienzo con la caja de 193 por 101 intacta y que sigue al segmentador. Resultado completo en el informe del cambio.
+- Lo que no debe hacer, cómo se probó: con un Back sin `nombre` ni `so` P8 no escribe la leyenda ni «Sin Student Outcome asociado.», y «(En blanco)» no entra a la leyenda.
+- Correcciones: se quitó de la rama todo lo de P4 (tarjetas por SO, `LogrosPorSo.tsx`, clave `so` de la ruta 13), que queda como en `develop`. El líder (Opus 5.5) revisó el diff y corrigió tres textos que citaban «las specs 015 y 011» (`ResumenCurso.tsx`, `tablero.ts` y `pages/tableros.md`) y el comentario que llamaba a G4 «grupo de la coordinación», cuando es una competencia genérica. Después, el revisor opencode-1 (OpenCode DeepSeek, solo lectura; informe en `ABET_SIS_MED/notas_version_040/revision_so/informes/`) avisó que la leyenda unía competencias y descripciones de SO solo por código y número; con alcance CURSO la ruta 28 mezcla carreras con catálogos distintos. `leyendaDeCompetencias()` agrupa ahora por carrera y, si hay más de una, el rótulo la dice («G4 · Trabajo colaborativo (AMB)»); una prueba nueva con AMB e IND (mismo G4 con otro nombre y SO 6 con otra descripción) lo fija, y `npx vitest run tests/tablero/leyenda_de_competencias.test.tsx` da 9 de 9.
+- Cómo se reporta: este registro, el CHANGELOG en «Sin publicar» y, cuando Jefferson lo pida, el PR hacia `develop`. Sin empujar ni cambiar la versión.
+- Pendiente y siguiente paso: el Back debe mandar `nombre`, `so` y `so_descripcion` en la ruta 28. Sin verificar contra un Back real.
 
 ### 2026-12-10 15:35 (Lima) · fix/esqueleto-p2 · Esqueleto de P2 entre 391 y 639 px
 - Quién: Claude Code (Opus 5.5), sesión del esqueleto de P2, abierta por la sesión de la spec 020. El revisor opencode-1 (OpenCode DeepSeek, solo lectura) corrió Vitest y los 7 casos de P2, no halló defectos y dejó dos avisos de cobertura, que se comprobaron con mutantes antes de aceptarlos. Una revisión de Copilot se detuvo al arrancar, sin resultado, porque la de opencode-1 ya había terminado.

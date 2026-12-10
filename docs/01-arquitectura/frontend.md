@@ -640,6 +640,8 @@ Los ocho escenarios `@delegado_a_vitest` de US-112 se prueban con Vitest y la AP
 4. **Las decisiones de la carrera.** D-61, D-62, D-63, D-64 y D-65 siguen con su valor provisional (sección 18.4 del contrato).
 5. **La navegación por fragmento.** `#/avance` sigue esperando a US-52 de la spec 005, como en la sección 12.6.
 
+> **Cambio del 2026-12-10 (enmienda de la spec 011, P8).** P8 suma la leyenda «Competencias y Student Outcomes» debajo del lienzo, con la lista de definiciones de `pantallas/ResumenCurso.tsx` y `leyendaDeCompetencias()` de `servicios/tablero_vistas.ts`. Las claves nuevas de la ruta 28 son opcionales (contrato, sección 17.2), y sin ellas P8 no la escribe.
+
 ## 16. Spec 015, cuántos alumnos le faltaron a la sección para la meta
 
 > **Cambio del 2026-12-10 (spec 021, J-161).** P4 deja de dibujar una tarjeta por PI con su rejilla de cuadritos y la leyenda de la rejilla, y `componentes/TarjetaDeLaMeta.tsx` se borra. La frase de alumnos y la nota de los alumnos sin evidencia pasan a las cifras de cada PI en «Análisis por indicador» (sección 20), y lo demás de esta sección sigue vigente.
