@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-09
-- **Rama de trabajo**: `feat/011-historico-y-competencias`, al día con `develop` (c918368) desde el 2026-12-09, en la copia `wt/front-011`, con el PR borrador #69
+- **Rama de trabajo**: `chore/version-0.8.0`, desde `develop`, en la copia `wt/front-version-080`
 - **Versión publicada**: 0.7.0, con el tag `v0.7.0` en `main` (4139ed4), en Production desde el 2026-12-09 a las 17:31 (Lima), con el Back 0.7.0 (b673c76).
-- **Último cambio**: la sección 17.2 del contrato precisa que una carrera fuera del alcance deja vacías `secciones` y `filas`, no `carreras` (revisión de Copilot). Antes: P8, P9 y P10 idénticas al tablero de Power BI sobre la ruta 28.
+- **Último cambio**: el número de versión 0.8.0, con la spec 011 enmendada (P8, P9 y P10 idénticas al tablero de Power BI).
 - **En curso**: el pedido de Jefferson del 2026-12-09, que P8, P9 y P10 se vean idénticas a las tres páginas del tablero de Power BI de Stefanny, con la spec 011 enmendada en el Back.
-- **Siguiente paso**: el PR #69 listo para revisión, con la revisión de copilot sobre la rama empujada, la fusión junto con el PR #89 del Back y la versión 0.8.0.
+- **Siguiente paso**: la fusión de este PR, el PR de `develop` a `main` «Versión 0.8.0», el tag `v0.8.0` y la comprobación de Production. Sale a `main` después del Back 0.8.0, porque P8, P9 y P10 llaman a la ruta 28.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.7.0, con el tag `v0.7.0` en `main`, b673c76).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-09 19:50 (Lima) · chore/version-0.8.0 · Número de versión 0.8.0
+- Quién: Claude Code (Opus), sesión del tablero idéntico de P8, P9 y P10, sin subagentes en este paso.
+- Qué cambió: `VERSION` pasa a 0.8.0 y `CHANGELOG.md` abre «[0.8.0] - 2026-12-09» con P8, P9 y P10 idénticas al tablero de Power BI (PR #69). No cambia código.
+- Por qué: publicar en Production el pedido de Jefferson del 2026-12-09, que P8, P9 y P10 se vean idénticas al tablero de Power BI de Stefanny.
+- Lo que debe hacer, cómo se probó: el guion del cambio exige un solo 0.7.0 en cada archivo que toca y una sección 0.8.0 con cambios; la CI del PR corre la suite completa.
+- Lo que no debe hacer, cómo se probó: ningún archivo fuera del número de versión, `CHANGELOG.md` y `MEMORIA.md` cambia (`git diff --stat`).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de la versión hacia `develop`.
+- Pendiente y siguiente paso: la versión 0.8.0 en `main` con el tag `v0.8.0` y la comprobación de Production.
 
 ### 2026-12-09 19:47 (Lima) · feat/011-historico-y-competencias · La carrera fuera del alcance, sin ambigüedad
 - Quién: Claude Code (Opus), con la revisión externa de Copilot (solo lectura, por `gh`) sobre los PR #69 del Front y #89 del Back, que dejó un solo hallazgo, de severidad baja.
