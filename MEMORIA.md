@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-10
-- **Rama de trabajo**: `chore/version-0.11.0`, desde `origin/develop` con la leyenda y las cajas de P8 (PR #102, c1e7527), en la copia `wt/front-version`
-- **Versión publicada**: 0.10.1, con el tag `v0.10.1` en `main` (dc9a644), en Production desde el 2026-12-10 a las 15:00 (Lima), con el Back 0.10.0 (24c355f) en Production desde las 14:35.
-- **Último cambio**: el número de versión 0.11.0 (entrada del 2026-12-10 16:41). Antes: el orden de las carreras de la leyenda de P8 por SonarCloud (entrada del 2026-12-10 16:38) y las cajas del PI y de PROFESOR de P8 (entrada del 2026-12-10 16:37), que entraron a `develop` con el PR #102.
-- **En curso**: la 0.11.0 del Back (PR #122) y del Front hacia `main` y Production, el Back primero. P4 «Solo la tabla (Claudia)» lo lleva la spec 021 de otra sesión (PR #103), que espera la revisión de Jefferson con Claudia.
-- **Siguiente paso**: la 0.11.0 en `main` con el tag `v0.11.0` y la comprobación de Production. Quedan sin medir P6 entre 391 y 639 px y P2 con secciones sin carga, con rechazo o sin plan.
+- **Rama de trabajo**: `docs/0110-production`, desde `origin/develop` con la 0.11.0 (b6aae4b), en la copia `wt/front-version`
+- **Versión publicada**: 0.11.0, con el tag `v0.11.0` en `main` (702c810, PR #105), en Production desde el 2026-12-10 a las 17:16 (Lima), con el Back 0.11.0 (9d2720e) en Production desde las 17:15.
+- **Último cambio**: la 0.11.0 en Production (entrada del 2026-12-10 17:17). Antes: el número de versión 0.11.0 (entrada del 2026-12-10 16:41), el orden de las carreras de la leyenda de P8 (entrada del 2026-12-10 16:38) y las cajas del PI y de PROFESOR de P8 (entrada del 2026-12-10 16:37).
+- **En curso**: P4 «Solo la tabla (Claudia)» de la spec 021 de otra sesión (PR #103), que espera la revisión de Jefferson con Claudia en su vista previa (AD-326).
+- **Siguiente paso**: quedan sin medir P6 entre 391 y 639 px y P2 con secciones sin carga, con rechazo o sin plan.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.10.0, con el tag `v0.10.0` en `main`, 24c355f; el cierre de la spec 020 va en su `docs/020-cierre`).
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.11.0, con el tag `v0.11.0` en `main`, 9d2720e).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-10 17:17 (Lima) · docs/0110-production · La 0.11.0 en Production
+- Quién: Claude Code (Opus 5.5), sesión de la leyenda de P8, sin subagentes.
+- Qué cambió: «Punto actual» de este archivo. La 0.11.0 llegó a `main` con el PR #105 (702c810, tag `v0.11.0`) y a Production a las 17:16, después del Back (PR #124, 9d2720e, 17:15). Trae la leyenda «Competencias y Student Outcomes» de P8, las cajas del PI y de PROFESOR y el esqueleto de P2 entre 391 y 639 px.
+- Por qué: pedidos de Jefferson del 2026-12-10 para P8, «Especificar a los coodinadores tanto de los G4 y de los outcomes» y «PI se ve comprimido y profesor muy grande».
+- Lo que debe hacer, cómo se probó: `herramientas_neon/fusionar_version.sh` comprobó cada PR en MERGED y `main` igual al merge antes de crear el tag; `esperar_production.sh` dio READY con el sha de `main` en los dos alias (Back a las 17:15, Front a las 17:16); `comprobar_produccion_sin_claves.sh "Competencias y Student Outcomes"` salió con 0 (alias en `main`, 401 de `/api/cargas` sin cookie directo y por el Front, el texto de la leyenda en el JS publicado, 410 de la activación y las cabeceras); `/api/tablero` sin cookie da 401 directo y por el Front; el JS publicado trae `y:241,w:426,h:180` y `y:449,w:426,h:284` y no las medidas de antes.
+- Lo que no debe hacer, cómo se probó: el código de la spec 021 (Back #121 y Front #103) no entra; develop no cambió entre la apertura y la fusión de los PR a `main` (`gh api repos/<r>/branches/develop` antes de fusionar). La sesión de la 021 esperó la publicación para fusionar.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada, los tags `v0.11.0` y el aviso a la sesión de la spec 021.
+- Pendiente y siguiente paso: ninguno de esta versión.
 
 ### 2026-12-10 16:41 (Lima) · chore/version-0.11.0 · Número de versión 0.11.0
 - Quién: Claude Code (Opus 5.5), sesión de la leyenda de P8, sin subagentes.
