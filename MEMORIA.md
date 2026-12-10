@@ -13,10 +13,10 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-10
-- **Rama de trabajo**: `feat/p1-tarjeta-de-ingreso`, desde `origin/develop` (390127e), en la copia `wt/front-ingreso`
+- **Rama de trabajo**: `feat/p1-tarjeta-de-ingreso`, desde `origin/develop` (390127e) y al día con `develop` 56bc584 (PR #108), en la copia `wt/front-ingreso`
 - **Versión publicada**: 0.11.0, con el tag `v0.11.0` en `main` (702c810, PR #105), en Production desde el 2026-12-10 a las 17:16 (Lima), con el Back 0.11.0 (9d2720e) en Production desde las 17:15.
-- **Último cambio**: P1 en una tarjeta centrada, como el ingreso de IQBF (entrada del 2026-12-10 18:05, spec 014, US-288). Antes: la 0.11.0 en Production (entrada del 2026-12-10 17:17), el número de versión 0.11.0 (entrada del 2026-12-10 16:41), el orden de las carreras de la leyenda de P8 (entrada del 2026-12-10 16:38) y las cajas del PI y de PROFESOR de P8 (entrada del 2026-12-10 16:37).
-- **En curso**: P4 «Solo la tabla (Claudia)» de la spec 021 de otra sesión (PR #103), que espera la revisión de Jefferson con Claudia en su vista previa (AD-326). Ese PR choca con este cambio en `src/pantallas/Ingreso.tsx` y en el `className` del `main` de `src/App.tsx`, y su sesión está avisada.
+- **Último cambio**: `develop` con la sección 13.2 del contrato fusionado en la rama de P1 (entrada del 2026-12-10 18:16). Antes: P1 en una tarjeta centrada, como el ingreso de IQBF (entrada del 2026-12-10 18:05, spec 014, US-288), la sección 13.2 del contrato con `descripcion_pi` (entrada del 2026-12-10 18:06) y la 0.11.0 en Production (entrada del 2026-12-10 17:17).
+- **En curso**: P4 «Solo la tabla (Claudia)» de la spec 021 (PR #103), que espera la revisión de Jefferson con Claudia en su vista previa (AD-326 del Back); hasta entonces el Front de `develop` no lee `descripcion_pi` y la ignora. El PR #103 choca con P1 en `src/pantallas/Ingreso.tsx`, en el `className` del `main` de `src/App.tsx` y en filas del MASTER.md, y su sesión está avisada.
 - **Siguiente paso**: P1 nuevo llega a Production solo cuando Jefferson pida la versión. Quedan sin medir P6 entre 391 y 639 px y P2 con secciones sin carga, con rechazo o sin plan.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.11.0, con el tag `v0.11.0` en `main`, 9d2720e).
@@ -36,6 +36,26 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-10 18:16 (Lima) · feat/p1-tarjeta-de-ingreso · develop con la sección 13.2 del contrato fusionado en la rama de P1
+- Quién: Claude Code (Opus 5.5), la sesión de P1, sin subagentes.
+- Qué cambió: la rama trae `develop` 56bc584 (PR #108, `docs/03-api/contrato.md`). Solo chocó este archivo: «Punto actual» junta la rama de P1 con el «En curso» de `develop`, y las entradas quedan por hora (esta, 18:06 de la spec 021 y 18:05 de P1).
+- Por qué: el PR #107 quedó en DIRTY cuando entró el #108, y la CI del Back #126 necesitaba ese contrato en el `develop` del Front.
+- Lo que debe hacer, cómo se probó: después de la fusión, `npx vitest run` da 88 archivos y 1188 pruebas que pasan, y `PUERTO_VISUAL=5199 npx playwright test p1_tarjeta_de_ingreso identidad_ulima --project=otros` da 19 que pasan.
+- Lo que no debe hacer, cómo se probó: `git diff --name-only HEAD...origin/develop` antes de fusionar mostró solo `MEMORIA.md` y `docs/03-api/contrato.md`; `src/`, `tests/` y `e2e/` no cambian con la fusión.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada y el PR #107.
+- Pendiente y siguiente paso: fusionar el #107 cuando su CI pase y el Back #126 cuando la suya vuelva a verde.
+
+### 2026-12-10 18:06 (Lima) · docs/021-contrato-13-2 · La sección 13.2 del contrato con qué mide cada PI
+- Quién: Claude Code (Opus 5.5), la sesión de la spec 021. La sesión de P8 halló la falla en la CI de `develop` del Back y propuso este PR chico.
+- Qué cambió: `docs/03-api/contrato.md` lleva la nota fechada de la spec 021, la fila 13 de las dos tablas con «qué mide el PI», el ejemplo 13.2 con `descripcion_pi` en sus tres indicadores y la regla de las claves con la clave nueva. Es el mismo texto del contrato del PR #103, línea por línea, así que el #103 no chocará en ese archivo. No cambia ninguna pantalla ni ningún archivo de `src/`.
+- Por qué: el PR #121 del Back (BR-MEJORA-26) entró a `develop` a las 17:49 y la CI del Back compara las claves de la ruta 13 con el ejemplo 13.2 del contrato del Front. Clona la rama del Front con el mismo nombre o, si no existe, `develop`, y el contrato de `develop` tenía 19 claves. La CI del push a `develop` del Back (corrida 48666294591) falló en 2 pruebas, «las claves no son las de la sección 13.2», y fallaría cualquier PR del Back. AD-324 del Back deja salir antes al Back porque el Front trata la clave como opcional, pero no previó que la CI del Back lee el contrato de `develop` del Front.
+- Lo que debe hacer, cómo se probó: `npm run build` y `npx tsc --noEmit -p .` sin errores; `npx vitest run`, 87 archivos, 1182 aprobadas y 1 pendiente en tres corridas seguidas. La primera corrida, justo después de `npm ci`, dio 1 falla que no se repitió, y su nombre no quedó guardado. La prueba que importa es la del Back: su CI sobre `develop` debe volver a dar las claves de 13.2 iguales a las de la ruta 13.
+- Lo que no debe hacer, cómo se probó: `git diff --stat` del PR muestra solo `docs/03-api/contrato.md` y este archivo, sin cambios en `src/`, `tests/` ni `e2e/`; el contrato es idéntico al de `feat/021-p4-tabla-y-pestanas` (`diff` sin salida).
+- Correcciones: el merge del PR #121 dejó en rojo `develop` del Back, error mío, de la sesión de la spec 021. Este PR lo arregla sin esperar la revisión del #103.
+- Cómo se reporta: este registro, el PR de `docs/021-contrato-13-2` y el aviso a la sesión de P8, que espera el verde para su PR #125 del Back.
+- Pendiente y siguiente paso: relanzar la CI de `develop` del Back y comprobar el verde; la revisión del PR #103 con Claudia sigue igual.
 
 ### 2026-12-10 18:05 (Lima) · feat/p1-tarjeta-de-ingreso · P1 en una tarjeta centrada, como el ingreso de IQBF
 - Quién: Claude Code (Opus 5.5), sesión abierta por la sesión principal de Jefferson, sin subagentes. Antes de la pantalla se siguieron `ui-con-nombre` y `ui-ux-pro-max` (dominio `ux`: *Password Visibility*, *Never Block Paste* y *Accessible Authentication*).
