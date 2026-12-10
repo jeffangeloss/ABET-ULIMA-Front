@@ -240,3 +240,14 @@
     }
   }
 }
+
+/*
+ * Arreglo del 2026-12-10 del Esqueleto de P2 (hallazgo O2 de la spec 020). Una reserva del esqueleto pone el texto de la tarjeta
+ * real como contenido generado desde data-texto, con `invisible`, así que ocupa lo mismo que ese texto y lo parte en los mismos
+ * anchos con cualquier fuente, sin un nodo de texto que oiga el lector de pantalla o que encuentre la búsqueda de la página.
+ */
+@layer components {
+  .esqueleto-texto::before {
+    content: attr(data-texto);
+  }
+}
