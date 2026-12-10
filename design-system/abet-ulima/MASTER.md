@@ -1,5 +1,7 @@
 # Sistema de diseño de ABET-ULIMA-Front
 
+> **Cambio del 2026-12-10 (enmienda de la spec 014, US-288).** P1 pasa a una tarjeta centrada, como el ingreso de IQBF que mandó Jefferson («cambia el login, por algo así»), sin la cabecera común ni el borde naranja de la página. Se agregan la sección «Cambio del 2026-12-10, P1 como el ingreso de IQBF», una excepción en «el ancho estable de la página» y dos reglas a «Lo que no se hace». No se agrega ningún token, ningún color ni ninguna clase nueva de `estilos.ts`; la franja de la tarjeta usa `marca` sobre blanco, como el borde de la página.
+
 > **Cambio del 2026-12-10 (enmienda de la spec 011, P8).** P8 suma, fuera del lienzo y debajo de él, la leyenda «Competencias y Student Outcomes» (`pages/tableros.md`, sección «Cambio del 2026-12-10, la leyenda de competencias y SO»), que sigue este archivo fuera del lienzo. No se agrega ningún token, ningún color ni ninguna clase nueva de `estilos.ts`.
 
 > **Cambio del 2026-12-10 (arreglo del Esqueleto de P2, hallazgo O2 de la spec 020).** La tarjeta del profesor deja de partir el título, el paso 1, el paso 2 y lo que falta en anchos distintos entre 393 y 589 px, y el esqueleto partía todo junto en 640 px, así que quedaba hasta 116 px más alto. Desde este cambio esas piezas del esqueleto de P2 toman su alto de su propio texto, invisible, con la clase `esqueleto-texto` de `src/index.css`, y las barras de siempre se recortan a ese alto. Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`, regla *Content Jumping*). No se agrega ningún token, ningún color ni ninguna clase nueva de `estilos.ts`.
@@ -137,7 +139,7 @@ Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`, con una
 
 | Pieza | Nombre | Regla |
 | --- | --- | --- |
-| Distribución | Single column con la tarjeta pegada a la izquierda, `max-w-sm` como P1 | Título y tarjeta en una sola columna, sin split screen ni ilustración al lado. A 1100 px la tarjeta mide lo mismo que la de P1 y queda alineada con el título. A 375 px ocupa el ancho de la página y no se desplaza a lo ancho |
+| Distribución | Single column con la tarjeta pegada a la izquierda, `max-w-sm`, el ancho que tenía P1 hasta el 2026-12-10 | Título y tarjeta en una sola columna, sin split screen ni ilustración al lado. A 1100 px la tarjeta mide `max-w-sm` y queda alineada con el título. A 375 px ocupa el ancho de la página y no se desplaza a lo ancho |
 | Tarjeta del formulario | Form card, `tarjeta` de `estilos.ts`, con `space-y-4` | Una por pantalla, con una sola acción principal. Los seis estados (comprobando, vigente, no sirve, error de red, sin token y activando) usan esta misma tarjeta, para que nada salte de sitio al pasar de uno a otro |
 | Cuenta del enlace | Read-only field, texto y no campo, con la leyenda «Cuenta» en `text-sm` y `font-semibold` y el correo en `tinta` con `break-all` | El correo no se edita ni se pide, y un `input` deshabilitado se leería como un campo roto. `break-all` evita el desborde de un correo largo a 375 px. Sin rótulo de «ya tenía contraseña», porque la pantalla es la misma con o sin contraseña anterior |
 | Campos de contraseña | Password field, «Contraseña nueva» y «Repita la contraseña», con su rótulo visible encima y la clase `campo` | `type="password"`, `autoComplete="new-password"` en los dos para que el gestor de contraseñas ofrezca guardar la nueva y no rellene la vieja, y `required`. Sin texto de ayuda con el largo, porque el Front no valida el largo ni el correo y D-86 cambia en un solo lugar, el Back. Sin botón de «mostrar contraseña», porque pediría un icono o un control nuevo y el campo de repetición ya cubre el error de tecleo |
@@ -150,7 +152,7 @@ Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`, con una
 
 Foco. Al abrir, el foco va al `h1` «Activar cuenta» y no se mueve cuando el estado pasa de «Comprobando» a «Vigente». Tras un 422 o dos contraseñas distintas, va a «Contraseña nueva». Tras un 410 de la ruta 27 o un «Intentar de nuevo» que funciona, va al `h1`, porque el botón que tenía el foco desaparece. El orden de Tab en el estado vigente es «Contraseña nueva», «Repita la contraseña» y «Activar cuenta», y `focus-visible` usa el anillo `foco` de `campo` y de `boton`.
 
-A 375 px la tarjeta y el título se apilan, los dos campos y el botón ocupan el ancho de la tarjeta, el correo parte la línea donde haga falta y la página no se desplaza a lo ancho. A 1100 px la tarjeta no se estira, queda a la izquierda con el ancho de la de P1 y deja el resto de la página vacía, sin columna de relleno.
+A 375 px la tarjeta y el título se apilan, los dos campos y el botón ocupan el ancho de la tarjeta, el correo parte la línea donde haga falta y la página no se desplaza a lo ancho. A 1100 px la tarjeta no se estira, queda a la izquierda con `max-w-sm` y deja el resto de la página vacía, sin columna de relleno. Desde el 2026-12-10 P1 es una tarjeta centrada (US-288) y P11 no cambia.
 
 ### Cambio del 2026-12-10, el Esqueleto de las pantallas de lista (spec 019)
 
@@ -191,10 +193,26 @@ Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`, regla *
 
 | Pieza | Nombre | Regla |
 | --- | --- | --- |
-| Marco de la página | App shell de ancho fijo | La cabecera (logo, cuenta, menú y periodo) y el contenedor de `App.tsx` miden hasta 1920 px, con `mx-auto` y `px-pagina`, en todas las pantallas, con sesión, sin sesión, mientras la sesión se resuelve y en P11. El logo, el menú y el título quedan en el mismo lugar al pasar de una pantalla a otra |
-| Columna de lectura | Single column alineada a la izquierda | P1, P2 a P7 y P11 ponen su contenido en un `main` de `max-w-3xl` sin `mx-auto`, pegado al borde izquierdo del marco y a la altura del logo. P8, P9 y P10 usan todo el ancho del marco para su lienzo, con las reglas de `pages/tableros.md` |
+| Marco de la página | App shell de ancho fijo | La cabecera (logo, cuenta, menú y periodo) y el contenedor de `App.tsx` miden hasta 1920 px, con `mx-auto` y `px-pagina`, en todas las pantallas, con sesión, mientras la sesión se resuelve y en P11. El logo, el menú y el título quedan en el mismo lugar al pasar de una pantalla a otra. Desde el 2026-12-10 P1 no usa este marco (US-288) |
+| Columna de lectura | Single column alineada a la izquierda | P2 a P7 y P11 ponen su contenido en un `main` de `max-w-3xl` sin `mx-auto`, pegado al borde izquierdo del marco y a la altura del logo. P8, P9 y P10 usan todo el ancho del marco para su lienzo, con las reglas de `pages/tableros.md` |
 
 A 375 px nada cambia, porque el marco y la columna ya ocupaban el ancho de la ventana. A 1100 px las pantallas que no son tableros dejan su centrado y quedan alineadas con el logo, con el espacio libre a la derecha. `html` no reserva el canal de la barra vertical (`scrollbar-gutter`), porque el navegador de las pruebas oculta la barra y aun así resta su canal, y el lienzo de P8 a 1280 px perdía 15 px. Con las barras clásicas de Windows, la barra de una pantalla larga solo corre el borde derecho, y el logo, el menú y el título siguen en su lugar. El humo `e2e/ancho_estable.spec.ts` recorre el menú de la coordinación a 375, 1100 y 1920 px y comprueba que la cabecera, el menú, el `main` y el título no se mueven.
+
+### Cambio del 2026-12-10, P1 como el ingreso de IQBF (spec 014, US-288)
+
+Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`, reglas *Password Visibility*, *Never Block Paste* y *Accessible Authentication*), contra la captura del ingreso de IQBF. P1 es la única pantalla sin cabecera: nadie llega a ella desde el menú, así que el logo y el título no saltan entre pantallas de la sesión. Con una cookie compañera vencida, la cabecera de la espera da paso a la tarjeta.
+
+| Pieza | Nombre | Regla |
+| --- | --- | --- |
+| Distribución | Centered card sobre el papel | `main` de hasta 480 px (`max-w-[30rem]`) en un contenedor `flex min-h-screen items-center justify-center` con `px-pagina` y `py-8`. Sin cabecera común ni borde `marca` de la página. A 375 px la tarjeta mide 343 px y a 1280 px queda centrada en los dos ejes |
+| Cabecera de la tarjeta | Brand lockup | El logo (36 px de alto por debajo de 360 px, 40 px desde 360 px y 48 px desde 640 px), una línea vertical `linea` del mismo alto y la sigla «ABET» en `font-titulo` negrita (24 px, 28 px desde 640 px), en una fila que no se parte desde 320 px. Debajo, la frase «Carga del R-17» en negrita de 16 px. Sigla y frase salen del nombre «ABET ULIMA, carga del R-17» |
+| Franja | Divider de marca | `h-1` en `marca`, de lado a lado de la tarjeta, con `aria-hidden` y sin texto |
+| Título | Visually hidden heading | El `h1` «Ingreso» con `Titulo oculto` (`sr-only`), que recibe el foco al montarse |
+| Campos | Text field con label visible | «Correo institucional» y «Contraseña», con `campo` y 44 px de alto, sin texto de ejemplo. Se puede pegar y el administrador de contraseñas los llena (`autocomplete` `username` y `current-password`) |
+| Ver la contraseña | Password visibility toggle | `botonSecundario` de 44 px junto al campo, con el texto «Mostrar» u «Ocultar», el nombre «Mostrar contraseña» u «Ocultar contraseña» y `aria-controls`. Cada envío vuelve a esconder la contraseña |
+| Ingresar | Primary button a todo el ancho | `boton` de 44 px, en `institucional` con texto blanco como el resto del sistema (J-89), con «Ingresando» y `disabled` mientras la ruta 1 responde |
+| Mensajes | Inline alert | El aviso de la sesión vencida va antes del correo y el error antes de «Ingresar», los dos dentro de la tarjeta |
+| Orientación | Helper text | El párrafo de D-85 en `text-sm` `tinta-suave`, bajo el formulario y dentro de la tarjeta, alineado a la izquierda porque ocupa varias líneas |
 
 ## 4. Lo que no se hace
 
@@ -216,7 +234,9 @@ A 375 px nada cambia, porque el marco y la columna ya ocupaban el ancho de la ve
 - Mostrar en el primer dibujo de una pantalla datos de otra sesión o de antes de una escritura. Lo recordado en la pestaña se vacía al salir, al ingresar, al activar, con cada escritura y con cada 401, y sin lo recordado la pantalla espera con su esqueleto y no con lo que vio otra cuenta.
 - Reservar el título, un paso o lo que falta del esqueleto de P2 con un solo corte de ancho, como `sm:hidden`, porque la tarjeta real parte cada una de esas piezas en un ancho distinto. Tampoco se escribe el texto de una reserva como nodo de texto, porque lo leería quien busca en la página y la región de espera dejaría de tener solo su texto.
 - Un spinner, un recuadro naranja o el texto «Cargando» a la vista en P2, P5, P6 o P7, o el Esqueleto de lista en P4, P8 a P10 o P11, que siguen con `Espera` (D-89 y D-90). P4 conserva además su `EsqueletoDeLaMeta` de la spec 015, que no es una lista.
-- Cambiar el ancho o la posición de la cabecera o del contenedor según la pantalla, o centrar la columna de lectura dentro del marco, porque el logo, el menú y el título se moverían al pasar de una pantalla a otra.
+- Cambiar el ancho o la posición de la cabecera o del contenedor según la pantalla, o centrar la columna de lectura dentro del marco, porque el logo, el menú y el título se moverían al pasar de una pantalla a otra. La única excepción es P1, que va sin cabecera (US-288).
+- Mostrar «¿Olvidó su contraseña?» o cualquier enlace en P1 mientras la recuperación por correo (US-20) siga pendiente. Quien olvidó su contraseña lee el párrafo de D-85.
+- Pintar «Ingresar» con `marca` o con texto oscuro sobre naranja para parecerse más a IQBF: la acción del sistema es `institucional` con texto blanco en todas las pantallas (J-89).
 
 ## 5. Lista de chequeo antes de entregar una pantalla
 

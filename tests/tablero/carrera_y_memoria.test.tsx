@@ -217,7 +217,7 @@ describe("AD-242 · La carrera y lo elegido viven en memoria en App", () => {
     await screen.findByRole("group", { name: /Tablero de Resumen Competencias - Nivel/ });
     await usuario.click(mosaico("Periodo", "2024-2"));
     await usuario.click(screen.getByRole("button", { name: "Salir" }));
-    await usuario.type(await screen.findByLabelText("Correo"), COORDINACION.correo);
+    await usuario.type(await screen.findByLabelText("Correo institucional"), COORDINACION.correo);
     await usuario.type(screen.getByLabelText("Contraseña"), "clave-de-prueba");
     await usuario.click(screen.getByRole("button", { name: /Ingresar/ }));
     await usuario.click(await waitFor(() => menu("Competencias por nivel")));

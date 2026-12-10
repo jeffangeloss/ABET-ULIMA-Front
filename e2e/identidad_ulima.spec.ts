@@ -204,8 +204,18 @@ test.describe("US-123 · Pantallas", () => {
       await expect(h1).toBeVisible();
       const estilo = await h1.evaluate((el) => {
         const e = getComputedStyle(el);
-        return { transformar: e.textTransform, peso: e.fontWeight, fuente: e.fontFamily, texto: el.textContent };
+        const caja = el.getBoundingClientRect();
+        return { transformar: e.textTransform, peso: e.fontWeight, fuente: e.fontFamily, texto: el.textContent, ancho: caja.width, alto: caja.height };
       });
+      if (pantalla === "Ingreso") {
+        // Spec 014, enmienda del 2026-12-10 (US-288). El h1 de P1 se lee y recibe el foco, pero no se ve: la tarjeta ya dice qué sistema es.
+        expect(estilo.texto).toBe(TITULOS[pantalla]);
+        expect(estilo.ancho).toBeLessThanOrEqual(1);
+        expect(estilo.alto).toBeLessThanOrEqual(1);
+        expect(await page.locator(RAIZ).first().evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(PAPEL);
+        expect(api.sinRespuesta).toEqual([]);
+        return;
+      }
       expect(estilo.transformar).toBe("uppercase");
       expect(Number(estilo.peso)).toBeGreaterThanOrEqual(700);
       expect(estilo.fuente.startsWith('"DIN Next LT Pro", Bahnschrift, "DIN Alternate"')).toBe(true);

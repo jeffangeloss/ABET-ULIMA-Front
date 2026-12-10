@@ -287,12 +287,11 @@ describe("US-122 · Tablas y gráficos que conservan su significado", () => {
 });
 
 describe("US-120 · Encabezado con el logo oficial de la universidad", () => {
+  // Enmienda del 2026-12-10 (US-288). Ingreso ya no lleva el encabezado común, y su logo lo prueba tests/spec014/tarjeta_de_ingreso.test.tsx.
   it.each([
-    { pantalla: "Ingreso", sesion: "ninguna sesión abierta" },
     { pantalla: "P2", sesion: "una sesión de docente701 con rol PROFESOR" },
     { pantalla: "P8", sesion: "una sesión de coordinador.quimica con rol COORDINADOR" },
   ])("El encabezado muestra el logo oficial servido desde el mismo origen ($pantalla)", async ({ pantalla }) => {
-    if (pantalla === "Ingreso") simularApi({ "GET /api/sesion": json(401, { detail: "Ingrese con su correo y contraseña." }) });
     if (pantalla === "P2") {
       simularApi({
         "GET /api/sesion": json(200, usuarioDocente701),
@@ -310,7 +309,7 @@ describe("US-120 · Encabezado con el logo oficial de la universidad", () => {
       });
     }
     render(<App />);
-    const titulo = { Ingreso: "Ingreso", P2: "Mis secciones", P8: "Resumen del curso" }[pantalla]!;
+    const titulo = { P2: "Mis secciones", P8: "Resumen del curso" }[pantalla]!;
     await screen.findByRole("heading", { level: 1, name: titulo });
     const encabezado = within(screen.getByRole("banner"));
     const logo = encabezado.getByRole("img", { name: "Universidad de Lima" });
