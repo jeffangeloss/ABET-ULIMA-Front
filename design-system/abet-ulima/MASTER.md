@@ -1,5 +1,7 @@
 # Sistema de diseño de ABET-ULIMA-Front
 
+> **Cambio del 2026-12-10 (ancho estable, enmienda de AD-243 de la spec 011).** La cabecera y el contenedor de la página miden hasta 1920 px en todas las pantallas, y las pantallas que no son tableros ponen su contenido en una columna de `max-w-3xl` alineada a la izquierda del marco. Antes el marco pasaba de 768 px centrados a 1920 px al abrir P8, P9 o P10, y a 1100 px el logo, el menú y el título saltaban 162 px. Se agregan la sección «Cambio del 2026-12-10, el ancho estable de la página», una regla a «Lo que no se hace» y una línea a la lista de chequeo. No se agrega ningún token ni ningún color.
+
 > **Cambio del 2026-12-10 (spec 020, US-232).** Se agrega la sección «Cambio del 2026-12-10, los textos del sistema (spec 020)» con una fila por decisión J-150 a J-158 y su maestro, las señales T01 a T16 en la lista de chequeo de la sección 5 y los cuatro textos nuevos en las filas de la rejilla y de la leyenda. La leyenda pasa de «Lleno, llegó al nivel esperado», «Con borde doble, le faltó para la meta», «Vacío, no llegó» y «Borde grueso, ahí se cumple la meta» a «Alumno que llegó al nivel esperado», «Alumno que a la sección le faltó para llegar a la meta», «Otro alumno que no llegó al nivel esperado» y «Alumno con el que la sección llega a la meta». Ningún token de color, tipografía ni espaciado cambia.
 
 > **Cambio del 2026-12-10 (spec 019, US-195 y US-196).** La pieza Esqueleto deja de ser solo la de P4 y se generaliza a las pantallas de lista. P2, P5, P6 y P7 esperan su primera respuesta con el Esqueleto de su forma en lugar de `Espera`, que queda en P4, P8 a P10 y P11. Se agrega la sección «Cambio del 2026-12-10, el Esqueleto de las pantallas de lista» con la forma de cada pantalla, y una regla a «Lo que no se hace». Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`, con las reglas *Content Jumping* y *Reduced Motion*). No se agrega ningún token, ningún color, ninguna sombra ni ninguna clase nueva de `estilos.ts`.
@@ -161,7 +163,7 @@ Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`). Del ge
 | Forma de P6 | La línea del periodo, la tarjeta de una sección y la de un SO | La de la sección reserva el nombre, «Publicada», la franja provisional bajo un borde `linea` y el botón de la carga. La del SO reserva el PI, la frase de alumnos, el instrumento, la barra con su meta y el reparto por nivel. Por debajo de 640 px suma con `sm:hidden` la tercera línea del periodo, dos líneas de la franja y la segunda línea del PI |
 | Forma de P7 | La tarjeta del resumen, la casilla del filtro y un curso con tres secciones | El encabezado del curso reserva el nombre y los dos botones, que a 375 px bajan uno debajo del otro. Sigue una línea para el R-17 del curso y tres filas separadas por `divide-linea`, con el punto de la etapa como un círculo de 12 px, y la primera con el botón «Ver resultado» |
 
-A 375 px las tarjetas del esqueleto ocupan el ancho de la página, las barras se miden en fracciones del ancho y la página no se desplaza a lo ancho. A 1100 px quedan en la columna de `max-w-3xl` de las demás pantallas. El humo `e2e/precarga.spec.ts` lo comprueba a los dos anchos con capturas, y mide con una tolerancia de 2 px la posición y el alto de la primera tarjeta de P2, de las dos tarjetas de carga de P5 y de las tarjetas de la sección y del SO de P6, y en P7 el resumen, la posición del curso, su encabezado y el alto de la primera fila. El alto entero de la tarjeta de un curso de P7 no se reserva, porque depende del número de secciones y del bloque del R-17 de cada curso. Un caso más del humo emula `forced-colors: active` y comprueba que las cajas se distinguen de su tarjeta.
+A 375 px las tarjetas del esqueleto ocupan el ancho de la página, las barras se miden en fracciones del ancho y la página no se desplaza a lo ancho. A 1100 px quedan en la columna de `max-w-3xl` de las demás pantallas, alineada a la izquierda del marco desde el cambio del ancho estable. El humo `e2e/precarga.spec.ts` lo comprueba a los dos anchos con capturas, y mide con una tolerancia de 2 px la posición y el alto de la primera tarjeta de P2, de las dos tarjetas de carga de P5 y de las tarjetas de la sección y del SO de P6, y en P7 el resumen, la posición del curso, su encabezado y el alto de la primera fila. El alto entero de la tarjeta de un curso de P7 no se reserva, porque depende del número de secciones y del bloque del R-17 de cada curso. Un caso más del humo emula `forced-colors: active` y comprueba que las cajas se distinguen de su tarjeta.
 
 ### Cambio del 2026-12-10, los textos del sistema (spec 020)
 
@@ -178,6 +180,17 @@ Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominios `ux` y `styl
 | J-156 | «sin evidencia» con «no ha sido considerado» o «no han sido considerados», y la unidad «alumno» o «alumnos» junto a cada conteo | Maestro (R-17 llenado por un profesor). «no han sido considerados debido a que no presentaron DTI.», R-17 de PIA II, hoja I_y_II, celda B80 | P4, P6 y el R-17 |
 | J-157 | Las leyendas dicen qué significa cada muestra, sirven para cualquier meta y se entienden solas | Maestro (plantilla oficial). «Número de alumnos que obtuvieron 3 y 4», `plantillas/R017_ambiental_general.xlsx`, hoja Cursos de Carrera, celda K25, para las muestras de alumnos. Sin maestro para el semáforo y para la marca de la meta | La leyenda de la rejilla y la del semáforo |
 | J-158 | La glosa de PI y de SO va una vez por pantalla, con la forma de la plantilla del R-17. El menú, los botones, los títulos de las tarjetas, los consejos y P2 no la llevan | Maestro (plantilla oficial). «Indicador de Desempeño (PI)», hoja Cursos de Carrera, celda B23, y «Student Outcome (SO)», celda B15 | P3, P4 y P6 |
+
+### Cambio del 2026-12-10, el ancho estable de la página
+
+Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`, regla *Container Width*, que limita el texto a una columna de lectura). La medición previa, con la API simulada y la cuenta de la coordinación, da a 1100 px el logo y el título en 186 px en Avance, Secciones, Cargas y Logros, y en 24 px en Resumen e Histórico, y a 1920 px la diferencia sube a 572 px.
+
+| Pieza | Nombre | Regla |
+| --- | --- | --- |
+| Marco de la página | App shell de ancho fijo | La cabecera (logo, cuenta, menú y periodo) y el contenedor de `App.tsx` miden hasta 1920 px, con `mx-auto` y `px-pagina`, en todas las pantallas, con sesión, sin sesión, mientras la sesión se resuelve y en P11. El logo, el menú y el título quedan en el mismo lugar al pasar de una pantalla a otra |
+| Columna de lectura | Single column alineada a la izquierda | P1, P2 a P7 y P11 ponen su contenido en un `main` de `max-w-3xl` sin `mx-auto`, pegado al borde izquierdo del marco y a la altura del logo. P8, P9 y P10 usan todo el ancho del marco para su lienzo, con las reglas de `pages/tableros.md` |
+
+A 375 px nada cambia, porque el marco y la columna ya ocupaban el ancho de la ventana. A 1100 px las pantallas que no son tableros dejan su centrado y quedan alineadas con el logo, con el espacio libre a la derecha. `html` no reserva el canal de la barra vertical (`scrollbar-gutter`), porque el navegador de las pruebas oculta la barra y aun así resta su canal, y el lienzo de P8 a 1280 px perdía 15 px. Con las barras clásicas de Windows, la barra de una pantalla larga solo corre el borde derecho, y el logo, el menú y el título siguen en su lugar. El humo `e2e/ancho_estable.spec.ts` recorre el menú de la coordinación a 375, 1100 y 1920 px y comprueba que la cabecera, el menú, el `main` y el título no se mueven.
 
 ## 4. Lo que no se hace
 
@@ -198,11 +211,13 @@ Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominios `ux` y `styl
 - Mostrar en P11 la cabecera de la sesión, el menú o «Salir», aunque el navegador tenga una sesión abierta de otra cuenta.
 - Mostrar en el primer dibujo de una pantalla datos de otra sesión o de antes de una escritura. Lo recordado en la pestaña se vacía al salir, al ingresar, al activar, con cada escritura y con cada 401, y sin lo recordado la pantalla espera con su esqueleto y no con lo que vio otra cuenta.
 - Un spinner, un recuadro naranja o el texto «Cargando» a la vista en P2, P5, P6 o P7, o el Esqueleto de lista en P4, P8 a P10 o P11, que siguen con `Espera` (D-89 y D-90). P4 conserva además su `EsqueletoDeLaMeta` de la spec 015, que no es una lista.
+- Cambiar el ancho o la posición de la cabecera o del contenedor según la pantalla, o centrar la columna de lectura dentro del marco, porque el logo, el menú y el título se moverían al pasar de una pantalla a otra.
 
 ## 5. Lista de chequeo antes de entregar una pantalla
 
 - Cada texto llega a 4,5 a 1 y cada borde, anillo o marca a 3 a 1, y su par está en `estilos.ts`.
 - La pantalla se ve a 375 px sin desplazar la página a lo ancho y a 1100 px sin huecos.
+- Al pasar de una pantalla a otra, el logo, el menú y el título no se mueven a 375, 1100 ni 1920 px.
 - El foco se ve con `focus-visible` en todo lo que se enfoca, y el orden de lectura sigue el visual.
 - Con `forced-colors: active` cada estado se distingue.
 - Con `prefers-reduced-motion: reduce` nada se anima.

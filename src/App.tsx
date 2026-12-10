@@ -442,9 +442,9 @@ export function App() {
   const periodos = periodoListo ? estadoPeriodo!.periodos : [];
   const periodo = periodoListo ? estadoPeriodo!.elegido : undefined;
   const conSelector = periodos.length >= 2;
-  // Spec 011, AD-243. Solo P8, P9 y P10 usan el contenedor ancho de hasta 1920 px, porque el tablero es un lienzo de 16 por 9.
-  const anchoDeLaPagina =
-    usuario && (vista.pantalla === "resumen" || vista.pantalla === "historico" || vista.pantalla === "competencias") ? "max-w-[1920px]" : "max-w-3xl";
+  // Spec 011, AD-243, enmienda del 2026-12-10 (ancho estable). La cabecera y el contenedor miden lo mismo en todas las
+  // pantallas; solo P8, P9 y P10 usan todo el ancho y las demás van en una columna de max-w-3xl alineada a la izquierda.
+  const usaTodoElAncho = usuario && (vista.pantalla === "resumen" || vista.pantalla === "historico" || vista.pantalla === "competencias");
   // Cambiar el periodo monta de nuevo P2, P5 y P6, que piden sus rutas con el periodo elegido.
   const llave = periodo ?? "vigente";
 
@@ -491,12 +491,12 @@ export function App() {
     return (
       <div className="min-h-screen border-t-4 border-marca bg-papel text-tinta md:border-t-0 md:border-l-8">
         <header className="border-b border-linea bg-superficie">
-          <div className="mx-auto max-w-3xl px-pagina py-4">
+          <div className="mx-auto max-w-[1920px] px-pagina py-4">
             <MarcaDelSistema />
           </div>
         </header>
-        <div className="mx-auto max-w-3xl px-pagina pb-12 pt-8">
-          <main>
+        <div className="mx-auto max-w-[1920px] px-pagina pb-12 pt-8">
+          <main className="max-w-3xl">
             <ActivarCuenta key={enlace.llave} token={enlace.token} alActivar={alActivar} alIrAIngresar={salirDeActivar} />
           </main>
         </div>
@@ -510,7 +510,7 @@ export function App() {
       {/* La cuenta va junto al logo y al nombre del sistema y el menú con el periodo en la fila de abajo, como en un portal
           universitario. A 375 px cada grupo baja entero a su propia fila. */}
       <header className="border-b border-linea bg-superficie">
-        <div className={`mx-auto ${anchoDeLaPagina} px-pagina py-4`}>
+        <div className="mx-auto max-w-[1920px] px-pagina py-4">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <MarcaDelSistema />
             {usuario && (
@@ -603,9 +603,9 @@ export function App() {
           )}
         </div>
       </header>
-      <div className={`mx-auto ${anchoDeLaPagina} px-pagina pb-12 pt-8`}>
+      <div className="mx-auto max-w-[1920px] px-pagina pb-12 pt-8">
         {/* Mientras responden la ruta 2 o la 18, main no muestra nada; solo el lector de pantalla oye «Cargando» (ADR-004, enmienda del 2026-12-07). */}
-        <main aria-busy={usuario === undefined || (usuario !== null && !periodoListo)}>
+        <main className={usaTodoElAncho ? undefined : "max-w-3xl"} aria-busy={usuario === undefined || (usuario !== null && !periodoListo)}>
           {/* Sin nada a la vista, el lector de pantalla sí oye que la página se prepara. */}
           {(usuario === undefined || (usuario && !periodoListo)) && (
             <p role="status" className="sr-only">
