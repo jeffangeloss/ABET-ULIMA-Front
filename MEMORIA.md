@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-10
-- **Rama de trabajo**: `docs/021-contrato-13-2`, desde `develop` 390127e (PR #106), en la copia `wt/front-contrato`
+- **Rama de trabajo**: `feat/p1-tarjeta-de-ingreso`, desde `origin/develop` (390127e) y al día con `develop` 56bc584 (PR #108), en la copia `wt/front-ingreso`
 - **Versión publicada**: 0.11.0, con el tag `v0.11.0` en `main` (702c810, PR #105), en Production desde el 2026-12-10 a las 17:16 (Lima), con el Back 0.11.0 (9d2720e) en Production desde las 17:15.
-- **Último cambio**: la sección 13.2 del contrato con `descripcion_pi`, que el Back envía en `develop` desde el PR #121 (entrada del 2026-12-10 18:06). Antes: la 0.11.0 en Production (entrada del 2026-12-10 17:17), y antes el número de versión 0.11.0 (entrada del 2026-12-10 16:41), el orden de las carreras de la leyenda de P8 (entrada del 2026-12-10 16:38) y las cajas del PI y de PROFESOR de P8 (entrada del 2026-12-10 16:37).
-- **En curso**: P4 «Solo la tabla (Claudia)» de la spec 021 (PR #103), que espera la revisión de Jefferson con Claudia en su vista previa (AD-326 del Back); hasta entonces el Front de `develop` no lee `descripcion_pi` y la ignora.
-- **Siguiente paso**: quedan sin medir P6 entre 391 y 639 px y P2 con secciones sin carga, con rechazo o sin plan.
+- **Último cambio**: `develop` con la sección 13.2 del contrato fusionado en la rama de P1 (entrada del 2026-12-10 18:16). Antes: P1 en una tarjeta centrada, como el ingreso de IQBF (entrada del 2026-12-10 18:05, spec 014, US-288), la sección 13.2 del contrato con `descripcion_pi` (entrada del 2026-12-10 18:06) y la 0.11.0 en Production (entrada del 2026-12-10 17:17).
+- **En curso**: P4 «Solo la tabla (Claudia)» de la spec 021 (PR #103), que espera la revisión de Jefferson con Claudia en su vista previa (AD-326 del Back); hasta entonces el Front de `develop` no lee `descripcion_pi` y la ignora. El PR #103 choca con P1 en `src/pantallas/Ingreso.tsx`, en el `className` del `main` de `src/App.tsx` y en filas del MASTER.md, y su sesión está avisada.
+- **Siguiente paso**: P1 nuevo llega a Production solo cuando Jefferson pida la versión. Quedan sin medir P6 entre 391 y 639 px y P2 con secciones sin carga, con rechazo o sin plan.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.11.0, con el tag `v0.11.0` en `main`, 9d2720e).
 
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-10 18:16 (Lima) · feat/p1-tarjeta-de-ingreso · develop con la sección 13.2 del contrato fusionado en la rama de P1
+- Quién: Claude Code (Opus 5.5), la sesión de P1, sin subagentes.
+- Qué cambió: la rama trae `develop` 56bc584 (PR #108, `docs/03-api/contrato.md`). Solo chocó este archivo: «Punto actual» junta la rama de P1 con el «En curso» de `develop`, y las entradas quedan por hora (esta, 18:06 de la spec 021 y 18:05 de P1).
+- Por qué: el PR #107 quedó en DIRTY cuando entró el #108, y la CI del Back #126 necesitaba ese contrato en el `develop` del Front.
+- Lo que debe hacer, cómo se probó: después de la fusión, `npx vitest run` da 88 archivos y 1188 pruebas que pasan, y `PUERTO_VISUAL=5199 npx playwright test p1_tarjeta_de_ingreso identidad_ulima --project=otros` da 19 que pasan.
+- Lo que no debe hacer, cómo se probó: `git diff --name-only HEAD...origin/develop` antes de fusionar mostró solo `MEMORIA.md` y `docs/03-api/contrato.md`; `src/`, `tests/` y `e2e/` no cambian con la fusión.
+- Correcciones: ninguna.
+- Cómo se reporta: esta entrada y el PR #107.
+- Pendiente y siguiente paso: fusionar el #107 cuando su CI pase y el Back #126 cuando la suya vuelva a verde.
+
 ### 2026-12-10 18:06 (Lima) · docs/021-contrato-13-2 · La sección 13.2 del contrato con qué mide cada PI
 - Quién: Claude Code (Opus 5.5), la sesión de la spec 021. La sesión de P8 halló la falla en la CI de `develop` del Back y propuso este PR chico.
 - Qué cambió: `docs/03-api/contrato.md` lleva la nota fechada de la spec 021, la fila 13 de las dos tablas con «qué mide el PI», el ejemplo 13.2 con `descripcion_pi` en sus tres indicadores y la regla de las claves con la clave nueva. Es el mismo texto del contrato del PR #103, línea por línea, así que el #103 no chocará en ese archivo. No cambia ninguna pantalla ni ningún archivo de `src/`.
@@ -46,6 +56,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: el merge del PR #121 dejó en rojo `develop` del Back, error mío, de la sesión de la spec 021. Este PR lo arregla sin esperar la revisión del #103.
 - Cómo se reporta: este registro, el PR de `docs/021-contrato-13-2` y el aviso a la sesión de P8, que espera el verde para su PR #125 del Back.
 - Pendiente y siguiente paso: relanzar la CI de `develop` del Back y comprobar el verde; la revisión del PR #103 con Claudia sigue igual.
+
+### 2026-12-10 18:05 (Lima) · feat/p1-tarjeta-de-ingreso · P1 en una tarjeta centrada, como el ingreso de IQBF
+- Quién: Claude Code (Opus 5.5), sesión abierta por la sesión principal de Jefferson, sin subagentes. Antes de la pantalla se siguieron `ui-con-nombre` y `ui-ux-pro-max` (dominio `ux`: *Password Visibility*, *Never Block Paste* y *Accessible Authentication*).
+- Qué cambió: `src/pantallas/Ingreso.tsx` arma la tarjeta (logo, línea y «ABET»; la frase «Carga del R-17»; la franja `marca` de 4 px con `aria-hidden`; los campos «Correo institucional» y «Contraseña»; el botón «Mostrar»/«Ocultar» con `aria-label` y `aria-controls`; «Ingresar» a todo el ancho; el aviso, el error y el párrafo de D-85 dentro de la tarjeta). Cada envío vuelve a esconder la contraseña. `src/componentes/Titulo.tsx` acepta `oculto`, que deja el `h1` en `sr-only` con el mismo foco al montarse. `src/App.tsx` define `enIngreso = usuario === null`: sin la cabecera común ni el borde `marca`, contenedor `flex min-h-screen items-center justify-center` y `main` de hasta 480 px; P1 sigue en el mismo árbol, sin retorno temprano, para que P4 quede montada y oculta (AD-22). El MASTER.md suma la sección de P1 y P1 como excepción del ancho estable. Pruebas nuevas en `tests/spec014/tarjeta_de_ingreso.test.tsx` (7) y `e2e/p1_tarjeta_de_ingreso.spec.ts` (2); 15 archivos de pruebas viejas se ajustan al rótulo «Correo institucional», a P1 sin cabecera y al botón «Mostrar».
+- Por qué: pedido de Jefferson del 2026-12-10, «cambia el login, por algo así», con la captura del ingreso de IQBF. Enmienda del 2026-12-10 de la spec 014 del Back (US-288, FR-014, J-177; PR #126 del Back), con `tarjeta_de_ingreso.feature`. La sigla y la frase salen del nombre «ABET ULIMA, carga del R-17». No va «¿Olvidó su contraseña?» porque ninguna historia lo respalda (US-20 espera a Resend y la spec 018 deja fuera la recuperación por correo). «Ingresar» sigue en `institucional` con texto blanco y no en el naranja de IQBF, porque blanco sobre `marca` da 3,26 de contraste (J-89).
+- Lo que debe hacer, cómo se probó: `npm run build` y `npx tsc --noEmit` sin errores; `npx vitest run` da 88 archivos y 1188 pruebas que pasan, entre ellas las 7 de la tarjeta con los títulos de los escenarios; `PUERTO_VISUAL=5199 npx playwright test --project otros` da 124 que pasan, entre ellas «La tarjeta queda centrada y sin desborde» a 375×812 y a 1280×800 (tarjeta de 480 px o menos, márgenes iguales con 1 px de tolerancia, franja de 4 px en rgb(255, 81, 23) de lado a lado, controles de 44 px o más en el orden correo, contraseña, «Mostrar», «Ingresar», sin desborde ni cabecera). En el navegador, a 1280×800 la tarjeta mide 480 px y queda centrada con el logo de 48 px; a 375×812 mide 343 px; a 320×640 no desborda.
+- Lo que no debe hacer, cómo se probó: las pruebas comprueban que el logo no es enlace ni toma foco, que P1 no muestra la cabecera ni el borde y que vuelven al ingresar a P2, que los campos no tienen texto de ejemplo, que «Mostrar» no llama a la API, que después de un 401 la contraseña queda vacía y escondida y el correo se conserva, que sin aviso no hay `status` y que P1 no tiene ningún enlace. Mutantes: sin `setVerContrasena(false)` falla 1 prueba y con `enIngreso=false` fallan 2. Los 3 fallos de Playwright son los humos que piden `ABET_CLAVES_ARCHIVO`, que fallan igual sin este cambio.
+- Correcciones: a 320 px la fila del logo desbordaba 9 px; el logo pasó a 36 px por debajo de 360 px. «ABET» salía más grande que «IQBF» en la captura y bajó a 24 px (28 px desde 640 px). 48 pruebas buscaban el rótulo exacto «Correo» y se ajustaron a «Correo institucional»; la e2e de identidad esperaba el `h1` de P1 en mayúsculas y ahora lo espera oculto. El hook `pre-commit` rechazó el primer commit por la regla 4: la contraseña inventada de la prueba nueva, con 17 caracteres, parecía un secreto; pasó a `clave-prueba-1` y sus 7 pruebas siguen pasando.
+- Cómo se reporta: el PR hacia `develop`, la sección «Sin publicar» del CHANGELOG y esta entrada.
+- Pendiente y siguiente paso: la versión a Production solo si Jefferson la pide.
 
 ### 2026-12-10 17:17 (Lima) · docs/0110-production · La 0.11.0 en Production
 - Quién: Claude Code (Opus 5.5), sesión de la leyenda de P8, sin subagentes.
