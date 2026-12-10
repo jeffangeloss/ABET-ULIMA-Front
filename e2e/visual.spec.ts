@@ -268,7 +268,7 @@ test.describe("US-82 · Uso a 375 px y con teclado", () => {
     }
   });
 
-  // Escenario @playwright de US-181 en tablero_resumen_curso.feature de la spec 011 (enmienda del 2026-12-09).
+  // Escenario @playwright de US-180 en pantallas_del_tablero.feature de la spec 011 (enmienda del 2026-12-09).
   test("P8 apila sus visuales a 375 px sin desplazar la página de lado", async ({ page }) => {
     for (const ancho of ANCHOS) {
       await page.setViewportSize({ width: ancho, height: ALTO });
@@ -334,7 +334,7 @@ test.describe("US-82 · Uso a 375 px y con teclado", () => {
     expect(api.sinRespuesta).toEqual([]);
   });
 
-  // Escenario @playwright de US-182 en tablero_historico_por_profesor.feature de la spec 011.
+  // T078 de la spec 011 para US-182, sin escenario propio: pantallas_del_tablero.feature delega a Vitest los de P9.
   test("P9 a 375 px apila sus segmentadores y sus dos gráficos sin desplazar la página", async ({ page }) => {
     for (const ancho of ANCHOS) {
       await page.setViewportSize({ width: ancho, height: ALTO });
@@ -347,7 +347,7 @@ test.describe("US-82 · Uso a 375 px y con teclado", () => {
     }
   });
 
-  // Escenario @playwright de US-183 en tablero_competencias_por_nivel.feature de la spec 011.
+  // T078 de la spec 011 para US-183, sin escenario propio: pantallas_del_tablero.feature delega a Vitest los de P10.
   test("P10 a 375 px apila sus visuales y la tabla se desplaza dentro de su región", async ({ page }) => {
     for (const ancho of ANCHOS) {
       await page.setViewportSize({ width: ancho, height: ALTO });

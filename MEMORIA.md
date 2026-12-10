@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-09
-- **Rama de trabajo**: `chore/version-0.8.0`, desde `develop`, en la copia `wt/front-version-080`
-- **Versión publicada**: 0.7.0, con el tag `v0.7.0` en `main` (4139ed4), en Production desde el 2026-12-09 a las 17:31 (Lima), con el Back 0.7.0 (b673c76).
-- **Último cambio**: el número de versión 0.8.0, con la spec 011 enmendada (P8, P9 y P10 idénticas al tablero de Power BI).
-- **En curso**: el pedido de Jefferson del 2026-12-09, que P8, P9 y P10 se vean idénticas a las tres páginas del tablero de Power BI de Stefanny, con la spec 011 enmendada en el Back.
-- **Siguiente paso**: la fusión de este PR, el PR de `develop` a `main` «Versión 0.8.0», el tag `v0.8.0` y la comprobación de Production. Sale a `main` después del Back 0.8.0, porque P8, P9 y P10 llaman a la ruta 28.
+- **Rama de trabajo**: `docs/011-cierre`, desde `develop` (3ee0186), en la copia `wt/front-cierre-011`
+- **Versión publicada**: 0.8.0, con el tag `v0.8.0` en `main` (bb2847c), en Production desde el 2026-12-09 a las 20:38 (Lima), con el Back 0.8.0 (1ca6dea).
+- **Último cambio**: la 0.8.0 en Production y tres comentarios de `e2e/visual.spec.ts` que citaban archivos `.feature` inexistentes (entrada del 2026-12-09 20:42). Antes: el número de versión 0.8.0.
+- **En curso**: nada de la spec 011 en el código; T080 del Back espera que Jefferson revise las capturas lado a lado y decida J-130 y J-131.
+- **Siguiente paso**: T080 y la demostración en `demo-011` (T052 y T053 del Back) cuando Jefferson lo decida, y la versión siguiente con lo que entre a `develop`.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.7.0, con el tag `v0.7.0` en `main`, b673c76).
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.8.0, con el tag `v0.8.0` en `main`, 1ca6dea).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-09 20:42 (Lima) · docs/011-cierre · La 0.8.0 en Production y tres comentarios de las pruebas visuales
+- Quién: Claude Code (Opus), sin subagentes en este paso. El subagente que redactó el cierre del Back señaló el comentario de P8, y el líder encontró los de P9 y P10 buscando los `.feature` que cita el Front.
+- Qué cambió: en `e2e/visual.spec.ts`, la prueba de P8 a 375 px cita `pantallas_del_tablero.feature` (US-180), y las de P9 y P10 dicen que son de T078 sin escenario propio, porque ese `.feature` delega a Vitest los escenarios de P9 y P10. `MEMORIA.md` deja la 0.8.0 en Production.
+- Por qué: los comentarios citaban `tablero_resumen_curso.feature`, `tablero_historico_por_profesor.feature` y `tablero_competencias_por_nivel.feature`, que no existen, y el de P8 nombraba US-181 cuando su escenario es de US-180.
+- Lo que debe hacer, cómo se probó: `comprobar_produccion_sin_claves.sh "Tablero de Resumen Curso"` salió con 0 contra Production a las 20:38, y la CI del PR corre la revisión previa y Vitest.
+- Lo que no debe hacer, cómo se probó: solo cambian tres líneas de comentario y `MEMORIA.md` (`git diff --stat`), y `bash scripts/preflight.sh` sale sin fallas.
+- Correcciones: los tres comentarios.
+- Cómo se reporta: este registro y el PR de cierre hacia `develop`; el cierre de la spec 011 va en `audit.md` del Back.
+- Pendiente y siguiente paso: T080 de Jefferson y la demostración en `demo-011`.
 
 ### 2026-12-09 19:50 (Lima) · chore/version-0.8.0 · Número de versión 0.8.0
 - Quién: Claude Code (Opus), sesión del tablero idéntico de P8, P9 y P10, sin subagentes en este paso.
