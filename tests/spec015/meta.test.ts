@@ -18,17 +18,21 @@ const pi51 = indicadores412.indicadores[0];
 
 describe("fraseDeAlumnos", () => {
   it.each([
-    { c: cifras(9, 1, 0), frase: "Le faltó 1 alumno: la meta pedía 9." },
-    { c: cifras(9, 3, 0), frase: "Le faltaron 3 alumnos: la meta pedía 9." },
-    { c: cifras(9, 0, 1), frase: "Pasó la meta por 1 alumno: la meta pedía 9." },
-    { c: cifras(8, 0, 2), frase: "Pasó la meta por 2 alumnos: la meta pedía 8." },
-    { c: cifras(9, 0, 0), frase: "Llegó justo: la meta pedía 9 y llegaron 9." },
+    { c: cifras(9, 1, 0), frase: "Le faltó 1 alumno para llegar a la meta." },
+    { c: cifras(9, 3, 0), frase: "Le faltaron 3 alumnos para llegar a la meta." },
+    // Spec 020, J-154. La sección que llega a la meta, con alumnos de más o justo, no lleva frase.
+    { c: cifras(9, 0, 1), frase: null },
+    { c: cifras(8, 0, 2), frase: null },
+    { c: cifras(9, 0, 0), frase: null },
   ])("escribe la frase de $c.alumnos_para_la_meta, $c.faltan_para_la_meta y $c.pasa_la_meta_por", ({ c, frase }) => {
     expect(fraseDeAlumnos({ ...pi51, ...c, logrados: c.alumnos_para_la_meta! - c.faltan_para_la_meta! + c.pasa_la_meta_por! })).toBe(frase);
   });
 
-  it("Llegó justo dice cuántos llegaron con los logrados de la respuesta", () => {
-    expect(fraseDeAlumnos({ ...cifras(18, 0, 0), logrados: 18 })).toBe("Llegó justo: la meta pedía 18 y llegaron 18.");
+  it("la frase no dice la cifra que pedía la meta, ni el excedente, ni lleva dos puntos", () => {
+    for (const c of [cifras(9, 1, 0), cifras(9, 3, 0), cifras(9, 0, 1), cifras(9, 0, 0)]) {
+      const frase = fraseDeAlumnos({ ...c, logrados: 6 });
+      expect(frase ?? "").not.toMatch(/la meta pedía|Pasó la meta|Llegó justo|:/);
+    }
   });
 
   it.each([
@@ -80,8 +84,8 @@ describe("estadoDeLaMeta y cifraDeAlumnos", () => {
 
 describe("alumnosSinEvidencia", () => {
   it("escribe el plural, el singular y nada con cero o sin dato", () => {
-    expect(alumnosSinEvidencia(2)).toBe("2 alumnos sin evidencia en este PI no entran en este porcentaje.");
-    expect(alumnosSinEvidencia(1)).toBe("1 alumno sin evidencia en este PI no entra en este porcentaje.");
+    expect(alumnosSinEvidencia(2)).toBe("2 alumnos sin evidencia en este PI no han sido considerados en este porcentaje.");
+    expect(alumnosSinEvidencia(1)).toBe("1 alumno sin evidencia en este PI no ha sido considerado en este porcentaje.");
     expect(alumnosSinEvidencia(0)).toBeNull();
     expect(alumnosSinEvidencia(null)).toBeNull();
     expect(alumnosSinEvidencia(undefined)).toBeNull();
@@ -90,15 +94,15 @@ describe("alumnosSinEvidencia", () => {
 
 describe("avisosDeRechazos", () => {
   it.each([
-    { nota: 12, codigo: 0, avisos: ["Faltan 12 alumnos en este resultado, porque sus filas se rechazaron por la nota. Están en «Rechazos»."] },
-    { nota: 1, codigo: 0, avisos: ["Falta 1 alumno en este resultado, porque su fila se rechazó por la nota. Está en «Rechazos»."] },
+    { nota: 12, codigo: 0, avisos: ["Faltan 12 alumnos en este resultado, porque sus filas se rechazaron por el nivel. Están en «Rechazos»."] },
+    { nota: 1, codigo: 0, avisos: ["Falta 1 alumno en este resultado, porque su fila se rechazó por el nivel. Está en «Rechazos»."] },
     { nota: 0, codigo: 1, avisos: ["1 fila se rechazó por el código del alumno y no entra en este resultado. Está en «Rechazos»."] },
     { nota: 0, codigo: 3, avisos: ["3 filas se rechazaron por el código del alumno y no entran en este resultado. Están en «Rechazos»."] },
     {
       nota: 1,
       codigo: 1,
       avisos: [
-        "Falta 1 alumno en este resultado, porque su fila se rechazó por la nota. Está en «Rechazos».",
+        "Falta 1 alumno en este resultado, porque su fila se rechazó por el nivel. Está en «Rechazos».",
         "1 fila se rechazó por el código del alumno y no entra en este resultado. Está en «Rechazos».",
       ],
     },

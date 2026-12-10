@@ -72,7 +72,7 @@ describe("descargarR18DelCurso, la ruta 22", () => {
 
   it.each([
     [409, "Ninguna sección del curso tiene una carga publicada para el R-18."],
-    [409, "El curso tiene cargas de más de una carrera en el periodo, y el R-18 propuesto no las mezcla."],
+    [409, "El curso tiene cargas de más de una carrera en el periodo, y el sistema no las mezcla en un R-18 propuesto."],
     [403, "Esta página es de la Coordinación."],
     [422, "La asignatura no tiene la forma de un código de 4 o 6 cifras."],
   ])("el %i trae su detail y no devuelve ningún archivo", async (estado, detail) => {

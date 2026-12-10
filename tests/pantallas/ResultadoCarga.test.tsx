@@ -147,7 +147,7 @@ describe("P4 Resultado de la carga", () => {
     montar(constanciaConError);
     const avisos = screen.getByRole("region", { name: "Avisos" });
     expect(avisos).toHaveTextContent(
-      "PI 5.3. La columna declara 20 puntos y sus notas están entre 1 y 4. Se cargó igual.",
+      "PI 5.3. La columna declara 20 puntos y sus niveles están entre 1 y 4. Se cargó igual.",
     );
     expect(within(screen.getByRole("table")).queryByText(/columna declara 20 puntos/)).toBeNull();
     expect(within(avisos).queryByText(/nivel fuera de la escala/)).toBeNull();
@@ -166,7 +166,7 @@ describe("P4 Resultado de la carga", () => {
     expect(constancia).toHaveTextContent("export_inventado_410_con_error.xlsx");
     expect(constancia).toHaveTextContent("gc_SINTETICO_20262_450002_410_f");
     expect(constancia).toHaveTextContent(SHA);
-    expect(constancia).toHaveTextContent("R-2026-BORRADOR (PROVISIONAL)");
+    expect(constancia).toHaveTextContent("R-2026-BORRADOR (provisional)");
     expect(constancia).toHaveTextContent("docente410@example.invalid");
     expect(constancia).toHaveTextContent("28/10/2026 10:15");
   });
@@ -208,7 +208,7 @@ describe("P4 Resultado de la carga", () => {
     expect(screen.getByText("Ninguna fila se pudo aceptar. La carga no se publicó.")).toBeInTheDocument();
     expect(screen.getByText("11 filas leídas, 0 aceptadas y 11 rechazadas")).toBeInTheDocument();
     // Cambio del 2026-11-23 (FR-012 y FR-019 de la spec 008). El texto deja de decir «Corrija en Blackboard».
-    expect(screen.getByText("Qué corregir. Corrija el archivo en cada fila de la tabla de rechazos y suba el archivo nuevo. Si el archivo no lo armó usted, pida uno corregido a quien prepara el export de su curso."))
+    expect(screen.getByText("Qué corregir. Corrija en el export cada fila de la tabla de rechazos y suba el export nuevo. Si el export no lo armó usted, pida uno corregido a quien prepara el de su curso."))
       .toAppearAfter(screen.getByRole("alert"));
     expect(screen.getByRole("table", { name: "Filas rechazadas" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Descargar R-17" })).toBeNull();
@@ -303,7 +303,7 @@ describe("P4 Resultado de la carga", () => {
   });
 
   // Back 09bc5bc (US-36). RECHAZADA con filas aceptadas: P4 no se rompe y muestra la constancia completa.
-  it("una rechazada por niveles con filas aceptadas muestra tabla, avisos, consejo y «Subir otro archivo»", async () => {
+  it("una rechazada por niveles con filas aceptadas muestra tabla, avisos, consejo y «Subir otro export»", async () => {
     simularApi({ [`GET /api/cargas/${constanciaRechazadaPorNiveles.carga_id}/indicadores`]: json(404, BACK_ANTERIOR) });
     const alSubirOtro = vi.fn();
     render(
@@ -318,7 +318,7 @@ describe("P4 Resultado de la carga", () => {
     expect(screen.getByText(`Qué corregir. ${QUE_CORREGIR_FILA.get("NIVEL_FUERA_DE_ESCALA")} ${QUE_CORREGIR_FILA.get("NIVEL_NO_NUMERICO")}`))
       .toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Descargar R-17" })).toBeNull();
-    await userEvent.click(screen.getByRole("button", { name: "Subir otro archivo" }));
+    await userEvent.click(screen.getByRole("button", { name: "Subir otro export" }));
     expect(alSubirOtro).toHaveBeenCalledTimes(1);
   });
 });

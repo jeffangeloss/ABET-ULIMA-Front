@@ -63,11 +63,11 @@ describe("P5 Cargas", () => {
     expect(li).toHaveTextContent("17/11/2026 10:15");
     expect(within(li).getByText("11 filas leídas, 11 aceptadas y 0 rechazadas")).toBeInTheDocument();
     expect(li).toHaveTextContent("sintetico_20262_450002_410.xlsx");
-    expect(within(li).getByText("Huella 3f2a9c1b7d4e")).toBeInTheDocument();
+    expect(within(li).getByText("Huella del archivo 3f2a9c1b7d4e")).toBeInTheDocument();
     expect(within(li).getByText("Subida por docente410@example.invalid")).toBeInTheDocument();
     // Spec 005, J-32. P5 no ofrece el R-17, porque «Ver constancia» abre P4, el único lugar que lo ofrece.
     expect(within(li).queryByRole("link", { name: "Descargar R-17" })).toBeNull();
-    expect(within(li).getByRole("button", { name: "Ver constancia" })).toBeInTheDocument();
+    expect(within(li).getByRole("button", { name: "Ver resultado" })).toBeInTheDocument();
     expect(within(li).getByRole("button", { name: "Reemplazar carga" })).toBeInTheDocument();
   });
 
@@ -76,7 +76,7 @@ describe("P5 Cargas", () => {
     montar();
     const li = await carga("../../sesion?x=" as unknown as number);
     expect(within(li).queryByRole("link", { name: "Descargar R-17" })).not.toBeInTheDocument();
-    expect(within(li).getByRole("button", { name: "Ver constancia" })).toBeInTheDocument();
+    expect(within(li).getByRole("button", { name: "Ver resultado" })).toBeInTheDocument();
   });
 
   it("una publicada que no reemplaza a nadie dice solo «Vigente»", async () => {
@@ -95,7 +95,7 @@ describe("P5 Cargas", () => {
     expect(within(li).getByText("Reemplazada por la carga 11")).toBeInTheDocument();
     expect(within(li).getByText("11 filas leídas, 10 aceptadas y 1 rechazada")).toBeInTheDocument();
     expect(li).not.toHaveTextContent("Vigente");
-    expect(within(li).getByRole("button", { name: "Ver constancia" })).toBeInTheDocument();
+    expect(within(li).getByRole("button", { name: "Ver resultado" })).toBeInTheDocument();
     expect(within(li).queryByRole("link", { name: "Descargar R-17" })).toBeNull();
     expect(within(li).queryByRole("button", { name: "Reemplazar carga" })).toBeNull();
   });
@@ -156,7 +156,7 @@ describe("P5 Cargas", () => {
   it("«Ver constancia» abre P4 con la carga y «Reemplazar carga» abre P3 con la sección y la carga", async () => {
     api();
     const p = montar();
-    await userEvent.click(within(await carga(10)).getByRole("button", { name: "Ver constancia" }));
+    await userEvent.click(within(await carga(10)).getByRole("button", { name: "Ver resultado" }));
     expect(p.alVerResultado).toHaveBeenCalledWith(10);
     await userEvent.click(within(await carga(11)).getByRole("button", { name: "Reemplazar carga" }));
     expect(p.alReemplazar).toHaveBeenCalledWith(seccionPublicada, 11);
@@ -207,6 +207,6 @@ describe("P5 Cargas", () => {
     api([{ ...cargaReemplazada410 }]);
     montar();
     const li = await carga(10);
-    expect(within(li).getByText("Huella b7c6d5e4f3a2")).toBeInTheDocument();
+    expect(within(li).getByText("Huella del archivo b7c6d5e4f3a2")).toBeInTheDocument();
   });
 });

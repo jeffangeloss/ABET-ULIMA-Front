@@ -39,9 +39,9 @@ function Linea({
   );
 }
 
-/** Un botón de 40 px de alto, como `boton` y `botonSecundario`. */
-function Boton({ ancho, clase = "" }: { ancho: string; clase?: string }) {
-  return <div className={`h-10 shrink-0 ${ancho} ${caja("tarjeta")} ${clase}`} />;
+/** Un botón de 40 px de alto, como `boton` y `botonSecundario`, salvo que `alto` reserve las dos líneas de un rótulo largo. */
+function Boton({ ancho, alto = "h-10", clase = "" }: { ancho: string; alto?: string; clase?: string }) {
+  return <div className={`${alto} shrink-0 ${ancho} ${caja("tarjeta")} ${clase}`} />;
 }
 
 /**
@@ -58,7 +58,10 @@ function TarjetaDeSeccion({ conCamino }: { conCamino: boolean }) {
       <Linea alto="h-5" ancho="w-1/2" />
       {conCamino && (
         <div data-reserva="camino" className="mt-4 space-y-4 border-t border-linea pt-4">
-          <Linea alto="h-6" ancho="w-1/2" />
+          <div>
+            <Linea alto="h-6" ancho="w-1/2" />
+            <Linea alto="h-6" ancho="w-1/3" clase="sm:hidden" />
+          </div>
           <div>
             <Linea alto="h-6" ancho="w-3/4" />
             <Linea alto="h-6" ancho="w-1/2" clase="sm:hidden" />
@@ -118,7 +121,7 @@ function FormaP5() {
 
 /**
  * P6. La línea del periodo, la tarjeta de una sección publicada con su franja provisional, y un SO con la tarjeta de un PI, su
- * frase, su instrumento, su barra y su reparto por nivel. Por debajo de 640 px el periodo, la franja y la fila del PI parten su
+ * frase, su instrumento, su barra y su reparto por nivel. Por debajo de 640 px el periodo, la franja, el botón de la carga y el reparto por nivel del PI parten su
  * línea, y el esqueleto lo reserva solo ahí (`sm:hidden`).
  */
 function FormaP6() {
@@ -137,11 +140,9 @@ function FormaP6() {
           <Linea alto="h-5" ancho="w-1/4" clase="mt-1" />
           <div data-reserva="franja" className="my-3 rounded-sm border border-linea px-3 py-2">
             <Linea alto="h-5" ancho="w-full" />
-            <Linea alto="h-5" ancho="w-2/3" />
-            <Linea alto="h-5" ancho="w-full" clase="sm:hidden" />
             <Linea alto="h-5" ancho="w-1/2" clase="sm:hidden" />
           </div>
-          <Boton ancho="w-56" />
+          <Boton ancho="w-56" alto="h-[3.625rem] sm:h-10" />
         </div>
       </div>
       <div className="mb-8 border-t border-linea pt-5">
@@ -158,6 +159,7 @@ function FormaP6() {
           </div>
           <div className="mt-3">
             <Linea alto="h-4" ancho="w-2/3" />
+            <Linea alto="h-4" ancho="w-1/3" clase="sm:hidden" />
             <div className={`mt-1 h-4 w-full ${caja("tarjeta")}`} />
           </div>
         </div>
@@ -168,7 +170,7 @@ function FormaP6() {
 
 /**
  * P7. La tarjeta del resumen, la casilla del filtro y un curso con su encabezado y sus dos botones, la línea del R-17 y sus
- * secciones, la primera con «Ver la carga».
+ * secciones, la primera con «Ver resultado».
  */
 function FormaP7() {
   return (

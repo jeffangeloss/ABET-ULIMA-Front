@@ -24,7 +24,7 @@ describe("US-126 · Los alumnos que no entran en el resultado", () => {
   it("La 701 avisa una sola vez que faltan 12 alumnos rechazados por la nota", async () => {
     montarP4(constancia31, indicadores31);
     const region = await comoVa();
-    const texto = "Faltan 12 alumnos en este resultado, porque sus filas se rechazaron por la nota. Están en «Rechazos».";
+    const texto = "Faltan 12 alumnos en este resultado, porque sus filas se rechazaron por el nivel. Están en «Rechazos».";
     const encontrados = screen.getAllByText(texto);
     expect(encontrados).toHaveLength(1);
     expect(avisos(region)).toHaveLength(1);
@@ -38,7 +38,7 @@ describe("US-126 · Los alumnos que no entran en el resultado", () => {
   it("Con un solo alumno rechazado el aviso va en singular", async () => {
     montarP4(constancia410, indicadores410ConError);
     const region = await comoVa();
-    expect(within(avisos(region)[0]).getByText("Falta 1 alumno en este resultado, porque su fila se rechazó por la nota. Está en «Rechazos».")).toBeInTheDocument();
+    expect(within(avisos(region)[0]).getByText("Falta 1 alumno en este resultado, porque su fila se rechazó por el nivel. Está en «Rechazos».")).toBeInTheDocument();
     expect(avisos(region)).toHaveLength(1);
   });
 
@@ -79,7 +79,7 @@ describe("US-126 · Los alumnos que no entran en el resultado", () => {
   it("Los alumnos sin evidencia se avisan en la tarjeta de su PI", async () => {
     montarP4(constancia410, indicadores410Ambar);
     const region = await comoVa();
-    expect(within(tarjetaDe(region, "5.3")).getByText("2 alumnos sin evidencia en este PI no entran en este porcentaje.")).toBeInTheDocument();
+    expect(within(tarjetaDe(region, "5.3")).getByText("2 alumnos sin evidencia en este PI no han sido considerados en este porcentaje.")).toBeInTheDocument();
     for (const pi of ["5.1", "5.2"]) expect(tarjetaDe(region, pi)).not.toHaveTextContent("sin evidencia");
     // TRATO_SIN_EVIDENCIA sigue pendiente, así que ningún texto dice que esos alumnos «no cuentan».
     for (const t of tarjetasDe(region)) expect(t.textContent).not.toMatch(/no cuentan/);
@@ -89,7 +89,7 @@ describe("US-126 · Los alumnos que no entran en el resultado", () => {
     montarP4(constancia410, indicadores410ConError, { rol: "COORDINADOR" });
     const region = await comoVa();
     expect(avisos(region)).toHaveLength(1);
-    expect(avisos(region)[0]).toHaveTextContent("Falta 1 alumno en este resultado, porque su fila se rechazó por la nota. Está en «Rechazos».");
+    expect(avisos(region)[0]).toHaveTextContent("Falta 1 alumno en este resultado, porque su fila se rechazó por el nivel. Está en «Rechazos».");
     expect(avisos(region)[0].textContent).not.toMatch(/corrija|Para sumarlo/i);
   });
 });

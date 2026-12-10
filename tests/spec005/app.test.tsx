@@ -275,13 +275,13 @@ describe("US-49 · P4, único lugar del R-17", () => {
     const p5 = render(<Cargas usuario={usuarioCoordinador} alVerResultado={alVer} alReemplazar={() => undefined} />);
     const li = (await screen.findByText("Carga 11")).closest("li") as HTMLElement;
     expect(screen.queryByRole("link", { name: /R-17/ })).toBeNull();
-    await u.click(within(li).getByRole("button", { name: "Ver constancia" }));
+    await u.click(within(li).getByRole("button", { name: "Ver resultado" }));
     p5.unmount();
 
     // P6 del profesor.
     simularApi({ "GET /api/resultados": json(200, resultados410) });
     render(<MisLogros usuario={usuarioProfesor} alVolver={() => undefined} alVerCarga={alVer} />);
-    const ver = await screen.findByRole("button", { name: "Ver la carga de la sección 410 de 450002" });
+    const ver = await screen.findByRole("button", { name: "Ver el resultado de la carga de la sección 410 de 450002" });
     expect(screen.queryByRole("link", { name: /R-17/ })).toBeNull();
     await u.click(ver);
 

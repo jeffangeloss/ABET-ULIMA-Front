@@ -51,16 +51,16 @@ const MARCA: Record<Etapa, string> = {
  * después se muestra tal cual, como las etapas.
  */
 const MOTIVO: Record<string, string> = {
-  DECLARACION_PENDIENTE: "Falta la declaración del análisis.",
+  DECLARACION_PENDIENTE: "Declaración pendiente.",
   SIN_CARGA_PUBLICADA: "Sin carga publicada.",
   SUPERA_PLANTILLA: "La sección supera las filas de la plantilla del R-17.",
 };
 
 /** Spec 012, FR-011 y FR-012 (propuestas). Sin enlace mientras D-63 siga abierta. */
 const INSTRUCCIONES_DEL_ZIP =
-  "Suba el .zip en el Portafolio de Medición del curso de coordinación de su carrera. Entre primero a esa carpeta, elija " +
-  "Cargar paquete ZIP y marque sobrescribir el archivo existente con el mismo nombre. Si lo sube en otra carpeta, Blackboard " +
-  "crea ahí una copia.";
+  "Suba el .zip en el Portafolio de Medición del curso de coordinación de su carrera. Entre primero a esa carpeta y elija " +
+  "«Cargar paquete ZIP». Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. Si lo sube en " +
+  "otra carpeta, Blackboard crea ahí una copia.";
 const FRANJA_PROVISIONAL =
   "Estos R-17 son provisionales. Cuando se publique el definitivo, borre en Blackboard el archivo que termina en _PROVISIONAL.";
 
@@ -95,8 +95,8 @@ function resumen(conteo: RespuestaAvance["conteo"]): string {
 
 function lineaSinPlan(n: number): string {
   return n === 1
-    ? "1 sección sin plan de medición, en la que su profesor no puede subir el export."
-    : `${n} secciones sin plan de medición, en las que sus profesores no pueden subir el export.`;
+    ? "1 sección sin plan de medición, en la que su profesor no puede subir el export de Blackboard."
+    : `${n} secciones sin plan de medición, en las que sus profesores no pueden subir el export de Blackboard.`;
 }
 
 /** Las secciones agrupadas por asignatura en el orden de la API, sin un orden por resultado (J-28 de la spec 004). */
@@ -257,7 +257,7 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
                               aria-describedby={idFila}
                               onClick={() => alVerCarga(s.carga_id!)}
                             >
-                              Ver la carga
+                              Ver resultado
                             </button>
                           )}
                         </li>

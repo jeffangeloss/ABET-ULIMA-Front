@@ -46,7 +46,7 @@ describe("US-184 · P8 y P9 abiertos desde P7 con varias carreras", () => {
   it("si ninguna carrera del alcance trae el curso, lo dice y no dibuja un tablero vacío", async () => {
     const { llamadas } = simularApi(rutasDeDosCarreras);
     render(<ResumenCurso periodo="2026-1" asignaturaInicial="99999999" />);
-    expect(await screen.findByText("El curso 99999999 no tiene cargas en las carreras de su alcance.")).toBeInTheDocument();
+    expect(await screen.findByText("El curso 99999999 no tiene cargas publicadas en las carreras a su cargo.")).toBeInTheDocument();
     expect(pedidasDelTablero(llamadas)).toEqual([TABLERO, TABLERO_IND]);
     expect(screen.queryByRole("group", { name: LIENZO_P8 })).toBeNull();
   });

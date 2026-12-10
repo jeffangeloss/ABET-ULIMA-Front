@@ -23,16 +23,14 @@ const alumnos = (n: number) => (n === 1 ? "1 alumno" : `${n} alumnos`);
 
 /**
  * La frase de alumnos de P4 y de P6, o null si falta una de las tres cifras de la meta, como con un Back anterior o con un
- * PI que no se mide. Con las tres y ningún faltante ni sobrante, «llegaron» es lo que el Back dice que logró la sección.
+ * PI que no se mide, o si la sección llega a la meta (spec 020, AD-300): solo la sección a la que le faltan alumnos la lleva.
  */
 export function fraseDeAlumnos(i: CifrasDeLaMeta): string | null {
   const pedia = conteo(i.alumnos_para_la_meta);
   const faltan = conteo(i.faltan_para_la_meta);
   const pasa = conteo(i.pasa_la_meta_por);
-  if (pedia === null || faltan === null || pasa === null) return null;
-  if (faltan > 0) return `${faltan === 1 ? "Le faltó 1 alumno" : `Le faltaron ${faltan} alumnos`}: la meta pedía ${pedia}.`;
-  if (pasa > 0) return `Pasó la meta por ${alumnos(pasa)}: la meta pedía ${pedia}.`;
-  return `Llegó justo: la meta pedía ${pedia} y llegaron ${conteo(i.logrados) ?? pedia}.`;
+  if (pedia === null || faltan === null || pasa === null || faltan === 0) return null;
+  return `${faltan === 1 ? "Le faltó 1 alumno" : `Le faltaron ${faltan} alumnos`} para llegar a la meta.`;
 }
 
 /** «Llegó a la meta de 80 %» o «No llegó a la meta de 80 %», según en_meta del Back, o null si falta él o la meta. */
@@ -54,8 +52,8 @@ export function alumnosSinEvidencia(sinEvidencia: number | null | undefined): st
   const n = conteo(sinEvidencia);
   if (n === null || n === 0) return null;
   return n === 1
-    ? "1 alumno sin evidencia en este PI no entra en este porcentaje."
-    : `${n} alumnos sin evidencia en este PI no entran en este porcentaje.`;
+    ? "1 alumno sin evidencia en este PI no ha sido considerado en este porcentaje."
+    : `${n} alumnos sin evidencia en este PI no han sido considerados en este porcentaje.`;
 }
 
 /**
@@ -67,9 +65,9 @@ export function avisosDeRechazos(porNota: number | null | undefined, porCodigo: 
   const alumnosFaltantes = conteo(porNota) ?? 0;
   const filas = conteo(porCodigo) ?? 0;
   const avisos: string[] = [];
-  if (alumnosFaltantes === 1) avisos.push("Falta 1 alumno en este resultado, porque su fila se rechazó por la nota. Está en «Rechazos».");
+  if (alumnosFaltantes === 1) avisos.push("Falta 1 alumno en este resultado, porque su fila se rechazó por el nivel. Está en «Rechazos».");
   else if (alumnosFaltantes > 1) {
-    avisos.push(`Faltan ${alumnosFaltantes} alumnos en este resultado, porque sus filas se rechazaron por la nota. Están en «Rechazos».`);
+    avisos.push(`Faltan ${alumnosFaltantes} alumnos en este resultado, porque sus filas se rechazaron por el nivel. Están en «Rechazos».`);
   }
   if (filas === 1) avisos.push("1 fila se rechazó por el código del alumno y no entra en este resultado. Está en «Rechazos».");
   else if (filas > 1) {

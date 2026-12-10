@@ -58,9 +58,9 @@ export function rotuloDeLogros(usuario: Usuario): string {
 /** Título de P6. */
 export function tituloDeLogros(usuario: Usuario): string {
   return segun(usuario, {
-    PROFESOR: "Mis logros por SO",
-    CARRERA: "Logros por SO de la carrera",
-    CURSO: "Logros por SO del curso",
+    PROFESOR: "Mis logros por Student Outcome (SO)",
+    CARRERA: "Logros por Student Outcome (SO) de la carrera",
+    CURSO: "Logros por Student Outcome (SO) del curso",
   });
 }
 

@@ -23,7 +23,7 @@ const TITULOS: Record<Pantalla, string> = {
   P3: "Subir export",
   P4: "Resultado de la carga",
   P5: "Cargas",
-  P6: "Mis logros por SO",
+  P6: "Mis logros por Student Outcome (SO)",
   P7: "Avance del registro del curso",
   P8: "Resumen del curso",
 };
@@ -105,7 +105,7 @@ test.describe("US-122 · Tablas", () => {
       expect(b.x + b.width, nombre).toBeLessThanOrEqual(caja.x + caja.width);
     }
     // Las cabeceras conservan su nombre y sus mayúsculas de 12 px.
-    const cabecera = region.getByRole("columnheader", { name: "Logran / calificados", exact: true });
+    const cabecera = region.getByRole("columnheader", { name: "Alumnos que obtuvieron el nivel esperado o más, de los calificados", exact: true });
     await expect(cabecera).toHaveCSS("text-transform", "uppercase");
     await expect(cabecera).toHaveCSS("font-size", "12px");
     expect(api.sinRespuesta).toEqual([]);

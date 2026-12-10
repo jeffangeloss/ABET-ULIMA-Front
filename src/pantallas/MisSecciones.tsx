@@ -25,7 +25,7 @@ const SIN_PLAN = "La carrera aún no registra el plan de medición de esta secci
 const A_QUIEN_ACUDIR = "Si dicta una sección con medición ABET en este periodo, escriba a la Coordinación de la carrera.";
 
 /** Spec 008, US-73. Lo que dice P2 al profesor sin secciones cuando la cabecera ofrece otro periodo (propuesta). */
-const OTRO_PERIODO = "Elija otro periodo en la cabecera si dictó una sección con medición ABET en otro ciclo.";
+const OTRO_PERIODO = "Si dictó una sección con medición ABET en otro periodo, elíjalo en la cabecera.";
 
 function estadoDeCarga(s: Seccion): string {
   return s.estado === "PUBLICADA"
@@ -44,7 +44,7 @@ function loQueFalta(s: Seccion, conRechazo: boolean): string {
 /** Spec 008, US-81. Marca escrita de cada paso del camino, para que el estado no dependa solo del color. */
 type Marca = "Ahora" | "Hecho" | "Corregir" | "Pendiente";
 
-const PASOS = ["Subir el export", "Revisar el resultado y descargar el R-17"] as const;
+const PASOS = ["Subir el export de Blackboard", "Revisar el resultado y descargar el R-17"] as const;
 
 /**
  * Spec 008, US-81. El camino de la sección del profesor, en dos pasos (propuesta). Una sección sin plan no tiene
@@ -74,7 +74,7 @@ const etiqueta: Record<Marca, string> = {
 
 /**
  * Los pasos no son elementos de lista, para que cada tarjeta siga siendo el único listitem de su sección (las pruebas
- * de la spec 007 cuentan las filas por ese rol). El lector de pantalla oye «Paso 1 de 2, ahora. Subir el export» una
+ * de la spec 007 cuentan las filas por ese rol). El lector de pantalla oye «Paso 1 de 2, ahora. Subir el export de Blackboard» una
  * sola vez, porque el número, el punto y la marca visibles quedan ocultos para él.
  */
 function Camino({ marcas }: { marcas: readonly [Marca, Marca] }) {

@@ -8,11 +8,11 @@ import { BarraDelLienzo } from "../../src/componentes/Franja";
 
 /** [ancho de la ventana, alto medido en px] con la franja y el botón del R-18 (P8). */
 const MEDIDAS_P8: Array<[number, number]> = [
-  [320, 272], [360, 234], [400, 234], [450, 214], [500, 214], [550, 194], [600, 174], [800, 174], [850, 142], [900, 122], [950, 120], [1440, 120],
+  [320, 252], [350, 214], [500, 194], [540, 174], [830, 122], [880, 102], [1040, 92], [1300, 92],
 ];
 /** [ancho de la ventana, alto medido en px] solo con la franja (P9 y P10). */
 const MEDIDAS_P9_Y_P10: Array<[number, number]> = [
-  [320, 142], [360, 122], [450, 102], [550, 102], [600, 82], [1050, 82], [1100, 72], [1920, 72],
+  [320, 122], [350, 102], [500, 82], [880, 62], [1300, 62],
 ];
 
 /** El alto reservado, en píxeles, a un ancho: el de la última clase de alto mínimo con prefijo de ancho mínimo cuyo ancho ya se alcanzó (sin escribir la clase, que Tailwind

@@ -85,7 +85,7 @@ test("docente410 recorre P1, P2, P3 y P4", async ({ page }) => {
   const rechazos = page.getByRole("region", { name: "Rechazos" });
   await expect(rechazos).toContainText("Fila 3, PI 5.2, nivel fuera de la escala 1 a 4. La fila completa queda fuera, también de 5.1 y 5.3.");
   const avisos = page.getByRole("region", { name: "Avisos" });
-  await expect(avisos).toContainText("PI 5.3. La columna declara 20 puntos y sus notas están entre 1 y 4. Se cargó igual.");
+  await expect(avisos).toContainText("PI 5.3. La columna declara 20 puntos y sus niveles están entre 1 y 4. Se cargó igual.");
   await capturar(page, "P4_resultado_con_rechazo_y_aviso.png");
 
   // Spec 005, US-49. Sin declaración, P4 deja el R-17 deshabilitado y la ruta 7 responde 409.
@@ -155,7 +155,7 @@ test("docente410 reemplaza en P5 la carga con error por el export correcto", asy
     const bloque = analisis.locator(`[data-pi="${pi}"]`);
     await expect(bloque.getByRole("heading", { name: `${pi} · Oportunidad de mejora` })).toBeVisible();
     const logro = pi === "5.3" ? "72,7" : "63,6";
-    await expect(bloque.getByText(`${pi}: ${logro} % en Satisfactorio o más, meta 80,0 %`, { exact: true })).toBeVisible();
+    await expect(bloque.getByText(`${pi}: ${logro} % de alumnos en nivel Satisfactorio o más. Meta 80,0 %.`, { exact: true })).toBeVisible();
     await bloque.getByLabel("Causa probable").fill(TEXTOS_410[pi].causa);
     await bloque.getByLabel("Acción de mejora").fill(TEXTOS_410[pi].accion);
   }
@@ -202,18 +202,18 @@ const LOGRADO = "¡Felicidades! Logró alcanzar el indicador. Lo animamos a segu
 test("docente410 ve en P6 las cifras del R-17 de su carga de la 410", async ({ page }) => {
   await ingresar(page, "docente410@example.invalid");
   await page.getByRole("banner").getByRole("button", { name: "Ver mis logros por SO" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Mis logros por SO" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Mis logros por Student Outcome (SO)" })).toBeVisible();
   const secciones = page.getByRole("region", { name: "Secciones" });
   await expect(secciones).toContainText("Resultados provisionales.");
   // Spec 005, J-32. P6 lleva a P4, el único lugar del R-17, que ya tiene la declaración del test anterior.
-  await secciones.getByRole("button", { name: "Ver la carga de la sección 410 de 450002" }).click();
+  await secciones.getByRole("button", { name: "Ver el resultado de la carga de la sección 410 de 450002" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Resultado de la carga" })).toBeVisible();
   const enlace = page.getByRole("link", { name: "Descargar R-17" });
   await expect(enlace).toBeVisible();
   const destino = (await enlace.getAttribute("href")) ?? "";
   expect(destino).toMatch(/^\/api\/cargas\/\d+\/r17\.xlsx$/);
   await page.goBack();
-  await expect(page.getByRole("heading", { level: 1, name: "Mis logros por SO" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Mis logros por Student Outcome (SO)" })).toBeVisible();
 
   // El R-17 de esa misma carga, con el bloque II en B24:H26 de la hoja «Cursos de Carrera».
   const libro = await page.request.get(destino);
@@ -243,7 +243,7 @@ test("docente410 ve en P6 las cifras del R-17 de su carga de la 410", async ({ p
 test(`${AJENO.correo} no ve la 410 en su P6`, async ({ page }) => {
   await ingresar(page, AJENO.correo);
   await page.getByRole("banner").getByRole("button", { name: "Ver mis logros por SO" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Mis logros por SO" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Mis logros por Student Outcome (SO)" })).toBeVisible();
   const secciones = page.getByRole("region", { name: "Secciones" });
   await expect(secciones).toBeVisible();
   await expect(secciones.getByRole("listitem")).toHaveCount(AJENO.secciones);

@@ -41,10 +41,10 @@ const exportCorrecto = () => new File(["contenido inventado"], "sintetico_20262_
 const cuerpoDe = (init: RequestInit | undefined) => init?.body as FormData;
 
 const lineasAntesDeSubir410 = [
-  "En Blackboard, una columna por PI, con el nombre ABET SO5.1, ABET SO5.2 y ABET SO5.3.",
+  "En Blackboard, una columna por Indicador de Desempeño (PI), con los nombres ABET SO5.1, ABET SO5.2 y ABET SO5.3.",
   "El nombre de cada columna es ABET SO y el código del PI, con un espacio y el corchete que agrega Blackboard. No lleve guion ni palabras entre el código y el corchete.",
-  "La columna es de tipo puntos, con 4 puntos, y cada estudiante lleva una nota entera de 1 a 4.",
-  "Si un estudiante no tiene nota, deje su celda vacía y no escriba 0. Un 0 o una nota fuera de 1 a 4 deja fuera la fila completa de ese estudiante.",
+  "La columna es de tipo puntos, con 4 puntos, y cada estudiante lleva un nivel entero de 1 a 4.",
+  "Si un estudiante no tiene nivel, deje su celda vacía y no escriba 0. Un 0 o un nivel fuera de 1 a 4 deja fuera la fila completa de ese estudiante.",
   "Conserve la columna Username (Nombre de usuario si Blackboard está en español) y no cambie el nombre de las columnas.",
   "Suba el export completo del Centro de calificaciones sin cambiarle el nombre, porque la hoja o el nombre que le pone Blackboard indican la sección.",
 ];
@@ -64,13 +64,13 @@ describe("P3 Subir export", () => {
   });
 
   it.each([
-    { pi: ["5.1"], nombres: "ABET SO5.1" },
-    { pi: ["6.1", "6.10"], nombres: "ABET SO6.1 y ABET SO6.10" },
+    { pi: ["5.1"], nombres: "el nombre ABET SO5.1" },
+    { pi: ["6.1", "6.10"], nombres: "los nombres ABET SO6.1 y ABET SO6.10" },
   ])("US-60: la primera línea usa los PI de la sección y dice $nombres", ({ pi, nombres }) => {
     montar({ seccion: { ...seccionPublicada, pi } });
     const apartado = screen.getByRole("region", { name: "Antes de subir" });
     expect(within(apartado).getAllByRole("listitem")[0].textContent).toBe(
-      `En Blackboard, una columna por PI, con el nombre ${nombres}.`,
+      `En Blackboard, una columna por Indicador de Desempeño (PI), con ${nombres}.`,
     );
   });
 

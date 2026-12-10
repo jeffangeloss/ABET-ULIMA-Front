@@ -64,7 +64,7 @@ describe("US-52 · El botón atrás vuelve a la pantalla anterior", () => {
     await titulo("Cargas");
     expect(window.location.hash).toBe("#/cargas");
     const li = (await screen.findByText("Carga 11")).closest("li") as HTMLElement;
-    await u.click(within(li).getByRole("button", { name: "Ver constancia" }));
+    await u.click(within(li).getByRole("button", { name: "Ver resultado" }));
     await titulo("Resultado de la carga");
     expect(window.location.hash).toBe("#/cargas/11");
 
@@ -125,9 +125,9 @@ describe("US-52 · El botón atrás vuelve a la pantalla anterior", () => {
     expect(await titulo("Cargas")).toBeInTheDocument();
   });
 
-  // Ronda 2, h5. «Subir otro archivo» tras un reemplazo rechazado conserva la carga que se reemplaza; sin ella la
+  // Ronda 2, h5. «Subir otro export» tras un reemplazo rechazado conserva la carga que se reemplaza; sin ella la
   // coordinación subiría por la ruta sin reemplaza y recibiría el 403 «La sección no está a su cargo.».
-  it("Subir otro archivo tras un reemplazo rechazado conserva la carga que se reemplaza", async () => {
+  it("Subir otro export tras un reemplazo rechazado conserva la carga que se reemplaza", async () => {
     const rechazada = { ...constanciaSinColumna, carga_id: 12 };
     const { llamadas } = simularApi({
       "GET /api/sesion": json(200, usuarioCoordinador),
@@ -147,7 +147,7 @@ describe("US-52 · El botón atrás vuelve a la pantalla anterior", () => {
     await titulo("Subir export");
     await subirArchivo(u, "sintetico_20262_450002_410.xlsx");
     await titulo("Resultado de la carga");
-    await u.click(await screen.findByRole("button", { name: "Subir otro archivo" }));
+    await u.click(await screen.findByRole("button", { name: "Subir otro export" }));
     await titulo("Subir export");
     expect(window.location.hash).toBe("#/secciones/1/subir?reemplaza=11");
     expect(screen.getByText("Reemplaza a la carga 11, la publicada de esta sección.")).toBeInTheDocument();
@@ -158,7 +158,7 @@ describe("US-52 · El botón atrás vuelve a la pantalla anterior", () => {
     expect(screen.queryByText(NO_A_SU_CARGO)).toBeNull();
   });
 
-  it("Subir otro archivo tras una subida normal rechazada no agrega reemplaza", async () => {
+  it("Subir otro export tras una subida normal rechazada no agrega reemplaza", async () => {
     const { llamadas } = sesion({
       "POST /api/secciones/2/cargas": json(201, constanciaSinColumna),
       "GET /api/cargas/8": json(200, constanciaSinColumna),
@@ -170,7 +170,7 @@ describe("US-52 · El botón atrás vuelve a la pantalla anterior", () => {
     await u.click(within(sinCarga).getByRole("button", { name: "Subir export" }));
     await subirArchivo(u, "sintetico_20262_450002_410.xlsx");
     await titulo("Resultado de la carga");
-    await u.click(await screen.findByRole("button", { name: "Subir otro archivo" }));
+    await u.click(await screen.findByRole("button", { name: "Subir otro export" }));
     await titulo("Subir export");
     expect(window.location.hash).toBe("#/secciones/2/subir");
     expect(screen.queryByText(/Reemplaza a la carga/)).toBeNull();

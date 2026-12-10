@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { indicadores31, simularApi } from "./api_simulada";
+import { indicadores31, resultados701, simularApi } from "./api_simulada";
 
 // Escenarios @playwright de la spec 015 en specs/015-alumnos-para-la-meta/aceptacion/respuesta_de_la_meta.feature del Back
 // (US-125 y US-128). Cada prueba lleva el título de su escenario. La API es la simulada de e2e/api_simulada.ts, con datos
@@ -151,7 +151,7 @@ test.describe("US-125 y US-128 · La respuesta de la meta en el navegador", () =
         - heading "PI 6.1" [level=3]
         - paragraph: No llegó a la meta de 80 %
         - paragraph: 17 de 22 alumnos en nivel 3 o más (77,3 %).
-        - paragraph: "Le faltó 1 alumno: la meta pedía 18."
+        - paragraph: Le faltó 1 alumno para llegar a la meta.
     `);
     // Con el teclado: nada dentro de la tarjeta recibe el foco, y el primer elemento enfocable de «Cómo va su sección» es
     // la tabla de niveles, que va después de las tarjetas.
@@ -240,4 +240,96 @@ test.describe("US-125 y US-128 · La respuesta de la meta en el navegador", () =
     }
     expect(api.sinRespuesta).toEqual([]);
   });
+});
+
+// Spec 020, US-221 y AD-305. La sección que llega a la meta va sin frase de alumnos y conserva su rejilla, y la que no llega dice
+// cuántos alumnos le faltaron. La respuesta de la 31 suma un 6.2 que llega a la meta, con 18 de 22 alumnos.
+const LLEGA = { alumnos_para_la_meta: 18, faltan_para_la_meta: 0, pasa_la_meta_por: 0 };
+const FRASE_DE_6_1 = "Le faltó 1 alumno para llegar a la meta.";
+
+/** La API simulada de la 701 con un 6.1 que no llega y un 6.2 que llega, en las rutas 12 y 13. */
+async function prepararApiConUnoQueLlega(page: Page) {
+  const api = await simularApi(page, "docente701");
+  const llega = {
+    ...indicadores31.indicadores[0],
+    pi: "6.2",
+    estudiantes_por_nivel: [2, 2, 10, 8] as [number, number, number, number],
+    logrados: 18,
+    pct_sobre_calificados: 81.8,
+    pct_sobre_total: 81.8,
+    en_meta: true,
+    semaforo: "VERDE" as const,
+    ...LLEGA,
+  };
+  await page.route("**/api/cargas/31/indicadores", (ruta) =>
+    ruta.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ...indicadores31, indicadores: [indicadores31.indicadores[0], llega] }),
+    }),
+  );
+  await page.route(/\/api\/resultados/, (ruta) => {
+    const seccion = resultados701.secciones[0];
+    const { semaforo: _s, hallazgo: _h, tipo_registro: _t, ...piDeLogros } = llega as typeof llega & { hallazgo?: string; tipo_registro?: string };
+    return ruta.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ...resultados701, secciones: [{ ...seccion, pi: ["6.1", "6.2"], indicadores: [seccion.indicadores[0], { ...piDeLogros, so: 6 }] }] }),
+    });
+  });
+  return api;
+}
+
+for (const ancho of [375, 1100]) {
+  test(`A <ancho> px la tarjeta que llega y la que no llega se leen sin desplazar la página a lo ancho (${ancho})`, async ({ page }) => {
+    await page.setViewportSize({ width: ancho, height: 812 });
+    const api = await prepararApiConUnoQueLlega(page);
+    await irAlResultado(page);
+    const noLlega = page.locator('[data-tarjeta-pi="6.1"]');
+    const llega = page.locator('[data-tarjeta-pi="6.2"]');
+    await expect(noLlega.locator("[data-frase]")).toHaveText(FRASE_DE_6_1);
+    await expect(llega.locator("[data-frase]")).toHaveCount(0);
+    await expect(llega).toContainText("Llegó a la meta de 80 %");
+    // Las dos dibujan su rejilla de 22 cuadritos, y la leyenda con sus cuatro significados va antes de las tarjetas.
+    await expect(noLlega.locator("[data-cuadrito]")).toHaveCount(22);
+    await expect(llega.locator("[data-cuadrito]")).toHaveCount(22);
+    await expect(page.locator("[data-leyenda-rejilla]")).toHaveCount(1);
+    await expect(page.locator("[data-leyenda-rejilla] li")).toHaveText([
+      "Alumno que llegó al nivel esperado",
+      "Alumno que a la sección le faltó para llegar a la meta",
+      "Otro alumno que no llegó al nivel esperado",
+      "Alumno con el que la sección llega a la meta",
+    ]);
+    const medidas = await page.evaluate(() => {
+      const arriba = (selector: string) => document.querySelector<HTMLElement>(selector)!.getBoundingClientRect().top;
+      return {
+        leyendaAntes: arriba("[data-leyenda-rejilla]") < arriba('[data-tarjeta-pi="6.1"]'),
+        documento: document.documentElement.scrollWidth,
+        cuerpo: document.body.scrollWidth,
+        ventana: document.documentElement.clientWidth,
+        tarjetaDerecha: Math.max(...Array.from(document.querySelectorAll<HTMLElement>("[data-tarjeta-pi]")).map((t) => t.getBoundingClientRect().right)),
+        leyendaDerecha: document.querySelector<HTMLElement>("[data-leyenda-rejilla]")!.getBoundingClientRect().right,
+      };
+    });
+    expect(medidas.leyendaAntes).toBe(true);
+    expect(medidas.documento, "ancho del documento").toBeLessThanOrEqual(medidas.ventana);
+    expect(medidas.cuerpo, "ancho del cuerpo").toBeLessThanOrEqual(medidas.ventana);
+    expect(medidas.tarjetaDerecha).toBeLessThanOrEqual(medidas.ventana);
+    expect(medidas.leyendaDerecha).toBeLessThanOrEqual(medidas.ventana);
+    expect(api.sinRespuesta).toEqual([]);
+  });
+}
+
+test("P6 escribe la frase solo en el PI que no llega a la meta (US-221)", async ({ page }) => {
+  const api = await prepararApiConUnoQueLlega(page);
+  await irAlResultado(page);
+  await page.getByRole("button", { name: "Ver mis logros por SO" }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "Mis logros por Student Outcome (SO)", exact: true })).toBeVisible();
+  const filas = page.getByRole("region", { name: "SO 6" }).getByRole("listitem");
+  const noLlega = filas.filter({ hasText: /^6\.1 · / });
+  const llega = filas.filter({ hasText: /^6\.2 · / });
+  await expect(noLlega.locator("[data-frase-alumnos]")).toHaveText(FRASE_DE_6_1);
+  await expect(llega).toHaveCount(1);
+  await expect(llega.locator("[data-frase-alumnos]")).toHaveCount(0);
+  expect(api.sinRespuesta).toEqual([]);
 });

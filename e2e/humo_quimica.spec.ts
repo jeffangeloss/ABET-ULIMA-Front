@@ -186,7 +186,7 @@ test("El profesor sube su export y descarga su R-17 en la vista previa", async (
 
   await tarjetas.first().getByRole("button", { name: "Subir export" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Subir export" })).toBeVisible();
-  await expect(page.getByRole("main")).toContainText("En Blackboard, una columna por PI, con el nombre ABET SO6.1.");
+  await expect(page.getByRole("main")).toContainText("En Blackboard, una columna por Indicador de Desempeño (PI), con el nombre ABET SO6.1.");
   await page.locator("#archivo").setInputFiles(export701.ruta);
   await capturarSinClave(page, "P3_docente701.png");
   await page.getByRole("button", { name: "Subir", exact: true }).click();
@@ -326,7 +326,7 @@ test("La coordinación del curso ve las secciones del curso y el avance", async 
   expect(ruta4.every((s) => s.asignatura.codigo === ASIGNATURA)).toBe(true);
 
   const fila701 = page.getByRole("main").getByRole("listitem").filter({ hasText: /^701 · / });
-  await fila701.getByRole("button", { name: "Ver la carga" }).click();
+  await fila701.getByRole("button", { name: "Ver resultado" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Resultado de la carga" })).toBeVisible();
   const libro = await descargarR17(page);
   expect(r17DelProfesor, "el R-17 del primer escenario").not.toBeNull();

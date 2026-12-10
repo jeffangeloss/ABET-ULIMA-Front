@@ -169,7 +169,7 @@ describe("App", () => {
     expect(screen.queryByText(/Reemplaza a la carga/)).toBeNull();
     // US-60: el apartado «Antes de subir» llega con los PI de la fila elegida en P2.
     expect(within(screen.getByRole("region", { name: "Antes de subir" })).getAllByRole("listitem")[0]).toHaveTextContent(
-      "En Blackboard, una columna por PI, con el nombre ABET SO5.1, ABET SO5.2 y ABET SO5.3.",
+      "En Blackboard, una columna por Indicador de Desempeño (PI), con los nombres ABET SO5.1, ABET SO5.2 y ABET SO5.3.",
     );
   });
 
@@ -185,7 +185,7 @@ describe("App", () => {
     await screen.findByRole("heading", { level: 1, name: "Mis secciones" });
     await u.click(screen.getByRole("button", { name: "Cargas" }));
     const li = (await screen.findByText("Carga 10")).closest("li") as HTMLElement;
-    await u.click(within(li).getByRole("button", { name: "Ver constancia" }));
+    await u.click(within(li).getByRole("button", { name: "Ver resultado" }));
     expect(await screen.findByText("La carga 11 la reemplaza, así que esta carga no tiene R-17.")).toBeInTheDocument();
   });
 
@@ -204,7 +204,7 @@ describe("App", () => {
     expect(within(fila).getByRole("button", { name: "Ver resultado" })).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Ver mis logros por SO" })).toHaveLength(1);
     await u.click(within(screen.getByRole("banner")).getByRole("button", { name: "Ver mis logros por SO" }));
-    expect(await screen.findByRole("heading", { level: 1, name: "Mis logros por SO" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Mis logros por Student Outcome (SO)" })).toBeInTheDocument();
     expect(await screen.findByRole("region", { name: "SO 5" })).toBeInTheDocument();
     expect(llamadas.map((l) => l.clave)).toContain("GET /api/resultados");
     await u.click(screen.getByRole("button", { name: "Volver" }));
@@ -232,7 +232,7 @@ describe("App", () => {
     // de ADR-008).
     expect(await screen.findByRole("region", { name: "Cómo va su sección" })).toHaveTextContent("63,6 %");
     await u.click(enP4);
-    expect(await screen.findByRole("heading", { level: 1, name: "Mis logros por SO" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Mis logros por Student Outcome (SO)" })).toBeInTheDocument();
   });
 
   it("P4 de una carga que no está publicada no ofrece el enlace a P6", async () => {
@@ -283,7 +283,7 @@ describe("App", () => {
     expect(menu.getByRole("button", { name: "Cargas" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Ver mis logros por SO" })).toBeNull();
     await u.click(within(screen.getByRole("banner")).getByRole("button", { name: "Ver los logros por SO de la carrera" }));
-    expect(await screen.findByRole("heading", { level: 1, name: "Logros por SO de la carrera" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Logros por Student Outcome (SO) de la carrera" })).toBeInTheDocument();
     expect(await screen.findByRole("region", { name: "Secciones" })).toBeInTheDocument();
   });
 
