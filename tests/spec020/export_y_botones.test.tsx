@@ -13,6 +13,7 @@ import { ResultadoCarga } from "../../src/pantallas/ResultadoCarga";
 import { ResumenCurso } from "../../src/pantallas/ResumenCurso";
 import type { Avance as RespuestaAvance, SeccionDeAvance } from "../../src/servicios/tipos";
 import { json, simularApi } from "../ayudas";
+import { errorJson, guardados, observarGuardado, simularP8 } from "../spec016/comun";
 import { abrirEnlace, ENLACE_NO_SIRVE } from "../spec018/comun";
 import {
   cargasDe410,
@@ -183,5 +184,22 @@ describe("US-230 · El tablero, P7 y el R-18 dicen cada condición con palabras 
     const item = (await screen.findAllByRole("listitem")).find((li) => li.textContent?.includes("412"))!;
     expect(item).toHaveTextContent("Declaración pendiente.");
     expect(item.textContent).not.toMatch(/Falta la declaración del análisis/);
+  });
+});
+
+describe("US-230 · «Resumen del curso» dice el 409 del R-18 propuesto con el texto de la API", () => {
+  // El guardado del navegador, observado: un clic en un enlace con download dejaría su nombre en guardados.
+  observarGuardado();
+
+  it("«Resumen del curso» muestra el aviso del 409 del R-18 propuesto", async () => {
+    const detail = "El curso tiene cargas de más de una carrera en el periodo, y el sistema no las mezcla en un R-18 propuesto.";
+    const { r18s } = simularP8(() => errorJson(409, detail));
+    render(<ResumenCurso periodo="2026-2" asignaturaInicial="450002" />);
+    const boton = await screen.findByRole("button", { name: "Descargar el R-18 del curso (propuesta)" });
+    await userEvent.click(boton);
+    expect(await screen.findByRole("alert")).toHaveTextContent(detail);
+    expect(r18s).toHaveLength(1);
+    expect(guardados).toEqual([]);
+    expect(boton).toBeEnabled();
   });
 });

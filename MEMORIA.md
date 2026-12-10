@@ -14,12 +14,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 - **Fecha**: 2026-12-10
 - **Rama de trabajo**: `feat/020-textos-sin-ia`, desde `develop` (a35bd98), en la copia `wt/front-020`
-- **Versión publicada**: 0.9.0, con el tag `v0.9.0` en `main` (f60079b), en Production desde el 2026-12-10 a las 12:22 (Lima), con el Back 0.8.0 (1ca6dea) mientras la 0.9.0 del Back (PR #112 del Back) llega a Production.
-- **Último cambio**: el código de la spec 020, textos sin señales de redacción generada (entrada del 2026-12-10 12:46). Antes: el contrato de la spec 020 en los documentos del Front.
-- **En curso**: la revisión de la spec 020 por otro proveedor y los humos con la API local.
-- **Siguiente paso**: empujar la rama antes que la del Back, abrir el PR hacia `develop` y publicar la versión de la 020 después de la 0.9.0 del Back.
+- **Versión publicada**: 0.9.0, con el tag `v0.9.0` en `main` (f60079b), en Production desde el 2026-12-10 a las 12:22 (Lima), con el Back 0.9.0 (b2d9b3f) en Production desde las 13:06.
+- **Último cambio**: las pruebas de dos escenarios delegados de la 020, `alumnos()` único y la revisión de OpenCode (entrada del 2026-12-10 13:37). Antes: el código de la spec 020 (entrada del 2026-12-10 12:46).
+- **En curso**: el PR de la spec 020 hacia `develop`, que se fusiona antes que el del Back porque la CI del Back clona esta rama.
+- **Siguiente paso**: fusionar el PR, el humo en la vista previa de `develop` (T196) y la versión 0.10.0 en los dos repositorios, con Production del Back primero.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.8.0 en Production, con el tag `v0.8.0` en `main`, 1ca6dea; la 0.9.0 va en el PR #112 hacia `main`, y la spec 020 se construye en su rama `feat/020-textos-sin-ia`).
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.9.0 en Production, con el tag `v0.9.0` en `main`, b2d9b3f; la spec 020 se construye en su rama `feat/020-textos-sin-ia`).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-10 13:37 (Lima) · feat/020-textos-sin-ia · Pruebas de dos escenarios delegados, `alumnos()` único y revisión de OpenCode (spec 020)
+- Quién: Claude Code (Opus 5.5), líder, sin subagentes de código. opencode-1 (OpenCode, DeepSeek v4.1 Flash, solo lectura) revisó 87241b0 y 4aecc82 contra `textos.md` y `plan.md` de la spec 020 del Back, y el líder midió con Playwright sus dos hallazgos de esqueleto antes de decidir.
+- Qué cambió: `tests/spec020/franja_y_hallazgos.test.tsx` suma «La franja de P7 no cambia» (US-220) y `tests/spec020/export_y_botones.test.tsx` suma ««Resumen del curso» muestra el aviso del 409 del R-18 propuesto» (US-230), los dos escenarios con `@delegado_a_vitest` de la 020 que no tenían una prueba con su título. `src/servicios/meta.ts` usa `alumnos()` de `formato.ts` en lugar de su copia privada, como pide FR-102.
+- Por qué: la tabla de `audit.md` (T200) cruza cada escenario con su prueba, y FR-102 nombra el ayudante de `formato.ts`.
+- Lo que debe hacer, cómo se probó: `npx vitest run` da 85 archivos y 1168 pruebas aprobadas más 1 todo (antes 1166); `npx vitest run tests/spec020` da 74 aprobadas; `npx tsc --noEmit` y `npm run build` pasan.
+- Lo que no debe hacer, cómo se probó: cuatro mutantes del código hacen fallar cada uno su prueba nueva, la franja de P7 con otro texto o fuera del aviso para «La franja de P7 no cambia», y el botón del R-18 con el texto genérico en lugar del detail o deshabilitado después del error para la del 409. Con el código devuelto, `git diff --quiet -- src` no muestra cambios y pasan las 74 pruebas. La prueba de P7 también afirma que su franja no dice «Resultados provisionales.».
+- Correcciones: la revisión de OpenCode halló los 57 textos del Front iguales a `textos.md`, las 38 frases retiradas solo en comentarios y AD-300 cumplido, con dos hallazgos bajos de esqueleto. D1: el esqueleto de P6 reserva la franja de la variante BORRADOR, y la variante APROBADO parte una línea más; queda así porque los conjuntos de Production siguen en BORRADOR (MEMORIA del Back, entrada del 2026-12-10 11:51). D2: la línea del paso 1 de P2 sobra desde 414 px. Medido con Playwright, el esqueleto de P2 coincide con la tarjeta a 390 px o menos y desde 640 px, y entre 400 y 639 px la tarjeta queda de 24 a 92 px más baja antes de la 020 y de 24 a 116 px después, así que la mayor parte viene de la 019 y se arregla aparte. La copia de `alumnos()` en `meta.ts` se corrige en este commit, y `hayRejilla` conserva `en_meta !== null`, la misma puerta de la tarjeta, como anota `audit.md`.
+- Cómo se reporta: este registro, el PR hacia `develop` y el `audit.md` de la spec 020 del Back.
+- Pendiente y siguiente paso: el PR hacia `develop`, que se fusiona antes que el del Back, el humo en la vista previa (T196) y la versión 0.10.0.
 
 ### 2026-12-10 12:46 (Lima) · feat/020-textos-sin-ia · Textos de las pantallas sin señales de redacción generada (spec 020)
 - Quién: Claude Code (Opus), líder. El subagente F-codigo (Implementer, Sonnet, esfuerzo medio) escribió el código y las pruebas con pruebas primero; el líder revisó el diff contra `textos.md` con un cotejo propio de las filas del Front, invocó `ui-con-nombre` y `ui-ux-pro-max` para revisar los cambios de pantalla, cambió el alto del botón del esqueleto por un parámetro, igualó la fila de 61 calificados de la prueba de la spec 015 al `.feature` enmendado por el subagente B-contrato del Back y corrió las suites.

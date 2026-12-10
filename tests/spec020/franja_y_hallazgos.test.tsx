@@ -2,12 +2,14 @@
 // Back. Cada «it» lleva el título exacto del escenario, y cada esquema suma entre paréntesis el valor de su fila.
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { Avance } from "../../src/pantallas/Avance";
 import { MisLogros } from "../../src/pantallas/MisLogros";
 import { HistoricoPorProfesor } from "../../src/pantallas/HistoricoPorProfesor";
 import { CompetenciasPorNivel } from "../../src/pantallas/CompetenciasPorNivel";
 import { ResumenCurso } from "../../src/pantallas/ResumenCurso";
 import { json, simularApi } from "../ayudas";
-import { constanciaConError, resultados410, usuarioProfesor } from "../respuestas";
+import type { Avance as RespuestaAvance } from "../../src/servicios/tipos";
+import { constanciaConError, resultados410, usuarioCoordinacionCarrera, usuarioProfesor } from "../respuestas";
 import { indicadores410 } from "../respuestas_mejora";
 import { constancia412, indicadores412Meta } from "../respuestas_meta";
 import { tableroAmbiental, tableroQuimica } from "../respuestas_tablero";
@@ -19,6 +21,23 @@ const NO_USAR = /No usar como evidencia oficial/;
 const BORRADOR = "Resultados provisionales. Las reglas de la carrera aún no están aprobadas.";
 const INCOMPLETO =
   "Resultados provisionales. Las reglas de la carrera están aprobadas, pero no definen todos los parámetros que usan estos resultados.";
+const FRANJA_P7 =
+  "Estos R-17 son provisionales. Cuando se publique el definitivo, borre en Blackboard el archivo que termina en _PROVISIONAL.";
+/** P7 de la coordinación de Ambiental en 2026-2 con la 410 de 450002 publicada y su R-17 provisional listo. */
+const AVANCE_450002: RespuestaAvance = {
+  periodo: "2026-2",
+  conteo: { secciones: 1, PUBLICADA: 1, CON_RECHAZO: 0, SIN_CARGA: 0, SIN_PROFESOR: 0, SIN_PLAN: 0 },
+  secciones: [
+    {
+      seccion_id: 1,
+      asignatura: { codigo: "450002", nombre: "Principios de Ingeniería Sostenible" },
+      numero: "410",
+      etapa: "PUBLICADA",
+      carga_id: 7,
+      r17: { listo: true, motivo: null },
+    },
+  ],
+};
 
 describe("US-220 · La franja y los hallazgos hablan de las reglas de la carrera", () => {
   it.each([
@@ -46,6 +65,17 @@ describe("US-220 · La franja y los hallazgos hablan de las reglas de la carrera
     expect(franja.textContent).toBe(INCOMPLETO);
     expect(franja.textContent).not.toMatch(/R-PRUEBA-INCOMPLETO|conjunto/);
     expect(franja.textContent).not.toMatch(NO_USAR);
+  });
+
+  it("La franja de P7 no cambia", async () => {
+    simularApi({ "GET /api/avance?periodo=2026-2": json(200, AVANCE_450002) });
+    render(<Avance usuario={usuarioCoordinacionCarrera} periodo="2026-2" alVerCarga={vi.fn()} />);
+    const curso = within(await screen.findByRole("region", { name: "450002 Principios de Ingeniería Sostenible" }));
+    const franja = curso.getByText(/^Estos R-17 son provisionales\./);
+    expect(franja.textContent).toBe(FRANJA_P7);
+    expect(franja.closest("[data-componente='aviso']")).not.toBeNull();
+    // La franja de P4 y P6 de la 020 no reemplaza a la de P7.
+    expect(curso.queryByText(/^Resultados provisionales\./)).toBeNull();
   });
 
   it.each([

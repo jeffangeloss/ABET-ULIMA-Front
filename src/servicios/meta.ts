@@ -2,7 +2,7 @@
 // la meta y cuántos alumnos le faltaron o le sobraron (BR-RESULTADOS-20), y aquí solo se eligen sus palabras, con singular y
 // plural. Ninguna función compara cifras del Back entre sí ni las redondea. El único cálculo es el de los vacíos del dibujo,
 // calificados menos logrados menos los que faltaron, que no decide ningún estado (J-100). Las frases son propuestas (J-98).
-import { meta, porcentaje } from "./formato";
+import { alumnos, meta, porcentaje } from "./formato";
 import type { Indicador } from "./tipos";
 
 /** J-100. Desde 61 calificados el dibujo deja de caber a 375 px y no se dibuja, y la frase sigue. */
@@ -18,8 +18,6 @@ type CifrasDeLaMeta = Pick<Indicador, "alumnos_para_la_meta" | "faltan_para_la_m
 function conteo(valor: number | null | undefined): number | null {
   return typeof valor === "number" && Number.isInteger(valor) && valor >= 0 ? valor : null;
 }
-
-const alumnos = (n: number) => (n === 1 ? "1 alumno" : `${n} alumnos`);
 
 /**
  * La frase de alumnos de P4 y de P6, o null si falta una de las tres cifras de la meta, como con un Back anterior o con un
