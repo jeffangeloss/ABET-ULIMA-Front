@@ -43,13 +43,19 @@ describe("US-87, guía de la capacitación con rótulos verificados contra el Fr
       const cierra = (linea.match(/»/g) ?? []).length;
       expect(abre, `la línea ${i + 1} no cierra sus comillas latinas`).toBe(cierra);
     });
-    // P7 muestra «Ver la carga» solo con carga_id, que la ruta 17 trae solo para una carga PUBLICADA (Avance.tsx y
-    // contrato, sección 14.2), así que cada línea que lo cita nombra esa condición y no la de una sección con cualquier carga.
+    // P7 muestra «Ver resultado» solo con carga_id, que la ruta 17 trae solo para una carga PUBLICADA (Avance.tsx y
+    // contrato, sección 14.2), así que cada línea que lo cita nombra esa condición y no la de una sección con cualquier carga. Desde la spec 020 el botón
+    // se llama «Ver resultado», como el de P2 y el de P5.
     expect(fuentes["../../src/pantallas/Avance.tsx"]).toMatch(/s\.carga_id !== null && \(/);
     const lineasDeLaGuia = guia.split("\n");
-    expect(lineasQueCitan("Ver la carga")).not.toEqual([]);
-    for (const linea of new Set(lineasQueCitan("Ver la carga"))) {
-      expect(lineasDeLaGuia[linea - 1], `la línea ${linea} cita «Ver la carga» sin su condición`).toMatch(
+    expect(lineasQueCitan("Ver resultado")).not.toEqual([]);
+    // «Cargas» y «Secciones del curso» (P5 y P2) también lo ofrecen y no dependen de la carga publicada de P7.
+    const deP7 = Array.from(new Set(lineasQueCitan("Ver resultado"))).filter(
+      (linea) => !/«Cargas»|«Secciones del curso»/.test(lineasDeLaGuia[linea - 1]),
+    );
+    expect(deP7).not.toEqual([]);
+    for (const linea of deP7) {
+      expect(lineasDeLaGuia[linea - 1], `la línea ${linea} cita «Ver resultado» sin su condición`).toMatch(
         /sección con su carga publicada/,
       );
     }
@@ -106,7 +112,7 @@ describe("US-87, guía de la capacitación con rótulos verificados contra el Fr
   it("La guía del profesor sigue el flujo en el orden de las pantallas", () => {
     const delProfesor = seccion(guia, /profesor/i);
     expect(delProfesor).not.toBe("");
-    const orden = ["Ingresar", "Mis secciones", "Subir export", "Antes de subir", "Resultado de la carga", "Descargar R-17", "Mis logros por SO"];
+    const orden = ["Ingresar", "Mis secciones", "Subir export", "Antes de subir", "Resultado de la carga", "Descargar R-17", "Mis logros por Student Outcome (SO)"];
     const posiciones = orden.map((rotulo) => delProfesor.indexOf(`«${rotulo}»`));
     orden.forEach((rotulo, i) => expect(posiciones[i], `la sección del profesor no cita «${rotulo}»`).toBeGreaterThanOrEqual(0));
     expect(posiciones).toEqual([...posiciones].sort((a, b) => a - b));
@@ -119,7 +125,7 @@ describe("US-87, guía de la capacitación con rótulos verificados contra el Fr
     expect(delCurso).not.toBe("");
     const citas = citasDeLaGuia(delCurso).map((c) => c.rotulo);
     expect(citas.some((r) => /^\d+ de \d+ secciones con carga publicada\.$/.test(r))).toBe(true);
-    expect(citas).toContain("Ver la carga");
+    expect(citas).toContain("Ver resultado");
     expect(delCurso).not.toMatch(/copi/i);
     expect(delCurso).not.toMatch(/correos? (?:de|del) (?:los |las |cada |la )?(?:profesor|docente)/i);
     expect(delCurso).not.toMatch(/docente\d+@/);

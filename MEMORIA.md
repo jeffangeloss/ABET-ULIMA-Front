@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-10
-- **Rama de trabajo**: `feat/019-precarga-visual`, desde `develop` (099b769), en la copia `wt/front-019`
-- **Versión publicada**: 0.8.0, con el tag `v0.8.0` en `main` (bb2847c), en Production desde el 2026-12-09 a las 20:38 (Lima), con el Back 0.8.0 (1ca6dea).
-- **Último cambio**: la precarga visual de la spec 019 y el número de versión 0.9.0 (entrada del 2026-12-10 11:45). Antes: tres aserciones de foco de las pruebas de Vitest.
-- **En curso**: la 0.9.0 hacia `develop` y `main`, con la spec 019 del Back.
-- **Siguiente paso**: fusionar en `develop`, publicar la 0.9.0 en Production y comprobarla; después, T080 y la demostración en `demo-011` cuando Jefferson lo decida.
+- **Rama de trabajo**: `feat/020-textos-sin-ia`, desde `develop` (a35bd98), en la copia `wt/front-020`
+- **Versión publicada**: 0.9.0, con el tag `v0.9.0` en `main` (f60079b), en Production desde el 2026-12-10 a las 12:22 (Lima), con el Back 0.8.0 (1ca6dea) mientras la 0.9.0 del Back (PR #112 del Back) llega a Production.
+- **Último cambio**: el contrato de la spec 020 en los documentos del Front (entrada del 2026-12-10 12:44). Antes: la precarga visual de la spec 019 y el número de versión 0.9.0.
+- **En curso**: el código de la spec 020, «Textos sin señales de redacción generada», en la misma rama.
+- **Siguiente paso**: el commit del código, la revisión de otro proveedor, el PR hacia `develop` (la rama del Front se empuja antes que la del Back) y la versión de la 020 después de la 0.9.0 del Back.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.8.0, con el tag `v0.8.0` en `main`, 1ca6dea).
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.8.0 en Production, con el tag `v0.8.0` en `main`, 1ca6dea; la 0.9.0 va en el PR #112 hacia `main`, y la spec 020 se construye en su rama `feat/020-textos-sin-ia`).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-10 12:44 (Lima) · feat/020-textos-sin-ia · Contrato de la spec 020 en los documentos del Front
+- Quién: Claude Code (Opus), líder. El subagente F-contrato (Implementer, Sonnet, esfuerzo medio) cambió los documentos, las guías, el MASTER.md y las pruebas de documentos, después de invocar `ui-con-nombre` y `ui-ux-pro-max`; el líder revisó el diff, cotejó la lista de frases retiradas con la tabla «Fila del Front» de `plan.md` (38 de 38), volvió a dejar estricta una condición de la prueba de la guía de Química y llevó esa lista a un módulo compartido.
+- Qué cambió: `docs/03-api/contrato.md`, `docs/01-arquitectura/frontend.md`, el ADR-008 y `docs/specs/feature-index.md` llevan su línea «Cambio del 2026-12-10» y los textos nuevos, también los seis que devuelve la API. Las guías de Ambiental y de Química citan los textos nuevos. `design-system/abet-ulima/MASTER.md` suma la sección de textos con J-150 a J-158 y su maestro, las señales T01 a T16 en la lista de chequeo y las cuatro muestras nuevas de la leyenda, sin tocar ningún token. `tests/spec020/documentos.test.ts` y `tests/spec020/frases_retiradas_del_front.ts` son nuevos, y las pruebas de las guías de las specs 008, 012 y 013 exigen los textos nuevos.
+- Por qué: spec 020 del Back, aprobada con el PR #111 del Back; T164 a T166, US-231 a US-233, FR-105 y AD-304.
+- Lo que debe hacer, cómo se probó: con los documentos sin tocar, `npx vitest run tests/spec020/documentos.test.ts` dio 8 de 9 en rojo (informe de F-contrato); en este commit, `npx vitest run` sobre `tests/spec020/documentos.test.ts` y las pruebas de las guías de las specs 008, 012 y 013 da 21 de 28 aprobadas, y las 7 fallas son citas de textos nuevos que todavía no están en `src/` (los títulos de P6, las cuatro muestras de la leyenda, la franja provisional y la línea de las columnas de «Antes de subir»), que trae el commit siguiente, comprobado en una copia temporal de este commit; `npm run build` pasa.
+- Lo que no debe hacer, cómo se probó: ninguna de las 38 frases retiradas queda en los documentos fuera de una línea que empieza con «Cambio del» o «Estado al» y su fecha (esquema de US-233 en `documentos.test.ts`), y el MASTER.md no cambia ningún token de color, tipografía ni espaciado.
+- Correcciones: la prueba de la guía de Química aceptaba «carga publicada» en cualquier línea de P7 que citara «Ver resultado»; vuelve a exigir «sección con su carga publicada».
+- Cómo se reporta: este registro, el PR hacia `develop` y el `audit.md` de la spec 020 del Back.
+- Pendiente y siguiente paso: el código de la spec 020 en el commit siguiente de esta rama.
 
 ### 2026-12-10 11:45 (Lima) · feat/019-precarga-visual · Precarga visual de P2, P5, P6 y P7 (spec 019) y versión 0.9.0
 - Quién: Claude Code (Opus), líder. Un flujo de auditoría (tres lentes, un crítico de arquitectura y uno de completitud, en Sonnet) intentó refutar las historias candidatas C-185 a C-198; un flujo de construcción escribió la spec del Back y el código del Front según el plan; un flujo de revisión dejó 25 hallazgos con dos escépticos por hallazgo (23 confirmados) y un flujo de correcciones los arregló y los comprobó con un revisor aparte. Ese revisor encontró tres regresiones, que corrigió el líder, cada una con su prueba y su mutante.

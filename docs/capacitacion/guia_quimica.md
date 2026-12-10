@@ -26,7 +26,7 @@ Las pantallas llevan un número en esta guía para ubicarlas con facilidad.
 | P3 | «Subir export» | Profesor |
 | P4 | «Resultado de la carga» | Todos |
 | P5 | «Cargas» | Todos |
-| P6 | «Mis logros por SO», «Logros por SO del curso» o «Logros por SO de la carrera» | Todos |
+| P6 | «Mis logros por Student Outcome (SO)», «Logros por Student Outcome (SO) del curso» o «Logros por Student Outcome (SO) de la carrera» | Todos |
 | P7 | «Avance del registro del curso» o «Avance del registro» | Coordinación |
 
 SO significa resultado del estudiante (student outcome), el logro que ABET mide al final de la carrera.
@@ -81,7 +81,7 @@ Una declaración hecha antes de que existiera la clasificación queda «Sin clas
 
 ### 2.6 Ver los logros en P6
 
-Pulse «Ver mis logros por SO» en P4 o en el menú. La pantalla «Mis logros por SO» muestra, para el PI 6.1 de la sección, el porcentaje de estudiantes que alcanzan el nivel esperado y si la sección queda «En la meta» o «Debajo de la meta». Mientras las reglas de la carrera no estén aprobadas, la pantalla avisa «No usar como evidencia oficial.».
+Pulse «Ver mis logros por SO» en P4 o en el menú. La pantalla «Mis logros por Student Outcome (SO)» muestra, para el PI 6.1 de la sección, el porcentaje de estudiantes que alcanzan el nivel esperado y si la sección queda «En la meta» o «Debajo de la meta». Mientras las reglas de la carrera no estén aprobadas, la pantalla avisa «Resultados provisionales. Las reglas de la carrera aún no están aprobadas.».
 
 ### 2.7 Cambiar una carga publicada
 
@@ -141,7 +141,7 @@ Una sección con carga publicada puede no tener todavía su R-17 listo. En ese c
 
 | Línea de la sección | Qué significa |
 |---|---|
-| «Falta la declaración del análisis.» | El profesor sube su carga, pero todavía no completa la causa y la acción de cada indicador, así que el R-17 no sale |
+| «Declaración pendiente.» | El profesor sube su carga, pero todavía no completa la causa y la acción de cada indicador, así que el R-17 no sale |
 | «Sin carga publicada.» | La sección no tiene una carga publicada de la que salga un R-17 |
 | «La sección supera las filas de la plantilla del R-17.» | La carga mide más de seis indicadores, más de los que caben en la plantilla |
 
@@ -149,13 +149,13 @@ La casilla «Mostrar solo las secciones que faltan» deja a la vista las seccion
 
 ### 4.3 Abrir la carga de una sección
 
-En una sección con su carga publicada, pulse «Ver la carga». El sistema abre «Resultado de la carga» con la constancia y «Descargar R-17». Una sección sin carga publicada, también la que dice «La última carga se rechazó», no ofrece «Ver la carga», y sus cargas rechazadas se revisan en «Cargas».
+En una sección con su carga publicada, pulse «Ver resultado». El sistema abre «Resultado de la carga» con la constancia y «Descargar R-17». Una sección sin carga publicada, también la que dice «La última carga se rechazó», no ofrece «Ver resultado», y sus cargas rechazadas se revisan en «Cargas».
 
 ### 4.4 Revisar las secciones, las cargas y los logros
 
 - «Secciones del curso» muestra la tarjeta de cada sección con «Ver resultado» y «Descargar R-17» cuando la sección tiene carga publicada.
-- «Cargas» muestra todas las cargas de cada sección, también las rechazadas, con «Ver constancia».
-- «Ver los logros por SO del curso» abre «Logros por SO del curso», con el PI 6.1 de cada sección.
+- «Cargas» muestra todas las cargas de cada sección, también las rechazadas, con «Ver resultado».
+- «Ver los logros por SO del curso» abre «Logros por Student Outcome (SO) del curso», con el PI 6.1 de cada sección.
 
 ### 4.5 Qué hacer con una sección que falta
 
@@ -195,8 +195,8 @@ La coordinación de Ingeniería Industrial ve las secciones de las asignaturas d
 
 1. Ingrese en «Ingreso» con el correo de su tarjeta y la contraseña que recibió por el canal aparte, y pulse «Ingresar». El sistema abre «Avance del registro».
 2. Lea el resumen y la etapa de cada sección como en la sección 4.2. Las secciones aparecen agrupadas por asignatura.
-3. Use «Ver la carga» para abrir la constancia y el R-17 de una sección con su carga publicada.
-4. «Secciones de la carrera» muestra la tarjeta de cada sección, y «Ver los logros por SO de la carrera» abre «Logros por SO de la carrera».
+3. Use «Ver resultado» para abrir la constancia y el R-17 de una sección con su carga publicada.
+4. «Secciones de la carrera» muestra la tarjeta de cada sección, y «Ver los logros por SO de la carrera» abre «Logros por Student Outcome (SO) de la carrera».
 
 Si la carrera no tiene secciones en el periodo elegido, la pantalla dice «La carrera no tiene secciones en este periodo.». En ese caso, revise en la cabecera el selector «Periodo».
 

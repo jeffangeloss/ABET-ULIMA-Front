@@ -46,7 +46,7 @@ describe("T040, guía de la coordinación con el .zip de los R-17", () => {
     expect(guia).not.toMatch(/La sección tiene su carga publicada y su R-17/);
     const rotulos = citasDeLaGuia(delCurso).map((c) => c.rotulo);
     for (const motivo of [
-      "Falta la declaración del análisis.",
+      "Declaración pendiente.",
       "Sin carga publicada.",
       "La sección supera las filas de la plantilla del R-17.",
     ]) {

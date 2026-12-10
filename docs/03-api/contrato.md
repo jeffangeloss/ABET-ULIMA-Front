@@ -1,5 +1,7 @@
 # Contrato de la API
 
+> **Cambio del 2026-12-10 (spec 020 del Back, textos sin señales de redacción generada, propuesta).** Seis textos que la API devuelve cambian y ninguna ruta, clave, código de estado ni cifra cambia. El 410 de la activación pasa de «Si no, responda al correo que lo trajo para pedir uno nuevo.» a «Si no, responda al correo con el enlace para pedir uno nuevo.». El 409 de la declaración pasa de «El conjunto de reglas no define la meta o el nivel esperado. La declaración espera a la Coordinación.» a «Las reglas de la carrera aún no definen la meta o el nivel esperado. La declaración queda pendiente hasta que la coordinación los defina.». El 409 del R-18 propuesto pasa de «El curso tiene cargas de más de una carrera en el periodo, y el R-18 propuesto no las mezcla.» a «El curso tiene cargas de más de una carrera en el periodo, y el sistema no las mezcla en un R-18 propuesto.». El hallazgo de la ruta 13 pasa de «5.1: 81,8 % en Satisfactorio o más, meta 80,0 %» a «5.1: 81,8 % de alumnos en nivel Satisfactorio o más. Meta 80,0 %.». El aviso de puntaje pasa de «sus notas están entre 1 y 4» a «sus niveles están entre 1 y 4». La franja del R-17 pasa a «R-17 PROVISIONAL. Las reglas de la carrera aún no están aprobadas.» y pierde el código del conjunto y «No usar como evidencia oficial.». Los motivos de la hoja Constancia del R-18 pasan de `SIN_CARGA_PUBLICADA` y `DECLARACION_PENDIENTE` a «Sin carga publicada.» y «Declaración pendiente.», y las claves de la ruta 17 no cambian.
+
 > **Nota del 2026-12-10 (spec 019 del Back, aprobada por Jefferson en el chat el mismo día).** Las rutas 1 a 28 no cambian, ni sus parámetros, sus cuerpos, sus códigos de error ni sus mensajes. Cambia solo el orden en que el Front las pide. Al arrancar con la cookie compañera, el Front pide la ruta 4 y la 8, la 12 o la 17, según el fragmento de la dirección, junto con la ruta 2 y la 18 y sin periodo. Al ingresar o activar, pide las rutas de la pantalla de llegada del rol junto con la ruta 18. Tras la llegada puede pedir en segundo plano las rutas 4, 8 y 12 de su menú, nunca la 28. El Front recuerda esas respuestas GET en la memoria de JavaScript de la pestaña (`docs/01-arquitectura/frontend.md`, sección 19), que no es una caché HTTP, no pasa al almacenamiento del navegador y se vacía con cada escritura, cada 401, la salida, el ingreso y la activación. `Cache-Control: no-store` sigue en toda respuesta de `/api` (sección 3.1).
 
 > **Cambio del 2026-12-09 (spec 018 del Back, propuesta pendiente de la aprobación de Jefferson).** La sección 21 fija las rutas 26 y 27, `POST /api/activacion/consulta` y `POST /api/activacion`, con las que una persona autorizada activa su cuenta y escribe su propia contraseña desde un enlace personal de un solo uso, antes de su código en la rama de la spec 018 del Back y del Front. La tabla de la sección 2 suma las dos rutas, la sección 10 anota sus caminos y la lista cerrada de rutas públicas de BR-ACCESO-10 pasa de cuatro a seis rutas. Ninguna otra ruta, cuerpo ni código de error cambia. Los textos marcados «(propuesta)» siguen como propuestas.
@@ -220,7 +222,7 @@ El orden del trabajo es fijo (BR-CARGA-03). Primero comprueba la sesión, el alc
   ],
   "avisos": [
     { "pi": "5.3", "motivo": "PUNTAJE_MAXIMO_DISTINTO", "efecto": "AVISO",
-      "mensaje": "PI 5.3. La columna declara 20 puntos y sus notas están entre 1 y 4. Se cargó igual." }
+      "mensaje": "PI 5.3. La columna declara 20 puntos y sus niveles están entre 1 y 4. Se cargó igual." }
   ],
   "conjunto_reglas": "R-2026-BORRADOR",
   "conjunto_reglas_estado": "BORRADOR",
@@ -504,7 +506,7 @@ PY
 
 ### 12.2 `GET /api/resultados?periodo=2026-2`: logros por SO de las secciones al alcance (BR-RESULTADOS-01 a BR-RESULTADOS-11)
 
-Sin cuerpo y sin identificadores de sección ni de carga (J-23 de la spec 004). Sin `periodo`, la ruta usa `PERIODO_VIGENTE`, y un `seccion_id` u otro parámetro que la ruta no declara deja la respuesta igual. La pantalla P6 «Mis logros por SO» (propuesta) es la única que la consume.
+Sin cuerpo y sin identificadores de sección ni de carga (J-23 de la spec 004). Sin `periodo`, la ruta usa `PERIODO_VIGENTE`, y un `seccion_id` u otro parámetro que la ruta no declara deja la respuesta igual. La pantalla P6 «Mis logros por Student Outcome (SO)» (propuesta) es la única que la consume.
 
 ```jsonc
 // Respuesta 200 recortada para docente.varias@example.invalid, con la 412 de 450002 publicada y la 410 de
@@ -628,35 +630,35 @@ Sin cuerpo. Alcance de `puede_leer()`, una sola instantánea de `abet.v_r17_por_
       "so": 5, "pi": "5.1", "instrumento": "Trabajo Integrador", "nivel_esperado": 3,
       "estudiantes_por_nivel": [1, 1, 5, 4], "logrados": 9, "calificados": 11, "sin_evidencia": 0, "total": 11,
       "pct_sobre_calificados": 81.8, "pct_sobre_total": 81.8, "meta_pct": 80.0, "en_meta": true, "semaforo": "VERDE",
-      "hallazgo": "5.1: 81,8 % en Satisfactorio o más, meta 80,0 %", "tipo_registro": "BUENA_PRACTICA",
+      "hallazgo": "5.1: 81,8 % de alumnos en nivel Satisfactorio o más. Meta 80,0 %.", "tipo_registro": "BUENA_PRACTICA",
       "alumnos_para_la_meta": 9, "faltan_para_la_meta": 0, "pasa_la_meta_por": 0
     },
     {
       "so": 5, "pi": "5.2", "instrumento": "…", "nivel_esperado": 3,
       "estudiantes_por_nivel": [2, 3, 4, 2], "logrados": 6, "calificados": 11, "sin_evidencia": 0, "total": 11,
       "pct_sobre_calificados": 54.5, "pct_sobre_total": 54.5, "meta_pct": 80.0, "en_meta": false, "semaforo": "ROJO",
-      "hallazgo": "5.2: 54,5 % en Satisfactorio o más, meta 80,0 %", "tipo_registro": "OPORTUNIDAD_MEJORA",
+      "hallazgo": "5.2: 54,5 % de alumnos en nivel Satisfactorio o más. Meta 80,0 %.", "tipo_registro": "OPORTUNIDAD_MEJORA",
       "alumnos_para_la_meta": 9, "faltan_para_la_meta": 3, "pasa_la_meta_por": 0
     },
     {
       "so": 5, "pi": "5.3", "instrumento": "…", "nivel_esperado": 3,
       "estudiantes_por_nivel": [0, 1, 4, 6], "logrados": 10, "calificados": 11, "sin_evidencia": 0, "total": 11,
       "pct_sobre_calificados": 90.9, "pct_sobre_total": 90.9, "meta_pct": 80.0, "en_meta": true, "semaforo": "VERDE",
-      "hallazgo": "5.3: 90,9 % en Satisfactorio o más, meta 80,0 %", "tipo_registro": "BUENA_PRACTICA",
+      "hallazgo": "5.3: 90,9 % de alumnos en nivel Satisfactorio o más. Meta 80,0 %.", "tipo_registro": "BUENA_PRACTICA",
       "alumnos_para_la_meta": 9, "faltan_para_la_meta": 0, "pasa_la_meta_por": 1
     }
   ]
 }
 ```
 
-Con la 410 de 450002 y el export correcto, la misma ruta trae los tres PI en ROJO, con 63,6 %, 63,6 % y 72,7 %, y los tres con `tipo_registro` OPORTUNIDAD_MEJORA. El hallazgo de 5.2 es entonces «5.2: 63,6 % en Satisfactorio o más, meta 80,0 %» (propuesta).
+Con la 410 de 450002 y el export correcto, la misma ruta trae los tres PI en ROJO, con 63,6 %, 63,6 % y 72,7 %, y los tres con `tipo_registro` OPORTUNIDAD_MEJORA. El hallazgo de 5.2 es entonces «5.2: 63,6 % de alumnos en nivel Satisfactorio o más. Meta 80,0 %.» (propuesta).
 
 Reglas y por qué existen.
 
 - Las claves de cada indicador son las de la ruta 12 (sección 12.2) más `semaforo`, `hallazgo` y `tipo_registro`, y las cifras son las del bloque II y de la tabla K28:Q31 del R-17 de la misma carga. El logro es `round(100 × E, 1)` de su fila, la meta es `round(100 × G, 1)` y el porcentaje sobre el total es `round(100 × Q, 1)`. La ruta lee una sola instantánea.
 - `semaforo` lo decide una función pura del Back, junto a la función de la meta de la spec 004 (J-29). Vale SIN_DATO si falta el logro o la meta, VERDE si `en_meta` es verdadero, AMBAR si `corte_rojo_pct` está definido y el logro es mayor o igual que el corte y menor que la meta, y ROJO en los demás casos. Así VERDE coincide con «En la meta» de P6 y ROJO o AMBAR con «El indicador aún no alcanza …» de la hoja del R-17.
 - `tipo_registro` lo decide `tipo_de_registro()`, otra función pura de `abet_carga/resultados.py`, junto a la del semáforo (D-39). VERDE da BUENA_PRACTICA, AMBAR y ROJO dan OPORTUNIDAD_MEJORA y SIN_DATO da nulo, porque un PI sin dato no exige registro (D-40). Un PI que alcanza o supera la meta también lleva su análisis, como pide la secretaría académica de Ingeniería Ambiental con la frase «incluso cuando se supera el valor de referencia, deberíamos hacer el análisis de causas hasta llegar a la BP», que propone cerrar D-36.
-- `hallazgo` es una frase automática del Back, armada con el logro sobre calificados y la meta de la misma fila, con coma decimal y un decimal, como «5.2: 63,6 % en Satisfactorio o más, meta 80,0 %» (propuesta). Un PI SIN_DATO sin calificaciones trae un hallazgo sin cifras, «5.3: sin calificaciones en esta carga.» (propuesta), y un conjunto sin META_LOGRO o sin NIVEL_ESPERADO definido trae «5.1: el conjunto de reglas no define la meta o el nivel esperado.» (propuesta). El Front copia el hallazgo sin cambios.
+- `hallazgo` es una frase automática del Back, armada con el logro sobre calificados y la meta de la misma fila, con coma decimal y un decimal, como «5.2: 63,6 % de alumnos en nivel Satisfactorio o más. Meta 80,0 %.» (propuesta). Un PI SIN_DATO sin calificaciones trae un hallazgo sin cifras, «5.3: sin calificaciones en esta carga.» (propuesta), y un conjunto sin META_LOGRO o sin NIVEL_ESPERADO definido trae «5.1: el conjunto de reglas no define la meta o el nivel esperado.» (propuesta). El Front copia el hallazgo sin cambios.
 - `corte_rojo_pct` es nulo mientras CORTE_ROJO siga PENDIENTE en R-2026-BORRADOR, y entonces el piloto muestra VERDE, ROJO o SIN_DATO. Con R-PRUEBA-SEMAFORO, un conjunto de prueba con CORTE_ROJO 0,75, la misma respuesta trae `corte_rojo_pct` igual a 75.0 y el ámbar aparece (D-35), con OPORTUNIDAD_MEJORA como tipo.
 - Un PI sin ninguna calificación trae `pct_sobre_calificados` nulo, `pct_sobre_total` igual a 0.0, SIN_DATO y `tipo_registro` nulo, nunca ROJO. Con NIVEL_ESPERADO o META_LOGRO sin DEFINIR, cada indicador trae SIN_DATO y la ruta responde 200 y no 500.
 - Cambio del 2026-12-06 (spec 015, J-96). Cada indicador trae además `alumnos_para_la_meta`, `faltan_para_la_meta` y `pasa_la_meta_por`, con los mismos valores que la ruta 12 (sección 12.2 y BR-RESULTADOS-20).
@@ -817,7 +819,7 @@ Reglas y por qué existen.
 - La declaración inserta, en una sola transacción, una fila en `abet.mejora_declaracion` y una fila por PI con calificaciones en `abet.mejora_declaracion_pi`, con su tipo, su causa, su acción y la foto de su logro, su meta y su semáforo, leídos de la misma instantánea de `abet.v_r17_por_pi` (J-38 y J-40). Una restricción de la base exige que el tipo y el semáforo de la foto coincidan. Las filas anteriores quedan guardadas, y un GET posterior de la ruta 14 devuelve la declaración nueva con `borrador_pendiente` falso.
 - La ruta aplica a cada campo el mismo tope de 800 puntos de código y el mismo control de caracteres y de códigos que la ruta 15, y además comprueba que los recuadros A y B compuestos quepan en el alto de fila que calcula `r17.py`, con la misma función que escribe el R-17. Si no caben, responde 422 «El análisis no cabe en el R-17. Con {n} indicadores, cada campo admite hasta {tope} caracteres, y cada salto de línea ocupa un renglón. Acorte la causa o la acción de algún indicador.» (propuesta, cambio del 2026-12-08), con `{n}` los PI de la carga y `{tope}` el `tope_por_campo` de la ruta 14. P4 muestra ese `detail` tal como llega.
 - Un cuerpo con otra clave que `version`, como `responsable`, `plazo` o `estado`, responde 422 «El cuerpo trae claves que esta ruta no admite.» (propuesta), el mismo texto de la ruta 15.
-- Si un PI con calificaciones queda SIN_DATO porque el conjunto de reglas no define META_LOGRO o NIVEL_ESPERADO, la ruta responde 409 «El conjunto de reglas no define la meta o el nivel esperado. La declaración espera a la Coordinación.» (propuesta) y no crea ninguna fila. Ese 409 manda sobre el 422 de la declaración incompleta, porque ningún texto del profesor lo resuelve.
+- Si un PI con calificaciones queda SIN_DATO porque el conjunto de reglas no define META_LOGRO o NIVEL_ESPERADO, la ruta responde 409 «Las reglas de la carrera aún no definen la meta o el nivel esperado. La declaración queda pendiente hasta que la coordinación los defina.» (propuesta) y no crea ninguna fila. Ese 409 manda sobre el 422 de la declaración incompleta, porque ningún texto del profesor lo resuelve.
 - Una carga cuyos PI son todos SIN_DATO por falta de calificaciones se declara con un borrador guardado con el arreglo vacío (sección 13.4), y la declaración no tiene filas por PI.
 - Declarar habilita el R-17 de la carga (ruta 7, sección 13.6), también para el coordinador.
 
@@ -833,7 +835,7 @@ Errores en este orden.
 | 422 | Los recuadros A o B compuestos no caben en el alto de fila del R-17 | «El análisis no cabe en el R-17. Con {n} indicadores, cada campo admite hasta {tope} caracteres, y cada salto de línea ocupa un renglón. Acorte la causa o la acción de algún indicador.», con n igual a los PI de la ruta 13, con calificaciones o sin ellas, y tope igual al `tope_por_campo` de la ruta 14 (propuesta, cambio del 2026-12-08) |
 | 422 | Los otros casos de la ruta 15 (largo, control, códigos y correos) | Los mismos textos de la ruta 15 |
 | 409 | Carga RECHAZADA o REEMPLAZADA, con `reemplazada_por` en la REEMPLAZADA (AD-27) | «La carga no está publicada y no admite causas ni acciones.» (propuesta) |
-| 409 | Un PI con calificaciones queda SIN_DATO porque el conjunto de reglas no define META_LOGRO o NIVEL_ESPERADO | «El conjunto de reglas no define la meta o el nivel esperado. La declaración espera a la Coordinación.» (propuesta) |
+| 409 | Un PI con calificaciones queda SIN_DATO porque el conjunto de reglas no define META_LOGRO o NIVEL_ESPERADO | «Las reglas de la carrera aún no definen la meta o el nivel esperado. La declaración queda pendiente hasta que la coordinación los defina.» (propuesta) |
 | 409 | `version` distinta de la del borrador guardado, con `borrador` como en la ruta 15 | «El borrador cambió después de este guardado. Guarde otra vez antes de declarar.» (propuesta) |
 
 El 409 de la carga que no está PUBLICADA manda sobre los demás 409, y el de la regla sin definir manda sobre el 422 «Complete la causa y la acción de cada indicador.» (propuesta). P4 muestra ese 409 con su `detail` junto al botón «Guardar declaración» y conserva el texto de los bloques (`docs/01-arquitectura/frontend.md`, sección 10.2). Con una declaración incompleta no se crea ninguna fila. P4 envía siempre el guardado pendiente antes de declarar, así que el 409 por versión aparece solo cuando otra pestaña guardó entre los dos pasos.
@@ -1355,7 +1357,7 @@ Errores, en el orden 401, 403 y 422 con los dos 422 en el orden periodo y asigna
 | 403 | Una cuenta PROFESOR, con el código `SOLO_COORDINACION` | «Esta página es de la Coordinación.» |
 | 422 | `periodo` con otra forma que AAAA-C, con el código `PERIODO_MAL_FORMADO` | «El periodo no tiene la forma AAAA-C.» |
 | 422 | `asignatura` ausente o sin la forma de un código de 4 o 6 cifras, con el código `ASIGNATURA_MAL_FORMADA` | «La asignatura no tiene la forma de un código de 4 o 6 cifras.» |
-| 409 | Las cargas publicadas del curso en el periodo son de más de una carrera, con el código `CURSO_DE_VARIAS_CARRERAS` | «El curso tiene cargas de más de una carrera en el periodo, y el R-18 propuesto no las mezcla.» (propuesta) |
+| 409 | Las cargas publicadas del curso en el periodo son de más de una carrera, con el código `CURSO_DE_VARIAS_CARRERAS` | «El curso tiene cargas de más de una carrera en el periodo, y el sistema no las mezcla en un R-18 propuesto.» (propuesta) |
 | 409 | Ninguna sección del curso, dentro del alcance de la cuenta, tiene una carga publicada, con el código `SIN_R18_LISTO` | «Ninguna sección del curso tiene una carga publicada para el R-18.» (propuesta) |
 
 - El 409 `SIN_R18_LISTO` tiene un solo mensaje para el curso fuera del alcance de la cuenta, el curso sin secciones en el periodo y el curso sin ninguna carga publicada, para no revelar si el curso existe (J-106). La ruta nunca responde un libro vacío.
@@ -1559,7 +1561,7 @@ Errores, en el orden en que se evalúan.
 | 1 | 401 y 403 | Sin sesión, o una sección que no está a su cargo | Los de la sección 13.5 |
 | 2 | 422 | Cuerpo mal formado o con claves ajenas | Los dos mensajes de la sección 13.5 |
 | 3 | 409 | La carga no está publicada | «La carga no está publicada y no admite causas ni acciones.» (propuesta) |
-| 4 | 409 | El conjunto de reglas no define la meta o el nivel esperado | «El conjunto de reglas no define la meta o el nivel esperado. La declaración espera a la Coordinación.» (propuesta) |
+| 4 | 409 | El conjunto de reglas no define la meta o el nivel esperado | «Las reglas de la carrera aún no definen la meta o el nivel esperado. La declaración queda pendiente hasta que la coordinación los defina.» (propuesta) |
 | 5 | 422 | No existe borrador | «Complete la causa y la acción de cada indicador.» (propuesta) |
 | 6 | 409 | El borrador cambió después de este guardado | «El borrador cambió después de este guardado. Guarde otra vez antes de declarar.» (propuesta) |
 | 7 | 422 | Un indicador con calificados trae la causa o la acción ausente o en blanco | «Complete la causa y la acción de cada indicador.» (propuesta) |
@@ -1611,7 +1613,7 @@ Cuerpo JSON con un campo.
 { "correo": "docente410@example.invalid" }
 
 // Respuesta 410 para un enlace vencido, usado, anulado, desconocido o de una cuenta dada de baja
-{ "detail": "Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo que lo trajo para pedir uno nuevo." }
+{ "detail": "Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo con el enlace para pedir uno nuevo." }
 ```
 
 Reglas y por qué existen.
@@ -1627,7 +1629,7 @@ Errores.
 
 | Código | Cuándo | `detail` |
 |---|---|---|
-| 410 | El enlace no sirve, por cualquiera de los motivos de arriba | «Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo que lo trajo para pedir uno nuevo.» (propuesta) |
+| 410 | El enlace no sirve, por cualquiera de los motivos de arriba | «Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo con el enlace para pedir uno nuevo.» (propuesta) |
 | 422 | El cuerpo no es un objeto JSON, falta `token` o el token pasa de 128 caracteres | «La petición no tiene la forma esperada.» (propuesta) |
 | 500 | Error no previsto | «Ocurrió un error interno. Intente de nuevo.» (propuesta) |
 
@@ -1668,7 +1670,7 @@ Errores, en el orden en que se evalúan.
 | Orden | Código | Cuándo | `detail` |
 |---|---|---|---|
 | 1 | 422 | El cuerpo no es un objeto JSON, falta un campo, el token pasa de 128 caracteres o la contraseña pasa de 1024 | «La petición no tiene la forma esperada.» (propuesta) |
-| 2 | 410 | El enlace no sirve, o lo gastó otra petición entre la consulta y la activación | «Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo que lo trajo para pedir uno nuevo.» (propuesta) |
+| 2 | 410 | El enlace no sirve, o lo gastó otra petición entre la consulta y la activación | «Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo con el enlace para pedir uno nuevo.» (propuesta) |
 | 3 | 422 | La contraseña tiene menos de 15 o más de 128 caracteres | «La contraseña debe tener entre 15 y 128 caracteres.» (propuesta) |
 | 4 | 422 | La contraseña es el correo del enlace | «La contraseña no puede ser su correo.» (propuesta) |
 | 5 | 500 | Un fallo al abrir la sesión deshace la transacción y deja el enlace sin usar | «Ocurrió un error interno. Intente de nuevo.» (propuesta) |
