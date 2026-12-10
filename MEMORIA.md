@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-10
-- **Rama de trabajo**: `feat/021-p4-tabla-y-pestanas`, desde `develop` d591e32 (PR #101), con `develop` c1e7527 (PR #102) fusionado el 2026-12-10 16:42, en la copia `wt/front-021`
-- **Versión publicada**: 0.10.1, con el tag `v0.10.1` en `main` (dc9a644), en Production desde el 2026-12-10 a las 15:00 (Lima), con el Back 0.10.0 (24c355f) en Production desde las 14:35.
-- **Último cambio**: `develop` c1e7527 fusionado en la rama, con la leyenda y las cajas de P8 del PR #102 (entrada del 2026-12-10 16:42). Antes: P4 con la tabla sola, qué mide cada PI, una pestaña por PI con su estado y sus cifras, y la columna centrada (T251 a T258, entrada del 2026-12-10 16:35).
-- **En curso**: el PR #103 espera la revisión de Jefferson con Claudia en su vista previa (AD-326 del Back); la sesión de P8 publica la 0.11.0 (Back #122 y Front #104) sin la spec 021, y nada de la 021 entra a `develop` hasta que esté en Production.
-- **Siguiente paso**: la revisión de Jefferson con Claudia en la vista previa del PR #103; el merge del #103 solo después de esa revisión y de que la 0.11.0 esté en Production, y luego la publicación de la 021 en Production (AD-326 del Back). El humo con la API local queda para la publicación. Quedan sin medir P6 entre 391 y 639 px y P2 con secciones sin carga, con rechazo o sin plan.
+- **Rama de trabajo**: `feat/021-p4-tabla-y-pestanas`, desde `develop` d591e32 (PR #101), con `develop` c1e7527 (PR #102) fusionado a las 16:49 y `develop` b6aae4b (la 0.11.0, PR #104) fusionado después, el 2026-12-10, en la copia `wt/front-021`
+- **Versión publicada**: 0.11.0, con el tag `v0.11.0` en `main` (702c810, PR #105), en Production desde el 2026-12-10 a las 17:16 (Lima), con el Back 0.11.0 (9d2720e, PR #124) en Production desde las 17:15.
+- **Último cambio**: `develop` b6aae4b fusionado en la rama, con el número 0.11.0. Antes: `develop` c1e7527 con la leyenda y las cajas de P8 del PR #102 (entrada del 2026-12-10 16:49) y P4 con la tabla sola, qué mide cada PI, una pestaña por PI con su estado y sus cifras, y la columna centrada (T251 a T258, entrada del 2026-12-10 16:35).
+- **En curso**: el PR #121 del Back entra a `develop` (T280, AD-324 del Back), para que la vista previa del PR #103 muestre qué mide cada PI; el PR #103 espera la revisión de Jefferson con Claudia en esa vista previa (AD-326 del Back) y no entra a `develop` antes.
+- **Siguiente paso**: la revisión de Jefferson con Claudia en la vista previa del PR #103 (AD-326 y T281 del Back); solo después, el merge del #103 a `develop` (T280 del Back), el humo de Playwright en la vista previa de `develop` (T266 del Back, que cubre los humos con la API local que dejó T258) y la publicación de la 021 en Production (T282 del Back). Quedan sin medir P6 entre 391 y 639 px y P2 con secciones sin carga, con rechazo o sin plan.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.10.0, con el tag `v0.10.0` en `main`, 24c355f; el cierre de la spec 020 va en su `docs/020-cierre`).
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.11.0, con el tag `v0.11.0` en `main`, 9d2720e; el cierre de la spec 020 va en su `docs/020-cierre`).
 
 ## Plantilla de una entrada
 
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-10 17:27 (Lima) · feat/021-p4-tabla-y-pestanas · develop con la 0.11.0 fusionado en la rama de la spec 021
+- Quién: Claude Code (Opus 5.5) hizo la fusión. Un agente revisor la comparó con los dos padres (las 210 entradas de la rama y las 207 de `develop`, una vez cada una y con el texto intacto; «Punto actual» contra `origin/main`, los tags y los PR; el CHANGELOG sin nada de la 021 en la 0.11.0) y halló un error en «Siguiente paso», que otro agente intentó refutar y confirmó.
+- Qué cambió: `git merge origin/develop` (b6aae4b, PR #104) trae `VERSION` 0.11.0 y la sección «[0.11.0] - 2026-12-10» del CHANGELOG. Solo chocó este archivo: «Punto actual» sigue con la spec 021 y da la 0.11.0 en Production, y el registro guarda la entrada de la versión debajo de la de las 16:49.
+- Por qué: la sesión de P8 avisó a las 17:16 que la 0.11.0 está en Production (Front 702c810, PR #105; Back 9d2720e, PR #124) y que `develop` queda libre para la 021.
+- Lo que debe hacer, cómo se probó: `npm run build` y `npx tsc --noEmit -p .` sin errores; `npx vitest run`, 91 archivos, 1182 aprobadas y 1 pendiente; `npx playwright test --project=otros`, 126 aprobadas, 6 omitidas y 21 sin correr. Las 3 que fallan (`humo_quimica`, `humo_tablero` y `humo_zip`) dan «falta ABET_CLAVES_ARCHIVO», porque piden la API local, como antes.
+- Lo que no debe hacer, cómo se probó: ninguna entrada del registro se pierde ni se repite, y ninguna línea del archivo es un marcador de choque (un guion lo comprueba antes de escribir); el CHANGELOG no atribuye a la 0.11.0 nada de la spec 021 (`git log` de la base a la rama no toca `CHANGELOG.md`).
+- Correcciones: «Siguiente paso» ponía el humo con la API local antes del merge del #103, citaba T281 como un paso posterior a la revisión, cuando es la revisión, y no nombraba T280; queda en el orden de `tasks.md` del Back, como en la MEMORIA del Back.
+- Cómo se reporta: este registro y el PR #103.
+- Pendiente y siguiente paso: el PR #121 del Back entra a `develop` y la vista previa del #103 muestra qué mide cada PI; la revisión de Jefferson con Claudia, y solo después el merge del #103, el humo de T266 y Production.
+
 ### 2026-12-10 16:49 (Lima) · feat/021-p4-tabla-y-pestanas · develop con el PR #102 fusionado en la rama de la spec 021
 - Quién: Claude Code (Opus 5.5) hizo la fusión. Tres agentes la revisaron, cada uno con una lente distinta (textos de MEMORIA y del MASTER contra los dos padres, código fusionado solo, y P8 frente a la columna centrada), y otro agente intentó refutar cada hallazgo. Los cinco que se sostuvieron están en «Correcciones»; Claude Code los comprobó con `git show` y `grep` antes de corregirlos.
 - Qué cambió: `git merge origin/develop` (c1e7527) trae a la rama la leyenda «Competencias y Student Outcomes» y las cajas del PI y de PROFESOR de P8 (PR #102). Hubo dos choques. En el MASTER.md quedan las dos notas fechadas, la de la spec 021 y la de la leyenda de P8. En este archivo, «Punto actual» sigue con la spec 021 y el registro guarda las seis entradas de las dos ramas en orden de hora. `frontend.md`, `contrato.md` y `e2e/api_simulada.ts` se fusionaron solos.
@@ -46,6 +56,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: «Siguiente paso» pedía abrir un PR que ya es el #103 y había perdido el pendiente de medir P6 y P2, que vuelve; esta entrada no traía las cifras de las pruebas; `pages/tableros.md` decía que la columna de las demás pantallas va alineada a la izquierda, y el MASTER.md prohibía centrarla en «Lo que no se hace», las dos cosas contrarias a J-162.
 - Cómo se reporta: este registro y el PR #103.
 - Pendiente y siguiente paso: la revisión de Jefferson con Claudia; el merge del #103 solo después de que la 0.11.0 esté en Production y de esa revisión.
+
+### 2026-12-10 16:41 (Lima) · chore/version-0.11.0 · Número de versión 0.11.0
+- Quién: Claude Code (Opus 5.5), sesión de la leyenda de P8, sin subagentes.
+- Qué cambió: `VERSION` pasa de 0.10.1 a 0.11.0 y `CHANGELOG.md` abre «[0.11.0] - 2026-12-10» con la leyenda de P8, las cajas del PI y de PROFESOR y el esqueleto de P2 (PR #101 y #102). No cambia código.
+- Por qué: publicar en Production lo que pidió Jefferson el 2026-12-10 para P8, «Especificar a los coodinadores tanto de los G4 y de los outcomes» y «PI se ve comprimido y profesor muy grande», junto con el Back 0.11.0 (PR #122), que envía `nombre`, `so` y `so_descripcion` en la ruta 28.
+- Lo que debe hacer, cómo se probó: la CI del PR corre la suite completa; sobre el mismo árbol de `develop`, el PR #102 dio `npx vitest run` 1182 aprobadas, `npm run build` sin errores y `npx playwright test --project otros` 121 aprobadas, con 3 que fallan solo por `falta ABET_CLAVES_ARCHIVO`.
+- Lo que no debe hacer, cómo se probó: ningún archivo fuera de `VERSION`, `CHANGELOG.md` y `MEMORIA.md` cambia (`git diff --stat`).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de la versión hacia `develop`.
+- Pendiente y siguiente paso: la 0.11.0 en `main` con el tag `v0.11.0`, después del Back, y la comprobación de Production con `comprobar_produccion_sin_claves.sh "Competencias y Student Outcomes"`.
+
 
 ### 2026-12-10 16:38 (Lima) · feat/so-y-competencias · La leyenda de P8 ordena las carreras con localeCompare
 - Quién: Claude Code (Opus 5.5), sin subagentes.
