@@ -4,6 +4,26 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+## [0.8.0] - 2026-12-09
+
+### Agregado
+
+- P9 «Histórico por profesor» y P10 «Competencias por nivel» para la coordinación, como las páginas 2 y 3 del tablero de Power BI de la coordinación de Ambiental, con la posición y el tamaño de cada visual del `.pbix` en un lienzo de 1920 por 1080, sus segmentadores, los gráficos de área, de líneas, de barras apiladas y de barras al 100 %, la tabla de P10 con formato condicional, los botones del menú y las direcciones `#/historico?asignatura=` y `#/competencias` (spec 011, US-180 a US-183, enmienda del 2026-12-09).
+- El servicio de la ruta 28 `GET /api/tablero` con las medidas del `.pbix` calculadas en el navegador (`src/servicios/tablero.ts` y `tablero_vistas.ts`), el filtrado cruzado entre segmentadores (`segmentadores.ts`) y la memoria de lo elegido en cada pantalla mientras la sesión sigue abierta, sin el almacenamiento del navegador (`memoria_tablero.ts`, AD-242).
+- Los componentes del lienzo en `src/componentes/tablero/`, con el segmentador de mosaicos que reparte su caja como el segmentador de botones de Power BI (hasta tres columnas y tres filas a la vista), y la página de diseño `design-system/abet-ulima/pages/tableros.md` con la medida de cada caja.
+- Las pruebas del tablero con Vitest (`tests/tablero/`) y con Playwright, que suman el humo `e2e/humo_tablero.spec.ts` contra `scripts/api_local.sh` del Back, `e2e/tablero_segmentadores.spec.ts` y, en `e2e/visual.spec.ts`, la torta y la rejilla de mosaicos del lienzo fijo a 1920 px.
+
+### Cambiado
+
+- P8 «Resumen del curso» pasa a ser la página 1 del tablero de Power BI, con sus segmentadores, las tarjetas de profesores y de promedio, las columnas, la torta, la tabla y la barra al 100 % y los nombres de los profesores (excepción de D-57 y BR-RESULTADOS-10), y lee la ruta 28 en vez de `GET /api/resumen-curso` y `GET /api/resumen-curso/cursos`. Las descargas del R-17 y del R-18 del curso no cambian (spec 011, enmienda del 2026-12-09).
+- ADR-011, nuevo, fija la lectura única de la ruta 28 para P8, P9 y P10, ADR-010 registra que P8 deja la barra de dos tramos por la torta del tablero y lee la ruta 28 en lugar de la 20, y el contrato (sección 17) y sus índices retiran las rutas 23 a 25 de la spec 011, que no llegaron a publicarse.
+- La prueba de identidad visual de la spec 014 admite el borde izquierdo de 3 px en tinta de la tabla del tablero, que marca sin depender del color las celdas debajo de la meta y del tramo bajo.
+
+### Corregido
+
+- El ingreso espera a que terminen el GET de arranque y el «Salir» en curso antes de enviar su POST, como máximo 8 s, y al vencer el tope aborta solo esas peticiones y deja registradas las que llegan durante la espera, para que una respuesta tardía no borre las cookies del ingreso nuevo (spec 011, revisión).
+- Un 401 tardío de una petición iniciada con una sesión anterior ya no cierra la sesión nueva, un GET de arranque descartado ya no silencia un 401 vigente en desarrollo y un cierre de sesión pendiente ya no devuelve a P1 a quien volvió a ingresar (spec 011, revisión).
+
 ## [0.7.0] - 2026-12-09
 
 ### Agregado

@@ -3,16 +3,14 @@ import {
   avance5643,
   cargaRechazada701,
   constanciaPublicada701,
-  cursosDeAmbiental,
-  cursosDeQuimica,
   indicador,
-  resumen5643,
   seccion701,
   seccionConCarga,
   usuarioCoordinacionCurso,
   usuarioDocente701,
 } from "../tests/respuestas";
-import { avanceVacio2026_2, resumen450002, seccion450002, seccion450004, usuarioDirector } from "../tests/respuestas_r18";
+import { tableroAmbiental, tableroQuimica } from "../tests/respuestas_tablero";
+import { avanceVacio2026_2, seccion450002, seccion450004, usuarioDirector } from "../tests/respuestas_r18";
 import { catalogo } from "../tests/respuestas_mejora";
 import type {
   CargaResumida,
@@ -32,6 +30,8 @@ import type {
 // prueba falle. Sin contraseñas, sin API local y sin base de datos.
 // Spec 016, T040. La cuenta «director_ambiental» (COORDINADOR de la carrera AMB que dicta 450004 sección 410) recibe la ruta 4
 // con puede_subir, las rutas 20 y 21 de 450002 en el 2026-2 y la ruta 22, el R-18 propuesto, con un libro inventado.
+// Spec 011, enmienda del 2026-12-09. P8, P9 y P10 leen la ruta 28 una sola vez: la coordinación del curso recibe el tablero de Química
+// y el Director el de Ambiental, ambos de tests/respuestas_tablero.ts, con datos inventados.
 
 /** La 701 PUBLICADA con la carga 31, 34 filas leídas y 22 aceptadas por los 12 rechazos de fila. */
 export const seccion701Publicada: Seccion = {
@@ -293,9 +293,8 @@ export async function simularApi(page: Page, cuenta: Cuenta, opciones: OpcionesD
       "GET /api/cargas/31/mejora": mejora31Con(opciones.clasificacion ?? "anterior"),
       "GET /api/resultados": resultados701,
       "GET /api/avance": director ? avanceVacio2026_2 : avance5643,
-      // Spec 009, T032. Las rutas 20 y 21 de la coordinación del curso (contrato, sección 16).
-      "GET /api/resumen-curso": director ? resumen450002 : resumen5643,
-      "GET /api/resumen-curso/cursos": director ? cursosDeAmbiental : cursosDeQuimica,
+      // Spec 011, enmienda del 2026-12-09. La ruta 28, de donde salen P8, P9 y P10 (contrato, sección 17.3).
+      "GET /api/tablero": director ? tableroAmbiental : tableroQuimica,
     };
     if (clave in respuestas) return responder(ruta, 200, respuestas[clave]);
     sinRespuesta.push(clave);

@@ -19,6 +19,7 @@ import { variablesDelHumoR18 } from "./humo_r18_variables";
 const PERIODO = "2026-2";
 const ASIGNATURA = "450002";
 const NOMBRE = `R018_${ASIGNATURA}_${PERIODO}_PROPUESTA.xlsx`;
+const BOTON_R18 = "Descargar el R-18 del curso (propuesta)";
 const ESPERA = 20_000;
 const variables = variablesDelHumoR18(process.env);
 
@@ -80,12 +81,14 @@ test.describe("US-141 · Con la cuenta del Director", () => {
     if (await periodo.count()) await periodo.selectOption(PERIODO);
     await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Resumen del curso" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Resumen del curso", exact: true })).toBeVisible();
-    const curso = page.getByLabel("Curso");
-    if (await curso.count()) await curso.selectOption(ASIGNATURA);
-    await expect(page.getByText(new RegExp(`^${ASIGNATURA} .*, periodo ${PERIODO}$`))).toBeVisible({ timeout: ESPERA });
+    // P8 nuevo: el periodo es el de la cabecera y el curso se elige en el segmentador «CURSO», con su clave (data-clave es el código de
+    // la asignatura; el rótulo es su nombre). Escribir el hash tras abrir P8 desde el menú no vale: la memoria del tablero repone lo
+    // que P8 tenía y no el curso del enlace. Con un solo curso y un solo periodo a la vista, P8 ofrece el botón del R-18.
+    await page.locator('[data-segmentador="CURSO"]').locator(`[data-clave="${ASIGNATURA}"]`).click();
+    await expect(page.getByRole("button", { name: BOTON_R18 })).toBeVisible({ timeout: ESPERA });
 
     const descarga = page.waitForEvent("download", { timeout: ESPERA });
-    await page.getByRole("button", { name: "Descargar el R-18 del curso (propuesta)" }).click();
+    await page.getByRole("button", { name: BOTON_R18 }).click();
     const archivo = await descarga;
     expect(archivo.suggestedFilename()).toBe(NOMBRE);
     expect(readFileSync(await archivo.path()).subarray(0, 2).toString()).toBe("PK");

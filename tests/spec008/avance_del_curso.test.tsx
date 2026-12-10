@@ -48,6 +48,7 @@ describe("US-79 · La ruta 17 y P7 alcanzan a la coordinación del curso", () =>
     expect(menu.getAllByRole("button").map((b) => b.textContent)).toEqual([
       "Avance del registro del curso",
       "Resumen del curso",
+      "Histórico por profesor",
       "Secciones del curso",
       "Cargas",
       "Ver los logros por SO del curso",

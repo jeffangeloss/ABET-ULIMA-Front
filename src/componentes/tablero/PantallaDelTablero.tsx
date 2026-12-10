@@ -1,0 +1,149 @@
+// Spec 011, AD-240. La envoltura de P8, P9 y P10: pide la ruta 28, muestra la espera y los errores con su texto de la API, el selector
+// de carrera cuando el alcance trae más de una y el mensaje de un tablero sin filas. El título queda fuera del lienzo. La carrera
+// y lo elegido en cada pantalla se guardan en la memoria de App (AD-242) y se reponen al volver.
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { ErrorApi } from "../../servicios/api";
+import { memoriaVacia, type Guardado, type MemoriaDelTablero, type PantallaDelTablero as Pantalla } from "../../servicios/memoria_tablero";
+import type { Estado } from "../../servicios/segmentadores";
+import { CursoSinCargas, obtenerTablero, obtenerTableroDelCurso, type RespuestaTablero } from "../../servicios/tablero";
+import { botonSecundario } from "../estilos";
+import { Espera } from "../Espera";
+import { Mensaje } from "../Mensaje";
+import { Titulo } from "../Titulo";
+
+const MSG_NO_RESPONDE = "El servicio no respondió. Intente de nuevo.";
+
+type Carga = { tipo: "cargando" } | { tipo: "error"; mensaje: string } | { tipo: "listo"; datos: RespuestaTablero; contexto: ContextoDelTablero };
+
+export const SIN_FILAS = "Todavía no hay cargas publicadas con cifras para mostrar en el tablero.";
+
+/** Lo que el tablero de una carrera recibe de la envoltura para empezar y para recordar. */
+export interface ContextoDelTablero {
+  /** El curso de P7, solo en la primera carga: tras un cambio de carrera a mano, los segmentadores empiezan de nuevo. */
+  asignaturaInicial?: string;
+  /** Lo que la pantalla tenía elegido con esta carrera antes de irse, si se repone. */
+  repuesto?: Guardado;
+  /** Anota lo elegido en la memoria de App. */
+  guardar: (estado: Estado, periodoDeCabecera?: string) => void;
+}
+
+export function PantallaDelTablero({
+  titulo,
+  espera,
+  pantalla,
+  memoria,
+  asignaturaInicial,
+  children,
+}: {
+  titulo: string;
+  espera: string;
+  pantalla: Pantalla;
+  /** La memoria de App. Sin ella (una pantalla suelta en una prueba), la pantalla recuerda solo mientras está montada. */
+  memoria?: MemoriaDelTablero;
+  asignaturaInicial?: string;
+  /** El tablero con los datos de la carrera. Se monta de nuevo si cambia la carrera, porque los segmentadores vuelven a empezar. */
+  children: (datos: RespuestaTablero, contexto: ContextoDelTablero) => ReactNode;
+}) {
+  const propia = useRef<MemoriaDelTablero>(memoriaVacia());
+  const recuerdo = memoria ?? propia.current;
+  const [carrera, setCarrera] = useState<string | undefined>(() => recuerdo.carrera);
+  const [manual, setManual] = useState(false);
+  const [intento, setIntento] = useState(0);
+  const [carga, setCarga] = useState<Carga>({ tipo: "cargando" });
+  /** Las carreras de la última respuesta, que el selector conserva mientras carga y tras un error. */
+  const [ultima, setUltima] = useState<{ carreras: RespuestaTablero["carreras"]; codigo: string | null } | null>(null);
+  const idCarrera = useId();
+  const selector = useRef<HTMLSelectElement>(null);
+  /** Si el selector tenía el foco al cambiar de carrera: mientras carga queda deshabilitado y el navegador puede soltarlo, así que se repone. */
+  const teniaFoco = useRef(false);
+
+  useEffect(() => {
+    let vigente = true;
+    setCarga({ tipo: "cargando" });
+    const delCurso = asignaturaInicial !== undefined && !manual && carrera === undefined;
+    (delCurso ? obtenerTableroDelCurso(asignaturaInicial) : obtenerTablero(carrera))
+      .then((datos) => {
+        if (!vigente) return;
+        const guardado = recuerdo.pantallas[pantalla];
+        const repuesto = !manual && guardado !== undefined && guardado.carrera === datos.carrera.codigo ? guardado : undefined;
+        recuerdo.carrera = datos.carrera.codigo ?? undefined;
+        setUltima({ carreras: datos.carreras, codigo: datos.carrera.codigo });
+        setCarga({
+          tipo: "listo",
+          datos,
+          contexto: {
+            asignaturaInicial: manual ? undefined : asignaturaInicial,
+            repuesto,
+            guardar: (estado, periodoDeCabecera) => {
+              recuerdo.pantallas[pantalla] = { carrera: datos.carrera.codigo, estado, periodoDeCabecera };
+            },
+          },
+        });
+      })
+      .catch((e) => {
+        if (!vigente) return;
+        if (e instanceof CursoSinCargas) setUltima({ carreras: e.primera.carreras, codigo: e.primera.carrera.codigo });
+        setCarga({ tipo: "error", mensaje: e instanceof ErrorApi || e instanceof CursoSinCargas ? (e instanceof ErrorApi ? e.detail : e.message) : MSG_NO_RESPONDE });
+      });
+    return () => {
+      vigente = false;
+    };
+    // `manual`, `asignaturaInicial`, `pantalla` y `recuerdo` no cambian una carga ya pedida: solo la carrera y el reintento la repiten.
+  }, [carrera, intento]);
+
+  const termino = carga.tipo !== "cargando";
+  useEffect(() => {
+    if (termino && teniaFoco.current) {
+      teniaFoco.current = false;
+      selector.current?.focus();
+    }
+  }, [termino]);
+
+  const datos = carga.tipo === "listo" ? carga.datos : null;
+  const carreras = ultima?.carreras ?? [];
+  const cargando = carga.tipo === "cargando";
+  return (
+    <>
+      <Titulo>{titulo}</Titulo>
+      {carga.tipo === "error" && <Mensaje tipo="error">{carga.mensaje}</Mensaje>}
+      {carga.tipo === "error" && (
+        <button type="button" className={`${botonSecundario} mb-4`} onClick={() => setIntento((n) => n + 1)}>
+          Intentar de nuevo
+        </button>
+      )}
+      {cargando && <Espera>{espera}</Espera>}
+      {carreras.length > 1 && (
+        <div className="mb-4 flex flex-wrap items-center gap-2 text-sm font-medium">
+          <label htmlFor={idCarrera}>Carrera</label>
+          <select
+            id={idCarrera}
+            ref={selector}
+            disabled={cargando}
+            aria-busy={cargando || undefined}
+            className="min-h-10 rounded-sm border border-borde-campo bg-superficie px-2 py-1 text-tinta focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foco"
+            value={carrera ?? ultima?.codigo ?? ""}
+            onChange={(e) => {
+              // Una carrera nueva es un comienzo nuevo: ni el curso de P7 ni lo elegido antes valen, y lo que otras pantallas recordaban
+              // era de la carrera anterior.
+              recuerdo.pantallas = {};
+              teniaFoco.current = document.activeElement === e.target;
+              setManual(true);
+              setCarrera(e.target.value === "" ? undefined : e.target.value);
+            }}
+          >
+            {ultima?.codigo === null && <option value="">Todas</option>}
+            {carreras.map((c) => (
+              <option key={c.codigo} value={c.codigo}>
+                {`${c.codigo} ${c.nombre}`.trim()}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      {datos !== null && datos.filas.length === 0 && (
+        <p className="rounded-tarjeta border border-dashed border-borde-campo bg-superficie p-tarjeta font-medium">{SIN_FILAS}</p>
+      )}
+      {carga.tipo === "listo" && datos!.filas.length > 0 && <div key={datos!.carrera.codigo ?? "todas"}>{children(datos!, carga.contexto)}</div>}
+    </>
+  );
+}

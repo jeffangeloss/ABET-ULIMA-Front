@@ -551,10 +551,14 @@ La spec 009 del Back (`specs/009-resumen-del-curso/`, aprobada por Jefferson el 
 
 ### 13.1 Qué cambia en `src/`
 
+> **Nota del 2026-12-09.** `obtenerResumenCurso()` y `listarCursosDelResumen()` se eliminaron con las rutas 20 y 21 en el Front. P8 lee la ruta 28 por `src/servicios/tablero.ts` (sección 17), y `periodoCerrado()` y `asignaturaCerrada()` de `servicios/api.ts` siguen validando los pedidos de la descarga de la ruta 22 y de la ruta 19.
+
 - `servicios/api.ts` suma `obtenerResumenCurso(periodo, asignatura)` y `listarCursosDelResumen(periodo)`. Las dos piden el periodo y lo validan con el patrón AAAA-C de `periodoCerrado()`, y la asignatura solo admite de uno a doce dígitos, o el pedido no sale y se lanza el 422 de la forma de la petición (S7044 y S8476 de SonarCloud). `servicios/tipos.ts` suma los tipos de las dos respuestas, `servicios/formato.ts` suma `promedio()` y `complementoDelPorcentaje()` y `servicios/rotulos.ts` suma `ROTULO_RESUMEN`.
 - `App.tsx` suma la vista «resumen» con su fragmento (sección 10.3) y el botón «Resumen del curso» del menú, entre «Avance del registro» y la pantalla de secciones. Solo el COORDINADOR lo ve, y el fragmento `#/resumen` del profesor cae a su pantalla de llegada. `pantallas/Avance.tsx` ofrece «Ver el resumen del curso» en cada asignatura, que abre P8 con ese curso.
 
 ### 13.2 P8 Resumen del curso (US-92 y US-93)
+
+> **Reemplazada el 2026-12-09.** La enmienda de la spec 011 rehace P8 como la página «Resumen Curso» del tablero, con la ruta 28, sus segmentadores y los nombres de los profesores. Lo que sigue describe el P8 anterior, que usaba las rutas 20 y 21, y vale como historia. El P8 vigente está en la sección 17.
 
 - **Cifras del curso.** Por cada PI del plan, P8 escribe «23 de 33 alumnos en el nivel esperado o superior (69,7 %)», «Promedio de calificación 2,91 de 4», «1 de 3 secciones publicadas en la meta», «1 sección sin carga publicada» y los alumnos sin evidencia, que no entran en el porcentaje ni en el promedio. La barra del curso tiene dos tramos, con su leyenda escrita («Nivel esperado o superior, 23 alumnos, 69,7 %» y «Debajo del nivel esperado, 10 alumnos, 30,3 %») y la línea de la meta. El segundo tramo es el resto hasta 100 de la cifra de la API y no otra medición.
 - **Tabla de secciones.** Una fila por sección, en orden de número y nunca de porcentaje, con los calificados, el porcentaje con su fracción, el promedio y «En la meta» o «Debajo de la meta». Cada barra marca «Meta 80 %» con una línea y con texto, y lleva `aria-hidden`, porque la fila escribe la cifra. La sección sin carga dice «Sin carga publicada» y no dibuja una barra de 0 %. La tabla vive en una región con nombre y `tabindex` 0, como la de rechazos de P4, así que a 375 px se desplaza dentro de su región y no la página.
@@ -565,6 +569,8 @@ La spec 009 del Back (`specs/009-resumen-del-curso/`, aprobada por Jefferson el 
 - **Lo que no muestra.** Sin profesores, sin correos, sin torta de secciones (J-62), sin biblioteca de gráficos (J-24) y sin escribir en el almacenamiento del navegador. Sin periodo elegido, P8 lo dice y no pide nada.
 
 ### 13.3 Pruebas
+
+> **Nota del 2026-12-09.** `tests/spec009/api_resumen.test.ts`, `e2e/humo_resumen.spec.ts` y las rutas 20 y 21 de `e2e/api_simulada.ts` ya no existen. Las pruebas vigentes de P8 son `tests/tablero/*`, `tests/spec009/resumen_del_curso.test.tsx` reducido a tres pruebas del menú, del enlace desde P7 y del fragmento `#/resumen`, `e2e/humo_tablero.spec.ts` y, para el R-18 desde P8, `e2e/r18_en_p8_y_p2.spec.ts`. `tests/tablero/total_ponderado.test.tsx` comprueba que el Total y la tarjeta «Promedio Nota» pesan a cada sección por sus estudiantes, y `tests/spec011/documentacion_frontend.test.ts` que cada ruta de este documento existe o la declara borrada una nota fechada de su sección. El texto de abajo describe las pruebas anteriores.
 
 `tests/spec009/resumen_del_curso.test.tsx` cubre los seis escenarios `@delegado_a_vitest` de US-92, con un `it` por escenario y su título exacto, y el selector de US-93, cuyos dos escenarios prueba el Back con pytest-bdd, y `tests/spec009/api_resumen.test.ts` las validaciones cerradas de las rutas 20 y 21. El escenario `@playwright` de US-92 vive en `e2e/visual.spec.ts` (P8 a 375 y a 1100 px, con las rutas 20 y 21 en `e2e/api_simulada.ts`). La prueba de humo de P8 está escrita en `e2e/humo_resumen.spec.ts` y espera las contraseñas de la vista previa, que asigna Jefferson (T033).
 
@@ -583,6 +589,8 @@ La spec 014 del Back (US-119 a US-123, aprobada el 2026-12-05) cambia los valore
 
 ### 14.2 Pruebas
 
+> **Nota del 2026-12-09.** `e2e/humo_resumen.spec.ts` se borró con el P8 anterior. La guardia de correos sin distinción de mayúsculas de P8 la lleva ahora `e2e/humo_tablero.spec.ts`.
+
 `tests/spec014/identidad_visual.test.tsx` cubre los 14 escenarios `@delegado_a_vitest` de la spec 014, con un `it` por escenario y su título exacto, y `e2e/identidad_ulima.spec.ts` los 7 escenarios `@playwright`, con la API simulada de `e2e/api_simulada.ts`. Las guardias de correos de `e2e/humo_resumen.spec.ts` ignoran mayúsculas desde esta spec.
 
 ## 15. Spec 012, los R-17 del curso en un .zip desde P7
@@ -591,7 +599,7 @@ La spec 012 del Back (`specs/012-zip-r17-coordinacion/`, aprobada por Jefferson 
 
 ### 15.1 Qué cambia en `src/`
 
-- `servicios/api.ts` suma la descarga de la ruta 19 con `fetch` y credenciales, que lee el cuerpo como `blob` y toma el nombre del archivo de la cabecera `Content-Disposition`. Una navegación directa no muestra el `detail` de un 409 o de un 413, y por eso la descarga no es un enlace (AD-130). Valida el periodo y la asignatura como las rutas 20 y 21 (sección 13.1), y si no pasan, el pedido no sale.
+- `servicios/api.ts` suma la descarga de la ruta 19 con `fetch` y credenciales, que lee el cuerpo como `blob` y toma el nombre del archivo de la cabecera `Content-Disposition`. Una navegación directa no muestra el `detail` de un 409 o de un 413, y por eso la descarga no es un enlace (AD-130). Valida el periodo y la asignatura con `periodoCerrado()` y `asignaturaCerrada()` (nota del 2026-12-09 en la sección 13.1), y si no pasan, el pedido no sale.
 - `servicios/tipos.ts` suma el objeto `r17`, con `listo` y `motivo`, a cada sección de la respuesta de la ruta 17 (sección 18.3 del contrato).
 - `pantallas/Avance.tsx` suma, en el bloque de cada curso, el conteo, el motivo de cada sección que no está lista, el botón, las instrucciones de subida y la franja de los provisionales. P7 no recalcula la disponibilidad del R-17, porque la decide el Back con una sola función (FR-009).
 
@@ -649,6 +657,35 @@ Cada PI con las tres cifras suma la frase de alumnos de `fraseDeAlumnos()` en un
 ### 16.4 Pruebas
 
 `tests/spec015/` cubre los 26 escenarios `@delegado_a_vitest` de la spec 015, con un `it` por escenario y su título exacto, y `e2e/meta_de_la_seccion.spec.ts` los 2 escenarios `@playwright` con la API simulada de `e2e/api_simulada.ts`, que suma las claves nuevas. Las pruebas de la spec 005 sobre P4 siguen pasando.
+
+## 17. Spec 011, P8, P9 y P10 idénticas al tablero
+
+La enmienda del 2026-12-09 de la spec 011 reemplaza el diseño del 2026-12-07 de P9 y P10, que usaba las rutas 23 a 25, y rehace P8. Las tres pantallas reproducen el tablero de Power BI de Stefanny Montaño, leen una sola vez la ruta 28 (`GET /api/tablero`) y filtran y suman en el navegador. Los nombres de docentes y el orden por resultado se muestran en las tres, según la excepción de D-57 y BR-RESULTADOS-10 que amplía [ADR-011](../00-vision/adr/ADR-011-evolucion-y-competencias.md). El diseño, las cajas del lienzo y los tokens viven en `design-system/abet-ulima/pages/tableros.md`.
+
+### 17.1 Pantallas, rutas y menú
+
+| Pantalla | Archivo | Página del tablero | Dirección | Menú |
+| --- | --- | --- | --- | --- |
+| P8 | `src/pantallas/ResumenCurso.tsx` | «Resumen Curso» | `#/resumen`, y `#/resumen?asignatura=5643` desde P7 | «Resumen del curso» |
+| P9 | `src/pantallas/HistoricoPorProfesor.tsx` | «Histórico por Profesor» | `#/historico`, que reemplaza a `#/evolucion`, y `#/historico?asignatura=5643` desde P7 | «Histórico por profesor» |
+| P10 | `src/pantallas/CompetenciasPorNivel.tsx` | «Resumen Competencias - Nivel» | `#/competencias` | «Competencias por nivel» |
+
+Los tres botones aparecen solo con `rol` COORDINADOR. `src/pantallas/EvolucionCurso.tsx`, `src/pantallas/Competencias.tsx` y los servicios de las rutas 23 a 25 se eliminan con el código de la enmienda. Con alcance CURSO, la ruta 28 trae las carreras de sus cursos y P10 lee sus competencias de `competencias[]` de cada fila, vacía si la carrera no tiene mapeo (D-60).
+
+### 17.2 Archivos
+
+- `src/servicios/tablero.ts` pide la ruta 28 y concentra las sumas con enteros de la sección 17.3 del contrato (AD-241). Sus vectores compartidos con el Back están en `tests/tablero/vectores_redondeo.json`.
+- `src/componentes/tablero/*` reúne los visuales, que son los segmentadores de mosaico, de lista, jerárquico y de texto, el contenedor de un visual, las columnas, el área, las líneas, el gráfico circular, las barras apiladas, la tarjeta y la tabla con fila Total.
+- `src/pantallas/ResumenCurso.tsx`, `HistoricoPorProfesor.tsx` y `CompetenciasPorNivel.tsx` componen cada lienzo con la caja de cada visual.
+- `src/index.css` suma los tokens `tablero-*` en `@theme`, y `src/componentes/estilos.ts` los pares de contraste, que se usan solo dentro del lienzo (AD-243).
+
+### 17.3 Modelo de estado
+
+Cada pantalla guarda en memoria la respuesta de la ruta 28 y la selección de sus segmentadores. El estado de los segmentadores nunca pasa a `localStorage` ni a `sessionStorage` (AD-242). Cada elección de un segmentador es una transición pura `(estado, evento) => estado`, y las opciones de cada segmentador salen de las filas que dejan los demás, de modo que se filtran entre sí. Las medidas se derivan de las filas visibles en cada render, sin pedir otra respuesta. Un clic en una columna, una tajada o una fila no filtra los demás visuales (AD-252, J-131). Si la ruta 28 responde con error, la pantalla muestra el mensaje del Back en lugar del lienzo, y un 413 conserva el texto de la ruta.
+
+### 17.4 Presentación
+
+P8 colorea el porcentaje de cada sección con `en_meta`, con la meta del R-17, y escribe «Sin meta definida» si falta (AD-244, J-130). P10 colorea por rango, con el corte en el mínimo más el 80 % de la diferencia. Cada visual es un `figure`, cada gráfico es un `svg` con `role="img"` y una tabla `sr-only` con sus cifras, y cada segmentador es un `role="group"`. Desde 1180 px el lienzo mantiene la proporción 16:9, y por debajo los visuales se apilan en una columna. Con una sola fila o con porcentajes iguales, P10 deja todo en el tramo alto, como Power BI.
 
 ## 18. Spec 018, activación de la cuenta por enlace personal
 

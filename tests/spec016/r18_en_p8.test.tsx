@@ -15,7 +15,7 @@ const NO_RESPONDE = "El servicio no respondió. Intente de nuevo.";
 observarGuardado();
 
 async function abrirP8() {
-  render(<ResumenCurso periodo="2026-2" />);
+  render(<ResumenCurso periodo="2026-2" asignaturaInicial="450002" />);
   return screen.findByRole("button", { name: BOTON });
 }
 
@@ -110,14 +110,14 @@ describe("US-132 · lo que el botón no debe hacer", () => {
   it("sin periodo no hay botón ni se llama a la ruta 22", async () => {
     const { r18s } = simularP8();
     render(<ResumenCurso />);
-    expect(screen.getByText("Elija un periodo para ver el resumen del curso.")).toBeInTheDocument();
+    await screen.findByRole("group", { name: "Tablero de Resumen Curso" });
     expect(screen.queryByRole("button", { name: BOTON })).toBeNull();
     expect(r18s).toEqual([]);
   });
 
   it("mientras la ruta 20 no responde no hay botón", async () => {
     simularP8();
-    render(<ResumenCurso periodo="2026-2" />);
+    render(<ResumenCurso periodo="2026-2" asignaturaInicial="450002" />);
     expect(screen.queryByRole("button", { name: BOTON })).toBeNull();
     await screen.findByRole("button", { name: BOTON });
   });
@@ -136,8 +136,9 @@ describe("US-132 · lo que el botón no debe hacer", () => {
     const boton = await abrirP8();
     await userEvent.click(boton);
     await screen.findByRole("alert");
-    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Curso" }), "450010");
-    await screen.findByText(/450010 Gestión Sostenible de Residuos, periodo 2026-2/);
+    // Elegir otro curso en el segmentador CURSO deja el botón de ese curso, sin el error del anterior.
+    await userEvent.click(within(document.querySelector('[data-segmentador="CURSO"]') as HTMLElement).getByRole("button", { name: /Sistemas Ambientales/ }));
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
     expect(screen.queryByRole("alert")).toBeNull();
     expect(screen.getByRole("button", { name: BOTON })).toBeEnabled();
   });

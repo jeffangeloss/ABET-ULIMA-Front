@@ -13,7 +13,7 @@ La coordinación ve el resumen de un curso en el propio sistema, en la pantalla 
 
 Las cifras salen de la ruta 20, `GET /api/resumen-curso?periodo=2026-1&asignatura=5643`, que atiende solo a la cuenta COORDINADOR y no a la ruta 12, porque la ruta 12 es una por usuario, no recibe identificadores y también la usa el profesor (J-61). La ruta suma estudiantes por PI y curso, que es el valor provisional de D-32 que el tablero ya usa, y marca el resultado como provisional mientras el conjunto de reglas lo sea (J-60). El porcentaje y el promedio de calificación se redondean en PostgreSQL con numeric, y la meta sale de la misma función que el plan de acción del R-17.
 
-P8 dibuja las barras con HTML y Tailwind, sin biblioteca de gráficos, como fija J-24 de ADR-008. La torta de secciones del tablero se reemplaza por el conteo escrito con una barra de dos tramos (J-62), y las vistas por profesor del tablero no entran, porque la base no guarda nombres de profesores, BR-RESULTADOS-10 prohíbe un orden de docentes y D-57 sigue abierta.
+P8 dibujaba las barras con HTML y Tailwind, sin biblioteca de gráficos, como fija J-24 de ADR-008, y reemplazaba la torta de secciones del tablero por el conteo escrito con una barra de dos tramos (J-62). El 2026-12-09, la enmienda de la spec 011 cambia ese diseño. P8 pasa a ser idéntica a la página «Resumen Curso» del tablero, con su gráfico circular, lee la ruta 28 en lugar de la 20 y muestra los nombres de los profesores. [ADR-011](ADR-011-evolucion-y-competencias.md) registra la decisión y la excepción de D-57 para P8, P9 y P10. Las rutas 20 y 21 siguen publicadas.
 
 ## Invariantes
 
