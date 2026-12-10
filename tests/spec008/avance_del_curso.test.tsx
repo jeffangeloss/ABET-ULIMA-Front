@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { App } from "../../src/App";
 import { MisSecciones } from "../../src/pantallas/MisSecciones";
-import { json, simularApi } from "../ayudas";
+import { json, respuestaAnotada, simularApi } from "../ayudas";
 import {
   avance5643,
   constanciaPublicada701,
@@ -31,7 +31,13 @@ function sesionDelCurso(extra: Record<string, ReturnType<typeof json>> = {}) {
 
 describe("US-79 · La ruta 17 y P7 alcanzan a la coordinación del curso", () => {
   it("P7 lleva el título del curso y es la llegada de su coordinación", async () => {
-    const { llamadas } = sesionDelCurso();
+    const avance = respuestaAnotada(json(200, avance5643));
+    const { llamadas } = simularApi({
+      "GET /api/sesion": json(200, usuarioCoordinacionCurso),
+      "GET /api/periodos": json(200, UN_PERIODO),
+      [AVANCE_2026_1]: avance.ruta,
+    });
+    avance.seguir(llamadas);
     render(<App />);
     expect(await screen.findByRole("heading", { level: 1, name: "Avance del registro del curso" })).toBeInTheDocument();
     expect(await screen.findByText("1 de 4 secciones con carga publicada.")).toHaveAttribute("role", "status");
@@ -57,7 +63,13 @@ describe("US-79 · La ruta 17 y P7 alcanzan a la coordinación del curso", () =>
     expect(screen.queryByText(/de la carrera/)).toBeNull();
     // Sin secciones SIN_PLAN no hay línea del plan, y la llegada no pide P2.
     expect(screen.queryByText(/sin plan de medición/)).toBeNull();
-    expect(llamadas.map((l) => l.clave)).toEqual(["GET /api/sesion", "GET /api/periodos", AVANCE_2026_1]);
+    // Spec 019, 2026-12-10: la llegada no pide P2 para dibujarse, pero después las rutas 4, 8 y 12 salen en segundo plano para el
+    // menú (US-194), en un momento que la prueba no fija, así que la lista se compara sin ellas.
+    const sinPrecargaDelMenu = llamadas.map((l) => l.clave).filter((c) => !/^GET \/api\/(secciones|cargas|resultados)\?/.test(c));
+    expect(sinPrecargaDelMenu).toEqual(["GET /api/sesion", "GET /api/periodos", AVANCE_2026_1]);
+    // Enmienda del 2026-12-10 (revisión de la spec 019). El filtro no mira cuándo salieron, así que además ninguna de esas rutas
+    // sale antes de que responda la ruta 17.
+    expect(avance.antes()!.filter((c) => /^GET \/api\/(secciones|cargas|resultados)(\?|$)/.test(c))).toEqual([]);
   });
 
   it("Desde P7 la coordinación abre la carga publicada de una sección", async () => {

@@ -1,12 +1,13 @@
-import { useEffect, useState } from "react";
-import { Espera } from "../componentes/Espera";
+import { Esqueleto } from "../componentes/Esqueleto";
 import { Mensaje } from "../componentes/Mensaje";
 import { Titulo } from "../componentes/Titulo";
 import { boton, botonSecundario, tarjeta, tarjetaConBorde } from "../componentes/estilos";
-import { ErrorApi, listarCargas, listarSecciones } from "../servicios/api";
+import { useDatosRecordados } from "../componentes/useDatosRecordados";
 import { etiquetaSeccion, horaDeLima, resumenFilas } from "../servicios/formato";
 import { sinSecciones } from "../servicios/rotulos";
 import type { CargaResumida, EstadoCarga, Seccion, Usuario } from "../servicios/tipos";
+
+type Datos = { secciones: Seccion[]; cargas: CargaResumida[] };
 
 interface Props {
   usuario: Usuario;
@@ -37,18 +38,8 @@ function marca(c: CargaResumida): string | null {
  * los campos que nombra la pantalla, así que nunca el motivo en código, un nombre, un valor leído ni una ruta.
  */
 export function Cargas({ usuario, periodo, alVerResultado, alReemplazar }: Props) {
-  const [datos, setDatos] = useState<{ secciones: Seccion[]; cargas: CargaResumida[] } | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let vigente = true;
-    Promise.all([listarSecciones(periodo), listarCargas(undefined, periodo)])
-      .then(([secciones, cargas]) => vigente && setDatos({ secciones, cargas }))
-      .catch((e) => vigente && setError(e instanceof ErrorApi ? e.detail : "El servicio no respondió. Intente de nuevo."));
-    return () => {
-      vigente = false;
-    };
-  }, [periodo]);
+  // Spec 019, US-192. La ruta 4 y la 8 salen de la memoria de la pestaña, y las dos son obligatorias, como el Promise.all de antes.
+  const { datos, error } = useDatosRecordados<Datos>(["secciones", "cargas"], periodo, ({ secciones = [], cargas = [] }) => ({ secciones, cargas }));
 
   // El profesor reemplaza en su sección y el coordinador en cualquiera; la API decide el alcance.
   const puedeReemplazar = usuario.rol === "PROFESOR" || usuario.rol === "COORDINADOR";
@@ -57,7 +48,7 @@ export function Cargas({ usuario, periodo, alVerResultado, alReemplazar }: Props
     <>
       <Titulo>Cargas</Titulo>
       {error && <Mensaje tipo="error">{error}</Mensaje>}
-      {!error && datos === null && <Espera>Cargando las cargas</Espera>}
+      {!error && datos === null && <Esqueleto forma="p5" texto="Cargando las cargas" />}
       {!error && datos !== null && datos.secciones.length === 0 && (
         <p className="rounded-tarjeta border border-dashed border-borde-campo bg-superficie p-tarjeta font-medium">
           {sinSecciones(usuario)}

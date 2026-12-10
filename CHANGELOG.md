@@ -4,6 +4,18 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+## [0.9.0] - 2026-12-10
+
+### Agregado
+
+- P2 «Mis secciones», P5 «Mis cargas», P6 «Mis logros» y P7 «Avance del registro» recuerdan en la memoria de la pestaña lo que ya mostraron, lo dibujan al volver y lo revalidan sin aviso. Lo recordado se olvida al salir, con el 401, con cada escritura, tras 10 minutos y al volver a la pestaña después de tenerla oculta, y nunca llega al almacenamiento del navegador (spec 019, US-192 y US-193).
+- Tras la llegada, las otras pantallas de lista del menú se piden en segundo plano, una vez por época y periodo, sin P8 a P10 (spec 019, US-194).
+- El esqueleto de lista con la forma de las tarjetas de P2, P5, P6 y P7 reemplaza a «Cargando secciones», con su texto de espera para el lector de pantalla y visible con colores forzados (spec 019, US-195 y US-196).
+
+### Cambiado
+
+- Al abrir la aplicación, la sesión, los periodos y los datos de la pantalla del fragmento se piden a la vez y no uno tras otro (spec 019, US-190 y US-191).
+
 ## [0.8.0] - 2026-12-09
 
 ### Agregado

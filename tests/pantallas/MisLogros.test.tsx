@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { COLORES, MisLogros } from "../../src/pantallas/MisLogros";
+import { olvidarPrecarga } from "../../src/servicios/precarga";
 import type { Resultados, Usuario } from "../../src/servicios/tipos";
 import { json, simularApi, type Respuesta } from "../ayudas";
 import {
@@ -223,6 +224,9 @@ describe("P6 Mis logros por SO", () => {
     expect(screen.queryByText("Cargando sus logros…")).toBeNull();
     expect(screen.queryByRole("region")).toBeNull();
     espera.unmount();
+    // Spec 019, 2026-12-10: la memoria de la pestaña recordaría la lista vacía y un 502 la mantendría sin mensaje (US-192), así
+    // que el segundo caso empieza sin memoria, como una pestaña nueva.
+    olvidarPrecarga();
 
     await abrir({ status: 502, texto: "<html>Bad Gateway</html>" }, usuarioProfesor);
     expect(await screen.findByRole("alert")).toHaveTextContent("El servicio no respondió. Intente de nuevo.");

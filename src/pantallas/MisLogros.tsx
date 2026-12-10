@@ -1,9 +1,8 @@
-import { useEffect, useState } from "react";
-import { Espera } from "../componentes/Espera";
+import { Esqueleto } from "../componentes/Esqueleto";
 import { Mensaje } from "../componentes/Mensaje";
 import { Titulo } from "../componentes/Titulo";
 import { botonSecundario, tarjeta } from "../componentes/estilos";
-import { ErrorApi, obtenerResultados } from "../servicios/api";
+import { useDatosRecordados } from "../componentes/useDatosRecordados";
 import { franjaProvisional, fraccion, meta, porcentaje } from "../servicios/formato";
 import { fraseDeAlumnos } from "../servicios/meta";
 import { esperaDeLogros, sinSecciones, tituloDeLogros } from "../servicios/rotulos";
@@ -11,8 +10,6 @@ import type { Indicador, Resultados, SeccionConLogros, Usuario } from "../servic
 
 // P6 Mis logros por SO (spec 004 del Back, US-37 a US-44, docs/01-arquitectura/frontend.md, sección 9). Muestra las cifras
 // de GET /api/resultados tal como llegan, sin recalcularlas ni compararlas, y nada que se guarde en el navegador.
-
-const MSG_NO_RESPONDE = "El servicio no respondió. Intente de nuevo.";
 
 /**
  * Colores de las barras, en hexadecimal para que las pruebas midan su contraste. El tramo lleno y la línea de la meta
@@ -190,18 +187,8 @@ function porAsignatura(secciones: SeccionConLogros[]): SeccionConLogros[][] {
 
 /** P6. Los logros de cada PI de las secciones del usuario, agrupados por SO y frente a la meta. */
 export function MisLogros({ usuario, periodo, alVolver, alVerCarga }: Props) {
-  const [resultados, setResultados] = useState<Resultados | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let vigente = true;
-    obtenerResultados(periodo)
-      .then((r) => vigente && setResultados(r))
-      .catch((e) => vigente && setError(e instanceof ErrorApi ? e.detail : MSG_NO_RESPONDE));
-    return () => {
-      vigente = false;
-    };
-  }, [periodo]);
+  // Spec 019, US-192. La ruta 12 sale de la memoria de la pestaña y se actualiza sin aviso.
+  const { datos: resultados, error } = useDatosRecordados<Resultados>(["resultados"], periodo, ({ resultados }) => resultados!);
 
   const titulo = tituloDeLogros(usuario);
   const secciones = resultados?.secciones ?? [];
@@ -210,7 +197,7 @@ export function MisLogros({ usuario, periodo, alVolver, alVerCarga }: Props) {
     <>
       <Titulo>{titulo}</Titulo>
       {error && <Mensaje tipo="error">{error}</Mensaje>}
-      {!error && resultados === null && <Espera>{esperaDeLogros(usuario)}</Espera>}
+      {!error && resultados === null && <Esqueleto forma="p6" texto={esperaDeLogros(usuario)} />}
       {resultados !== null && secciones.length === 0 && (
         <p className="rounded-tarjeta border border-dashed border-borde-campo bg-superficie p-tarjeta font-medium">
           {sinSecciones(usuario)}

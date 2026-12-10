@@ -26,6 +26,31 @@ export function quitarCookieCompanera() {
 
 type Ruta = Respuesta | ((init: RequestInit | undefined) => Respuesta | Promise<Respuesta>);
 
+/**
+ * Spec 019, enmienda del 2026-12-10. Una respuesta que vuelve en la tarea siguiente y anota cuántas llamadas había al volver, para
+ * comprobar qué salió antes de que respondiera. La precarga del menú (US-194) sale solo después de la llegada, así que ninguna de
+ * sus rutas puede estar antes.
+ */
+export function respuestaAnotada(r: Respuesta) {
+  let llamadas: readonly { clave: string }[] = [];
+  let respondidaEn: number | null = null;
+  return {
+    ruta: () =>
+      new Promise<Respuesta>((ok) =>
+        setTimeout(() => {
+          respondidaEn = llamadas.length;
+          ok(r);
+        }, 0),
+      ),
+    /** El registro de llamadas de simularApi, que existe solo después de llamarla. */
+    seguir(l: readonly { clave: string }[]) {
+      llamadas = l;
+    },
+    /** Las claves pedidas antes de que la ruta respondiera, o null si todavía no respondió. */
+    antes: () => (respondidaEn === null ? null : llamadas.slice(0, respondidaEn).map((l) => l.clave)),
+  };
+}
+
 /** Sustituye fetch por un mapa «MÉTODO /ruta» a respuesta y deja el registro de llamadas. */
 export function simularApi(rutas: Record<string, Ruta>) {
   const llamadas: { clave: string; init: RequestInit | undefined }[] = [];
