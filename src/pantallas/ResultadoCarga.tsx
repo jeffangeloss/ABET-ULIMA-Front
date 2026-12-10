@@ -195,10 +195,10 @@ export function ResultadoCarga({
               <dd>{constancia.nombre_archivo}</dd>
               <dt>Hoja</dt>
               <dd>{constancia.hoja ?? "Sin hoja (export de texto)"}</dd>
-              <dt>Huella SHA-256</dt>
+              <dt>Huella del archivo (SHA-256)</dt>
               <dd className="break-all">{constancia.sha256}</dd>
               <dt>Conjunto de reglas</dt>
-              <dd>{constancia.provisional ? `${constancia.conjunto_reglas} (PROVISIONAL)` : constancia.conjunto_reglas}</dd>
+              <dd>{constancia.provisional ? `${constancia.conjunto_reglas} (provisional)` : constancia.conjunto_reglas}</dd>
               <dt>Subida por</dt>
               <dd>{constancia.subida_por}</dd>
               <dt>Inicio</dt>
@@ -266,7 +266,7 @@ export function ResultadoCarga({
       <div className="mt-6 flex flex-wrap gap-2 border-t border-linea pt-4">
         {alSubirOtro && constancia?.estado === "RECHAZADA" && (
           <button type="button" className={boton} onClick={alSubirOtro}>
-            Subir otro archivo
+            Subir otro export
           </button>
         )}
         <button type="button" className={botonSecundario} onClick={alVolver}>

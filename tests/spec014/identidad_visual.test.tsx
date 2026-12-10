@@ -276,7 +276,7 @@ describe("US-122 · Tablas y gráficos que conservan su significado", () => {
   it("La línea de la meta de P6 lleva el mismo contorno blanco", async () => {
     simularApi({ "GET /api/resultados": json(200, resultados410) });
     render(<MisLogros usuario={usuarioProfesor} alVolver={vi.fn()} />);
-    await screen.findByRole("heading", { level: 1, name: "Mis logros por SO" });
+    await screen.findByRole("heading", { level: 1, name: "Mis logros por Student Outcome (SO)" });
     const lineas = await vi.waitFor(() => {
       const l = Array.from(document.querySelectorAll("[data-meta]"));
       expect(l.length).toBeGreaterThan(0);
@@ -352,8 +352,8 @@ describe("US-123 · Cada pantalla toma la identidad sin cambiar textos ni uso", 
     expect(rotuloDeLogros(usuarioProfesor)).toBe("Ver mis logros por SO");
     expect(rotuloDeLogros(usuarioCoordinacionCarrera)).toBe("Ver los logros por SO de la carrera");
     expect(rotuloDeLogros(usuarioCoordinacionCurso)).toBe("Ver los logros por SO del curso");
-    expect(tituloDeLogros(usuarioProfesor)).toBe("Mis logros por SO");
-    expect(tituloDeLogros(usuarioCoordinacionCurso)).toBe("Logros por SO del curso");
+    expect(tituloDeLogros(usuarioProfesor)).toBe("Mis logros por Student Outcome (SO)");
+    expect(tituloDeLogros(usuarioCoordinacionCurso)).toBe("Logros por Student Outcome (SO) del curso");
     expect(sinSecciones(usuarioProfesor)).toBe("No tiene secciones asignadas en este periodo.");
     expect(esperaDeLogros(usuarioProfesor)).toBe("Cargando sus logros…");
     // El encabezado, el menú y el título de P2 conservan su texto, y las mayúsculas son de CSS, no del DOM.

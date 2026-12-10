@@ -1,6 +1,6 @@
 // Spec 005. Textos y reglas de P4 que no calculan nada de la API. El semáforo, el hallazgo y el tipo de cada PI llegan
 // decididos de la ruta 13, y aquí solo se eligen sus palabras (contrato, sección 13, y frontend.md, sección 10.2).
-import { meta } from "./formato";
+import { alumnos, meta } from "./formato";
 import type { Categoria, CodigoCategoria, IndicadorDeCarga, Mejora, Semaforo, TipoRegistro } from "./tipos";
 
 /** J-39. Tope de cada causa y de cada acción, en puntos de código, el mismo que cuenta el Back. Solo respalda al tope de la respuesta. */
@@ -72,7 +72,7 @@ const TEXTO_DEL_SEMAFORO: Record<Exclude<Semaforo, "SIN_DATO">, string> = {
 export function textoDelEstado(i: IndicadorDeCarga): string {
   if (i.semaforo !== "SIN_DATO") return TEXTO_DEL_SEMAFORO[i.semaforo];
   if (i.nivel_esperado === null) return "Sin nivel esperado definido";
-  if (i.pct_sobre_calificados === null || i.logrados === null) return `Sin calificaciones (${i.sin_evidencia} sin evidencia)`;
+  if (i.pct_sobre_calificados === null || i.logrados === null) return `Sin calificaciones (${alumnos(i.sin_evidencia)} sin evidencia)`;
   return "Sin meta definida";
 }
 
@@ -80,7 +80,7 @@ export function textoDelEstado(i: IndicadorDeCarga): string {
 export function leyendaDelSemaforo(metaPct: number | null, corteRojoPct: number | null): string | null {
   if (metaPct === null) return null;
   const laMeta = meta(metaPct);
-  if (corteRojoPct === null) return `Verde, el logro alcanza la meta de ${laMeta}. Rojo, todavía no la alcanza.`;
+  if (corteRojoPct === null) return `Verde: el logro llega a la meta de ${laMeta}. Rojo: todavía no llega.`;
   const corte = meta(corteRojoPct);
-  return `Verde, desde la meta de ${laMeta}. Ámbar, desde ${corte} hasta debajo de la meta. Rojo, debajo de ${corte}.`;
+  return `Verde: desde la meta de ${laMeta}. Ámbar: desde ${corte} hasta debajo de la meta. Rojo: debajo de ${corte}.`;
 }

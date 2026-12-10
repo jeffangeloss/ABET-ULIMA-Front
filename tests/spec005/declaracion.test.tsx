@@ -470,7 +470,7 @@ describe("US-54 · El reemplazo trae el análisis anterior como borrador", () =>
       indicadores: [
         indicadores410.indicadores[0],
         indicadores410.indicadores[1],
-        { ...indicadores410.indicadores[2], semaforo: "VERDE", en_meta: true, tipo_registro: "BUENA_PRACTICA", hallazgo: "5.3: 80,0 % en Satisfactorio o más, meta 80,0 %" },
+        { ...indicadores410.indicadores[2], semaforo: "VERDE", en_meta: true, tipo_registro: "BUENA_PRACTICA", hallazgo: "5.3: 80,0 % de alumnos en nivel Satisfactorio o más. Meta 80,0 %." },
       ],
     };
     const heredado = { ...borradorDe(nueva, textos410, 0), actualizado_en: null };

@@ -57,8 +57,8 @@ describe("US-118, guía del profesor de Ambiental verificada contra el Front y e
     expect(delProfesor).toContain("«El R-17 se habilita cuando registre y declare la causa y la acción de cada indicador.»");
     // Provisional, con el texto de la franja de P4 y la escala y el rechazo que D-69 y PI_DEL_PLAN_AUSENTE piden avisar.
     expect(guia).toMatch(/PROVISIONAL/);
-    expect(guia).toContain("«Resultados provisionales.»");
-    expect(guia).toContain("«No usar como evidencia oficial.»");
+    expect(guia).toContain("«Resultados provisionales. Las reglas de la carrera aún no están aprobadas.»");
+    expect(guia).not.toContain("No usar como evidencia oficial.");
     expect(guia).toMatch(/4 puntos/);
     expect(guia).toMatch(/de 1 a 4/);
     expect(guia).toMatch(/escala de 20 o de 100, se rechaza en su fila/);
@@ -81,7 +81,7 @@ describe("US-118, guía del profesor de Ambiental verificada contra el Front y e
     expect(guia).toMatch(/tipo puntos, con 4 puntos/);
     expect(guia).toMatch(/un entero por estudiante/);
     expect(guia).toMatch(/su celda va vacía y nunca con 0/);
-    expect(guia).toMatch(/Un 0 o una nota fuera de 1 a 4 deja fuera la fila completa del estudiante/);
+    expect(guia).toMatch(/Un 0 o un nivel fuera de 1 a 4 deja fuera la fila completa del estudiante/);
     expect(guia).toMatch(/Cuando el rechazo empieza con esas palabras, se revisa primero el nombre de la columna/);
     // El plan de la 410 tiene seis PI desde esta versión (el R-17 llega a seis PI, BR-R17-08 del Back), y la guía ya no cita un tope de mediciones ni de estudiantes.
     expect(guia).toContain("tiene seis: 4.1, 4.2, 4.3, 5.1, 5.2 y 5.3");

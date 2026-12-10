@@ -26,9 +26,9 @@ const DETAIL_409 = "Ninguna sección del curso tiene R-17 listo en el periodo.";
 const DETAIL_413 =
   "El .zip del curso supera el tamaño que el servidor puede entregar. Descargue los R-17 de cada sección en Cargas.";
 const INSTRUCCIONES =
-  "Suba el .zip en el Portafolio de Medición del curso de coordinación de su carrera. Entre primero a esa carpeta, " +
-  "elija Cargar paquete ZIP y marque sobrescribir el archivo existente con el mismo nombre. Si lo sube en otra carpeta, " +
-  "Blackboard crea ahí una copia.";
+  "Suba el .zip en el Portafolio de Medición del curso de coordinación de su carrera. Entre primero a esa carpeta " +
+  "y elija «Cargar paquete ZIP». Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. " +
+  "Si lo sube en otra carpeta, Blackboard crea ahí una copia.";
 const FRANJA =
   "Estos R-17 son provisionales. Cuando se publique el definitivo, borre en Blackboard el archivo que termina en _PROVISIONAL.";
 
@@ -160,7 +160,7 @@ describe("US-112 · P7 ofrece el .zip y dice dónde subirlo", () => {
     p7();
     const curso = await bloque();
     const filaDe = (numero: string) => curso.getByText(new RegExp(`^${numero} · `)).closest("li")!;
-    expect(within(filaDe("703")).getByText("Falta la declaración del análisis.")).toBeInTheDocument();
+    expect(within(filaDe("703")).getByText("Declaración pendiente.")).toBeInTheDocument();
     expect(within(filaDe("704")).getByText("Sin carga publicada.")).toBeInTheDocument();
     // La 703 sigue en «Publicada», porque la etapa y el R-17 listo son dos cosas distintas (BR-AVANCE-03 y BR-AVANCE-06).
     expect(filaDe("703")).toHaveTextContent("703 · Publicada");
@@ -168,7 +168,7 @@ describe("US-112 · P7 ofrece el .zip y dice dónde subirlo", () => {
     expect(within(filaDe("701")).queryByText(/Falta la declaración|Sin carga publicada|supera/)).toBeNull();
     expect(within(filaDe("702")).queryByText(/Falta la declaración|Sin carga publicada|supera/)).toBeNull();
     expect(within(filaDe("703")).queryByText("Sin carga publicada.")).toBeNull();
-    expect(within(filaDe("704")).queryByText("Falta la declaración del análisis.")).toBeNull();
+    expect(within(filaDe("704")).queryByText("Declaración pendiente.")).toBeNull();
   });
 
   it("Una sección que supera la plantilla dice su motivo, y un motivo nuevo de la API se muestra tal cual", async () => {
@@ -286,7 +286,7 @@ describe("US-112 · P7 ofrece el .zip y dice dónde subirlo", () => {
     expect(screen.queryByText(/de 4 secciones con R-17 listo/)).toBeNull();
     expect(zips).toEqual([]);
     // Cada sección sigue diciendo por qué.
-    expect(curso.getByText("Falta la declaración del análisis.")).toBeInTheDocument();
+    expect(curso.getByText("Declaración pendiente.")).toBeInTheDocument();
     expect(curso.getAllByText("Sin carga publicada.")).toHaveLength(3);
   });
 

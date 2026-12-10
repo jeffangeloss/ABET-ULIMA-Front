@@ -118,12 +118,12 @@ describe("P6 Mis logros por SO", () => {
   });
 
   // Spec 005, J-32. Hasta el 2026-11-24 este caso comprobaba el enlace al R-17 de «P6 ofrece el R-17 de cada sección
-  // publicada» (spec 004). Desde la spec 005 la sección publicada ofrece «Ver la carga de la sección N de A», que abre P4,
+  // publicada» (spec 004). Desde la spec 005 la sección publicada ofrece «Ver el resultado de la carga de la sección N de A», que abre P4,
   // el único lugar del R-17.
   it("ofrece Ver la carga solo de cada sección publicada, con el carga_id de su carga, y ningún enlace al R-17", async () => {
     const { alVerCarga } = await abrir(resultadosConUnaPublicada);
-    const ver = await screen.findByRole("button", { name: "Ver la carga de la sección 412 de 450002" });
-    expect(screen.getAllByRole("button", { name: /^Ver la carga de la/ })).toHaveLength(1);
+    const ver = await screen.findByRole("button", { name: "Ver el resultado de la carga de la sección 412 de 450002" });
+    expect(screen.getAllByRole("button", { name: /^Ver el resultado de la carga de la/ })).toHaveLength(1);
     expect(screen.queryByRole("link", { name: /Descargar R-17/ })).toBeNull();
     await userEvent.click(ver);
     expect(alVerCarga).toHaveBeenCalledWith(9);
@@ -134,7 +134,7 @@ describe("P6 Mis logros por SO", () => {
     await abrir({ ...resultadosConUnaPublicada, secciones: [{ ...publicada, carga_id: null }, ...resto] });
     expect(await screen.findByText("Publicada")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Descargar R-17/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /^Ver la carga de la/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Ver el resultado de la carga de la/ })).not.toBeInTheDocument();
   });
 
   it("no ofrece Subir export al profesor ni al coordinador", async () => {
@@ -161,12 +161,12 @@ describe("P6 Mis logros por SO", () => {
     expect(filas("SO 2")).toEqual([]);
 
     const sinCalificaciones = fila("SO 5", "5.3 · ");
-    expect(sinCalificaciones.querySelector("p")).toHaveTextContent(/^5\.3 · Sección 410 de 450002 · Sin calificaciones \(11 sin evidencia\)$/);
+    expect(sinCalificaciones.querySelector("p")).toHaveTextContent(/^5\.3 · Sección 410 de 450002 · Sin calificaciones \(11 alumnos sin evidencia\)$/);
     expect(sinCalificaciones.querySelector("[data-barra]")).toBeNull();
     expect(sinCalificaciones.textContent).not.toMatch(/0 %|0,0 %/);
 
     expect(filas("SO 5")).toContain(
-      "5.2 · Sección 410 de 450002 · 60,0 % de los calificados (6 de 10) y 54,5 % del total (6 de 11), 1 sin evidencia · Debajo de la meta",
+      "5.2 · Sección 410 de 450002 · 60,0 % de los calificados (6 de 10) y 54,5 % del total (6 de 11), con 1 alumno sin evidencia · Debajo de la meta",
     );
   });
 
@@ -239,14 +239,14 @@ describe("P6 Mis logros por SO", () => {
       conjunto: "R-2026-BORRADOR",
       estado: "BORRADOR",
       marca:
-        "Resultados provisionales. Las reglas de la carrera (conjunto R-2026-BORRADOR) aún no están aprobadas. No usar como evidencia oficial.",
+        "Resultados provisionales. Las reglas de la carrera aún no están aprobadas.",
     },
     {
       provisional: true,
       conjunto: "R-PRUEBA-INCOMPLETO",
       estado: "APROBADO",
       marca:
-        "Resultados provisionales. El conjunto de reglas R-PRUEBA-INCOMPLETO está aprobado, pero no define todos los parámetros que usan estos resultados. No usar como evidencia oficial.",
+        "Resultados provisionales. Las reglas de la carrera están aprobadas, pero no definen todos los parámetros que usan estos resultados.",
     },
     { provisional: false, conjunto: "R-PRUEBA-APROBADO", estado: "APROBADO", marca: null },
   ])(
@@ -274,7 +274,7 @@ describe("P6 Mis logros por SO", () => {
     await abrir(resultados410, usuarioProfesor);
     await screen.findByRole("region", { name: "SO 5" });
     const li = fila("SO 5", "5.3 · ");
-    expect(within(li).getByText("Nivel 1: 1, Nivel 2: 2, Nivel 3: 5, Nivel 4: 3")).toBeInTheDocument();
+    expect(within(li).getByText("1 alumno en nivel 1, 2 alumnos en nivel 2, 5 alumnos en nivel 3, 3 alumnos en nivel 4")).toBeInTheDocument();
     const barra = li.querySelector<HTMLElement>('[data-barra="niveles"]');
     expect(barra).toHaveAttribute("aria-hidden", "true");
     const tramos = Array.from(barra!.children) as HTMLElement[];
@@ -287,7 +287,7 @@ describe("P6 Mis logros por SO", () => {
 
   it("el coordinador ve las secciones agrupadas por asignatura y en el orden de su número, nunca por su porcentaje", async () => {
     await abrir(resultadosDelCoordinador, usuarioCoordinador);
-    expect(await screen.findByRole("heading", { level: 1, name: "Logros por SO de la carrera" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Logros por Student Outcome (SO) de la carrera" })).toBeInTheDocument();
     const secciones = region("Secciones");
     expect(within(secciones).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([
       "450002 Principios de Ingeniería Sostenible",
@@ -327,7 +327,7 @@ describe("P6 Mis logros por SO", () => {
 
   it("vuelve a P2 con «Volver» y muestra el rótulo del piloto con el foco en el título", async () => {
     const { alVolver } = await abrir(resultados410, usuarioProfesor);
-    expect(screen.getByRole("heading", { level: 1, name: "Mis logros por SO" })).toHaveFocus();
+    expect(screen.getByRole("heading", { level: 1, name: "Mis logros por Student Outcome (SO)" })).toHaveFocus();
     expect(screen.queryByText("Solo exports con códigos inventados (99000000 a 99999999)")).not.toBeInTheDocument();
     await screen.findByRole("region", { name: "SO 5" });
     screen.getByRole("button", { name: "Volver" }).click();

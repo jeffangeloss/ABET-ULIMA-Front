@@ -126,7 +126,7 @@ async function abrir(page: Page, pantalla: Pantalla) {
   }
   if (pantalla === "P6") {
     await menu.getByRole("button", { name: "Ver mis logros por SO" }).click();
-    await expect(titulo("Mis logros por SO")).toBeVisible();
+    await expect(titulo("Mis logros por Student Outcome (SO)")).toBeVisible();
     await expect(page.getByRole("img", { name: /^Logro 77,3 %/ })).toBeVisible();
   }
   return api;

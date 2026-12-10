@@ -100,7 +100,7 @@ export const constanciaConError: Constancia = {
       pi: "5.3",
       motivo: "PUNTAJE_MAXIMO_DISTINTO",
       efecto: "AVISO",
-      mensaje: "PI 5.3. La columna declara 20 puntos y sus notas están entre 1 y 4. Se cargó igual.",
+      mensaje: "PI 5.3. La columna declara 20 puntos y sus niveles están entre 1 y 4. Se cargó igual.",
     },
   ],
 };

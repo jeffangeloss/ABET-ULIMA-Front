@@ -87,7 +87,7 @@ function motivosDeFilaDelContrato(): string[] {
 const ejemplos = [
   {
     motivo: "NIVEL_FUERA_DE_ESCALA",
-    consejo: "Algunas filas traen un valor fuera de 1 a 4. Si registró la nota sobre 20, conviértala al nivel de 1 a 4 de la rúbrica del curso.",
+    consejo: "Algunas filas traen un nivel fuera de 1 a 4. Si registró la nota sobre 20, conviértala al nivel de 1 a 4 de la rúbrica del curso.",
   },
   { motivo: "NIVEL_NO_NUMERICO", consejo: "Algunas filas traen un nivel que no es un entero, como 3,5. Escriba un nivel entero de 1 a 4." },
   { motivo: "CODIGO_VACIO", consejo: "Algunas filas no traen el código del estudiante. Complete la columna Username o Student ID (Nombre de usuario o ID de estudiante si Blackboard está en español)." },
@@ -117,7 +117,7 @@ describe("US-77 · P4 dice qué corregir en filas rechazadas y avisos sin remiti
       pi: "6.1",
       motivo: "PUNTAJE_MAXIMO_DISTINTO",
       efecto: "AVISO" as const,
-      mensaje: "PI 6.1. La columna declara 20 puntos y sus notas están entre 1 y 4. Se cargó igual.",
+      mensaje: "PI 6.1. La columna declara 20 puntos y sus niveles están entre 1 y 4. Se cargó igual.",
     };
     abrirP4(carga31({ columnas: [{ pi: "6.1", puntaje_maximo_declarado: 20 }], avisos: [aviso] }));
     const estado = screen.getByRole("status");
@@ -155,7 +155,7 @@ describe("US-77 · P4 dice qué corregir en filas rechazadas y avisos sin remiti
     );
     expect(
       screen.getByText(
-        "Qué corregir. Corrija el archivo en cada fila de la tabla de rechazos y suba el archivo nuevo. Si el archivo no lo armó usted, pida uno corregido a quien prepara el export de su curso.",
+        "Qué corregir. Corrija en el export cada fila de la tabla de rechazos y suba el export nuevo. Si el export no lo armó usted, pida uno corregido a quien prepara el de su curso.",
         { selector: "p" },
       ),
     ).toAppearAfter(screen.getByRole("alert"));

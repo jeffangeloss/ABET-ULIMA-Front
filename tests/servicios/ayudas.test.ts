@@ -32,7 +32,7 @@ describe("ayudas de la spec 007", () => {
     expect(lineasAntesDeSubir(["5.1"])).toHaveLength(6);
     const sinPi = lineasAntesDeSubir([]);
     expect(sinPi).toHaveLength(5);
-    expect(sinPi.some((l) => l.startsWith("En Blackboard, una columna por PI"))).toBe(false);
+    expect(sinPi.some((l) => l.startsWith("En Blackboard, una columna por Indicador de Desempeño (PI)"))).toBe(false);
   });
 
   // Cambio del 2026-11-23 (FR-012 de la spec 008, US-77). Una carga PUBLICADA recibe el consejo de sus rechazos de

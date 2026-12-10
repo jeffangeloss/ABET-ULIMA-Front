@@ -18,7 +18,7 @@ const CONTRASENA = `Prueba-${randomBytes(9).toString("base64url")}`;
 const ANTERIOR = `Prueba-${randomBytes(9).toString("base64url")}`;
 const ESPERA = 20_000;
 const MSG_NO_SIRVE =
-  "Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo que lo trajo para pedir uno nuevo.";
+  "Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo con el enlace para pedir uno nuevo.";
 
 test.use({ trace: "off", screenshot: "off", video: "off" });
 

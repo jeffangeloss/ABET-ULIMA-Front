@@ -57,7 +57,7 @@ export function tieneElCurso(respuesta: RespuestaTablero, asignatura: string): b
 export class CursoSinCargas extends Error {
   readonly primera: RespuestaTablero;
   constructor(asignatura: string, primera: RespuestaTablero) {
-    super(`El curso ${asignatura} no tiene cargas en las carreras de su alcance.`);
+    super(`El curso ${asignatura} no tiene cargas publicadas en las carreras a su cargo.`);
     this.name = "CursoSinCargas";
     this.primera = primera;
   }

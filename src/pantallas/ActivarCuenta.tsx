@@ -8,7 +8,7 @@ import type { Usuario } from "../servicios/tipos";
 
 /** Contrato, sección 21.2. El 410 es único: la pantalla no dice por qué el enlace no sirve. */
 const MSG_NO_SIRVE =
-  "Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo que lo trajo para pedir uno nuevo.";
+  "Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo con el enlace para pedir uno nuevo.";
 const MSG_NO_COMPROBO = "No se pudo comprobar el enlace. Intente de nuevo.";
 const MSG_NO_ACTIVO = "No se pudo activar la cuenta. Intente de nuevo.";
 const MSG_SIN_TOKEN = "Para activar su cuenta, abra otra vez el enlace desde su correo.";

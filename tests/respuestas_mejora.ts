@@ -37,7 +37,7 @@ function indicador(
     meta_pct: 80.0,
     en_meta: semaforo === "VERDE",
     semaforo,
-    hallazgo: `${pi}: ${pct.toFixed(1).replace(".", ",")} % en Satisfactorio o más, meta 80,0 %`,
+    hallazgo: `${pi}: ${pct.toFixed(1).replace(".", ",")} % de alumnos en nivel Satisfactorio o más. Meta 80,0 %.`,
     tipo_registro: semaforo === "VERDE" ? BP : OM,
   };
 }

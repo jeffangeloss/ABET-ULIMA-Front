@@ -24,8 +24,8 @@ export const TITULO_ANTES_DE_SUBIR = "Antes de subir";
 const LINEAS_FIJAS_ANTES_DE_SUBIR = [
   // Spec 013. Las reglas del lector del Back: nombre exacto, columna de tipo puntos con 4 puntos, y celda vacía en vez de 0.
   "El nombre de cada columna es ABET SO y el código del PI, con un espacio y el corchete que agrega Blackboard. No lleve guion ni palabras entre el código y el corchete.",
-  "La columna es de tipo puntos, con 4 puntos, y cada estudiante lleva una nota entera de 1 a 4.",
-  "Si un estudiante no tiene nota, deje su celda vacía y no escriba 0. Un 0 o una nota fuera de 1 a 4 deja fuera la fila completa de ese estudiante.",
+  "La columna es de tipo puntos, con 4 puntos, y cada estudiante lleva un nivel entero de 1 a 4.",
+  "Si un estudiante no tiene nivel, deje su celda vacía y no escriba 0. Un 0 o un nivel fuera de 1 a 4 deja fuera la fila completa de ese estudiante.",
   "Conserve la columna Username (Nombre de usuario si Blackboard está en español) y no cambie el nombre de las columnas.",
   "Suba el export completo del Centro de calificaciones sin cambiarle el nombre, porque la hoja o el nombre que le pone Blackboard indican la sección.",
 ] as const;
@@ -33,7 +33,10 @@ const LINEAS_FIJAS_ANTES_DE_SUBIR = [
 /** Líneas de «Antes de subir» de una sección, armadas solo con Seccion.pi (J-44). */
 export function lineasAntesDeSubir(pi: readonly string[]): string[] {
   const columnas =
-    pi.length === 0 ? [] : [`En Blackboard, una columna por PI, con el nombre ${unirConY(pi.map(nombreDeColumna))}.`];
+    pi.length === 0 ? [] : [
+          `En Blackboard, una columna por Indicador de Desempeño (PI), con ${pi.length === 1 ? "el nombre" : "los nombres"} ` +
+            `${unirConY(pi.map(nombreDeColumna))}.`,
+        ];
   return [...columnas, ...LINEAS_FIJAS_ANTES_DE_SUBIR];
 }
 
@@ -99,7 +102,7 @@ export const QUE_CORREGIR: ReadonlyMap<string, (c: Contexto) => string | null> =
 export const QUE_CORREGIR_FILA: ReadonlyMap<string, string> = new Map([
   [
     "NIVEL_FUERA_DE_ESCALA",
-    "Algunas filas traen un valor fuera de 1 a 4. Si registró la nota sobre 20, conviértala al nivel de 1 a 4 de la rúbrica del curso.",
+    "Algunas filas traen un nivel fuera de 1 a 4. Si registró la nota sobre 20, conviértala al nivel de 1 a 4 de la rúbrica del curso.",
   ],
   ["NIVEL_NO_NUMERICO", "Algunas filas traen un nivel que no es un entero, como 3,5. Escriba un nivel entero de 1 a 4."],
   ["CODIGO_VACIO", "Algunas filas no traen el código del estudiante. Complete la columna Username o Student ID (Nombre de usuario o ID de estudiante si Blackboard está en español)."],
@@ -130,8 +133,8 @@ export const QUE_CORREGIR_AVISO: ReadonlyMap<string, (pi: string | null) => stri
  * 2026-11-23 no nombra Blackboard (FR-012 de la spec 008 y cambio fechado de que_corregir.feature de la spec 007).
  */
 export const CORREGIR_SIN_FILAS_ACEPTADAS =
-  "Corrija el archivo en cada fila de la tabla de rechazos y suba el archivo nuevo. Si el archivo no lo armó usted, " +
-  "pida uno corregido a quien prepara el export de su curso.";
+  "Corrija en el export cada fila de la tabla de rechazos y suba el export nuevo. Si el export no lo armó usted, " +
+  "pida uno corregido a quien prepara el de su curso.";
 
 /**
  * Spec 013. P4 con el 422 de la ruta 7, que el Back responde solo para un plan de más de seis PI, el único caso que no cabe

@@ -84,13 +84,13 @@ export function Cargas({ usuario, periodo, alVerResultado, alReemplazar }: Props
                           <p>{horaDeLima(c.iniciada_en)}</p>
                           <p>{resumenFilas(c)}</p>
                           <p className="break-all">{c.nombre_archivo}</p>
-                          <p>Huella {c.sha256_corto}</p>
+                          <p>Huella del archivo {c.sha256_corto}</p>
                           {c.subida_por !== null && <p className="break-all">Subida por {c.subida_por}</p>}
                         </div>
                         {/* J-32 de la spec 005. El R-17 se ofrece solo en P4, que sabe si la carga tiene declaración. */}
                         <div className="mt-3 flex flex-wrap gap-2">
                           <button type="button" className={botonSecundario} onClick={() => alVerResultado(c.carga_id)}>
-                            Ver constancia
+                            Ver resultado
                           </button>
                           {c.estado === "PUBLICADA" && puedeReemplazar && (
                             <button type="button" className={boton} onClick={() => alReemplazar(s, c.carga_id)}>

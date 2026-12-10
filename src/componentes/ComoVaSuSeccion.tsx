@@ -1,7 +1,7 @@
 import { LeyendaDeLaRejilla, TarjetaDeLaMeta } from "./TarjetaDeLaMeta";
 import { Mensaje } from "./Mensaje";
 import { fraccion, franjaProvisional, porcentaje } from "../servicios/formato";
-import { avisosDeRechazos, cuadritosDe, fraseDeAlumnos } from "../servicios/meta";
+import { avisosDeRechazos, cuadritosDe } from "../servicios/meta";
 import { leyendaDelSemaforo, textoDelEstado } from "../servicios/mejora";
 import type { IndicadorDeCarga, IndicadoresCarga, Semaforo } from "../servicios/tipos";
 
@@ -36,22 +36,22 @@ function Fila({ indicador: i }: { indicador: IndicadorDeCarga }) {
   const sinDato = i.semaforo === "SIN_DATO";
   return (
     <tr className="border-b border-linea align-top last:border-b-0">
-      <th scope="row" className="px-2 py-2 text-left font-semibold whitespace-nowrap">
+      <th scope="row" className="px-1.5 py-2 text-left font-semibold whitespace-nowrap">
         {i.pi}
       </th>
       {i.estudiantes_por_nivel.map((n, k) => (
-        <td key={k} className="px-2 py-2 text-right">
+        <td key={k} className="px-1.5 py-2 text-right">
           {n}
         </td>
       ))}
-      <td className="px-2 py-2 whitespace-nowrap">{i.logrados === null ? SIN_DATO : fraccion(i.logrados, i.calificados)}</td>
+      <td className="px-1.5 py-2 whitespace-nowrap">{i.logrados === null ? SIN_DATO : fraccion(i.logrados, i.calificados)}</td>
       {/* Un PI sin calificaciones no escribe el 0,0 % sobre el total, que se leería como un logro de cero. */}
-      <td className="px-2 py-2 whitespace-nowrap">{sinDato || i.pct_sobre_total === null ? SIN_DATO : porcentaje(i.pct_sobre_total)}</td>
-      <td className="px-2 py-2 whitespace-nowrap">
+      <td className="px-1.5 py-2 whitespace-nowrap">{sinDato || i.pct_sobre_total === null ? SIN_DATO : porcentaje(i.pct_sobre_total)}</td>
+      <td className="px-1.5 py-2 whitespace-nowrap">
         <Logro indicador={i} />
       </td>
-      <td className="px-2 py-2 whitespace-nowrap">{i.meta_pct === null ? SIN_DATO : porcentaje(i.meta_pct)}</td>
-      <td className="px-2 py-2">
+      <td className="px-1.5 py-2 whitespace-nowrap">{i.meta_pct === null ? SIN_DATO : porcentaje(i.meta_pct)}</td>
+      <td className="px-1.5 py-2">
         <span className="flex items-center gap-2">
           <span data-luz={i.semaforo} aria-hidden="true" className={`inline-block size-3 shrink-0 rounded-full ${LUZ[i.semaforo]}`} />
           <span>{textoDelEstado(i)}</span>
@@ -71,7 +71,7 @@ export function ComoVaSuSeccion({ datos }: { datos: IndicadoresCarga }) {
   const leyenda = leyendaDelSemaforo(datos.meta_pct, datos.corte_rojo_pct);
   const avisos = avisosDeRechazos(datos.alumnos_rechazados_por_nota, datos.filas_rechazadas_por_codigo);
   // La leyenda va solo si alguna tarjeta dibuja su rejilla, y con un Back anterior no hay ninguna.
-  const hayRejilla = datos.indicadores.some((i) => i.en_meta !== null && fraseDeAlumnos(i) !== null && cuadritosDe(i) !== null);
+  const hayRejilla = datos.indicadores.some((i) => i.en_meta !== null && cuadritosDe(i) !== null);
   return (
     <section aria-labelledby="titulo-como-va" className="my-5">
       <h2 id="titulo-como-va" className="mb-2 font-titulo text-seccion font-semibold text-tinta">
@@ -88,7 +88,7 @@ export function ComoVaSuSeccion({ datos }: { datos: IndicadoresCarga }) {
           </Mensaje>
         </div>
       )}
-      <ul aria-label="La meta de cada PI" className="my-3 space-y-3">
+      <ul aria-label="La meta de cada Indicador de Desempeño (PI)" className="my-3 space-y-3">
         {datos.indicadores.map((i) => (
           <TarjetaDeLaMeta key={i.pi} indicador={i} />
         ))}
@@ -102,9 +102,20 @@ export function ComoVaSuSeccion({ datos }: { datos: IndicadoresCarga }) {
         <table aria-label="Niveles y semáforo por PI" className="w-full border-collapse text-left text-sm">
           <thead className="bg-pendiente-fondo text-tinta">
             <tr className="border-b border-borde-campo">
-              {["PI", "Nivel 1", "Nivel 2", "Nivel 3", "Nivel 4", "Logran / calificados", "% sobre el total", "Logro", "Meta", "Estado"].map(
+              {[
+                "Indicador de Desempeño (PI)",
+                "Nivel 1",
+                "Nivel 2",
+                "Nivel 3",
+                "Nivel 4",
+                "Alumnos que obtuvieron el nivel esperado o más, de los calificados",
+                "% sobre el total de alumnos",
+                "Logro",
+                "Meta",
+                "Estado",
+              ].map(
                 (c) => (
-                  <th key={c} scope="col" className="px-2 py-2 align-bottom font-semibold">
+                  <th key={c} scope="col" className="max-w-[10rem] px-1.5 py-2 align-bottom font-semibold">
                     {c}
                   </th>
                 ),

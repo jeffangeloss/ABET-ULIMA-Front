@@ -64,7 +64,7 @@ function pi410ConError(pi: string, niveles: [number, number, number, number], lo
       total: 10,
       pct_sobre_calificados: pct,
       pct_sobre_total: pct,
-      hallazgo: `${pi}: ${pct.toFixed(1).replace(".", ",")} % en Satisfactorio o más, meta 80,0 %`,
+      hallazgo: `${pi}: ${pct.toFixed(1).replace(".", ",")} % de alumnos en nivel Satisfactorio o más. Meta 80,0 %.`,
     },
     c,
   );
@@ -102,7 +102,7 @@ export const indicadores410Aprobado: IndicadoresCarga = {
     meta_pct: 70.0,
     en_meta: true,
     semaforo: "VERDE",
-    hallazgo: `${i.pi}: 90,9 % en Satisfactorio o más, meta 70,0 %`,
+    hallazgo: `${i.pi}: 90,9 % de alumnos en nivel Satisfactorio o más. Meta 70,0 %.`,
     tipo_registro: "BUENA_PRACTICA",
     ...cifras(8, 0, 2),
   })),
@@ -128,7 +128,7 @@ export const indicadores410Ambar: IndicadoresCarga = {
           pct_sobre_total: 63.6,
           en_meta: false,
           semaforo: "AMBAR",
-          hallazgo: "5.3: 77,8 % en Satisfactorio o más, meta 80,0 %",
+          hallazgo: "5.3: 77,8 % de alumnos en nivel Satisfactorio o más. Meta 80,0 %.",
         }
       : i,
   ),

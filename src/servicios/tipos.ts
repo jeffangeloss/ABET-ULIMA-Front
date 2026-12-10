@@ -238,7 +238,7 @@ export type TipoRegistro = "OPORTUNIDAD_MEJORA" | "BUENA_PRACTICA";
 /** Spec 005, US-45. Un PI de la ruta 13, con las claves de la ruta 12 más el semáforo, el hallazgo y el tipo. */
 export interface IndicadorDeCarga extends Indicador {
   semaforo: Semaforo;
-  /** Frase del Back, como «5.2: 54,5 % en Satisfactorio o más, meta 80,0 %». P4 la copia sin cambios. */
+  /** Frase del Back, como «5.2: 54,5 % de alumnos en nivel Satisfactorio o más. Meta 80,0 %.». P4 la copia sin cambios. */
   hallazgo: string;
   tipo_registro: TipoRegistro | null;
 }
