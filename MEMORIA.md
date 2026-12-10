@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-09
-- **Rama de trabajo**: `feat/011-historico-y-competencias`, al día con `develop` (5aa5ecf) desde el 2026-12-09, en la copia `wt/front-011`, con el PR borrador #69
-- **Versión publicada**: 0.6.0, con el tag `v0.6.0` en `main` (0b6a6ff), en Production desde el 2026-12-09 a las 02:23 (Lima), con el Back 0.6.0 (2947dfa). La 0.7.0 de la spec 018 está en `develop` (5aa5ecf) rumbo a `main`.
-- **Último cambio**: la rama al día con `develop` antes del tablero idéntico (entrada del 2026-12-09 17:18). Antes: el foco de «Profesor» decidido cuando React quita el selector (codex-28, entrada del 2026-12-08 13:46).
+- **Rama de trabajo**: `feat/011-historico-y-competencias`, al día con `develop` (c918368) desde el 2026-12-09, en la copia `wt/front-011`, con el PR borrador #69
+- **Versión publicada**: 0.7.0, con el tag `v0.7.0` en `main` (4139ed4), en Production desde el 2026-12-09 a las 17:31 (Lima), con el Back 0.7.0 (b673c76).
+- **Último cambio**: la rama al día con `develop` (c918368), que trae el registro de la 0.7.0 en Production. Antes: la rama al día con `develop` (5aa5ecf) antes del tablero idéntico (entrada del 2026-12-09 17:18).
 - **En curso**: el pedido de Jefferson del 2026-12-09, que P8, P9 y P10 se vean idénticas a las tres páginas del tablero de Power BI de Stefanny, con la spec 011 enmendada en el Back.
-- **Siguiente paso**: la enmienda de la spec 011 con la decisión del 2026-12-09, el contrato de la ruta del tablero y las tres pantallas con las skills de UI y el MASTER.md.
-- **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad. develop sigue congelada hasta el 2026-12-12 (J-56 y J-81), así que el informe de la fusión dice qué cambia para los profesores de Química.
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.6.0, con el tag `v0.6.0` en `main`, 2947dfa; la rama `feat/011-historico-y-competencias` al día con su `develop` en 06ef92f).
+- **Siguiente paso**: el commit del tablero idéntico, el PR #69 listo para revisión y la versión 0.8.0.
+- **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.7.0, con el tag `v0.7.0` en `main`, b673c76).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,26 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-09 19:34 (Lima) · feat/011-historico-y-competencias · Rama al día con develop (c918368)
+- Quién: Claude Code (Opus), sesión del tablero idéntico de P8, P9 y P10, sin subagentes en este paso.
+- Qué cambió: la rama une `origin/develop` (c918368), que solo trae a esta memoria el registro de la 0.7.0 en Production. El único choque, en `MEMORIA.md`, se resolvió con el «Punto actual» de `develop` (0.7.0 publicada) puesto al día para la rama y con las dos entradas del registro ordenadas por hora.
+- Por qué: el PR #69 debe salir al día con `develop` antes de la versión 0.8.0.
+- Lo que debe hacer, cómo se probó: el guion de la resolución exige dos bloques de choque y la misma cantidad de entradas del registro antes y después (187 y 187).
+- Lo que no debe hacer, cómo se probó: ninguna línea de marcador de choque queda en el archivo (búsqueda con `^(<<<<<<<|=======$|>>>>>>>)`, sin resultados).
+- Correcciones: ninguna.
+- Cómo se reporta: commit de fusión en `feat/011-historico-y-competencias` y PR borrador #69.
+- Pendiente y siguiente paso: el commit del tablero idéntico de P8, P9 y P10 y la versión 0.8.0.
+
+### 2026-12-09 17:37 (Lima) · docs/018-cierre · La 0.7.0 en Production
+- Quién: Claude Code (Opus), orquestador, sin subagentes en este paso.
+- Qué cambió: solo esta memoria, con el «Punto actual» de la 0.7.0 publicada. No cambia código.
+- Por qué: el PR #85 llevó la 0.7.0 a `main` a las 17:31, después del Back 0.7.0 (PR #105 del Back), y Vercel la publicó en Production a las 17:31.
+- Lo que debe hacer, cómo se probó: `comprobar_produccion_sin_claves.sh "Repita la contraseña"` (T087 de la spec 018) salió con 0 a las 17:32, con el alias de Production en 4139ed4, el texto de P11 en el JS publicado, las rutas 26 y 27 en 410 sin cookies y con `no-store` por el Front y las cabeceras `Referrer-Policy: no-referrer` y `frame-ancestors 'none'`.
+- Lo que no debe hacer, cómo se probó: la misma corrida comprobó que `/api/cargas` sigue en 401 sin cookie, por el Front y directo.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR hacia `develop`.
+- Pendiente y siguiente paso: nada de la 018 en el Front. Jefferson envía los enlaces reales, que abren P11 en Production.
 
 ### 2026-12-09 17:18 (Lima) · feat/011-historico-y-competencias · Rama al día con develop antes del tablero idéntico
 - Quién: Claude Code (Opus), sesión del tablero idéntico de P8, P9 y P10, sin subagentes en este paso.
