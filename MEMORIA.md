@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-10
 - **Rama de trabajo**: `feat/so-y-competencias`, desde `origin/develop` (d591e32), en la copia `wt/front-so`
 - **Versión publicada**: 0.10.1, con el tag `v0.10.1` en `main` (dc9a644), en Production desde el 2026-12-10 a las 15:00 (Lima), con el Back 0.10.0 (24c355f) en Production desde las 14:35.
-- **Último cambio**: las cajas del PI y de PROFESOR de P8 (entrada del 2026-12-10 16:37). Antes: la leyenda «Competencias y Student Outcomes» de P8 (entrada del 2026-12-10 15:55), el esqueleto de P2 entre 391 y 639 px (entrada del 2026-12-10 15:35) y la 0.10.1 en Production (entrada del 2026-12-10 15:01).
+- **Último cambio**: el orden de las carreras de la leyenda de P8 por SonarCloud (entrada del 2026-12-10 16:38). Antes: las cajas del PI y de PROFESOR de P8 (entrada del 2026-12-10 16:37). Antes: la leyenda «Competencias y Student Outcomes» de P8 (entrada del 2026-12-10 15:55), el esqueleto de P2 entre 391 y 639 px (entrada del 2026-12-10 15:35) y la 0.10.1 en Production (entrada del 2026-12-10 15:01).
 - **En curso**: el PR #102 (leyenda y cajas de P8) espera su CI; el Back de la ruta 28 ya está en develop (PR #120). P4 «Solo la tabla (Claudia)» lo lleva la spec 021 de otra sesión.
 - **Siguiente paso**: fusionar el PR #102 y publicar la 0.11.0 con el Back. Quedan sin medir P6 entre 391 y 639 px y P2 con secciones sin carga, con rechazo o sin plan.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-10 16:38 (Lima) · feat/so-y-competencias · La leyenda de P8 ordena las carreras con localeCompare
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: en `leyendaDeCompetencias()` de `src/servicios/tablero_vistas.ts`, las carreras se ordenan con `localeCompare(b, "es")` en vez de `.sort()` sin comparador. En `tests/tablero/leyenda_de_competencias.test.tsx`, el caso de dos carreras recibe IND antes que AMB.
+- Por qué: SonarCloud reprobó el PR #102 con «D Reliability Rating on New Code» por un único hallazgo, la regla typescript:S2871 en esa línea (leído en `api/issues/search` del proyecto público).
+- Lo que debe hacer, cómo se probó: `npx vitest run tests/tablero/leyenda_de_competencias.test.tsx`, 9 pasan; `npx vitest run tests/tablero`, 222 pasan; `npx tsc --noEmit` sin errores.
+- Lo que no debe hacer, cómo se probó: sin ordenar (`slice()` en lugar del `sort`) la prueba de dos carreras falla (1 de 9), porque la entrada trae IND primero; con `localeCompare` vuelve a pasar.
+- Correcciones: la prueba anterior traía AMB primero y no distinguía si la leyenda ordenaba o solo seguía el orden de llegada.
+- Cómo se reporta: PR #102 hacia develop y esta entrada.
+- Pendiente y siguiente paso: que SonarCloud vuelva a analizar el PR #102, fusionarlo y publicar la 0.11.0.
 
 ### 2026-12-10 16:37 (Lima) · feat/so-y-competencias · P8 con la caja del PI más alta y la de PROFESOR más baja
 - Quién: Claude Code (Opus 5.5), sin subagentes.

@@ -114,13 +114,14 @@ describe("P8 · La leyenda de competencias y Student Outcomes", () => {
   });
 
   it("con dos carreras separa el nombre y la descripción del SO de cada una y dice la carrera en el rótulo", () => {
-    // Con alcance CURSO la ruta 28 mezcla carreras (Química General es común a tres), cada una con su catálogo.
+    // Con alcance CURSO la ruta 28 mezcla carreras (Química General es común a tres), cada una con su catálogo. IND llega primero
+    // y la leyenda sale en orden alfabético de carrera, AMB antes que IND.
     const base = tableroAmbientalConSo.filas[0];
     const mezcla: RespuestaTablero = {
       ...tableroAmbientalConSo,
       filas: [
-        { ...base, carrera: "AMB", so: 6, so_descripcion: "SO 6 de Ambiental (texto inventado).", competencias: [{ codigo: "G4", estadio: "REFUERZO", nombre: "Trabajo colaborativo", so: [6] }] },
         { ...base, carrera: "IND", so: 6, so_descripcion: "SO 6 de Industrial (texto inventado).", competencias: [{ codigo: "G4", estadio: "INICIAL", nombre: "Trabajo en equipo", so: [6] }] },
+        { ...base, carrera: "AMB", so: 6, so_descripcion: "SO 6 de Ambiental (texto inventado).", competencias: [{ codigo: "G4", estadio: "REFUERZO", nombre: "Trabajo colaborativo", so: [6] }] },
       ],
     };
     expect(leyendaDeCompetencias(registrosDe(mezcla), ["G4"])).toEqual([

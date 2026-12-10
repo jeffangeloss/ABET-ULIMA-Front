@@ -223,7 +223,7 @@ export function leyendaDeCompetencias(registros: readonly Registro[], ofrecidas:
     const clave = `${r.fila.carrera}|${r.fila.so}`;
     if (d && !descripciones.has(clave)) descripciones.set(clave, d);
   }
-  const carreras = [...new Set(registros.map((r) => r.fila.carrera))].sort();
+  const carreras = [...new Set(registros.map((r) => r.fila.carrera))].sort((a, b) => a.localeCompare(b, "es"));
   const varias = carreras.length > 1;
   return ofrecidas
     .filter((codigo) => codigo !== EN_BLANCO)
