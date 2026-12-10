@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-10
-- **Rama de trabajo**: `feat/so-y-competencias`, desde `origin/develop` (d591e32), en la copia `wt/front-so`
+- **Rama de trabajo**: `chore/version-0.11.0`, desde `origin/develop` con la leyenda y las cajas de P8 (PR #102, c1e7527), en la copia `wt/front-version`
 - **Versión publicada**: 0.10.1, con el tag `v0.10.1` en `main` (dc9a644), en Production desde el 2026-12-10 a las 15:00 (Lima), con el Back 0.10.0 (24c355f) en Production desde las 14:35.
-- **Último cambio**: el orden de las carreras de la leyenda de P8 por SonarCloud (entrada del 2026-12-10 16:38). Antes: las cajas del PI y de PROFESOR de P8 (entrada del 2026-12-10 16:37). Antes: la leyenda «Competencias y Student Outcomes» de P8 (entrada del 2026-12-10 15:55), el esqueleto de P2 entre 391 y 639 px (entrada del 2026-12-10 15:35) y la 0.10.1 en Production (entrada del 2026-12-10 15:01).
-- **En curso**: el PR #102 (leyenda y cajas de P8) espera su CI; el Back de la ruta 28 ya está en develop (PR #120). P4 «Solo la tabla (Claudia)» lo lleva la spec 021 de otra sesión.
-- **Siguiente paso**: fusionar el PR #102 y publicar la 0.11.0 con el Back. Quedan sin medir P6 entre 391 y 639 px y P2 con secciones sin carga, con rechazo o sin plan.
+- **Último cambio**: el número de versión 0.11.0 (entrada del 2026-12-10 16:41). Antes: el orden de las carreras de la leyenda de P8 por SonarCloud (entrada del 2026-12-10 16:38) y las cajas del PI y de PROFESOR de P8 (entrada del 2026-12-10 16:37), que entraron a `develop` con el PR #102.
+- **En curso**: la 0.11.0 del Back (PR #122) y del Front hacia `main` y Production, el Back primero. P4 «Solo la tabla (Claudia)» lo lleva la spec 021 de otra sesión (PR #103), que espera la revisión de Jefferson con Claudia.
+- **Siguiente paso**: la 0.11.0 en `main` con el tag `v0.11.0` y la comprobación de Production. Quedan sin medir P6 entre 391 y 639 px y P2 con secciones sin carga, con rechazo o sin plan.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.10.0, con el tag `v0.10.0` en `main`, 24c355f; el cierre de la spec 020 va en su `docs/020-cierre`).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-10 16:41 (Lima) · chore/version-0.11.0 · Número de versión 0.11.0
+- Quién: Claude Code (Opus 5.5), sesión de la leyenda de P8, sin subagentes.
+- Qué cambió: `VERSION` pasa de 0.10.1 a 0.11.0 y `CHANGELOG.md` abre «[0.11.0] - 2026-12-10» con la leyenda de P8, las cajas del PI y de PROFESOR y el esqueleto de P2 (PR #101 y #102). No cambia código.
+- Por qué: publicar en Production lo que pidió Jefferson el 2026-12-10 para P8, «Especificar a los coodinadores tanto de los G4 y de los outcomes» y «PI se ve comprimido y profesor muy grande», junto con el Back 0.11.0 (PR #122), que envía `nombre`, `so` y `so_descripcion` en la ruta 28.
+- Lo que debe hacer, cómo se probó: la CI del PR corre la suite completa; sobre el mismo árbol de `develop`, el PR #102 dio `npx vitest run` 1182 aprobadas, `npm run build` sin errores y `npx playwright test --project otros` 121 aprobadas, con 3 que fallan solo por `falta ABET_CLAVES_ARCHIVO`.
+- Lo que no debe hacer, cómo se probó: ningún archivo fuera de `VERSION`, `CHANGELOG.md` y `MEMORIA.md` cambia (`git diff --stat`).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de la versión hacia `develop`.
+- Pendiente y siguiente paso: la 0.11.0 en `main` con el tag `v0.11.0`, después del Back, y la comprobación de Production con `comprobar_produccion_sin_claves.sh "Competencias y Student Outcomes"`.
 
 ### 2026-12-10 16:38 (Lima) · feat/so-y-competencias · La leyenda de P8 ordena las carreras con localeCompare
 - Quién: Claude Code (Opus 5.5), sin subagentes.
