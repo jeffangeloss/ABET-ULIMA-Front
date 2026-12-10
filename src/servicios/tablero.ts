@@ -7,10 +7,16 @@ import { obtenerTablero } from "./api";
 
 export { obtenerTablero };
 
-/** Una competencia de una fila con el estadío de la asignatura (INICIAL, REFUERZO o LOGRADO), tal como llega. */
+/**
+ * Una competencia de una fila con el estadío de la asignatura (INICIAL, REFUERZO o LOGRADO), tal como llega. Desde la enmienda del
+ * 2026-12-10 de la spec 011 trae además su `nombre` y los números de los SO a que contribuye, `so`. Los dos son opcionales,
+ * porque un Back anterior no los manda, y entonces P8 no escribe la leyenda de competencias y SO.
+ */
 export interface CompetenciaDeFila {
   codigo: string;
   estadio: string;
+  nombre?: string;
+  so?: number[];
 }
 
 /** Una sección de la ruta 28, una sola vez, con los nombres de sus profesores como están guardados. */
@@ -37,6 +43,8 @@ export interface FilaDelTablero {
   nivel_esperado: number | null;
   meta_pct: number | null;
   provisional: boolean;
+  /** Enmienda del 2026-12-10. La descripción del SO de la fila, opcional como `nombre` y `so` de sus competencias. */
+  so_descripcion?: string;
   competencias: CompetenciaDeFila[];
 }
 
