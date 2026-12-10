@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-10
 - **Rama de trabajo**: `feat/021-p4-tabla-y-pestanas`, desde `develop` d591e32 (PR #101), en la copia `wt/front-021`
 - **Versión publicada**: 0.10.1, con el tag `v0.10.1` en `main` (dc9a644), en Production desde el 2026-12-10 a las 15:00 (Lima), con el Back 0.10.0 (24c355f) en Production desde las 14:35.
-- **Último cambio**: la sección 13.2 del contrato con `descripcion_pi` (T233 de la spec 021 del Back, entrada del 2026-12-10 16:18). Antes: el esqueleto de P2 entre 391 y 639 px (entrada del 2026-12-10 15:35), que entró a `develop` con el PR #101.
+- **Último cambio**: las guías, `frontend.md`, el MASTER.md y `tests/spec021/documentos.test.ts` (resto de T233 de la spec 021 del Back, entrada del 2026-12-10 16:30). Antes: la sección 13.2 del contrato con `descripcion_pi` (entrada del 2026-12-10 16:18).
 - **En curso**: la spec 021 del Back en P4, con la descripción del PI, la tabla de niveles sola, una pestaña por PI con su estado y sus cifras, y la columna centrada (T233 y T250 a T259).
-- **Siguiente paso**: las guías de `docs/capacitacion/`, `docs/01-arquitectura/frontend.md` y el MASTER.md (resto de T233); revisar e integrar el trabajo de los agentes; la vista previa para la revisión de Jefferson con Claudia, y Production solo después de esa revisión (AD-326 del Back). Quedan sin medir P6 entre 391 y 639 px y P2 con secciones sin carga, con rechazo o sin plan.
+- **Siguiente paso**: integrar el trabajo de codex en P4 (T251 a T256 y T258) y el centrado (T257), con su revisión por otro proveedor; la vista previa para la revisión de Jefferson con Claudia, y Production solo después de esa revisión (AD-326 del Back).
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.10.0, con el tag `v0.10.0` en `main`, 24c355f; el cierre de la spec 020 va en su `docs/020-cierre`).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-10 16:30 (Lima) · feat/021-p4-tabla-y-pestanas · Las guías y los documentos describen P4 con la tabla sola y las pestañas
+- Quién: Claude Code (Opus 5.5), con las skills `ui-con-nombre`, `ui-ux-pro-max` (dominio `ux`, reglas *Keyboard Navigation* y *Container Width*) y `redaccion-ieee-q1`. Sin subagentes en este cambio.
+- Qué cambió: `docs/capacitacion/guia_ambiental.md` describe «Cómo va su sección» con la tabla «Niveles y semáforo por PI», una pestaña por PI con su estado, qué mide el PI, sus cifras y los campos, y el texto provisional bajo la tabla; `guia_quimica.md` dice qué mide 6.1, sin pestañas. `design-system/abet-ulima/MASTER.md` cambia la sección de la spec 015 por «Cambio del 2026-12-10, P4 con la tabla sola y una pestaña por PI (spec 021)», con las piezas «Pestañas» y «Panel del PI», y centra la columna de lectura y la tarjeta de P11. `docs/01-arquitectura/frontend.md` enmienda la sección 16 con un cambio fechado y suma la sección 20. `tests/spec013/guia_del_profesor_ambiental.test.ts` pasa de la tarjeta por PI a la tabla. `tests/spec021/documentos.test.ts` es nuevo.
+- Por qué: US-245, FR-120 y J-160 a J-162 de la spec 021 del Back, pedidos de Claudia que transmite Jefferson.
+- Lo que debe hacer, cómo se probó: `npx vitest run tests/spec021/documentos.test.ts tests/spec020/documentos.test.ts tests/spec013/guia_del_profesor_ambiental.test.ts tests/spec017/guias_docentes.test.ts tests/spec008` da 11 archivos y 78 pruebas aprobadas, con los tres escenarios de `documentos.feature` y el cotejo de las dos guías sin citas sin respaldo.
+- Lo que no debe hacer, cómo se probó: con el MASTER.md anterior en su lugar, «Los documentos del Front ya no describen las tarjetas de la meta ni la columna a la izquierda» falla; la cuarta prueba comprueba que una línea fechada puede nombrar lo retirado y que una fila común, como la de la tarjeta de la meta o la de la columna sin `mx-auto`, no puede.
+- Correcciones: la fila «Columna de lectura» del MASTER.md decía «Antes iba pegado al borde izquierdo», fuera de una línea fechada, y se quitó; el lugar del Esqueleto de lista y la columna «Dónde» de J-151, J-155 y J-157 todavía nombraban la columna a la izquierda y la leyenda de la rejilla, y se enmendaron.
+- Cómo se reporta: este registro, el PR de la rama a `develop` y `audit.md` de la spec 021 del Back.
+- Pendiente y siguiente paso: la sección 20.1 de `frontend.md` nombra `estadoDelPi()` y `cifrasDeLaFila()` de `servicios/mejora.ts`, que escribe codex, y se coteja con su versión final al integrar.
 
 ### 2026-12-10 16:18 (Lima) · feat/021-p4-tabla-y-pestanas · La sección 13.2 del contrato suma descripcion_pi
 - Quién: Claude Code (Opus 5.5), líder. En la misma copia, y fuera de este commit, codex-p4-021 (Codex gpt-6.2-sol) construye P4 y opencode-centrado-021 (OpenCode DeepSeek) centra la columna; su trabajo entra en commits propios después de su revisión.
