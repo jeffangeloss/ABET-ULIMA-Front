@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-10
-- **Rama de trabajo**: `feat/020-textos-sin-ia`, desde `develop` (a35bd98), en la copia `wt/front-020`
+- **Rama de trabajo**: `chore/version-0.10.0`, desde `develop` con la spec 020 (PR #93, 5d0fb6d), en la copia `wt/front-version`
 - **Versión publicada**: 0.9.0, con el tag `v0.9.0` en `main` (f60079b), en Production desde el 2026-12-10 a las 12:22 (Lima), con el Back 0.9.0 (b2d9b3f) en Production desde las 13:06.
-- **Último cambio**: las pruebas de dos escenarios delegados de la 020, `alumnos()` único y la revisión de OpenCode (entrada del 2026-12-10 13:37). Antes: el código de la spec 020 (entrada del 2026-12-10 12:46).
-- **En curso**: el PR de la spec 020 hacia `develop`, que se fusiona antes que el del Back porque la CI del Back clona esta rama.
-- **Siguiente paso**: fusionar el PR, el humo en la vista previa de `develop` (T196) y la versión 0.10.0 en los dos repositorios, con Production del Back primero.
+- **Último cambio**: el número de versión 0.10.0 (entrada del 2026-12-10 14:00). Antes: las pruebas de dos escenarios delegados de la 020, `alumnos()` único y la revisión de OpenCode (entrada del 2026-12-10 13:37), que entraron a `develop` con el PR #93 a las 13:39.
+- **En curso**: la versión 0.10.0 del Front y del Back hacia `main` y Production, con el Back primero.
+- **Siguiente paso**: la 0.10.0 en `main` con el tag `v0.10.0`, Production después del Back y el humo de T212; después, el `audit.md` de la spec 020 del Back.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.9.0 en Production, con el tag `v0.9.0` en `main`, b2d9b3f; la spec 020 se construye en su rama `feat/020-textos-sin-ia`).
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.9.0 en Production, con el tag `v0.9.0` en `main`, b2d9b3f; la spec 020 entró a su `develop` con el PR #114, d245fad, y su 0.10.0 va en `chore/version-0.10.0`).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-10 14:00 (Lima) · chore/version-0.10.0 · Número de versión 0.10.0
+- Quién: Claude Code (Opus 5.5), sesión de la spec 020, sin subagentes en este paso.
+- Qué cambió: `VERSION` pasa a 0.10.0 y `CHANGELOG.md` abre «[0.10.0] - 2026-12-10» con los textos de la spec 020 (PR #93). No cambia código.
+- Por qué: publicar en Production la spec 020 del Back (T211 y T212), con los textos sin señales de redacción generada que pidió Jefferson el 2026-12-10.
+- Lo que debe hacer, cómo se probó: el guion del cambio exige un solo 0.9.0 en `VERSION` y la sección «Sin publicar» de la 020; la CI del PR corre la suite completa. Antes, sobre los árboles de `develop` del Front (5d0fb6d) y del Back (d245fad) y una API local, `npx playwright test --project=humo --project=csv` dio 7 aprobadas y 5 omitidas por diseño, `--project=activacion` 8 aprobadas y `e2e/humo_tablero.spec.ts`, sobre una API recién arrancada, 8 aprobadas y 3 omitidas que corren solo contra la vista previa (T196).
+- Lo que no debe hacer, cómo se probó: ningún archivo fuera de `VERSION`, `CHANGELOG.md` y `MEMORIA.md` cambia (`git diff --stat`).
+- Correcciones: el humo de activación pide `DATABASE_URL` con la base de la API local y `BACK_DIR` con la copia del Back que la arrancó, y `humo_tablero` corre sobre una API recién arrancada, porque el humo de activación cambia la contraseña de `coordinacion@example.invalid`.
+- Cómo se reporta: este registro y el PR de la versión hacia `develop`.
+- Pendiente y siguiente paso: la versión 0.10.0 en `main` con el tag `v0.10.0` y la comprobación de Production.
 
 ### 2026-12-10 13:37 (Lima) · feat/020-textos-sin-ia · Pruebas de dos escenarios delegados, `alumnos()` único y revisión de OpenCode (spec 020)
 - Quién: Claude Code (Opus 5.5), líder, sin subagentes de código. opencode-1 (OpenCode, DeepSeek v4.1 Flash, solo lectura) revisó 87241b0 y 4aecc82 contra `textos.md` y `plan.md` de la spec 020 del Back, y el líder midió con Playwright sus dos hallazgos de esqueleto antes de decidir.

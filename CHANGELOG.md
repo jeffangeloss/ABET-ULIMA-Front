@@ -2,7 +2,7 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
-## [Sin publicar]
+## [0.10.0] - 2026-12-10
 
 ### Cambiado
 
