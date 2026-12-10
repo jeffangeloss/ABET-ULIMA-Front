@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-10
-- **Rama de trabajo**: `chore/version-0.10.0`, desde `develop` con la spec 020 (PR #93, 5d0fb6d), en la copia `wt/front-version`
-- **Versión publicada**: 0.9.0, con el tag `v0.9.0` en `main` (f60079b), en Production desde el 2026-12-10 a las 12:22 (Lima), con el Back 0.9.0 (b2d9b3f) en Production desde las 13:06.
-- **Último cambio**: el número de versión 0.10.0 (entrada del 2026-12-10 14:00). Antes: las pruebas de dos escenarios delegados de la 020, `alumnos()` único y la revisión de OpenCode (entrada del 2026-12-10 13:37), que entraron a `develop` con el PR #93 a las 13:39.
-- **En curso**: la versión 0.10.0 del Front y del Back hacia `main` y Production, con el Back primero.
-- **Siguiente paso**: la 0.10.0 en `main` con el tag `v0.10.0`, Production después del Back y el humo de T212; después, el `audit.md` de la spec 020 del Back.
+- **Rama de trabajo**: `chore/version-0.10.1`, desde `develop` con el ancho estable (PR #96, 3bd3510), en la copia `wt/front-ancho`
+- **Versión publicada**: 0.10.0, con el tag `v0.10.0` en `main` (8f1547a), en Production desde el 2026-12-10 a las 14:36 (Lima), con el Back 0.10.0 (24c355f) en Production desde las 14:35.
+- **Último cambio**: el número de versión 0.10.1 (entrada del 2026-12-10 14:38). Antes: la 0.10.0 en Production (entrada del 2026-12-10 14:37) y la cabecera y el contenedor con el mismo ancho en todas las pantallas (entrada del 2026-12-10 14:19), que entró a `develop` con el PR #96.
+- **En curso**: la versión 0.10.1 del Front hacia `main` y Production, con el ancho estable de la página.
+- **Siguiente paso**: la 0.10.1 en `main` con el tag `v0.10.1` y la comprobación de Production; después, el esqueleto de P2 entre 391 y 639 px en un cambio aparte.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.9.0 en Production, con el tag `v0.9.0` en `main`, b2d9b3f; la spec 020 entró a su `develop` con el PR #114, d245fad, y su 0.10.0 va en `chore/version-0.10.0`).
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.10.0, con el tag `v0.10.0` en `main`, 24c355f; el cierre de la spec 020 va en su `docs/020-cierre`).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,36 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-10 14:38 (Lima) · chore/version-0.10.1 · Número de versión 0.10.1
+- Quién: Claude Code (Opus 5.5), sesión del ancho estable, sin subagentes en este paso.
+- Qué cambió: `VERSION` pasa a 0.10.1 y `CHANGELOG.md` abre «[0.10.1] - 2026-12-10» con el ancho estable de la página (PR #96, 3bd3510). No cambia código.
+- Por qué: publicar en Production el arreglo que pidió Jefferson el 2026-12-10 («veo que cuando entro a cada uno de los paneles el ancho de la página cambia, repáralo por favor»). Es una corrección sin funciones nuevas, así que sube el tercer número. El Back no cambia de versión, porque su PR #117 solo trae la enmienda de la spec 011.
+- Lo que debe hacer, cómo se probó: `VERSION` tenía un solo 0.10.0 y `CHANGELOG.md` una sola sección «Sin publicar», la del ancho estable; la CI del PR corre la suite completa. Las pruebas del arreglo están en la entrada de las 14:19.
+- Lo que no debe hacer, cómo se probó: ningún archivo fuera de `VERSION`, `CHANGELOG.md` y `MEMORIA.md` cambia (`git diff --stat`).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de la versión hacia `develop`.
+- Pendiente y siguiente paso: la 0.10.1 en `main` con el tag `v0.10.1` y la comprobación de Production.
+
+### 2026-12-10 14:37 (Lima) · docs/020-cierre · La 0.10.0 en Production (spec 020)
+- Quién: Claude Code (Opus 5.5), sesión de la spec 020, sin subagentes en este paso.
+- Qué cambió: `MEMORIA.md` deja la 0.10.0 en Production. No cambia código.
+- Por qué: T211 y T212 de la spec 020, cuyo `audit.md` va en el Back (T200).
+- Lo que debe hacer, cómo se probó: la 0.10.0 entró a `main` con el tag `v0.10.0` a las 14:36 (PR #95) y llegó a Production a las 14:36, después del Back (14:35). `comprobar_produccion_sin_claves.sh "Resultados provisionales. Las reglas de la carrera aún no están aprobadas."` sale con 0 a las 14:37, y `comprobar_textos_020.py` (fuera de git, en `notas_spec020/auditoria/`) encuentra el 410 nuevo de la activación en los dos alias, ninguna de las 38 frases retiradas y los cinco textos nuevos de muestra en el JS de Production (T212).
+- Lo que no debe hacer, cómo se probó: ninguna de las 38 frases retiradas aparece en los JS de Production (`comprobar_textos_020.py`), y `git diff --stat` toca solo `MEMORIA.md`.
+- Correcciones: ninguna en este paso.
+- Cómo se reporta: este registro y el `audit.md` de la spec 020 del Back.
+- Pendiente y siguiente paso: el esqueleto de P2 entre 391 y 639 px, que reserva de 24 a 116 px más que la tarjeta y viene sobre todo de la spec 019, en un cambio aparte.
+
+### 2026-12-10 14:19 (Lima) · fix/ancho-estable · La cabecera y el contenedor miden lo mismo en todas las pantallas
+- Quién: Claude Code (Opus 5.5), líder, con orchestra. Un flujo de diagnóstico con dos agentes (Sonnet, esfuerzo medio) midió en Playwright, con la API simulada y la cuenta de la coordinación, la cabecera, el menú, el `main` y el título de seis pantallas a 375, 1100 y 1920 px, y auditó el código, los documentos y las pruebas que dependen del ancho. codex-1 (Codex gpt-6.2-sol, esfuerzo medio) escribió el cambio de `App.tsx`, `scrollbar-gutter` en `index.css` y las dos pruebas, sin poder abrir el navegador en su entorno. La revisión de la cuenta pro no arrancó porque esa suscripción tiene un pago pendiente, y la hizo opencode-1 (OpenCode DeepSeek, solo lectura), que no encontró errores en el código y pidió cubrir P1 y P11 sin sesión. Claude Code corrió las pruebas en el navegador, volvió blandas las comprobaciones de desborde, quitó `scrollbar-gutter`, agregó los dos casos de P1 y P11 y escribió los documentos.
+- Qué cambió: `src/App.tsx` borra `anchoDeLaPagina`. El div de la cabecera y el contenedor usan siempre `mx-auto max-w-[1920px] px-pagina`, también sin sesión, mientras la sesión se resuelve y en P11, y el `main` lleva `max-w-3xl` sin `mx-auto` salvo en P8, P9 y P10. `e2e/ancho_estable.spec.ts` y `tests/ancho_estable.test.tsx` son nuevos. `design-system/abet-ulima/MASTER.md` suma la sección «Cambio del 2026-12-10, el ancho estable de la página», una regla a «Lo que no se hace» y una línea a la lista de chequeo, y `pages/tableros.md` corrige la frase de la variante ancha. `CHANGELOG.md` lo anota en «Sin publicar».
+- Por qué: pedido de Jefferson del 2026-12-10 («veo que cuando entro a cada uno de los paneles el ancho de la página cambia, repáralo por favor, utiliza orquesta para mejorarlo»), con la enmienda de AD-243 y FR-027 de la spec 011 del Back (PR de `docs/ancho-estable`). La medición previa dio a 1100 px el logo, el menú y el título en 186 px en P7, P2, P5 y P6 y en 24 px en P8 y P9, y a 1920 px en 596 y 24 px.
+- Lo que debe hacer, cómo se probó: `npx tsc --noEmit` y `npm run build` pasan; `npx vitest run` da 86 archivos, 1169 pruebas y 1 todo, y con los dos casos de P1 y P11 `tests/ancho_estable.test.tsx` pasa 3 de 3 junto a `tests/spec018` y `tests/App.test.tsx` (103 de 103); `npx playwright test e2e/ancho_estable.spec.ts e2e/identidad_ulima.spec.ts e2e/precarga.spec.ts e2e/tablero_segmentadores.spec.ts e2e/visual.spec.ts e2e/r18_en_p8_y_p2.spec.ts --project=otros` da 90 de 90. Las capturas de P7, P8 y P5 a 375, 1100 y 1920 px, antes y después, quedaron fuera de git y muestran la cabecera, el menú y el título en el mismo lugar en las tres pantallas.
+- Lo que no debe hacer, cómo se probó: con el `App.tsx` de `develop`, `e2e/ancho_estable.spec.ts` falla a 1100 y 1920 px por «izquierda de la cabecera» y pasa a 375 px, donde no había salto, y los tres casos de Vitest fallan, porque la cabecera pasa de `max-w-3xl` a `max-w-[1920px]` y P1 y P11 la tenían en `max-w-3xl`. Ninguna pantalla se desplaza a lo ancho a los tres anchos. La corrida completa del proyecto «otros» deja fuera, como siempre, los tres humos que necesitan la API local y `ABET_CLAVES_ARCHIVO` (`humo_quimica`, `humo_tablero` y `humo_zip`).
+- Correcciones: con `scrollbar-gutter: stable` fallaron `identidad_ulima.spec.ts:116`, `precarga.spec.ts:256` a 375 px y `tablero_segmentadores.spec.ts:83` en P8 a 1280 px, porque el navegador de las pruebas oculta la barra y aun así resta 15 px de canal. Se quitó, ya que el logo, el menú y el título quedan fijos a la izquierda sin él. La prueba e2e de Codex se detenía en la primera comprobación del canal y no llegaba a medir el salto, y ahora mide primero las posiciones.
+- Cómo se reporta: este registro, `CHANGELOG.md` («Sin publicar»), el PR de `fix/ancho-estable` hacia `develop` y la entrada de la misma hora en `MEMORIA.md` del Back.
+- Pendiente y siguiente paso: fusionar en `develop` después de que la 0.10.0 entre a `main` (aviso de la sesión de la spec 020) y publicarlo como 0.10.1. Sin verificar, en P8 a 1280 px con una barra clásica de Windows de 15 px, el segmentador «AÑO, CICLO» podría dejar un botón fuera de su caja, como mostró la prueba con el canal reservado.
 
 ### 2026-12-10 14:00 (Lima) · chore/version-0.10.0 · Número de versión 0.10.0
 - Quién: Claude Code (Opus 5.5), sesión de la spec 020, sin subagentes en este paso.

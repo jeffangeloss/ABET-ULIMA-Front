@@ -2,6 +2,12 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.10.1] - 2026-12-10
+
+### Corregido
+
+- El logo, el menú y el título ya no se mueven al pasar de una pantalla a otra. La cabecera y el contenedor miden hasta 1920 px en todas las pantallas, P8 a P10 usan todo ese ancho y las demás van en una columna alineada a la izquierda (spec 011, enmienda del 2026-12-10).
+
 ## [0.10.0] - 2026-12-10
 
 ### Cambiado
