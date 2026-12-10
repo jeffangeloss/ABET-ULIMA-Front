@@ -37,8 +37,10 @@ const POS = {
   // En el .pbix mide 108 y se mete 27 px en la caja del PI; aquí termina donde empieza esa caja, para que una lista de varios cursos
   // no tape el título «PI».
   curso: { x: 24, y: 160, w: 426, h: 81 },
-  pi: { x: 24, y: 241, w: 426, h: 77 },
-  profesor: { x: 24, y: 346, w: 426, h: 387 },
+  // En el .pbix el PI mide 77 y PROFESOR empieza en 346 y mide 387. Enmienda del 2026-12-10: con 77 los 6 PI de un curso quedaban
+  // cortados, así que el PI crece a 180 (3 filas desde el lienzo más angosto) y PROFESOR cede ese alto y termina en 733, como antes.
+  pi: { x: 24, y: 241, w: 426, h: 180 },
+  profesor: { x: 24, y: 449, w: 426, h: 284 },
   seccion: { x: 24, y: 755, w: 426, h: 164 },
   nivel: { x: 24, y: 942, w: 207, h: 101 },
   competencia: { x: 241, y: 942, w: 193, h: 101 },

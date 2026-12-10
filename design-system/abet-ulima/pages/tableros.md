@@ -2,6 +2,8 @@
 
 > **Cambio del 2026-12-10 (enmienda de la spec 011, P8).** Jefferson pide «Especificar a los coordinadores tanto de los G4 y de los outcomes». El lienzo de P8 no cambia: la caja «Competencia» sigue en 193 por 101 y no cabe más. Debajo del lienzo, fuera de él, se agrega la leyenda de la sección «Cambio del 2026-12-10, la leyenda de competencias y SO». No se agrega ningún token, ningún color ni ninguna clase nueva de `estilos.ts`.
 
+> **Cambio del 2026-12-10, a las 16:34 (enmienda de la spec 011, P8, las cajas del PI y de PROFESOR).** Jefferson: «PI se ve comprimido y profesor muy grande». Con 6 PI, la caja «PI» de 77 de alto cortaba la segunda fila de mosaicos, y la de «PROFESOR», de 387, daba un solo mosaico enorme. La caja del PI crece a 180 y la de PROFESOR empieza en 449 y mide 284. Las dos terminan donde terminaba PROFESOR (733), así que ninguna otra caja se mueve. Detalle en «Cambio del 2026-12-10, las cajas del PI y de PROFESOR».
+
 > **Origen (2026-12-09).** Jefferson pide «necesito que aparezca IDENTICO PARA AYUDAR AL PROFESOR». Esta página reemplaza a `p9-evolucion.md` y a `p10-competencias.md` y manda sobre `MASTER.md` dentro del lienzo de las tres pantallas. Fuera del lienzo, el título, la franja provisional y el botón del R-18 siguen el `MASTER.md`. Las medidas salen de las definiciones del propio `.pbix` (formato PBIR) y de las capturas al 100 % del 2026-12-09, fuera de todo repositorio, y la enmienda de la spec 011 del Back (US-180 en adelante) las justifica.
 
 ## 1. Las tres pantallas y sus páginas
@@ -68,8 +70,8 @@ P8 «Resumen Curso».
 | --- | --- | --- | --- | --- |
 | Segmentador jerárquico «AÑO, CICLO» | 24 | 41 | 446 | 109 |
 | Segmentador de lista «CURSO» | 24 | 160 | 426 | 81 (108 en el `.pbix`) |
-| Segmentador de mosaico «PI» | 24 | 241 | 426 | 77 |
-| Segmentador de mosaico «PROFESOR» | 24 | 346 | 426 | 387 |
+| Segmentador de mosaico «PI» | 24 | 241 | 426 | 180 (77 en el `.pbix`) |
+| Segmentador de mosaico «PROFESOR» | 24 | 449 (346 en el `.pbix`) | 426 | 284 (387 en el `.pbix`) |
 | Segmentador de mosaico «SECCIÓN» | 24 | 755 | 426 | 164 |
 | Segmentador de mosaico «Nivel» | 24 | 942 | 207 | 101 |
 | Segmentador de mosaico «Competencia» | 241 | 942 | 193 | 101 |
@@ -182,3 +184,9 @@ Fuera del lienzo rige `MASTER.md`. La pieza se llama **leyenda de definiciones**
 | Ausencia | Sin pieza | Si ninguna competencia de la respuesta trae `nombre` ni `so` (un Back anterior), no se escribe ni el título |
 
 Las filas siguen al segmentador: si el periodo o la carrera dejan menos competencias, la leyenda trae menos. Los pares de color son `tinta` y `tinta-suave` sobre el fondo de la página, ya medidos por `paresDeTexto`. A 375 px la leyenda ocupa el ancho de la página y no la desplaza a lo ancho.
+
+## Cambio del 2026-12-10, las cajas del PI y de PROFESOR
+
+El segmentador de botones reparte el alto de su caja entre las filas a la vista, hasta 3, con un mínimo de 24 px por fila. Con 77 de los 1080 del lienzo, la caja del PI no daba dos filas de 24 px ni a 1920 px de ancho, y un curso con 6 PI (3 columnas y 2 filas) quedaba cortado. La caja del PI pasa a 180 y da 3 filas enteras desde el lienzo más angosto, con 1180 px de contenedor; la prueba lo mide con una ventana de 1240 px. PROFESOR cede ese alto: empieza en 449, 28 por debajo del PI, como antes, y mide 284, que todavía da 3 filas de profesores a la vista. SECCIÓN sigue en 755.
+
+La prueba de navegador `e2e/p8_cajas_pi_y_profesor.spec.ts` lo comprueba a 1240, 1366 y 1920 px con 6 y con 9 PI: cada mosaico del PI cabe entero en su caja, ninguna fila queda escondida, las cajas PI, PROFESOR y SECCIÓN no se pisan y SECCIÓN no se mueve. Con las medidas anteriores fallan sus 6 primeras pruebas.
