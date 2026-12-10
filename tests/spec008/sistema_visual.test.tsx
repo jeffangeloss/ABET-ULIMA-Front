@@ -172,8 +172,16 @@ describe("US-81 · Sistema visual común, claro y accesible AA", () => {
     // P7 es de la coordinación, porque la ruta 17 responde 403 al profesor, así que su fila la abre la del curso.
     if (pantalla === "P7") render(<Avance usuario={usuarioCoordinacionCurso} periodo="2026-1" alVerCarga={vi.fn()} />);
     const el = await screen.findByRole(rol);
-    expect(el).toHaveAttribute("data-componente", estado === "esperando" ? "espera" : "error");
-    if (estado === "esperando") expect(el.querySelector("[data-indicador]")).not.toBeNull();
+    // Spec 019, 2026-12-10: P2, P5 y P7 esperan con el Esqueleto de su forma (US-195 y US-196), con role="status", aria-busy y
+    // el texto de antes oculto, y P4 sigue con Espera y su indicador. Enmienda del 2026-12-10 (revisión de la spec 019, AD-269
+    // enmendado): aria-busy va en el contenedor de las cajas y no en la región que anuncia la espera.
+    const componente = estado === "esperando" ? (pantalla === "P4" ? "espera" : "esqueleto") : "error";
+    expect(el).toHaveAttribute("data-componente", componente);
+    if (componente === "espera") expect(el.querySelector("[data-indicador]")).not.toBeNull();
+    else if (componente === "esqueleto") {
+      expect(el).not.toHaveAttribute("aria-busy");
+      expect(el.querySelector('[aria-hidden="true"]')).toHaveAttribute("aria-busy", "true");
+    }
     else expect(el).toHaveTextContent("Ocurrió un error interno. Intente de nuevo.");
     expect(screen.queryAllByRole(rol === "status" ? "alert" : "status")).toHaveLength(0);
   });
@@ -341,12 +349,15 @@ describe("US-81 · Sistema visual común, claro y accesible AA", () => {
     render(<MisSecciones usuario={usuarioDocente701} periodo="2026-1" {...acciones()} />);
     const espera = await screen.findByRole("status");
     expect(espera).toHaveTextContent("Cargando secciones");
-    const indicador = espera.querySelector("[data-indicador]");
-    expect(indicador).not.toBeNull();
-    // Toda animación del indicador va bajo motion-safe, que Tailwind aplica solo sin prefers-reduced-motion.
-    const clases = Array.from(indicador!.classList);
-    expect(clases.some((c) => c.startsWith("motion-safe:animate-"))).toBe(true);
-    expect(clases.filter((c) => /(^|:)animate-/.test(c) && !c.startsWith("motion-safe:"))).toEqual([]);
+    // Spec 019, 2026-12-10: P2 espera con el Esqueleto (US-195), así que se revisan sus cajas en lugar del indicador de Espera.
+    const cajas = Array.from(espera.querySelectorAll("[class*='animate-']"));
+    expect(cajas.length).toBeGreaterThan(0);
+    // Toda animación de sus cajas va bajo motion-safe, que Tailwind aplica solo sin prefers-reduced-motion.
+    for (const caja of cajas) {
+      const clases = Array.from(caja.classList);
+      expect(clases.some((c) => c.startsWith("motion-safe:animate-"))).toBe(true);
+      expect(clases.filter((c) => /(^|:)animate-/.test(c) && !c.startsWith("motion-safe:"))).toEqual([]);
+    }
     // Y la hoja global apaga toda animación y transición cuando el navegador lo pide.
     const bloque = indexCss.match(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{([\s\S]*?)\n\}/);
     expect(bloque?.[1]).toMatch(/animation:\s*none\s*!important/);

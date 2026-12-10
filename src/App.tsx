@@ -12,8 +12,10 @@ import { ResultadoCarga } from "./pantallas/ResultadoCarga";
 import { ResumenCurso } from "./pantallas/ResumenCurso";
 import { SubirExport } from "./pantallas/SubirExport";
 import { botonSecundario } from "./componentes/estilos";
+import { haySesionMarcada } from "./servicios/cookie_companera";
 import { memoriaVacia, olvidarParaUnCurso, olvidarTodo } from "./servicios/memoria_tablero";
-import { alSesionVencida, cerrarSesion, generacionDeLaSesion, listarPeriodos, sesionActual } from "./servicios/api";
+import { alSesionVencida, cerrarSesion, epocaDeLosDatos, generacionDeLaSesion, listarPeriodos, sesionActual } from "./servicios/api";
+import { fijarVigente, olvidarPrecarga, precargar, recursosDeLlegada, recursosDelFragmento, recursosDelMenu } from "./servicios/precarga";
 import { puedeVerCompetencias, ROTULO_COMPETENCIAS, ROTULO_HISTORICO, ROTULO_RESUMEN, rotuloDeAvance, rotuloDeLogros, rotuloDeSecciones } from "./servicios/rotulos";
 import type { Constancia, Periodos, Seccion, Usuario } from "./servicios/tipos";
 
@@ -169,13 +171,8 @@ function periodoInicial(p: Periodos): string | undefined {
   return p.periodos.includes(p.vigente) ? p.vigente : p.periodos[0];
 }
 
-/**
- * ADR-004, enmienda del 2026-12-07. El Back pone la cookie abet_hay_sesion=1 junto a abet_sesion al ingresar y la borra al
- * salir o con el 401 de la ruta 2. No lleva el token y App solo la lee. Sin ella no hay sesión que preguntar.
- */
-export function haySesionMarcada(): boolean {
-  return document.cookie.split(";").some((c) => c.trim() === "abet_hay_sesion=1");
-}
+// ADR-004, enmienda del 2026-12-07. La lectura de la cookie compañera vive en un servicio desde la spec 019 y se reexporta aquí.
+export { haySesionMarcada };
 
 /** El logo y el nombre del sistema de la cabecera, que P11 comparte con las pantallas de la sesión. */
 function MarcaDelSistema() {
@@ -216,6 +213,10 @@ export function App() {
   const memoriaDelTablero = useRef(memoriaVacia());
   /** La ruta 18 que salió junto con la 2 al arrancar, para la sesión que esa ruta devuelva. */
   const periodosRef = useRef<Promise<Periodos> | null>(null);
+  /** Spec 019, US-194. Las épocas y periodos cuya precarga del menú ya salió, para que salga una sola vez por cada par. */
+  const menuPrecargado = useRef(new Set<string>());
+  /** Spec 019, US-190. Falso cuando el mismo usuario recupera su P4 retenida (AD-22): esa sesión no tuvo llegada y no precarga nada. */
+  const conLlegada = useRef(false);
 
   /** Muestra una pantalla y la guarda en el fragmento, con una entrada nueva o en lugar de la actual. */
   function ir(v: Vista, reemplazar = false) {
@@ -231,6 +232,7 @@ export function App() {
   /** Un ingreso nuevo, con su marca, en la pantalla del fragmento si la hay o en la de llegada. */
   function abrirSesion(u: Usuario, conFragmento: boolean) {
     ingresoRef.current = nuevaMarca();
+    conLlegada.current = true;
     seccionesRef.current = new Map();
     olvidarTodo(memoriaDelTablero.current);
     const desdeFragmento = conFragmento ? vistaDe(window.location.hash, u, seccionesRef.current) : null;
@@ -259,6 +261,9 @@ export function App() {
     const periodos = listarPeriodos(false);
     void periodos.catch(() => undefined);
     periodosRef.current = periodos;
+    // Spec 019, US-190. Los datos de la pantalla del fragmento salen a la vez, sin periodo y callados como la ruta 18. La limpieza
+    // no los cancela: el segundo efecto de StrictMode se une a ellos, y P2 también al montarse.
+    void precargar(recursosDelFragmento(window.location.hash), undefined, { avisar: false });
     return () => {
       vigente = false;
       // Si P11 aparece antes de que vuelva la sesión, los periodos pedidos con ella no son de la cuenta que active el
@@ -276,6 +281,7 @@ export function App() {
       setUsuario(null);
       setEstadoPeriodo(null);
       olvidarTodo(memoriaDelTablero.current);
+      olvidarPrecarga();
       // AD-22. Con texto sin guardar en P4, la pantalla queda oculta bajo el ingreso en vez de desmontarse.
       if (actual && vistaRef.current.pantalla === "resultado" && pendienteRef.current) {
         setRetenido(actual);
@@ -338,7 +344,11 @@ export function App() {
     const pedido = periodosRef.current ?? listarPeriodos();
     periodosRef.current = null;
     void pedido
-      .then((p): EstadoPeriodo => ({ correo, periodos: p.periodos, elegido: periodoInicial(p) }))
+      .then((p): EstadoPeriodo => {
+        // Spec 019. El vigente se registra antes de montar la pantalla, que así encuentra lo pedido sin periodo.
+        fijarVigente(p.vigente);
+        return { correo, periodos: p.periodos, elegido: periodoInicial(p) };
+      })
       .catch((): EstadoPeriodo => ({ correo, periodos: [], elegido: undefined }))
       .then((e) => vigente && setEstadoPeriodo(e));
     return () => {
@@ -354,6 +364,7 @@ export function App() {
     // Un 401 que llegue antes del siguiente render ya no encuentra usuario.
     usuarioRef.current = null;
     olvidarTodo(memoriaDelTablero.current);
+    olvidarPrecarga();
     setAviso(undefined);
     setUsuario(null);
     setRetenido(null);
@@ -370,11 +381,14 @@ export function App() {
     setUsuario(u);
     // AD-22. El mismo usuario recupera P4 con su texto y el guardado se reintenta. Otro usuario lo descarta.
     if (retenido && retenido.correo === u.correo) {
+      conLlegada.current = false;
       setRetenido(null);
       setSesion((s) => s + 1);
       return;
     }
     setRetenido(null);
+    // Spec 019, US-190. Los datos de la pantalla de llegada salen en el mismo instante que la ruta 18.
+    void precargar(recursosDeLlegada(u), undefined, { avisar: true });
     abrirSesion(u, false);
   }
 
@@ -384,6 +398,7 @@ export function App() {
     setAviso(undefined);
     setRetenido(null);
     setUsuario(u);
+    void precargar(recursosDeLlegada(u), undefined, { avisar: true });
     abrirSesion(u, false);
   }
 
@@ -432,6 +447,44 @@ export function App() {
     usuario && (vista.pantalla === "resumen" || vista.pantalla === "historico" || vista.pantalla === "competencias") ? "max-w-[1920px]" : "max-w-3xl";
   // Cambiar el periodo monta de nuevo P2, P5 y P6, que piden sus rutas con el periodo elegido.
   const llave = periodo ?? "vigente";
+
+  // Spec 019, US-194. Cuando la llegada del rol resolvió sus datos con el periodo listo, las otras pantallas de lista del menú se
+  // piden en segundo plano, una vez por época y periodo. Nunca P8 a P10.
+  const periodoActual = useRef(periodo);
+  periodoActual.current = periodo;
+  // App montada: un reintento que llega después de desmontarla no pide nada.
+  const montada = useRef(false);
+  useEffect(() => {
+    montada.current = true;
+    return () => {
+      montada.current = false;
+    };
+  }, []);
+  useEffect(() => {
+    const u = usuarioRef.current;
+    if (!u || !periodoListo || !conLlegada.current) return;
+    const ingreso = ingresoRef.current;
+    const intentar = () => {
+      const epoca = epocaDeLosDatos();
+      const marca = `${epoca}|${periodo ?? ""}`;
+      if (menuPrecargado.current.has(marca)) return;
+      menuPrecargado.current.add(marca);
+      void precargar(recursosDeLlegada(u), periodo, { avisar: true }).then(() => {
+        setTimeout(() => {
+          // Una sesión que se cerró o cambió mientras tanto no precarga nada. Enmienda del 2026-12-10 (AD-259): tampoco la sesión
+          // recuperada por AD-22, que no tiene llegada, ni otra sesión de la misma cuenta, que trae otra marca de ingreso.
+          const mismaSesion =
+            montada.current && conLlegada.current && ingresoRef.current === ingreso && usuarioRef.current?.correo === u.correo && periodoActual.current === periodo;
+          if (!mismaSesion) return;
+          // Enmienda del 2026-12-10 (revisión de la spec 019). Una escritura de esta misma sesión durante la llegada sube la época:
+          // lo pedido puede ser viejo, así que la llegada y el menú se piden de nuevo con la época nueva.
+          if (epocaDeLosDatos() !== epoca) intentar();
+          else void precargar(recursosDelMenu(u), periodo, { avisar: true });
+        }, 0);
+      });
+    };
+    intentar();
+  }, [correo, periodoListo, periodo]);
 
   if (enlace) {
     // Spec 018. P11 va fuera del árbol de la sesión, sin el correo, el menú ni «Salir», aunque haya una sesión abierta.

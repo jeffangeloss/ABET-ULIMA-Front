@@ -87,15 +87,22 @@ describe("El selector de carrera de P8, P9 y P10", () => {
     await screen.findByRole("group", { name: /Tablero de Histórico por Profesor/ });
     carrera().focus();
     fireEvent.change(carrera(), { target: { value: "IND" } });
+    // jsdom deja el foco en un <select> deshabilitado y los navegadores lo pasan al body, así que la prueba lo quita a mano
+    // para comprobar que el selector lo recupera cuando termina la carga. jsdom ignora blur() en un campo deshabilitado y
+    // body.focus() sin tabindex, por eso el body recibe un tabindex solo para tomar el foco.
+    document.body.tabIndex = -1;
+    document.body.focus();
+    document.body.removeAttribute("tabindex");
     await screen.findByText("Cargando el histórico por profesor…");
     expect(carrera()).toBeDisabled();
     expect(carrera()).toHaveAttribute("aria-busy", "true");
     expect(carrera().value).toBe("IND");
+    expect(document.activeElement).toBe(document.body);
     soltar(json(200, tableroQuimicaDeIndustrial));
     await screen.findByRole("group", { name: /Tablero de Histórico por Profesor/ });
     expect(carrera()).toBeEnabled();
     expect(carrera()).not.toHaveAttribute("aria-busy", "true");
-    expect(document.activeElement).toBe(carrera());
+    await waitFor(() => expect(document.activeElement).toBe(carrera()));
   });
 
   it("tras un error sigue montado con «Intentar de nuevo» y deja volver a la carrera anterior", async () => {

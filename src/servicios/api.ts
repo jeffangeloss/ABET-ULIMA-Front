@@ -149,6 +149,43 @@ export function alSesionVencida(oyente: Oyente): () => void {
 }
 
 /**
+ * Spec 019, US-193. La época de los datos que el Front recuerda en la pestaña (src/servicios/precarga.ts). Sube al terminar toda
+ * petición que no es GET, salga como salga (éxito, error HTTP, red o aborto), salvo las que piden `invalida: false`, con todo 401
+ * de cualquier ruta, aunque esté callado, y al confirmar un ingreso o una activación. Cada lectura recordada guarda la época con
+ * que salió y se descarta si al volver la época ya cambió, así que una lectura vieja nunca vuelve a la memoria después de una
+ * escritura. La generación de sesión sigue sirviendo solo para el aviso del 401.
+ */
+let epocaDeDatos = 0;
+const oyentesDeInvalidacion = new Set<() => void>();
+
+/** La época actual de los datos recordados. */
+export function epocaDeLosDatos(): number {
+  return epocaDeDatos;
+}
+
+/** Registra quien vacía lo recordado cuando la época sube. Devuelve la función que lo quita. */
+export function alInvalidar(oyente: () => void): () => void {
+  oyentesDeInvalidacion.add(oyente);
+  return () => {
+    oyentesDeInvalidacion.delete(oyente);
+  };
+}
+
+function invalidar(): void {
+  epocaDeDatos += 1;
+  oyentesDeInvalidacion.forEach((o) => o());
+}
+
+/**
+ * Spec 019, US-192. Avisa el vencimiento del 401 de una lectura silenciosa que se entrega después a una pantalla que sí avisa, con
+ * la misma condición de `pedir`: solo si la sesión con que salió sigue siendo la actual. Las lecturas recordadas nunca son de la
+ * ruta 2, cuyo 401 lo resuelve el arranque o la pantalla de ingreso.
+ */
+export function avisarVencimiento(detail: string, generacion: number): void {
+  if (generacion === generacionDeSesion) oyentes.forEach((o) => o(detail));
+}
+
+/**
  * Aviso S8476 de SonarCloud. Un periodo o un identificador fuera de su patrón cerrado no sale a la red, porque podría
  * cambiar la ruta o la consulta del pedido. El periodo mal formado lleva el mismo 422 que la API daría.
  */
@@ -229,20 +266,34 @@ async function aErrorApi(r: Response): Promise<ErrorApi> {
   return new ErrorApi(r.status, MSG_NO_RESPONDE);
 }
 
-/** avisar en false calla el aviso de vencimiento, para un pedido cuyo 401 ya resuelve quien lo hizo. */
-async function pedir(ruta: RutaApi, init: RequestInit = {}, avisar = true): Promise<Response> {
+interface OpcionesDePedir {
+  /** En false calla el aviso de vencimiento, para un pedido cuyo 401 ya resuelve quien lo hizo. */
+  avisar?: boolean;
+  /** Spec 019. En false, una petición que no es GET no sube la época de los datos recordados (el borrador y la ruta 26). */
+  invalida?: boolean;
+}
+
+async function pedir(ruta: RutaApi, init: RequestInit = {}, { avisar = true, invalida = true }: OpcionesDePedir = {}): Promise<Response> {
   const generacion = generacionDeSesion;
-  let r: Response;
+  const escribe = (init.method ?? "GET").toUpperCase() !== "GET";
   try {
-    r = await fetch(ruta, { ...init, credentials: "same-origin" });
-  } catch {
-    throw new ErrorApi(0, MSG_NO_RESPONDE);
+    let r: Response;
+    try {
+      r = await fetch(ruta, { ...init, credentials: "same-origin" });
+    } catch {
+      throw new ErrorApi(0, MSG_NO_RESPONDE);
+    }
+    if (r.ok) return r;
+    const error = await aErrorApi(r);
+    // Spec 019. Todo 401 vuelve viejo lo recordado, aunque su aviso esté callado.
+    if (error.status === 401) invalidar();
+    // El 401 de /api/sesion lo resuelve la pantalla de ingreso o el arranque, no el aviso de vencimiento.
+    if (avisar && generacion === generacionDeSesion && error.status === 401 && !ruta.startsWith("/api/sesion")) oyentes.forEach((o) => o(error.detail));
+    throw error;
+  } finally {
+    // Spec 019. Una escritura pudo confirmarse aunque su respuesta se pierda, así que invalida con cualquier resultado.
+    if (escribe && invalida) invalidar();
   }
-  if (r.ok) return r;
-  const error = await aErrorApi(r);
-  // El 401 de /api/sesion lo resuelve la pantalla de ingreso o el arranque, no el aviso de vencimiento.
-  if (avisar && generacion === generacionDeSesion && error.status === 401 && !ruta.startsWith("/api/sesion")) oyentes.forEach((o) => o(error.detail));
-  throw error;
 }
 
 async function leer<T>(r: Response): Promise<T> {
@@ -262,15 +313,19 @@ export async function iniciarSesion(correo: string, contrasena: string): Promise
   });
   const usuario = await leer<Usuario>(r);
   generacionDeSesion += 1;
+  invalidar();
   return usuario;
 }
 
-/** Spec 018. Pide la ruta 26. El token viaja solo en el cuerpo y un 401 no avisa de sesión vencida, porque la ruta es pública. */
+/**
+ * Spec 018. Pide la ruta 26. El token viaja solo en el cuerpo y un 401 no avisa de sesión vencida, porque la ruta es pública. Spec
+ * 019. Es de solo lectura, así que no invalida lo recordado.
+ */
 export async function consultarEnlace(token: string): Promise<{ correo: string }> {
   const r = await pedir(
     "/api/activacion/consulta",
     { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token }) },
-    false,
+    { avisar: false, invalida: false },
   );
   const cuerpo = await leer<{ correo?: unknown }>(r);
   if (typeof cuerpo?.correo !== "string") throw new ErrorApi(r.status, MSG_NO_RESPONDE);
@@ -282,12 +337,14 @@ export async function activarCuenta(token: string, contrasena: string): Promise<
   const r = await pedir(
     "/api/activacion",
     { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, contrasena }) },
-    false,
+    { avisar: false },
   );
   const cuerpo = await leer<{ correo?: unknown; rol?: unknown }>(r);
   if (typeof cuerpo?.correo !== "string" || (cuerpo.rol !== "PROFESOR" && cuerpo.rol !== "COORDINADOR")) {
     throw new ErrorApi(r.status, MSG_NO_RESPONDE);
   }
+  // Spec 019. La sesión nueva no lee nada de lo que recordaba la anterior.
+  invalidar();
   return { correo: cuerpo.correo, rol: cuerpo.rol };
 }
 
@@ -299,9 +356,10 @@ export async function cerrarSesion(): Promise<void> {
   await registrarDeSesion((signal) => pedir("/api/sesion", { method: "DELETE", signal }), true);
 }
 
-export async function listarSecciones(periodo?: string): Promise<Seccion[]> {
+/** Spec 019. avisar en false: la precarga del arranque, cuyo 401 llega con el de la ruta 2. */
+export async function listarSecciones(periodo?: string, avisar = true): Promise<Seccion[]> {
   const ruta = conConsulta("/api/secciones", periodo ? { periodo: periodoCerrado(periodo) } : {});
-  return leer<Seccion[]>(await pedir(ruta));
+  return leer<Seccion[]>(await pedir(ruta, {}, { avisar }));
 }
 
 export interface OpcionesSubida {
@@ -334,11 +392,11 @@ export async function subirExport(
  * Corte 2. Cargas al alcance del usuario, de la más reciente a la más antigua (contrato, sección 7). Desde la spec 008,
  * el periodo viaja solo sin seccion_id, porque la sección ya fija el suyo (contrato, sección 15.4).
  */
-export async function listarCargas(seccionId?: number, periodo?: string): Promise<CargaResumida[]> {
+export async function listarCargas(seccionId?: number, periodo?: string, avisar = true): Promise<CargaResumida[]> {
   let parametros: Record<string, string> = {};
   if (seccionId !== undefined) parametros = { seccion_id: idCerrado(seccionId) };
   else if (periodo) parametros = { periodo: periodoCerrado(periodo) };
-  return leer<CargaResumida[]>(await pedir(conConsulta("/api/cargas", parametros)));
+  return leer<CargaResumida[]>(await pedir(conConsulta("/api/cargas", parametros), {}, { avisar }));
 }
 
 /**
@@ -347,7 +405,7 @@ export async function listarCargas(seccionId?: number, periodo?: string): Promis
  */
 /** avisar en false: la ruta 18 del arranque, cuyo 401 no debe cerrar un ingreso que llegue después. */
 export async function listarPeriodos(avisar = true): Promise<Periodos> {
-  const r = await pedir("/api/periodos", {}, avisar);
+  const r = await pedir("/api/periodos", {}, { avisar });
   const cuerpo = await leer<Partial<Periodos> | null>(r);
   const vigente = cuerpo?.vigente;
   const periodos = cuerpo?.periodos;
@@ -363,18 +421,18 @@ export async function obtenerCarga(cargaId: number): Promise<Constancia> {
 }
 
 /** Spec 004. Logros por SO de las secciones al alcance del usuario, sin identificadores (contrato, sección 12). */
-export async function obtenerResultados(periodo?: string): Promise<Resultados> {
+export async function obtenerResultados(periodo?: string, avisar = true): Promise<Resultados> {
   const ruta = conConsulta("/api/resultados", periodo ? { periodo: periodoCerrado(periodo) } : {});
-  return leer<Resultados>(await pedir(ruta));
+  return leer<Resultados>(await pedir(ruta, {}, { avisar }));
 }
 
 /**
  * Spec 007, US-64, y spec 008, US-79. Etapa de cada sección al alcance de la coordinación (ruta 17, contrato, secciones
  * 14.2 y 15.5). Sin periodo, la API usa PERIODO_VIGENTE.
  */
-export async function obtenerAvance(periodo?: string): Promise<Avance> {
+export async function obtenerAvance(periodo?: string, avisar = true): Promise<Avance> {
   const ruta = conConsulta("/api/avance", periodo ? { periodo: periodoCerrado(periodo) } : {});
-  return leer<Avance>(await pedir(ruta));
+  return leer<Avance>(await pedir(ruta, {}, { avisar }));
 }
 
 /**
@@ -425,7 +483,8 @@ export async function obtenerMejora(cargaId: number): Promise<Mejora> {
 
 /**
  * Spec 005, US-48. Guarda el borrador entero con la versión leída (ruta 15). El cuerpo se arma de nuevo con las claves del
- * contrato, porque la ruta rechaza cualquier otra con 422, y keepalive deja salir el guardado de pagehide.
+ * contrato, porque la ruta rechaza cualquier otra con 422, y keepalive deja salir el guardado de pagehide. Spec 019. El borrador
+ * no cambia lo que leen las rutas 4, 8, 12 ni 17, así que no invalida lo recordado; declarar sí.
  */
 export async function guardarBorrador(
   cargaId: number,
@@ -449,7 +508,7 @@ export async function guardarBorrador(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(cerrado),
     ...(opciones.keepalive ? { keepalive: true } : {}),
-  });
+  }, { invalida: false });
   return leer<BorradorGuardado>(r);
 }
 

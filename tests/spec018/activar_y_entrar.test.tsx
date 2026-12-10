@@ -185,8 +185,8 @@ describe("US-164 · Un 410 al activar lleva al mismo estado de la pantalla", () 
     expect(screen.queryByLabelText("Repita la contraseña")).toBeNull();
     expect(screen.queryByRole("button", { name: "Activar cuenta" })).toBeNull();
     expect(screen.getByRole("button", { name: "Ir a ingresar" })).toBeInTheDocument();
-    // El botón que tenía el foco desapareció, así que el foco vuelve al título. Ni la contraseña ni el token se repiten.
-    expect(screen.getByRole("heading", { level: 1, name: "Activar cuenta" })).toHaveFocus();
+    // El botón que tenía el foco desapareció, así que el foco vuelve al título, y llega en un efecto, por eso se espera. Ni la contraseña ni el token se repiten.
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Activar cuenta" })).toHaveFocus());
     expect(document.body.textContent).not.toContain(CONTRASENA);
     expect(document.body.textContent).not.toContain("T1");
   });

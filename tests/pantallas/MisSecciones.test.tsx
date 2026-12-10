@@ -100,7 +100,9 @@ describe("P2 Mis secciones", () => {
     expect(screen.getByText(sinSecciones, { selector: "p" })).toAppearAfter(
       screen.getByText("No tiene secciones asignadas en este periodo.", { selector: "p" }),
     );
-    expect(llamadas.map((l) => l.clave)).toEqual(["GET /api/secciones"]);
+    // Spec 019, 2026-12-10: el profesor pide la ruta 4 y la 8 a la vez (US-191), así que la 8 sale aunque la 4 venga vacía, y
+    // su respuesta se ignora.
+    expect(llamadas.map((l) => l.clave)).toEqual(["GET /api/secciones", "GET /api/cargas"]);
     expect(screen.queryByRole("list")).toBeNull();
   });
 
@@ -228,7 +230,10 @@ describe("US-59, siguiente paso de cada sección", () => {
     expect(await screen.findByRole("heading", { name: "Constancia" })).toBeInTheDocument();
     expect(screen.getByText(constanciaOtraSeccion.nombre_archivo)).toBeInTheDocument();
     // Spec 008, US-73. App.tsx pide la ruta 18 antes de P2, y aquí no está simulada, así que P2 sigue sin periodo.
-    expect(llamadas.map((l) => l.clave)).toEqual(["GET /api/sesion", "GET /api/periodos", "GET /api/secciones", "GET /api/cargas", "GET /api/cargas/9"]);
+    // Spec 019, 2026-12-10: tras la llegada, la ruta 12 de P6 sale en segundo plano (US-194) en un momento que la prueba no fija,
+    // así que la lista se compara sin ella.
+    const sinPrecargaDelMenu = llamadas.map((l) => l.clave).filter((c) => c !== "GET /api/resultados");
+    expect(sinPrecargaDelMenu).toEqual(["GET /api/sesion", "GET /api/periodos", "GET /api/secciones", "GET /api/cargas", "GET /api/cargas/9"]);
   });
 
   it("conserva las secciones y permite subir si la ruta 8 da 500", async () => {

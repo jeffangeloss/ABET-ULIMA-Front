@@ -437,7 +437,8 @@ describe("App, arranque con la cookie compañera", () => {
     });
     const u = userEvent.setup();
     render(<App />);
-    expect(await screen.findByRole("heading", { level: 1, name: "Ingreso" })).toHaveFocus();
+    // El título recibe el foco en el efecto de Titulo, después del commit, así que la prueba lo espera.
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Ingreso" })).toHaveFocus());
     await waitFor(() => expect(periodosPedidos(llamadas)).toBe(1));
     expect(screen.queryByRole("status")).toBeNull();
     await u.type(screen.getByLabelText("Correo"), usuarioProfesor.correo);

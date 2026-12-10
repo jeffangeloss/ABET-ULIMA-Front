@@ -12,14 +12,14 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-09
-- **Rama de trabajo**: `chore/version-0.8.0`, desde `develop`, en la copia `wt/front-version-080`
-- **Versión publicada**: 0.7.0, con el tag `v0.7.0` en `main` (4139ed4), en Production desde el 2026-12-09 a las 17:31 (Lima), con el Back 0.7.0 (b673c76).
-- **Último cambio**: el número de versión 0.8.0, con la spec 011 enmendada (P8, P9 y P10 idénticas al tablero de Power BI).
-- **En curso**: el pedido de Jefferson del 2026-12-09, que P8, P9 y P10 se vean idénticas a las tres páginas del tablero de Power BI de Stefanny, con la spec 011 enmendada en el Back.
-- **Siguiente paso**: la fusión de este PR, el PR de `develop` a `main` «Versión 0.8.0», el tag `v0.8.0` y la comprobación de Production. Sale a `main` después del Back 0.8.0, porque P8, P9 y P10 llaman a la ruta 28.
+- **Fecha**: 2026-12-10
+- **Rama de trabajo**: `feat/019-precarga-visual`, desde `develop` (099b769), en la copia `wt/front-019`
+- **Versión publicada**: 0.8.0, con el tag `v0.8.0` en `main` (bb2847c), en Production desde el 2026-12-09 a las 20:38 (Lima), con el Back 0.8.0 (1ca6dea).
+- **Último cambio**: la precarga visual de la spec 019 y el número de versión 0.9.0 (entrada del 2026-12-10 11:45). Antes: tres aserciones de foco de las pruebas de Vitest.
+- **En curso**: la 0.9.0 hacia `develop` y `main`, con la spec 019 del Back.
+- **Siguiente paso**: fusionar en `develop`, publicar la 0.9.0 en Production y comprobarla; después, T080 y la demostración en `demo-011` cuando Jefferson lo decida.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.7.0, con el tag `v0.7.0` en `main`, b673c76).
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.8.0, con el tag `v0.8.0` en `main`, 1ca6dea).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,36 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-10 11:45 (Lima) · feat/019-precarga-visual · Precarga visual de P2, P5, P6 y P7 (spec 019) y versión 0.9.0
+- Quién: Claude Code (Opus), líder. Un flujo de auditoría (tres lentes, un crítico de arquitectura y uno de completitud, en Sonnet) intentó refutar las historias candidatas C-185 a C-198; un flujo de construcción escribió la spec del Back y el código del Front según el plan; un flujo de revisión dejó 25 hallazgos con dos escépticos por hallazgo (23 confirmados) y un flujo de correcciones los arregló y los comprobó con un revisor aparte. Ese revisor encontró tres regresiones, que corrigió el líder, cada una con su prueba y su mutante.
+- Qué cambió: `src/servicios/precarga.ts` (memoria de la pestaña con clave `recurso|periodo`, promesas compartidas, frescura de 30 s, dibujo hasta 10 min y vaciado al volver a la pestaña), `src/servicios/cookie_companera.ts`, `src/componentes/useDatosRecordados.ts` y `src/componentes/Esqueleto.tsx` son nuevos. `api.ts` lleva la época de los datos, que sube con toda escritura, todo 401, el ingreso y la activación. `App.tsx` pide a la vez la sesión, los periodos y los datos del fragmento, precarga la llegada del rol y después el menú. MisSecciones, Cargas, MisLogros y Avance dibujan lo recordado, revalidan sin aviso y esperan con el esqueleto. Pruebas nuevas en `tests/spec019/` (7 archivos) y `e2e/precarga.spec.ts`; `VERSION` pasa a 0.9.0.
+- Por qué: pedido de Jefferson del 2026-12-10 («hazlo, implementa los tres primeros»), spec 019 del Back, US-190 a US-196.
+- Lo que debe hacer, cómo se probó: `npm run build` sin errores; `npx vitest run` da 77 archivos, 1094 pruebas y 1 todo; `npx playwright test e2e/precarga.spec.ts --project=otros` da 11 de 11; `matriz_cumplimiento.py --front ../front-019 --comprobar` del Back da 0 huecos.
+- Lo que no debe hacer, cómo se probó: la memoria nunca llega al almacenamiento del navegador ni al historial (prueba de US-193), P8 a P10 no se precargan, un 4xx distinto del 401 borra lo dibujado y una falla de red, un 429 o un 5xx lo mantienen sin mensaje. Las tres pruebas de las regresiones fallan sin su arreglo. Los humos que necesitan la API local (`humo`, `humo_activacion`, `humo_quimica`, `humo_tablero` y `humo_zip`) no corrieron, porque piden `ABET_CLAVES_ARCHIVO` de `api_local.sh`; la vista previa y Production se comprueban contra el Back real.
+- Correcciones: las 23 de la revisión (`notas_spec019/correcciones_revision.md`, fuera de git) y tres regresiones. La nota del 2026-12-10 partía la tabla «Comunes» del MASTER.md; `estuvoOculta` no leía una pestaña abierta en segundo plano; y una escritura de la misma sesión durante la llegada perdía la precarga del menú, que ahora reintenta con la época nueva mientras App siga montada, con la misma marca de ingreso y el mismo periodo.
+- Cómo se reporta: este registro, `CHANGELOG.md` (0.9.0), el PR hacia `develop` y el `audit.md` de la spec 019 del Back.
+- Pendiente y siguiente paso: la 0.9.0 en `main` y su comprobación en Production.
+
+### 2026-12-09 21:25 (Lima) · fix/foco-en-pruebas · Tres aserciones de foco que no esperaban el efecto o no lo comprobaban
+- Quién: Claude Code (Opus), líder. Un primer flujo diagnosticó la falla: un Implementer la reprodujo en una copia temporal, un Explore revisó el código del ingreso sin hallar un camino que pierda el foco y otro Explore buscó el mismo patrón en `tests/`. Un segundo Implementer comprobó las otras dos pruebas que ese Explore marcó, un tercero hizo el arreglo y un verificador aparte repitió el retraso y los mutantes sobre el diff y confirmó las tres. El líder ajustó el comentario de `carrera_y_memoria.test.tsx`, volvió a correr los tres archivos (51 pruebas) y escribió esta entrada.
+- Qué cambió: `tests/App.test.tsx` («con la cookie y un 401 de la ruta 2…») y `tests/spec018/activar_y_entrar.test.tsx` («Un 410 al activar lleva al mismo estado de la pantalla») esperan con `waitFor` el foco del título. `tests/tablero/carrera_y_memoria.test.tsx` («…y el foco no se pierde») pasa el foco al body mientras carga la otra carrera, como hace el navegador al deshabilitar el selector, y espera que el selector lo recupere.
+- Por qué: la primera CI del PR #89 (cierre de la spec 011) falló en `tests/App.test.tsx:440` con el foco en `<body>`. `findByRole` resuelve apenas aparece el título, y el foco llega después, en el `useEffect` de `Titulo`, que React corre con `setImmediate`, mientras Testing Library drena con un solo `setTimeout(0)`. La prueba del selector, de la spec 011, pasaba aunque se borrara el `focus()` del efecto, porque jsdom deja el foco en un `<select>` deshabilitado.
+- Lo que debe hacer, cómo se probó: con un archivo de setup temporal que retrasa 100 ms el `setImmediate` de React, las dos aserciones originales fallan siempre con el foco en `<body>` y las corregidas pasan; sin retraso, la de `App.test.tsx` falló 2 de 120 veces bajo carga en la Mac. `npx tsc --noEmit`, `npm run build` y `npx vitest run` (70 archivos, 998 pruebas y 1 todo) pasan.
+- Lo que no debe hacer, cómo se probó: sin el `focus()` de `Titulo.tsx`, de `ActivarCuenta.tsx` o de `PantallaDelTablero.tsx`, la prueba corregida que le corresponde falla, con retraso y sin él, en dos corridas por caso. El diff solo toca tres archivos de `tests/` y `MEMORIA.md`, sin cambiar títulos de pruebas ni código de `src/`.
+- Correcciones: el encargo pedía `carrera().blur()`, que jsdom ignora en un campo deshabilitado, y el Implementer pasó el foco al body con un `tabindex` temporal.
+- Cómo se reporta: este registro y el PR hacia `develop`.
+- Pendiente y siguiente paso: nada de este cambio. Con el retraso artificial de 100 ms fallan otras pruebas que no son de foco; no se verificó si alguna tiene una carrera real.
+
+### 2026-12-09 20:42 (Lima) · docs/011-cierre · La 0.8.0 en Production y tres comentarios de las pruebas visuales
+- Quién: Claude Code (Opus), sin subagentes en este paso. El subagente que redactó el cierre del Back señaló el comentario de P8, y el líder encontró los de P9 y P10 buscando los `.feature` que cita el Front.
+- Qué cambió: en `e2e/visual.spec.ts`, la prueba de P8 a 375 px cita `pantallas_del_tablero.feature` (US-180), y las de P9 y P10 dicen que son de T078 sin escenario propio, porque ese `.feature` delega a Vitest los escenarios de P9 y P10. `MEMORIA.md` deja la 0.8.0 en Production.
+- Por qué: los comentarios citaban `tablero_resumen_curso.feature`, `tablero_historico_por_profesor.feature` y `tablero_competencias_por_nivel.feature`, que no existen, y el de P8 nombraba US-181 cuando su escenario es de US-180.
+- Lo que debe hacer, cómo se probó: `comprobar_produccion_sin_claves.sh "Tablero de Resumen Curso"` salió con 0 contra Production a las 20:38, y la CI del PR corre la revisión previa y Vitest.
+- Lo que no debe hacer, cómo se probó: solo cambian tres líneas de comentario y `MEMORIA.md` (`git diff --stat`), y `bash scripts/preflight.sh` sale sin fallas.
+- Correcciones: los tres comentarios.
+- Cómo se reporta: este registro y el PR de cierre hacia `develop`; el cierre de la spec 011 va en `audit.md` del Back.
+- Pendiente y siguiente paso: T080 de Jefferson y la demostración en `demo-011`.
 
 ### 2026-12-09 19:50 (Lima) · chore/version-0.8.0 · Número de versión 0.8.0
 - Quién: Claude Code (Opus), sesión del tablero idéntico de P8, P9 y P10, sin subagentes en este paso.
