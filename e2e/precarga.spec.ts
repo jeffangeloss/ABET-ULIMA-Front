@@ -7,6 +7,11 @@ import { simularApi, type Cuenta } from "./api_simulada";
 // relojes. Las capturas van a la carpeta de resultados de Playwright (test-results o DIR_RESULTADOS), fuera de git.
 
 const ANCHOS = [375, 1100] as const;
+// Arreglo del 2026-12-10 (hallazgo O2 de la spec 020). Entre 391 y 639 px la tarjeta del profesor deja de partir el título, el
+// paso 1, el paso 2 y lo que falta en anchos distintos, así que P2 se mide también en esa franja, y de píxel en píxel de 360 a
+// 640 px en su propio caso.
+const ANCHOS_P2 = [375, 400, 480, 560, 639, 1100] as const;
+const FRANJA_P2 = { desde: 360, hasta: 640 } as const;
 const ALTO = 812;
 const SESION = "GET /api/sesion";
 const PERIODOS = "GET /api/periodos";
@@ -113,7 +118,7 @@ test.describe("US-192 · Volver a P2 desde Cargas la dibuja al instante", () => 
 });
 
 test.describe("US-195 · P2 espera con un esqueleto de sus tarjetas", () => {
-  for (const ancho of ANCHOS) {
+  for (const ancho of ANCHOS_P2) {
     test(`El esqueleto de P2 reserva el alto de la tarjeta y no desborda (${ancho} px)`, async ({ page }, info) => {
       await page.setViewportSize({ width: ancho, height: ALTO });
       await vigilarEsperas(page);
@@ -151,6 +156,45 @@ test.describe("US-195 · P2 espera con un esqueleto de sus tarjetas", () => {
       expect(api.sinRespuesta).toEqual([]);
     });
   }
+
+  // Arreglo del 2026-12-10 (hallazgo O2 de la spec 020). Antes el esqueleto partía todas sus líneas juntas en 640 px y la tarjeta
+  // real las deja de partir en anchos distintos, así que entre 393 y 639 px el esqueleto quedaba de 24 a 116 px más alto. Este
+  // caso mide el esqueleto en cada ancho de la franja, suelta las rutas y mide la tarjeta real en los mismos anchos.
+  test(`El esqueleto de P2 reserva el alto de la tarjeta en cada ancho de ${FRANJA_P2.desde} a ${FRANJA_P2.hasta} px`, async ({ page }, info) => {
+    const anchos = Array.from({ length: FRANJA_P2.hasta - FRANJA_P2.desde + 1 }, (_, i) => FRANJA_P2.desde + i);
+    const desbordes: string[] = [];
+    const desborda = async (momento: string, ancho: number) => {
+      const m = await page.evaluate(() => ({ documento: document.documentElement.scrollWidth, ventana: document.documentElement.clientWidth }));
+      if (m.documento > m.ventana) desbordes.push(`${momento} a ${ancho} px: ${m.documento} de ${m.ventana} px`);
+    };
+    await page.setViewportSize({ width: anchos[0], height: ALTO });
+    const api = await simularApi(page, "docente701", { retener: [SECCIONES, CARGAS] });
+    await page.goto("/#/secciones");
+    const esqueleto = page.locator('[data-componente="esqueleto"][data-forma="p2-profesor"]');
+    await expect(esqueleto).toBeVisible();
+    const delEsqueleto = new Map<number, number>();
+    for (const ancho of anchos) {
+      await page.setViewportSize({ width: ancho, height: ALTO });
+      delEsqueleto.set(ancho, (await cajaDe(esqueleto.locator("[data-caja]").first(), `tarjeta del esqueleto a ${ancho} px`)).height);
+      await desborda("esqueleto", ancho);
+    }
+
+    api.soltar();
+    const tarjeta = page.getByRole("heading", { level: 2, name: /701/ }).locator("xpath=ancestor::*[contains(@class,'rounded-tarjeta')][1]");
+    await expect(tarjeta).toBeVisible();
+    await expect(esqueleto).toHaveCount(0);
+    const diferencias: string[] = [];
+    for (const ancho of anchos) {
+      await page.setViewportSize({ width: ancho, height: ALTO });
+      const real = (await cajaDe(tarjeta, `tarjeta real a ${ancho} px`)).height;
+      await desborda("tarjeta", ancho);
+      if (Math.abs(real - delEsqueleto.get(ancho)!) > 2) diferencias.push(`${ancho} px: esqueleto ${delEsqueleto.get(ancho)}, tarjeta ${real}`);
+    }
+    info.annotations.push({ type: "anchos con diferencia", description: diferencias.length ? diferencias.join("; ") : "ninguno" });
+    expect(diferencias, "anchos donde el esqueleto y la tarjeta difieren en más de 2 px").toEqual([]);
+    expect(desbordes, "anchos con desplazamiento lateral").toEqual([]);
+    expect(api.sinRespuesta).toEqual([]);
+  });
 });
 
 /** La caja de un elemento en la página, que debe existir. */

@@ -2,6 +2,17 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.11.0] - 2026-12-10
+
+### Agregado
+
+- P8 escribe, debajo del lienzo, la leyenda «Competencias y Student Outcomes» con el SO de cada competencia que ofrece el segmentador «Competencia». Sin los datos nuevos de la ruta 28 no se muestra (enmienda del 2026-12-10 de la spec 011).
+
+### Corregido
+
+- En P8, la caja del PI muestra enteros los mosaicos de un curso con 6 o 9 PI, que antes quedaban cortados, y la de PROFESOR es más baja. Las demás cajas del lienzo no se mueven (enmienda del 2026-12-10 de la spec 011).
+- El esqueleto de P2 «Mis secciones» del profesor reserva el mismo alto que la tarjeta también entre 391 y 639 px, donde quedaba hasta 116 px más alto, así que la página ya no salta al llegar las secciones (spec 019, US-195, y hallazgo O2 de la spec 020).
+
 ## [0.10.1] - 2026-12-10
 
 ### Corregido

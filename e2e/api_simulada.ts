@@ -23,6 +23,7 @@ import type {
   Seccion,
   Usuario,
 } from "../src/servicios/tipos";
+import type { RespuestaTablero } from "../src/servicios/tablero";
 
 // API simulada de los escenarios @playwright de US-82 de la spec 008 (e2e/visual.spec.ts). El navegador nunca sale de
 // la página: page.route responde cada /api con las respuestas del contrato y datos inventados de tests/respuestas.ts, la
@@ -199,6 +200,8 @@ export interface OpcionesDeLaApi {
    * qué pide el Front antes de que vuelva cualquiera y qué dibuja mientras espera. Sin esta opción, todo responde enseguida.
    */
   retener?: string[];
+  /** Enmienda del 2026-12-10 (P8). Qué trae la ruta 28, y sin esta opción, el tablero de la cuenta (Ambiental o Química). */
+  tablero?: RespuestaTablero;
 }
 
 /** Dos periodos, para que la cabecera muestre el selector «Periodo» (contrato, sección 15.2). */
@@ -311,7 +314,7 @@ export async function simularApi(page: Page, cuenta: Cuenta, opciones: OpcionesD
       "GET /api/resultados": resultados701,
       "GET /api/avance": director ? avanceVacio2026_2 : avance5643,
       // Spec 011, enmienda del 2026-12-09. La ruta 28, de donde salen P8, P9 y P10 (contrato, sección 17.3).
-      "GET /api/tablero": director ? tableroAmbiental : tableroQuimica,
+      "GET /api/tablero": opciones.tablero ?? (director ? tableroAmbiental : tableroQuimica),
     };
     if (clave in respuestas) return responder(ruta, 200, respuestas[clave]);
     sinRespuesta.push(clave);

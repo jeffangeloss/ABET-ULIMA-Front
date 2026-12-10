@@ -1,13 +1,14 @@
 // Spec 019, US-195 (C-194), esqueleto_p2.feature. P2 espera con un esqueleto de sus tarjetas en lugar del recuadro «Cargando
 // secciones», con role="status", aria-busy y el texto de espera oculto para el lector de pantalla. P4, P8 y P11 siguen con Espera.
 // El alto reservado y el desborde a 375 y 1100 px los mide e2e/precarga.spec.ts. Solo datos inventados.
-import { act, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { ActivarCuenta } from "../../src/pantallas/ActivarCuenta";
 import { MisSecciones } from "../../src/pantallas/MisSecciones";
 import { ResultadoCarga } from "../../src/pantallas/ResultadoCarga";
 import { ResumenCurso } from "../../src/pantallas/ResumenCurso";
+import { olvidarPrecarga } from "../../src/servicios/precarga";
 import indexCss from "../../src/index.css?raw";
 import { json, simularApi, type Respuesta } from "../ayudas";
 import { seccionPublicada, usuarioProfesor } from "../respuestas";
@@ -98,6 +99,68 @@ describe("US-195 · P2 espera con un esqueleto de sus tarjetas", () => {
     expect(coloresFueraDelSistema(["border-t", "border-2", "text-sm", "text-seccion", "bg-papel", "forced-colors:bg-[GrayText]"], indexCss)).toEqual([]);
     // Con colores forzados las cajas toman GrayText y no desaparecen en el lienzo.
     for (const c of cajasQueLaten(esqueleto)) expect(c).toHaveClass("forced-colors:forced-color-adjust-none", "forced-colors:bg-[GrayText]");
+  });
+
+  // Arreglo del 2026-12-10 (hallazgo O2 de la spec 020). El esqueleto reserva el título, los dos pasos y lo que falta con el
+  // texto de la tarjeta real como contenido generado desde data-texto, así que parte en los mismos anchos que ella. jsdom no
+  // mide, de eso se encarga e2e/precarga.spec.ts, así que aquí se comprueba que cada reserva copie el texto y la tipografía de
+  // la pieza real, que es lo que decide dónde parte, y la CI lo ve aunque no corra Playwright. También se comprueba lo que el
+  // humo no ve o la CI no corre: que las barras queden recortadas a su reserva y que bajo cada paso quede el espacio del real.
+  it("Las reservas del profesor copian el texto y la tipografía de la tarjeta real, sin nodos de texto", async () => {
+    const TIPOGRAFIA = /^(font-(titulo|sans|medium|semibold|bold)|text-(xs|sm|base|seccion|titulo)|rounded-full|p[xy]-[\d.]+)$/;
+    const FLEXIBLE = /^(flex|flex-wrap|items-center|gap-[xy]-[\d.]+|pl-[\d.]+)$/;
+    const ESPACIO = /^pb-[\d.]+$/;
+    const de = (el: Element, regla: RegExp) => [...el.classList].filter((c) => regla.test(c)).sort();
+    const tarjeta = p2EnEspera().querySelector("[data-caja]")!;
+    const reservas = [...tarjeta.querySelectorAll("[data-texto]")].map((r) => {
+      // La reserva no se ve ni tiene nodos: el texto lo pone el contenido generado de .esqueleto-texto.
+      expect(r).toHaveClass("esqueleto-texto", "invisible");
+      expect(r.childNodes).toHaveLength(0);
+      expect(r.closest('[aria-hidden="true"]')).not.toBeNull();
+      // Las barras van encima, recortadas al alto del texto. Sin `relative` o sin `overflow-hidden` se saldrían de su pieza sin
+      // cambiar el alto de la tarjeta, así que el humo seguiría en verde.
+      expect(r.closest(".relative")?.lastElementChild).toHaveClass("absolute", "inset-0", "overflow-hidden");
+      return { texto: r.getAttribute("data-texto"), tipografia: de(r, TIPOGRAFIA) };
+    });
+    const filas = [...tarjeta.querySelectorAll('[data-reserva="camino"] [data-texto]')]
+      .map((r) => r.parentElement!)
+      .filter((fila, i, todas) => todas.indexOf(fila) === i);
+    const filasDelEsqueleto = filas.map((f) => de(f, FLEXIBLE));
+    // El espacio bajo un paso va fuera de su reserva, para que el recorte no deje media barra en él.
+    const espaciosDelEsqueleto = filas.map((f) => de(f.closest(".relative")!.parentElement!, ESPACIO));
+    cleanup();
+    olvidarPrecarga();
+
+    // La tarjeta real de una sección publicada, con «Hecho» y «Ahora», que es la que copia el esqueleto.
+    simularApi({ "GET /api/secciones": json(200, [seccionPublicada]), "GET /api/cargas": json(200, []) });
+    render(<MisSecciones usuario={usuarioProfesor} {...acciones()} />);
+    const real = (await screen.findByText(P2_410)).closest("li")!;
+    const pasos = [...real.querySelectorAll("[data-paso]")];
+    const piezas = [
+      real.querySelector("h2")!,
+      ...pasos.flatMap((p) => [p.querySelector(":scope > span:not(.sr-only):not([data-marca]):not(:empty)")!, p.querySelector("[data-marca]")!]),
+      real.querySelector('p[id*="-falta-"]')!,
+    ];
+    expect(reservas).toHaveLength(piezas.length);
+    reservas.forEach((r, i) => {
+      // El título depende de la asignatura y el esqueleto lo reserva con uno de muestra; el resto es el texto de la pieza real.
+      if (i > 0) expect(r.texto, `texto de la reserva ${i}`).toBe(piezas[i].textContent);
+      expect(r.tipografia, `tipografía de la reserva ${i}`).toEqual(de(piezas[i], TIPOGRAFIA));
+    });
+    // Cada paso del esqueleto parte su fila con las mismas clases de flex que el paso real y deja debajo el mismo espacio (pb-4 en
+    // el que no es el último).
+    expect(filasDelEsqueleto).toEqual(pasos.map((p) => de(p, FLEXIBLE)));
+    expect(espaciosDelEsqueleto).toEqual(pasos.map((p) => de(p, ESPACIO)));
+    expect(indexCss).toMatch(/\.esqueleto-texto::before\s*\{\s*content:\s*attr\(data-texto\);?\s*\}/);
+  });
+
+  it("La coordinación reserva solo el título, sin el camino ni lo que falta", () => {
+    const esqueleto = p2EnEspera(coordinacion);
+    for (const tarjeta of esqueleto.querySelectorAll("[data-caja]")) {
+      const reservas = [...tarjeta.querySelectorAll("[data-texto]")];
+      expect(reservas).toHaveLength(1);
+      expect(reservas[0]).toHaveClass("font-titulo", "text-seccion", "font-semibold");
+    }
   });
 
   it("Al llegar los datos no queda ninguna región de espera", async () => {
