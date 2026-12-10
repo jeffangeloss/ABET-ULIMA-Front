@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-09
 - **Rama de trabajo**: `feat/011-historico-y-competencias`, al día con `develop` (c918368) desde el 2026-12-09, en la copia `wt/front-011`, con el PR borrador #69
 - **Versión publicada**: 0.7.0, con el tag `v0.7.0` en `main` (4139ed4), en Production desde el 2026-12-09 a las 17:31 (Lima), con el Back 0.7.0 (b673c76).
-- **Último cambio**: P8, P9 y P10 idénticas a las tres páginas del tablero de Power BI de la coordinación, sobre la ruta 28 `GET /api/tablero` (enmienda de la spec 011 del 2026-12-09).
+- **Último cambio**: la sección 17.2 del contrato precisa que una carrera fuera del alcance deja vacías `secciones` y `filas`, no `carreras` (revisión de Copilot). Antes: P8, P9 y P10 idénticas al tablero de Power BI sobre la ruta 28.
 - **En curso**: el pedido de Jefferson del 2026-12-09, que P8, P9 y P10 se vean idénticas a las tres páginas del tablero de Power BI de Stefanny, con la spec 011 enmendada en el Back.
 - **Siguiente paso**: el PR #69 listo para revisión, con la revisión de copilot sobre la rama empujada, la fusión junto con el PR #89 del Back y la versión 0.8.0.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-09 19:47 (Lima) · feat/011-historico-y-competencias · La carrera fuera del alcance, sin ambigüedad
+- Quién: Claude Code (Opus), con la revisión externa de Copilot (solo lectura, por `gh`) sobre los PR #69 del Front y #89 del Back, que dejó un solo hallazgo, de severidad baja.
+- Qué cambió: la sección 17.2 de `docs/03-api/contrato.md` dice que una `carrera` fuera del alcance responde 200 con `carrera` en `null`, `secciones` y `filas` vacías y `carreras` con las carreras del alcance, igual que una carrera que no existe. No cambia código.
+- Por qué: Copilot leyó «con las listas vacías» como si `carreras` también quedara vacía y lo reportó en `app/rutas/tablero.py:78` del Back. La ruta ya hace lo que pide el escenario aprobado «Una carrera mal formada recibe 422 y una fuera del alcance recibe listas vacías», así que solo se corrige el texto ambiguo.
+- Lo que debe hacer, cómo se probó: los pasos del escenario en `test_tablero_de_la_coordinacion_feature.py` del Back exigen `carreras` con AMB, `secciones` y `filas` vacías y la misma respuesta que con una carrera inexistente; con `test_lectura_gherkin_es.py` dan 400 passed y 1 skipped.
+- Lo que no debe hacer, cómo se probó: ninguna prueba lee la frase cambiada (búsqueda de «listas vacías» y «fuera del alcance» en las pruebas de los dos repos), y `matriz_cumplimiento.py --front ../front-011 --comprobar` sigue en 0.
+- Correcciones: el texto ambiguo del hallazgo de Copilot, que no era un error de la ruta.
+- Cómo se reporta: este registro y el PR #69.
+- Pendiente y siguiente paso: la fusión de este PR y del #89 del Back, y la versión 0.8.0.
 
 ### 2026-12-09 19:37 (Lima) · feat/011-historico-y-competencias · P8, P9 y P10 idénticas al tablero de Power BI
 - Quién: Claude Code (Opus) como líder. «Front: tablero» (Sonnet, esfuerzo alto) escribió las tres pantallas, los componentes de `src/componentes/tablero/` y los servicios del tablero; «Front: docs» (Sonnet, esfuerzo medio) puso al día `docs/` y retiró las páginas de diseño `p9-evolucion.md` y `p10-competencias.md`; el flujo «revision-front-tablero» (Opus, ocho lentes, solo lectura) confirmó 35 hallazgos y descartó 6; el flujo «arreglos-front-tablero» (Opus) los arregló con tres arregladores de archivos disjuntos y un verificador por hallazgo. El líder hizo los hallazgos 24 y 26, la torta a 1920 px, la rejilla de mosaicos, las dos cajas acortadas, el humo y las capturas, y volvió a correr todas las pruebas antes de aceptar el trabajo de cada agente.
