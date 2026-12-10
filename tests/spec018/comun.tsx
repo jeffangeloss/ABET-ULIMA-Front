@@ -11,7 +11,7 @@ export const CONTRASENA = "Frase-larga-de-ejemplo-2026";
 export const OTRA_CONTRASENA = "Otra-frase-distinta-2026";
 
 export const MSG_NO_SIRVE =
-  "Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo que lo trajo para pedir uno nuevo.";
+  "Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo con el enlace para pedir uno nuevo.";
 export const MSG_NO_COMPROBO = "No se pudo comprobar el enlace. Intente de nuevo.";
 export const MSG_NO_ACTIVO = "No se pudo activar la cuenta. Intente de nuevo.";
 export const MSG_SIN_TOKEN = "Para activar su cuenta, abra otra vez el enlace desde su correo.";

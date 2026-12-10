@@ -1,5 +1,7 @@
 # Sistema de diseño de ABET-ULIMA-Front
 
+> **Cambio del 2026-12-10 (spec 020, US-232).** Se agrega la sección «Cambio del 2026-12-10, los textos del sistema (spec 020)» con una fila por decisión J-150 a J-158 y su maestro, las señales T01 a T16 en la lista de chequeo de la sección 5 y los cuatro textos nuevos en las filas de la rejilla y de la leyenda. La leyenda pasa de «Lleno, llegó al nivel esperado», «Con borde doble, le faltó para la meta», «Vacío, no llegó» y «Borde grueso, ahí se cumple la meta» a «Alumno que llegó al nivel esperado», «Alumno que a la sección le faltó para llegar a la meta», «Otro alumno que no llegó al nivel esperado» y «Alumno con el que la sección llega a la meta». Ningún token de color, tipografía ni espaciado cambia.
+
 > **Cambio del 2026-12-10 (spec 019, US-195 y US-196).** La pieza Esqueleto deja de ser solo la de P4 y se generaliza a las pantallas de lista. P2, P5, P6 y P7 esperan su primera respuesta con el Esqueleto de su forma en lugar de `Espera`, que queda en P4, P8 a P10 y P11. Se agrega la sección «Cambio del 2026-12-10, el Esqueleto de las pantallas de lista» con la forma de cada pantalla, y una regla a «Lo que no se hace». Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`, con las reglas *Content Jumping* y *Reduced Motion*). No se agrega ningún token, ningún color, ninguna sombra ni ninguna clase nueva de `estilos.ts`.
 
 > **Cambio del 2026-12-09 (T013 de la spec 018).** Se agrega la sección «Cambio del 2026-12-09, P11 Activar cuenta» con la tarjeta del formulario, los dos campos de contraseña, el `Mensaje` de error, el estado del enlace que no sirve, los estados de espera y de red, y el orden del foco, y cuatro reglas a «Lo que no se hace». No se agrega ningún token, ningún color ni ninguna clase nueva de `estilos.ts`.
@@ -76,8 +78,8 @@ Nota del 2026-12-10 (spec 019). Desde este cambio `Espera` queda solo en P4, P8 
 | Pieza | Nombre | Regla |
 | --- | --- | --- |
 | Tarjeta de la meta | Stat card por PI, en una lista vertical y no en tres columnas iguales | Lleva el PI como título corto, el estado, la cifra, la frase de alumnos y, si aplica, la nota de los sin evidencia, en ese orden de lectura. El estado es el texto más fuerte (`font-titulo`, semibold, `tinta`), la cifra y la frase van en `tinta` y la nota en `tinta-suave`. El borde de la tarjeta es `linea` y el estado no se pinta con color, porque la tabla de niveles ya lleva la luz del semáforo |
-| Rejilla de alumnos | Waffle chart o unit chart de 10 columnas, un cuadrito por calificado | Cuadritos de 16 px en una CSS grid con 10 px entre columnas y 8 px entre filas, `aria-hidden` en el contenedor y la frase de la tarjeta como su equivalente de texto. Lleno es fondo y borde `dato`, faltante es `border-double` de 4 px en `dato` sobre `superficie` y vacío es borde de 1 px `borde-campo` sobre `superficie`. La marca de la meta es una barra de 4 px en `tinta` en el hueco a la derecha del cuadrito de la meta, con 3 px de blanco a cada lado y 3 px más alta que el cuadrito arriba y abajo, así que nunca toca un relleno. Con colores forzados, el lleno se dibuja con un borde de 8 px que lo rellena, la barra con `CanvasText` y `forced-color-adjust: none`, y los tres estados siguen distintos por su borde. Desde 61 calificados no hay rejilla |
-| Leyenda de la rejilla | Legend con muestras dibujadas y texto, una vez antes de las tarjetas | Cuatro muestras del mismo tamaño que los cuadritos, cada una con su texto, «Lleno, llegó al nivel esperado», «Con borde doble, le faltó para la meta», «Vacío, no llegó» y «Borde grueso, ahí se cumple la meta» |
+| Rejilla de alumnos | Waffle chart o unit chart de 10 columnas, un cuadrito por calificado | Cuadritos de 16 px en una CSS grid con 10 px entre columnas y 8 px entre filas, `aria-hidden` en el contenedor y la frase de la tarjeta como su equivalente de texto. Lleno («Alumno que llegó al nivel esperado») es fondo y borde `dato`, faltante («Alumno que a la sección le faltó para llegar a la meta») es `border-double` de 4 px en `dato` sobre `superficie` y vacío («Otro alumno que no llegó al nivel esperado») es borde de 1 px `borde-campo` sobre `superficie`. La marca de la meta («Alumno con el que la sección llega a la meta») es una barra de 4 px en `tinta` en el hueco a la derecha del cuadrito de la meta, con 3 px de blanco a cada lado y 3 px más alta que el cuadrito arriba y abajo, así que nunca toca un relleno. Con colores forzados, el lleno se dibuja con un borde de 8 px que lo rellena, la barra con `CanvasText` y `forced-color-adjust: none`, y los tres estados siguen distintos por su borde. Desde 61 calificados no hay rejilla |
+| Leyenda de la rejilla | Legend con muestras dibujadas y texto, una vez antes de las tarjetas | Cuatro muestras del mismo tamaño que los cuadritos, cada una con su texto, en este orden, «Alumno que llegó al nivel esperado», «Alumno que a la sección le faltó para llegar a la meta», «Otro alumno que no llegó al nivel esperado» y «Alumno con el que la sección llega a la meta». Cada texto dice qué significa la muestra, sirve para cualquier meta y se entiende solo con el lector de pantalla |
 | Aviso de rechazos | Inline alert de aviso, una vez antes de las tarjetas | Usa el estilo de `Mensaje` de aviso, sin botón ni orden al profesor, y remite a «Rechazos» por su nombre |
 | Esqueleto | Skeleton loader con el alto de las tarjetas | Cajas `papel` sobre `superficie` sin parpadeo cuando `prefers-reduced-motion` lo pide, con el texto accesible «Cargando cómo va su sección». Desde el 2026-12-10 la misma regla vale para las pantallas de lista, con una forma por pantalla (sección «Cambio del 2026-12-10, el Esqueleto de las pantallas de lista») |
 
@@ -157,9 +159,25 @@ Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`). Del ge
 | Forma de P2 de la coordinación | Dos tarjetas de sección sin camino | Título, PI del plan, estado y la fila de botones, sin camino ni línea de lo que falta, porque la coordinación no las recibe |
 | Forma de P5 | El encabezado de una sección y dos tarjetas de carga | Cada tarjeta reserva número, estado, hora, filas, archivo, huella, quién la subió y el botón de la constancia. La primera reserva además la marca «Vigente», porque la carga más reciente de una sección suele ser la publicada |
 | Forma de P6 | La línea del periodo, la tarjeta de una sección y la de un SO | La de la sección reserva el nombre, «Publicada», la franja provisional bajo un borde `linea` y el botón de la carga. La del SO reserva el PI, la frase de alumnos, el instrumento, la barra con su meta y el reparto por nivel. Por debajo de 640 px suma con `sm:hidden` la tercera línea del periodo, dos líneas de la franja y la segunda línea del PI |
-| Forma de P7 | La tarjeta del resumen, la casilla del filtro y un curso con tres secciones | El encabezado del curso reserva el nombre y los dos botones, que a 375 px bajan uno debajo del otro. Sigue una línea para el R-17 del curso y tres filas separadas por `divide-linea`, con el punto de la etapa como un círculo de 12 px, y la primera con el botón «Ver la carga» |
+| Forma de P7 | La tarjeta del resumen, la casilla del filtro y un curso con tres secciones | El encabezado del curso reserva el nombre y los dos botones, que a 375 px bajan uno debajo del otro. Sigue una línea para el R-17 del curso y tres filas separadas por `divide-linea`, con el punto de la etapa como un círculo de 12 px, y la primera con el botón «Ver resultado» |
 
 A 375 px las tarjetas del esqueleto ocupan el ancho de la página, las barras se miden en fracciones del ancho y la página no se desplaza a lo ancho. A 1100 px quedan en la columna de `max-w-3xl` de las demás pantallas. El humo `e2e/precarga.spec.ts` lo comprueba a los dos anchos con capturas, y mide con una tolerancia de 2 px la posición y el alto de la primera tarjeta de P2, de las dos tarjetas de carga de P5 y de las tarjetas de la sección y del SO de P6, y en P7 el resumen, la posición del curso, su encabezado y el alto de la primera fila. El alto entero de la tarjeta de un curso de P7 no se reserva, porque depende del número de secciones y del bloque del R-17 de cada curso. Un caso más del humo emula `forced-colors: active` y comprueba que las cajas se distinguen de su tarjeta.
+
+### Cambio del 2026-12-10, los textos del sistema (spec 020)
+
+Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominios `ux` y `style`, 2026-12-10). Ninguna pieza pide un color, un icono ni una fuente nueva, y ningún token cambia. La sección fija el término de cada concepto y de dónde sale, y la lista de chequeo de la sección 5 nombra las señales que la revisión de un texto busca. Un texto nuevo copia la construcción de un maestro o edita el texto actual con la edición mínima que define la spec, y lo que ningún maestro trae se dice como «sin maestro».
+
+| Decisión | Término o regla | Maestro | Dónde se ve |
+| --- | --- | --- | --- |
+| J-150 | «nivel» para el valor de 1 a 4. «nota» queda para la nota sobre 20 y la del instrumento | sin maestro. Cambio de término del glosario, con las palabras del consejo «Escriba un nivel entero de 1 a 4.» de P4 | P3, P4, P6, los avisos y la Constancia |
+| J-151 | «llega» o «no llega» a la meta, con la sección como sujeto en P4 y P6 y con el logro como sujeto en el semáforo | Maestro (Jefferson). «si llegó a la meta y cuántos alumnos le faltaron», `specs/015-alumnos-para-la-meta/spec.md`, línea 6, campo Input | La tarjeta de la meta, la leyenda de la rejilla y la del semáforo |
+| J-152 | La franja provisional de P4, P6, P8 a P10 y del R-17 no lleva el código del conjunto ni la orden de no usar. La de P7 no cambia | sin maestro. «provisional» y «evidencia oficial» son huecos del glosario, así que el texto solo se acorta | `Franja.tsx`, `formato.ts` y el R-17 |
+| J-153 | El código del conjunto de reglas queda en la Constancia y en la hoja Constancia del R-17 como dato de trazabilidad | sin maestro. Lo fija BR-R17-09, y no es un texto de la pantalla | P4, constancia y R-17 |
+| J-154 | La frase del excedente y la cifra que pedía la meta se quitan. La frase de alumnos sale solo cuando a la sección le faltan alumnos | sin maestro. El excedente no tiene maestro, y quitar es la edición mínima | `meta.ts`, P4 y P6 |
+| J-155 | «faltar» tiene como sujeto a la sección o a los alumnos como lo que falta, nunca a un alumno que «faltó» | Maestro (Jefferson). Misma cita que J-151 | La frase de alumnos y la leyenda de la rejilla |
+| J-156 | «sin evidencia» con «no ha sido considerado» o «no han sido considerados», y la unidad «alumno» o «alumnos» junto a cada conteo | Maestro (R-17 llenado por un profesor). «no han sido considerados debido a que no presentaron DTI.», R-17 de PIA II, hoja I_y_II, celda B80 | P4, P6 y el R-17 |
+| J-157 | Las leyendas dicen qué significa cada muestra, sirven para cualquier meta y se entienden solas | Maestro (plantilla oficial). «Número de alumnos que obtuvieron 3 y 4», `plantillas/R017_ambiental_general.xlsx`, hoja Cursos de Carrera, celda K25, para las muestras de alumnos. Sin maestro para el semáforo y para la marca de la meta | La leyenda de la rejilla y la del semáforo |
+| J-158 | La glosa de PI y de SO va una vez por pantalla, con la forma de la plantilla del R-17. El menú, los botones, los títulos de las tarjetas, los consejos y P2 no la llevan | Maestro (plantilla oficial). «Indicador de Desempeño (PI)», hoja Cursos de Carrera, celda B23, y «Student Outcome (SO)», celda B15 | P3, P4 y P6 |
 
 ## 4. Lo que no se hace
 
@@ -189,3 +207,20 @@ A 375 px las tarjetas del esqueleto ocupan el ancho de la página, las barras se
 - Con `forced-colors: active` cada estado se distingue.
 - Con `prefers-reduced-motion: reduce` nada se anima.
 - Ningún texto dice «undefined», «NaN» ni «null», y un nulo nunca se dibuja como 0.
+- Ningún texto trae una de las señales siguientes, y la revisión de cada pantalla las busca por su nombre.
+- T01. Dos puntos que explican o revelan dentro de una oración.
+- T02. Sujeto inanimado con verbo de persona.
+- T03. Rótulo que describe la forma del dibujo y no su significado.
+- T04. Fragmento telegráfico, sin verbo o con una coma en lugar del verbo.
+- T05. Jerga o código interno a la vista.
+- T06. Descargo en imperativo seco.
+- T07. Calco o giro poco natural en el español de Lima.
+- T08. Redundancia o «este» repetido en una oración.
+- T09. Metadiscurso o relleno.
+- T10. Varios nombres para lo mismo.
+- T11. Sigla o anglicismo sin glosa en su primera aparición.
+- T12. Tríada o negación en cola por efecto.
+- T13. Tono de asistente, exclamación o celebración.
+- T14. Guion largo, negrita en la prosa o mayúscula de título.
+- T15. Nominalización que esconde la acción.
+- T16. Frase que no se entiende sin leer el código o que pierde la idea.

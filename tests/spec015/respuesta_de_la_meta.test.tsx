@@ -6,6 +6,8 @@ import { json } from "../ayudas";
 import { constanciaConError, constanciaReemplazada, constanciaSinColumna } from "../respuestas";
 import { indicadores412 } from "../respuestas_mejora";
 import {
+  cifras,
+  conCifras,
   constancia412,
   indicadores410Aprobado,
   indicadores410Ambar,
@@ -44,18 +46,21 @@ describe("US-125 · La respuesta de la meta arriba del resultado de la carga", (
   });
 
   it.each([
-    { pi: "5.1", estado: "Llegó a la meta de 80 %", cifra: "9 de 11 alumnos en nivel 3 o más (81,8 %).", alumnos: "Llegó justo: la meta pedía 9 y llegaron 9." },
-    { pi: "5.2", estado: "No llegó a la meta de 80 %", cifra: "6 de 11 alumnos en nivel 3 o más (54,5 %).", alumnos: "Le faltaron 3 alumnos: la meta pedía 9." },
-    { pi: "5.3", estado: "Llegó a la meta de 80 %", cifra: "10 de 11 alumnos en nivel 3 o más (90,9 %).", alumnos: "Pasó la meta por 1 alumno: la meta pedía 9." },
+    { pi: "5.1", estado: "Llegó a la meta de 80 %", cifra: "9 de 11 alumnos en nivel 3 o más (81,8 %).", alumnos: null },
+    { pi: "5.2", estado: "No llegó a la meta de 80 %", cifra: "6 de 11 alumnos en nivel 3 o más (54,5 %).", alumnos: "Le faltaron 3 alumnos para llegar a la meta." },
+    { pi: "5.3", estado: "Llegó a la meta de 80 %", cifra: "10 de 11 alumnos en nivel 3 o más (90,9 %).", alumnos: null },
   ])("Cada tarjeta de la 412 dice si llegó a la meta y cuántos alumnos le faltaron o le sobraron ($pi)", async ({ pi, estado, cifra, alumnos }) => {
     montarP4(constancia412, indicadores412Meta);
     const tarjeta = tarjetaDe(await comoVa(), pi);
     const estadoEl = within(tarjeta).getByText(estado);
     const cifraEl = within(tarjeta).getByText(cifra);
-    const alumnosEl = within(tarjeta).getByText(alumnos);
-    // El orden de lectura es el estado, la cifra y la frase de alumnos.
+    // El orden de lectura es el estado, la cifra y la frase de alumnos, que solo lleva la sección que no llegó (spec 020, J-154).
     expect(vaAntes(estadoEl, cifraEl)).toBe(true);
-    expect(vaAntes(cifraEl, alumnosEl)).toBe(true);
+    if (alumnos === null) {
+      expect(tarjeta.querySelector("[data-frase]")).toBeNull();
+    } else {
+      expect(vaAntes(cifraEl, within(tarjeta).getByText(alumnos))).toBe(true);
+    }
   });
 
   it("Con un solo alumno la frase va en singular", async () => {
@@ -63,7 +68,7 @@ describe("US-125 · La respuesta de la meta arriba del resultado de la carga", (
     const tarjeta = tarjetaDe(await comoVa(), "6.1");
     expect(within(tarjeta).getByText("No llegó a la meta de 80 %")).toBeInTheDocument();
     expect(within(tarjeta).getByText("17 de 22 alumnos en nivel 3 o más (77,3 %).")).toBeInTheDocument();
-    expect(within(tarjeta).getByText("Le faltó 1 alumno: la meta pedía 18.")).toBeInTheDocument();
+    expect(within(tarjeta).getByText("Le faltó 1 alumno para llegar a la meta.")).toBeInTheDocument();
   });
 
   it("Con otro nivel esperado y otra meta la tarjeta los toma del conjunto de reglas", async () => {
@@ -72,7 +77,7 @@ describe("US-125 · La respuesta de la meta arriba del resultado de la carga", (
     const tarjeta = tarjetaDe(region, "5.1");
     expect(within(tarjeta).getByText("Llegó a la meta de 70 %")).toBeInTheDocument();
     expect(within(tarjeta).getByText("10 de 11 alumnos en nivel 2 o más (90,9 %).")).toBeInTheDocument();
-    expect(within(tarjeta).getByText("Pasó la meta por 2 alumnos: la meta pedía 8.")).toBeInTheDocument();
+    expect(tarjeta.querySelector("[data-frase]")).toBeNull();
     for (const t of tarjetasDe(region)) expect(t).not.toHaveTextContent("nivel 3");
   });
 
@@ -82,7 +87,7 @@ describe("US-125 · La respuesta de la meta arriba del resultado de la carga", (
     const tarjeta = tarjetaDe(region, "5.3");
     expect(within(tarjeta).getByText("No llegó a la meta de 80 %")).toBeInTheDocument();
     expect(within(tarjeta).getByText("7 de 9 alumnos en nivel 3 o más (77,8 %).")).toBeInTheDocument();
-    expect(within(tarjeta).getByText("Le faltó 1 alumno: la meta pedía 8.")).toBeInTheDocument();
+    expect(within(tarjeta).getByText("Le faltó 1 alumno para llegar a la meta.")).toBeInTheDocument();
     const fila = within(within(region).getByRole("table")).getByRole("rowheader", { name: "5.3" }).closest("tr")!;
     expect(fila.querySelector("[data-luz]")).toHaveAttribute("data-luz", "AMBAR");
     expect(fila).toHaveTextContent("Cerca de la meta");
@@ -92,13 +97,13 @@ describe("US-125 · La respuesta de la meta arriba del resultado de la carga", (
     montarP4(constancia410, indicadores410SinNotasMeta);
     const region = await comoVa();
     const tarjeta = tarjetaDe(region, "5.3");
-    expect(within(tarjeta).getByText("Sin calificaciones (11 sin evidencia)")).toBeInTheDocument();
+    expect(within(tarjeta).getByText("Sin calificaciones (11 alumnos sin evidencia)")).toBeInTheDocument();
     expect(tarjeta).not.toHaveTextContent("Le faltaron");
     expect(tarjeta).not.toHaveTextContent("Le faltó");
     expect(dibujoDe(tarjeta).total).toBe(0);
     expect(tarjeta.textContent).not.toMatch(/0(,0)? %/);
     // Los PI con calificaciones conservan su frase.
-    expect(tarjetaDe(region, "5.1")).toHaveTextContent("Le faltaron 2 alumnos: la meta pedía 9.");
+    expect(tarjetaDe(region, "5.1")).toHaveTextContent("Le faltaron 2 alumnos para llegar a la meta.");
   });
 
   it("Un Back anterior sin las cifras de la meta deja la tabla sin tarjetas rotas", async () => {
@@ -177,7 +182,7 @@ describe("US-125 · La respuesta de la meta arriba del resultado de la carga", (
     const deCoordinacion = textosDeTarjetas(await comoVa());
     expect(deCoordinacion).toHaveLength(3);
     expect(deCoordinacion).toEqual(deProfesor);
-    expect(deCoordinacion[1]).toContain("Le faltaron 3 alumnos: la meta pedía 9.");
+    expect(deCoordinacion[1]).toContain("Le faltaron 3 alumnos para llegar a la meta.");
   });
 
   it.each([
@@ -230,10 +235,10 @@ describe("US-125 · La respuesta de la meta arriba del resultado de la carga", (
     montarP4(constancia412, indicadores412Meta);
     const region = await comoVa();
     const textos = [
-      "Lleno, llegó al nivel esperado",
-      "Con borde doble, le faltó para la meta",
-      "Vacío, no llegó",
-      "Borde grueso, ahí se cumple la meta",
+      "Alumno que llegó al nivel esperado",
+      "Alumno que a la sección le faltó para llegar a la meta",
+      "Otro alumno que no llegó al nivel esperado",
+      "Alumno con el que la sección llega a la meta",
     ];
     const primera = tarjetasDe(region)[0];
     for (const texto of textos) {
@@ -261,8 +266,13 @@ describe("US-125 · La respuesta de la meta arriba del resultado de la carga", (
   });
 
   it.each([
-    { caso: "con 61 calificados, 50 logrados y la meta que pide 49", datos: indicadores61Calificados, frase: "Pasó la meta por 1 alumno: la meta pedía 49." },
-    { caso: "sin calificaciones", datos: indicadores410SinNotasMeta, pi: "5.3", frase: "Sin calificaciones (11 sin evidencia)" },
+    // Spec 020 (J-154): la fila de 61 calificados usa una sección que no llega, porque la que llega ya no lleva frase.
+    {
+      caso: "con 61 calificados, 40 logrados y la meta que pide 49",
+      datos: { ...indicadores61Calificados, indicadores: [conCifras({ ...indicadores61Calificados.indicadores[0], logrados: 40 }, cifras(49, 9, 0))] },
+      frase: "Le faltaron 9 alumnos para llegar a la meta.",
+    },
+    { caso: "sin calificaciones", datos: indicadores410SinNotasMeta, pi: "5.3", frase: "Sin calificaciones (11 alumnos sin evidencia)" },
     { caso: "sin la clave alumnos_para_la_meta", datos: sinCifras(indicadores412Meta), frase: null },
   ])("Sin cifras de la meta o con más de 60 calificados no hay dibujo y la frase sigue ($caso)", async ({ datos, pi, frase }) => {
     montarP4(constancia412, datos);
@@ -271,7 +281,7 @@ describe("US-125 · La respuesta de la meta arriba del resultado de la carga", (
     expect(dibujoDe(tarjeta).total).toBe(0);
     expect(tarjeta.querySelector("[data-rejilla]")).toBeNull();
     if (frase !== null) expect(within(tarjeta).getByText(frase)).toBeInTheDocument();
-    else for (const texto of ["Le faltaron", "Pasó la meta", "Llegó justo"]) expect(tarjeta).not.toHaveTextContent(texto);
+    else for (const texto of ["Le faltaron", "Le faltó", "Pasó la meta", "Llegó justo", "la meta pedía"]) expect(tarjeta).not.toHaveTextContent(texto);
   });
 
   it("La rejilla llega hasta 60 calificados y desde 61 no se dibuja", async () => {

@@ -2,7 +2,12 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
-## [Sin publicar]
+## [0.10.0] - 2026-12-10
+
+### Cambiado
+
+- Los textos de P2 a P10, de la franja provisional, de la tarjeta de la meta, de las leyendas, de la Constancia y de los avisos se reescriben con construcciones de los documentos de la ULima o con una edición mínima, sin señales de redacción generada (spec 020, US-220 a US-233). La franja ya no lleva el código del conjunto de reglas ni la orden de no usar, P6 se llama «Mis logros por Student Outcome (SO)» y los botones que abren el resultado de una carga dicen «Ver resultado».
+- La frase de alumnos de P4 y P6 sale solo cuando a la sección le faltan alumnos para llegar a la meta, y la rejilla depende solo de sus cuadritos (spec 020, J-154 y AD-300).
 
 ## [0.9.0] - 2026-12-10
 

@@ -37,7 +37,7 @@ describe("US-46 · Ver el semáforo en P4 al terminar la carga", () => {
     const tabla = within(region).getByRole("table");
     const encabezados = within(tabla).getAllByRole("columnheader").map((th) => th.textContent);
     expect(encabezados).toEqual([
-      "PI", "Nivel 1", "Nivel 2", "Nivel 3", "Nivel 4", "Logran / calificados", "% sobre el total", "Logro", "Meta", "Estado",
+      "Indicador de Desempeño (PI)", "Nivel 1", "Nivel 2", "Nivel 3", "Nivel 4", "Alumnos que obtuvieron el nivel esperado o más, de los calificados", "% sobre el total de alumnos", "Logro", "Meta", "Estado",
     ]);
     expect(within(tabla).getAllByRole("row")).toHaveLength(4);
     for (const pi of ["5.1", "5.2"]) {
@@ -62,13 +62,13 @@ describe("US-46 · Ver el semáforo en P4 al terminar la carga", () => {
   });
 
   it.each([
-    { corte: null, leyenda: "Verde, el logro alcanza la meta de 80 %. Rojo, todavía no la alcanza." },
-    { corte: 75.0, leyenda: "Verde, desde la meta de 80 %. Ámbar, desde 75 % hasta debajo de la meta. Rojo, debajo de 75 %." },
+    { corte: null, leyenda: "Verde: el logro llega a la meta de 80 %. Rojo: todavía no llega." },
+    { corte: 75.0, leyenda: "Verde: desde la meta de 80 %. Ámbar: desde 75 % hasta debajo de la meta. Rojo: debajo de 75 %." },
   ])("La leyenda sale de la respuesta ($corte)", async ({ corte, leyenda }) => {
     montar({ ...indicadores410, corte_rojo_pct: corte });
     const region = await seccionComoVa();
     expect(within(region).getByText(leyenda)).toBeInTheDocument();
-    const otra = corte === null ? /Ámbar/ : /todavía no la alcanza/;
+    const otra = corte === null ? /Ámbar/ : /todavía no llega/;
     expect(within(region).queryByText(otra)).toBeNull();
   });
 
@@ -81,7 +81,7 @@ describe("US-46 · Ver el semáforo en P4 al terminar la carga", () => {
     const franja = within(region).queryByText(/^Resultados provisionales\./);
     if (provisional) {
       expect(franja).toHaveTextContent(
-        "Resultados provisionales. Las reglas de la carrera (conjunto R-2026-BORRADOR) aún no están aprobadas. No usar como evidencia oficial.",
+        "Resultados provisionales. Las reglas de la carrera aún no están aprobadas.",
       );
       expect(franja!.compareDocumentPosition(within(region).getByRole("table")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     } else {
@@ -93,9 +93,9 @@ describe("US-46 · Ver el semáforo en P4 al terminar la carga", () => {
     montar(indicadores410SinNotas53);
     const region = await seccionComoVa();
     const tr = fila(region, "5.3");
-    expect(tr).toHaveTextContent("Sin calificaciones (11 sin evidencia)");
+    expect(tr).toHaveTextContent("Sin calificaciones (11 alumnos sin evidencia)");
     const celdas = within(tr).getAllByRole("cell").map((c) => c.textContent);
-    // «% sobre el total» y «Logro» no escriben ninguna cifra, y ninguna celda dice 0 % ni 0,0 %.
+    // «% sobre el total de alumnos» y «Logro» no escriben ninguna cifra, y ninguna celda dice 0 % ni 0,0 %.
     expect(celdas.slice(5, 7)).toEqual(["Sin dato", "Sin dato"]);
     expect(celdas.join(" ")).not.toMatch(/(^| )0(,0)? %/);
     const luz = tr.querySelector("[data-luz]");

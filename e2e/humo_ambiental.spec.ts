@@ -36,7 +36,7 @@ test("El profesor de Ambiental sube su export, declara y descarga un R-17 PROVIS
 
   // P3 pide una columna por PI con el nombre que la guía enseña.
   await expect(page.getByRole("heading", { level: 1, name: "Subir export" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Antes de subir" })).toContainText(/En Blackboard, una columna por PI, con el nombre ABET SO\d+\.\d+/);
+  await expect(page.getByRole("region", { name: "Antes de subir" })).toContainText(/En Blackboard, una columna por Indicador de Desempeño \(PI\), con (el nombre|los nombres) ABET SO\d+\.\d+/);
   await page.locator("#archivo").setInputFiles(EXPORT);
   await page.getByRole("button", { name: "Subir", exact: true }).click();
 
@@ -47,7 +47,8 @@ test("El profesor de Ambiental sube su export, declara y descarga un R-17 PROVIS
   // P4 pide los indicadores y el análisis en dos peticiones consecutivas.
   await expect(comoVa).toBeVisible({ timeout: ESPERA_API });
   await expect(comoVa).toContainText("Resultados provisionales.");
-  await expect(comoVa).toContainText("No usar como evidencia oficial.");
+  await expect(comoVa).toContainText("Las reglas de la carrera");
+  await expect(comoVa).not.toContainText("No usar como evidencia oficial");
 
   // Declarar va antes de descargar.
   await expect(page.getByRole("button", { name: "Descargar R-17" })).toBeDisabled();

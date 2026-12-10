@@ -273,19 +273,19 @@ describe("«Antes de subir» de P3 trae las reglas del lector", () => {
   const texto = lineas.join("\n");
 
   it("dice el nombre exacto de la columna, sin guion ni palabras entre el código y el corchete", () => {
-    expect(lineas[0]).toBe("En Blackboard, una columna por PI, con el nombre ABET SO5.1, ABET SO5.2 y ABET SO5.3.");
+    expect(lineas[0]).toBe("En Blackboard, una columna por Indicador de Desempeño (PI), con los nombres ABET SO5.1, ABET SO5.2 y ABET SO5.3.");
     expect(texto).toMatch(/espacio y el corchete que agrega Blackboard/);
     expect(texto).toMatch(/No lleve guion ni palabras entre el código y el corchete/);
   });
 
   it("dice que la columna es de tipo puntos con 4 puntos y que la nota es un entero de 1 a 4", () => {
     expect(texto).toMatch(/tipo puntos, con 4 puntos/);
-    expect(texto).toMatch(/nota entera de 1 a 4/);
+    expect(texto).toMatch(/nivel entero de 1 a 4/);
   });
 
   it("dice que sin nota la celda va vacía y no 0, y que un 0 deja fuera la fila completa", () => {
     expect(texto).toMatch(/deje su celda vacía y no escriba 0/);
-    expect(texto).toMatch(/Un 0 o una nota fuera de 1 a 4 deja fuera la fila completa de ese estudiante/);
+    expect(texto).toMatch(/Un 0 o un nivel fuera de 1 a 4 deja fuera la fila completa de ese estudiante/);
   });
 
   it("ya no dice que otro puntaje máximo solo deja un aviso", () => {
@@ -308,8 +308,8 @@ describe("El consejo de P4 no manda a Ambiental a la Oficina de Calidad", () => 
 
   it("el de la carga sin filas aceptadas remite a quien prepara el export del curso", () => {
     expect(CORREGIR_SIN_FILAS_ACEPTADAS).toBe(
-      "Corrija el archivo en cada fila de la tabla de rechazos y suba el archivo nuevo. " +
-        "Si el archivo no lo armó usted, pida uno corregido a quien prepara el export de su curso.",
+      "Corrija en el export cada fila de la tabla de rechazos y suba el export nuevo. " +
+        "Si el export no lo armó usted, pida uno corregido a quien prepara el de su curso.",
     );
   });
 });
@@ -383,7 +383,7 @@ describe("P7 · «Mostrar solo las secciones que faltan» no oculta las seccione
       ]),
     );
     await waitFor(() => expect(numeros()).toEqual(["411", "412", "413"]));
-    expect(screen.getByText("Falta la declaración del análisis.")).toBeInTheDocument();
+    expect(screen.getByText("Declaración pendiente.")).toBeInTheDocument();
     expect(screen.getByText("La sección supera las filas de la plantilla del R-17.")).toBeInTheDocument();
     expect(screen.queryByText("No falta ninguna sección.")).toBeNull();
   });

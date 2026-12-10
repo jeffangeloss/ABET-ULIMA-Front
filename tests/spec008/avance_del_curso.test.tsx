@@ -82,7 +82,7 @@ describe("US-79 · La ruta 17 y P7 alcanzan a la coordinación del curso", () =>
     render(<App />);
     await screen.findByText(/con carga publicada/);
     const fila701 = screen.getByText("701 · Publicada").closest("li")!;
-    await u.click(within(fila701).getByRole("button", { name: "Ver la carga" }));
+    await u.click(within(fila701).getByRole("button", { name: "Ver resultado" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Resultado de la carga" })).toBeInTheDocument();
     const constancia = await screen.findByRole("region", { name: "Constancia" });
     expect(constancia).toHaveTextContent("sintetico_20261_5643_701.xlsx");

@@ -224,7 +224,7 @@ describe("US-81 · Sistema visual común, claro y accesible AA", () => {
     await u.click(within(screen.getByRole("navigation", { name: "Menú principal" })).getByRole("button", { name: "Cargas" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Cargas" })).toBeInTheDocument();
     await u.click(encabezado.getByRole("button", { name: "Ver mis logros por SO" }));
-    expect(await screen.findByRole("heading", { level: 1, name: "Mis logros por SO" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Mis logros por Student Outcome (SO)" })).toBeInTheDocument();
   });
 
   const conPlan = (cambios: Partial<Seccion>): Seccion => ({ ...seccion701, ...cambios });
@@ -251,7 +251,7 @@ describe("US-81 · Sistema visual común, claro y accesible AA", () => {
       render(<MisSecciones usuario={usuarioDocente701} periodo="2026-1" {...acciones()} />);
       const tarjeta = await screen.findByRole("listitem");
       await within(tarjeta).findByText(loQueFalta, { selector: "p" });
-      const pasos = [paso(tarjeta, "1. Subir el export"), paso(tarjeta, "2. Revisar el resultado y descargar el R-17")];
+      const pasos = [paso(tarjeta, "1. Subir el export de Blackboard"), paso(tarjeta, "2. Revisar el resultado y descargar el R-17")];
       expect(pasos.map(marcaDe)).toEqual([paso1, paso2]);
       expect(pasos.map((p) => p.getAttribute("aria-current"))).toEqual(actual === 1 ? ["step", null] : [null, "step"]);
       expect(within(tarjeta).getByText(textoActual, { selector: "p" })).toBeInTheDocument();
@@ -295,9 +295,9 @@ describe("US-81 · Sistema visual común, claro y accesible AA", () => {
     render(<MisSecciones usuario={usuarioDocente701} periodo="2026-1" {...acciones()} />);
     const tarjeta = await screen.findByRole("listitem");
     await within(tarjeta).findByRole("group", { name: CAMINO });
-    const pasos = [paso(tarjeta, "1. Subir el export"), paso(tarjeta, "2. Revisar el resultado y descargar el R-17")];
+    const pasos = [paso(tarjeta, "1. Subir el export de Blackboard"), paso(tarjeta, "2. Revisar el resultado y descargar el R-17")];
     for (const p of pasos) expect(["Ahora", "Hecho", "Corregir", "Pendiente"]).toContain(marcaDe(p));
-    expect(lectorDe(pasos[0])).toBe("Paso 1 de 2, ahora. Subir el export");
+    expect(lectorDe(pasos[0])).toBe("Paso 1 de 2, ahora. Subir el export de Blackboard");
     expect(lectorDe(pasos[1])).toBe("Paso 2 de 2, pendiente. Revisar el resultado y descargar el R-17");
     // El lector de pantalla no oye dos veces el número ni la marca, que se ven pero quedan ocultos para él.
     for (const p of pasos) {

@@ -24,7 +24,7 @@ describe("US-65 · La coordinación entra a P7 y ve cuántas secciones faltan", 
     render(<Avance usuario={usuarioCoordinador} alVerCarga={alVerCarga} />);
     expect(screen.getByRole("heading", { level: 1, name: "Avance del registro" })).toHaveFocus();
     expect(await screen.findByText("1 de 5 secciones con carga publicada.")).toHaveAttribute("role", "status");
-    expect(screen.getByText("1 sección sin plan de medición, en la que su profesor no puede subir el export.")).toBeInTheDocument();
+    expect(screen.getByText("1 sección sin plan de medición, en la que su profesor no puede subir el export de Blackboard.")).toBeInTheDocument();
 
     // Cada asignatura es una región con su código y su nombre, y sus filas van en el orden de la API.
     const grupos = screen.getAllByRole("region");
@@ -55,7 +55,7 @@ describe("US-65 · La coordinación entra a P7 y ve cuántas secciones faltan", 
     expect(etapas).toEqual(["PUBLICADA", "CON_RECHAZO", "SIN_CARGA", "SIN_PROFESOR", "SIN_PLAN"]);
 
     // Solo la 410, la única con carga publicada, ofrece «Ver la carga», que abre P4 de la carga 7.
-    const ver = screen.getAllByRole("button", { name: "Ver la carga" });
+    const ver = screen.getAllByRole("button", { name: "Ver resultado" });
     expect(ver).toHaveLength(1);
     expect(screen.getAllByRole("listitem")[0]).toContainElement(ver[0]);
     await u.click(ver[0]);
@@ -92,7 +92,7 @@ describe("US-65 · La coordinación entra a P7 y ve cuántas secciones faltan", 
         "414 · Sin plan de medición",
       ]),
     );
-    expect(screen.queryByRole("button", { name: "Ver la carga" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Ver resultado" })).toBeNull();
     expect(screen.getByRole("status")).toHaveTextContent("1 de 5 secciones con carga publicada.");
     expect(window.localStorage.length).toBe(0);
     expect(window.sessionStorage.length).toBe(0);
@@ -143,7 +143,7 @@ describe("US-65 · La coordinación entra a P7 y ve cuántas secciones faltan", 
 
   // Espera a US-52 de la spec 005, la navegación por fragmento, que el Front todavía no tiene. Sin ella no hay botón
   // atrás del navegador que vuelva a P7 ni una dirección «#/avance» que recargar.
-  it.todo("Atrás desde P4 abierta con «Ver la carga» vuelve a P7");
+  it.todo("Atrás desde P4 abierta con «Ver resultado» vuelve a P7");
 
   it("P7 sin secciones lo dice con el texto de la carrera", async () => {
     simularApi({

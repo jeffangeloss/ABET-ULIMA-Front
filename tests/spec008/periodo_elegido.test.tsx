@@ -179,7 +179,7 @@ describe("US-73 · Cada cuenta elige el periodo que trabaja", () => {
     });
     render(<App />);
     const vacia = await screen.findByText("No tiene secciones asignadas en este periodo.");
-    const remite = screen.getByText("Elija otro periodo en la cabecera si dictó una sección con medición ABET en otro ciclo.");
+    const remite = screen.getByText("Si dictó una sección con medición ABET en otro periodo, elíjalo en la cabecera.");
     expect(vacia.nextElementSibling).toBe(remite);
   });
 
@@ -208,7 +208,7 @@ describe("US-73 · Cada cuenta elige el periodo que trabaja", () => {
     expect(await screen.findByRole("heading", { level: 2, name: "5643 Química General, sección 704, 2026-1" })).toBeInTheDocument();
     await u.click(cabecera.getByRole("button", { name: "Ver los logros por SO del curso" }));
     expect(await screen.findByText("El curso no tiene secciones en este periodo.")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1, name: "Logros por SO del curso" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Logros por Student Outcome (SO) del curso" })).toBeInTheDocument();
     const pedidas = claves(llamadas).filter((c) => c !== "GET /api/sesion" && c !== "GET /api/periodos");
     expect(pedidas[0]).toBe("GET /api/avance?periodo=2026-1");
     expect(pedidas.every((c) => c.endsWith("periodo=2026-1"))).toBe(true);

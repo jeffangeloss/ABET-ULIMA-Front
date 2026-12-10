@@ -38,19 +38,21 @@ const frasesDeLa412 = () =>
 
 describe("US-127 · La misma frase de la meta en Mis logros por SO", () => {
   it.each([
-    { pi: "5.1", linea: "5.1 · Sección 412 de 450002 · 81,8 % (9 de 11) · En la meta", alumnos: "Llegó justo: la meta pedía 9 y llegaron 9." },
-    { pi: "5.2", linea: "5.2 · Sección 412 de 450002 · 54,5 % (6 de 11) · Debajo de la meta", alumnos: "Le faltaron 3 alumnos: la meta pedía 9." },
-    { pi: "5.3", linea: "5.3 · Sección 412 de 450002 · 90,9 % (10 de 11) · En la meta", alumnos: "Pasó la meta por 1 alumno: la meta pedía 9." },
+    { pi: "5.1", linea: "5.1 · Sección 412 de 450002 · 81,8 % (9 de 11) · En la meta", alumnos: null },
+    { pi: "5.2", linea: "5.2 · Sección 412 de 450002 · 54,5 % (6 de 11) · Debajo de la meta", alumnos: "Le faltaron 3 alumnos para llegar a la meta." },
+    { pi: "5.3", linea: "5.3 · Sección 412 de 450002 · 90,9 % (10 de 11) · En la meta", alumnos: null },
   ])("Cada PI de la 412 lleva su frase de alumnos debajo de su línea vigente ($pi)", async ({ linea, alumnos }) => {
     abrir(resultados412Meta);
     expect(await screen.findByRole("heading", { level: 1 })).toBeInTheDocument();
     const fila = filasDe("SO 5").filter((f) => f.linea === linea);
     expect(fila).toHaveLength(1);
-    // La línea no cambia y la frase va en un elemento propio, justo debajo de ella.
-    expect(fila[0].frase).not.toBeNull();
-    expect(fila[0].frase).toHaveTextContent(alumnos);
-    expect(fila[0].frase?.textContent).toBe(alumnos);
-    expect(fila[0].li.querySelector("p")?.nextElementSibling).toBe(fila[0].frase);
+    // La línea no cambia. La frase de la sección que no llegó va en un elemento propio, justo debajo de ella, y la que llega no lleva (spec 020, J-154).
+    if (alumnos === null) {
+      expect(fila[0].frase).toBeNull();
+    } else {
+      expect(fila[0].frase?.textContent).toBe(alumnos);
+      expect(fila[0].li.querySelector("p")?.nextElementSibling).toBe(fila[0].frase);
+    }
   });
 
   it("P4 y P6 escriben la misma frase con las mismas cifras", async () => {
@@ -60,7 +62,7 @@ describe("US-127 · La misma frase de la meta en Mis logros por SO", () => {
     p6.unmount();
     montarP4(constancia412, indicadores412Meta);
     const deP4 = tarjetasDe(await comoVa()).map((t) => t.querySelector("[data-frase]")?.textContent ?? null);
-    expect(deP6).toEqual(["Llegó justo: la meta pedía 9 y llegaron 9.", "Le faltaron 3 alumnos: la meta pedía 9.", "Pasó la meta por 1 alumno: la meta pedía 9."]);
+    expect(deP6).toEqual([null, "Le faltaron 3 alumnos para llegar a la meta.", null]);
     expect(deP4).toEqual(deP6);
   });
 
@@ -83,7 +85,7 @@ describe("US-127 · La misma frase de la meta en Mis logros por SO", () => {
 
   it.each([
     { caso: "una sección SIN_CARGA", resultados: resultadosConMeta(resultadosConUnaPublicada), vigente: "Sin carga publicada" },
-    { caso: "un PI sin calificaciones con 11 sin evidencia", resultados: resultadosConMeta(resultadosSinMedir), vigente: "Sin calificaciones (11 sin evidencia)" },
+    { caso: "un PI sin calificaciones con 11 sin evidencia", resultados: resultadosConMeta(resultadosSinMedir), vigente: "Sin calificaciones (11 alumnos sin evidencia)" },
   ])("Lo que no se mide no lleva frase de alumnos ($caso)", async ({ resultados, vigente }) => {
     abrir(resultados);
     await screen.findByRole("region", { name: "SO 5" });
@@ -99,7 +101,7 @@ describe("US-127 · La misma frase de la meta en Mis logros por SO", () => {
   it("La coordinación ve la frase en P6 sin un orden por resultado", async () => {
     abrir(resultadosConMeta(resultadosDelCoordinador), { correo: usuarioCoordinador.correo, rol: "COORDINADOR" });
     await screen.findByRole("region", { name: "SO 5" });
-    for (const so of ["SO 2", "SO 5"]) for (const f of filasDe(so)) expect(f.frase, f.linea).not.toBeNull();
+    for (const so of ["SO 2", "SO 5"]) for (const f of filasDe(so)) expect(f.frase === null, f.linea).toBe(f.linea.endsWith("En la meta"));
     // Las secciones van por código y número, aunque la 411 traiga el mejor logro.
     const secciones = within(screen.getByRole("region", { name: "Secciones" }))
       .getAllByRole("listitem")

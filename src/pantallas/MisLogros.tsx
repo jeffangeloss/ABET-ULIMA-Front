@@ -3,7 +3,7 @@ import { Mensaje } from "../componentes/Mensaje";
 import { Titulo } from "../componentes/Titulo";
 import { botonSecundario, tarjeta } from "../componentes/estilos";
 import { useDatosRecordados } from "../componentes/useDatosRecordados";
-import { franjaProvisional, fraccion, meta, porcentaje } from "../servicios/formato";
+import { alumnos, franjaProvisional, fraccion, meta, porcentaje } from "../servicios/formato";
 import { fraseDeAlumnos } from "../servicios/meta";
 import { esperaDeLogros, sinSecciones, tituloDeLogros } from "../servicios/rotulos";
 import type { Indicador, Resultados, SeccionConLogros, Usuario } from "../servicios/tipos";
@@ -44,7 +44,7 @@ function cifraDelLogro(i: Indicador): string {
   if (i.sin_evidencia === 0 || i.pct_sobre_total === null) return sobreCalificados;
   return (
     `${porcentaje(i.pct_sobre_calificados!)} de los calificados (${fraccion(i.logrados!, i.calificados)}) y ` +
-    `${porcentaje(i.pct_sobre_total)} del total (${fraccion(i.logrados!, i.total)}), ${i.sin_evidencia} sin evidencia`
+    `${porcentaje(i.pct_sobre_total)} del total (${fraccion(i.logrados!, i.total)}), con ${alumnos(i.sin_evidencia)} sin evidencia`
   );
 }
 
@@ -54,7 +54,7 @@ function textoDeLaFila(i: Indicador, s: SeccionConLogros): string {
   if (i.nivel_esperado === null) {
     partes.push("Sin nivel esperado definido");
   } else if (i.pct_sobre_calificados === null || i.logrados === null) {
-    partes.push(`Sin calificaciones (${i.sin_evidencia} sin evidencia)`);
+    partes.push(`Sin calificaciones (${alumnos(i.sin_evidencia)} sin evidencia)`);
   } else {
     partes.push(cifraDelLogro(i));
     partes.push(i.en_meta === true ? "En la meta" : i.en_meta === false ? "Debajo de la meta" : "Sin meta definida");
@@ -97,7 +97,7 @@ function BarraDelLogro({ indicador }: { indicador: Indicador }) {
 
 function RepartoPorNivel({ indicador }: { indicador: Indicador }) {
   const conteos = indicador.estudiantes_por_nivel;
-  const texto = conteos.map((n, i) => `Nivel ${i + 1}: ${n}`).join(", ");
+  const texto = conteos.map((n, i) => `${alumnos(n)} en nivel ${i + 1}`).join(", ");
   return (
     <div className="mt-3">
       <p className="text-xs text-tinta-suave">{texto}</p>
@@ -156,7 +156,7 @@ function SeccionDelReporte({ seccion, alVerCarga }: { seccion: SeccionConLogros;
           {/* Spec 005, J-32. P6 lleva a P4, que ofrece el R-17 solo con la declaración, en lugar del enlace de FR-015 de la spec 004. */}
           {cargaId !== null && alVerCarga && (
             <button type="button" className={botonSecundario} onClick={() => alVerCarga(cargaId)}>
-              Ver la carga de la {nombreDeSeccion(seccion).toLowerCase()}
+              Ver el resultado de la carga de la {nombreDeSeccion(seccion).toLowerCase()}
             </button>
           )}
         </>
@@ -206,7 +206,7 @@ export function MisLogros({ usuario, periodo, alVolver, alVerCarga }: Props) {
       {resultados !== null && secciones.length > 0 && (
         <>
           <p className="mb-6 max-w-prose text-sm text-tinta-suave">
-            Periodo {resultados.periodo}. Cada fila compara un PI de una sección con la meta de la carrera, con las cifras del
+            Periodo {resultados.periodo}. Cada fila compara un Indicador de Desempeño (PI) de una sección con la meta de la carrera, con las cifras del
             R-17 de su carga.
           </p>
           <section aria-labelledby="titulo-secciones" className="mb-6">

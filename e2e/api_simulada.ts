@@ -108,7 +108,7 @@ export const indicadores31: IndicadoresCarga = {
     {
       ...resultados701.secciones[0].indicadores[0],
       semaforo: "ROJO",
-      hallazgo: "6.1: 77,3 % en Satisfactorio o más, meta 80,0 %",
+      hallazgo: "6.1: 77,3 % de alumnos en nivel Satisfactorio o más. Meta 80,0 %.",
       tipo_registro: "OPORTUNIDAD_MEJORA",
     },
   ],

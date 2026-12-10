@@ -13,13 +13,13 @@ Todos los ejemplos usan datos inventados. El correo docente.ambiental@example.in
 ## 1. Columna en Blackboard
 
 1. El plan de medición de la sección pide una columna por cada PI del curso. El de la sección 410 del curso 450002 tiene seis: 4.1, 4.2, 4.3, 5.1, 5.2 y 5.3.
-2. En el Centro de calificaciones se crea una columna por cada PI del plan. El nombre es exactamente `ABET SO` seguido del código del PI, por ejemplo `ABET SO5.1`, y después un espacio y el corchete que Blackboard agrega solo. La pantalla «Subir export» lo recuerda, en la sección 410, con «En Blackboard, una columna por PI, con el nombre ABET SO4.1, ABET SO4.2, ABET SO4.3, ABET SO5.1, ABET SO5.2 y ABET SO5.3.».
+2. En el Centro de calificaciones se crea una columna por cada PI del plan. El nombre es exactamente `ABET SO` seguido del código del PI, por ejemplo `ABET SO5.1`, y después un espacio y el corchete que Blackboard agrega solo. La pantalla «Subir export» lo recuerda, en la sección 410, con «En Blackboard, una columna por Indicador de Desempeño (PI), con los nombres ABET SO4.1, ABET SO4.2, ABET SO4.3, ABET SO5.1, ABET SO5.2 y ABET SO5.3.».
 3. Para que el sistema reconozca una columna de PI, su encabezado empieza con un código como `ABET SO4.3`, `PI 4.3` o `4.3`, seguido del corchete `[` con hasta tres espacios entre ambos. El encabezado no lleva guiones ni palabras entre el código y el corchete. Si aparecen, la columna queda fuera de la medición.
 4. En Blackboard se recomienda una columna de tipo puntos, con 4 puntos. Cada nota es de 1 a 4, un entero por estudiante. Si el encabezado declara otro máximo y la carga se publica, el sistema muestra un aviso como el siguiente siempre que el PI no tenga rechazos de nivel.
 
-   > PI 4.1. La columna declara 100 puntos y sus notas están entre 1 y 4. Se cargó igual.
+   > PI 4.1. La columna declara 100 puntos y sus niveles están entre 1 y 4. Se cargó igual.
 
-5. Si un estudiante no tiene nota, su celda va vacía y nunca con 0. Un 0 o una nota fuera de 1 a 4 deja fuera la fila completa del estudiante, también de los otros PI. Una nota mayor que 4, como las de una escala de 20 o de 100, se rechaza en su fila. El sistema acepta `3,00`, `3.00` y `4.0` porque representan niveles enteros de la escala.
+5. Si un estudiante no tiene nivel, su celda va vacía y nunca con 0. Un 0 o un nivel fuera de 1 a 4 deja fuera la fila completa del estudiante, también de los otros PI. Una nota mayor que 4, como las de una escala de 20 o de 100, se rechaza en su fila. El sistema acepta `3,00`, `3.00` y `4.0` porque representan niveles enteros de la escala.
 6. La columna Username (Nombre de usuario si Blackboard está en español) se conserva sin cambios. Cada código debe tener exactamente 8 cifras, como 99000001. Un código inválido, por ejemplo el de una cuenta de vista previa, deja fuera solo esa fila. Si Username trae correos u otros valores inválidos en todas sus filas, se rechazan todas y la carga queda «Rechazada». El sistema solo recurre a Student ID (`ID de estudiante`) cuando falta Username. Este es un ejemplo del mensaje de rechazo por fila.
 
    > Fila 3, el código de estudiante no tiene 8 cifras. La fila completa queda fuera.
@@ -52,7 +52,7 @@ La primera vez, la cuenta se activa con el enlace personal que llega por correo.
 2. En «Contraseña nueva» se escribe una contraseña de 15 a 128 caracteres, distinta del correo, y en «Repita la contraseña» se escribe la misma.
 3. Se pulsa «Activar cuenta». El sistema abre la sesión sin pedir otra vez el correo ni la contraseña.
 
-Si el enlace venció o ya se usó, la pantalla dice «Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo que lo trajo para pedir uno nuevo.».
+Si el enlace venció o ya se usó, la pantalla dice «Este enlace ya no sirve. Si ya activó su cuenta, ingrese con su contraseña. Si no, responda al correo con el enlace para pedir uno nuevo.».
 
 Las veces siguientes, el ingreso usa el correo y la contraseña elegida al activar la cuenta.
 
@@ -74,11 +74,11 @@ Si el sistema no identifica la sección por el nombre del CSV, muestra una pregu
 
 ### 3.3 Leer el resultado
 
-El sistema abre «Resultado de la carga». La línea «Estado de la carga: Publicada» confirma que la medición quedó registrada. Si una fila se rechaza, la tabla «Rechazos» dice la fila, el PI y el motivo. Un 0 o una nota fuera de la escala de 1 a 4 deja fuera la fila completa, también de los otros PI.
+El sistema abre «Resultado de la carga». La línea «Estado de la carga: Publicada» confirma que la medición quedó registrada. Si una fila se rechaza, la tabla «Rechazos» dice la fila, el PI y el motivo. Un 0 o un nivel fuera de la escala de 1 a 4 deja fuera la fila completa, también de los otros PI.
 
 Si la carga queda rechazada, se corrige el archivo en Blackboard y se sube un export nuevo. Si la carga se publica y hay filas que corregir, se usa «Reemplazar carga» en «Cargas». Si se sube un archivo nuevo por la vía de una carga normal, el sistema pregunta, por ejemplo, «La sección 410 ya tiene una carga publicada. ¿Desea reemplazarla?». Se pulsa «Sí, reemplazarla» para continuar o «No» para cancelar. Si el reemplazo queda rechazado, la carga anterior sigue publicada.
 
-La sección «Cómo va su sección» trae una tarjeta por cada PI del plan. Cada tarjeta dice si el PI «Llegó a la meta de 80 %» o «No llegó a la meta de 80 %», cuántos estudiantes alcanzaron el nivel esperado y cuántos faltaron o sobraron para la meta, y dibuja un cuadrito por estudiante calificado. La leyenda de los cuadritos dice «Lleno, llegó al nivel esperado», «Con borde doble, le faltó para la meta», «Vacío, no llegó» y «Borde grueso, ahí se cumple la meta». Un PI sin notas no muestra cuadritos, y un estudiante sin evidencia no entra en el porcentaje de ese PI.
+La sección «Cómo va su sección» trae una tarjeta por cada PI del plan. Cada tarjeta dice si el PI «Llegó a la meta de 80 %» o «No llegó a la meta de 80 %», cuántos alumnos obtuvieron el nivel esperado y, si la sección no llega, cuántos alumnos le faltaron para llegar a la meta, y dibuja un cuadrito por alumno calificado. La leyenda de los cuadritos dice «Alumno que llegó al nivel esperado», «Alumno que a la sección le faltó para llegar a la meta», «Otro alumno que no llegó al nivel esperado» y «Alumno con el que la sección llega a la meta». Un PI sin notas no muestra cuadritos, y un alumno sin evidencia no ha sido considerado en el porcentaje de ese PI.
 
 ### 3.4 Declarar el análisis y descargar el R-17
 
@@ -99,7 +99,7 @@ Si el sistema no puede armar el R-17 de la sección con la plantilla, la pantall
 
 ### 3.5 Resultado provisional
 
-Las reglas de Ambiental siguen en borrador, así que el R-17 sale PROVISIONAL. La sección «Cómo va su sección» muestra la franja «Resultados provisionales.» con el aviso «No usar como evidencia oficial.», y el nombre del archivo descargado termina en _PROVISIONAL. El R-17 queda como evidencia oficial cuando la carrera aprueba las reglas.
+Las reglas de Ambiental siguen en borrador, así que el R-17 sale PROVISIONAL. La sección «Cómo va su sección» muestra la franja «Resultados provisionales. Las reglas de la carrera aún no están aprobadas.», y el nombre del archivo descargado termina en _PROVISIONAL. El R-17 deja de ser provisional cuando la carrera aprueba las reglas.
 
 ### 3.6 Salir
 

@@ -57,15 +57,9 @@ export function franjaProvisional(s: {
 }): string | null {
   if (s.provisional !== true) return null;
   if (s.conjunto_reglas_estado === "APROBADO") {
-    return (
-      `Resultados provisionales. El conjunto de reglas ${s.conjunto_reglas} está aprobado, pero no define todos los ` +
-      "parámetros que usan estos resultados. No usar como evidencia oficial."
-    );
+    return "Resultados provisionales. Las reglas de la carrera están aprobadas, pero no definen todos los parámetros que usan estos resultados.";
   }
-  return (
-    `Resultados provisionales. Las reglas de la carrera (conjunto ${s.conjunto_reglas}) aún no están aprobadas. ` +
-    "No usar como evidencia oficial."
-  );
+  return "Resultados provisionales. Las reglas de la carrera aún no están aprobadas.";
 }
 
 /** «15:10», la hora de Lima de un instante ISO 8601, para «Borrador guardado a las 15:10» (spec 005, US-48). */

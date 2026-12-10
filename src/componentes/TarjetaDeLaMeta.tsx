@@ -65,11 +65,11 @@ function RejillaDeAlumnos({ dibujo }: { dibujo: Cuadritos }) {
 }
 
 const MUESTRAS: ReadonlyArray<{ clave: "lleno" | "faltante" | "vacio" | "meta"; clases: string; texto: string }> = [
-  { clave: "lleno", clases: ESTILO.lleno, texto: "Lleno, llegó al nivel esperado" },
-  { clave: "faltante", clases: ESTILO.faltante, texto: "Con borde doble, le faltó para la meta" },
-  { clave: "vacio", clases: ESTILO.vacio, texto: "Vacío, no llegó" },
+  { clave: "lleno", clases: ESTILO.lleno, texto: "Alumno que llegó al nivel esperado" },
+  { clave: "faltante", clases: ESTILO.faltante, texto: "Alumno que a la sección le faltó para llegar a la meta" },
+  { clave: "vacio", clases: ESTILO.vacio, texto: "Otro alumno que no llegó al nivel esperado" },
   // La muestra de la meta es un cuadrito vacío con su barra, y su margen deja la barra lejos del texto.
-  { clave: "meta", clases: `${ESTILO.vacio} relative mr-2`, texto: "Borde grueso, ahí se cumple la meta" },
+  { clave: "meta", clases: `${ESTILO.vacio} relative mr-2`, texto: "Alumno con el que la sección llega a la meta" },
 ];
 
 /** Spec 015, FR-015. La leyenda de la rejilla, una vez antes de las tarjetas, con una muestra y su texto por estado. */
@@ -98,7 +98,7 @@ export function TarjetaDeLaMeta({ indicador: i }: { indicador: IndicadorDeCarga 
   const cifra = cifraDeAlumnos(i);
   const medido = estado !== null && cifra !== null;
   const frase = medido ? fraseDeAlumnos(i) : null;
-  const dibujo = medido && frase !== null ? cuadritosDe(i) : null;
+  const dibujo = medido ? cuadritosDe(i) : null;
   const sinEvidencia = medido ? alumnosSinEvidencia(i.sin_evidencia) : null;
   return (
     <li data-tarjeta-pi={i.pi} className={tarjeta}>
