@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { configure } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
+import { olvidarPrecarga } from "../src/servicios/precarga";
 import { ponerCookieCompanera, quitarCookieCompanera } from "./ayudas";
 
 // findBy y waitFor esperan hasta 1 s por omisión, y con la máquina cargada una pantalla que pide tres rutas simuladas
@@ -16,7 +17,10 @@ beforeEach(() => {
   ponerCookieCompanera();
 });
 
+// Spec 019. La memoria de la pestaña vive en un módulo, que sobrevive entre las pruebas de un mismo archivo, así que se vacía
+// después de cada una.
 afterEach(() => {
+  olvidarPrecarga();
   vi.unstubAllGlobals();
   window.localStorage.clear();
   window.sessionStorage.clear();

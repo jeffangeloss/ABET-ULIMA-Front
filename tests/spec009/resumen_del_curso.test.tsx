@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { App } from "../../src/App";
-import { json, simularApi } from "../ayudas";
+import { json, respuestaAnotada, simularApi } from "../ayudas";
 import { avance5643, usuarioCoordinacionCurso, usuarioDocente701 } from "../respuestas";
 import { tableroQuimica } from "../respuestas_tablero";
 
@@ -46,12 +46,14 @@ describe("US-92 · El menú y P7 llevan a P8 solo para la coordinación", () => 
   });
 
   it("P7 de la coordinación enlaza cada curso con su P8", async () => {
+    const avance = respuestaAnotada(json(200, avance5643));
     const { llamadas } = simularApi({
       [SESION]: json(200, usuarioCoordinacionCurso),
       [PERIODOS]: json(200, UN_PERIODO),
-      [AVANCE]: json(200, avance5643),
+      [AVANCE]: avance.ruta,
       [TABLERO]: json(200, tableroQuimica),
     });
+    avance.seguir(llamadas);
     const u = userEvent.setup();
     render(<App />);
     const curso = await screen.findByRole("region", { name: "5643 Química General" });
@@ -62,7 +64,12 @@ describe("US-92 · El menú y P7 llevan a P8 solo para la coordinación", () => 
     expect(window.location.hash).toBe("#/resumen?asignatura=5643");
     // El curso del enlace llega elegido en el segmentador CURSO, y el tablero se lee con una sola petición.
     expect(within(document.querySelector('[data-segmentador="CURSO"]') as HTMLElement).getByRole("button", { name: /Química General/ })).toHaveAttribute("aria-pressed", "true");
-    expect(llamadas.map((l) => l.clave)).toEqual([SESION, PERIODOS, AVANCE, TABLERO]);
+    // Spec 019, 2026-12-10: tras la llegada, las rutas 4, 8 y 12 salen en segundo plano para el menú (US-194), así que la lista se
+    // compara sin ellas. La ruta 28 sigue saliendo una sola vez.
+    const sinPrecargaDelMenu = llamadas.map((l) => l.clave).filter((c) => !/^GET \/api\/(secciones|cargas|resultados)\?/.test(c));
+    expect(sinPrecargaDelMenu).toEqual([SESION, PERIODOS, AVANCE, TABLERO]);
+    // Enmienda del 2026-12-10 (revisión de la spec 019). Ninguna de esas rutas sale antes de que responda la ruta 17.
+    expect(avance.antes()!.filter((c) => /^GET \/api\/(secciones|cargas|resultados)(\?|$)/.test(c))).toEqual([]);
   });
 
   it("El fragmento #/resumen abre P8 de la coordinación y cae a la llegada con la cuenta del profesor", async () => {

@@ -1,9 +1,10 @@
-import { useEffect, useId, useState } from "react";
-import { Espera } from "../componentes/Espera";
+import { useId, useState } from "react";
+import { Esqueleto } from "../componentes/Esqueleto";
 import { Mensaje } from "../componentes/Mensaje";
 import { Titulo } from "../componentes/Titulo";
 import { botonSecundario, tarjeta } from "../componentes/estilos";
-import { descargarZipDelCurso, ErrorApi, obtenerAvance } from "../servicios/api";
+import { useDatosRecordados } from "../componentes/useDatosRecordados";
+import { descargarZipDelCurso, ErrorApi } from "../servicios/api";
 import { guardarArchivo } from "../servicios/archivo";
 import { rotuloDeAvance, sinSecciones } from "../servicios/rotulos";
 import type { Avance as RespuestaAvance, Etapa, SeccionDeAvance, Usuario } from "../servicios/tipos";
@@ -115,23 +116,14 @@ function porAsignatura(secciones: SeccionDeAvance[]): SeccionDeAvance[][] {
  * (FR-012 de la spec 007). No muestra los correos del campo profesores, que esperan a D-47 y a D-51.
  */
 export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistorico }: Props) {
-  const [avance, setAvance] = useState<RespuestaAvance | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  // Spec 019, US-192. La ruta 17 sale de la memoria de la pestaña. Si la actualización cambia el conteo, su región de estado lo
+  // anuncia otra vez, y se acepta (AD de la spec 019).
+  const { datos: avance, error } = useDatosRecordados<RespuestaAvance>(["avance"], periodo, ({ avance }) => avance!);
   const [soloFaltan, setSoloFaltan] = useState(false);
   /** Spec 012. El curso cuyo .zip se está armando, y el detalle del último error de cada curso. */
   const [armando, setArmando] = useState<string | null>(null);
   const [erroresDelZip, setErroresDelZip] = useState<Record<string, string>>({});
   const prefijo = useId();
-
-  useEffect(() => {
-    let vigente = true;
-    obtenerAvance(periodo)
-      .then((a) => vigente && setAvance(a))
-      .catch((e) => vigente && setError(e instanceof ErrorApi ? e.detail : "El servicio no respondió. Intente de nuevo."));
-    return () => {
-      vigente = false;
-    };
-  }, [periodo]);
 
   async function descargarZip(codigo: string, periodoAvance: string) {
     setArmando(codigo);
@@ -155,7 +147,7 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
     <>
       <Titulo>{rotuloDeAvance(usuario)}</Titulo>
       {error && <Mensaje tipo="error">{error}</Mensaje>}
-      {!error && avance === null && <Espera>Cargando el avance del registro</Espera>}
+      {!error && avance === null && <Esqueleto forma="p7" texto="Cargando el avance del registro" />}
       {avance !== null && avance.secciones.length === 0 && (
         <div className="rounded-tarjeta border border-dashed border-borde-campo bg-superficie p-tarjeta">
           <p className="font-medium">{sinSecciones(usuario)}</p>

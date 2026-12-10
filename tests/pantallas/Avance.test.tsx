@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { App } from "../../src/App";
 import { Avance } from "../../src/pantallas/Avance";
-import { json, simularApi } from "../ayudas";
+import { json, respuestaAnotada, simularApi } from "../ayudas";
 import { avanceAmbiental, seccionPublicada, usuarioCoordinador, usuarioProfesor } from "../respuestas";
 
 // Escenarios @delegado_a_vitest de US-65 en specs/007-experiencia-por-cuenta/aceptacion/avance_del_registro.feature del
@@ -104,14 +104,16 @@ describe("US-65 · La coordinación entra a P7 y ve cuántas secciones faltan", 
     { usuario: usuarioProfesor, rol: "PROFESOR", pagina: "Mis secciones" },
     { usuario: usuarioCoordinador, rol: "COORDINADOR", pagina: "Avance del registro" },
   ])("Cada cuenta entra a su página ($rol)", async ({ usuario, pagina }) => {
+    const avance = respuestaAnotada(json(200, avanceAmbiental));
     const { llamadas } = simularApi({
       "GET /api/sesion": json(401, { detail: "La sesión venció. Ingrese otra vez." }),
       "POST /api/sesion": json(200, usuario),
       "GET /api/periodos": json(500, { detail: "Ocurrió un error interno. Intente de nuevo." }),
       "GET /api/secciones": json(200, [seccionPublicada]),
       "GET /api/cargas": json(200, []),
-      "GET /api/avance": json(200, avanceAmbiental),
+      "GET /api/avance": avance.ruta,
     });
+    avance.seguir(llamadas);
     const u = userEvent.setup();
     render(<App />);
     await u.type(await screen.findByLabelText("Correo"), usuario.correo);
@@ -127,9 +129,15 @@ describe("US-65 · La coordinación entra a P7 y ve cuántas secciones faltan", 
     } else {
       // Cambio del 2026-11-24 (spec 009, T031). «Resumen del curso» va entre P7 y P2, solo para la coordinación. Desde la spec 011, «Histórico por profesor» y «Competencias por nivel» (solo con alcance CARRERA) siguen a «Resumen del curso».
       expect(botones.slice(0, 5)).toEqual(["Avance del registro", "Resumen del curso", "Histórico por profesor", "Competencias por nivel", "Secciones de la carrera"]);
-      // La llegada es P7, así que P2 no se pide hasta que la coordinación la abre.
+      // La llegada es P7, así que P2 no se pide para dibujarla. Spec 019, 2026-12-10: la ruta 17 sale con la llegada (US-190) y la
+      // 4 solo después, en segundo plano para el menú (US-194), así que se comprueba el orden y no la ausencia.
       expect(pedidas).toContain("GET /api/avance");
-      expect(pedidas).not.toContain("GET /api/secciones");
+      const secciones = pedidas.indexOf("GET /api/secciones");
+      expect(secciones === -1 || secciones > pedidas.indexOf("GET /api/avance")).toBe(true);
+      // Enmienda del 2026-12-10 (revisión de la spec 019). La guarda de verdad: ninguna ruta de P2, P5 ni P6 sale antes de que
+      // responda la ruta 17.
+      await waitFor(() => expect(avance.antes()).not.toBeNull());
+      expect(avance.antes()!.filter((c) => /^GET \/api\/(secciones|cargas|resultados)(\?|$)/.test(c))).toEqual([]);
     }
   });
 

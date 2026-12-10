@@ -1,5 +1,7 @@
 # Sistema de diseño de ABET-ULIMA-Front
 
+> **Cambio del 2026-12-10 (spec 019, US-195 y US-196).** La pieza Esqueleto deja de ser solo la de P4 y se generaliza a las pantallas de lista. P2, P5, P6 y P7 esperan su primera respuesta con el Esqueleto de su forma en lugar de `Espera`, que queda en P4, P8 a P10 y P11. Se agrega la sección «Cambio del 2026-12-10, el Esqueleto de las pantallas de lista» con la forma de cada pantalla, y una regla a «Lo que no se hace». Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`, con las reglas *Content Jumping* y *Reduced Motion*). No se agrega ningún token, ningún color, ninguna sombra ni ninguna clase nueva de `estilos.ts`.
+
 > **Cambio del 2026-12-09 (T013 de la spec 018).** Se agrega la sección «Cambio del 2026-12-09, P11 Activar cuenta» con la tarjeta del formulario, los dos campos de contraseña, el `Mensaje` de error, el estado del enlace que no sirve, los estados de espera y de red, y el orden del foco, y cuatro reglas a «Lo que no se hace». No se agrega ningún token, ningún color ni ninguna clase nueva de `estilos.ts`.
 
 > **Cambio del 2026-12-08 (T014 de la spec 017).** Se agrega la sección «Cambio del 2026-12-08, la clasificación de la causa y de la acción en P4», con el grupo de casillas con su ayuda, la insignia de categoría con su nombre escrito y el aviso de la declaración sin clasificar, y tres reglas a «Lo que no se hace». No se agrega ningún token, ningún color ni ninguna clase nueva de `estilos.ts`.
@@ -63,8 +65,11 @@ Forma. `rounded-tarjeta` de 2 px, `p-tarjeta` de 20 px, bordes de 1 px y sin som
 | Franja provisional | Inline banner de aviso, una por pantalla | `ComoVaSuSeccion.tsx` y `MisLogros.tsx` |
 | Mensaje | Inline alert con `role="status"` o `role="alert"` | `Mensaje.tsx` |
 | Espera | Skeleton loader o texto de espera con `aria-busy` | `Espera.tsx` |
+| Esqueleto de lista | Skeleton loader con la forma de las tarjetas de P2, P5, P6 y P7 (spec 019) | `Esqueleto.tsx` |
 | Tabla de datos | Data table con cabecera de fondo propio y región desplazable con nombre | `ComoVaSuSeccion.tsx`, `MisLogros.tsx` y `ResumenCurso.tsx` |
 | Barra | Bullet bar de HTML con el ancho en `style` y `aria-hidden`, con la cifra escrita al lado | P4, P6 y P8 |
+
+Nota del 2026-12-10 (spec 019). Desde este cambio `Espera` queda solo en P4, P8 a P10 y P11, y P2, P5, P6 y P7 esperan con el Esqueleto de lista.
 
 ### Spec 015, la respuesta de la meta en P4
 
@@ -74,7 +79,7 @@ Forma. `rounded-tarjeta` de 2 px, `p-tarjeta` de 20 px, bordes de 1 px y sin som
 | Rejilla de alumnos | Waffle chart o unit chart de 10 columnas, un cuadrito por calificado | Cuadritos de 16 px en una CSS grid con 10 px entre columnas y 8 px entre filas, `aria-hidden` en el contenedor y la frase de la tarjeta como su equivalente de texto. Lleno es fondo y borde `dato`, faltante es `border-double` de 4 px en `dato` sobre `superficie` y vacío es borde de 1 px `borde-campo` sobre `superficie`. La marca de la meta es una barra de 4 px en `tinta` en el hueco a la derecha del cuadrito de la meta, con 3 px de blanco a cada lado y 3 px más alta que el cuadrito arriba y abajo, así que nunca toca un relleno. Con colores forzados, el lleno se dibuja con un borde de 8 px que lo rellena, la barra con `CanvasText` y `forced-color-adjust: none`, y los tres estados siguen distintos por su borde. Desde 61 calificados no hay rejilla |
 | Leyenda de la rejilla | Legend con muestras dibujadas y texto, una vez antes de las tarjetas | Cuatro muestras del mismo tamaño que los cuadritos, cada una con su texto, «Lleno, llegó al nivel esperado», «Con borde doble, le faltó para la meta», «Vacío, no llegó» y «Borde grueso, ahí se cumple la meta» |
 | Aviso de rechazos | Inline alert de aviso, una vez antes de las tarjetas | Usa el estilo de `Mensaje` de aviso, sin botón ni orden al profesor, y remite a «Rechazos» por su nombre |
-| Esqueleto | Skeleton loader con el alto de las tarjetas | Cajas `papel` sobre `superficie` sin parpadeo cuando `prefers-reduced-motion` lo pide, con el texto accesible «Cargando cómo va su sección» |
+| Esqueleto | Skeleton loader con el alto de las tarjetas | Cajas `papel` sobre `superficie` sin parpadeo cuando `prefers-reduced-motion` lo pide, con el texto accesible «Cargando cómo va su sección». Desde el 2026-12-10 la misma regla vale para las pantallas de lista, con una forma por pantalla (sección «Cambio del 2026-12-10, el Esqueleto de las pantallas de lista») |
 
 ### Spec 016, el R-18 propuesto en P8 y «Subir export» en P2
 
@@ -139,6 +144,23 @@ Foco. Al abrir, el foco va al `h1` «Activar cuenta» y no se mueve cuando el es
 
 A 375 px la tarjeta y el título se apilan, los dos campos y el botón ocupan el ancho de la tarjeta, el correo parte la línea donde haga falta y la página no se desplaza a lo ancho. A 1100 px la tarjeta no se estira, queda a la izquierda con el ancho de la de P1 y deja el resto de la página vacía, sin columna de relleno.
 
+### Cambio del 2026-12-10, el Esqueleto de las pantallas de lista (spec 019)
+
+Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`). Del generador se toman dos reglas, «reservar el espacio de lo que llega después para que el contenido no salte» (Layout, *Content Jumping*) y «respetar `prefers-reduced-motion`» (Animation, *Reduced Motion*). Ninguna pide un color, un icono ni una fuente nueva, y las cajas no se leen, así que no entran a `paresDeTexto`.
+
+| Pieza | Nombre | Regla |
+| --- | --- | --- |
+| Región de espera | Skeleton loader con `role="status"` y `data-componente="esqueleto"` | Es la única región de estado de la pantalla mientras espera. Lleva el texto de espera de siempre en `sr-only` («Cargando secciones», «Cargando las cargas», el de `esperaDeLogros` según el rol y «Cargando el avance del registro»), y sus cajas van dentro de un contenedor `aria-hidden` que lleva `aria-busy="true"`. La región que anuncia la espera no lleva `aria-busy`, porque un lector que lo respeta podría callarla hasta que se desmonta. Desaparece entera cuando llega la respuesta, sin aviso del cambio |
+| Caja | Bloque `rounded-sm` de `bg-papel` sobre la `superficie` de la tarjeta, y de `bg-linea` cuando va fuera de una tarjeta, sobre el `papel` de la página | Papel sobre papel no se ve, así que las líneas que van sobre la página (el encabezado de la sección de P5, el periodo, «Secciones», la asignatura y el SO de P6, y la casilla del filtro de P7) usan `linea`, un token que ya existe. Con `forced-colors: active` toda caja lleva `forced-color-adjust: none` y el color del sistema `GrayText`, como la marca de la meta usa `CanvasText`, para que la espera no quede como marcos vacíos. Late solo con `motion-safe:animate-pulse`, la única clase de animación que admite la prueba de identidad visual, y queda quieta con `prefers-reduced-motion`. Cada línea de texto se reserva con una fila del alto de la línea real (16, 20 o 24 px) y una barra de 12 px centrada en ella, y cada botón con una caja de 40 px |
+| Tarjeta | `tarjeta` de `estilos.ts`, con su borde `linea`, `rounded-tarjeta` y `p-tarjeta` | Las mismas tarjetas que dibuja la pantalla, sin sombra. P2, P5 y P6 ocupan el mismo lugar y el mismo alto que sus tarjetas con datos, y en P7 lo ocupan el resumen, el encabezado del curso y cada fila |
+| Forma de P2 del profesor | Dos tarjetas de sección | Título, PI del plan, estado, el camino de dos pasos bajo un borde `linea`, la línea de lo que falta y la fila de dos botones. Por debajo de 640 px suma con `sm:hidden` la segunda línea del título, las dos del paso 2 y la segunda de lo que falta, que la tarjeta real parte a ese ancho, y a 375 y 1100 px mide lo mismo que la tarjeta con datos |
+| Forma de P2 de la coordinación | Dos tarjetas de sección sin camino | Título, PI del plan, estado y la fila de botones, sin camino ni línea de lo que falta, porque la coordinación no las recibe |
+| Forma de P5 | El encabezado de una sección y dos tarjetas de carga | Cada tarjeta reserva número, estado, hora, filas, archivo, huella, quién la subió y el botón de la constancia. La primera reserva además la marca «Vigente», porque la carga más reciente de una sección suele ser la publicada |
+| Forma de P6 | La línea del periodo, la tarjeta de una sección y la de un SO | La de la sección reserva el nombre, «Publicada», la franja provisional bajo un borde `linea` y el botón de la carga. La del SO reserva el PI, la frase de alumnos, el instrumento, la barra con su meta y el reparto por nivel. Por debajo de 640 px suma con `sm:hidden` la tercera línea del periodo, dos líneas de la franja y la segunda línea del PI |
+| Forma de P7 | La tarjeta del resumen, la casilla del filtro y un curso con tres secciones | El encabezado del curso reserva el nombre y los dos botones, que a 375 px bajan uno debajo del otro. Sigue una línea para el R-17 del curso y tres filas separadas por `divide-linea`, con el punto de la etapa como un círculo de 12 px, y la primera con el botón «Ver la carga» |
+
+A 375 px las tarjetas del esqueleto ocupan el ancho de la página, las barras se miden en fracciones del ancho y la página no se desplaza a lo ancho. A 1100 px quedan en la columna de `max-w-3xl` de las demás pantallas. El humo `e2e/precarga.spec.ts` lo comprueba a los dos anchos con capturas, y mide con una tolerancia de 2 px la posición y el alto de la primera tarjeta de P2, de las dos tarjetas de carga de P5 y de las tarjetas de la sección y del SO de P6, y en P7 el resumen, la posición del curso, su encabezado y el alto de la primera fila. El alto entero de la tarjeta de un curso de P7 no se reserva, porque depende del número de secciones y del bloque del R-17 de cada curso. Un caso más del humo emula `forced-colors: active` y comprueba que las cajas se distinguen de su tarjeta.
+
 ## 4. Lo que no se hace
 
 - Tres tarjetas iguales en fila con un número grande, el cliché de tablero. Las tarjetas de la meta van una debajo de otra, con la frase como protagonista y no un porcentaje gigante.
@@ -156,6 +178,8 @@ A 375 px la tarjeta y el título se apilan, los dos campos y el botón ocupan el
 - Decir por qué un enlace no sirve (vencido, usado, anulado o desconocido), o que la cuenta ya tenía contraseña. El 410 es único y la pantalla es la misma con o sin contraseña anterior.
 - Un medidor de fuerza, una lista de reglas con marcas o un botón de «mostrar contraseña» en P11, porque el Front no valida el largo ni el correo y no agrega controles que el contrato no pide.
 - Mostrar en P11 la cabecera de la sesión, el menú o «Salir», aunque el navegador tenga una sesión abierta de otra cuenta.
+- Mostrar en el primer dibujo de una pantalla datos de otra sesión o de antes de una escritura. Lo recordado en la pestaña se vacía al salir, al ingresar, al activar, con cada escritura y con cada 401, y sin lo recordado la pantalla espera con su esqueleto y no con lo que vio otra cuenta.
+- Un spinner, un recuadro naranja o el texto «Cargando» a la vista en P2, P5, P6 o P7, o el Esqueleto de lista en P4, P8 a P10 o P11, que siguen con `Espera` (D-89 y D-90). P4 conserva además su `EsqueletoDeLaMeta` de la spec 015, que no es una lista.
 
 ## 5. Lista de chequeo antes de entregar una pantalla
 

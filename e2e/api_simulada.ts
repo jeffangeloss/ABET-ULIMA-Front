@@ -194,6 +194,11 @@ export interface OpcionesDeLaApi {
   clasificacion?: Clasificacion;
   /** Spec 017. Si la ruta 16 de la carga 31 responde el 422 de la clasificación en vez del 201. Por omisión, el 201. */
   declarar422?: boolean;
+  /**
+   * Spec 019. Rutas, como «GET /api/secciones», cuya respuesta espera hasta que la prueba la suelta con `soltar`, para mirar
+   * qué pide el Front antes de que vuelva cualquiera y qué dibuja mientras espera. Sin esta opción, todo responde enseguida.
+   */
+  retener?: string[];
 }
 
 /** Dos periodos, para que la cabecera muestre el selector «Periodo» (contrato, sección 15.2). */
@@ -211,6 +216,15 @@ export async function simularApi(page: Page, cuenta: Cuenta, opciones: OpcionesD
   const liberaR18 = new Promise<void>((resolver) => (soltarR18 = resolver));
   /** El último cuerpo que aceptó la ruta 15, de donde la ruta 16 copia el texto y las listas (contrato, sección 20.5). */
   let ultimoPut: CuerpoBorrador | null = null;
+  /** Spec 019. Una compuerta por ruta retenida, que se abre una sola vez y deja pasar todas sus peticiones. */
+  const compuertas = new Map<string, { abierta: Promise<void>; abrir: () => void }>();
+  for (const clave of opciones.retener ?? []) {
+    let abrir: () => void = () => undefined;
+    const abierta = new Promise<void>((resolver) => (abrir = resolver));
+    compuertas.set(clave, { abierta, abrir });
+  }
+  /** Las rutas que ya respondieron, en el orden en que salieron sus respuestas. */
+  const respondidas: string[] = [];
   const responder = (ruta: Route, status: number, cuerpo: unknown) =>
     ruta.fulfill({ status, contentType: "application/json", body: JSON.stringify(cuerpo) });
 
@@ -248,6 +262,9 @@ export async function simularApi(page: Page, cuenta: Cuenta, opciones: OpcionesD
     const url = new URL(peticion.url());
     const clave = `${peticion.method()} ${url.pathname}`;
     pedidas.push(`${clave}${url.search}`);
+    const compuerta = compuertas.get(clave);
+    if (compuerta) await compuerta.abierta;
+    respondidas.push(clave);
     if (clave === "GET /api/sesion") {
       if (cuenta === "ninguna") return responder(ruta, 401, { detail: "Ingrese con su correo y contraseña." });
       return responder(ruta, 200, USUARIOS[cuenta]);
@@ -300,5 +317,9 @@ export async function simularApi(page: Page, cuenta: Cuenta, opciones: OpcionesD
     sinRespuesta.push(clave);
     return responder(ruta, 500, { detail: "Ruta no simulada." });
   });
-  return { pedidas, sinRespuesta, soltarR18: () => soltarR18() };
+  /** Abre la compuerta de una ruta retenida, o de todas sin argumento. */
+  const soltar = (clave?: string) => {
+    for (const [nombre, compuerta] of compuertas) if (clave === undefined || nombre === clave) compuerta.abrir();
+  };
+  return { pedidas, sinRespuesta, respondidas, soltar, soltarR18: () => soltarR18() };
 }

@@ -1,12 +1,12 @@
-import { useEffect, useId, useState } from "react";
-import { Espera } from "../componentes/Espera";
+import { useId } from "react";
+import { Esqueleto } from "../componentes/Esqueleto";
 import { Mensaje } from "../componentes/Mensaje";
 import { Titulo } from "../componentes/Titulo";
 import { boton, botonSecundario, tarjeta } from "../componentes/estilos";
-import { ErrorApi, listarSecciones } from "../servicios/api";
+import { useDatosRecordados } from "../componentes/useDatosRecordados";
 import { etiquetaSeccion } from "../servicios/formato";
 import { rotuloDeSecciones, sinSecciones } from "../servicios/rotulos";
-import { seccionesDelProfesor } from "../servicios/secciones_del_profesor";
+import { rechazadasDe } from "../servicios/secciones_del_profesor";
 import type { Seccion, Usuario } from "../servicios/tipos";
 
 interface Props {
@@ -119,24 +119,16 @@ interface Datos {
  * sección, lo que falta y el botón principal del paso actual (spec 008, US-81).
  */
 export function MisSecciones({ usuario, periodo, conSelector = false, alSubir, alVerResultado }: Props) {
-  const [datos, setDatos] = useState<Datos | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const prefijo = useId();
   const esProfesor = usuario.rol === "PROFESOR";
-
-  useEffect(() => {
-    let vigente = true;
-    // La coordinación no recibe las líneas del profesor, así que no pide la ruta 8 (FR-002 de la spec 007).
-    const pedir = esProfesor
-      ? seccionesDelProfesor(periodo)
-      : listarSecciones(periodo).then((secciones) => ({ secciones, rechazadas: new Map<number, number>() }));
-    pedir
-      .then((d) => vigente && setDatos(d))
-      .catch((e) => vigente && setError(e instanceof ErrorApi ? e.detail : "El servicio no respondió. Intente de nuevo."));
-    return () => {
-      vigente = false;
-    };
-  }, [esProfesor, periodo]);
+  // Spec 019, US-191. El profesor pide la ruta 4 y la 8 a la vez; la 8 que falla deja P2 sin la marca del rechazo (FR-002 de la
+  // spec 007). La coordinación no recibe las líneas del profesor, así que no pide ni lee de la memoria la ruta 8.
+  const { datos, error } = useDatosRecordados<Datos>(
+    esProfesor ? ["secciones", "cargas"] : ["secciones"],
+    periodo,
+    ({ secciones = [], cargas }) => ({ secciones, rechazadas: esProfesor ? rechazadasDe(secciones, cargas ?? []) : new Map() }),
+    ["cargas"],
+  );
 
   const secciones = datos?.secciones ?? null;
 
@@ -144,7 +136,9 @@ export function MisSecciones({ usuario, periodo, conSelector = false, alSubir, a
     <>
       <Titulo>{rotuloDeSecciones(usuario)}</Titulo>
       {error && <Mensaje tipo="error">{error}</Mensaje>}
-      {!error && secciones === null && <Espera>Cargando secciones</Espera>}
+      {!error && secciones === null && (
+        <Esqueleto forma={esProfesor ? "p2-profesor" : "p2-coordinacion"} texto="Cargando secciones" />
+      )}
       {secciones !== null && secciones.length === 0 && (
         <div className="rounded-tarjeta border border-dashed border-borde-campo bg-superficie p-tarjeta">
           <p className="font-medium">{sinSecciones(usuario)}</p>
