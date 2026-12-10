@@ -1,5 +1,7 @@
 # P8, P9 y P10, el tablero de Stefanny dentro del sistema
 
+> **Cambio del 2026-12-10 (enmienda de la spec 011, P8).** Jefferson pide «Especificar a los coordinadores tanto de los G4 y de los outcomes». El lienzo de P8 no cambia: la caja «Competencia» sigue en 193 por 101 y no cabe más. Debajo del lienzo, fuera de él, se agrega la leyenda de la sección «Cambio del 2026-12-10, la leyenda de competencias y SO». No se agrega ningún token, ningún color ni ninguna clase nueva de `estilos.ts`.
+
 > **Origen (2026-12-09).** Jefferson pide «necesito que aparezca IDENTICO PARA AYUDAR AL PROFESOR». Esta página reemplaza a `p9-evolucion.md` y a `p10-competencias.md` y manda sobre `MASTER.md` dentro del lienzo de las tres pantallas. Fuera del lienzo, el título, la franja provisional y el botón del R-18 siguen el `MASTER.md`. Las medidas salen de las definiciones del propio `.pbix` (formato PBIR) y de las capturas al 100 % del 2026-12-09, fuera de todo repositorio, y la enmienda de la spec 011 del Back (US-180 en adelante) las justifica.
 
 ## 1. Las tres pantallas y sus páginas
@@ -165,3 +167,18 @@ Con un solo periodo, el área y las líneas dibujan solo sus marcadores, como en
 - Usar los tokens `tablero-` fuera del lienzo, o los colores de la universidad dentro de él.
 - Ordenar la tabla de P8 por porcentaje o la de P10 por profesor, porque cada una sigue a su página.
 - Un tooltip como único lugar de una cifra.
+- Meter la leyenda de competencias y SO dentro del lienzo, o agrandar la caja «Competencia» para que quepa. Va debajo del lienzo y con los tokens del sistema.
+- Escribir «Sin Student Outcome asociado.» para todas las competencias cuando el Back no manda `nombre` ni `so`. Sin esas claves no hay leyenda.
+
+## Cambio del 2026-12-10, la leyenda de competencias y SO
+
+Fuera del lienzo rige `MASTER.md`. La pieza se llama **leyenda de definiciones** (definition list, `dl`) y va debajo del lienzo de P8, una sola vez, con el ancho de lectura de `max-w-3xl` y a la izquierda del marco, como las demás piezas de fuera del lienzo.
+
+| Pieza | Nombre | Regla |
+| --- | --- | --- |
+| Título | `h2` «Competencias y Student Outcomes» | `font-titulo`, `text-seccion`, semibold, `tinta`, con `aria-labelledby` en la sección. Es la glosa del SO de la pantalla |
+| Término | `dt` «G4 · Trabajo colaborativo» | Una por cada competencia que ofrece el segmentador «Competencia» en ese momento, en su orden y sin «(En blanco)». Semibold, `tinta`. Sin `nombre` en la ruta 28 se escribe solo «G4» |
+| Definición | `dd` «SO 5. Habilidad para trabajar efectivamente…» | Un `dd` por SO, un SO por renglón, en orden de número, en `tinta-suave` y `text-sm`. Un SO cuya descripción no llega se escribe solo «SO 5». Una competencia sin SO dice «Sin Student Outcome asociado.» |
+| Ausencia | Sin pieza | Si ninguna competencia de la respuesta trae `nombre` ni `so` (un Back anterior), no se escribe ni el título |
+
+Las filas siguen al segmentador: si el periodo o la carrera dejan menos competencias, la leyenda trae menos. Los pares de color son `tinta` y `tinta-suave` sobre el fondo de la página, ya medidos por `paresDeTexto`. A 375 px la leyenda ocupa el ancho de la página y no la desplaza a lo ancho.

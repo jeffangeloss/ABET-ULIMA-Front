@@ -4,6 +4,10 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+### Agregado
+
+- P8 escribe, debajo del lienzo, la leyenda «Competencias y Student Outcomes» con el SO de cada competencia que ofrece el segmentador «Competencia». Sin los datos nuevos de la ruta 28 no se muestra (enmienda del 2026-12-10 de la spec 011).
+
 ### Corregido
 
 - El esqueleto de P2 «Mis secciones» del profesor reserva el mismo alto que la tarjeta también entre 391 y 639 px, donde quedaba hasta 116 px más alto, así que la página ya no salta al llegar las secciones (spec 019, US-195, y hallazgo O2 de la spec 020).

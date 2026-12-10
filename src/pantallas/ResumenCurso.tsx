@@ -18,7 +18,7 @@ import {
   textoPromedio,
   type RespuestaTablero,
 } from "../servicios/tablero";
-import { columnasPorProfesorYPi, contarSecciones, tablaDeSecciones } from "../servicios/tablero_vistas";
+import { columnasPorProfesorYPi, contarSecciones, leyendaDeCompetencias, tablaDeSecciones, type EntradaDeLeyenda } from "../servicios/tablero_vistas";
 
 // P8 «Resumen del curso» (spec 011, enmienda del 2026-12-09, US-180, US-181, US-184 y US-185). Replica la página «Resumen Curso» del
 // tablero de Stefanny en Power BI: lee la ruta 28 una sola vez y filtra y suma en el navegador. Las medidas están en
@@ -76,6 +76,8 @@ export function TableroDeResumen({ datos, periodo, asignaturaInicial, contexto }
   const columnas = useMemo(() => columnasPorProfesorYPi(enVista, s.estado.elegidos.profesor), [enVista, s.estado.elegidos.profesor]);
   const conteo = useMemo(() => contarSecciones(enVista), [enVista]);
   const alumnos = useMemo(() => aprobadosYDesaprobados(enVista.map((r) => r.fila)), [enVista]);
+  // Enmienda del 2026-12-10. La leyenda de debajo del lienzo nombra las competencias que ofrece el segmentador «Competencia» ahora.
+  const leyenda = leyendaDeCompetencias(registros, s.opcionesDe("competencia").map((o) => o.clave));
 
   const asignaturas = new Set(enVista.map((r) => r.seccion.asignatura));
   const periodos = new Set(enVista.map((r) => r.seccion.periodo));
@@ -194,7 +196,38 @@ export function TableroDeResumen({ datos, periodo, asignaturaInicial, contexto }
           </Visual>
         </Caja>
       </Lienzo>
+      {leyenda !== null && leyenda.length > 0 && <LeyendaDeCompetencias entradas={leyenda} />}
     </>
+  );
+}
+
+/**
+ * Enmienda del 2026-12-10 de la spec 011. Fuera del lienzo, que sigue idéntico al .pbix, una lista de definiciones dice el nombre de
+ * cada competencia del segmentador «Competencia» (G4, E1…) y el Student Outcome (SO) al que corresponde.
+ */
+function LeyendaDeCompetencias({ entradas }: { entradas: EntradaDeLeyenda[] }) {
+  return (
+    <section aria-labelledby="titulo-leyenda-competencias" data-componente="leyenda-competencias" className="mt-6 max-w-3xl">
+      <h2 id="titulo-leyenda-competencias" className="mb-2 font-titulo text-seccion font-semibold text-tinta">
+        Competencias y Student Outcomes
+      </h2>
+      <dl className="space-y-3">
+        {entradas.map((e) => (
+          <div key={e.clave}>
+            <dt className="font-semibold text-tinta">{e.rotulo}</dt>
+            {e.so.length === 0 ? (
+              <dd className="text-sm text-tinta-suave">Sin Student Outcome asociado.</dd>
+            ) : (
+              e.so.map((so) => (
+                <dd key={so.numero} className="text-sm text-tinta-suave">
+                  {so.texto}
+                </dd>
+              ))
+            )}
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
 

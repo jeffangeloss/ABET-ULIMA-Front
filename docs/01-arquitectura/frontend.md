@@ -640,6 +640,8 @@ Los ocho escenarios `@delegado_a_vitest` de US-112 se prueban con Vitest y la AP
 4. **Las decisiones de la carrera.** D-61, D-62, D-63, D-64 y D-65 siguen con su valor provisional (sección 18.4 del contrato).
 5. **La navegación por fragmento.** `#/avance` sigue esperando a US-52 de la spec 005, como en la sección 12.6.
 
+> **Cambio del 2026-12-10 (enmienda de la spec 011, P8).** P8 suma la leyenda «Competencias y Student Outcomes» debajo del lienzo, con la lista de definiciones de `pantallas/ResumenCurso.tsx` y `leyendaDeCompetencias()` de `servicios/tablero_vistas.ts`. Las claves nuevas de la ruta 28 son opcionales (contrato, sección 17.2), y sin ellas P8 no la escribe.
+
 ## 16. Spec 015, cuántos alumnos le faltaron a la sección para la meta
 
 La spec 015 del Back (US-124 a US-128, aprobada por Jefferson el 2026-12-05, «Apruebo la spec 015») responde arriba de P4, en una tarjeta por PI, si la sección llegó a la meta y cuántos alumnos le faltaron o por cuántos la pasó, con un cuadrito por alumno, un aviso de los alumnos que no entran en el resultado y la misma frase en P6. Las cifras llegan del Back en las rutas 12 y 13 (secciones 12.2 y 13.2 del contrato) y el Front no compara ni redondea. Los textos marcados «(propuesta)» siguen como propuestas (J-98 y J-99).
