@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-10
-- **Rama de trabajo**: `feat/022-r18-oficial`, desde `feat/021-p4-tabla-y-pestanas` 0d8e815, en la copia `wt/front-022`; la rama de la 021 sigue en `wt/front-021`
+- **Rama de trabajo**: `feat/022-r18-oficial`, desde `feat/021-p4-tabla-y-pestanas` 0d8e815, con esa rama al día (b2cd4a7) fusionada a las 18:43, en la copia `wt/front-022`; la rama de la 021 sigue en `wt/front-021`
 - **Versión publicada**: 0.11.0, con el tag `v0.11.0` en `main` (702c810, PR #105), en Production desde el 2026-12-10 a las 17:16 (Lima), con el Back 0.11.0 (9d2720e, PR #124) en Production desde las 17:15.
 - **Último cambio**: P12 «R-18 del curso» y la entrada desde P8 de la spec 022 (entrada del 2026-12-10 18:42). Antes, en la rama de la 021: `develop` 390127e fusionado, con la 0.11.0 en Production (PR #106)
 - **En curso**: la spec 022 (R-18 oficial): el Back construye el libro oficial y la ruta 22 en `feat/022-r18-oficial`; el Front espera la revisión externa y el humo con la API local (T356). El PR #103 de la 021 sigue esperando la revisión de Jefferson con Claudia (AD-326 del Back)
-- **Siguiente paso**: fusionar la rama de la 021 al día en `feat/022-r18-oficial`, abrir el PR de la 022 cuando el Back esté listo, la revisión externa y T356. El PR de la 022 entra a `develop` solo después del #103
+- **Siguiente paso**: abrir el PR de la 022 cuando el Back esté listo, la revisión externa y T356. El PR de la 022 entra a `develop` solo después del #103
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.11.0, con el tag `v0.11.0` en `main`, 9d2720e).
 
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-10 18:43 (Lima) · feat/022-r18-oficial · La rama de la 021 al día fusionada en la de la 022
+- Quién: Claude Code (Opus 5.5), sin subagentes en este commit.
+- Qué cambió: `git merge origin/feat/021-p4-tabla-y-pestanas` (b2cd4a7) trae la fila de la ruta 13 en el índice de contratos y dos entradas de este registro. Chocaron `docs/specs/api-contracts.md`, que conserva los dos estados del 2026-12-10 (el de la 022 primero), y este archivo, que conserva el punto actual de la 022 y todas las entradas.
+- Por qué: P12 usa las pestañas de la 021 y su PR entra a `develop` después del #103, así que la rama sigue a la de la 021.
+- Lo que debe hacer, cómo se probó: después de la fusión `npx vitest run` da 104 archivos y 1365 pruebas que pasan (1 `todo` previo) y `npx tsc --noEmit -p .` termina sin errores.
+- Lo que no debe hacer, cómo se probó: ninguna marca de conflicto queda en los dos archivos (búsqueda anclada al comienzo de línea).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de la 022.
+- Pendiente y siguiente paso: la revisión externa, T356 y los textos sin fila en `textos.md` del Back.
+
 ### 2026-12-10 18:42 (Lima) · feat/022-r18-oficial · P12 «R-18 del curso» y la entrada desde P8 (spec 022)
 - Quién: Claude (Opus 5.5) como líder, con dos workflows. En `wf_e882936a-c3c` tres Implementer (Sonnet, esfuerzo alto) escribieron la sección 22 del contrato con su índice, `src/servicios/r18.ts`, la extracción de `src/componentes/analisis/` y la sección de P12 del MASTER.md. En `wf_6e0970a8-5b9` un Implementer resolvió los choques de rebasar ese trabajo sobre la rama de la 021 (P4 de la 021 manda), otro construyó la entrada de P8 y los estados de P12, otro la ayuda por PI, el formulario y la declaración, un revisor de solo lectura (Opus, esfuerzo alto) encontró seis hallazgos y un corrector arregló cuatro con prueba en rojo antes del arreglo (periodo de P8, AD-22 en P12, 409 de la ruta 31 en la API simulada y la prueba de vigencia) y refutó dos con el .feature y el MASTER.md. El líder leyó los informes, escribió la sección 21 de `docs/01-arquitectura/frontend.md`, fijó en el contrato que la spec está aprobada y corrió las pruebas completas.
 - Qué cambió: `src/servicios/r18.ts`, `src/componentes/analisis/` (`Campo.tsx`, `Insignia.tsx`, `Pestanas.tsx`, `useGuardadoConVersion.ts`), `src/pantallas/AnalisisDelCurso.tsx`, `src/componentes/AnalisisDelCursoPorIndicador.tsx`, `src/componentes/DescargaDelR18.tsx`, el botón «Ver el R-18 del curso» en `ResumenCurso.tsx` en lugar de `BotonDelR18.tsx`, la vista «r18» y `periodoRetenido` en `App.tsx`, `tests/spec022/`, los e2e del R-18 sin `_PROPUESTA`, la sección 22 de `docs/03-api/contrato.md`, el índice, la sección de P12 del MASTER.md y la sección 21 de `frontend.md`.
@@ -46,6 +56,26 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: el 409 por versión de la ruta 31 en la API simulada no era el del Back y su prueba importaba la constante en vez del literal; ahora compara con el texto de `app/rutas/mejora.py`. P12 enviaba el PUT al desmontarse después de «Salir».
 - Cómo se reporta: PR propio a `develop`, que entra después del #103, y audit.md de la spec 022 del Back.
 - Pendiente y siguiente paso: fusionar la rama de la 021 al día, la revisión externa, el humo con la API local (T356) y los textos sin fila en `textos.md` del Back. Quedan abiertos, sin texto en la spec, el aviso de una cuenta sin permiso con el análisis desactualizado y el caso sin periodo en la cabecera.
+
+### 2026-12-10 18:29 (Lima) · feat/021-p4-tabla-y-pestanas · develop con el contrato 13.2 fusionado, el índice de contratos y la corrección de la entrada de las 18:06
+- Quién: Claude Code (Opus 5.5), sin subagentes en este commit. Corrige la entrada «2026-12-10 18:06 · La sección 13.2 del contrato con qué mide cada PI», cuyo «Quién» no decía que un agente revisor intentó refutar el PR #108 y otros tres verificaron cada hallazgo. El revisor comprobó con la misma extracción de las pruebas del Back que el ejemplo 13.2 da 20 claves por indicador, iguales a `CLAVES_RUTA_13`, que el contrato es idéntico al de esta rama y que ningún documento dice que la ruta 13 trae 19 claves. Dejó tres hallazgos menores, que este commit atiende.
+- Qué cambió: `git merge origin/develop` (56bc584, PR #108) trae el contrato 13.2, idéntico al de esta rama, así que solo chocó este archivo, con la entrada de las 18:06 encima de la de las 17:29. `docs/specs/api-contracts.md` suma la nota «Estado 2026-12-10» y la fila de la ruta 13 dice «y qué mide cada PI» y cita US-241 de la spec 021, como pide su «Regla de oro». La nota anota también las tres claves de la meta de la spec 015, que tampoco estaban en el índice.
+- Por qué: hallazgos de la revisión del PR #108 (informe en `notas_spec021/revisiones/`, fuera de git).
+- Lo que debe hacer, cómo se probó: `npx vitest run`, 91 archivos, 1182 aprobadas y 1 pendiente; `git diff HEAD -- docs/03-api/contrato.md` sale vacío después de la fusión, porque el contrato de `develop` y el de la rama son el mismo; la CI del PR corre el build y la suite.
+- Lo que no debe hacer, cómo se probó: ninguna entrada del registro se pierde ni se repite, y ninguna línea del archivo es un marcador de choque (un guion lo comprueba antes de escribir); fuera de este archivo y del índice, la fusión no cambia nada de la rama.
+- Correcciones: el «Quién» de la entrada de las 18:06 queda completado aquí, porque una entrada anterior no se reescribe. La regla de 13.2 dice en presente que «P4 lo muestra bajo el título de cada PI», y en `develop` eso solo es cierto cuando entre esta rama; hasta entonces, el «Punto actual» de `develop` dice que el Front no lee la clave. El índice de contratos queda al día en esta rama y llega a `develop` con ella.
+- Cómo se reporta: este registro y el PR #103.
+- Pendiente y siguiente paso: la revisión de Jefferson con Claudia en la vista previa del PR #103, y solo después el merge del #103, el humo de T266 y Production.
+
+### 2026-12-10 18:06 (Lima) · docs/021-contrato-13-2 · La sección 13.2 del contrato con qué mide cada PI
+- Quién: Claude Code (Opus 5.5), la sesión de la spec 021. La sesión de P8 halló la falla en la CI de `develop` del Back y propuso este PR chico.
+- Qué cambió: `docs/03-api/contrato.md` lleva la nota fechada de la spec 021, la fila 13 de las dos tablas con «qué mide el PI», el ejemplo 13.2 con `descripcion_pi` en sus tres indicadores y la regla de las claves con la clave nueva. Es el mismo texto del contrato del PR #103, línea por línea, así que el #103 no chocará en ese archivo. No cambia ninguna pantalla ni ningún archivo de `src/`.
+- Por qué: el PR #121 del Back (BR-MEJORA-26) entró a `develop` a las 17:49 y la CI del Back compara las claves de la ruta 13 con el ejemplo 13.2 del contrato del Front. Clona la rama del Front con el mismo nombre o, si no existe, `develop`, y el contrato de `develop` tenía 19 claves. La CI del push a `develop` del Back (corrida 48666294591) falló en 2 pruebas, «las claves no son las de la sección 13.2», y fallaría cualquier PR del Back. AD-324 del Back deja salir antes al Back porque el Front trata la clave como opcional, pero no previó que la CI del Back lee el contrato de `develop` del Front.
+- Lo que debe hacer, cómo se probó: `npm run build` y `npx tsc --noEmit -p .` sin errores; `npx vitest run`, 87 archivos, 1182 aprobadas y 1 pendiente en tres corridas seguidas. La primera corrida, justo después de `npm ci`, dio 1 falla que no se repitió, y su nombre no quedó guardado. La prueba que importa es la del Back: su CI sobre `develop` debe volver a dar las claves de 13.2 iguales a las de la ruta 13.
+- Lo que no debe hacer, cómo se probó: `git diff --stat` del PR muestra solo `docs/03-api/contrato.md` y este archivo, sin cambios en `src/`, `tests/` ni `e2e/`; el contrato es idéntico al de `feat/021-p4-tabla-y-pestanas` (`diff` sin salida).
+- Correcciones: el merge del PR #121 dejó en rojo `develop` del Back, error mío, de la sesión de la spec 021. Este PR lo arregla sin esperar la revisión del #103.
+- Cómo se reporta: este registro, el PR de `docs/021-contrato-13-2` y el aviso a la sesión de P8, que espera el verde para su PR #125 del Back.
+- Pendiente y siguiente paso: relanzar la CI de `develop` del Back y comprobar el verde; la revisión del PR #103 con Claudia sigue igual.
 
 ### 2026-12-10 17:29 (Lima) · feat/021-p4-tabla-y-pestanas · develop con la 0.11.0 en Production fusionado en la rama de la spec 021
 - Quién: Claude Code (Opus 5.5), sin subagentes; la fusión anterior, de las 17:27, la revisaron dos agentes.
@@ -66,6 +96,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: «Siguiente paso» ponía el humo con la API local antes del merge del #103, citaba T281 como un paso posterior a la revisión, cuando es la revisión, y no nombraba T280; queda en el orden de `tasks.md` del Back, como en la MEMORIA del Back.
 - Cómo se reporta: este registro y el PR #103.
 - Pendiente y siguiente paso: el PR #121 del Back entra a `develop` y la vista previa del #103 muestra qué mide cada PI; la revisión de Jefferson con Claudia, y solo después el merge del #103, el humo de T266 y Production.
+
 
 ### 2026-12-10 17:17 (Lima) · docs/0110-production · La 0.11.0 en Production
 - Quién: Claude Code (Opus 5.5), sesión de la leyenda de P8, sin subagentes.
