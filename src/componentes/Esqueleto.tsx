@@ -8,6 +8,12 @@
 // pinta los fondos con el del lienzo y la espera quedaría como marcos vacíos. El humo e2e/precarga.spec.ts mide a 375 y a 1100 px
 // la posición y el alto de las tarjetas de P2, P5 y P6, y en P7 el resumen, el encabezado del curso y la primera fila, porque el
 // bloque del R-17 y el número de filas de cada curso dependen de los datos.
+//
+// Arreglo del 2026-12-10 (hallazgo O2 de la spec 020). La tarjeta de P2 deja de partir el título, el paso 1, el paso 2 y lo que
+// falta en anchos distintos, y el esqueleto los partía todos juntos en 640 px, así que entre 393 y 639 px quedaba de 24 a 116 px
+// más alto. Ahora cada una de esas piezas toma su alto de su propio texto, invisible (`Reserva`), y P2 se mide además en cada
+// ancho de 360 a 640 px.
+import type { ReactNode } from "react";
 import { tarjeta } from "./estilos";
 
 export type FormaDelEsqueleto = "p2-profesor" | "p2-coordinacion" | "p5" | "p6" | "p7";
@@ -45,34 +51,95 @@ function Boton({ ancho, alto = "h-10", clase = "" }: { ancho: string; alto?: str
 }
 
 /**
- * P2. La tarjeta de una sección, con el camino de dos pasos y lo que falta para el profesor, y simple para la coordinación.
- * Por debajo de 640 px el nombre de la sección, el paso 2 y lo que falta parten su línea en la tarjeta real, así que el
- * esqueleto reserva esas líneas solo ahí (`sm:hidden`), medido en e2e/precarga.spec.ts a 375 y 1100 px.
+ * Un texto que el esqueleto reserva con el texto mismo, invisible y sin nodo de texto: `.esqueleto-texto` de src/index.css lo
+ * pone como contenido generado desde `data-texto`. Con la tipografía de la pieza real ocupa lo mismo que ella y parte en los
+ * mismos anchos, con cualquier fuente.
+ */
+function Texto({ texto, clase = "" }: { texto: string; clase?: string }) {
+  return <span data-texto={texto} className={`esqueleto-texto invisible ${clase}`} />;
+}
+
+/**
+ * Una pieza que toma su alto de un texto reservado y dibuja encima sus barras, recortadas a ese alto, así que muestra tantas
+ * filas como líneas ocupa la pieza real a ese ancho.
+ */
+function Reserva({ texto, children }: { texto: ReactNode; children: ReactNode }) {
+  return (
+    <div className="relative">
+      {texto}
+      <div className="absolute inset-0 overflow-hidden">{children}</div>
+    </div>
+  );
+}
+
+/**
+ * El esqueleto no conoce el rótulo de la sección (`etiquetaSeccion`), así que reserva el título con el de la tarjeta que mide
+ * e2e/precarga.spec.ts. Un rótulo más largo, como los de Ambiental, puede ocupar una línea más que este en algunos anchos.
+ */
+const TITULO_DE_MUESTRA = "5643 Química General, sección 701, 2026-1";
+
+/** El camino y lo que falta de una sección publicada en src/pantallas/MisSecciones.tsx, con «Hecho» y «Ahora». */
+const PASOS_DE_MUESTRA = [
+  { texto: "1. Subir el export de Blackboard", marca: "Hecho", actual: false },
+  { texto: "2. Revisar el resultado y descargar el R-17", marca: "Ahora", actual: true },
+] as const;
+const FALTA_DE_MUESTRA = "Revise el resultado de la carga para completar lo que falte y descargar el R-17.";
+
+/**
+ * Un paso del camino, con la fila de flex del paso real: la marca baja a otra fila cuando no cabe junto al texto, y el texto
+ * parte su línea cuando no cabe solo.
+ */
+function Paso({ texto, marca, actual, children }: { texto: string; marca: string; actual: boolean; children: ReactNode }) {
+  return (
+    <Reserva
+      texto={
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pl-8">
+          <Texto texto={texto} clase={actual ? "font-semibold" : ""} />
+          <Texto texto={marca} clase="rounded-full px-2 py-0.5 text-xs font-semibold" />
+        </div>
+      }
+    >
+      {children}
+    </Reserva>
+  );
+}
+
+/**
+ * P2. La tarjeta de una sección, con el camino de dos pasos y lo que falta para el profesor, y simple para la coordinación. El
+ * título, cada paso y lo que falta toman su alto de su propio texto (`Reserva`), y el PI del plan y el estado son una línea cada
+ * uno, como en la tarjeta medida desde 360 px. Medido en e2e/precarga.spec.ts a 375, 400, 480, 560, 639 y 1100 px y en cada
+ * ancho de 360 a 640 px.
  */
 function TarjetaDeSeccion({ conCamino }: { conCamino: boolean }) {
   return (
     <div data-caja className={tarjeta}>
-      <Linea alto="h-6" ancho="w-3/4" />
-      <Linea alto="h-6" ancho="w-1/2" clase="sm:hidden" />
+      <Reserva texto={<Texto texto={TITULO_DE_MUESTRA} clase="block font-titulo text-seccion font-semibold" />}>
+        <Linea alto="h-6" ancho="w-3/4" />
+        <Linea alto="h-6" ancho="w-1/2" />
+      </Reserva>
       <Linea alto="h-5" ancho="w-1/3" clase="mt-1" />
       <Linea alto="h-5" ancho="w-1/2" />
       {conCamino && (
-        <div data-reserva="camino" className="mt-4 space-y-4 border-t border-linea pt-4">
-          <div>
-            <Linea alto="h-6" ancho="w-1/2" />
-            <Linea alto="h-6" ancho="w-1/3" clase="sm:hidden" />
+        <div data-reserva="camino" className="mt-4 border-t border-linea pt-4">
+          <div className="pb-4">
+            <Paso {...PASOS_DE_MUESTRA[0]}>
+              <Linea alto="h-6" ancho="w-1/2" />
+              <Linea alto="h-6" ancho="w-1/3" />
+            </Paso>
           </div>
-          <div>
+          <Paso {...PASOS_DE_MUESTRA[1]}>
             <Linea alto="h-6" ancho="w-3/4" />
-            <Linea alto="h-6" ancho="w-1/2" clase="sm:hidden" />
-            <Linea alto="h-6" ancho="w-16" clase="sm:hidden" />
-          </div>
+            <Linea alto="h-6" ancho="w-1/2" />
+            <Linea alto="h-6" ancho="w-16" />
+          </Paso>
         </div>
       )}
       {conCamino && (
         <div data-reserva="falta" className="mt-4">
-          <Linea alto="h-5" ancho="w-full" />
-          <Linea alto="h-5" ancho="w-2/3" clase="sm:hidden" />
+          <Reserva texto={<Texto texto={FALTA_DE_MUESTRA} clase="block text-sm font-medium" />}>
+            <Linea alto="h-5" ancho="w-full" />
+            <Linea alto="h-5" ancho="w-2/3" />
+          </Reserva>
         </div>
       )}
       <div className="mt-3 flex flex-wrap gap-2">

@@ -2,6 +2,12 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [Sin publicar]
+
+### Corregido
+
+- El esqueleto de P2 «Mis secciones» del profesor reserva el mismo alto que la tarjeta también entre 391 y 639 px, donde quedaba hasta 116 px más alto, así que la página ya no salta al llegar las secciones (spec 019, US-195, y hallazgo O2 de la spec 020).
+
 ## [0.10.1] - 2026-12-10
 
 ### Corregido
