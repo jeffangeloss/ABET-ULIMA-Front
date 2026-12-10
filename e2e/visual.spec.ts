@@ -1,7 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 import { simularApi, type Cuenta } from "./api_simulada";
-import { competenciasAmb2026_2, PROFESOR_UNO } from "../tests/respuestas_competencias";
-import { PROFESOR_701 } from "../tests/respuestas_evolucion";
 
 // Escenarios @playwright de US-82 en specs/008-ciclo-quimica-industrial/aceptacion/sistema_visual.feature del Back
 // (T048). Cada prueba lleva el título del escenario, y el esquema suma la pantalla de su fila de Ejemplos. La API es la
@@ -82,29 +80,26 @@ async function abrir(page: Page, pantalla: Pantalla) {
     return api;
   }
   if (pantalla === "P8") {
-    // Spec 009, T032. La coordinación llega a P7 y abre P8 desde el menú.
+    // Spec 011, enmienda del 2026-12-09. La coordinación llega a P7 y abre P8, que lee la ruta 28 una sola vez.
     await expect(titulo("Avance del registro del curso")).toBeVisible();
     await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Resumen del curso" }).click();
     await expect(titulo("Resumen del curso")).toBeVisible();
-    await expect(page.getByText("23 de 33 alumnos en el nivel esperado o superior (69,7 %)")).toBeVisible();
-    await expect(page.getByRole("table", { name: "Secciones del PI 6.1" }).getByRole("row")).toHaveCount(5);
+    await expect(page.getByRole("group", { name: "Tablero de Resumen Curso" })).toBeVisible();
+    await expect(page.getByRole("figure")).toHaveCount(6);
     return api;
   }
   if (pantalla === "P9") {
-    // Spec 011, T044. La coordinación del curso llega a P7 y abre P9 desde el menú, con 5643 y sus tres periodos.
     await expect(titulo("Avance del registro del curso")).toBeVisible();
-    await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Evolución del curso" }).click();
-    await expect(titulo("Evolución del curso")).toBeVisible();
-    await expect(page.getByRole("heading", { level: 2, name: "PI 6.1 del SO 6" })).toBeVisible();
-    await expect(page.getByRole("heading", { level: 3 })).toHaveText(["2026-1", "2025-2", "2025-1"]);
+    await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Histórico por profesor" }).click();
+    await expect(titulo("Histórico por profesor")).toBeVisible();
+    await expect(page.getByRole("figure")).toHaveCount(2);
     return api;
   }
   if (pantalla === "P10") {
-    // Spec 011, T044. El Director de Ambiental abre P10 desde el menú, con AMB en 2026-2.
-    await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Competencias por estadío" }).click();
-    await expect(titulo("Competencias por estadío")).toBeVisible();
-    await expect(page.getByRole("region", { name: "Matriz de competencias" })).toBeVisible();
-    await expect(page.getByRole("button", { name: /^Ver el detalle de G4 en REFUERZO/ })).toBeVisible();
+    // El Director de Ambiental abre P10 desde el menú.
+    await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Competencias por nivel" }).click();
+    await expect(titulo("Competencias por nivel")).toBeVisible();
+    await expect(page.getByRole("figure")).toHaveCount(4);
     return api;
   }
   await expect(titulo("Mis secciones")).toBeVisible();
@@ -273,278 +268,93 @@ test.describe("US-82 · Uso a 375 px y con teclado", () => {
     }
   });
 
-  // Escenario @playwright de US-92 en pantalla_resumen_del_curso.feature de la spec 009 (T032).
-  test("P8 a 375 px no se desplaza a lo ancho y se recorre con teclado", async ({ page }) => {
+  // Escenario @playwright de US-181 en tablero_resumen_curso.feature de la spec 011 (enmienda del 2026-12-09).
+  test("P8 apila sus visuales a 375 px sin desplazar la página de lado", async ({ page }) => {
     for (const ancho of ANCHOS) {
       await page.setViewportSize({ width: ancho, height: ALTO });
       const api = await abrir(page, "P8");
       await sinDesplazamientoLateral(page);
       await controlesDe24(page);
-
-      // Cada barra es un dibujo oculto al lector de pantalla, y su cifra está escrita en la fila o en la leyenda.
-      const barras = await page.evaluate(() =>
-        [...document.querySelectorAll<HTMLElement>("[data-barra]")].map((b) => ({
-          tipo: b.dataset.barra,
-          oculta: b.getAttribute("aria-hidden") === "true",
-        })),
+      const cajas = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>(".tablero-caja")].map((c) => {
+          const r = c.getBoundingClientRect();
+          return { izquierda: r.left, derecha: r.right, arriba: r.top, abajo: r.bottom };
+        }),
       );
-      expect(barras.map((b) => b.tipo)).toEqual(["curso", "seccion", "seccion", "seccion"]);
-      expect(barras.every((b) => b.oculta)).toBe(true);
-      const tabla = page.getByRole("table", { name: "Secciones del PI 6.1" });
-      await expect(tabla.getByRole("row").nth(1)).toContainText("70,0 % (7 de 10)");
-      await expect(tabla.getByRole("row").nth(4)).toContainText("Sin carga publicada");
-      await expect(page.getByText("Nivel esperado o superior, 23 alumnos, 69,7 %")).toBeVisible();
-      await expect(page.getByText("Debajo del nivel esperado, 10 alumnos, 30,3 %")).toBeVisible();
-
-      // El foco recorre la cabecera, el menú con «Evolución del curso» (spec 011), el periodo, el enlace a P9, el botón del R-18 (spec 016) y la tabla en orden, y la tabla se desplaza con las flechas si lo necesita.
-      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-      await page.mouse.click(1, 1);
-      const recorrido: string[] = [];
-      for (let i = 0; i < 12; i++) {
-        await page.keyboard.press("Tab");
-        const actual = await enfocado(page);
-        if (actual === null || recorrido.includes(actual.control)) break;
-        expect(actual.anillo, `anillo de foco en ${actual.control}`).toBe(true);
-        recorrido.push(actual.control);
+      expect(cajas.length).toBeGreaterThan(5);
+      if (ancho === 375) {
+        // En una columna: todas las cajas empiezan en el mismo borde izquierdo, caben en la ventana y no se montan unas sobre otras.
+        for (const c of cajas) {
+          expect(c.izquierda).toBeCloseTo(cajas[0].izquierda, 0);
+          expect(c.derecha).toBeLessThanOrEqual(ancho);
+        }
+        for (let i = 1; i < cajas.length; i++) expect(cajas[i].arriba).toBeGreaterThanOrEqual(cajas[i - 1].abajo - 1);
       }
-      // La región de la tabla es el último foco, y su nombre accesible es el texto de la tabla, que empieza por «Sección».
-      expect(recorrido.at(-1)).toMatch(/^div: Sección/);
-      expect(recorrido.slice(0, -1)).toEqual([
-        "button: Salir",
-        "button: Avance del registro del curso",
-        "button: Resumen del curso",
-        "button: Evolución del curso",
-        "button: Secciones del curso",
-        "button: Cargas",
-        "button: Ver los logros por SO del curso",
-        "select: Periodo",
-        "button: Ver la evolución del curso",
-        "button: Descargar el R-18 del curso (propuesta)",
-      ]);
-      expect(await tabla.getByRole("rowheader").allTextContents()).toEqual(["701", "702", "703", "704"]);
+      // La tabla de secciones se desplaza dentro de su región, con foco de teclado, y no la página.
+      const region = page.getByRole("region", { name: "Secciones", exact: true });
+      await expect(region).toHaveAttribute("tabindex", "0");
+      if (ancho === 375) {
+        // A 375 px la tabla y el gráfico de columnas son más anchos que su región: se desplazan dentro de ella, con foco de teclado, y la
+        // página no (sinDesplazamientoLateral ya lo comprobó). Sin su ancho mínimo las columnas se aplastarían y esto no se cumpliría.
+        const columnas = page.getByRole("region", { name: "Promedio de CALIFICACIÓN por PROFESOR y PI, desplazable", exact: true });
+        for (const desplazable of [region, columnas]) {
+          await expect(desplazable).toHaveAttribute("tabindex", "0");
+          const { contenido, visible } = await desplazable.evaluate((el) => ({ contenido: el.scrollWidth, visible: el.clientWidth }));
+          expect(contenido, "ancho del contenido de la región").toBeGreaterThan(visible);
+        }
+      }
       expect(api.sinRespuesta).toEqual([]);
       await page.unrouteAll({ behavior: "ignoreErrors" });
     }
   });
 
-  // Escenario @playwright de US-101 en pantalla_evolucion_del_curso.feature de la spec 011 (T044).
-  test("P9 a 375 px no se desplaza a lo ancho y se recorre con teclado", async ({ page }) => {
+  test("P8 se recorre con el teclado y cada tablero deja ver su anillo de foco", async ({ page }) => {
+    await page.setViewportSize({ width: ANCHOS[0], height: ALTO });
+    const api = await abrir(page, "P8");
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await page.mouse.click(1, 1);
+    const recorrido: string[] = [];
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.press("Tab");
+      const actual = await enfocado(page);
+      if (actual === null || recorrido.includes(actual.control)) break;
+      expect(actual.anillo, `anillo de foco en ${actual.control}`).toBe(true);
+      recorrido.push(actual.control);
+    }
+    expect(recorrido.slice(0, 8)).toEqual([
+      "button: Salir",
+      "button: Avance del registro del curso",
+      "button: Resumen del curso",
+      "button: Histórico por profesor",
+      "button: Secciones del curso",
+      "button: Cargas",
+      "button: Ver los logros por SO del curso",
+      "select: Periodo",
+    ]);
+    expect(api.sinRespuesta).toEqual([]);
+  });
+
+  // Escenario @playwright de US-182 en tablero_historico_por_profesor.feature de la spec 011.
+  test("P9 a 375 px apila sus segmentadores y sus dos gráficos sin desplazar la página", async ({ page }) => {
     for (const ancho of ANCHOS) {
       await page.setViewportSize({ width: ancho, height: ALTO });
       const api = await abrir(page, "P9");
       await sinDesplazamientoLateral(page);
       await controlesDe24(page);
-
-      // Cada barra y cada punto es un dibujo oculto al lector de pantalla, y su cifra está escrita en el propio gráfico.
-      const graficos = await page.evaluate(() =>
-        [...document.querySelectorAll<SVGElement>("figure svg")].map((svg) => ({
-          oculto: svg.getAttribute("aria-hidden") === "true",
-          marcas: svg.querySelectorAll("[data-serie], [data-punto]").length,
-          cifras: [...svg.querySelectorAll("[data-valor]")].map((t) => t.textContent?.trim() ?? ""),
-        })),
-      );
-      expect(graficos).toHaveLength(2);
-      expect(graficos.every((g) => g.oculto)).toBe(true);
-      expect(graficos.map((g) => g.cifras)).toEqual([
-        ["3,07", "2,75", "2,70"],
-        ["12", "3", "8", "4", "6", "4"],
-      ]);
-      expect(graficos[1].marcas).toBe(6);
-      await expect(page.getByText("2026-1, 12 aprobados y 3 desaprobados")).toBeAttached();
-      await expect(page.getByText("12 de 15 alumnos en el nivel esperado o superior (80,0 %)")).toBeVisible();
-
-      // El foco recorre la cabecera, el menú, el periodo, el filtro «Profesor» y el resumen de cada periodo, en ese orden.
-      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-      await page.mouse.click(1, 1);
-      const recorrido: string[] = [];
-      for (let i = 0; i < 16; i++) {
-        await page.keyboard.press("Tab");
-        const actual = await enfocado(page);
-        if (actual === null || recorrido.includes(actual.control)) break;
-        expect(actual.anillo, `anillo de foco en ${actual.control}`).toBe(true);
-        recorrido.push(actual.control);
-        if (actual.control === "summary: Secciones de 2025-1 (2)") break;
-      }
-      expect(recorrido.slice(recorrido.indexOf("select: Periodo"))).toEqual([
-        "select: Periodo",
-        "select: Profesor",
-        "summary: Secciones de 2026-1 (4)",
-        "summary: Secciones de 2025-2 (3)",
-        "summary: Secciones de 2025-1 (2)",
-      ]);
-
-      // Con el teclado se abre el último periodo y su tabla, que se desplaza dentro de su región y no la página.
-      await page.keyboard.press("Enter");
-      const tabla = page.getByRole("region", { name: "Secciones de 2025-1 del PI 6.1" });
-      await expect(tabla).toBeVisible();
-      await expect(tabla).toHaveAttribute("tabindex", "0");
-      expect(await tabla.evaluate((el) => getComputedStyle(el).overflowX)).toBe("auto");
-      // Cada periodo se abre con su resumen y la página sigue sin desplazarse de lado, con las tres tablas a la vista.
-      for (const resumen of ["Secciones de 2026-1 (4)", "Secciones de 2025-2 (3)"]) await page.getByText(resumen, { exact: true }).click();
-      await expect(page.getByRole("region", { name: /^Secciones de .* del PI 6\.1$/ })).toHaveCount(3);
-      await expect(page.getByRole("region", { name: "Secciones de 2026-1 del PI 6.1" }).getByRole("row").nth(4)).toContainText("Sin carga publicada");
-      await sinDesplazamientoLateral(page);
-      await controlesDe24(page);
+      await expect(page.getByRole("figure").first()).toBeVisible();
       expect(api.sinRespuesta).toEqual([]);
       await page.unrouteAll({ behavior: "ignoreErrors" });
     }
   });
 
-  test("El filtro «Profesor» de P9 conserva el foco y no desplaza la página a 375 px", async ({ page }) => {
-    await page.setViewportSize({ width: ANCHOS[0], height: ALTO });
-    const api = await abrir(page, "P9");
-    const filtro = page.getByRole("combobox", { name: "Profesor" });
-    await filtro.focus();
-    await filtro.selectOption(PROFESOR_701);
-    await expect(page.getByText(`Cifras actualizadas para ${PROFESOR_701}.`, { exact: true })).toBeAttached();
-    await expect(page.getByRole("heading", { level: 3 })).toHaveText(["2025-2"]);
-    await expect(page.getByText("3 de 4 alumnos en el nivel esperado o superior (75,0 %)")).toBeVisible();
-    await expect(filtro).toBeFocused();
-    await sinDesplazamientoLateral(page);
-    await controlesDe24(page);
-    await filtro.selectOption("");
-    await expect(page.getByRole("heading", { level: 3 })).toHaveText(["2026-1", "2025-2", "2025-1"]);
-    await expect(filtro).toBeFocused();
-    expect(api.pedidas.filter((p) => p.startsWith("GET /api/resumen-curso/evolucion"))).toEqual([
-      "GET /api/resumen-curso/evolucion?asignatura=5643",
-      `GET /api/resumen-curso/evolucion?asignatura=5643&profesor=${encodeURIComponent(PROFESOR_701).replace(/%20/g, "+")}`,
-      "GET /api/resumen-curso/evolucion?asignatura=5643",
-    ]);
-    expect(api.sinRespuesta).toEqual([]);
-  });
-
-  // Escenario @playwright de US-103 en pantalla_competencias.feature de la spec 011 (T044).
-  test("P10 a 375 px desplaza la matriz y el detalle dentro de sus regiones y se recorre con teclado", async ({ page }) => {
+  // Escenario @playwright de US-183 en tablero_competencias_por_nivel.feature de la spec 011.
+  test("P10 a 375 px apila sus visuales y la tabla se desplaza dentro de su región", async ({ page }) => {
     for (const ancho of ANCHOS) {
       await page.setViewportSize({ width: ancho, height: ALTO });
       const api = await abrir(page, "P10");
       await sinDesplazamientoLateral(page);
       await controlesDe24(page);
-
-      // La matriz va en su región, que a 375 px es más angosta que su tabla, y cada celda con medición escribe su cifra.
-      const matriz = page.getByRole("region", { name: "Matriz de competencias" });
-      await expect(matriz).toHaveAttribute("tabindex", "0");
-      expect(await matriz.evaluate((el) => getComputedStyle(el).overflowX)).toBe("auto");
-      const medidas = await matriz.evaluate((el) => ({ contenido: el.scrollWidth, visible: el.clientWidth, derecha: el.getBoundingClientRect().right }));
-      expect(medidas.derecha).toBeLessThanOrEqual(ancho);
-      if (ancho === ANCHOS[0]) expect(medidas.contenido).toBeGreaterThan(medidas.visible);
-      // A 1100 px la matriz de tres estadíos cabe en la columna y ninguna celda de LOGRADO queda cortada.
-      else expect(medidas.contenido).toBeLessThanOrEqual(medidas.visible);
-      const g4 = matriz.getByRole("row").filter({ has: page.getByRole("rowheader", { name: /^G4 · SO 5 · PI 5\.1, 5\.2 y 5\.3/ }) });
-      await expect(g4.getByRole("cell").nth(0)).toContainText("3 de 5 mediciones en el nivel esperado o superior (60,0 %)");
-      await expect(g4.getByRole("cell").nth(1)).toContainText("12 de 15 mediciones en el nivel esperado o superior (80,0 %)");
-      await expect(g4.getByRole("cell").nth(2)).toContainText("9 de 10 mediciones en el nivel esperado o superior (90,0 %)");
-      await expect(page.getByText(/alumnos/)).toHaveCount(0);
-
-      // El foco llega al filtro «Profesor» y a la matriz, y la flecha desplaza la región sin mover la página.
-      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-      await page.mouse.click(1, 1);
-      const recorrido: string[] = [];
-      for (let i = 0; i < 40; i++) {
-        await page.keyboard.press("Tab");
-        const actual = await enfocado(page);
-        if (actual === null || recorrido.includes(actual.control)) break;
-        expect(actual.anillo, `anillo de foco en ${actual.control}`).toBe(true);
-        recorrido.push(actual.control);
-        if (actual.control.startsWith("div: ")) break;
-      }
-      expect(recorrido.slice(recorrido.indexOf("select: Periodo"))).toEqual(["select: Periodo", "select: Profesor", expect.stringMatching(/^div: /)]);
-      await matriz.evaluate((el) => {
-        el.scrollLeft = 0;
-      });
-      await expect(async () => {
-        await expect(matriz).toBeFocused();
-        await page.keyboard.press("ArrowRight");
-        if (ancho === ANCHOS[0]) expect(await matriz.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
-      }).toPass({ timeout: 10_000 });
-      expect(await page.evaluate(() => window.scrollX)).toBe(0);
-
-      // El detalle de G4 en REFUERZO escribe sus cifras y su tabla se desplaza dentro de su región.
-      await page.getByRole("button", { name: /^Ver el detalle de G4 en REFUERZO/ }).click();
-      const detalle = page.getByRole("heading", { level: 3, name: "G4 en REFUERZO, 2026-2" });
-      await expect(detalle).toBeFocused();
-      await expect(page.getByText("12 de 15 mediciones en el nivel esperado o superior (80,0 %)", { exact: true })).toHaveCount(2);
-      const tabla = page.getByRole("region", { name: "Secciones de G4 en REFUERZO" });
-      await expect(tabla).toBeVisible();
-      await expect(tabla.getByRole("row")).toHaveCount(7);
-      expect(await tabla.evaluate((el) => getComputedStyle(el).overflowX)).toBe("auto");
-      const mt = await tabla.evaluate((el) => ({ contenido: el.scrollWidth, visible: el.clientWidth, derecha: el.getBoundingClientRect().right }));
-      expect(mt.derecha).toBeLessThanOrEqual(ancho);
-      if (ancho === ANCHOS[0]) expect(mt.contenido).toBeGreaterThan(mt.visible);
-      // Hallazgo 7 de la revisión: a 1100 px la tabla de 7 columnas se ve entera, con «Porcentaje» y «Estado», sin desplazarse.
-      else expect(mt.contenido, "la tabla del detalle cabe sin desplazarse a 1100 px").toBeLessThanOrEqual(mt.visible);
-      await sinDesplazamientoLateral(page);
-      await controlesDe24(page);
-      expect(api.sinRespuesta).toEqual([]);
-      await page.unrouteAll({ behavior: "ignoreErrors" });
-    }
-  });
-
-  test("Un nombre de profesor válido de 120 letras sin espacios no desborda la tabla del detalle de P10", async ({ page }) => {
-    const largo = "Z".repeat(120);
-    for (const ancho of ANCHOS) {
-      await page.setViewportSize({ width: ancho, height: ALTO });
-      const api = await simularApi(page, "director_ambiental");
-      // La ruta 24 con el nombre largo en las secciones de G4 en REFUERZO. Esta ruta se registra después y gana a la simulada.
-      await page.route((url) => url.pathname === "/api/resumen-carrera/competencias", (ruta) =>
-        ruta.fulfill({
-          json: {
-            ...competenciasAmb2026_2,
-            competencias: competenciasAmb2026_2.competencias.map((c) => ({
-              ...c,
-              estadios: c.estadios.map((e) => ({
-                ...e,
-                asignaturas: e.asignaturas.map((a) => ({ ...a, secciones: a.secciones.map((x) => ({ ...x, profesores: x.profesores.length > 0 ? [largo] : [] })) })),
-              })),
-            })),
-          },
-        }),
-      );
-      await page.goto("/");
-      await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Competencias por estadío" }).click();
-      await page.getByRole("button", { name: /^Ver el detalle de G4 en REFUERZO/ }).click();
-      const tabla = page.getByRole("region", { name: "Secciones de G4 en REFUERZO" });
-      await expect(tabla.getByText(largo)).toBeVisible();
-      const m = await tabla.evaluate((el) => ({ contenido: el.scrollWidth, visible: el.clientWidth }));
-      // Hallazgo 7, segunda vuelta: la palabra se corta en vez de ensanchar la tabla a 1100 px, y a 375 px la región sigue desplazándose.
-      if (ancho === ANCHOS[0]) expect(m.contenido).toBeGreaterThan(m.visible);
-      else expect(m.contenido, "la tabla con el nombre largo cabe sin desplazarse a 1100 px").toBeLessThanOrEqual(m.visible);
-      await sinDesplazamientoLateral(page);
-      expect(api.sinRespuesta).toEqual([]);
-      await page.unrouteAll({ behavior: "ignoreErrors" });
-    }
-  });
-
-  test("La evolución de una competencia y el filtro «Profesor» de P10 no desplazan la página a 375 px", async ({ page }) => {
-    for (const ancho of ANCHOS) {
-      await page.setViewportSize({ width: ancho, height: ALTO });
-      const api = await abrir(page, "P10");
-      const filtro = page.getByRole("combobox", { name: "Profesor" });
-      await page.getByRole("combobox", { name: "Competencia" }).selectOption("G4");
-      const valores = page.getByRole("region", { name: "Valores por periodo de G4" });
-      await expect(valores).toBeVisible();
-      await expect(valores.getByRole("rowheader")).toHaveText(["2024-2", "2026-2"]);
-      expect(await valores.evaluate((el) => getComputedStyle(el).overflowX)).toBe("auto");
-      // Los gráficos son dibujos ocultos al lector de pantalla y cada barra al 100 % escribe su cifra en HTML.
-      expect(await page.evaluate(() => [...document.querySelectorAll("figure svg")].every((svg) => svg.getAttribute("aria-hidden") === "true"))).toBe(true);
-      await expect(page.getByText("12 logradas (80,0 %) y 3 desaprobadas (20,0 %) de 15 mediciones")).toBeVisible();
-      await sinDesplazamientoLateral(page);
-      await controlesDe24(page);
-
-      // Un filtro cambia las dos rutas con el mismo profesor, deja el foco en el selector y anuncia el cambio una sola vez.
-      await filtro.focus();
-      await filtro.selectOption(PROFESOR_UNO);
-      await expect(page.getByText(`Cifras actualizadas para ${PROFESOR_UNO}.`, { exact: true })).toBeAttached();
-      await expect(valores.getByRole("rowheader")).toHaveText(["2026-2"]);
-      await expect(filtro).toBeFocused();
-      await expect(page.getByText("4 de 5 mediciones en el nivel esperado o superior (80,0 %)").first()).toBeVisible();
-      await sinDesplazamientoLateral(page);
-      await controlesDe24(page);
-      const nombre = encodeURIComponent(PROFESOR_UNO).replace(/%20/g, "+");
-      expect(api.pedidas.filter((p) => p.includes(`profesor=${nombre}`))).toEqual([
-        `GET /api/resumen-carrera/competencias?periodo=2026-2&profesor=${nombre}`,
-        `GET /api/resumen-carrera/competencias/evolucion?competencia=G4&profesor=${nombre}`,
-      ]);
+      await expect(page.getByRole("region", { name: "Secciones", exact: true })).toHaveAttribute("tabindex", "0");
       expect(api.sinRespuesta).toEqual([]);
       await page.unrouteAll({ behavior: "ignoreErrors" });
     }
@@ -571,5 +381,136 @@ test.describe("US-82 · Uso a 375 px y con teclado", () => {
       expect(api.sinRespuesta).toEqual([]);
       await page.unrouteAll({ behavior: "ignoreErrors" });
     }
+  });
+});
+
+// Spec 011, enmienda del 2026-12-09. El dibujo de los gráficos del tablero en pantallas de portátil y en colores forzados.
+test.describe("Spec 011 · Dibujo del tablero", () => {
+  const ANCHOS_DE_PORTATIL = [1280, 1440] as const;
+
+  test("P10 a 1280 y 1440 px dibuja la barra de aprobados con alto mayor que 0 dentro de su SVG y a la vista", async ({ page }) => {
+    for (const ancho of ANCHOS_DE_PORTATIL) {
+      await page.setViewportSize({ width: ancho, height: 900 });
+      const api = await abrir(page, "P10");
+      const barra = page.getByRole("figure", { name: /^Alumnos Aprobados y Alumnos Desaprobados/ });
+      const medidas = await barra.evaluate((figura) => {
+        const rect = figura.querySelector<SVGRectElement>('rect[data-serie="aprobados"]')!;
+        const svg = rect.ownerSVGElement!;
+        // La caja de P10 mide unos 9 px de región a 1280 px: la barra se alcanza desplazando la región, que es lo que hace el teclado y la rueda.
+        rect.scrollIntoView({ block: "nearest" });
+        const region = svg.closest<HTMLElement>('[role="region"]')!.getBoundingClientRect();
+        const caja = rect.getBoundingClientRect();
+        return {
+          y: rect.y.baseVal.value,
+          alto: rect.height.baseVal.value,
+          altoDelSvg: svg.height.baseVal.value,
+          visible: Math.min(caja.bottom, region.bottom) - Math.max(caja.top, region.top),
+        };
+      });
+      expect(medidas.alto, `alto de la barra a ${ancho} px`).toBeGreaterThan(0);
+      expect(medidas.y, `y de la barra a ${ancho} px`).toBeGreaterThanOrEqual(0);
+      expect(medidas.y + medidas.alto, `fin de la barra a ${ancho} px`).toBeLessThanOrEqual(medidas.altoDelSvg);
+      // Y, al desplazar la región hasta ella, se ven al menos 6 de sus 8 px (a 1280 px la región mide unos 8 px).
+      expect(medidas.visible, `px visibles de la barra a ${ancho} px`).toBeGreaterThanOrEqual(6);
+      await sinDesplazamientoLateral(page);
+      expect(api.sinRespuesta).toEqual([]);
+      await page.unrouteAll({ behavior: "ignoreErrors" });
+    }
+  });
+
+  test("P8 dibuja cada rótulo de la torta entero a 375, 1280 y 1440 px", async ({ page }) => {
+    for (const ancho of [375, ...ANCHOS_DE_PORTATIL, 1920]) {
+      await page.setViewportSize({ width: ancho, height: ancho === 1920 ? 1080 : ALTO });
+      const api = await abrir(page, "P8");
+      const torta = page.getByRole("figure", { name: /^Secciones Aprobadas y Secciones No Aprobadas/ });
+      const { rotulos, region, tajadas } = await torta.evaluate((figura) => {
+        const svg = figura.querySelector<SVGSVGElement>("svg[role=img]")!;
+        const ancho = svg.width.baseVal.value;
+        const caja = svg.closest<HTMLElement>('[role="region"]')!.getBoundingClientRect();
+        return {
+          rotulos: [...svg.querySelectorAll("text")].map((t) => {
+            const c = t.getBBox();
+            return { texto: t.textContent, izquierda: c.x, derecha: c.x + c.width, ancho };
+          }),
+          region: { arriba: caja.top, abajo: caja.bottom, izquierda: caja.left, derecha: caja.right },
+          tajadas: [...svg.querySelectorAll("[data-serie]")].map((el) => {
+            const r = el.getBoundingClientRect();
+            return { serie: el.getAttribute("data-serie"), arriba: r.top, abajo: r.bottom, izquierda: r.left, derecha: r.right };
+          }),
+        };
+      });
+      expect(rotulos.length, `rótulos de la torta a ${ancho} px`).toBeGreaterThan(0);
+      for (const r of rotulos) {
+        expect(r.izquierda, `«${r.texto}» a ${ancho} px`).toBeGreaterThanOrEqual(0);
+        expect(r.derecha, `«${r.texto}» a ${ancho} px`).toBeLessThanOrEqual(r.ancho);
+      }
+      // La torta se ve: su región tiene alto y cada tajada cae entera dentro de ella. Con la leyenda al lado, un contenedor que centraba
+      // a sus hijos dejaba la región en 0 px y la torta recortada, aunque sus rótulos midieran bien dentro del SVG.
+      expect(region.abajo - region.arriba, `alto de la región de la torta a ${ancho} px`).toBeGreaterThan(100);
+      expect(tajadas.length, `tajadas a ${ancho} px`).toBeGreaterThan(0);
+      for (const t of tajadas) {
+        expect(t.abajo - t.arriba, `alto de «${t.serie}» a ${ancho} px`).toBeGreaterThan(10);
+        expect(t.arriba, `«${t.serie}» a ${ancho} px`).toBeGreaterThanOrEqual(region.arriba - 1);
+        expect(t.abajo, `«${t.serie}» a ${ancho} px`).toBeLessThanOrEqual(region.abajo + 1);
+        expect(t.izquierda, `«${t.serie}» a ${ancho} px`).toBeGreaterThanOrEqual(region.izquierda - 1);
+        expect(t.derecha, `«${t.serie}» a ${ancho} px`).toBeLessThanOrEqual(region.derecha + 1);
+      }
+      expect(api.sinRespuesta).toEqual([]);
+      await page.unrouteAll({ behavior: "ignoreErrors" });
+    }
+  });
+
+  test("En el lienzo fijo ningún segmentador pisa a otro y los mosaicos siguen la rejilla del segmentador de botones", async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    for (const pantalla of ["P8", "P9", "P10"] as const) {
+      const api = await abrir(page, pantalla);
+      const { cajas, rejillas } = await page.evaluate(() => ({
+        cajas: [...document.querySelectorAll<HTMLElement>('.tablero-caja[data-tipo="segmentador"]')].map((el) => {
+          const r = el.getBoundingClientRect();
+          return { nombre: el.querySelector("[data-segmentador]")?.getAttribute("data-segmentador") ?? "", r: { x: r.left, y: r.top, w: r.width, h: r.height } };
+        }),
+        rejillas: [...document.querySelectorAll<HTMLElement>(".tablero-mosaicos")].map((el) => {
+          const botones = [...el.querySelectorAll("button")].map((b) => b.getBoundingClientRect());
+          const primeraFila = botones.filter((b) => Math.abs(b.top - botones[0].top) < 1);
+          return {
+            nombre: el.closest("[data-segmentador]")?.getAttribute("data-segmentador") ?? "",
+            valores: botones.length,
+            columnas: Number(el.dataset.columnas),
+            enLaPrimeraFila: primeraFila.length,
+            alto: botones[0]?.height ?? 0,
+          };
+        }),
+      }));
+      expect(cajas.length, `segmentadores de ${pantalla}`).toBeGreaterThan(2);
+      // Dos cajas se pisan si comparten más de 1 px de alto y de ancho: el .pbix trae dos que se pisaban (CURSO sobre PI en P8 y
+      // AÑO, CICLO sobre CURSO en P9), y con más valores que en las capturas una tapaba el título de la otra.
+      for (const [i, a] of cajas.entries()) {
+        for (const b of cajas.slice(i + 1)) {
+          const ancho = Math.min(a.r.x + a.r.w, b.r.x + b.r.w) - Math.max(a.r.x, b.r.x);
+          const alto = Math.min(a.r.y + a.r.h, b.r.y + b.r.h) - Math.max(a.r.y, b.r.y);
+          expect(ancho > 1 && alto > 1, `${pantalla}: «${a.nombre}» pisa a «${b.nombre}»`).toBe(false);
+        }
+      }
+      // Tantas columnas como valores, hasta 3, y cada mosaico con 24 px de alto o más.
+      for (const r of rejillas.filter((x) => x.valores > 0)) {
+        expect(r.columnas, `${pantalla}: columnas de «${r.nombre}»`).toBe(Math.min(r.valores, 3));
+        expect(r.enLaPrimeraFila, `${pantalla}: mosaicos en la primera fila de «${r.nombre}»`).toBe(r.columnas);
+        expect(r.alto, `${pantalla}: alto de un mosaico de «${r.nombre}»`).toBeGreaterThanOrEqual(24);
+      }
+      expect(api.sinRespuesta).toEqual([]);
+      await page.unrouteAll({ behavior: "ignoreErrors" });
+    }
+  });
+
+  test("Con colores forzados el tramo de la serie uno de P10 se dibuja con un contorno de 1 px, y sin ellos no", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const api = await abrir(page, "P10");
+    const tramo = page.getByRole("figure", { name: /^Secciones Aprobadas y Secciones No Aprobadas/ }).locator('rect[data-serie="a"]').first();
+    await expect(tramo).toBeVisible();
+    const anchoDelTrazo = () => tramo.evaluate((el) => getComputedStyle(el).strokeWidth);
+    expect(await anchoDelTrazo()).toBe("0px");
+    await page.emulateMedia({ forcedColors: "active" });
+    await expect.poll(anchoDelTrazo).toBe("1px");
+    expect(api.sinRespuesta).toEqual([]);
   });
 });

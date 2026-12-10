@@ -21,15 +21,8 @@
   --color-foco: #1a5fd0;
   --color-ocre: #b26a00;
   --color-marca: #ff5117;
-  /* El color de los datos en la barra del logro de P4, igual al tramo del curso de P8 (J-92). Nunca es acción. */
+  /* El color de los datos en la barra del logro de P4 (J-92). Nunca es acción. */
   --color-dato: #1e3a8a;
-  /*
-   * Spec 011, FR-011. Los dos extremos de la escala de coral a verde menta de la tabla por rango de P9 y P10. Son la única
-   * excepción a «sin colores nuevos» del MASTER.md (design-system/abet-ulima/pages/p9-evolucion.md, sección 3.1). Encima va
-   * solo el texto en tinta, y las posiciones intermedias salen de color-mix en oklab en el estilo del componente, con pendiente-fondo como neutro del centro, sin escribir otro hexadecimal.
-   */
-  --color-rango-bajo: #f4a68c;
-  --color-rango-alto: #8fcfc6;
 
   --color-ahora-texto: #6e3f00;
   --color-ahora-fondo: #fdf1dc;
@@ -51,7 +44,50 @@
   --color-confirmacion-borde: #2f7d4a;
   --color-espera-fondo: #f4f4f4;
 
+  /*
+   * Spec 011, enmienda del 2026-12-09, AD-243. Los tokens del lienzo de P8, P9 y P10, del tema Frontier del tablero de Power BI.
+   * Solo se usan dentro del lienzo (design-system/abet-ulima/pages/tableros.md, sección 2). Sus pares viven en estilos.ts.
+   */
+  --color-tablero-fondo: #f9f7f2;
+  --color-tablero-marco: #edece8;
+  --color-tablero-tinta: #252423;
+  --color-tablero-tinta-suave: #605e5c;
+  --color-tablero-serie-1: #426871;
+  --color-tablero-serie-2: #d2b04c;
+  --color-tablero-serie-2-borde: #8c6d1f;
+  /*
+   * Las series de la tres a la doce, en el orden de dataColors del tema Frontier del .pbix. Las que quedan bajo 3 a 1 contra el
+   * fondo (la dos, la cinco y de la siete a la doce) llevan un borde de 1 px de su mismo tono más hondo, que llega a 3 a 1 o más.
+   */
+  --color-tablero-serie-3: #a3623a;
+  --color-tablero-serie-4: #c25a3d;
+  --color-tablero-serie-5: #c39b6a;
+  --color-tablero-serie-5-borde: #8a6535;
+  --color-tablero-serie-6: #016e51;
+  --color-tablero-serie-7: #998f85;
+  --color-tablero-serie-7-borde: #7d7468;
+  --color-tablero-serie-8: #ffa500;
+  --color-tablero-serie-8-borde: #a66500;
+  --color-tablero-serie-9: #87acb6;
+  --color-tablero-serie-9-borde: #4f7a86;
+  --color-tablero-serie-10: #b8a901;
+  --color-tablero-serie-10-borde: #7a7100;
+  --color-tablero-serie-11: #fdb15d;
+  --color-tablero-serie-11-borde: #a8651a;
+  --color-tablero-serie-12: #f48459;
+  --color-tablero-serie-12-borde: #b04a22;
+  --color-tablero-mosaico: #ffffff;
+  --color-tablero-borde: #e1dfdd;
+  --color-tablero-elegido: #283e44;
+  --color-tablero-rejilla: #f0f0f0;
+  --color-tablero-desplazamiento: #8a8886;
+  --color-tablero-en-meta: #99c5b9;
+  --color-tablero-bajo-meta: #ce7b64;
+  --color-tablero-rango-alto: #67a897;
+  --color-tablero-rango-bajo: #da9c8b;
+
   --font-sans: "DIN Next LT Pro", Bahnschrift, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-tablero: Verdana, Tahoma, "DejaVu Sans", sans-serif;
   --font-titulo: "DIN Next LT Pro", Bahnschrift, "DIN Alternate", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 
   --text-titulo: 1.875rem;
@@ -97,5 +133,110 @@
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Spec 011, AD-243. El lienzo de P8, P9 y P10. Desde 1180 px de ancho del contenedor es una caja 16:9 con cada visual en posición
+ * absoluta, en porcentajes del lienzo de 1920 por 1080 del .pbix, y por debajo los visuales se apilan en una columna. La consulta
+ * es de contenedor y no de la ventana, y los tamaños de texto son de píxeles y no escalan con el lienzo.
+ */
+@layer components {
+  .tablero-contenedor {
+    container-type: inline-size;
+    background-color: var(--color-tablero-marco);
+    padding: 8px;
+    font-family: var(--font-tablero);
+  }
+
+  .tablero-lienzo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background-color: var(--color-tablero-fondo);
+    color: var(--color-tablero-tinta);
+  }
+
+  .tablero-caja {
+    min-width: 0;
+    position: relative;
+  }
+
+  .tablero-caja[data-tipo="grafico"] {
+    min-height: 280px;
+  }
+
+  .tablero-caja[data-tipo="segmentador"] {
+    max-height: 22rem;
+    overflow-y: auto;
+  }
+
+  /* Spec 011. Apilado, la rejilla de mosaicos que pide cada segmentador (`--rejilla-apilada`). */
+  .tablero-mosaicos {
+    grid-template-columns: var(--rejilla-apilada);
+  }
+
+  @container (min-width: 1180px) {
+    /* En el lienzo fijo, el segmentador de botones de Power BI: hasta 3 columnas y hasta 3 filas a la vista que se reparten el alto. */
+    .tablero-mosaicos {
+      grid-template-columns: repeat(var(--columnas-fijas), minmax(0, 1fr));
+      grid-auto-rows: minmax(24px, calc((100% - (var(--filas-fijas) - 1) * 8px) / var(--filas-fijas)));
+    }
+
+    .tablero-lienzo {
+      display: block;
+      position: relative;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+    }
+
+    .tablero-caja,
+    .tablero-caja[data-tipo="grafico"],
+    .tablero-caja[data-tipo="segmentador"] {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      width: var(--w);
+      height: var(--h);
+      min-height: 0;
+      max-height: none;
+      overflow: visible;
+    }
+  }
+
+  .tablero-visual {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: inherit;
+    margin: 0;
+    padding: 16px;
+    background-color: var(--color-tablero-fondo);
+    border: 1px solid var(--color-tablero-borde);
+    border-radius: 4px;
+  }
+
+  /* `position: relative` para que el texto `sr-only` de las celdas (absoluto) quede recortado por la región y no ensanche la página. */
+  .tablero-desplazable {
+    position: relative;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-tablero-desplazamiento) transparent;
+  }
+
+  .tablero-desplazable::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .tablero-desplazable::-webkit-scrollbar-thumb {
+    background-color: var(--color-tablero-desplazamiento);
+    border-radius: 4px;
+  }
+
+  @media (forced-colors: active) {
+    .tablero-mosaico[aria-pressed="true"] {
+      border: 2px solid CanvasText;
+    }
   }
 }

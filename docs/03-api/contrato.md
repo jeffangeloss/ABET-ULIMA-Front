@@ -5,7 +5,7 @@
 > **Cambio del 2026-12-08 (tope por campo del R-17, Back y Front de `fix/cabida-r17`).** La sección 13.3 suma a la ruta 14 el entero `tope_por_campo`, los caracteres por campo que siempre caben en el R-17 con los PI de la carga (561 con 6 PI con calificaciones, 748 con 5 y 800 con 4 o menos, y un escalón menos cuando un PI sin calificaciones ocupa su línea), y la sección 13.5 cambia el mensaje del 422 NO_CABE para que diga cuántos indicadores hay y cuántos caracteres admite cada campo. P4 cuenta contra ese tope y, si falta el campo, contra 800. Ninguna otra ruta, camino ni código de error cambia. Los textos marcados «(propuesta)» siguen como propuestas.
 > **Cambio del 2026-12-08 (T013 de la spec 017 del Back, propuesta pendiente de la aprobación de Jefferson, T003).** La sección 20 suma a las rutas 14, 15 y 16 la clasificación de la causa y de la acción de cada indicador en cuatro categorías (Contenido, Metodología, Alumnos y Articulación curricular), con claves aditivas y con las decisiones D-77 a D-82, J-115 a J-120 y AD-194 a AD-203 de esa spec en su valor provisional, antes de su código en la rama `feat/017-clasificacion-y-sintesis` del Back y del Front. No nace ninguna ruta, y las secciones 13.3, 13.4 y 13.5 llevan su cambio fechado. La ruta 22 conserva su forma, pero su libro pasa a seis hojas (sección 20.6). La comprobación de la sección 10 suma los escenarios de la spec 017. Los textos marcados «(propuesta)» siguen como propuestas.
 
-> **Cambio del 2026-12-07 (T011 de la spec 011 del Back).** La sección 17 fija las rutas 23 a 25 para el histórico del curso y las competencias por estadío, con el filtro opcional de profesor para la coordinación. La tabla de la sección 2 y la comprobación de OpenAPI de la sección 10 suman las tres rutas propuestas. La ruta 19 sigue como la fija la sección 18 de la spec 012.
+> **Cambio del 2026-12-09 (enmienda de la spec 011 del Back).** La sección 17 fija la ruta 28, `GET /api/tablero`, que entrega a la coordinación las filas del tablero para P8, P9 y P10, y reemplaza a las rutas 23 a 25 que fijó el cambio del 2026-12-07, retiradas antes de publicarse (AD-245). La tabla de la sección 2 marca esas tres rutas como retiradas y suma la ruta 28, y la comprobación de OpenAPI de la sección 10 suma el camino `/api/tablero`. Las rutas 20 y 21 siguen publicadas sin cambios. Los textos marcados «(propuesta)» siguen como propuestas.
 
 > **Cambio del 2026-12-07 (T014 de la spec 016 del Back, propuesta pendiente de la aprobación de Jefferson, T003).** La sección 19 fija la ruta 22, `GET /api/resumen-curso/r18.xlsx`, que entrega a la coordinación el R-18 propuesto de un curso, y el campo aditivo `puede_subir` de la ruta 4, antes de su código en la rama `feat/016-r18-y-doble-rol` del Back y del Front. La tabla de la sección 2 suma la ruta 22 y la comprobación de la sección 10 suma los escenarios de la spec 016. Ninguna otra ruta cambia de forma, de código ni de mensajes, y la ruta 5 conserva su forma y sus mensajes, pero acepta desde la spec 016 a la coordinación que dicta la sección (sección 6, ruta 5). Los textos marcados «(propuesta)» siguen como propuestas.
 
@@ -52,11 +52,12 @@ En local, `scripts/api_local.sh --sin-https` del Back define `ABET_COOKIE_SIN_SE
 | 20 | GET | `/api/resumen-curso?periodo=2026-1&asignatura=5643` | Sí | 200 | Devuelve a la coordinación las cifras del curso y de cada sección por PI, sección 16 (propuesta hasta su código) | US-91 (spec 009) | BR-RESULTADOS-12 a BR-RESULTADOS-14 y BR-ACCESO-13 | spec 009 |
 | 21 | GET | `/api/resumen-curso/cursos?periodo=2026-1` | Sí | 200 | Devuelve a la coordinación los cursos con plan en el periodo dentro de su alcance, sección 16 (propuesta) | US-93 (spec 009) | BR-RESULTADOS-12 y BR-ACCESO-13 | spec 009 |
 | 22 | GET | `/api/resumen-curso/r18.xlsx?periodo=2026-2&asignatura=450002` | Sí | 200 | Entrega a la coordinación el R-18 propuesto de un curso en un libro de seis hojas desde la spec 017 (cinco en la spec 016), sección 19 (propuesta hasta su código) | US-129 a US-132 y US-142 (spec 016) | BR-R18-01 a BR-R18-07 (propuestas) y BR-ACCESO-12 | spec 016 |
-| 23 | GET | `/api/resumen-curso/evolucion` | Sí | 200 | Histórico del curso por PI y periodo para la coordinación, sección 17 (propuesta) | US-100 (spec 011) | BR-RESULTADOS-16 y BR-RESULTADOS-18 | spec 011 |
-| 24 | GET | `/api/resumen-carrera/competencias` | Sí | 200 | Competencias por estadío en el periodo para la coordinación, sección 17 (propuesta) | US-102 (spec 011) | BR-RESULTADOS-17 y BR-RESULTADOS-18 | spec 011 |
-| 25 | GET | `/api/resumen-carrera/competencias/evolucion` | Sí | 200 | Evolución de una competencia por periodo y estadío para la coordinación, sección 17 (propuesta) | US-104 (spec 011) | BR-RESULTADOS-17 y BR-RESULTADOS-18 | spec 011 |
+| 23 | GET | `/api/resumen-curso/evolucion` | Sí | — | Retirada antes de publicarse el 2026-12-09, la ruta 28 la reemplaza (AD-245) | US-100 (spec 011, retirada) | BR-RESULTADOS-16 a BR-RESULTADOS-18 | spec 011, retirada |
+| 24 | GET | `/api/resumen-carrera/competencias` | Sí | — | Retirada antes de publicarse el 2026-12-09, la ruta 28 la reemplaza (AD-245) | US-102 (spec 011, retirada) | BR-RESULTADOS-16 a BR-RESULTADOS-18 | spec 011, retirada |
+| 25 | GET | `/api/resumen-carrera/competencias/evolucion` | Sí | — | Retirada antes de publicarse el 2026-12-09, la ruta 28 la reemplaza (AD-245) | US-104 (spec 011, retirada) | BR-RESULTADOS-16 a BR-RESULTADOS-18 | spec 011, retirada |
 | 26 | POST | `/api/activacion/consulta` | No | 200 | Dice si un enlace de activación sirve y devuelve el correo de su cuenta, sin escribir nada, sección 21.2 (propuesta hasta su código) | US-158, US-161, US-162 y US-164 (spec 018) | BR-ACCESO-22 y BR-ACCESO-10 | spec 018 |
 | 27 | POST | `/api/activacion` | No | 200 | Fija la contraseña que la persona escribe, gasta el enlace y abre la sesión en una sola transacción, sección 21.3 (propuesta hasta su código) | US-159, US-161, US-163, US-164 y US-165 (spec 018) | BR-ACCESO-22 a BR-ACCESO-24 y BR-ACCESO-10 | spec 018 |
+| 28 | GET | `/api/tablero` y `/api/tablero?carrera=AMB` | Sí | 200 | Devuelve a la coordinación las filas por PI de cada carga PUBLICADA de su alcance, con los profesores de cada sección, para P8, P9 y P10, sección 17 (propuesta) | US-187 a US-189 (spec 011) | BR-RESULTADOS-16 a BR-RESULTADOS-18 y BR-ACCESO-13 | spec 011 |
 
 ## 3. Convenciones
 
@@ -420,7 +421,7 @@ El código se verifica en `POST /api/sesion` con el correo y el código (propues
 
 ## 10. Cómo verificar este documento
 
-Cuando exista el Back, cada ruta de la tabla 2 debe aparecer en el esquema OpenAPI que publica FastAPI. Las rutas 17 y 18 entran en esta comprobación desde la fase de contrato de la spec 008 (T011, 2026-11-23), y cada una aparece en el esquema cuando llega su código (T038 y T033 del Back). Las rutas 20 y 21 de la spec 009 entran desde el 2026-11-24 (T011 de esa spec) y aparecen en el esquema con su código (T021 y T022 del Back), con 11 y 12 caminos. Las rutas 13 a 16 de la spec 005 entran el mismo día (T011 de la spec 005) y suman cuatro caminos, `/api/cargas/{carga_id}/indicadores`, `/api/cargas/{carga_id}/mejora`, `/api/cargas/{carga_id}/mejora/borrador` y `/api/cargas/{carga_id}/mejora/declaracion`, que aparecen en el esquema con su código (T031 y T032 del Back). La ruta 19 de la spec 012 entra el 2026-12-02 (T011 de esa spec), suma el camino `/api/resumen-curso/r17.zip` y aparece en el esquema con su código (T023 del Back). Las rutas 23 a 25 de la spec 011 entran el 2026-12-07 (T011 de esa spec) y aparecen en el esquema con su código (T030 a T032 del Back). Las rutas 26 y 27 de la spec 018 entran el 2026-12-09 y suman los caminos `/api/activacion/consulta` y `/api/activacion`, que aparecen en el esquema con su código del Back. Los escenarios de la spec 018 entran a la tupla `carpetas` de la segunda comprobación cuando el Back cree su carpeta de aceptación, y mientras tanto los mensajes de la sección 21 llevan la marca «(propuesta)», que la comprobación no exige.
+Cuando exista el Back, cada ruta de la tabla 2 debe aparecer en el esquema OpenAPI que publica FastAPI. Las rutas 17 y 18 entran en esta comprobación desde la fase de contrato de la spec 008 (T011, 2026-11-23), y cada una aparece en el esquema cuando llega su código (T038 y T033 del Back). Las rutas 20 y 21 de la spec 009 entran desde el 2026-11-24 (T011 de esa spec) y aparecen en el esquema con su código (T021 y T022 del Back), con 11 y 12 caminos. Las rutas 13 a 16 de la spec 005 entran el mismo día (T011 de la spec 005) y suman cuatro caminos, `/api/cargas/{carga_id}/indicadores`, `/api/cargas/{carga_id}/mejora`, `/api/cargas/{carga_id}/mejora/borrador` y `/api/cargas/{carga_id}/mejora/declaracion`, que aparecen en el esquema con su código (T031 y T032 del Back). La ruta 19 de la spec 012 entra el 2026-12-02 (T011 de esa spec), suma el camino `/api/resumen-curso/r17.zip` y aparece en el esquema con su código (T023 del Back). Las rutas 23 a 25 de la spec 011 entraron el 2026-12-07 (T011 de esa spec) y se retiran el 2026-12-09 antes de publicarse, sin llegar al esquema. La ruta 28 de la enmienda entra el 2026-12-09 y suma el camino `/api/tablero`, que aparece en el esquema con su código del Back. Las rutas 26 y 27 de la spec 018 entran el 2026-12-09 y suman los caminos `/api/activacion/consulta` y `/api/activacion`, que aparecen en el esquema con su código del Back. Los escenarios de la spec 018 entran a la tupla `carpetas` de la segunda comprobación cuando el Back cree su carpeta de aceptación, y mientras tanto los mensajes de la sección 21 llevan la marca «(propuesta)», que la comprobación no exige.
 
 ```bash
 # Esperado: 5 caminos en el corte 1 (las 7 rutas, porque /api/sesion reúne tres métodos), 6 con el corte 2
@@ -430,8 +431,8 @@ Cuando exista el Back, cada ruta de la tabla 2 debe aparecer en el esquema OpenA
 # no describa. Las rutas 13 a 16 de la spec 005 suman cuatro caminos con su código (T031 y T032 del Back).
 # La ruta 19 de la spec 012 suma /api/resumen-curso/r17.zip con su código (T023 del Back).
 # La ruta 22 de la spec 016 suma /api/resumen-curso/r18.xlsx con su código (T033 del Back).
-# Las rutas 23 a 25 de la spec 011 suman /api/resumen-curso/evolucion, /api/resumen-carrera/competencias
-# y /api/resumen-carrera/competencias/evolucion con su código (T030 a T032 del Back).
+# Las rutas 23 a 25 de la spec 011 se retiran antes de publicarse y no suman caminos.
+# La ruta 28 de la spec 011 suma /api/tablero con su código del Back.
 # La spec 017 no suma caminos, porque solo cambia las rutas 14 a 16.
 # La spec 018 suma /api/activacion/consulta y /api/activacion con su código del Back, sin sesión.
 curl -s "$URL_FRONT/api/openapi.json" | python -c "import json,sys; print('\n'.join(sorted(json.load(sys.stdin)['paths'])))"
@@ -1107,158 +1108,92 @@ La lista sale de `secciones_visibles()` con plan de medición en el periodo, en 
 
 ### 16.4 Lo que esta sección no cubre
 
-1. Las vistas por profesor del tablero se documentan en la sección 17 y en ADR-011. La enmienda de D-57 limita su filtro, sus nombres y su orden por resultado a P9, P10 y las rutas 23 a 25. La ruta 20 y P8 conservan el orden por número de sección y la omisión de nombres de docentes.
+1. Las vistas por profesor del tablero se documentan en la sección 17 y en ADR-011. La enmienda del 2026-12-09 de D-57 lleva los nombres de docentes a P8, P9 y P10, que leen la ruta 28. P8 muestra los nombres de los profesores y las rutas 20 y 21 conservan el orden por número de sección y la omisión de nombres. P6 conserva la omisión de nombres.
 2. **La descarga del resumen.** La ruta 19 de la sección 18 entrega los R-17 del curso y no las cifras de la ruta 20.
 3. **El código de las rutas 20 y 21**, que construyen T021 y T022 del Back después del ensayo de la capacitación (J-64).
 
-## 17. Rutas de la spec 011, evolución del curso y competencias por estadío
+## 17. Ruta de la spec 011, las filas del tablero para P8, P9 y P10
 
-> Contrato previo al código (T011 y T012). La spec 011 del Back se aprobó con la fusión de la solicitud de integración (pull request, PR) #64 y se enmendó el 2026-12-07 a las 13:13 (Lima) con la decisión «idéntica con profesor». Las rutas y sus reglas de negocio siguen como propuestas hasta su implementación y verificación.
+> **Contrato del 2026-12-09 (enmienda de la spec 011 del Back por el pedido de Jefferson del mismo día, «necesito que aparezca IDENTICO PARA AYUDAR AL PROFESOR»).** Reemplaza las rutas 23 a 25 del contrato del 2026-12-07, que se retiran antes de publicarse (AD-245). P8, P9 y P10 leen la ruta 28 una sola vez y filtran y suman en el navegador (AD-240 y AD-241), así que ningún segmentador pide otra respuesta. Las rutas 20 y 21 siguen publicadas sin cambios, aunque P8 ya no las consume. ADR-011 registra la decisión y `design-system/abet-ulima/pages/tableros.md` el diseño.
 
 ### 17.1 Resumen
 
 | # | Método | Ruta | Sesión | Éxito | Qué hace | Historia | Reglas | Cambio |
 |---|---|---|---|---|---|---|---|---|
-| 23 | GET | `/api/resumen-curso/evolucion` | Sí | 200 | Histórico de un curso por indicador y periodo | US-100 | BR-RESULTADOS-16 y BR-RESULTADOS-18 | nueva (propuesta) |
-| 24 | GET | `/api/resumen-carrera/competencias` | Sí | 200 | Matriz y detalle de competencias por estadío del periodo | US-102 | BR-RESULTADOS-17 y BR-RESULTADOS-18 | nueva (propuesta) |
-| 25 | GET | `/api/resumen-carrera/competencias/evolucion` | Sí | 200 | Evolución de una competencia por periodo y estadío | US-104 | BR-RESULTADOS-17 y BR-RESULTADOS-18 | nueva (propuesta) |
+| 28 | GET | `/api/tablero` y `/api/tablero?carrera=AMB` | Sí | 200 | Devuelve a la coordinación una fila por PI de cada carga PUBLICADA de su alcance, en todos sus periodos visibles, con los profesores de cada sección y la competencia y el estadío de cada fila | US-187 a US-189 (spec 011) | BR-RESULTADOS-16 a BR-RESULTADOS-18 y BR-ACCESO-13 | nueva (propuesta) |
 
-Las tres rutas exigen sesión y rol COORDINADOR. El guardián responde 401 sin sesión y 403 `SOLO_COORDINACION` al PROFESOR, con «Esta página es de la Coordinación.». Tras el guardián, los parámetros mal formados reciben 422 antes de consultar los resultados.
+### 17.2 `GET /api/tablero`: las filas del tablero (BR-RESULTADOS-16 a BR-RESULTADOS-18)
 
-### 17.2 Filtro de profesor y alcance de los nombres
+La ruta atiende solo a la cuenta COORDINADOR, con el guardián de la ruta 17. El PROFESOR recibe 403 con el código `SOLO_COORDINACION` y el mensaje «Esta página es de la Coordinación.», una petición sin sesión recibe 401, y una `carrera` que no es un código de 2 a 10 letras mayúsculas recibe 422 con «La carrera no tiene la forma de un código de 2 a 10 letras mayúsculas.», sin leer secciones ni cifras.
 
-El parámetro opcional `profesor` selecciona por nombre exacto las secciones visibles antes de calcular. Un nombre compartido selecciona todas sus coincidencias visibles y cada sección cuenta una sola vez, incluso si tiene varios docentes. «Todos» en P9 y P10 omite el parámetro. Un valor vacío, de más de 120 caracteres o contrario a `ck_usuario_autorizado_nombre` recibe 422. El mensaje y los registros de la ruta omiten el valor del filtro. Un nombre válido fuera del alcance devuelve los mismos agregados vacíos que uno inexistente.
+- **Alcance.** Las secciones salen de `secciones_visibles_en_periodos()` de `app/permisos.py`, que reúsa la consulta de alcance de `secciones_visibles()` sin filtrar el periodo (AD-250), y los periodos de `periodos_visibles()`. Con alcance CARRERA, la ruta toma la `carrera` pedida si está en su alcance y, sin ella, la primera de `carreras`. Una `carrera` fuera del alcance responde 200 con las listas vacías y no revela si existe. Con alcance CURSO, la ruta entrega las filas de todas las carreras de sus cursos, `carreras` trae las carreras de esas cargas, `carrera` vale `null` en sus dos claves, y el parámetro `carrera` solo filtra la carrera de la carga.
+- **Filas.** Una por PI de cada carga PUBLICADA, desde `abet.v_r17_por_pi`, la vista del R-17. Una sección sin carga PUBLICADA no trae fila, como en el tablero. Todo se lee en una sola transacción READ ONLY con REPEATABLE READ.
+- **Forma compacta.** Cada sección va una sola vez en `secciones`, con su periodo, su curso y sus profesores, y cada fila la nombra por su posición en esa lista (AD-249).
+- **Tope.** Más de 10 000 filas responden 413 con «El tablero supera el tamaño que el servidor puede entregar.», por debajo de los 4,5 MB del cuerpo de una respuesta de Vercel.
+- **Cabeceras y registro.** La respuesta lleva `Cache-Control: no-store`, y cada consulta que responde 200 deja una línea WARNING en `abet.api` con `evento=consulta_tablero`, el `usuario_id`, la carrera y el número de filas, sin nombres ni correos, con el nivel de `evento=descarga_r18` de la spec 016, porque el registro de la API no emite el nivel INFO (AD-251).
 
-Las listas `profesores` ordenan alfabéticamente los nombres únicos y no vacíos. En la raíz reúnen las opciones visibles antes del filtro. En cada sección incluyen a todos sus docentes, con el criterio de equipos docentes de D10 del R-17, incluidas las cuentas de coordinación que dictan y las dadas de baja que conservan su asignación. Una sección sin nombre asignado trae la lista vacía.
-
-Los nombres aparecen únicamente en `profesores`. Las listas cerradas excluyen correos, identificadores de cuenta, datos de estudiantes, `subida_por`, `nombre_archivo` y `sha256` (FR-010 y BR-RESULTADOS-18).
-
-### 17.3 `GET /api/resumen-curso/evolucion` (ruta 23)
-
-`asignatura` es obligatoria y admite un código de 4 o 6 cifras. Si falta o está mal formada, la ruta da 422. El mensaje del formato es «La asignatura no tiene la forma de un código de 4 o 6 cifras.». `profesor` es opcional y sigue la sección 17.2.
-
-La ruta obtiene las secciones visibles del curso en los periodos del alcance y reutiliza el cálculo de la ruta 20 por periodo, en una transacción de solo lectura con aislamiento de lectura repetible. Cada indicador de desempeño (performance indicator, PI) incluye solo los periodos cuyo plan lo mide y con secciones coincidentes. Una asignatura fuera del alcance recibe 200 con `indicadores` y `profesores` vacíos y `asignatura.nombre` en `null`. El filtro sin coincidencias deja `indicadores` vacío y conserva las opciones visibles de profesor.
-
-La tabla enumera la lista cerrada de claves de la respuesta 200. Los indicadores se ordenan por código de resultado del estudiante (student outcome, SO) y código de PI.
-
-| Objeto | Claves |
-|---|---|
-| Raíz | `asignatura`, `profesores`, `indicadores` |
-| `asignatura` | `codigo`, `nombre` |
-| Elemento de `indicadores` | `so`, `pi`, `periodos` |
-| Elemento de `periodos` | `periodo`, `nivel_esperado`, `meta_pct`, `provisional`, `curso`, `conteo_secciones`, `secciones` |
-| `curso` | `estudiantes_por_nivel`, `logrados`, `desaprobados`, `calificados`, `sin_evidencia`, `total`, `pct_sobre_calificados`, `promedio_nivel`, `en_meta` |
-| `conteo_secciones` | `total`, `publicadas`, `en_meta`, `debajo_de_la_meta`, `sin_dato` |
-| Elemento de `secciones` | `seccion_id`, `numero`, `estado`, `carga_id`, `logrados`, `calificados`, `sin_evidencia`, `pct_sobre_calificados`, `promedio_nivel`, `en_meta`, `profesores` |
-
-Los periodos y las secciones se ordenan por porcentaje descendente con nulos al final. El año y el ciclo, o el número de sección, desempatan en orden ascendente. Una sección sin carga publicada cuenta en `sin_dato`. Un periodo con secciones y sin cargas publicadas trae cero calificados y porcentaje, promedio y `en_meta` nulos. Con metas distintas dentro de un periodo, `meta_pct` y `curso.en_meta` quedan en `null`.
-
-El ejemplo muestra el objeto `curso` de 2025-2 para el PI 6.1 de `GET /api/resumen-curso/evolucion?asignatura=5643`, con los datos inventados de `evolucion_del_curso.feature`.
-
-```json
+```jsonc
+// Respuesta 200 para coordinador.quimica@example.invalid (alcance CURSO, sin ?carrera), con las semillas inventadas de la spec 011.
+// 2026-1: 701 [0, 0, 3, 2], 702 [0, 1, 2, 2] y 703 [1, 1, 2, 1] en el PI 6.1, y la 704 sin carga, que no trae fila.
+// Se recorta a 2026-1; la respuesta real trae también las filas de 2025-1 y 2025-2.
 {
-  "estudiantes_por_nivel": [1, 3, 6, 2],
-  "logrados": 8,
-  "desaprobados": 4,
-  "calificados": 12,
-  "sin_evidencia": 1,
-  "total": 13,
-  "pct_sobre_calificados": 66.7,
-  "promedio_nivel": 2.75,
-  "en_meta": false
-}
-```
-
-Al pedir la misma ruta con `profesor` igual a «Profesor Inventado Setecientos Uno», 2025-2 conserva solo la sección 701 y devuelve 3 de 4 alumnos logrados. Esa sección conserva sus dos nombres y el selector conserva las opciones previas al filtro.
-
-### 17.4 `GET /api/resumen-carrera/competencias` (ruta 24)
-
-`periodo` es opcional, con formato `AAAA-C` y valor por defecto `PERIODO_VIGENTE`. Si está mal formado, la ruta devuelve 422 `PERIODO_MAL_FORMADO` con «El periodo no tiene la forma AAAA-C.». La validación del periodo y de la carrera se realiza sin leer la base. `carrera` es opcional y se resuelve dentro del alcance CARRERA. Si la cuenta coordina varias carreras, se propone usar la primera por código cuando se omite (FR-004 y casos límite de la spec 011). Una carrera mal formada da 422 con «La carrera no tiene la forma de un código de 2 a 10 letras mayúsculas.» (propuesta). `profesor` sigue la sección 17.2.
-
-La cuenta con alcance CURSO, la carrera fuera del alcance y la carrera sin mapeo reciben 200 con `competencias` y `profesores` vacíos. La raíz de una consulta con mapeo ofrece las opciones de profesor de las celdas del periodo. Un filtro sin coincidencias deja las celdas sin mediciones ni secciones.
-
-Cada celda reúne secciones visibles de asignaturas del plan vigente de la carrera, con el estadío de la competencia y un plan de medición del periodo para un PI de sus SO. Solo las cargas PUBLICADA de la carrera aportan mediciones y las secciones restantes cuentan en `sin_dato` (FR-005).
-
-La tabla enumera la lista cerrada de claves propuesta para la respuesta 200.
-
-| Objeto | Claves |
-|---|---|
-| Raíz | `periodo`, `carrera`, `profesores`, `competencias` |
-| `carrera` | `codigo`, `nombre` |
-| Elemento de `competencias` | `codigo`, `nombre`, `so`, `pis`, `estadios` |
-| Elemento de `estadios` | `estadio`, `nivel_esperado`, `meta_pct`, `provisional`, `mediciones_por_nivel`, `logrados`, `desaprobados`, `calificados`, `sin_evidencia`, `pct_sobre_calificados`, `promedio_nivel`, `en_meta`, `conteo_secciones`, `pis`, `asignaturas` |
-| `conteo_secciones` | `total`, `publicadas`, `en_meta`, `debajo_de_la_meta`, `sin_dato` |
-| Elemento de `pis` de un estadío | `pi`, `logrados`, `calificados`, `pct_sobre_calificados` |
-| Elemento de `asignaturas` | `codigo`, `nombre`, `secciones` |
-| Elemento de `secciones` | `numero`, `estado`, `profesores`, `logrados`, `calificados`, `promedio_nivel`, `pct_sobre_calificados`, `en_meta` |
-
-Las competencias van de G1 a G8 y de E1 a E3. `pis` de cada competencia lista los códigos de los indicadores del plan que aportan a sus celdas, ordenados por código. Una competencia sin SO trae `so` nulo y `estadios` vacío. Con SO, la competencia trae INICIAL, REFUERZO y LOGRADO. Las asignaturas se ordenan por código y sus secciones por porcentaje descendente, con nulos al final y empate por número ascendente. El `estado` de cada sección (propuesta de FR-006) es `PUBLICADA` o `SIN_CARGA`. Con `SIN_CARGA`, sus cinco valores de logro, calificados, promedio, porcentaje y meta quedan en `null`.
-
-La unidad de la celda es la medición de un estudiante en un PI. Con los conteos agregados, PostgreSQL redondea el porcentaje a un decimal y el promedio a dos, y evalúa `en_meta` sobre el porcentaje redondeado. Con metas incompatibles, `meta_pct` y `en_meta` quedan nulos. El estadío agrupa y el nivel esperado procede del conjunto de reglas de las cargas (D-38). Una celda sin mediciones trae cero calificados y porcentaje, promedio y `en_meta` nulos. Una celda sin secciones trae los cinco conteos de sección en cero y `asignaturas` vacío.
-
-En `GET /api/resumen-carrera/competencias?periodo=2026-2`, el escenario inventado de `competencias_por_estadio.feature` devuelve 12 logradas y 3 desaprobadas en G4, REFUERZO. El ejemplo muestra el objeto de la sección 413 de 450002, con el nombre inventado de `datos_de_demostracion.feature`.
-
-```json
-{
-  "numero": "413",
-  "estado": "PUBLICADA",
-  "profesores": ["Profesor Inventado Cuatrocientos Trece"],
-  "logrados": 12,
-  "calificados": 15,
-  "promedio_nivel": 3.07,
-  "pct_sobre_calificados": 80.0,
-  "en_meta": true
-}
-```
-
-### 17.5 `GET /api/resumen-carrera/competencias/evolucion` (ruta 25)
-
-`competencia` es obligatoria y admite una G o E seguida de su número. Si está mal formada, responde 422 sin leer la base, con «La competencia no tiene la forma de una letra G o E seguida de su número.» (propuesta). `carrera` y `profesor` son opcionales y se validan como en la ruta 24. La ruta toma la carrera del mismo alcance y aplica el filtro de profesor por periodo antes de agregar.
-
-La evolución usa la consulta de la ruta 24 en la misma transacción de solo lectura. Los periodos visibles van en orden ascendente y se omiten si la carrera no tiene vigencia o no hay secciones visibles. Un periodo visible con mapeo y sin mediciones del profesor elegido conserva sus celdas sin mediciones. Con alcance CURSO, carrera fuera del alcance o carrera sin mapeo, la respuesta es 200 con `periodos` y `profesores` vacíos.
-
-La tabla enumera la lista cerrada propuesta para la respuesta 200, con las claves de FR-009 y FR-006.
-
-| Objeto | Claves |
-|---|---|
-| Raíz | `carrera`, `profesores`, `competencia`, `periodos` |
-| `carrera` | `codigo`, `nombre` |
-| `competencia` | `codigo`, `nombre`, `so` |
-| Elemento de `periodos` | `periodo`, `estadios` |
-| Elemento de `estadios` | `estadio`, `nivel_esperado`, `meta_pct`, `provisional`, `mediciones_por_nivel`, `logrados`, `desaprobados`, `calificados`, `sin_evidencia`, `pct_sobre_calificados`, `promedio_nivel`, `en_meta`, `conteo_secciones`, `pis` |
-| `conteo_secciones` | `total`, `publicadas`, `en_meta`, `debajo_de_la_meta`, `sin_dato` |
-| Elemento de `pis` de un estadío | `pi`, `logrados`, `calificados`, `pct_sobre_calificados` |
-
-Cada periodo trae los tres estadíos de la competencia con las cifras de la sección 17.4. La raíz ofrece los nombres visibles de esa competencia en sus periodos antes del filtro. El cálculo de `desaprobados` en las tres rutas resta `logrados` de `calificados`, excluye la falta de evidencia y queda nulo si `logrados` es nulo (FR-011).
-
-El ejemplo muestra el objeto REFUERZO de 2024-2 que devuelve `GET /api/resumen-carrera/competencias/evolucion?competencia=G4`, con datos inventados de `competencias_por_estadio.feature`. La respuesta coloca 2024-2 antes de 2026-2.
-
-```json
-{
-  "estadio": "REFUERZO",
-  "nivel_esperado": 3,
-  "meta_pct": 80.0,
-  "provisional": true,
-  "mediciones_por_nivel": [1, 5, 6, 3],
-  "logrados": 9,
-  "desaprobados": 6,
-  "calificados": 15,
-  "sin_evidencia": 0,
-  "pct_sobre_calificados": 60.0,
-  "promedio_nivel": 2.73,
-  "en_meta": false,
-  "conteo_secciones": { "total": 1, "publicadas": 1, "en_meta": 0, "debajo_de_la_meta": 1, "sin_dato": 0 },
-  "pis": [
-    { "pi": "5.1", "logrados": 3, "calificados": 5, "pct_sobre_calificados": 60.0 },
-    { "pi": "5.2", "logrados": 3, "calificados": 5, "pct_sobre_calificados": 60.0 },
-    { "pi": "5.3", "logrados": 3, "calificados": 5, "pct_sobre_calificados": 60.0 }
+  "carrera": { "codigo": null, "nombre": null },
+  "carreras": [ { "codigo": "IND", "nombre": "Ingeniería Industrial" } ],
+  "secciones": [
+    { "periodo": "2026-1", "asignatura": "5643", "asignatura_nombre": "Química General", "numero": "701",
+      "profesores": ["Profesor Inventado Setecientos Uno"] },
+    { "periodo": "2026-1", "asignatura": "5643", "asignatura_nombre": "Química General", "numero": "702",
+      "profesores": ["Profesor Inventado Setecientos Dos"] },
+    { "periodo": "2026-1", "asignatura": "5643", "asignatura_nombre": "Química General", "numero": "703",
+      "profesores": ["Profesor Inventado Setecientos Tres"] }
+  ],
+  "filas": [
+    { "seccion": 0, "carrera": "IND", "so": 6, "pi": "6.1", "estudiantes_por_nivel": [0, 0, 3, 2], "logrados": 5,
+      "calificados": 5, "sin_evidencia": 0, "nivel_esperado": 3, "meta_pct": 80.0, "provisional": true, "competencias": [] },
+    { "seccion": 1, "carrera": "IND", "so": 6, "pi": "6.1", "estudiantes_por_nivel": [0, 1, 2, 2], "logrados": 4,
+      "calificados": 5, "sin_evidencia": 0, "nivel_esperado": 3, "meta_pct": 80.0, "provisional": true, "competencias": [] },
+    { "seccion": 2, "carrera": "IND", "so": 6, "pi": "6.1", "estudiantes_por_nivel": [1, 1, 2, 1], "logrados": 3,
+      "calificados": 5, "sin_evidencia": 0, "nivel_esperado": 3, "meta_pct": 80.0, "provisional": true, "competencias": [] }
   ]
 }
 ```
 
-### 17.6 Detalles que fijó la implementación
+| Clave | Tipo | Qué es |
+| --- | --- | --- |
+| `carrera` | objeto | `codigo` y `nombre` de la carrera elegida, o los dos en `null` con alcance CURSO sin `carrera` o fuera del alcance |
+| `carreras` | lista | Las carreras del alcance con `codigo` y `nombre`, en orden de código, para el selector de carrera cuando hay más de una |
+| `secciones[]` | lista | `periodo` («AAAA-C»), `asignatura` (código), `asignatura_nombre`, `numero` y `profesores`, la lista ordenada de los nombres de `acceso.usuario_autorizado` asignados en `acceso.docente_seccion`, vacía si nadie dicta la sección. En orden de periodo, código de asignatura y número |
+| `filas[].seccion` | entero | Posición de su sección en `secciones`, desde 0 |
+| `filas[].carrera` | texto | Código de la carrera de la carga |
+| `filas[].so` y `filas[].pi` | entero y texto | El SO y el código del PI, como «6.1» |
+| `filas[].estudiantes_por_nivel` | lista de 4 enteros | Calificados en los niveles 1 a 4 |
+| `filas[].logrados` | entero o `null` | `n_esperado_o_superior` de la vista, `null` si la vista no lo da |
+| `filas[].calificados` y `filas[].sin_evidencia` | enteros | `n_total` menos `n_sin_evidencia`, y `n_sin_evidencia` |
+| `filas[].nivel_esperado` y `filas[].meta_pct` | entero o `null`, número o `null` | Los de su conjunto de reglas, con la meta en un decimal |
+| `filas[].provisional` | booleano | Si su conjunto de reglas es provisional |
+| `filas[].competencias` | lista | `codigo` y `estadio` (INICIAL, REFUERZO o LOGRADO) de cada competencia de la carrera de la carga cuyo SO incluye el de la fila, con el estadío de la asignatura en `abet.asignatura_competencia` del catálogo vigente. Vacía si la carrera no tiene ese mapeo, como IND-2026 (D-60) |
 
-Las rutas 23 a 25 quedan implementadas en T030 a T032 de la spec 011 del Back (commit `b2ee37e` de `feat/011-historico-y-competencias`), y esta sección fija lo que la spec dejaba abierto. Cada 422 responde como el resto de la API, con el mensaje en `detail` y sin el valor recibido. El filtro mal formado da «El nombre del profesor no es válido.» (`PROFESOR_MAL_FORMADO`), la asignatura «La asignatura no tiene la forma de un código de 4 o 6 cifras.» (`ASIGNATURA_MAL_FORMADA`), la carrera «La carrera no tiene la forma de un código de 2 a 10 letras mayúsculas.» y la competencia «La competencia no tiene la forma de una letra G o E seguida de su número.». Con la carrera fuera del alcance, las rutas 24 y 25 traen `carrera` con `codigo` y `nombre` nulos. En la ruta 25 sin periodos visibles, `carrera` trae su `codigo` con `nombre` nulo y `competencia` trae su `codigo` con `nombre` y `so` nulos. Una competencia que el catálogo asocia a varios SO trae `so` nulo y sus estadíos con los indicadores de todos esos SO, un caso que ningún catálogo vigente tiene. J-73 propone una ruta propia para el histórico y una pantalla P9. J-74 ubica la consulta de competencias en `abet_carga/resultados.py` y deja una vista para el caso en que Power BI la pida. La propuesta de elegir la primera carrera por código se documenta en la sección 17.4.
+La lista de claves es cerrada. La respuesta no trae correos, identificadores de cuenta, códigos ni nombres de estudiantes, `seccion_id`, `carga_id`, `subida_por`, `nombre_archivo` ni `sha256` (BR-RESULTADOS-18).
+
+### 17.3 Cómo suma el Front (BR-RESULTADOS-19)
+
+P8, P9 y P10 calculan cada medida sobre las filas que dejan los segmentadores con `src/servicios/tablero.ts`, con enteros y la mitad hacia arriba, que es lo que hace `ROUND(numeric)` de PostgreSQL con conteos no negativos (AD-241). Los vectores de `tests/tablero/vectores_redondeo.json` del Front corren en Vitest y, desde el Back con `ABET_FRONT_RAIZ`, contra PostgreSQL.
+
+| Medida | Cálculo sobre las filas R | Redondeo |
+| --- | --- | --- |
+| Promedio Nota | S = suma de k por n_k, N = suma de n_k | `floor((200·S + N) / (2·N)) / 100`, nulo con N = 0 |
+| % Alumnos 3-4 | L = suma de logrados, C = suma de calificados | `floor((2000·L + C) / (2·C)) / 10`, nulo con C = 0, con algún `logrados` nulo o con más de un nivel esperado |
+| Meta | La `meta_pct` común de R | Nula si R trae metas distintas o alguna nula |
+| En la meta | El porcentaje en décimos mayor o igual que la meta en décimos | Nulo si falta alguno de los dos, como `en_meta()` del Back |
+| Alumnos Aprobados y Desaprobados | L, y C menos L | Enteros |
+| Secciones Aprobadas y No Aprobadas | Cada sección suma sus filas visibles y está aprobada si está en la meta | Las secciones sin veredicto no cuentan |
+| % Profesores Aprobados | A aprobadas entre A + B con veredicto | `floor((20000·A + T) / (2·T)) / 100`, con T = A + B |
+
+### 17.4 Lo que esta sección no cubre
+
+1. **Las rutas 23 a 25.** Se retiran antes de publicarse, con sus pruebas, y sus números quedan sin uso para no confundirlas con la 28.
+2. **El clic en un visual.** Un clic en una columna, una tajada o una fila no filtra los demás visuales (AD-252). Los segmentadores son la única forma de filtrar.
+3. **Las rutas 20 y 21**, que conservan su contrato de la sección 16.
 
 ## 18. Ruta de la spec 012, los R-17 del curso en un .zip para la coordinación
 
@@ -1656,7 +1591,7 @@ Reglas y por qué existen.
 | 26 | POST | `/api/activacion/consulta` | No | 200 | Dice si un enlace de activación sirve y devuelve el correo de su cuenta, sin escribir nada | US-158, US-161, US-162 y US-164 | BR-ACCESO-22 y BR-ACCESO-10 | nueva (propuesta) |
 | 27 | POST | `/api/activacion` | No | 200 | Fija la contraseña que la persona escribe, gasta el enlace y abre la sesión en una sola transacción | US-159, US-161, US-163, US-164 y US-165 | BR-ACCESO-22 a BR-ACCESO-24 y BR-ACCESO-10 | nueva (propuesta) |
 
-Las dos rutas existen porque hoy Jefferson asigna cada contraseña con `asignar_claves.py` y, por tanto, conoce la contraseña de cada persona real. Con la spec 018, la persona abre un enlace personal de un solo uso que Jefferson le envía, escribe su propia contraseña y entra, y Jefferson deja de conocerla (D-83). La spec 011 reserva las rutas 23 a 25, así que las nuevas empiezan en la 26. El sistema no envía correos, y la herramienta que genera los enlaces, `generar_enlaces.py`, no es una ruta de la API y queda fuera de este contrato (sección 21.5).
+Las dos rutas existen porque hoy Jefferson asigna cada contraseña con `asignar_claves.py` y, por tanto, conoce la contraseña de cada persona real. Con la spec 018, la persona abre un enlace personal de un solo uso que Jefferson le envía, escribe su propia contraseña y entra, y Jefferson deja de conocerla (D-83). La spec 011 dejó sin uso las rutas 23 a 25, retiradas antes de publicarse, y las nuevas empiezan en la 26. El sistema no envía correos, y la herramienta que genera los enlaces, `generar_enlaces.py`, no es una ruta de la API y queda fuera de este contrato (sección 21.5).
 
 ### 21.2 `POST /api/activacion/consulta`, comprobar el enlace (BR-ACCESO-22)
 

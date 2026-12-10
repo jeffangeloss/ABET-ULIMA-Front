@@ -2,10 +2,9 @@
 // que dicta). Solo datos inventados: cuentas @example.invalid y los cursos inventados de Ambiental del 2026-2.
 import { afterEach, beforeEach, vi } from "vitest";
 import { json, simularApi } from "../ayudas";
-import { cursosDeAmbiental } from "../respuestas";
-import { resumen450002 } from "../respuestas_r18";
+import { tableroAmbiental } from "../respuestas_tablero";
 
-export { resumen450002, seccion450002, seccion450004, usuarioDirector } from "../respuestas_r18";
+export { seccion450002, seccion450004, usuarioDirector } from "../respuestas_r18";
 
 export const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 export const NOMBRE_R18 = "R018_450002_2026-2_PROPUESTA.xlsx";
@@ -23,18 +22,11 @@ export function errorJson(status: number, detail: string): Response {
 }
 
 /**
- * P8 de 450002 del 2026-2 con las rutas 20 y 21 por la API simulada de siempre y la ruta 22 con una Response completa,
+ * P8 de 450002 del 2026-2 con la ruta 28 por la API simulada de siempre y la ruta 22 con una Response completa,
  * porque simularApi no arma cabeceras. La ruta 22 puede demorarse con una promesa que la prueba suelta.
  */
 export function simularP8(r18: () => Response | Promise<Response> = () => libro()) {
-  const { falso, llamadas } = simularApi({
-    "GET /api/resumen-curso/cursos?periodo=2026-2": json(200, { ...cursosDeAmbiental }),
-    "GET /api/resumen-curso?periodo=2026-2&asignatura=450002": json(200, resumen450002),
-    "GET /api/resumen-curso?periodo=2026-2&asignatura=450010": json(200, {
-      ...resumen450002,
-      asignatura: { codigo: "450010", nombre: "Gestión Sostenible de Residuos" },
-    }),
-  });
+  const { falso, llamadas } = simularApi({ "GET /api/tablero": json(200, tableroAmbiental) });
   const base = falso.getMockImplementation()!;
   const r18s: { url: string; init: RequestInit | undefined }[] = [];
   vi.stubGlobal(

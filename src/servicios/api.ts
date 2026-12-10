@@ -6,22 +6,18 @@ import type {
   Borrador,
   BorradorGuardado,
   CargaResumida,
-  CompetenciasDeLaCarrera,
   Constancia,
   CuerpoBorrador,
-  CursosDelResumen,
   Declaracion,
-  EvolucionCurso,
-  EvolucionDeCompetencia,
   IndicadoresCarga,
   Mejora,
   Periodos,
   ResultadoSubida,
-  ResumenCurso,
   Resultados,
   Seccion,
   Usuario,
 } from "./tipos";
+import type { RespuestaTablero } from "./tablero";
 
 const MSG_NO_RESPONDE = "El servicio no respondió. Intente de nuevo.";
 // Spec 013. Production no habla de entorno de pruebas: el mismo texto sirve en la vista previa y en la página oficial.
@@ -29,17 +25,8 @@ const MSG_NO_DISPONIBLE = "El servicio no está disponible. Intente de nuevo.";
 const MSG_TAMANO = "El archivo supera el máximo de 1 MB.";
 const MSG_FORMA = "La petición no tiene la forma esperada.";
 const MSG_PERIODO = "El periodo no tiene la forma AAAA-C.";
-// Spec 011, contrato 17.6. El mismo texto que da la API al filtro de profesor mal formado, sin repetir el valor.
-const MSG_PROFESOR = "El nombre del profesor no es válido.";
-/** Spec 011, contrato 17.2. Un nombre de profesor mide de 1 a 120 caracteres, como ck_usuario_autorizado_nombre. */
-const MAX_PROFESOR = 120;
-
 /** AAAA-C con C de 0 a 2, el patrón cerrado de la API (contrato, secciones 15.2 y 15.5, y ck_periodo_ciclo). */
 const PERIODO = /^\d{4}-[0-2]$/;
-
-/** Spec 011, contrato 17.5. Una competencia es una G o una E seguida de su número, como G4 o E3. */
-const COMPETENCIA = /^[GE][1-9][0-9]?$/;
-const MSG_COMPETENCIA = "La competencia no tiene la forma de una letra G o E seguida de su número.";
 
 /** El código de una asignatura de la ruta 20, solo dígitos y a lo más doce, como 5643 o 450002 (contrato, sección 16.2). */
 const ASIGNATURA = /^[0-9]{1,12}$/;
@@ -168,12 +155,6 @@ export function alSesionVencida(oyente: Oyente): () => void {
 function periodoCerrado(periodo: string): string {
   if (typeof periodo !== "string" || !PERIODO.test(periodo)) throw new ErrorApi(422, MSG_PERIODO);
   return periodo;
-}
-
-/** Spec 011. Una competencia fuera de su patrón cerrado no sale a la red, con el 422 que la API daría. */
-function competenciaCerrada(codigo: string): string {
-  if (typeof codigo !== "string" || !COMPETENCIA.test(codigo)) throw new ErrorApi(422, MSG_COMPETENCIA);
-  return codigo;
 }
 
 /** Spec 009. Un código de asignatura fuera de su patrón cerrado no sale a la red, con el 422 que la API daría. */
@@ -482,60 +463,6 @@ export async function declarar(cargaId: number, version: number): Promise<Declar
   return leer<Declaracion>(r);
 }
 
-/**
- * Spec 009, US-91. Cifras del curso y de cada sección por PI, solo para la coordinación (ruta 20, contrato, sección 16.2).
- * La ruta pide los dos parámetros, así que sin periodo elegido la pantalla no llega a llamarla.
- */
-export async function obtenerResumenCurso(periodo: string, asignatura: string): Promise<ResumenCurso> {
-  const ruta = conConsulta("/api/resumen-curso", { periodo: periodoCerrado(periodo), asignatura: asignaturaCerrada(asignatura) });
-  return leer<ResumenCurso>(await pedir(ruta));
-}
-
-/**
- * Spec 011, US-101. Evolución de un curso por PI y periodo, con filtro opcional por profesor (ruta 23, contrato, sección 17.3).
- * «Todos» es no pasar el filtro: un valor vacío se omite porque la API lo rechazaría con 422. El nombre sale codificado por
- * URLSearchParams, y uno de más de 120 caracteres no sale, con el mismo 422 que la API daría y sin repetir el valor.
- */
-export async function obtenerEvolucionCurso(asignatura: string, profesor?: string): Promise<EvolucionCurso> {
-  const parametros: Record<string, string> = { asignatura: asignaturaCerrada(asignatura) };
-  conProfesor(parametros, profesor);
-  return leer<EvolucionCurso>(await pedir(conConsulta("/api/resumen-curso/evolucion", parametros)));
-}
-
-/** El filtro «Profesor» de las rutas 23 a 25, que «Todos» (vacío o ausente) omite, y un nombre fuera de su largo no sale. */
-function conProfesor(parametros: Record<string, string>, profesor: string | undefined): void {
-  if (profesor === undefined || profesor === "") return;
-  // Puntos de código, como len() del Back (app/evolucion.py): un carácter suplementario cuenta uno y no dos.
-  if (typeof profesor !== "string" || [...profesor].length > MAX_PROFESOR) throw new ErrorApi(422, MSG_PROFESOR);
-  parametros.profesor = profesor;
-}
-
-/**
- * Spec 011, US-103. La matriz de competencias por estadío de un periodo, con filtro opcional por profesor (ruta 24, contrato,
- * sección 17.4). No manda `carrera`: la API toma la primera del alcance, y ninguna historia pide elegirla (D-59).
- */
-export async function obtenerCompetencias(periodo: string, profesor?: string): Promise<CompetenciasDeLaCarrera> {
-  const parametros: Record<string, string> = { periodo: periodoCerrado(periodo) };
-  conProfesor(parametros, profesor);
-  return leer<CompetenciasDeLaCarrera>(await pedir(conConsulta("/api/resumen-carrera/competencias", parametros)));
-}
-
-/**
- * Spec 011, US-104. La evolución de una competencia por periodo y estadío, con el mismo filtro opcional de profesor que la
- * ruta 24 (ruta 25, contrato, sección 17.5). Tampoco manda `carrera`.
- */
-export async function obtenerEvolucionDeCompetencia(competencia: string, profesor?: string): Promise<EvolucionDeCompetencia> {
-  const parametros: Record<string, string> = { competencia: competenciaCerrada(competencia) };
-  conProfesor(parametros, profesor);
-  return leer<EvolucionDeCompetencia>(await pedir(conConsulta("/api/resumen-carrera/competencias/evolucion", parametros)));
-}
-
-/** Spec 009, US-93. Cursos con plan en el periodo dentro del alcance de la coordinación (ruta 21, contrato, sección 16.3). */
-export async function listarCursosDelResumen(periodo: string): Promise<CursosDelResumen> {
-  const ruta = conConsulta("/api/resumen-curso/cursos", { periodo: periodoCerrado(periodo) });
-  return leer<CursosDelResumen>(await pedir(ruta));
-}
-
 /** El nombre del .zip de la ruta 19 en la cabecera, solo ASCII y sin ruta (contrato, sección 18.2). Otro nombre no se usa. */
 const NOMBRE_DEL_ZIP = /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.zip$/;
 
@@ -590,4 +517,17 @@ export async function descargarR18DelCurso(periodo: string, asignatura: string):
     nombre: nombre !== undefined && NOMBRE_DEL_XLSX.test(nombre) ? nombre : `R018_${cerrado.asignatura}_${cerrado.periodo}_PROPUESTA.xlsx`,
     blob,
   };
+}
+
+/** Spec 011, ruta 28 (contrato, sección 17.2). Una carrera es un código de 2 a 10 letras mayúsculas, como lo valida la API con 422. */
+const CARRERA = /^[A-Z]{2,10}$/;
+const MSG_CARRERA = "La carrera no tiene la forma de un código de 2 a 10 letras mayúsculas.";
+
+/**
+ * Spec 011, AD-240. Las filas del tablero de P8, P9 y P10 en una sola petición (ruta 28). Sin `carrera`, la API toma la primera de su
+ * alcance. Una carrera mal formada no sale, con el mismo 422 que daría la API y sin repetir el valor.
+ */
+export async function obtenerTablero(carrera?: string): Promise<RespuestaTablero> {
+  if (carrera !== undefined && !CARRERA.test(carrera)) throw new ErrorApi(422, MSG_CARRERA);
+  return leer<RespuestaTablero>(await pedir(conConsulta("/api/tablero", carrera === undefined ? {} : { carrera })));
 }

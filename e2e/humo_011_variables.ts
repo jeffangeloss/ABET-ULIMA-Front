@@ -1,4 +1,4 @@
-// Spec 011, T045. El modo de las pruebas de humo de P9 y P10 (e2e/humo_evolucion.spec.ts y e2e/humo_competencias.spec.ts). Vive
+// Spec 011, T045. El modo de las pruebas de humo de P9 y P10 (e2e/humo_tablero.spec.ts). Vive
 // aparte, sin importar Playwright, para que una prueba de Vitest compruebe sus reglas. Sin variables corre contra la API local
 // de scripts/api_local.sh, con todas las cifras de la demostración. Con URL_FRONT de https corre contra la vista previa de la
 // demostración, donde 5643 en 2026-1 trae datos que la siembra no controla y 2026-2 depende de que la siembra no haya omitido

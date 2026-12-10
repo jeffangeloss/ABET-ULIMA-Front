@@ -3,8 +3,8 @@ import type { Textos } from "./componentes/AnalisisPorIndicador";
 import { ActivarCuenta } from "./pantallas/ActivarCuenta";
 import { Avance } from "./pantallas/Avance";
 import { Cargas } from "./pantallas/Cargas";
-import { Competencias } from "./pantallas/Competencias";
-import { EvolucionCurso } from "./pantallas/EvolucionCurso";
+import { CompetenciasPorNivel } from "./pantallas/CompetenciasPorNivel";
+import { HistoricoPorProfesor } from "./pantallas/HistoricoPorProfesor";
 import { Ingreso } from "./pantallas/Ingreso";
 import { MisLogros } from "./pantallas/MisLogros";
 import { MisSecciones } from "./pantallas/MisSecciones";
@@ -12,8 +12,9 @@ import { ResultadoCarga } from "./pantallas/ResultadoCarga";
 import { ResumenCurso } from "./pantallas/ResumenCurso";
 import { SubirExport } from "./pantallas/SubirExport";
 import { botonSecundario } from "./componentes/estilos";
+import { memoriaVacia, olvidarParaUnCurso, olvidarTodo } from "./servicios/memoria_tablero";
 import { alSesionVencida, cerrarSesion, generacionDeLaSesion, listarPeriodos, sesionActual } from "./servicios/api";
-import { puedeVerCompetencias, ROTULO_COMPETENCIAS, ROTULO_EVOLUCION, ROTULO_RESUMEN, rotuloDeAvance, rotuloDeLogros, rotuloDeSecciones } from "./servicios/rotulos";
+import { puedeVerCompetencias, ROTULO_COMPETENCIAS, ROTULO_HISTORICO, ROTULO_RESUMEN, rotuloDeAvance, rotuloDeLogros, rotuloDeSecciones } from "./servicios/rotulos";
 import type { Constancia, Periodos, Seccion, Usuario } from "./servicios/tipos";
 
 type Vista =
@@ -35,9 +36,9 @@ type Vista =
   | { pantalla: "logros" }
   /** Spec 009, US-92. P8, solo de la coordinación. La asignatura viene del enlace de P7 y va en el fragmento. */
   | { pantalla: "resumen"; asignatura?: string }
-  /** Spec 011, US-101. P9, solo de la coordinación, con la misma asignatura opcional en el fragmento. */
-  | { pantalla: "evolucion"; asignatura?: string }
-  /** Spec 011, US-103. P10, de la coordinación: la de la carrera ve la matriz y la del curso, que no es suya. */
+  /** Spec 011, US-182. P9, solo de la coordinación, con la misma asignatura opcional en el fragmento. */
+  | { pantalla: "historico"; asignatura?: string }
+  /** Spec 011, US-183. P10, de la coordinación: la de la carrera ve el tablero y la del curso, que no es suya. */
   | { pantalla: "competencias" };
 
 type Pantalla = Vista["pantalla"];
@@ -55,7 +56,7 @@ const ID = "([1-9][0-9]{0,14})";
 const RUTA_CARGA = new RegExp(`^#/cargas/${ID}$`);
 const RUTA_SUBIR = new RegExp(`^#/secciones/${ID}/subir(?:\\?reemplaza=${ID})?$`);
 const RUTA_RESUMEN = /^#\/resumen(?:\?asignatura=([0-9]{1,12}))?$/;
-const RUTA_EVOLUCION = /^#\/evolucion(?:\?asignatura=([0-9]{1,12}))?$/;
+const RUTA_HISTORICO = /^#\/historico(?:\?asignatura=([0-9]{1,12}))?$/;
 const RUTAS_FIJAS: Record<string, Vista> = {
   "#/avance": { pantalla: "avance" },
   "#/secciones": { pantalla: "secciones" },
@@ -73,8 +74,8 @@ export function fragmentoDe(v: Vista): string {
       return `#/cargas/${v.cargaId}`;
     case "resumen":
       return v.asignatura === undefined ? "#/resumen" : `#/resumen?asignatura=${v.asignatura}`;
-    case "evolucion":
-      return v.asignatura === undefined ? "#/evolucion" : `#/evolucion?asignatura=${v.asignatura}`;
+    case "historico":
+      return v.asignatura === undefined ? "#/historico" : `#/historico?asignatura=${v.asignatura}`;
     default:
       return `#/${v.pantalla}`;
   }
@@ -89,8 +90,8 @@ function vistaDe(fragmento: string, usuario: Usuario, secciones: Map<number, Sec
   if (fija) return (fija.pantalla === "avance" || fija.pantalla === "competencias") && usuario.rol !== "COORDINADOR" ? null : fija;
   const resumen = RUTA_RESUMEN.exec(fragmento);
   if (resumen) return usuario.rol === "COORDINADOR" ? { pantalla: "resumen", asignatura: resumen[1] } : null;
-  const evolucion = RUTA_EVOLUCION.exec(fragmento);
-  if (evolucion) return usuario.rol === "COORDINADOR" ? { pantalla: "evolucion", asignatura: evolucion[1] } : null;
+  const historico = RUTA_HISTORICO.exec(fragmento);
+  if (historico) return usuario.rol === "COORDINADOR" ? { pantalla: "historico", asignatura: historico[1] } : null;
   const carga = RUTA_CARGA.exec(fragmento);
   if (carga) return { pantalla: "resultado", cargaId: Number(carga[1]) };
   const subir = RUTA_SUBIR.exec(fragmento);
@@ -211,6 +212,8 @@ export function App() {
   const fragmentoRef = useRef("");
   const pendienteRef = useRef(false);
   const seccionesRef = useRef(new Map<number, Seccion>());
+  /** Spec 011, AD-242. La carrera y lo elegido en P8, P9 y P10, solo en memoria: se vacía al ingresar, al salir y al vencer la sesión. */
+  const memoriaDelTablero = useRef(memoriaVacia());
   /** La ruta 18 que salió junto con la 2 al arrancar, para la sesión que esa ruta devuelva. */
   const periodosRef = useRef<Promise<Periodos> | null>(null);
 
@@ -229,6 +232,7 @@ export function App() {
   function abrirSesion(u: Usuario, conFragmento: boolean) {
     ingresoRef.current = nuevaMarca();
     seccionesRef.current = new Map();
+    olvidarTodo(memoriaDelTablero.current);
     const desdeFragmento = conFragmento ? vistaDe(window.location.hash, u, seccionesRef.current) : null;
     ir(desdeFragmento ?? pantallaDeLlegada(u), true);
   }
@@ -271,6 +275,7 @@ export function App() {
       setAviso(detail);
       setUsuario(null);
       setEstadoPeriodo(null);
+      olvidarTodo(memoriaDelTablero.current);
       // AD-22. Con texto sin guardar en P4, la pantalla queda oculta bajo el ingreso en vez de desmontarse.
       if (actual && vistaRef.current.pantalla === "resultado" && pendienteRef.current) {
         setRetenido(actual);
@@ -348,6 +353,7 @@ export function App() {
     if (generacionDeLaSesion() !== generacion) return;
     // Un 401 que llegue antes del siguiente render ya no encuentra usuario.
     usuarioRef.current = null;
+    olvidarTodo(memoriaDelTablero.current);
     setAviso(undefined);
     setUsuario(null);
     setRetenido(null);
@@ -395,8 +401,15 @@ export function App() {
 
   const volver = () => ir({ pantalla: "secciones" });
   const verLogros = () => ir({ pantalla: "logros" });
-  const verResumen = (asignatura?: string) => ir({ pantalla: "resumen", asignatura });
-  const verEvolucion = (asignatura?: string) => ir({ pantalla: "evolucion", asignatura });
+  // Un curso de P7 empieza de cero: ni la carrera ni lo que la pantalla tenía elegido valen. Desde el menú, se repone lo de la pantalla.
+  const verResumen = (asignatura?: string) => {
+    if (asignatura !== undefined) olvidarParaUnCurso(memoriaDelTablero.current, "resumen");
+    ir({ pantalla: "resumen", asignatura });
+  };
+  const verHistorico = (asignatura?: string) => {
+    if (asignatura !== undefined) olvidarParaUnCurso(memoriaDelTablero.current, "historico");
+    ir({ pantalla: "historico", asignatura });
+  };
   const verCompetencias = () => ir({ pantalla: "competencias" });
   const verCarga = (cargaId: number) => ir({ pantalla: "resultado", cargaId });
   const subir = (seccion: Seccion, reemplaza?: number) => {
@@ -414,6 +427,9 @@ export function App() {
   const periodos = periodoListo ? estadoPeriodo!.periodos : [];
   const periodo = periodoListo ? estadoPeriodo!.elegido : undefined;
   const conSelector = periodos.length >= 2;
+  // Spec 011, AD-243. Solo P8, P9 y P10 usan el contenedor ancho de hasta 1920 px, porque el tablero es un lienzo de 16 por 9.
+  const anchoDeLaPagina =
+    usuario && (vista.pantalla === "resumen" || vista.pantalla === "historico" || vista.pantalla === "competencias") ? "max-w-[1920px]" : "max-w-3xl";
   // Cambiar el periodo monta de nuevo P2, P5 y P6, que piden sus rutas con el periodo elegido.
   const llave = periodo ?? "vigente";
 
@@ -441,7 +457,7 @@ export function App() {
       {/* La cuenta va junto al logo y al nombre del sistema y el menú con el periodo en la fila de abajo, como en un portal
           universitario. A 375 px cada grupo baja entero a su propia fila. */}
       <header className="border-b border-linea bg-superficie">
-        <div className="mx-auto max-w-3xl px-pagina py-4">
+        <div className={`mx-auto ${anchoDeLaPagina} px-pagina py-4`}>
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <MarcaDelSistema />
             {usuario && (
@@ -480,10 +496,10 @@ export function App() {
                   <button
                     type="button"
                     className={botonDelMenu}
-                    aria-current={actual(vista.pantalla, "evolucion")}
-                    onClick={() => verEvolucion()}
+                    aria-current={actual(vista.pantalla, "historico")}
+                    onClick={() => verHistorico()}
                   >
-                    {ROTULO_EVOLUCION}
+                    {ROTULO_HISTORICO}
                   </button>
                 )}
                 {puedeVerCompetencias(usuario) && (
@@ -534,7 +550,7 @@ export function App() {
           )}
         </div>
       </header>
-      <div className="mx-auto max-w-3xl px-pagina pb-12 pt-8">
+      <div className={`mx-auto ${anchoDeLaPagina} px-pagina pb-12 pt-8`}>
         {/* Mientras responden la ruta 2 o la 18, main no muestra nada; solo el lector de pantalla oye «Cargando» (ADR-004, enmienda del 2026-12-07). */}
         <main aria-busy={usuario === undefined || (usuario !== null && !periodoListo)}>
           {/* Sin nada a la vista, el lector de pantalla sí oye que la página se prepara. */}
@@ -553,23 +569,18 @@ export function App() {
               periodo={periodo}
               alVerCarga={verCarga}
               alVerResumen={verResumen}
-              alVerEvolucion={verEvolucion}
+              alVerHistorico={verHistorico}
             />
           )}
           {usuario && periodoListo && vista.pantalla === "resumen" && usuario.rol === "COORDINADOR" && (
-            <ResumenCurso
-              key={`${llave}-${vista.asignatura ?? ""}`}
-              periodo={periodo}
-              asignaturaInicial={vista.asignatura}
-              alCambiarCurso={verResumen}
-              alVerEvolucion={verEvolucion}
-            />
+            // El periodo de la cabecera no remonta P8: cambia su segmentador de periodo sin pedir otra vez la ruta 28.
+            <ResumenCurso key={vista.asignatura ?? ""} periodo={periodo} asignaturaInicial={vista.asignatura} memoria={memoriaDelTablero.current} />
           )}
-          {usuario && periodoListo && vista.pantalla === "evolucion" && usuario.rol === "COORDINADOR" && (
-            <EvolucionCurso key={`${llave}-${vista.asignatura ?? ""}`} periodo={periodo} asignaturaInicial={vista.asignatura} alCambiarCurso={verEvolucion} />
+          {usuario && periodoListo && vista.pantalla === "historico" && usuario.rol === "COORDINADOR" && (
+            <HistoricoPorProfesor key={vista.asignatura ?? ""} asignaturaInicial={vista.asignatura} memoria={memoriaDelTablero.current} />
           )}
           {usuario && periodoListo && vista.pantalla === "competencias" && usuario.rol === "COORDINADOR" && (
-            <Competencias key={llave} periodo={periodo} deCurso={!puedeVerCompetencias(usuario)} />
+            <CompetenciasPorNivel deCurso={!puedeVerCompetencias(usuario)} memoria={memoriaDelTablero.current} />
           )}
           {usuario && periodoListo && vista.pantalla === "secciones" && (
             <MisSecciones

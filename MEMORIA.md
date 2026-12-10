@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-09
 - **Rama de trabajo**: `feat/011-historico-y-competencias`, al día con `develop` (c918368) desde el 2026-12-09, en la copia `wt/front-011`, con el PR borrador #69
 - **Versión publicada**: 0.7.0, con el tag `v0.7.0` en `main` (4139ed4), en Production desde el 2026-12-09 a las 17:31 (Lima), con el Back 0.7.0 (b673c76).
-- **Último cambio**: la rama al día con `develop` (c918368), que trae el registro de la 0.7.0 en Production. Antes: la rama al día con `develop` (5aa5ecf) antes del tablero idéntico (entrada del 2026-12-09 17:18).
+- **Último cambio**: P8, P9 y P10 idénticas a las tres páginas del tablero de Power BI de la coordinación, sobre la ruta 28 `GET /api/tablero` (enmienda de la spec 011 del 2026-12-09).
 - **En curso**: el pedido de Jefferson del 2026-12-09, que P8, P9 y P10 se vean idénticas a las tres páginas del tablero de Power BI de Stefanny, con la spec 011 enmendada en el Back.
-- **Siguiente paso**: el commit del tablero idéntico, el PR #69 listo para revisión y la versión 0.8.0.
+- **Siguiente paso**: el PR #69 listo para revisión, con la revisión de copilot sobre la rama empujada, la fusión junto con el PR #89 del Back y la versión 0.8.0.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.7.0, con el tag `v0.7.0` en `main`, b673c76).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-09 19:37 (Lima) · feat/011-historico-y-competencias · P8, P9 y P10 idénticas al tablero de Power BI
+- Quién: Claude Code (Opus) como líder. «Front: tablero» (Sonnet, esfuerzo alto) escribió las tres pantallas, los componentes de `src/componentes/tablero/` y los servicios del tablero; «Front: docs» (Sonnet, esfuerzo medio) puso al día `docs/` y retiró las páginas de diseño `p9-evolucion.md` y `p10-competencias.md`; el flujo «revision-front-tablero» (Opus, ocho lentes, solo lectura) confirmó 35 hallazgos y descartó 6; el flujo «arreglos-front-tablero» (Opus) los arregló con tres arregladores de archivos disjuntos y un verificador por hallazgo. El líder hizo los hallazgos 24 y 26, la torta a 1920 px, la rejilla de mosaicos, las dos cajas acortadas, el humo y las capturas, y volvió a correr todas las pruebas antes de aceptar el trabajo de cada agente.
+- Qué cambió: P8 «Resumen del curso» pasa a ser la página 1 del tablero y P9 «Histórico por profesor» y P10 «Competencias por nivel» copian las páginas 2 y 3, en un lienzo de 1920 por 1080 con las cajas del `.pbix` y una sola lectura de la ruta 28. Se suman los servicios `tablero.ts`, `tablero_vistas.ts`, `segmentadores.ts` y `memoria_tablero.ts`, la página de diseño `tableros.md` y ADR-011, y se retiran las pantallas, los servicios y los humos de las rutas 23 a 25. El CHANGELOG abre [Sin publicar] con este cambio.
+- Por qué: pedido de Jefferson del 2026-12-09 («necesito que aparezca IDENTICO PARA AYUDAR AL PROFESOR POR FAOV») y enmienda de la spec 011 del Back (US-180 a US-189, AD-240 a AD-252).
+- Lo que debe hacer, cómo se probó: `npx vitest run` da 998 passed y 1 todo en 70 archivos; `npm run build` termina sin errores; Playwright con la API simulada da 89 passed; el humo `e2e/humo_tablero.spec.ts` contra `scripts/api_local.sh` del Back da 8 passed y 3 skipped; la suite completa del Back con este Front da 4182 passed y 15 skipped.
+- Lo que no debe hacer, cómo se probó: «En el lienzo fijo ningún segmentador pisa a otro…» y la torta de P8 a 1920 px (`e2e/visual.spec.ts`) fallan sin su arreglo y pasan con él; `tests/tablero/rejilla_de_botones.test.tsx` fija que la rejilla no pasa de tres columnas ni de tres filas a la vista y que sin valores queda en una por una.
+- Correcciones: un comentario de `tests/tablero/barra_del_lienzo.test.tsx` generaba una clase inválida de Tailwind y rompía el build; la torta de P8 quedaba en 0 px a 1920 px por `items-center`; las cajas CURSO de P8 y AÑO, CICLO de P9 del `.pbix` pisaban a la de abajo y pasan a 81 y 120 de alto; y los 35 hallazgos de la revisión.
+- Cómo se reporta: este registro, el CHANGELOG [Sin publicar] y el PR #69 hacia `develop`, con las capturas lado a lado que recibió Jefferson.
+- Pendiente y siguiente paso: la revisión de copilot sobre la rama empujada, la fusión de este PR y del #89 del Back, y la versión 0.8.0.
 
 ### 2026-12-09 19:34 (Lima) · feat/011-historico-y-competencias · Rama al día con develop (c918368)
 - Quién: Claude Code (Opus), sesión del tablero idéntico de P8, P9 y P10, sin subagentes en este paso.

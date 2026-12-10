@@ -1,0 +1,167 @@
+# P8, P9 y P10, el tablero de Stefanny dentro del sistema
+
+> **Origen (2026-12-09).** Jefferson pide «necesito que aparezca IDENTICO PARA AYUDAR AL PROFESOR». Esta página reemplaza a `p9-evolucion.md` y a `p10-competencias.md` y manda sobre `MASTER.md` dentro del lienzo de las tres pantallas. Fuera del lienzo, el título, la franja provisional y el botón del R-18 siguen el `MASTER.md`. Las medidas salen de las definiciones del propio `.pbix` (formato PBIR) y de las capturas al 100 % del 2026-12-09, fuera de todo repositorio, y la enmienda de la spec 011 del Back (US-180 en adelante) las justifica.
+
+## 1. Las tres pantallas y sus páginas
+
+| Pantalla | Página del tablero | Menú | Dirección |
+| --- | --- | --- | --- |
+| P8 | «Resumen Curso» | «Resumen del curso» | `#/resumen`, y `#/resumen?asignatura=5643` desde P7, que nace con ese curso elegido |
+| P9 | «Histórico por Profesor» | «Histórico por profesor» | `#/historico`, que reemplaza a `#/evolucion`, y `#/historico?asignatura=5643` desde P7 |
+| P10 | «Resumen Competencias - Nivel» | «Competencias por nivel» | `#/competencias` |
+
+Las tres leen una sola vez la ruta 28 (`GET /api/tablero`) y filtran y suman en el navegador con `src/servicios/tablero.ts`. Ningún segmentador pide otra cosa a la API.
+
+## 2. Tokens del lienzo (tema Frontier de Power BI)
+
+Los tokens viven en `@theme` de `src/index.css` con el prefijo `tablero-` y se usan solo dentro del lienzo. Cada par que se lee entra a `paresDeTexto` o a `paresDeComponente` de `src/componentes/estilos.ts`.
+
+| Función | Token | Valor | Uso |
+| --- | --- | --- | --- |
+| Fondo del lienzo y de cada visual | `tablero-fondo` | #F9F7F2 | Detrás de todo el lienzo |
+| Marco fuera del lienzo | `tablero-marco` | #EDECE8 | La franja de 8 px que rodea el lienzo |
+| Texto | `tablero-tinta` | #252423 | Títulos, rótulos, cifras y la línea bajo la cabecera de la tabla |
+| Texto secundario | `tablero-tinta-suave` | #605E5C | Subtítulos «por Periodo», ejes y leyendas, con 6,2 a 1 sobre el fondo |
+| Serie uno | `tablero-serie-1` | #426871 | Columnas, áreas, líneas y tramos de aprobados |
+| Serie dos | `tablero-serie-2` | #D2B04C | Tramos de no aprobados y desaprobados |
+| Borde de la serie dos | `tablero-serie-2-borde` | #8C6D1F | Borde de 1 px de cada marca de la serie dos, con 4,5 a 1 sobre el fondo |
+| Series tres a doce | `tablero-serie-3` a `tablero-serie-12` | #A3623A, #C25A3D, #C39B6A, #016E51, #998F85, #FFA500, #87ACB6, #B8A901, #FDB15D, #F48459 | Del tercer PI en adelante, en el orden de `dataColors` del tema Frontier del `.pbix`; la serie trece vuelve a la uno |
+| Bordes de las series cinco y siete a doce | `tablero-serie-5-borde`, `tablero-serie-7-borde` a `tablero-serie-12-borde` | #8A6535, #7D7468, #A66500, #4F7A86, #7A7100, #A8651A, #B04A22 | Borde de 1 px de cada marca de esa serie, de 4,3 a 5,1 sobre el fondo |
+| Mosaico | `tablero-mosaico` | #FFFFFF | Fondo de un mosaico sin elegir |
+| Borde del mosaico y de la tarjeta | `tablero-borde` | #E1DFDD | Borde de 1 px |
+| Mosaico elegido | `tablero-elegido` | #283E44 | Fondo del mosaico elegido, con texto blanco (11,3 a 1) |
+| Rejilla | `tablero-rejilla` | #F0F0F0 | Líneas horizontales de los ejes |
+| Barra de desplazamiento | `tablero-desplazamiento` | #8A8886 | Barra de los segmentadores que desbordan |
+| En la meta (P8) | `tablero-en-meta` | #99C5B9 | Fondo del porcentaje en la meta, 8,1 a 1 con la tinta |
+| Debajo de la meta (P8) | `tablero-bajo-meta` | #CE7B64 | Fondo del porcentaje debajo de la meta, 4,9 a 1 con la tinta |
+| Tramo alto del rango (P10) | `tablero-rango-alto` | #67A897 | Desde el mínimo más el 80 % del rango, 5,6 a 1 con la tinta |
+| Tramo bajo del rango (P10) | `tablero-rango-bajo` | #DA9C8B | Debajo de ese corte, 6,7 a 1 con la tinta |
+
+El relleno de la serie dos da 1,95 a 1 contra el fondo y 2,91 a 1 contra la serie uno, por debajo del 3 a 1 del criterio 1.4.11. Se conserva el relleno porque el pedido es idéntico, y cada marca de la serie dos lleva el borde de 1 px de `tablero-serie-2-borde`, que da 4,54 a 1 contra el fondo (AD-243). Ese borde da solo 1,25 a 1 contra la serie uno, así que entre dos tramos apilados queda una separación de 1 px del fondo, como en Power BI, y cada tramo toca el fondo y no al otro.
+
+Las series siguen el orden de `dataColors` del tema Frontier del `.pbix` (#426871, #D2B04C, #A3623A, #C25A3D, #C39B6A, #016E51, #998F85, #FFA500, #87ACB6, #B8A901, #FDB15D, #F48459) y vuelven a empezar pasada la doce. Ninguna serie se distingue por opacidad: una serie repetida con otra opacidad bajaba a 1,42 a 1 contra el fondo. Contra #F9F7F2 llegan a 3 a 1 sin borde la uno (5,68), la tres (4,49), la cuatro (4,07) y la seis (5,85). Quedan bajo 3 a 1 la dos (1,95), la cinco (2,39), la siete (2,96), la ocho (1,84), la nueve (2,28), la diez (2,25), la once (1,69) y la doce (2,37), y cada una lleva un borde de 1 px con el token `tablero-serie-N-borde`, que llega a 3 a 1 o más y está en `paresDeComponente` de `estilos.ts`. El punto de la leyenda lleva el mismo borde. Las líneas de una serie con borde se dibujan con el color del borde.
+
+Tipografía. Dentro del lienzo la familia es `Verdana, Tahoma, "DejaVu Sans", sans-serif`, de sistema y sin descargar archivos (ADR-013, invariante 3). Los tamaños se fijan en píxeles y no escalan con el lienzo, para que nada baje de 12 px.
+
+| Texto | Tamaño | Peso |
+| --- | --- | --- |
+| Título de un visual («Promedio de CALIFICACIÓN») | 18 px | 400 |
+| Subtítulo («por PROFESOR y PI», «por Periodo») | 14 px | 400 |
+| Encabezado de un segmentador («PROFESOR») | 14 px | 400 |
+| Texto de un mosaico o de un elemento de lista | 13 px | 400 |
+| Cifra de una tarjeta | 28 px | 400 |
+| Rótulo de una tarjeta | 15 px | 400 |
+| Cabecera y celdas de la tabla | 13 px | 400, y 700 en la fila Total |
+| Ejes, etiquetas de datos y leyendas | 12 px | 400 |
+
+## 3. Disposición
+
+P8, P9 y P10 usan una variante ancha del contenedor de `App.tsx`, de hasta 1920 px, en lugar de `max-w-3xl`. Desde 1180 px de ancho del contenedor, el lienzo es una caja con `aspect-ratio: 16 / 9` y cada visual va en posición absoluta con su caja del `.pbix` en porcentajes del lienzo de 1920 por 1080 (`left = x / 19,2 %`, `top = y / 10,8 %`, `width = w / 19,2 %` y `height = h / 10,8 %`). Por debajo de 1180 px, los visuales se apilan en una columna en el orden de lectura de las tablas, cada gráfico con un alto mínimo de 280 px y cada segmentador con su alto natural. Por debajo de 640 px, el gráfico de columnas y las barras con muchas categorías se desplazan de lado dentro de su propia región, que es enfocable, tiene nombre y nunca desplaza la página. La barra apilada al 100 % tiene un alto mínimo de 14 px por fila (8 px de barra y 6 de aire) más 24 px si lleva eje: si la caja es más baja, la región se desplaza hacia abajo y la barra no se recorta. La consulta es de contenedor (`@container`), no de la ventana, y la página no se desplaza de lado a ningún ancho.
+
+Dos cajas del `.pbix` se pisan: «CURSO» entra 27 px en la caja del PI en «Resumen Curso» y «AÑO, CICLO» entra 10 px en la del curso en «Histórico por Profesor». Con los datos de las capturas no se nota, pero con varios cursos o varios años abiertos el contenido de una tapaba el título de la otra, así que esas dos cajas terminan donde empieza la de abajo. Ninguna otra medida cambia.
+
+P8 «Resumen Curso».
+
+| Visual | x | y | w | h |
+| --- | --- | --- | --- | --- |
+| Segmentador jerárquico «AÑO, CICLO» | 24 | 41 | 446 | 109 |
+| Segmentador de lista «CURSO» | 24 | 160 | 426 | 81 (108 en el `.pbix`) |
+| Segmentador de mosaico «PI» | 24 | 241 | 426 | 77 |
+| Segmentador de mosaico «PROFESOR» | 24 | 346 | 426 | 387 |
+| Segmentador de mosaico «SECCIÓN» | 24 | 755 | 426 | 164 |
+| Segmentador de mosaico «Nivel» | 24 | 942 | 207 | 101 |
+| Segmentador de mosaico «Competencia» | 241 | 942 | 193 | 101 |
+| Gráfico de columnas agrupadas | 460 | 27 | 1460 | 481 |
+| Tarjeta «% Profesores Aprobados» | 460 | 507 | 233 | 142 |
+| Tarjeta «Promedio Nota» | 460 | 649 | 233 | 144 |
+| Gráfico circular | 693 | 507 | 694 | 573 |
+| Tabla de secciones con fila Total | 1387 | 507 | 533 | 370 |
+| Barra apilada al 100 % | 1387 | 877 | 533 | 203 |
+
+P9 «Histórico por Profesor».
+
+| Visual | x | y | w | h |
+| --- | --- | --- | --- | --- |
+| Segmentador jerárquico «AÑO, CICLO» | 8 | 41 | 515 | 120 (130 en el `.pbix`) |
+| Segmentador de mosaico «CURSO» | 16 | 161 | 499 | 80 |
+| Segmentador de mosaico «PI» | 16 | 251 | 499 | 76 |
+| Segmentador de mosaico «PROFESOR» | 16 | 343 | 499 | 455 |
+| Segmentador de texto «Competencia» | 16 | 813 | 499 | 141 |
+| Segmentador de mosaico «Nivel» | 32 | 966 | 250 | 74 |
+| Gráfico de área | 531 | 40 | 1390 | 672 |
+| Gráfico de líneas con marcadores | 531 | 712 | 1390 | 342 |
+
+P10 «Resumen Competencias - Nivel».
+
+| Visual | x | y | w | h |
+| --- | --- | --- | --- | --- |
+| Segmentador de mosaico «Periodo» | 31 | 57 | 334 | 90 |
+| Segmentador de mosaico «SO» | 31 | 161 | 334 | 89 |
+| Segmentador de mosaico «PI» | 31 | 274 | 333 | 86 |
+| Segmentador de mosaico «Nivel Asignatura» | 31 | 396 | 333 | 116 |
+| Segmentador de mosaico «Competencia» | 32 | 540 | 333 | 313 |
+| Gráfico de área | 416 | 57 | 1447 | 455 |
+| Barras horizontales apiladas | 416 | 512 | 736 | 329 |
+| Barra apilada al 100 % por periodo | 416 | 841 | 736 | 173 |
+| Tabla de secciones con fila Total | 1152 | 512 | 712 | 501 |
+
+## 4. Piezas por su nombre
+
+| Pieza | Nombre | Cómo se ve | Cómo se usa |
+| --- | --- | --- | --- |
+| Segmentador de mosaico | Tile slicer | Encabezado arriba a la izquierda y mosaicos blancos con borde de 1 px, 8 px de separación y el texto centrado y cortado con puntos suspensivos. El elegido se oscurece con `tablero-elegido` y texto blanco. En el lienzo fijo sigue al segmentador de botones de Power BI sin formato propio, como los del `.pbix`: tantas columnas como valores, hasta 3, y tantas filas a la vista como hagan falta, hasta 3, que se reparten el alto de la caja con un mínimo de 24 px (un PI solo ocupa todo el ancho y 18 profesores van en 3 columnas con 3 filas a la vista). Si desborda, una barra de desplazamiento gris de 8 px dentro de su caja | Un clic elige ese mosaico solo, un clic en el elegido vuelve a todos, y Ctrl o Cmd con clic suma o quita uno. Cada mosaico es un `button` con `aria-pressed` y responde a Enter y Espacio |
+| Segmentador de lista | List slicer | Encabezado y una fila por valor con un cuadrito de 14 px, lleno de `tablero-tinta` si está elegido | Las mismas reglas del mosaico, con un `button` y `aria-pressed` por fila |
+| Segmentador jerárquico | Hierarchy slicer | El año con un chevrón que abre sus ciclos, y un cuadrito por año y por ciclo | Marcar el año elige sus ciclos y desmarcar un ciclo deja los demás. Cada cuadrito es un `role="checkbox"` con `aria-checked`, que vale `mixed` en un año con parte de sus ciclos. El chevrón es un `button` con `aria-expanded`. Todos los años nacen abiertos |
+| Segmentador de texto | Text slicer | Un recuadro con título «Competencia», un campo con el texto de ayuda «Escriba la competencia» y una flecha a la derecha | Filtra al pulsar Enter o la flecha, por «contiene» y sin distinguir mayúsculas. Un campo vacío vuelve a todos. Una región `aria-live` dice cuántas filas quedan |
+| Contenedor de un visual | Visual container | Caja con fondo `tablero-fondo`, borde de 1 px `tablero-borde` y esquinas de 4 px, con el título y el subtítulo arriba a la izquierda y 16 px de margen, como cada visual de las capturas | Solo lectura |
+| Gráfico de columnas agrupadas | Clustered column chart | Una columna por PI dentro de cada profesor, eje desde 0 hasta el máximo de los datos con marcas en los enteros, como Power BI, nombres de dos líneas cortados con puntos suspensivos y leyenda con puntos abajo a la izquierda | Las categorías se ordenan por el promedio de mayor a menor |
+| Tarjeta | KPI card | Rótulo arriba y cifra de 28 px debajo, alineados a la izquierda, dentro de su contenedor | Solo lectura |
+| Gráfico circular | Pie chart | Dos tajadas, serie uno para aprobadas y serie dos para no aprobadas, con etiquetas «3 (16,67 %)» unidas por una línea guía y la leyenda a la derecha. El radio sale del ancho del rótulo más largo, para que ninguno se corte. Si a la torta le quedan menos de 320 px con la leyenda al lado, la leyenda pasa debajo. Con la leyenda al lado solo ella se centra en alto; la región de la torta se estira al alto de la caja | Solo lectura |
+| Tabla con fila Total | Data table with conditional formatting | Cabecera sin fondo con línea inferior de 1 px de tinta, filas sin bordes, el porcentaje con fondo de color en toda la celda y la fila Total en negrita con línea superior | Se desplaza dentro de su caja, con la cabecera fija |
+| Barra apilada al 100 % | 100% stacked bar chart | Una barra delgada, de 6 a 10 px de alto como en las capturas, con un tramo de la serie uno y otro de la serie dos y leyenda abajo. En P8 lleva eje 0 %, 50 % y 100 %; en P10, cuyo visual del tablero tiene el eje apagado, no (`conEje` falso) | Solo lectura |
+| Gráfico de área | Area chart | Línea de la serie uno con el área bajo ella en la misma serie al 40 %, marcadores de 6 px y eje y que no parte de 0 sino del mínimo menos un margen, como Power BI | Los periodos se ordenan por el promedio de mayor a menor |
+| Gráfico de líneas | Line chart with markers | Dos líneas con marcadores, serie uno para aprobados y serie dos para desaprobados, eje y de conteo que parte de 0 con paso entero (el tramo dibujado, de 0 al máximo, fija el paso, así 30 y 28 dan marcas de 5 en 5), y leyenda abajo | Los periodos se ordenan por los aprobados de mayor a menor |
+| Barras horizontales apiladas | Stacked bar chart | Una barra por periodo con el tramo de aprobadas y el de no aprobadas, eje de conteo abajo | Los periodos se ordenan por las secciones aprobadas de mayor a menor |
+| Leyenda | Legend | Punto de 8 px y nombre de la serie en `tablero-tinta-suave` | Solo lectura |
+
+Con un solo periodo, el área y las líneas dibujan solo sus marcadores, como en el tablero.
+
+## 5. Cifras y formato
+
+| Medida | Dónde | Cómo se calcula | Redondeo y formato |
+| --- | --- | --- | --- |
+| Promedio Nota | Tarjeta, tabla, columnas, área | Suma de cada nivel por su conteo entre la suma de los conteos | Centésimos enteros con la mitad hacia arriba, «2,90» |
+| % Alumnos 3-4 | Tabla | Suma de logrados entre suma de calificados, nulo si el nivel esperado difiere | Décimos enteros con la mitad hacia arriba, «70,0 %», como el R-17 y la ruta 20 |
+| Alumnos Aprobados y Desaprobados | Tabla de P10, líneas, barra al 100 % | Suma de logrados, y calificados menos logrados | Entero |
+| Secciones Aprobadas y No Aprobadas | Torta, barras apiladas | Una sección aprobada tiene su porcentaje, sumado sobre sus PI visibles, mayor o igual que la meta | Entero, y la torta rotula «3 (16,67 %)» |
+| % Profesores Aprobados | Tarjeta | Secciones aprobadas entre secciones con veredicto, como la medida del tablero | Centésimos enteros con la mitad hacia arriba, «16,67 %» |
+
+- Los ejes usan coma decimal.
+- El paso de un eje sale solo de las bases 1, 2 y 5 por una potencia de diez, la mayor que no pasa del paso calculado (0,233 da 0,2), y cada marca es el mínimo más i por el paso, sin acumular. Los decimales de la marca salen del paso («3,2» con 0,2). Así el eje de P9 con un promedio cerca de 3,1 va de 0,2 en 0,2 con un decimal, como el del tablero.
+- Los ejes de conteo (alumnos y secciones) empiezan en 0 y su paso es un entero de 1 o más, así que nunca rotulan medio alumno. El máximo de un eje ajustado no sube más allá del dato cuando el dato ya cae en una marca (30 y 5 terminan en 30, no en 40).
+- La tabla de P8 trae las columnas «SECCIÓN», «PROFESOR», «Promedio Nota» y «% Alumnos 3-4», y la de P10 «SECCIÓN», «PROFESOR», «Alumnos Aprobados», «Promedio Nota» y «% Alumnos 3-4», como el `.pbix`. La flecha de orden va bajo «PROFESOR» en P8 y bajo «% Alumnos 3-4» en P10.
+- Una sección se nombra solo con su número, «701», cuando todas las filas visibles son de un mismo curso, y con «5674 · 401» cuando hay más de uno, en la tabla y en los mosaicos de «SECCIÓN».
+- Los nombres de profesores y cursos se escriben como están guardados, aunque el tablero de las capturas los traiga en mayúsculas.
+- Los títulos son los automáticos de Power BI en español, «Promedio de CALIFICACIÓN» con el subtítulo «por PROFESOR y PI» o «por Periodo», «Secciones Aprobadas y Secciones No Aprobadas» y «Alumnos Aprobados y Alumnos Desaprobados».
+- Un valor sin dato se escribe «(En blanco)» en un segmentador, como Power BI, y «Sin dato» en una celda. Nunca se dibuja como 0.
+- El color de la tabla de P8 sigue `en_meta` con la meta del R-17 sobre el porcentaje de la sección, y el de P10 el rango de los porcentajes visibles, con el corte en el mínimo más el 80 % de la diferencia. Con una sola fila o con todos iguales, el corte es el mínimo y todas van en el tramo alto, como en Power BI. Una celda sin meta o sin porcentaje va sin fondo y P8 escribe «Sin meta definida».
+- El estado de los segmentadores vive en memoria y nunca en `localStorage` ni en `sessionStorage`.
+- Un clic en una columna, una tajada o una fila no filtra los demás visuales, que es lo único del tablero que no se replica (AD-252). Para filtrar se usan los segmentadores.
+
+## 6. Accesibilidad
+
+- Cada visual es un `figure` con su título como `figcaption`. Cada gráfico es un `svg` con `role="img"` y `aria-labelledby`, y lleva debajo una tabla `sr-only` con las mismas cifras que dibuja.
+- Cada segmentador es un `role="group"` nombrado por su encabezado. Cada color de la tabla tiene su texto `sr-only`, «En la meta», «Debajo de la meta», «Tramo alto del rango» o «Tramo bajo del rango».
+- El foco se ve con un anillo de 2 px de `foco` en mosaicos, filas de lista, chevrones, el campo de texto y la región desplazable de la tabla, que es enfocable y tiene nombre.
+- Con `forced-colors: active`, el mosaico elegido conserva un borde de 2 px y los tramos de las barras, las columnas y las tajadas, también los de la serie uno, un contorno de 1 px en el color del texto del sistema.
+- Agregado de accesibilidad que no está en el tablero original (WCAG 1.4.1). Las celdas «Debajo de la meta» de P8 y «Tramo bajo del rango» de P10 llevan además del color un borde izquierdo de 3 px en `tablero-tinta`, porque #67A897 y #DA9C8B dan solo 1,19 a 1 entre sí y con daltonismo rojo-verde se confunden. Cada celda con color lleva también un `title` con el mismo texto que el `sr-only`. La cifra no cambia.
+- En la tabla de secciones, la primera celda de cada fila y la del Total son `th scope="row"`, con el mismo estilo, para que el lector de pantalla diga a qué sección pertenece cada valor.
+- Nada se anima. El cambio de un segmentador redibuja al instante.
+
+## 7. Lo que no se hace
+
+- Pedir a la API una respuesta nueva al cambiar un segmentador.
+- Escalar el texto con el lienzo, o bajar de 12 px para que algo quepa. Lo que no cabe se corta con puntos suspensivos y conserva su nombre completo en `aria-label`.
+- Usar los tokens `tablero-` fuera del lienzo, o los colores de la universidad dentro de él.
+- Ordenar la tabla de P8 por porcentaje o la de P10 por profesor, porque cada una sigue a su página.
+- Un tooltip como único lugar de una cifra.

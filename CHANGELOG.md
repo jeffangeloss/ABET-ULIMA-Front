@@ -6,39 +6,21 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Agregado
 
-- Pruebas de humo de P9 y P10 (`e2e/humo_evolucion.spec.ts` y `e2e/humo_competencias.spec.ts`) contra `scripts/api_local.sh` del Back con los datos de la demostración, con el filtro de profesor, el orden y los gráficos, y sus aserciones para la vista previa de la demostración activadas por `URL_FRONT` de https y `HUMO_011_CON_2026_2` (spec 011, T045).
-- P9 y P10 en la lista de pantallas de `e2e/visual.spec.ts` a 375 px, con la API simulada de las rutas 23 a 25, el recorrido con teclado por el filtro «Profesor» y los detalles, y sin desborde de la página (spec 011, T044).
-- Evolución de una competencia en P10 «Competencias por estadío», con el selector «Competencia», el área del promedio, las barras al 100 % de mediciones logradas y desaprobadas, las barras de secciones en la meta y debajo de la meta por estadío, la tabla de valores por periodo y el filtro «Profesor» compartido con la matriz (spec 011, T043).
-- P10 «Competencias por estadío» para la coordinación de la carrera, con la matriz de competencia por estadío con la cifra escrita en cada celda, el detalle por celda con su tabla de secciones y profesores por porcentaje descendente y color relativo al rango, el filtro «Profesor», el botón del menú, la dirección `#/competencias` y la unidad «mediciones» (spec 011, T042).
-- P9 «Evolución del curso» para la coordinación, con el filtro «Profesor» y «Todos», el botón «Evolución del curso» del menú, la dirección `#/evolucion?asignatura=`, el enlace «Ver la evolución del curso» en P7 y P8 y el selector de curso (spec 011, T041).
-- Los gráficos de área y de barras en SVG, la tabla de secciones con el color del porcentaje por rango y la lista de periodos con sus secciones de P9 «Evolución del curso», con los dos tokens de la escala de coral a verde menta (spec 011, T040).
-- Páginas de diseño de P9 «Evolución del curso» y P10 «Competencias por estadío» en `design-system/abet-ulima/pages/`, con los gráficos SVG, la tabla por rango, los textos de cada estado y dos tokens nuevos para la escala de coral a verde azulado (spec 011).
-- La sección 17.6 del contrato fija los mensajes 422 y los valores nulos de las rutas 23 a 25 que implementó el Back en T030 a T032 de la spec 011.
-- Contrato propuesto de las rutas 23 a 25 y ADR-011 para la evolución del curso y las competencias por estadío con filtro de profesor en P9 y P10 (spec 011).
+- P9 «Histórico por profesor» y P10 «Competencias por nivel» para la coordinación, como las páginas 2 y 3 del tablero de Power BI de la coordinación de Ambiental, con la posición y el tamaño de cada visual del `.pbix` en un lienzo de 1920 por 1080, sus segmentadores, los gráficos de área, de líneas, de barras apiladas y de barras al 100 %, la tabla de P10 con formato condicional, los botones del menú y las direcciones `#/historico?asignatura=` y `#/competencias` (spec 011, US-180 a US-183, enmienda del 2026-12-09).
+- El servicio de la ruta 28 `GET /api/tablero` con las medidas del `.pbix` calculadas en el navegador (`src/servicios/tablero.ts` y `tablero_vistas.ts`), el filtrado cruzado entre segmentadores (`segmentadores.ts`) y la memoria de lo elegido en cada pantalla mientras la sesión sigue abierta, sin el almacenamiento del navegador (`memoria_tablero.ts`, AD-242).
+- Los componentes del lienzo en `src/componentes/tablero/`, con el segmentador de mosaicos que reparte su caja como el segmentador de botones de Power BI (hasta tres columnas y tres filas a la vista), y la página de diseño `design-system/abet-ulima/pages/tableros.md` con la medida de cada caja.
+- Las pruebas del tablero con Vitest (`tests/tablero/`) y con Playwright, que suman el humo `e2e/humo_tablero.spec.ts` contra `scripts/api_local.sh` del Back, `e2e/tablero_segmentadores.spec.ts` y, en `e2e/visual.spec.ts`, la torta y la rejilla de mosaicos del lienzo fijo a 1920 px.
+
+### Cambiado
+
+- P8 «Resumen del curso» pasa a ser la página 1 del tablero de Power BI, con sus segmentadores, las tarjetas de profesores y de promedio, las columnas, la torta, la tabla y la barra al 100 % y los nombres de los profesores (excepción de D-57 y BR-RESULTADOS-10), y lee la ruta 28 en vez de `GET /api/resumen-curso` y `GET /api/resumen-curso/cursos`. Las descargas del R-17 y del R-18 del curso no cambian (spec 011, enmienda del 2026-12-09).
+- ADR-011, nuevo, fija la lectura única de la ruta 28 para P8, P9 y P10, ADR-010 registra que P8 deja la barra de dos tramos por la torta del tablero y lee la ruta 28 en lugar de la 20, y el contrato (sección 17) y sus índices retiran las rutas 23 a 25 de la spec 011, que no llegaron a publicarse.
+- La prueba de identidad visual de la spec 014 admite el borde izquierdo de 3 px en tinta de la tabla del tablero, que marca sin depender del color las celdas debajo de la meta y del tramo bajo.
 
 ### Corregido
 
-- P10 decide el foco al quitarse «Profesor» cuando React lo desmonta, sin listeners ni temporizadores, así que no hay carrera con la salida del foco (spec 011, revisión).
-- P10 no mueve el foco a «Competencia» cuando el usuario ya había salido de «Profesor» a una zona no enfocable (spec 011, revisión).
-- P10 pasa el foco al select «Competencia» cuando «Profesor» deja de dibujarse con el foco puesto, y las secuencias de prueba exigen las URL exactas pedidas en cada paso (spec 011, revisión).
-- Pruebas y diseño de P10: se fija que el profesor pasa a Todos con las listas confirmadas del periodo y de la competencia vigentes aunque la 24 filtrada falle o siga pendiente, y se exige el conteo exacto de llamadas en StrictMode y en las secuencias (spec 011, revisión).
-- P10 reescribe su estado como transiciones explícitas: las claves de petición salen de las elecciones y las props, nunca de listas de respuestas; un 500 conserva profesor y competencia, y el profesor solo pasa a Todos cuando están confirmadas las listas del contexto vigente (spec 011, revisión).
-- P10 en StrictMode solo toma la respuesta viva de cada efecto y cada resultado es exclusivo; `deCurso` crea token; la competencia efectiva sale del selector de la ruta 24; el aviso exige un resultado visible; y el detalle de una celda sin secciones no se dibuja (spec 011, revisión).
-- P10 usa un token por ruta: cada cambio de periodo, competencia o filtro retira el resultado y el error anteriores, ignora las respuestas de tokens viejos y anuncia «Cifras actualizadas» solo cuando terminan sin errores todas las rutas del token vigente (spec 011, revisión).
-- El tope de espera del ingreso aborta solo las peticiones de sesión que esperaba, para que no borren las cookies del ingreso nuevo, y deja registradas las que llegan durante la espera (spec 011, revisión).
-- P10 retira el resultado anterior al cambiar la competencia o el filtro «Profesor», muestra la espera, anuncia las cifras solo cuando llegan las de las rutas que corresponden y ante un error deja solo el mensaje (spec 011, revisión).
-- El ingreso espera como máximo 8 s a las peticiones de sesión en curso y después envía su POST igual (spec 011, revisión).
-- El ingreso espera a que terminen el GET de arranque y el «Salir» en curso antes de enviar su POST, para que las cookies del ingreso nuevo no las borre una respuesta tardía (spec 011, revisión).
-- P10 pide la matriz sin filtro en cuanto el profesor elegido deja de estar entre las opciones, aunque la petición filtrada siga pendiente o termine con error (spec 011, revisión).
-- La tabla del detalle de P10 corta un nombre de profesor o de asignatura de 120 letras sin espacios en vez de ensancharse a 1100 px (spec 011, revisión).
-- «Profesor» de P10 vuelve a «Todos» al quitar la competencia si el nombre solo figuraba en su evolución, un GET de arranque descartado ya no silencia un 401 vigente en desarrollo, y un cierre de sesión pendiente ya no devuelve a P1 a quien volvió a ingresar (spec 011, revisión).
-- La escala de color del porcentaje de P9 y P10 tiene tres paradas, de coral a un neutro claro en el centro y a verde azulado, mezcladas en oklab, sin el beige pardo del medio y con el texto en tinta a 7 a 1 o más (spec 011, revisión).
-- El color intermedio de la escala de rango de P9 y P10 se mezcla en oklab y las pruebas de humo cotejan también los promedios de P9 y P10 con el oráculo del Back (spec 011, revisión).
-- P10 vuelve a «Todos» y pide las rutas 24 y 25 sin filtro cuando el profesor elegido deja de estar en las opciones; P9 y P10 muestran el promedio de una sección publicada aunque su porcentaje sea nulo; P10 dice «sin nivel esperado definido» en un PI con calificados y sin logrados; la tabla del detalle de P10 se ve entera a 1100 px; y `aria-controls` de la matriz apunta solo a un detalle que existe (spec 011, revisión).
-- Un 401 tardío de una petición iniciada con una sesión anterior ya no cierra la sesión nueva, y el filtro «Profesor» cuenta el largo del nombre en puntos de código, como la API (spec 011, revisión).
-- En P10, la muestra de «Desaprobadas» de la leyenda de las barras al 100 % lleva el gris del tramo que nombra y no el ámbar de las secciones debajo de la meta (spec 011, revisión de interfaz).
-- La matriz de P10 cabe a 1100 px sin cortar la columna LOGRADO, con celdas de 176 px en vez de 192 (spec 011, revisión de interfaz).
-- La matriz de P10 a 375 px ya no desplaza la página de lado, porque el texto oculto de cada celda se posicionaba contra la página y no contra la región desplazable de la matriz (spec 011, T044).
+- El ingreso espera a que terminen el GET de arranque y el «Salir» en curso antes de enviar su POST, como máximo 8 s, y al vencer el tope aborta solo esas peticiones y deja registradas las que llegan durante la espera, para que una respuesta tardía no borre las cookies del ingreso nuevo (spec 011, revisión).
+- Un 401 tardío de una petición iniciada con una sesión anterior ya no cierra la sesión nueva, un GET de arranque descartado ya no silencia un 401 vigente en desarrollo y un cierre de sesión pendiente ya no devuelve a P1 a quien volvió a ingresar (spec 011, revisión).
 
 ## [0.7.0] - 2026-12-09
 

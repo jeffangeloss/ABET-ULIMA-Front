@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { alSesionVencida, cerrarSesion, iniciarSesion, listarSecciones, obtenerEvolucionCurso, sesionActual } from "../../src/servicios/api";
+import { alSesionVencida, cerrarSesion, iniciarSesion, listarSecciones, sesionActual } from "../../src/servicios/api";
 import { json, simularApi, type Respuesta } from "../ayudas";
 import { usuarioProfesor } from "../respuestas";
 
@@ -39,21 +39,6 @@ describe("revisión de la spec 011. Servicios", () => {
     await listarSecciones().catch(() => undefined);
     quitar();
     expect(oyente).toHaveBeenCalledTimes(1);
-  });
-
-  it("hallazgo 5. un nombre de 61 caracteres suplementarios cuenta 61 puntos de código y sale a la red", async () => {
-    const nombre = "😀".repeat(61); // 122 unidades UTF-16, 61 puntos de código
-    const { llamadas } = simularApi({
-      [`GET /api/resumen-curso/evolucion?asignatura=5643&profesor=${encodeURIComponent(nombre)}`]: json(200, {}),
-    });
-    await obtenerEvolucionCurso("5643", nombre).catch(() => undefined);
-    expect(llamadas).toHaveLength(1);
-  });
-
-  it("hallazgo 5. un nombre de 121 puntos de código no sale", async () => {
-    const { llamadas } = simularApi({});
-    await expect(obtenerEvolucionCurso("5643", "😀".repeat(121))).rejects.toMatchObject({ status: 422 });
-    expect(llamadas).toHaveLength(0);
   });
 
   // El navegador aplica los Set-Cookie de una respuesta aunque el JavaScript la ignore, así que el orden de las peticiones decide

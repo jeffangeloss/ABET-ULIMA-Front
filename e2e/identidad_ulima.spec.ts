@@ -46,7 +46,7 @@ async function abrir(page: Page, pantalla: Pantalla) {
   if (pantalla === "P5") await menu.getByRole("button", { name: "Cargas", exact: true }).click();
   if (pantalla === "P6") await menu.getByRole("button", { name: "Ver mis logros por SO", exact: true }).click();
   await expect(titulo(page, TITULOS[pantalla])).toBeVisible();
-  if (pantalla === "P8") await expect(page.getByRole("table", { name: "Secciones del PI 6.1" }).getByRole("row")).toHaveCount(5);
+  if (pantalla === "P8") await expect(page.getByRole("group", { name: "Tablero de Resumen Curso" })).toBeVisible();
   if (pantalla === "P4") await expect(page.getByRole("region", { name: "Cómo va su sección" })).toBeVisible();
   if (pantalla === "P6") await expect(page.getByRole("img", { name: /^Logro 77,3 %/ })).toBeVisible();
   return api;
@@ -66,8 +66,11 @@ async function sinDesplazamientoLateral(page: Page) {
 const RAIZ = "#raiz > div";
 
 test.describe("US-122 · Tablas", () => {
+  // P8 ya no usa esta tabla: la del tablero lleva el estilo de Power BI (design-system/abet-ulima/pages/tableros.md), así que la
+  // cabecera de la identidad se comprueba en la tabla de P4.
   test("Las cabeceras de las tablas van en mayúsculas de 12 px y su nombre no cambia", async ({ page }) => {
-    const api = await abrir(page, "P8");
+    await page.setViewportSize({ width: 1100, height: 900 });
+    const api = await abrir(page, "P4");
     const estilos = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>("thead th")].map((th) => {
         const e = getComputedStyle(th);
@@ -76,7 +79,7 @@ test.describe("US-122 · Tablas", () => {
     );
     expect(estilos.length).toBeGreaterThan(0);
     for (const th of estilos) expect(th, `cabecera ${th.texto}`).toMatchObject({ transformar: "uppercase", tamano: "12px" });
-    await expect(page.getByRole("columnheader", { name: "Sección", exact: true })).toBeVisible();
+    await expect(page.getByRole("columnheader", { name: "Estado", exact: true })).toBeVisible();
     // Los th de fila del cuerpo no van en mayúsculas.
     const deFila = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>("tbody th")].map((th) => getComputedStyle(th).textTransform),
