@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-10
-- **Rama de trabajo**: `docs/020-cierre`, desde `develop` (7d613cc) y con el PR #96 traído de `develop`, en la copia `wt/front-020-cierre`
+- **Rama de trabajo**: `chore/version-0.10.1`, desde `develop` con el ancho estable (PR #96, 3bd3510), en la copia `wt/front-ancho`
 - **Versión publicada**: 0.10.0, con el tag `v0.10.0` en `main` (8f1547a), en Production desde el 2026-12-10 a las 14:36 (Lima), con el Back 0.10.0 (24c355f) en Production desde las 14:35.
-- **Último cambio**: la 0.10.0 en Production (entrada del 2026-12-10 14:37). Antes: la cabecera y el contenedor con el mismo ancho en todas las pantallas (entrada del 2026-12-10 14:19), que entró a `develop` con el PR #96 a las 14:38, y el número de versión 0.10.0 (entrada del 2026-12-10 14:00).
-- **En curso**: el ancho estable, ya en `develop` con el PR #96, espera su versión 0.10.1; de la spec 020 no queda nada en el código, y su `audit.md` va en el Back.
-- **Siguiente paso**: la 0.10.1 con el ancho estable, y el esqueleto de P2 entre 391 y 639 px en un cambio aparte.
+- **Último cambio**: el número de versión 0.10.1 (entrada del 2026-12-10 14:38). Antes: la 0.10.0 en Production (entrada del 2026-12-10 14:37) y la cabecera y el contenedor con el mismo ancho en todas las pantallas (entrada del 2026-12-10 14:19), que entró a `develop` con el PR #96.
+- **En curso**: la versión 0.10.1 del Front hacia `main` y Production, con el ancho estable de la página.
+- **Siguiente paso**: la 0.10.1 en `main` con el tag `v0.10.1` y la comprobación de Production; después, el esqueleto de P2 entre 391 y 639 px en un cambio aparte.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.10.0, con el tag `v0.10.0` en `main`, 24c355f; el cierre de la spec 020 va en su `docs/020-cierre`).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-10 14:38 (Lima) · chore/version-0.10.1 · Número de versión 0.10.1
+- Quién: Claude Code (Opus 5.5), sesión del ancho estable, sin subagentes en este paso.
+- Qué cambió: `VERSION` pasa a 0.10.1 y `CHANGELOG.md` abre «[0.10.1] - 2026-12-10» con el ancho estable de la página (PR #96, 3bd3510). No cambia código.
+- Por qué: publicar en Production el arreglo que pidió Jefferson el 2026-12-10 («veo que cuando entro a cada uno de los paneles el ancho de la página cambia, repáralo por favor»). Es una corrección sin funciones nuevas, así que sube el tercer número. El Back no cambia de versión, porque su PR #117 solo trae la enmienda de la spec 011.
+- Lo que debe hacer, cómo se probó: `VERSION` tenía un solo 0.10.0 y `CHANGELOG.md` una sola sección «Sin publicar», la del ancho estable; la CI del PR corre la suite completa. Las pruebas del arreglo están en la entrada de las 14:19.
+- Lo que no debe hacer, cómo se probó: ningún archivo fuera de `VERSION`, `CHANGELOG.md` y `MEMORIA.md` cambia (`git diff --stat`).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de la versión hacia `develop`.
+- Pendiente y siguiente paso: la 0.10.1 en `main` con el tag `v0.10.1` y la comprobación de Production.
 
 ### 2026-12-10 14:37 (Lima) · docs/020-cierre · La 0.10.0 en Production (spec 020)
 - Quién: Claude Code (Opus 5.5), sesión de la spec 020, sin subagentes en este paso.
