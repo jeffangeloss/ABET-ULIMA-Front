@@ -42,7 +42,7 @@ export function Ingreso({ alIngresar, aviso }: Props) {
     <>
       <Titulo>Ingreso</Titulo>
       <AvisoSesion texto={aviso} />
-      <form onSubmit={enviar} className={`max-w-sm space-y-4 ${tarjeta}`}>
+      <form onSubmit={enviar} className={`mx-auto max-w-sm space-y-4 ${tarjeta}`}>
         <div>
           <label htmlFor="correo" className="text-sm font-semibold text-tinta">Correo</label>
           <input id="correo" type="email" autoComplete="username" required value={correo}
@@ -59,7 +59,7 @@ export function Ingreso({ alIngresar, aviso }: Props) {
         </button>
       </form>
       {/* Specs 013 y 018 (D-85). Sin correos ni nombres: quien recibió un enlace lo abre desde su correo y la coordinación de cada carrera pide uno nuevo. */}
-      <p className="mt-3 max-w-sm text-sm text-tinta-suave">
+      <p className="mx-auto mt-3 max-w-sm text-sm text-tinta-suave">
         Si recibió un enlace para activar su cuenta, ábralo desde ese correo. Si no tiene contraseña o la olvidó, escriba a la coordinación de su carrera, que pedirá un enlace nuevo.
       </p>
     </>

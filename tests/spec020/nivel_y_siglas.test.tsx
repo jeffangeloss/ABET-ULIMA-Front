@@ -16,7 +16,7 @@ import {
   usuarioProfesor,
 } from "../respuestas";
 import { constancia412, indicadores412Meta } from "../respuestas_meta";
-import { comoVa, montarP4, tarjetasDe } from "../spec015/comun";
+import { comoVa, montarP4 } from "../spec015/comun";
 
 const NOMBRE_DE_LA_COLUMNA =
   "El nombre de cada columna es ABET SO y el código del PI, con un espacio y el corchete que agrega Blackboard. No lleve guion ni palabras entre el código y el corchete.";
@@ -63,13 +63,11 @@ describe("US-225 · PI y SO llevan su nombre completo una vez por pantalla", () 
     expect(lineas.map((l) => l.textContent).join(" ")).not.toMatch(/una columna por PI/);
   });
 
-  it("P4 explica el PI en el encabezado de la tabla y en el nombre de la lista de tarjetas", async () => {
+  it("P4 explica el PI en el encabezado de la tabla de niveles", async () => {
     montarP4(constancia412, indicadores412Meta);
     const region = await comoVa();
     expect(within(region).getAllByRole("columnheader")[0].textContent).toBe("Indicador de Desempeño (PI)");
-    expect(within(region).getByRole("list", { name: "La meta de cada Indicador de Desempeño (PI)" })).toBeInTheDocument();
-    expect(within(region).queryByRole("list", { name: "La meta de cada PI" })).toBeNull();
-    expect(tarjetasDe(region).map((t) => t.querySelector("h3")?.textContent)).toEqual(["PI 5.1", "PI 5.2", "PI 5.3"]);
+    expect(within(region).queryByRole("list")).not.toBeInTheDocument();
   });
 
   it.each([

@@ -188,12 +188,7 @@ describe("US-121 · Botones, campos y mensajes con la identidad de la universida
     const espera = screen.getByRole("status");
     expect(Array.from(espera.classList)).toEqual(expect.arrayContaining(["border", "border-institucional", "rounded-sm"]));
     expect(espera.className).not.toMatch(/border-l/);
-    // La franja de «Cómo va su sección» y la tarjeta de estado de P4.
-    render(<ComoVaSuSeccion datos={indicadores410} />);
-    const franja = screen.getByText(/^Resultados provisionales/);
-    expect(Array.from(franja.classList)).toEqual(expect.arrayContaining(["border", "border-aviso-borde", "rounded-sm"]));
-    simularApi({ "GET /api/cargas/7": json(200, constanciaConError), "GET /api/cargas/7/indicadores": json(404, { detail: "Not Found" }) });
-    render(<ResultadoCarga cargaId={7} rol="PROFESOR" alVolver={vi.fn()} />);
+    render(<ResultadoCarga cargaId={7} rol="PROFESOR" constanciaInicial={constanciaConError} alVolver={vi.fn()} />);
     const tarjetaDeEstado = (await screen.findByText(/Estado de la carga/)).parentElement!;
     expect(Array.from(tarjetaDeEstado.classList)).toEqual(expect.arrayContaining(["border", "border-hecho-texto"]));
     expect(tarjetaDeEstado.classList.contains("border-linea")).toBe(false);

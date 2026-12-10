@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { existsSync, readFileSync } from "node:fs";
-import { ARCHIVO_CLAVES, capturar, clasificarTodo, ingresar, omitirProteccion } from "./comun";
+import { ARCHIVO_CLAVES, capturar, clasificarTodo, comprobarPestañasCompletas, elegirPi, ingresar, omitirProteccion } from "./comun";
 
 // Humo de la guía del profesor de Ambiental (spec 013, T041, US-118 y SC-004). Con un export inventado de un curso de
 // Ambiental, el profesor sube en P2, declara el análisis en P4 y descarga un R-17 PROVISIONAL, que es lo que la guía
@@ -60,13 +60,16 @@ test("El profesor de Ambiental sube su export, declara y descarga un R-17 PROVIS
   // Spec 017, T054. Una categoría en la causa y otra en la acción de cada PI, antes de los textos.
   await clasificarTodo(analisis);
   for (let i = 0; i < total; i++) {
-    const campos = bloques.nth(i).locator("textarea");
+    const bloque = await elegirPi(analisis, (await bloques.nth(i).getAttribute("data-pi"))!);
+    const campos = bloque.getByRole("textbox");
+    if (await campos.count() === 0) continue;
     await campos.nth(0).fill("Causa inventada de la prueba de Ambiental.");
     await campos.nth(1).fill("Acción inventada de la prueba de Ambiental.");
   }
-  await analisis.locator("textarea").last().blur();
+  await analisis.getByRole("textbox").last().blur();
   await expect(analisis.getByText(/^Borrador guardado a las \d{2}:\d{2}$/)).toBeVisible();
   await capturar(page, "P4_ambiental_provisional.png");
+  await comprobarPestañasCompletas(analisis);
   await analisis.getByRole("button", { name: "Guardar declaración" }).click();
   await expect(analisis.getByText(/^Declarado el \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/)).toBeVisible({ timeout: ESPERA_API });
 

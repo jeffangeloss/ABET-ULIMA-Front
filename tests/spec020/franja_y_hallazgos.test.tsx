@@ -14,7 +14,7 @@ import { indicadores410 } from "../respuestas_mejora";
 import { constancia412, indicadores412Meta } from "../respuestas_meta";
 import { tableroAmbiental, tableroQuimica } from "../respuestas_tablero";
 import { abrir as abrirTablero } from "../tablero/ayuda_pantallas";
-import { comoVa, montarP4 } from "../spec015/comun";
+import { comoVa, montarP4, vaAntes } from "../spec015/comun";
 
 const constancia410 = { ...constanciaConError, carga_id: 7 };
 const NO_USAR = /No usar como evidencia oficial/;
@@ -47,7 +47,11 @@ describe("US-220 · La franja y los hallazgos hablan de las reglas de la carrera
     let franja: HTMLElement;
     if (pantalla.startsWith("«Resultado")) {
       montarP4(constancia410, indicadores410);
-      franja = within(await comoVa()).getByText(/^Resultados provisionales\./);
+      const seccion = within(await comoVa());
+      franja = seccion.getByText(/^Resultados provisionales\./);
+      expect(vaAntes(seccion.getByRole("table"), franja)).toBe(true);
+      expect(vaAntes(franja, seccion.getByText(/^Verde:/))).toBe(true);
+      expect(franja).not.toHaveClass("border-aviso-borde");
     } else {
       simularApi({ "GET /api/resultados": json(200, resultados410) });
       render(<MisLogros usuario={usuarioProfesor} alVolver={vi.fn()} />);
@@ -61,7 +65,11 @@ describe("US-220 · La franja y los hallazgos hablan de las reglas de la carrera
 
   it("Con las reglas aprobadas e incompletas, la franja lo dice sin el código del conjunto", async () => {
     montarP4(constancia410, { ...indicadores410, provisional: true, conjunto_reglas: "R-PRUEBA-INCOMPLETO", conjunto_reglas_estado: "APROBADO" });
-    const franja = within(await comoVa()).getByText(/^Resultados provisionales\./);
+    const seccion = within(await comoVa());
+    const franja = seccion.getByText(/^Resultados provisionales\./);
+    expect(vaAntes(seccion.getByRole("table"), franja)).toBe(true);
+    expect(vaAntes(franja, seccion.getByText(/^Verde:/))).toBe(true);
+    expect(franja).not.toHaveClass("border-aviso-borde");
     expect(franja.textContent).toBe(INCOMPLETO);
     expect(franja.textContent).not.toMatch(/R-PRUEBA-INCOMPLETO|conjunto/);
     expect(franja.textContent).not.toMatch(NO_USAR);

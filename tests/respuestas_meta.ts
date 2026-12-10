@@ -3,7 +3,7 @@
 // del Back. Las claves nuevas son las que el Back calcula, y estas funciones no las deducen de los niveles.
 import type { Constancia, IndicadorDeCarga, IndicadoresCarga, Resultados } from "../src/servicios/tipos";
 import { constanciaLimpia, resultadosDeVarias } from "./respuestas";
-import { indicadores410, indicadores410SinNotas53, indicadores412 } from "./respuestas_mejora";
+import { indicadores410, indicadores412 } from "./respuestas_mejora";
 
 /** Las tres cifras de la meta de un PI, como las manda el Back. */
 export interface CifrasDeLaMeta {
@@ -82,32 +82,6 @@ export const indicadores410ConError: IndicadoresCarga = {
   ],
 };
 
-/** R-PRUEBA-APROBADO en la 410: nivel esperado 2, meta 70 %, 10 de 11 (90,9 %), la meta pide 8 y la pasa por 2. */
-export const indicadores410Aprobado: IndicadoresCarga = {
-  ...indicadores410,
-  conjunto_reglas: "R-PRUEBA-APROBADO",
-  conjunto_reglas_estado: "APROBADO",
-  provisional: false,
-  parametros_pendientes: [],
-  meta_pct: 70.0,
-  alumnos_rechazados_por_nota: 0,
-  filas_rechazadas_por_codigo: 0,
-  indicadores: indicadores410.indicadores.map((i) => ({
-    ...i,
-    nivel_esperado: 2,
-    estudiantes_por_nivel: [1, 3, 4, 3],
-    logrados: 10,
-    pct_sobre_calificados: 90.9,
-    pct_sobre_total: 90.9,
-    meta_pct: 70.0,
-    en_meta: true,
-    semaforo: "VERDE",
-    hallazgo: `${i.pi}: 90,9 % de alumnos en nivel Satisfactorio o más. Meta 70,0 %.`,
-    tipo_registro: "BUENA_PRACTICA",
-    ...cifras(8, 0, 2),
-  })),
-};
-
 const ambarBase = conMeta(indicadores410, [cifras(9, 2, 0), cifras(9, 2, 0), cifras(8, 1, 0)]);
 
 /** R-PRUEBA-SEMAFORO con la columna 5.3 vacía en las filas 2 y 6: 5.3 tiene 7 de 9 (77,8 %), en ámbar, y 2 sin evidencia. */
@@ -134,50 +108,7 @@ export const indicadores410Ambar: IndicadoresCarga = {
   ),
 };
 
-/** La 410 con la columna 5.3 vacía en todas las filas: 5.3 sin calificaciones y sin las cifras de la meta, que el Back manda en null. */
-export const indicadores410SinNotasMeta: IndicadoresCarga = {
-  ...indicadores410SinNotas53,
-  alumnos_rechazados_por_nota: 0,
-  filas_rechazadas_por_codigo: 0,
-  indicadores: indicadores410SinNotas53.indicadores.map((i, k) => conCifras(i, k < 2 ? cifras(9, 2, 0) : SIN_CIFRAS)),
-};
-
-/** Un PI con 61 calificados y 50 logrados, que pasa la meta por 1 alumno: no hay rejilla desde 61. */
-export const indicadores61Calificados: IndicadoresCarga = {
-  ...indicadores412Meta,
-  indicadores: [
-    conCifras(
-      {
-        ...indicadores412.indicadores[0],
-        estudiantes_por_nivel: [3, 8, 20, 30],
-        logrados: 50,
-        calificados: 61,
-        total: 61,
-        pct_sobre_calificados: 82.0,
-        pct_sobre_total: 82.0,
-      },
-      cifras(49, 0, 1),
-    ),
-  ],
-};
-
-/** El mismo PI con 60 calificados, el tope de la rejilla. */
-export const indicadores60Calificados: IndicadoresCarga = {
-  ...indicadores61Calificados,
-  indicadores: [
-    {
-      ...indicadores61Calificados.indicadores[0],
-      estudiantes_por_nivel: [3, 7, 20, 30],
-      calificados: 60,
-      total: 60,
-      pct_sobre_calificados: 83.3,
-      pct_sobre_total: 83.3,
-      ...cifras(48, 0, 2),
-    },
-  ],
-};
-
-/** Una copia de la 410 con el Username 99000001 repetido en la fila 12: una fila rechazada por el código y ningún alumno. */
+/** La 410 con una fila rechazada por el código. */
 export const indicadores410CodigoRepetido: IndicadoresCarga = {
   ...conMeta(indicadores410, [cifras(9, 2, 0), cifras(9, 2, 0), cifras(9, 1, 0)], {
     alumnos_rechazados_por_nota: 0,

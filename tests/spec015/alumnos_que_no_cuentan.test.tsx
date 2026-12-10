@@ -5,12 +5,11 @@ import type { Constancia } from "../../src/servicios/tipos";
 import { constanciaConError, constanciaLimpia } from "../respuestas";
 import {
   constancia412,
-  indicadores410Ambar,
   indicadores410CodigoRepetido,
   indicadores410ConError,
   indicadores412Meta,
 } from "../respuestas_meta";
-import { comoVa, montarP4, tarjetaDe, tarjetasDe, vaAntes } from "./comun";
+import { comoVa, montarP4, vaAntes } from "./comun";
 
 // Escenarios @delegado_a_vitest de US-126 en specs/015-alumnos-para-la-meta/aceptacion/alumnos_que_no_cuentan.feature del
 // Back. Cada «it» lleva el título exacto del escenario. Los demás escenarios del archivo son del Back.
@@ -28,7 +27,7 @@ describe("US-126 · Los alumnos que no entran en el resultado", () => {
     const encontrados = screen.getAllByText(texto);
     expect(encontrados).toHaveLength(1);
     expect(avisos(region)).toHaveLength(1);
-    expect(vaAntes(encontrados[0], tarjetasDe(region)[0])).toBe(true);
+    expect(vaAntes(encontrados[0], within(region).getByRole("table"))).toBe(true);
     expect(avisos(region)[0]).toHaveTextContent(texto);
     // Lo que no debe pasar: el aviso no repite «Reemplazar carga», que la página ya nombra una vez en su remisión.
     expect(avisos(region)[0].textContent).not.toMatch(/Reemplazar carga|corrija|Para sumarlo/);
@@ -74,15 +73,6 @@ describe("US-126 · Los alumnos que no entran en el resultado", () => {
     expect(screen.queryByText(/se rechaz/)).toBeNull();
     // Un Back anterior, que no manda los dos conteos, tampoco avisa ni escribe «undefined».
     expect(document.body.textContent).not.toMatch(/undefined|NaN/);
-  });
-
-  it("Los alumnos sin evidencia se avisan en la tarjeta de su PI", async () => {
-    montarP4(constancia410, indicadores410Ambar);
-    const region = await comoVa();
-    expect(within(tarjetaDe(region, "5.3")).getByText("2 alumnos sin evidencia en este PI no han sido considerados en este porcentaje.")).toBeInTheDocument();
-    for (const pi of ["5.1", "5.2"]) expect(tarjetaDe(region, pi)).not.toHaveTextContent("sin evidencia");
-    // TRATO_SIN_EVIDENCIA sigue pendiente, así que ningún texto dice que esos alumnos «no cuentan».
-    for (const t of tarjetasDe(region)) expect(t.textContent).not.toMatch(/no cuentan/);
   });
 
   it("La coordinación lee el aviso sin una orden dirigida al profesor", async () => {

@@ -1,3 +1,5 @@
+import { descripcion23, descripcion61, mejoraSeis, seisPI } from "../tests/spec021/datos";
+import { constancia412 } from "../tests/respuestas_meta";
 import type { Page, Route } from "@playwright/test";
 import {
   avance5643,
@@ -189,6 +191,7 @@ const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 export type RespuestaR18 = "libro" | { status: number; detail: string } | "lento";
 
 export interface OpcionesDeLaApi {
+  p4?: "ambiental" | "industrial";
   r18?: RespuestaR18;
   /** Spec 017. Qué trae la ruta 14 de la carga 31, y sin esta opción, la de un Back anterior. */
   clasificacion?: Clasificacion;
@@ -234,7 +237,36 @@ export async function simularApi(page: Page, cuenta: Cuenta, opciones: OpcionesD
     await page.context().addCookies([{ name: "abet_hay_sesion", value: "1", url: "http://localhost" }]);
   }
 
-  const anterior = (opciones.clasificacion ?? "anterior") === "anterior";
+  const director = cuenta === "director_ambiental";
+  const ambiental = opciones.p4 === "ambiental";
+  const seccion412: Seccion = {
+    ...seccion450002,
+    ...constancia412.seccion,
+    asignatura: seccion450002.asignatura,
+    pi: seisPI.indicadores.map((i) => i.pi),
+    carga_id: constancia412.carga_id,
+    filas_leidas: constancia412.filas_leidas,
+    filas_aceptadas: constancia412.filas_aceptadas,
+  };
+  const carga412: CargaResumida = {
+    ...carga31,
+    seccion: constancia412.seccion,
+    carga_id: constancia412.carga_id,
+    nombre_archivo: constancia412.nombre_archivo,
+    subida_por: constancia412.subida_por,
+    filas_leidas: constancia412.filas_leidas,
+    filas_aceptadas: constancia412.filas_aceptadas,
+    filas_rechazadas: constancia412.filas_rechazadas,
+  };
+  const ruta412 = `/api/cargas/${constancia412.carga_id}`;
+  const rutaMejora = ambiental ? ruta412 : "/api/cargas/31";
+  const indicadoresP4 = {
+    ...indicadores31,
+    indicadores: indicadores31.indicadores.map((i) => opciones.p4 === "industrial"
+      ? { ...i, pi: "2.3", so: 2, descripcion_pi: descripcion23, hallazgo: i.hallazgo.replace("6.1", "2.3") }
+      : { ...i, descripcion_pi: descripcion61 }),
+  };
+  const anterior = !ambiental && (opciones.clasificacion ?? "anterior") === "anterior";
   /** El 201 de la ruta 16 copia el borrador de esa versión, con las listas en el orden del catálogo, y sin ellas en un Back anterior. */
   const declaradaDelUltimoPut = () => {
     if (ultimoPut === null) {
@@ -267,14 +299,14 @@ export async function simularApi(page: Page, cuenta: Cuenta, opciones: OpcionesD
     respondidas.push(clave);
     if (clave === "GET /api/sesion") {
       if (cuenta === "ninguna") return responder(ruta, 401, { detail: "Ingrese con su correo y contraseña." });
-      return responder(ruta, 200, USUARIOS[cuenta]);
+      const usuario = USUARIOS[cuenta];
+      return responder(ruta, 200, ambiental ? { ...usuario, correo: constancia412.subida_por } : usuario);
     }
     if (cuenta === "ninguna") {
       sinRespuesta.push(clave);
       return responder(ruta, 500, { detail: "Ruta no simulada." });
     }
-    // Spec 017, T050. El guardado y la declaración de la 31, para las pruebas que marcan casillas.
-    if (clave === "PUT /api/cargas/31/mejora/borrador") {
+    if (clave === `PUT ${rutaMejora}/mejora/borrador`) {
       const cuerpo = peticion.postDataJSON() as CuerpoBorrador;
       // Un Back anterior a la 017 rechaza las claves que no conoce, como las categorías (sección 20.4).
       if (anterior && cuerpo.indicadores.some((r) => "categorias_causa" in r || "categorias_accion" in r)) {
@@ -283,7 +315,7 @@ export async function simularApi(page: Page, cuenta: Cuenta, opciones: OpcionesD
       ultimoPut = cuerpo;
       return responder(ruta, 200, { version: cuerpo.version + 1, actualizado_en: "2026-12-09T15:10:00-05:00" });
     }
-    if (clave === "POST /api/cargas/31/mejora/declaracion") {
+    if (clave === `POST ${rutaMejora}/mejora/declaracion`) {
       if (opciones.declarar422) return responder(ruta, 422, { detail: MSG_422_CLASIFICACION });
       return responder(ruta, 201, declaradaDelUltimoPut());
     }
@@ -300,13 +332,19 @@ export async function simularApi(page: Page, cuenta: Cuenta, opciones: OpcionesD
         body: "PK-libro-inventado",
       });
     }
-    const director = cuenta === "director_ambiental";
     const respuestas: Record<string, unknown> = {
-      "GET /api/periodos": director ? { vigente: "2026-2", periodos: ["2026-2", "2026-1"] } : PERIODOS,
-      "GET /api/secciones": director ? [seccion450004, seccion450002] : [seccion701Publicada],
-      "GET /api/cargas": [carga31, cargaRechazada701],
+      "GET /api/periodos": director || ambiental ? { vigente: "2026-2", periodos: ["2026-2", "2026-1"] } : PERIODOS,
+      // La dirección conserva sus dos secciones de la spec 016 (e2e/r18_en_p8_y_p2.spec.ts cuenta dos), así que su carga 9
+      // cuelga de la 410 de 450002, que ya lista, para que P5 muestre «Ver resultado» (e2e/ancho_estable.spec.ts).
+      "GET /api/secciones": director ? [seccion450004, seccion450002] : [ambiental ? seccion412 : seccion701Publicada],
+      "GET /api/cargas": director
+        ? [{ ...carga412, seccion: { ...carga412.seccion, seccion_id: seccion450002.seccion_id, numero: seccion450002.numero } }]
+        : ambiental ? [carga412] : [carga31, cargaRechazada701],
+      [`GET ${ruta412}`]: constancia412,
+      [`GET ${ruta412}/indicadores`]: seisPI,
+      [`GET ${ruta412}/mejora`]: { ...mejoraSeis, puede_editar: !director },
       "GET /api/cargas/31": constancia31,
-      "GET /api/cargas/31/indicadores": indicadores31,
+      "GET /api/cargas/31/indicadores": indicadoresP4,
       "GET /api/cargas/31/mejora": mejora31Con(opciones.clasificacion ?? "anterior"),
       "GET /api/resultados": resultados701,
       "GET /api/avance": director ? avanceVacio2026_2 : avance5643,

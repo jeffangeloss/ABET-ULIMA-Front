@@ -222,7 +222,7 @@ test.describe("US-123 · Pantallas", () => {
       const api = await abrir(page, pantalla);
       expect(await page.evaluate(() => window.innerWidth)).toBe(375);
       await sinDesplazamientoLateral(page);
-      if (pantalla === "P2" || pantalla === "P6" || pantalla === "P8") {
+      if (pantalla === "P2" || pantalla === "P4" || pantalla === "P6" || pantalla === "P8") {
         const { contados, chicos } = await page.evaluate(() => {
           const chicos: string[] = [];
           let contados = 0;

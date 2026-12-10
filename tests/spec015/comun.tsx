@@ -1,6 +1,5 @@
-// Ayudas comunes de las pruebas de la spec 015. P4 se monta con las rutas 13 y 14 simuladas, y cada tarjeta se lee por su
-// atributo data-tarjeta-pi, que la prueba de contraste y los escenarios de Playwright comparten.
-import { render, screen } from "@testing-library/react";
+// P4 de la spec 015 con las rutas 13 y 14 simuladas.
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { vi } from "vitest";
 import { ResultadoCarga } from "../../src/pantallas/ResultadoCarga";
 import type { Constancia, IndicadoresCarga, Mejora, Rol } from "../../src/servicios/tipos";
@@ -11,11 +10,12 @@ import { mejoraVacia } from "../respuestas_mejora";
 export function montarP4(
   constancia: Constancia,
   indicadores: IndicadoresCarga | Respuesta | (() => Promise<Respuesta>),
-  opciones: { rol?: Rol; mejora?: Mejora | Respuesta } = {},
+  opciones: { rol?: Rol; mejora?: Mejora | Respuesta; rutas?: Parameters<typeof simularApi>[0] } = {},
 ) {
   const id = constancia.carga_id;
   const mejora = opciones.mejora ?? mejoraVacia;
   const api = simularApi({
+    ...opciones.rutas,
     [`GET /api/cargas/${id}/indicadores`]:
       typeof indicadores === "function" ? indicadores : "status" in indicadores ? indicadores : json(200, indicadores),
     [`GET /api/cargas/${id}/mejora`]: "status" in mejora ? mejora : json(200, mejora),
@@ -31,35 +31,13 @@ export async function comoVa(): Promise<HTMLElement> {
   return screen.findByRole("region", { name: "Cómo va su sección" });
 }
 
-/** La tarjeta de un PI, o falla si no hay exactamente una. */
-export function tarjetaDe(region: HTMLElement, pi: string): HTMLElement {
-  const encontradas = region.querySelectorAll<HTMLElement>(`[data-tarjeta-pi="${pi}"]`);
-  if (encontradas.length !== 1) throw new Error(`Se esperaba una tarjeta de ${pi} y hay ${encontradas.length}`);
-  return encontradas[0];
-}
-
-export const tarjetasDe = (region: HTMLElement) => Array.from(region.querySelectorAll<HTMLElement>("[data-tarjeta-pi]"));
-
-/** El texto de cada tarjeta, en el orden de la página. */
-export const textosDeTarjetas = (region: HTMLElement) => tarjetasDe(region).map((t) => t.textContent);
-
-/** Los cuadritos de una tarjeta, con sus filas, sus estados y el número del que lleva la meta. */
-export function dibujoDe(tarjeta: HTMLElement) {
-  const cuadritos = Array.from(tarjeta.querySelectorAll<HTMLElement>("[data-cuadrito]"));
-  const cuenta = (estado: string) => cuadritos.filter((c) => c.dataset.cuadrito === estado).length;
-  const filas: number[] = [];
-  for (const c of cuadritos) filas[Number(c.dataset.fila) - 1] = (filas[Number(c.dataset.fila) - 1] ?? 0) + 1;
-  const conMeta = cuadritos.filter((c) => c.hasAttribute("data-meta"));
-  return {
-    cuadritos,
-    total: cuadritos.length,
-    filas,
-    llenos: cuenta("lleno"),
-    faltantes: cuenta("faltante"),
-    vacios: cuenta("vacio"),
-    metas: conMeta.map((c) => Number(c.dataset.numero)),
-    rejilla: tarjeta.querySelector<HTMLElement>("[data-rejilla]"),
-  };
+export async function panelDe(pi: string): Promise<HTMLElement> {
+  const analisis = await screen.findByRole("region", { name: "Análisis por indicador" });
+  const pestaña = within(analisis).queryByRole("tab", { name: new RegExp(`^${pi.replace(".", "\\.")} `) });
+  if (pestaña) fireEvent.click(pestaña);
+  const panel = analisis.querySelector<HTMLElement>(`[data-pi="${pi}"]`);
+  if (!panel) throw new Error(`No está el panel del PI ${pi}`);
+  return panel;
 }
 
 /** Verdadero si el nodo `a` va antes que el nodo `b` en el documento. */
