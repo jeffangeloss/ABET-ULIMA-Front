@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-10
-- **Rama de trabajo**: `chore/version-0.10.1`, desde `develop` con el ancho estable (PR #96, 3bd3510), en la copia `wt/front-ancho`
-- **Versión publicada**: 0.10.0, con el tag `v0.10.0` en `main` (8f1547a), en Production desde el 2026-12-10 a las 14:36 (Lima), con el Back 0.10.0 (24c355f) en Production desde las 14:35.
-- **Último cambio**: el número de versión 0.10.1 (entrada del 2026-12-10 14:38). Antes: la 0.10.0 en Production (entrada del 2026-12-10 14:37) y la cabecera y el contenedor con el mismo ancho en todas las pantallas (entrada del 2026-12-10 14:19), que entró a `develop` con el PR #96.
-- **En curso**: la versión 0.10.1 del Front hacia `main` y Production, con el ancho estable de la página.
-- **Siguiente paso**: la 0.10.1 en `main` con el tag `v0.10.1` y la comprobación de Production; después, el esqueleto de P2 entre 391 y 639 px en un cambio aparte.
+- **Rama de trabajo**: `docs/0101-production`, desde `develop` con la 0.10.1 (PR #98, 2305091), en la copia `wt/front-ancho`
+- **Versión publicada**: 0.10.1, con el tag `v0.10.1` en `main` (dc9a644), en Production desde el 2026-12-10 a las 15:00 (Lima), con el Back 0.10.0 (24c355f) en Production desde las 14:35.
+- **Último cambio**: la 0.10.1 en Production (entrada del 2026-12-10 15:01). Antes: el número de versión 0.10.1 (entrada del 2026-12-10 14:38). Antes: la 0.10.0 en Production (entrada del 2026-12-10 14:37) y la cabecera y el contenedor con el mismo ancho en todas las pantallas (entrada del 2026-12-10 14:19), que entró a `develop` con el PR #96.
+- **En curso**: nada de la 0.10.1.
+- **Siguiente paso**: el esqueleto de P2 entre 391 y 639 px en un cambio aparte.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.10.0, con el tag `v0.10.0` en `main`, 24c355f; el cierre de la spec 020 va en su `docs/020-cierre`).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-10 15:01 (Lima) · docs/0101-production · La 0.10.1 en Production
+- Quién: Claude Code (Opus 5.5), sesión del ancho estable, sin subagentes en este paso.
+- Qué cambió: solo esta memoria. La 0.10.1 entró a `develop` con el PR #98 (2305091) y a `main` con el PR #99 (dc9a644), con el tag `v0.10.1` sobre ese merge, creado por `herramientas_neon/fusionar_version.sh` después de comprobar que `main` era el merge.
+- Por qué: cerrar la publicación del ancho estable de la página que pidió Jefferson el 2026-12-10.
+- Lo que debe hacer, cómo se probó: `esperar_production.sh` da el alias de Production del Front en READY con dc9a644 a las 15:00, y `comprobar_produccion_sin_claves.sh "mx-auto max-w-[1920px] px-pagina pb-12 pt-8"` encuentra esa clase en el JS publicado, que solo existe desde este cambio, con el Back 0.10.0 (24c355f) en su alias.
+- Lo que no debe hacer, cómo se probó: la misma comprobación da 401 sin cookie en la ruta de cargas, directo y por el Front, 410 con no-store en las rutas 26 y 27 con un token inventado, y `Referrer-Policy` y `frame-ancestors` sin cambios.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR hacia `develop`.
+- Pendiente y siguiente paso: el esqueleto de P2 entre 391 y 639 px en un cambio aparte. Sin verificar, en P8 a 1280 px con una barra clásica de Windows, el segmentador «AÑO, CICLO» podría dejar un botón fuera de su caja.
 
 ### 2026-12-10 14:38 (Lima) · chore/version-0.10.1 · Número de versión 0.10.1
 - Quién: Claude Code (Opus 5.5), sesión del ancho estable, sin subagentes en este paso.
