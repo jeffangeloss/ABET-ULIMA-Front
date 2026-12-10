@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-10
-- **Rama de trabajo**: `chore/version-0.10.0`, desde `develop` con la spec 020 (PR #93, 5d0fb6d), en la copia `wt/front-version`
-- **Versión publicada**: 0.9.0, con el tag `v0.9.0` en `main` (f60079b), en Production desde el 2026-12-10 a las 12:22 (Lima), con el Back 0.9.0 (b2d9b3f) en Production desde las 13:06.
-- **Último cambio**: el número de versión 0.10.0 (entrada del 2026-12-10 14:00). Antes: las pruebas de dos escenarios delegados de la 020, `alumnos()` único y la revisión de OpenCode (entrada del 2026-12-10 13:37), que entraron a `develop` con el PR #93 a las 13:39.
-- **En curso**: la versión 0.10.0 del Front y del Back hacia `main` y Production, con el Back primero.
-- **Siguiente paso**: la 0.10.0 en `main` con el tag `v0.10.0`, Production después del Back y el humo de T212; después, el `audit.md` de la spec 020 del Back.
+- **Rama de trabajo**: `docs/020-cierre`, desde `develop` (7d613cc), en la copia `wt/front-020-cierre`
+- **Versión publicada**: 0.10.0, con el tag `v0.10.0` en `main` (8f1547a), en Production desde el 2026-12-10 a las 14:36 (Lima), con el Back 0.10.0 (24c355f) en Production desde las 14:35.
+- **Último cambio**: la 0.10.0 en Production (entrada del 2026-12-10 14:37). Antes: el número de versión 0.10.0 (entrada del 2026-12-10 14:00), que entró a `develop` con el PR #94.
+- **En curso**: nada de la spec 020 en el código; su `audit.md` va en el Back.
+- **Siguiente paso**: el esqueleto de P2 entre 391 y 639 px en un cambio aparte, y la versión siguiente con lo que entre a `develop`.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.9.0 en Production, con el tag `v0.9.0` en `main`, b2d9b3f; la spec 020 entró a su `develop` con el PR #114, d245fad, y su 0.10.0 va en `chore/version-0.10.0`).
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.10.0, con el tag `v0.10.0` en `main`, 24c355f; el cierre de la spec 020 va en su `docs/020-cierre`).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-10 14:37 (Lima) · docs/020-cierre · La 0.10.0 en Production (spec 020)
+- Quién: Claude Code (Opus 5.5), sesión de la spec 020, sin subagentes en este paso.
+- Qué cambió: `MEMORIA.md` deja la 0.10.0 en Production. No cambia código.
+- Por qué: T211 y T212 de la spec 020, cuyo `audit.md` va en el Back (T200).
+- Lo que debe hacer, cómo se probó: la 0.10.0 entró a `main` con el tag `v0.10.0` a las 14:36 (PR #95) y llegó a Production a las 14:36, después del Back (14:35). `comprobar_produccion_sin_claves.sh "Resultados provisionales. Las reglas de la carrera aún no están aprobadas."` sale con 0 a las 14:37, y `comprobar_textos_020.py` (fuera de git, en `notas_spec020/auditoria/`) encuentra el 410 nuevo de la activación en los dos alias, ninguna de las 38 frases retiradas y los cinco textos nuevos de muestra en el JS de Production (T212).
+- Lo que no debe hacer, cómo se probó: ninguna de las 38 frases retiradas aparece en los JS de Production (`comprobar_textos_020.py`), y `git diff --stat` toca solo `MEMORIA.md`.
+- Correcciones: ninguna en este paso.
+- Cómo se reporta: este registro y el `audit.md` de la spec 020 del Back.
+- Pendiente y siguiente paso: el esqueleto de P2 entre 391 y 639 px, que reserva de 24 a 116 px más que la tarjeta y viene sobre todo de la spec 019, en un cambio aparte.
 
 ### 2026-12-10 14:00 (Lima) · chore/version-0.10.0 · Número de versión 0.10.0
 - Quién: Claude Code (Opus 5.5), sesión de la spec 020, sin subagentes en este paso.
