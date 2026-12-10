@@ -4,8 +4,8 @@ import path from "node:path";
 import { omitirProteccion } from "./comun";
 import { variablesDelHumoR18 } from "./humo_r18_variables";
 
-// Humo de solo lectura del R-18 propuesto con la cuenta del Director (spec 016, T044, US-141 y FR-024). Entra con la cuenta
-// del Director de la carrera, abre P7 y P8 de 450002 del 2026-2 y descarga el R-18, sin subir, declarar ni reemplazar nada.
+// Humo de solo lectura del R-18 con la cuenta del Director (spec 016, T044, US-141 y FR-024). Entra con la cuenta
+// del Director de la carrera, abre P7, P8 y P12 de 450002 del 2026-2 y descarga el R-18, sin subir, declarar ni reemplazar nada.
 // La corrida es manual, desde la Mac o el Windows, contra Production (URL_FRONT) o contra una vista previa, y la suite
 // automática solo corre el escenario sin variables.
 //
@@ -18,8 +18,12 @@ import { variablesDelHumoR18 } from "./humo_r18_variables";
 
 const PERIODO = "2026-2";
 const ASIGNATURA = "450002";
-const NOMBRE = `R018_${ASIGNATURA}_${PERIODO}_PROPUESTA.xlsx`;
-const BOTON_R18 = "Descargar el R-18 del curso (propuesta)";
+// Spec 022, T355. El nombre del R-18 oficial no lleva _PROPUESTA y, mientras el conjunto de reglas esté en borrador, lleva
+// _PROVISIONAL. P8 ofrece «Ver el R-18 del curso», que lleva a P12, y la descarga es «Descargar el R-18» de P12. T356 reescribe este
+// humo con el recorrido completo de humo_r18_oficial.feature.
+const NOMBRE = new RegExp(`^R018_${ASIGNATURA}_${PERIODO}(_PROVISIONAL)?\\.xlsx$`);
+const ENTRADA_R18 = "Ver el R-18 del curso";
+const BOTON_R18 = "Descargar el R-18";
 const ESPERA = 20_000;
 const variables = variablesDelHumoR18(process.env);
 
@@ -83,14 +87,18 @@ test.describe("US-141 · Con la cuenta del Director", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Resumen del curso", exact: true })).toBeVisible();
     // P8 nuevo: el periodo es el de la cabecera y el curso se elige en el segmentador «CURSO», con su clave (data-clave es el código de
     // la asignatura; el rótulo es su nombre). Escribir el hash tras abrir P8 desde el menú no vale: la memoria del tablero repone lo
-    // que P8 tenía y no el curso del enlace. Con un solo curso y un solo periodo a la vista, P8 ofrece el botón del R-18.
+    // que P8 tenía y no el curso del enlace. Con un solo curso y un solo periodo a la vista, P8 ofrece la entrada al R-18.
     await page.locator('[data-segmentador="CURSO"]').locator(`[data-clave="${ASIGNATURA}"]`).click();
+    await expect(page.getByRole("button", { name: ENTRADA_R18 })).toBeVisible({ timeout: ESPERA });
+    await page.getByRole("button", { name: ENTRADA_R18 }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "R-18 del curso", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: BOTON_R18 })).toBeVisible({ timeout: ESPERA });
 
     const descarga = page.waitForEvent("download", { timeout: ESPERA });
     await page.getByRole("button", { name: BOTON_R18 }).click();
     const archivo = await descarga;
-    expect(archivo.suggestedFilename()).toBe(NOMBRE);
+    expect(archivo.suggestedFilename()).toMatch(NOMBRE);
+    expect(archivo.suggestedFilename()).not.toMatch(/_PROPUESTA/);
     expect(readFileSync(await archivo.path()).subarray(0, 2).toString()).toBe("PK");
 
     // La clave no está en el informe ni en los resultados de esta corrida ni de las anteriores.
