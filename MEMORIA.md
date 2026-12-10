@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-10
-- **Rama de trabajo**: `fix/esqueleto-p2`, desde `develop` con la 0.10.1 en Production (PR #100, d0d5ed8), en la copia `wt/front-esqueleto-p2`
+- **Rama de trabajo**: `feat/021-p4-tabla-y-pestanas`, desde `develop` d591e32 (PR #101), en la copia `wt/front-021`
 - **Versión publicada**: 0.10.1, con el tag `v0.10.1` en `main` (dc9a644), en Production desde el 2026-12-10 a las 15:00 (Lima), con el Back 0.10.0 (24c355f) en Production desde las 14:35.
-- **Último cambio**: el esqueleto de P2 entre 391 y 639 px (entrada del 2026-12-10 15:35). Antes: la 0.10.1 en Production (entrada del 2026-12-10 15:01) y el número de versión 0.10.1 (entrada del 2026-12-10 14:38).
-- **En curso**: el PR de `fix/esqueleto-p2` hacia `develop`.
-- **Siguiente paso**: publicar el arreglo con la próxima versión del Front. Quedan sin medir P6 entre 391 y 639 px y P2 con secciones sin carga, con rechazo o sin plan.
+- **Último cambio**: la sección 13.2 del contrato con `descripcion_pi` (T233 de la spec 021 del Back, entrada del 2026-12-10 16:18). Antes: el esqueleto de P2 entre 391 y 639 px (entrada del 2026-12-10 15:35), que entró a `develop` con el PR #101.
+- **En curso**: la spec 021 del Back en P4, con la descripción del PI, la tabla de niveles sola, una pestaña por PI con su estado y sus cifras, y la columna centrada (T233 y T250 a T259).
+- **Siguiente paso**: las guías de `docs/capacitacion/`, `docs/01-arquitectura/frontend.md` y el MASTER.md (resto de T233); revisar e integrar el trabajo de los agentes; la vista previa para la revisión de Jefferson con Claudia, y Production solo después de esa revisión (AD-326 del Back). Quedan sin medir P6 entre 391 y 639 px y P2 con secciones sin carga, con rechazo o sin plan.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.10.0, con el tag `v0.10.0` en `main`, 24c355f; el cierre de la spec 020 va en su `docs/020-cierre`).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-10 16:18 (Lima) · feat/021-p4-tabla-y-pestanas · La sección 13.2 del contrato suma descripcion_pi
+- Quién: Claude Code (Opus 5.5), líder. En la misma copia, y fuera de este commit, codex-p4-021 (Codex gpt-6.2-sol) construye P4 y opencode-centrado-021 (OpenCode DeepSeek) centra la columna; su trabajo entra en commits propios después de su revisión.
+- Qué cambió: `docs/03-api/contrato.md` suma la nota fechada del encabezado, `descripcion_pi` en los tres indicadores del ejemplo de la sección 13.2, la regla nueva con el caso de 6.1 en dos catálogos y «qué mide el PI» en las tablas de las secciones 2 y 13.1.
+- Por qué: T233 de la spec 021 del Back (US-241, BR-MEJORA-26), aprobada con el merge del PR #119 del Back. El contrato va antes del código del Front, y la CI del Back compara sus 20 claves con este ejemplo en la rama del mismo nombre.
+- Lo que debe hacer, cómo se probó: en el Back, con `ABET_FRONT_RAIZ` en esta copia, «La ruta 13 trae solo su lista cerrada de claves con la descripción del PI» y la lista cerrada de la 015 pasan con el ejemplo de 20 claves (603 aprobadas en los módulos de la ruta 13).
+- Lo que no debe hacer, cómo se probó: la sección 12.2 no cambia y la prueba «La ruta 12 no suma la descripción del PI» del Back pasa; el commit solo toca el contrato y esta memoria.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de `feat/021-p4-tabla-y-pestanas` hacia `develop`, que se abre con el código de P4.
+- Pendiente y siguiente paso: el resto de T233 (guías, arquitectura y MASTER.md) y T250 a T259.
 
 ### 2026-12-10 15:35 (Lima) · fix/esqueleto-p2 · Esqueleto de P2 entre 391 y 639 px
 - Quién: Claude Code (Opus 5.5), sesión del esqueleto de P2, abierta por la sesión de la spec 020. El revisor opencode-1 (OpenCode DeepSeek, solo lectura) corrió Vitest y los 7 casos de P2, no halló defectos y dejó dos avisos de cobertura, que se comprobaron con mutantes antes de aceptarlos. Una revisión de Copilot se detuvo al arrancar, sin resultado, porque la de opencode-1 ya había terminado.

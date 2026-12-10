@@ -1,5 +1,7 @@
 # Contrato de la API
 
+> **Cambio del 2026-12-10 (spec 021 del Back, aprobada con el merge del PR #119).** La sección 13.2 suma a cada indicador de la ruta 13 la clave `descripcion_pi`, el texto de `abet.pi.descripcion` del catálogo de la carrera de la carga, para que P4 diga qué mide cada PI (BR-MEJORA-26). La ruta 12 no la suma, y ninguna ruta, camino ni código de error cambia.
+
 > **Cambio del 2026-12-10 (spec 020 del Back, textos sin señales de redacción generada, propuesta).** Seis textos que la API devuelve cambian y ninguna ruta, clave, código de estado ni cifra cambia. El 410 de la activación pasa de «Si no, responda al correo que lo trajo para pedir uno nuevo.» a «Si no, responda al correo con el enlace para pedir uno nuevo.». El 409 de la declaración pasa de «El conjunto de reglas no define la meta o el nivel esperado. La declaración espera a la Coordinación.» a «Las reglas de la carrera aún no definen la meta o el nivel esperado. La declaración queda pendiente hasta que la coordinación los defina.». El 409 del R-18 propuesto pasa de «El curso tiene cargas de más de una carrera en el periodo, y el R-18 propuesto no las mezcla.» a «El curso tiene cargas de más de una carrera en el periodo, y el sistema no las mezcla en un R-18 propuesto.». El hallazgo de la ruta 13 pasa de «5.1: 81,8 % en Satisfactorio o más, meta 80,0 %» a «5.1: 81,8 % de alumnos en nivel Satisfactorio o más. Meta 80,0 %.». El aviso de puntaje pasa de «sus notas están entre 1 y 4» a «sus niveles están entre 1 y 4». La franja del R-17 pasa a «R-17 PROVISIONAL. Las reglas de la carrera aún no están aprobadas.» y pierde el código del conjunto y «No usar como evidencia oficial.». Los motivos de la hoja Constancia del R-18 pasan de `SIN_CARGA_PUBLICADA` y `DECLARACION_PENDIENTE` a «Sin carga publicada.» y «Declaración pendiente.», y las claves de la ruta 17 no cambian.
 
 > **Nota del 2026-12-10 (spec 019 del Back, aprobada por Jefferson en el chat el mismo día).** Las rutas 1 a 28 no cambian, ni sus parámetros, sus cuerpos, sus códigos de error ni sus mensajes. Cambia solo el orden en que el Front las pide. Al arrancar con la cookie compañera, el Front pide la ruta 4 y la 8, la 12 o la 17, según el fragmento de la dirección, junto con la ruta 2 y la 18 y sin periodo. Al ingresar o activar, pide las rutas de la pantalla de llegada del rol junto con la ruta 18. Tras la llegada puede pedir en segundo plano las rutas 4, 8 y 12 de su menú, nunca la 28. El Front recuerda esas respuestas GET en la memoria de JavaScript de la pestaña (`docs/01-arquitectura/frontend.md`, sección 19), que no es una caché HTTP, no pasa al almacenamiento del navegador y se vacía con cada escritura, cada 401, la salida, el ingreso y la activación. `Cache-Control: no-store` sigue en toda respuesta de `/api` (sección 3.1).
@@ -46,7 +48,7 @@ En local, `scripts/api_local.sh --sin-https` del Back define `ABET_COOKIE_SIN_SE
 | 9 | POST | `/api/secciones/{seccion_id}/cargas?reemplaza={carga_id}` | Sí | 201 o 200 | Reemplaza la carga publicada en una transacción (profesor en su sección, coordinador en cualquiera) | US-18 | BR-CARGA-19 y BR-ACCESO-08 | 2 |
 | 10 | POST | `/api/sesion/codigo` | No | 202 | Envía el código de acceso al correo, con la misma respuesta exista o no | US-20 | BR-ACCESO-09 | 2 |
 | 12 | GET | `/api/resultados?periodo=2026-2` | Sí | 200 | Devuelve los logros por SO y PI de las secciones al alcance del usuario (sección 12) | US-37 a US-44 (spec 004) | BR-RESULTADOS-01 a BR-RESULTADOS-11, BR-ACCESO-07 y BR-ACCESO-10 | spec 004 |
-| 13 | GET | `/api/cargas/{carga_id}/indicadores` | Sí | 200 | Devuelve, por PI de una carga publicada, los conteos por nivel, el logro, la meta, el semáforo, el hallazgo y el tipo de registro, sección 13.2 | US-45 y US-46 (spec 005) | BR-MEJORA-NN (propuesta) y BR-ACCESO-08 | spec 005 |
+| 13 | GET | `/api/cargas/{carga_id}/indicadores` | Sí | 200 | Devuelve, por PI de una carga publicada, los conteos por nivel, el logro, la meta, el semáforo, el hallazgo, el tipo de registro y qué mide el PI, sección 13.2 | US-45 y US-46 (spec 005) | BR-MEJORA-NN (propuesta) y BR-ACCESO-08 | spec 005 |
 | 14 | GET | `/api/cargas/{carga_id}/mejora` | Sí | 200 | Devuelve la declaración vigente y el borrador por PI, con el estado PROPUESTA derivado y `puede_editar`, sección 13.3 y, desde la spec 017, `categorias` y las listas por indicador (sección 20.3) | US-47, US-48 y US-54 (spec 005) | BR-MEJORA-NN (propuesta) y BR-ACCESO-07 | spec 005 |
 | 15 | PUT | `/api/cargas/{carga_id}/mejora/borrador` | Sí | 200 | Guarda el borrador de la causa y la acción de cada PI, con una sola versión por carga, sección 13.4 y, desde la spec 017, las listas de categorías por indicador (sección 20.4) | US-47, US-48 y US-53 (spec 005) | BR-MEJORA-NN (propuesta) y BR-ACCESO-08 | spec 005 |
 | 16 | POST | `/api/cargas/{carga_id}/mejora/declaracion` | Sí | 201 | Declara una versión exacta y completa del borrador, que habilita el R-17, sección 13.5 y, desde la spec 017, las categorías y el 422 de clasificar (sección 20.5) | US-47 y US-49 a US-53 (spec 005) | BR-MEJORA-NN (propuesta) y BR-ACCESO-08 | spec 005 |
@@ -587,7 +589,7 @@ Errores 401 con «La sesión venció. Ingrese otra vez.» (propuesta), sin cooki
 
 | # | Método | Ruta | Sesión | Éxito | Qué hace | Historia | Reglas | Corte |
 |---|---|---|---|---|---|---|---|---|
-| 13 | GET | `/api/cargas/{carga_id}/indicadores` | Sí | 200 | Devuelve, por PI de una carga publicada, los conteos por nivel, el logro, la meta, el semáforo, el hallazgo y el tipo de registro | US-45 y US-46 | BR-MEJORA-NN (propuesta) y BR-ACCESO-08 | spec 005 |
+| 13 | GET | `/api/cargas/{carga_id}/indicadores` | Sí | 200 | Devuelve, por PI de una carga publicada, los conteos por nivel, el logro, la meta, el semáforo, el hallazgo, el tipo de registro y qué mide el PI | US-45, US-46 y US-241 (spec 021) | BR-MEJORA-NN (propuesta) y BR-ACCESO-08 | spec 005 |
 | 14 | GET | `/api/cargas/{carga_id}/mejora` | Sí | 200 | Devuelve la declaración vigente y el borrador, con un elemento por PI, y quién puede editar | US-47, US-48 y US-54 | BR-MEJORA-NN (propuesta) y BR-ACCESO-07 | spec 005 |
 | 15 | PUT | `/api/cargas/{carga_id}/mejora/borrador` | Sí | 200 | Guarda el borrador de la causa y la acción de cada PI, con una sola versión por carga | US-47, US-48 y US-53 | BR-MEJORA-NN (propuesta) y BR-ACCESO-08 | spec 005 |
 | 16 | POST | `/api/cargas/{carga_id}/mejora/declaracion` | Sí | 201 | Declara una versión exacta del borrador, completa en cada PI con calificaciones, y esa declaración alimenta el R-17 | US-47 y US-49 a US-53 | BR-MEJORA-NN (propuesta) y BR-ACCESO-08 | spec 005 |
@@ -611,7 +613,8 @@ Sin cuerpo. Alcance de `puede_leer()`, una sola instantánea de `abet.v_r17_por_
 
 ```jsonc
 // Respuesta 200 recortada para docente.varias@example.invalid, con la 412 de 450002 publicada y el conjunto
-// R-2026-BORRADOR (cambio del 2026-11-21 y, con las cifras de la meta y los conteos de rechazos, del 2026-12-06).
+// R-2026-BORRADOR (cambio del 2026-11-21; con las cifras de la meta y los conteos de rechazos, del 2026-12-06; y con
+// descripcion_pi, del 2026-12-10).
 // El carga_id es de ejemplo y sale siempre de la API.
 // El instrumento de 5.2 y 5.3 se abrevia con «…».
 {
@@ -631,21 +634,24 @@ Sin cuerpo. Alcance de `puede_leer()`, una sola instantánea de `abet.v_r17_por_
       "estudiantes_por_nivel": [1, 1, 5, 4], "logrados": 9, "calificados": 11, "sin_evidencia": 0, "total": 11,
       "pct_sobre_calificados": 81.8, "pct_sobre_total": 81.8, "meta_pct": 80.0, "en_meta": true, "semaforo": "VERDE",
       "hallazgo": "5.1: 81,8 % de alumnos en nivel Satisfactorio o más. Meta 80,0 %.", "tipo_registro": "BUENA_PRACTICA",
-      "alumnos_para_la_meta": 9, "faltan_para_la_meta": 0, "pasa_la_meta_por": 0
+      "alumnos_para_la_meta": 9, "faltan_para_la_meta": 0, "pasa_la_meta_por": 0,
+      "descripcion_pi": "Contribuye al cumplimiento de tareas y metas del equipo"
     },
     {
       "so": 5, "pi": "5.2", "instrumento": "…", "nivel_esperado": 3,
       "estudiantes_por_nivel": [2, 3, 4, 2], "logrados": 6, "calificados": 11, "sin_evidencia": 0, "total": 11,
       "pct_sobre_calificados": 54.5, "pct_sobre_total": 54.5, "meta_pct": 80.0, "en_meta": false, "semaforo": "ROJO",
       "hallazgo": "5.2: 54,5 % de alumnos en nivel Satisfactorio o más. Meta 80,0 %.", "tipo_registro": "OPORTUNIDAD_MEJORA",
-      "alumnos_para_la_meta": 9, "faltan_para_la_meta": 3, "pasa_la_meta_por": 0
+      "alumnos_para_la_meta": 9, "faltan_para_la_meta": 3, "pasa_la_meta_por": 0,
+      "descripcion_pi": "Participa en la planificación y organización del trabajo para el logro de objetivos"
     },
     {
       "so": 5, "pi": "5.3", "instrumento": "…", "nivel_esperado": 3,
       "estudiantes_por_nivel": [0, 1, 4, 6], "logrados": 10, "calificados": 11, "sin_evidencia": 0, "total": 11,
       "pct_sobre_calificados": 90.9, "pct_sobre_total": 90.9, "meta_pct": 80.0, "en_meta": true, "semaforo": "VERDE",
       "hallazgo": "5.3: 90,9 % de alumnos en nivel Satisfactorio o más. Meta 80,0 %.", "tipo_registro": "BUENA_PRACTICA",
-      "alumnos_para_la_meta": 9, "faltan_para_la_meta": 0, "pasa_la_meta_por": 1
+      "alumnos_para_la_meta": 9, "faltan_para_la_meta": 0, "pasa_la_meta_por": 1,
+      "descripcion_pi": "Favorece un entorno colaborativo e inclusivo y ejerce liderazgo compartido cuando corresponde"
     }
   ]
 }
@@ -655,7 +661,7 @@ Con la 410 de 450002 y el export correcto, la misma ruta trae los tres PI en ROJ
 
 Reglas y por qué existen.
 
-- Las claves de cada indicador son las de la ruta 12 (sección 12.2) más `semaforo`, `hallazgo` y `tipo_registro`, y las cifras son las del bloque II y de la tabla K28:Q31 del R-17 de la misma carga. El logro es `round(100 × E, 1)` de su fila, la meta es `round(100 × G, 1)` y el porcentaje sobre el total es `round(100 × Q, 1)`. La ruta lee una sola instantánea.
+- Las claves de cada indicador son las de la ruta 12 (sección 12.2) más `semaforo`, `hallazgo`, `tipo_registro` y, desde el cambio del 2026-12-10, `descripcion_pi`, y las cifras son las del bloque II y de la tabla K28:Q31 del R-17 de la misma carga. El logro es `round(100 × E, 1)` de su fila, la meta es `round(100 × G, 1)` y el porcentaje sobre el total es `round(100 × Q, 1)`. La ruta lee una sola instantánea.
 - `semaforo` lo decide una función pura del Back, junto a la función de la meta de la spec 004 (J-29). Vale SIN_DATO si falta el logro o la meta, VERDE si `en_meta` es verdadero, AMBAR si `corte_rojo_pct` está definido y el logro es mayor o igual que el corte y menor que la meta, y ROJO en los demás casos. Así VERDE coincide con «En la meta» de P6 y ROJO o AMBAR con «El indicador aún no alcanza …» de la hoja del R-17.
 - `tipo_registro` lo decide `tipo_de_registro()`, otra función pura de `abet_carga/resultados.py`, junto a la del semáforo (D-39). VERDE da BUENA_PRACTICA, AMBAR y ROJO dan OPORTUNIDAD_MEJORA y SIN_DATO da nulo, porque un PI sin dato no exige registro (D-40). Un PI que alcanza o supera la meta también lleva su análisis, como pide la secretaría académica de Ingeniería Ambiental con la frase «incluso cuando se supera el valor de referencia, deberíamos hacer el análisis de causas hasta llegar a la BP», que propone cerrar D-36.
 - `hallazgo` es una frase automática del Back, armada con el logro sobre calificados y la meta de la misma fila, con coma decimal y un decimal, como «5.2: 63,6 % de alumnos en nivel Satisfactorio o más. Meta 80,0 %.» (propuesta). Un PI SIN_DATO sin calificaciones trae un hallazgo sin cifras, «5.3: sin calificaciones en esta carga.» (propuesta), y un conjunto sin META_LOGRO o sin NIVEL_ESPERADO definido trae «5.1: el conjunto de reglas no define la meta o el nivel esperado.» (propuesta). El Front copia el hallazgo sin cambios.
@@ -663,6 +669,7 @@ Reglas y por qué existen.
 - Un PI sin ninguna calificación trae `pct_sobre_calificados` nulo, `pct_sobre_total` igual a 0.0, SIN_DATO y `tipo_registro` nulo, nunca ROJO. Con NIVEL_ESPERADO o META_LOGRO sin DEFINIR, cada indicador trae SIN_DATO y la ruta responde 200 y no 500.
 - Cambio del 2026-12-06 (spec 015, J-96). Cada indicador trae además `alumnos_para_la_meta`, `faltan_para_la_meta` y `pasa_la_meta_por`, con los mismos valores que la ruta 12 (sección 12.2 y BR-RESULTADOS-20).
 - Cambio del 2026-12-06 (spec 015, J-95). La cabecera trae `alumnos_rechazados_por_nota` y `filas_rechazadas_por_codigo`, dos enteros por carga y no por PI, contados con `COUNT(DISTINCT fila_origen)` sobre `abet.rechazo_fila` de la carga con efecto RECHAZA_FILA en la misma instantánea. La primera cuenta los motivos NIVEL_FUERA_DE_ESCALA y NIVEL_NO_NUMERICO, cuyas filas tienen un código válido y único y son alumnos que faltan, y la segunda CODIGO_VACIO, CODIGO_INVALIDO y CODIGO_DUPLICADO, que P4 nombra como filas porque una fila vacía entre datos o la segunda aparición de un alumno también las dan (BR-MEJORA-15). Con `export_inventado_410_con_error.xlsx` publicado, la cabecera trae 1 y 0. La cabecera trae solo las once claves del ejemplo.
+- Cambio del 2026-12-10 (spec 021, BR-MEJORA-26). Cada indicador trae además `descripcion_pi`, el texto de `abet.pi.descripcion` del PI en el catálogo de la carrera de la carga, leído en la misma instantánea con el plan de la carga. El código 6.1 tiene un texto en AMB-2026 y otro en IND-2026, así que la 701 de 5643 trae el de Industrial. P4 lo muestra bajo el título de cada PI y lo trata como opcional, porque un Back anterior no lo envía (FR-111 y FR-112 de la spec 021). Cada indicador trae entonces 20 claves.
 - La respuesta no trae `subida_por`, `nombre_archivo`, `sha256` ni ningún código, nombre o correo de estudiante, y los conteos nuevos no traen números de fila.
 
 Errores 401, 403 («La sección no está a su cargo.»), también para una carga que no existe, y 409 con «La carga no está publicada y no tiene semáforo.» (propuesta) para una carga RECHAZADA o REEMPLAZADA. La ruta no tiene cuerpo ni parámetros, así que no responde 422.
