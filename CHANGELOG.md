@@ -4,6 +4,8 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+## [0.8.0] - 2026-12-09
+
 ### Agregado
 
 - P9 «Histórico por profesor» y P10 «Competencias por nivel» para la coordinación, como las páginas 2 y 3 del tablero de Power BI de la coordinación de Ambiental, con la posición y el tamaño de cada visual del `.pbix` en un lienzo de 1920 por 1080, sus segmentadores, los gráficos de área, de líneas, de barras apiladas y de barras al 100 %, la tabla de P10 con formato condicional, los botones del menú y las direcciones `#/historico?asignatura=` y `#/competencias` (spec 011, US-180 a US-183, enmienda del 2026-12-09).
