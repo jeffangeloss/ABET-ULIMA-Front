@@ -8,17 +8,16 @@ import type {
   CargaResumida,
   Constancia,
   CuerpoBorrador,
-  CursosDelResumen,
   Declaracion,
   IndicadoresCarga,
   Mejora,
   Periodos,
   ResultadoSubida,
-  ResumenCurso,
   Resultados,
   Seccion,
   Usuario,
 } from "./tipos";
+import type { RespuestaTablero } from "./tablero";
 
 const MSG_NO_RESPONDE = "El servicio no respondió. Intente de nuevo.";
 // Spec 013. Production no habla de entorno de pruebas: el mismo texto sirve en la vista previa y en la página oficial.
@@ -26,7 +25,6 @@ const MSG_NO_DISPONIBLE = "El servicio no está disponible. Intente de nuevo.";
 const MSG_TAMANO = "El archivo supera el máximo de 1 MB.";
 const MSG_FORMA = "La petición no tiene la forma esperada.";
 const MSG_PERIODO = "El periodo no tiene la forma AAAA-C.";
-
 /** AAAA-C con C de 0 a 2, el patrón cerrado de la API (contrato, secciones 15.2 y 15.5, y ck_periodo_ciclo). */
 const PERIODO = /^\d{4}-[0-2]$/;
 
@@ -71,6 +69,76 @@ export class ErrorApi extends Error {
 
 type Oyente = (detail: string) => void;
 const oyentes = new Set<Oyente>();
+
+/**
+ * Hallazgo 2 de la revisión de la spec 011. Cuenta las sesiones del navegador: solo sube cuando un ingreso nuevo se confirma, nunca
+ * con un GET de arranque (StrictMode lanza dos y descarta el primero) ni con un cierre. Cada pedido anota la que vio al salir, y
+ * su 401 solo avisa el vencimiento si sigue siendo la misma, así que un 401 tardío de la sesión anterior no cierra la nueva.
+ */
+let generacionDeSesion = 0;
+
+/**
+ * Hallazgos 2 y 3 de la tercera verificación. El navegador aplica los Set-Cookie de una respuesta aunque el JavaScript la ignore:
+ * el 401 de un GET /api/sesion de arranque descartado borra la cookie compañera y un DELETE /api/sesion tardío borra las dos
+ * cookies del ingreso. Descartar la respuesta no basta, así que se ordenan las peticiones: las de sesión en curso se registran
+ * aquí y `iniciarSesion` espera a que terminen antes de enviar su POST, para que el ingreso nuevo ponga sus cookies al final.
+ */
+interface DeSesion {
+  promesa: Promise<unknown>;
+  /** Aborta la petición. Una que no recibió encabezados no aplica sus Set-Cookie. */
+  abortar: () => void;
+}
+const sesionesEnCurso = new Set<DeSesion>();
+
+/** Lo más que el ingreso espera a esas peticiones. Una que se queda colgada no lo retiene más: el POST sale igual a los 8 s. */
+const ESPERA_MAXIMA_SESION_MS = 8_000;
+
+/**
+ * Espera a las peticiones de sesión que estaban en curso al empezar, hasta el tope. Al vencer, aborta solo esas (un GET o un DELETE
+ * colgado aún podría borrar con su Set-Cookie las cookies del ingreso nuevo), las saca del conjunto y deja que el POST salga. Lo
+ * registrado después de la instantánea sigue en el conjunto y lo espera el ingreso siguiente.
+ */
+async function esperarSesionesEnCurso(): Promise<void> {
+  if (sesionesEnCurso.size === 0) return;
+  const instantanea = [...sesionesEnCurso];
+  let temporizador: ReturnType<typeof setTimeout> | undefined;
+  const tope = new Promise<"tope">((ok) => {
+    temporizador = setTimeout(() => ok("tope"), ESPERA_MAXIMA_SESION_MS);
+  });
+  try {
+    const listas = Promise.allSettled(instantanea.map((r) => r.promesa)).then(() => "listas" as const);
+    if ((await Promise.race([listas, tope])) === "tope") {
+      for (const registro of instantanea) {
+        registro.abortar();
+        sesionesEnCurso.delete(registro);
+      }
+    }
+  } finally {
+    clearTimeout(temporizador);
+  }
+}
+
+/**
+ * Registra una petición de sesión con su AbortController. Con `callarAborto`, el aborto del tope no rechaza: el cierre de una
+ * sesión vieja que ya no importa no debe mostrar error.
+ */
+function registrarDeSesion<T>(hacer: (senal: AbortSignal) => Promise<T>, callarAborto = false): Promise<T> {
+  const control = new AbortController();
+  const promesa = hacer(control.signal).catch((e: unknown) => {
+    if (control.signal.aborted && callarAborto) return undefined as T;
+    throw e;
+  });
+  const registro: DeSesion = { promesa, abortar: () => control.abort() };
+  sesionesEnCurso.add(registro);
+  const quitar = () => sesionesEnCurso.delete(registro);
+  promesa.then(quitar, quitar);
+  return promesa;
+}
+
+/** La generación de sesión actual, para que quien inicia un cierre pueda saber si un ingreso nuevo llegó antes de que termine. */
+export function generacionDeLaSesion(): number {
+  return generacionDeSesion;
+}
 
 /** Registra quien se entera de un 401 en una ruta con sesión. Devuelve la función que lo quita. */
 export function alSesionVencida(oyente: Oyente): () => void {
@@ -163,6 +231,7 @@ async function aErrorApi(r: Response): Promise<ErrorApi> {
 
 /** avisar en false calla el aviso de vencimiento, para un pedido cuyo 401 ya resuelve quien lo hizo. */
 async function pedir(ruta: RutaApi, init: RequestInit = {}, avisar = true): Promise<Response> {
+  const generacion = generacionDeSesion;
   let r: Response;
   try {
     r = await fetch(ruta, { ...init, credentials: "same-origin" });
@@ -172,7 +241,7 @@ async function pedir(ruta: RutaApi, init: RequestInit = {}, avisar = true): Prom
   if (r.ok) return r;
   const error = await aErrorApi(r);
   // El 401 de /api/sesion lo resuelve la pantalla de ingreso o el arranque, no el aviso de vencimiento.
-  if (avisar && error.status === 401 && !ruta.startsWith("/api/sesion")) oyentes.forEach((o) => o(error.detail));
+  if (avisar && generacion === generacionDeSesion && error.status === 401 && !ruta.startsWith("/api/sesion")) oyentes.forEach((o) => o(error.detail));
   throw error;
 }
 
@@ -185,12 +254,15 @@ async function leer<T>(r: Response): Promise<T> {
 }
 
 export async function iniciarSesion(correo: string, contrasena: string): Promise<Usuario> {
+  await esperarSesionesEnCurso();
   const r = await pedir("/api/sesion", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ correo, contrasena }),
   });
-  return leer<Usuario>(r);
+  const usuario = await leer<Usuario>(r);
+  generacionDeSesion += 1;
+  return usuario;
 }
 
 /** Spec 018. Pide la ruta 26. El token viaja solo en el cuerpo y un 401 no avisa de sesión vencida, porque la ruta es pública. */
@@ -220,11 +292,11 @@ export async function activarCuenta(token: string, contrasena: string): Promise<
 }
 
 export async function sesionActual(): Promise<Usuario> {
-  return leer<Usuario>(await pedir("/api/sesion"));
+  return registrarDeSesion((signal) => pedir("/api/sesion", { signal }).then((r) => leer<Usuario>(r)));
 }
 
 export async function cerrarSesion(): Promise<void> {
-  await pedir("/api/sesion", { method: "DELETE" });
+  await registrarDeSesion((signal) => pedir("/api/sesion", { method: "DELETE", signal }), true);
 }
 
 export async function listarSecciones(periodo?: string): Promise<Seccion[]> {
@@ -391,21 +463,6 @@ export async function declarar(cargaId: number, version: number): Promise<Declar
   return leer<Declaracion>(r);
 }
 
-/**
- * Spec 009, US-91. Cifras del curso y de cada sección por PI, solo para la coordinación (ruta 20, contrato, sección 16.2).
- * La ruta pide los dos parámetros, así que sin periodo elegido la pantalla no llega a llamarla.
- */
-export async function obtenerResumenCurso(periodo: string, asignatura: string): Promise<ResumenCurso> {
-  const ruta = conConsulta("/api/resumen-curso", { periodo: periodoCerrado(periodo), asignatura: asignaturaCerrada(asignatura) });
-  return leer<ResumenCurso>(await pedir(ruta));
-}
-
-/** Spec 009, US-93. Cursos con plan en el periodo dentro del alcance de la coordinación (ruta 21, contrato, sección 16.3). */
-export async function listarCursosDelResumen(periodo: string): Promise<CursosDelResumen> {
-  const ruta = conConsulta("/api/resumen-curso/cursos", { periodo: periodoCerrado(periodo) });
-  return leer<CursosDelResumen>(await pedir(ruta));
-}
-
 /** El nombre del .zip de la ruta 19 en la cabecera, solo ASCII y sin ruta (contrato, sección 18.2). Otro nombre no se usa. */
 const NOMBRE_DEL_ZIP = /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.zip$/;
 
@@ -460,4 +517,17 @@ export async function descargarR18DelCurso(periodo: string, asignatura: string):
     nombre: nombre !== undefined && NOMBRE_DEL_XLSX.test(nombre) ? nombre : `R018_${cerrado.asignatura}_${cerrado.periodo}_PROPUESTA.xlsx`,
     blob,
   };
+}
+
+/** Spec 011, ruta 28 (contrato, sección 17.2). Una carrera es un código de 2 a 10 letras mayúsculas, como lo valida la API con 422. */
+const CARRERA = /^[A-Z]{2,10}$/;
+const MSG_CARRERA = "La carrera no tiene la forma de un código de 2 a 10 letras mayúsculas.";
+
+/**
+ * Spec 011, AD-240. Las filas del tablero de P8, P9 y P10 en una sola petición (ruta 28). Sin `carrera`, la API toma la primera de su
+ * alcance. Una carrera mal formada no sale, con el mismo 422 que daría la API y sin repetir el valor.
+ */
+export async function obtenerTablero(carrera?: string): Promise<RespuestaTablero> {
+  if (carrera !== undefined && !CARRERA.test(carrera)) throw new ErrorApi(422, MSG_CARRERA);
+  return leer<RespuestaTablero>(await pedir(conConsulta("/api/tablero", carrera === undefined ? {} : { carrera })));
 }

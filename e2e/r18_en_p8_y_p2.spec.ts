@@ -32,13 +32,14 @@ async function sinDesplazamientoLateral(page: Page) {
   expect(m.cuerpo, "ancho del cuerpo").toBeLessThanOrEqual(m.ventana);
 }
 
-/** El Director llega a P7 y abre «Resumen del curso» desde el menú, con 450002 del 2026-2 a la vista. */
+/** El Director abre «Resumen del curso» desde el menú y elige el curso 450002 del 2026-2, que es cuando P8 ofrece el R-18. */
 async function abrirP8(page: Page, opciones: OpcionesDeLaApi = {}) {
   const api = await simularApi(page, "director_ambiental", opciones);
   await page.goto("/");
   await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Resumen del curso" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Resumen del curso", exact: true })).toBeVisible();
-  await expect(page.getByText("450002 Principios de Ingeniería Sostenible, periodo 2026-2")).toBeVisible();
+  await page.locator('[data-segmentador="CURSO"]').getByRole("button", { name: /Principios de Ingeniería Sostenible/ }).click();
+  await expect(page.getByRole("button", { name: BOTON })).toBeVisible();
   return api;
 }
 

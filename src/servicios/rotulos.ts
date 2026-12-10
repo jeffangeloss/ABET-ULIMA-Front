@@ -35,6 +35,17 @@ export function rotuloDeAvance(usuario: Usuario): string {
 /** Botón del menú y título de P8, el mismo para la coordinación de la carrera y la del curso (spec 009, US-92). */
 export const ROTULO_RESUMEN = "Resumen del curso";
 
+/** Botón del menú y título de P9, solo de la coordinación (spec 011, enmienda del 2026-12-09, US-182). */
+export const ROTULO_HISTORICO = "Histórico por profesor";
+
+/** Botón del menú y título de P10, solo de la coordinación de la carrera (spec 011, enmienda del 2026-12-09, US-183). */
+export const ROTULO_COMPETENCIAS = "Competencias por nivel";
+
+/** P10 es de la coordinación de la carrera: la del curso y el profesor no la ven en el menú. */
+export function puedeVerCompetencias(usuario: Usuario): boolean {
+  return cuentaDe(usuario) === "CARRERA";
+}
+
 /** Enlace a P6, que no se parece a «Ver resultado», el de P4 (spec 004, AD-11). */
 export function rotuloDeLogros(usuario: Usuario): string {
   return segun(usuario, {

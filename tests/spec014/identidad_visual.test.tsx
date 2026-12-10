@@ -8,7 +8,6 @@ import { Mensaje } from "../../src/componentes/Mensaje";
 import { boton, botonSecundario, campo, paresDeComponente, paresDeTexto } from "../../src/componentes/estilos";
 import { COLORES, MisLogros } from "../../src/pantallas/MisLogros";
 import { ResultadoCarga } from "../../src/pantallas/ResultadoCarga";
-import { ResumenCurso, TRAMOS } from "../../src/pantallas/ResumenCurso";
 import {
   ROTULO_RESUMEN, esperaDeLogros, rotuloDeAvance, rotuloDeLogros, rotuloDeSecciones, sinSecciones, tituloDeLogros,
 } from "../../src/servicios/rotulos";
@@ -19,9 +18,7 @@ import logoSvg from "../../public/logo-ulima.svg?raw";
 import paqueteTexto from "../../package.json?raw";
 import {
   constanciaConError,
-  cursosDeQuimica,
   resultados410,
-  resumen5643,
   seccion701,
   usuarioCoordinacionCarrera,
   usuarioCoordinacionCurso,
@@ -29,6 +26,7 @@ import {
   usuarioProfesor,
 } from "../respuestas";
 import { indicadores410 } from "../respuestas_mejora";
+import { tableroQuimica } from "../respuestas_tablero";
 
 // Escenarios @delegado_a_vitest de la spec 014 en specs/014-identidad-visual-ulima/aceptacion/ del Back (identidad_visual,
 // encabezado_ulima y pantallas_ulima .feature). Cada «it» lleva el título de su escenario, y el esquema suma el valor de
@@ -202,8 +200,17 @@ describe("US-121 · Botones, campos y mensajes con la identidad de la universida
     // Ninguna clase de src/componentes ni de src/pantallas pone un borde de color en un solo lado a izquierda o derecha.
     // Tampoco arriba ni abajo: un ancho de un solo lado distinto de 0, o un color de un solo lado que no sea la línea gris.
     const barra = /(^|[^\w-])(?:[a-z-]+:)*border-(?:[tblrxyse]-[1-9]\d*|[tblrse]-(?!linea(?![\w-]))[a-z][a-z-]*)(?![\w-])/;
-    const conBarra = deLasPantallas().filter(([, fuente]) => barra.test(fuente)).map(([ruta]) => ruta);
+    // Única excepción: la tabla del tablero (P8 y P10) marca con un borde izquierdo de 3 px en tinta las celdas debajo de la meta y del
+    // tramo bajo, para que el significado no dependa solo del color (WCAG 1.4.1; design-system/abet-ulima/pages/tableros.md, sección 6).
+    // No es una barra de estado de un mensaje, y aquí se comprueba que ese sea el único borde de un lado que escribe.
+    const TABLA_DEL_TABLERO = "/src/componentes/tablero/TablaDelTablero.tsx";
+    const conBarra = deLasPantallas()
+      .filter(([ruta, fuente]) => !ruta.endsWith(TABLA_DEL_TABLERO) && barra.test(fuente))
+      .map(([ruta]) => ruta);
     expect(conBarra, "archivos con una barra en un solo lado").toEqual([]);
+    const tabla = deLasPantallas().find(([ruta]) => ruta.endsWith(TABLA_DEL_TABLERO))![1];
+    const lados = tabla.match(/border-(?:[tblrxyse]-[1-9]\d*|[tblrse]-(?!linea(?![\w-]))[a-z][a-z-]*)(?![\w-])/g) ?? [];
+    expect([...new Set(lados)], "bordes de un lado de la tabla del tablero").toEqual(["border-l-tablero-tinta"]);
     for (const clases of ['"border-l-4 border-l-hecho-texto"', '"border-t-4 border-t-institucional"', '"border-b-2"']) expect(barra.test(clases), clases).toBe(true);
     for (const clases of ['"border-b border-linea last:border-b-0"', '"border-t border-linea pt-4"']) expect(barra.test(clases), clases).toBe(false);
   });
@@ -245,7 +252,6 @@ describe("US-122 · Tablas y gráficos que conservan su significado", () => {
     expect(COLORES.debajo).toBe("#b45309");
     expect(COLORES.meta).toBe("#0f172a");
     expect(COLORES.niveles).toEqual(["#2563eb", "#1d4ed8", "#1e40af", "#1e3a8a"]);
-    expect(TRAMOS).toEqual({ esperado: "#1e3a8a", debajo: "#64748b" });
     expect(COLORES.fondo).toBe("#e6e6e6");
     for (const color of [COLORES.enMeta, COLORES.debajo, COLORES.meta]) {
       expect(razonDeContraste(COLORES.fondo, color), `fondo contra ${color}`).toBeGreaterThanOrEqual(3);
@@ -261,27 +267,10 @@ describe("US-122 · Tablas y gráficos que conservan su significado", () => {
       expect(relleno.className.split(/\s+/)).toContain("bg-dato");
       expect(relleno.className).not.toMatch(/bg-(institucional|marca)\b/);
     }
-    // El mismo azul del tramo del curso de P8, que contrasta al menos 3 a 1 con el fondo de la barra.
-    expect(tokens.dato).toBe(TRAMOS.esperado);
+    // El azul de los datos, que contrasta al menos 3 a 1 con el fondo de la barra.
+    expect(tokens.dato).toBe("#1e3a8a");
     expect(paresDeComponente).toContainEqual(["dato", "linea"]);
     expect(razonDeContraste(tokens.dato, tokens.linea)).toBeGreaterThanOrEqual(3);
-  });
-
-  it("La línea de la meta se ve sobre cualquier tramo de la barra de P8", async () => {
-    expect(razonDeContraste(COLORES.meta, TRAMOS.esperado)).toBeCloseTo(1.72, 1);
-    simularApi({
-      "GET /api/resumen-curso/cursos?periodo=2026-1": json(200, cursosDeQuimica),
-      "GET /api/resumen-curso?periodo=2026-1&asignatura=5643": json(200, resumen5643),
-    });
-    render(<ResumenCurso periodo="2026-1" />);
-    await screen.findByText("Nivel esperado o superior, 23 alumnos, 69,7 %");
-    const lineas = Array.from(document.querySelectorAll("[data-meta]"));
-    expect(lineas.length).toBeGreaterThan(1);
-    for (const linea of lineas) expect(linea.className).toContain("shadow-[0_0_0_1px_var(--color-superficie)]");
-    // El blanco del contorno contrasta al menos 3 a 1 con los dos tramos.
-    for (const tramo of [TRAMOS.esperado, TRAMOS.debajo]) {
-      expect(razonDeContraste(tokens.superficie, tramo), `blanco contra ${tramo}`).toBeGreaterThanOrEqual(3);
-    }
   });
 
   it("La línea de la meta de P6 lleva el mismo contorno blanco", async () => {
@@ -317,8 +306,7 @@ describe("US-120 · Encabezado con el logo oficial de la universidad", () => {
       simularApi({
         "GET /api/sesion": json(200, usuarioCoordinacionCurso),
         "GET /api/periodos": json(200, UN_PERIODO),
-        "GET /api/resumen-curso/cursos?periodo=2026-1": json(200, cursosDeQuimica),
-        "GET /api/resumen-curso?periodo=2026-1&asignatura=5643": json(200, resumen5643),
+        "GET /api/tablero": json(200, tableroQuimica),
       });
     }
     render(<App />);

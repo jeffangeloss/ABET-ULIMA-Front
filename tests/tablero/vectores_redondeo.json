@@ -1,0 +1,46 @@
+{
+  "descripcion": "Vectores de redondeo de P8, P9 y P10 (spec 011, US-188, AD-241). El Front los corre en Vitest con src/servicios/tablero.ts y el Back los corre contra PostgreSQL con ROUND(numeric) y con en_meta() de abet_carga/resultados.py, leyendo este archivo con ABET_FRONT_RAIZ. Cada esperado es texto con punto decimal y escala fija, o null.",
+  "promedio": [
+    { "estudiantes_por_nivel": [199, 1, 0, 0], "esperado": "1.01" },
+    { "estudiantes_por_nivel": [0, 0, 3, 2], "esperado": "3.40" },
+    { "estudiantes_por_nivel": [1, 1, 2, 1], "esperado": "2.60" },
+    { "estudiantes_por_nivel": [1, 2, 7, 5], "esperado": "3.07" },
+    { "estudiantes_por_nivel": [1, 0, 0, 1], "esperado": "2.50" },
+    { "estudiantes_por_nivel": [0, 3, 197, 0], "esperado": "2.99" },
+    { "estudiantes_por_nivel": [39, 1, 0, 0], "esperado": "1.03" },
+    { "estudiantes_por_nivel": [3, 0, 0, 0], "esperado": "1.00" },
+    { "estudiantes_por_nivel": [0, 0, 0, 9999], "esperado": "4.00" },
+    { "estudiantes_por_nivel": [0, 0, 0, 0], "esperado": null }
+  ],
+  "porcentaje": [
+    { "logrados": 13, "calificados": 16, "esperado": "81.3" },
+    { "logrados": 25, "calificados": 31, "esperado": "80.6" },
+    { "logrados": 12, "calificados": 15, "esperado": "80.0" },
+    { "logrados": 1, "calificados": 8, "esperado": "12.5" },
+    { "logrados": 1, "calificados": 16, "esperado": "6.3" },
+    { "logrados": 3, "calificados": 16, "esperado": "18.8" },
+    { "logrados": 7, "calificados": 80, "esperado": "8.8" },
+    { "logrados": 5, "calificados": 5, "esperado": "100.0" },
+    { "logrados": 0, "calificados": 7, "esperado": "0.0" },
+    { "logrados": 2, "calificados": 3, "esperado": "66.7" },
+    { "logrados": 1, "calificados": 3, "esperado": "33.3" },
+    { "logrados": 0, "calificados": 0, "esperado": null }
+  ],
+  "porcentaje_de_secciones": [
+    { "aprobadas": 2, "con_veredicto": 3, "esperado": "66.67" },
+    { "aprobadas": 1, "con_veredicto": 3, "esperado": "33.33" },
+    { "aprobadas": 1, "con_veredicto": 6, "esperado": "16.67" },
+    { "aprobadas": 1, "con_veredicto": 8, "esperado": "12.50" },
+    { "aprobadas": 1, "con_veredicto": 16, "esperado": "6.25" },
+    { "aprobadas": 1, "con_veredicto": 32, "esperado": "3.13" },
+    { "aprobadas": 3, "con_veredicto": 3, "esperado": "100.00" },
+    { "aprobadas": 0, "con_veredicto": 0, "esperado": null }
+  ],
+  "en_meta": [
+    { "porcentaje": "80.0", "meta": "80.0", "esperado": true },
+    { "porcentaje": "79.9", "meta": "80.0", "esperado": false },
+    { "porcentaje": "80.6", "meta": "80.0", "esperado": true },
+    { "porcentaje": null, "meta": "80.0", "esperado": null },
+    { "porcentaje": "80.0", "meta": null, "esperado": null }
+  ]
+}

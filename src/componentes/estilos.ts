@@ -50,6 +50,15 @@ export const paresDeTexto: ReadonlyArray<readonly [texto: string, fondo: string]
   ["error-texto", "error-fondo"],
   ["aviso-texto", "aviso-fondo"],
   ["confirmacion-texto", "confirmacion-fondo"],
+  // Spec 011, AD-243. El lienzo de P8, P9 y P10 (design-system/abet-ulima/pages/tableros.md, sección 2).
+  ["tablero-tinta", "tablero-fondo"],
+  ["tablero-tinta-suave", "tablero-fondo"],
+  ["tablero-tinta", "tablero-mosaico"],
+  ["superficie", "tablero-elegido"],
+  ["tablero-tinta", "tablero-en-meta"],
+  ["tablero-tinta", "tablero-bajo-meta"],
+  ["tablero-tinta", "tablero-rango-alto"],
+  ["tablero-tinta", "tablero-rango-bajo"],
 ];
 
 /** Bordes, anillo de foco y marcas del camino contra su fondo. Cada uno tiene al menos 3 a 1 (AA de componentes). */
@@ -71,4 +80,22 @@ export const paresDeComponente: ReadonlyArray<readonly [marca: string, fondo: st
   ["error-borde", "error-fondo"],
   ["aviso-borde", "superficie"],
   ["confirmacion-borde", "confirmacion-fondo"],
+  // Spec 011, AD-243. Las marcas de los gráficos contra el fondo del visual: la serie uno y el borde de la serie dos, que suple al
+  // relleno de la serie dos, de 1,95 a 1. Entre dos tramos apilados queda 1 px del fondo, así que cada uno toca al fondo y no al otro
+  // (el borde de la serie dos contra la serie uno da solo 1,25 a 1). La barra de desplazamiento también.
+  ["tablero-serie-1", "tablero-fondo"],
+  ["tablero-serie-2-borde", "tablero-fondo"],
+  // Las series de la tres a la doce: las que llegan a 3 a 1 se dibujan sin borde, y las demás con el borde de 1 px de su token.
+  ["tablero-serie-3", "tablero-fondo"],
+  ["tablero-serie-4", "tablero-fondo"],
+  ["tablero-serie-5-borde", "tablero-fondo"],
+  ["tablero-serie-6", "tablero-fondo"],
+  ["tablero-serie-7-borde", "tablero-fondo"],
+  ["tablero-serie-8-borde", "tablero-fondo"],
+  ["tablero-serie-9-borde", "tablero-fondo"],
+  ["tablero-serie-10-borde", "tablero-fondo"],
+  ["tablero-serie-11-borde", "tablero-fondo"],
+  ["tablero-serie-12-borde", "tablero-fondo"],
+  ["tablero-desplazamiento", "tablero-fondo"],
+  ["tablero-tinta", "tablero-fondo"],
 ];
