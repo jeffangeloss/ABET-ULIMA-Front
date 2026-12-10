@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-10
-- **Rama de trabajo**: `fix/ancho-estable`, desde `develop` con la 0.10.0 (7d613cc), en la copia `wt/front-ancho`
-- **Versión publicada**: 0.9.0, con el tag `v0.9.0` en `main` (f60079b), en Production desde el 2026-12-10 a las 12:22 (Lima), con el Back 0.9.0 (b2d9b3f) en Production desde las 13:06.
-- **Último cambio**: la cabecera y el contenedor con el mismo ancho en todas las pantallas (entrada del 2026-12-10 14:19). Antes: el número de versión 0.10.0 (entrada del 2026-12-10 14:00). Antes: las pruebas de dos escenarios delegados de la 020, `alumnos()` único y la revisión de OpenCode (entrada del 2026-12-10 13:37), que entraron a `develop` con el PR #93 a las 13:39.
-- **En curso**: el ancho estable en `fix/ancho-estable`, que espera la 0.10.0 en `main`; la versión 0.10.0 del Front y del Back hacia `main` y Production, con el Back primero.
-- **Siguiente paso**: la 0.10.0 en `main` con el tag `v0.10.0`, Production después del Back y el humo de T212; después, el `audit.md` de la spec 020 del Back.
+- **Rama de trabajo**: `chore/version-0.10.1`, desde `develop` con el ancho estable (PR #96, 3bd3510), en la copia `wt/front-ancho`
+- **Versión publicada**: 0.10.0, con el tag `v0.10.0` en `main` (8f1547a) desde el 2026-12-10 a las 14:36, según la sesión de la spec 020, con el Back 0.10.0 en Production desde las 14:35.
+- **Último cambio**: el número de versión 0.10.1 (entrada del 2026-12-10 14:38). Antes: la cabecera y el contenedor con el mismo ancho en todas las pantallas (entrada del 2026-12-10 14:19). Antes: el número de versión 0.10.0 (entrada del 2026-12-10 14:00). Antes: las pruebas de dos escenarios delegados de la 020, `alumnos()` único y la revisión de OpenCode (entrada del 2026-12-10 13:37), que entraron a `develop` con el PR #93 a las 13:39.
+- **En curso**: la versión 0.10.1 del Front hacia `main` y Production, con el ancho estable de la página.
+- **Siguiente paso**: la 0.10.1 en `main` con el tag `v0.10.1` y la comprobación de Production; después, el `audit.md` de la spec 020 del Back.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.9.0 en Production, con el tag `v0.9.0` en `main`, b2d9b3f; la spec 020 entró a su `develop` con el PR #114, d245fad, y su 0.10.0 va en `chore/version-0.10.0`).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-10 14:38 (Lima) · chore/version-0.10.1 · Número de versión 0.10.1
+- Quién: Claude Code (Opus 5.5), sesión del ancho estable, sin subagentes en este paso.
+- Qué cambió: `VERSION` pasa a 0.10.1 y `CHANGELOG.md` abre «[0.10.1] - 2026-12-10» con el ancho estable de la página (PR #96, 3bd3510). No cambia código.
+- Por qué: publicar en Production el arreglo que pidió Jefferson el 2026-12-10 («veo que cuando entro a cada uno de los paneles el ancho de la página cambia, repáralo por favor»). Es una corrección sin funciones nuevas, así que sube el tercer número. El Back no cambia de versión, porque su PR #117 solo trae la enmienda de la spec 011.
+- Lo que debe hacer, cómo se probó: `VERSION` tenía un solo 0.10.0 y `CHANGELOG.md` una sola sección «Sin publicar», la del ancho estable; la CI del PR corre la suite completa. Las pruebas del arreglo están en la entrada de las 14:19.
+- Lo que no debe hacer, cómo se probó: ningún archivo fuera de `VERSION`, `CHANGELOG.md` y `MEMORIA.md` cambia (`git diff --stat`).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de la versión hacia `develop`.
+- Pendiente y siguiente paso: la 0.10.1 en `main` con el tag `v0.10.1` y la comprobación de Production.
 
 ### 2026-12-10 14:19 (Lima) · fix/ancho-estable · La cabecera y el contenedor miden lo mismo en todas las pantallas
 - Quién: Claude Code (Opus 5.5), líder, con orchestra. Un flujo de diagnóstico con dos agentes (Sonnet, esfuerzo medio) midió en Playwright, con la API simulada y la cuenta de la coordinación, la cabecera, el menú, el `main` y el título de seis pantallas a 375, 1100 y 1920 px, y auditó el código, los documentos y las pruebas que dependen del ancho. codex-1 (Codex gpt-6.2-sol, esfuerzo medio) escribió el cambio de `App.tsx`, `scrollbar-gutter` en `index.css` y las dos pruebas, sin poder abrir el navegador en su entorno. La revisión de la cuenta pro no arrancó porque esa suscripción tiene un pago pendiente, y la hizo opencode-1 (OpenCode DeepSeek, solo lectura), que no encontró errores en el código y pidió cubrir P1 y P11 sin sesión. Claude Code corrió las pruebas en el navegador, volvió blandas las comprobaciones de desborde, quitó `scrollbar-gutter`, agregó los dos casos de P1 y P11 y escribió los documentos.
