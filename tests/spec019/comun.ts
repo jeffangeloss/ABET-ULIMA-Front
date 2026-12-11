@@ -89,7 +89,7 @@ export const coordinacionCurso = {
 /** Escribe el correo y una contraseña inventada en P1 y pulsa «Ingresar». */
 export async function ingresar(correo: string) {
   const u = userEvent.setup();
-  await u.type(await screen.findByLabelText("Correo"), correo);
+  await u.type(await screen.findByLabelText("Correo institucional"), correo);
   await u.type(screen.getByLabelText("Contraseña"), "clave-de-prueba");
   await u.click(screen.getByRole("button", { name: "Ingresar" }));
 }

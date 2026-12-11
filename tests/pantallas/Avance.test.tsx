@@ -116,7 +116,7 @@ describe("US-65 · La coordinación entra a P7 y ve cuántas secciones faltan", 
     avance.seguir(llamadas);
     const u = userEvent.setup();
     render(<App />);
-    await u.type(await screen.findByLabelText("Correo"), usuario.correo);
+    await u.type(await screen.findByLabelText("Correo institucional"), usuario.correo);
     await u.type(screen.getByLabelText("Contraseña"), "clave-de-prueba");
     await u.click(screen.getByRole("button", { name: "Ingresar" }));
     expect(await screen.findByRole("heading", { level: 1, name: pagina })).toBeInTheDocument();

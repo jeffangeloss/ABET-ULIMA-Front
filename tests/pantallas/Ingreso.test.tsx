@@ -9,7 +9,7 @@ const ROTULO = "Solo exports con códigos inventados (99000000 a 99999999)";
 
 async function llenar(correo = "docente410@example.invalid", clave = "clave-de-prueba") {
   const u = userEvent.setup();
-  await u.type(screen.getByLabelText("Correo"), correo);
+  await u.type(screen.getByLabelText("Correo institucional"), correo);
   await u.type(screen.getByLabelText("Contraseña"), clave);
   return u;
 }
@@ -18,7 +18,7 @@ describe("P1 Ingreso", () => {
   it("muestra correo, contraseña oculta, el botón Ingresar y el rótulo del piloto", () => {
     render(<Ingreso alIngresar={vi.fn()} />);
     expect(screen.getByRole("heading", { level: 1, name: "Ingreso" })).toHaveFocus();
-    expect(screen.getByLabelText("Correo")).toHaveAttribute("type", "email");
+    expect(screen.getByLabelText("Correo institucional")).toHaveAttribute("type", "email");
     expect(screen.getByLabelText("Contraseña")).toHaveAttribute("type", "password");
     expect(screen.getByRole("button", { name: "Ingresar" })).toBeEnabled();
     expect(screen.queryByText(ROTULO)).not.toBeInTheDocument();
@@ -75,7 +75,8 @@ describe("P1 Ingreso", () => {
     expect(screen.queryByText(/regist|recuper|microsoft|recordar/i)).toBeNull();
     // Spec 013. Una línea de texto manda a la coordinación de la carrera, pero no hay ningún enlace ni botón para olvidos.
     expect(screen.queryAllByRole("link")).toEqual([]);
-    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Ingresar"]);
+    // Spec 014, US-288. «Mostrar» solo deja ver la contraseña escrita.
+    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Mostrar", "Ingresar"]);
     expect(screen.queryByRole("checkbox")).toBeNull();
   });
 

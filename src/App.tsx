@@ -445,6 +445,9 @@ export function App() {
   // Spec 011, AD-243, enmienda del 2026-12-10 (ancho estable). La cabecera y el contenedor miden lo mismo en todas las
   // pantallas; solo P8, P9 y P10 usan todo el ancho y las demás van en una columna de max-w-3xl centrada.
   const usaTodoElAncho = usuario && (vista.pantalla === "resumen" || vista.pantalla === "historico" || vista.pantalla === "competencias");
+  // Spec 014, US-288 (enmienda del 2026-12-10). Sin sesión, P1 es una tarjeta centrada sin la cabecera ni el borde naranja de la
+  // página. El contenedor y main siguen siendo los mismos nodos, así que P4 oculta bajo el ingreso conserva su texto (AD-22).
+  const enIngreso = usuario === null;
   // Cambiar el periodo monta de nuevo P2, P5 y P6, que piden sus rutas con el periodo elegido.
   const llave = periodo ?? "vigente";
 
@@ -506,9 +509,11 @@ export function App() {
 
   return (
     // La franja naranja es el borde de la página, sin nodos propios: arriba por debajo de 768 px y a la izquierda desde 768 px.
-    <div className="min-h-screen border-t-4 border-marca bg-papel text-tinta md:border-t-0 md:border-l-8">
+    // P1 no la lleva, porque su tarjeta trae la suya (US-288).
+    <div className={enIngreso ? "min-h-screen bg-papel text-tinta" : "min-h-screen border-t-4 border-marca bg-papel text-tinta md:border-t-0 md:border-l-8"}>
       {/* La cuenta va junto al logo y al nombre del sistema y el menú con el periodo en la fila de abajo, como en un portal
           universitario. A 375 px cada grupo baja entero a su propia fila. */}
+      {!enIngreso && (
       <header className="border-b border-linea bg-superficie">
         <div className="mx-auto max-w-[1920px] px-pagina py-4">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -603,9 +608,10 @@ export function App() {
           )}
         </div>
       </header>
-      <div className="mx-auto max-w-[1920px] px-pagina pb-12 pt-8">
+      )}
+      <div className={enIngreso ? "flex min-h-screen items-center justify-center px-pagina py-8" : "mx-auto max-w-[1920px] px-pagina pb-12 pt-8"}>
         {/* Mientras responden la ruta 2 o la 18, main no muestra nada; solo el lector de pantalla oye «Cargando» (ADR-004, enmienda del 2026-12-07). */}
-        <main className={usaTodoElAncho ? undefined : "mx-auto max-w-3xl"} aria-busy={usuario === undefined || (usuario !== null && !periodoListo)}>
+        <main className={enIngreso ? "w-full max-w-[30rem]" : usaTodoElAncho ? undefined : "mx-auto max-w-3xl"} aria-busy={usuario === undefined || (usuario !== null && !periodoListo)}>
           {/* Sin nada a la vista, el lector de pantalla sí oye que la página se prepara. */}
           {(usuario === undefined || (usuario && !periodoListo)) && (
             <p role="status" className="sr-only">

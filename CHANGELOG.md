@@ -2,6 +2,12 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [Sin publicar]
+
+### Cambiado
+
+- P1 (Ingreso) pasa a una tarjeta blanca centrada, como el ingreso de IQBF: logo de la ULima, una línea y la sigla «ABET», la frase «Carga del R-17», una franja naranja de lado a lado, los campos «Correo institucional» y «Contraseña» con su rótulo encima, un botón «Mostrar» para ver la contraseña y el botón «Ingresar» a todo el ancho. P1 ya no lleva la cabecera común ni el borde naranja de la página. No se agrega «¿Olvidó su contraseña?» porque la recuperación por correo (US-20) sigue pendiente (enmienda del 2026-12-10 de la spec 014, US-288).
+
 ## [0.11.0] - 2026-12-10
 
 ### Agregado
