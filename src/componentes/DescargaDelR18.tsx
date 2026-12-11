@@ -22,11 +22,11 @@ export function DescargaDelR18({ periodo, asignatura, disponible }: { periodo: s
   const [armando, setArmando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const boton = useRef<HTMLButtonElement>(null);
-  const lanzada = useRef(false);
+  // Lo que armando valía en el efecto anterior: el foco vuelve solo cuando pasa de true a false, como en «Guardar declaración».
+  const estabaArmando = useRef(false);
 
   async function descargar() {
     if (armando) return;
-    lanzada.current = true;
     setArmando(true);
     setError(null);
     try {
@@ -41,8 +41,9 @@ export function DescargaDelR18({ periodo, asignatura, disponible }: { periodo: s
 
   // El botón deshabilitado pierde el foco en el navegador. Al terminar la petición vuelve a él si nadie lo llevó a otro lugar.
   useEffect(() => {
-    if (armando || !lanzada.current) return;
-    lanzada.current = false;
+    const terminoDeArmar = estabaArmando.current && !armando;
+    estabaArmando.current = armando;
+    if (!terminoDeArmar) return;
     if (document.activeElement === document.body || document.activeElement === null) boton.current?.focus();
   }, [armando]);
 
