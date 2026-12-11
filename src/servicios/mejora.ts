@@ -17,6 +17,8 @@ export const MSG_GUARDANDO = "Guardando…";
 export const MSG_NO_GUARDO = "No se pudo guardar el borrador. Su texto sigue en pantalla.";
 /** Ronda 2, h10. Tras declarar, el texto corregido queda en el borrador y el R-17 sigue con la declaración anterior (D-37). */
 export const MSG_SIN_DECLARAR = "Tiene cambios sin declarar. El R-17 sale con la declaración anterior hasta que pulse Guardar declaración.";
+/** Spec 022, R22-033. El mismo aviso en P12, con «R-18» en lugar de «R-17». */
+export const MSG_SIN_DECLARAR_R18 = "Tiene cambios sin declarar. El R-18 sale con la declaración anterior hasta que pulse Guardar declaración.";
 export const NOTA_DATOS = "No escriba nombres, códigos ni correos de estudiantes.";
 export const NOTA_RECUADROS = "Sus textos van a los recuadros A y B del R-17.";
 /** Spec 017, US-149. El aviso al profesor cuya declaración vigente se hizo sin categorías, y la insignia de cada PI sin ellas. */
@@ -47,6 +49,12 @@ export function textoDeLoQueFalta(campos: readonly string[]): string {
   const resto = campos.length - CAMPOS_NOMBRADOS;
   return `Falta clasificar ${campos.slice(0, CAMPOS_NOMBRADOS).join(", ")} y ${resto} ${resto === 1 ? "campo" : "campos"} más.`;
 }
+
+/**
+ * Spec 022, P12. La misma frase con «escribir» en lugar de «clasificar» (edición mínima, R22-043), para el texto que falta: P12 la pone
+ * antes de la de las categorías que faltan (enmienda de J-173 del 2026-12-11). Nombra hasta tres campos y cuenta el resto, como la de P4.
+ */
+export const textoDeLoQueFaltaEscribir = (campos: readonly string[]): string => textoDeLoQueFalta(campos).replace(/^Falta clasificar /, "Falta escribir ");
 
 /**
  * Cuenta como el Back (AD-10). Normaliza a NFC, cambia \r\n por \n y cuenta puntos de código, de modo que un emoji vale

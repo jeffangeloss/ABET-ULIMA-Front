@@ -31,7 +31,7 @@ const diezPi: RespuestaTablero = {
   filas: Array.from({ length: 10 }, (_, i) => ({ ...fila(0, [0, 0, 3, 2], { pi: `6.${i + 1}` }), seccion: 0 })),
 };
 
-/** Dos cursos en 2026-1: sin elegir uno no hay botón del R-18, y al elegirlo aparece junto a la franja provisional. */
+/** Dos cursos en 2026-1: sin elegir uno no hay entrada al R-18 («Ver el R-18 del curso»), y al elegirlo aparece junto a la franja provisional. */
 const dosCursos: RespuestaTablero = (() => {
   const { seccion: _omitida, ...f } = fila(0, [0, 1, 2, 2]);
   return conExtras({ ...unaOpcion }, [{ seccion: seccion("2026-1", "99000002", "Curso Inventado B", "801", [PROFESOR_UNO]), filas: [f] }]);
@@ -119,20 +119,20 @@ test.describe("Segmentadores del lienzo fijo", () => {
 
 test.describe("La barra sobre el lienzo", () => {
   for (const ancho of ANCHOS_DE_LA_BARRA) {
-    test(`P8 a ${ancho} px no mueve el lienzo cuando aparecen el botón del R-18 y la franja`, async ({ page }) => {
+    test(`P8 a ${ancho} px no mueve el lienzo cuando aparecen la entrada al R-18 y la franja`, async ({ page }) => {
       await page.setViewportSize({ width: ancho, height: ALTO });
       await abrir(page, "P8", dosCursos);
       const lienzo = page.getByRole("group", { name: "Tablero de Resumen Curso" });
       // La posición en el documento: un clic puede desplazar la página, y eso no es que el lienzo se mueva.
       const arriba = () => lienzo.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
       const antes = await arriba();
-      await expect(page.getByRole("button", { name: /Descargar el R-18/ })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: /Ver el R-18 del curso/ })).toHaveCount(0);
       await expect(page.getByText(/^Cifras provisionales\./)).toBeVisible();
       await page.getByRole("button", { name: "Curso Inventado B" }).click();
-      await expect(page.getByRole("button", { name: /Descargar el R-18/ })).toBeVisible();
+      await expect(page.getByRole("button", { name: /Ver el R-18 del curso/ })).toBeVisible();
       expect(await arriba()).toBe(antes);
       await page.getByRole("button", { name: "Curso Inventado B" }).click();
-      await expect(page.getByRole("button", { name: /Descargar el R-18/ })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: /Ver el R-18 del curso/ })).toHaveCount(0);
       expect(await arriba()).toBe(antes);
     });
   }

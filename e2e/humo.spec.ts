@@ -260,7 +260,7 @@ test(`${AJENO.correo} no ve la 410 en su P6`, async ({ page }) => {
 });
 
 // Spec 017, T056 (US-156 y FR-058). Humo de la clasificación y de la síntesis: el profesor inventado de la 410 clasifica los tres
-// PI, declara, y la coordinación inventada descarga el R-18 y lee «Síntesis por PI». Corre solo con HUMO_017=1, sobre una API
+// PI, declara, y la coordinación inventada descarga el R-18 y lee «Resumen por categorías». Corre solo con HUMO_017=1, sobre una API
 // local recién arrancada (scripts/api_local.sh del Back, clúster desechable) y con --grep "US-156", porque sube la carga de la
 // 410 y declara una sola vez. EXIGIR_CLASIFICACION («0» o «1») es el mismo valor con que arrancó la API. La cuenta de la
 // coordinación es coordinacion@example.invalid, la que crea api_local.sh.
@@ -277,7 +277,9 @@ const COORDINACION = "coordinacion@example.invalid";
 // coordinacion@example.invalid tiene alcance de carrera en la base de api_local.sh, así que llega a «Avance del registro»;
 // la expresión admite también la llegada de una cuenta con alcance de curso.
 const LLEGADA_COORDINACION = /^(Avance del registro( del curso)?|Secciones (de la carrera|del curso))$/;
-const BOTON_R18 = "Descargar el R-18 del curso (propuesta)";
+// Spec 022, T355. P8 ofrece «Ver el R-18 del curso», que lleva a P12, y la descarga es «Descargar el R-18» de P12.
+const ENTRADA_R18 = "Ver el R-18 del curso";
+const BOTON_R18 = "Descargar el R-18";
 const ESPERA_R18 = 30_000;
 
 test.describe("US-156 · Guarda del humo de la clasificación", () => {
@@ -381,17 +383,20 @@ test.describe("US-156 · Del borrador clasificado al R-18 con síntesis", () => 
     await capturar(page, "P4_declaracion_con_insignias_017.png");
   });
 
-  test("La coordinación descarga el R-18 y «Síntesis por PI» cuenta las categorías declaradas", async ({ page }) => {
+  test("La coordinación descarga el R-18 y «Resumen por categorías» cuenta las categorías declaradas", async ({ page }) => {
     await ingresar(page, COORDINACION, LLEGADA_COORDINACION);
     await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Resumen del curso" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Resumen del curso", exact: true })).toBeVisible();
     // P8 nuevo: el periodo es el de la cabecera, que debe ser 2026-2, y el curso se elige en el segmentador «CURSO» con su clave
     // (data-clave es el código de la asignatura; el rótulo es su nombre). Escribir el hash tras abrir P8 desde el menú no vale: la
     // memoria del tablero repone lo que P8 tenía y no el curso del enlace. Con un solo curso y un solo periodo a la vista, P8 ofrece
-    // el botón del R-18.
+    // la entrada al R-18.
     const periodo = page.getByLabel("Periodo");
     if (await periodo.count()) await periodo.selectOption("2026-2");
     await page.locator('[data-segmentador="CURSO"]').locator('[data-clave="450002"]').click();
+    await expect(page.getByRole("button", { name: ENTRADA_R18 })).toBeVisible({ timeout: ESPERA_R18 });
+    await page.getByRole("button", { name: ENTRADA_R18 }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "R-18 del curso", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: BOTON_R18 })).toBeVisible({ timeout: ESPERA_R18 });
 
     const descarga = page.waitForEvent("download", { timeout: ESPERA_R18 });
@@ -406,7 +411,7 @@ test.describe("US-156 · Del borrador clasificado al R-18 con síntesis", () => 
       await archivo.saveAs(path.join(carpeta, archivo.suggestedFilename()));
     }
 
-    const conteos = conteosDeSintesis(todasLasCeldas(libro, "Síntesis por PI"), "5.1");
+    const conteos = conteosDeSintesis(todasLasCeldas(libro, "Resumen por categorías"), "5.1");
     const causas = conteos["Oportunidad de mejora · Causas"];
     const acciones = conteos["Oportunidad de mejora · Acciones"];
     expect(causas["Alumnos"], "Alumnos en las causas de 5.1").toBe("1");

@@ -189,13 +189,13 @@ export function avisarVencimiento(detail: string, generacion: number): void {
  * Aviso S8476 de SonarCloud. Un periodo o un identificador fuera de su patrón cerrado no sale a la red, porque podría
  * cambiar la ruta o la consulta del pedido. El periodo mal formado lleva el mismo 422 que la API daría.
  */
-function periodoCerrado(periodo: string): string {
+export function periodoCerrado(periodo: string): string {
   if (typeof periodo !== "string" || !PERIODO.test(periodo)) throw new ErrorApi(422, MSG_PERIODO);
   return periodo;
 }
 
 /** Spec 009. Un código de asignatura fuera de su patrón cerrado no sale a la red, con el 422 que la API daría. */
-function asignaturaCerrada(codigo: string): string {
+export function asignaturaCerrada(codigo: string): string {
   if (typeof codigo !== "string" || !ASIGNATURA.test(codigo)) throw new ErrorApi(422, MSG_FORMA);
   return codigo;
 }
@@ -228,7 +228,9 @@ function borradorDelError(valor: unknown): Borrador | null {
   const bien =
     Number.isSafeInteger(b.version) &&
     Array.isArray(b.indicadores) &&
-    b.indicadores.every((i) => typeof i?.pi === "string" && typeof i?.tipo === "string" && texto(i?.causa) && texto(i?.accion));
+    b.indicadores.every(
+      (i) => typeof i?.pi === "string" && (i?.tipo === undefined || typeof i?.tipo === "string") && texto(i?.causa) && texto(i?.accion),
+    );
   return bien ? { version: b.version!, actualizado_en: typeof b.actualizado_en === "string" ? b.actualizado_en : null, indicadores: b.indicadores! } : null;
 }
 
@@ -273,7 +275,7 @@ interface OpcionesDePedir {
   invalida?: boolean;
 }
 
-async function pedir(ruta: RutaApi, init: RequestInit = {}, { avisar = true, invalida = true }: OpcionesDePedir = {}): Promise<Response> {
+export async function pedir(ruta: RutaApi, init: RequestInit = {}, { avisar = true, invalida = true }: OpcionesDePedir = {}): Promise<Response> {
   const generacion = generacionDeSesion;
   const escribe = (init.method ?? "GET").toUpperCase() !== "GET";
   try {
@@ -296,7 +298,7 @@ async function pedir(ruta: RutaApi, init: RequestInit = {}, { avisar = true, inv
   }
 }
 
-async function leer<T>(r: Response): Promise<T> {
+export async function leer<T>(r: Response): Promise<T> {
   try {
     return (await r.json()) as T;
   } catch {
@@ -556,10 +558,11 @@ export async function descargarZipDelCurso(periodo: string, asignatura: string):
 }
 
 /**
- * Spec 016, US-132. Pide con fetch y credenciales el R-18 propuesto de un curso (ruta 22, contrato, sección 19.2), porque un
+ * Spec 016, US-132. Pide con fetch y credenciales el R-18 de un curso (ruta 22, contrato, secciones 19.2 y 22.5), porque un
  * enlace directo no muestra el detail de un 409 o de un 403, que llegan como ErrorApi. Lee el cuerpo como blob y el nombre de
  * Content-Disposition solo si cumple el patrón del .xlsx de la ruta 7. Sin él, el archivo se llama
- * R018_{asignatura}_{periodo}_PROPUESTA.xlsx. Un 200 que no es un libro de Excel no se entrega como archivo.
+ * R018_{asignatura}_{periodo}.xlsx (spec 022, FR-181 y BR-R18-36, el R-18 oficial). Un 200 que no es un libro de Excel no se
+ * entrega como archivo.
  */
 export async function descargarR18DelCurso(periodo: string, asignatura: string): Promise<LibroDescargado> {
   const cerrado = { periodo: periodoCerrado(periodo), asignatura: asignaturaCerrada(asignatura) };
@@ -573,7 +576,7 @@ export async function descargarR18DelCurso(periodo: string, asignatura: string):
   }
   const nombre = /filename="?([^";]*)"?/i.exec(r.headers.get("content-disposition") ?? "")?.[1];
   return {
-    nombre: nombre !== undefined && NOMBRE_DEL_XLSX.test(nombre) ? nombre : `R018_${cerrado.asignatura}_${cerrado.periodo}_PROPUESTA.xlsx`,
+    nombre: nombre !== undefined && NOMBRE_DEL_XLSX.test(nombre) ? nombre : `R018_${cerrado.asignatura}_${cerrado.periodo}.xlsx`,
     blob,
   };
 }

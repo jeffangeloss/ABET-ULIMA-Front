@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BotonDelR18 } from "../componentes/BotonDelR18";
 import { BarraDelLienzo, Franja } from "../componentes/Franja";
+import { botonSecundario } from "../componentes/estilos";
 import { PantallaDelTablero, type ContextoDelTablero } from "../componentes/tablero/PantallaDelTablero";
 import { BarraAlCien, GraficoCircular, GraficoDeColumnas } from "../componentes/tablero/Graficos";
 import { Caja, Lienzo } from "../componentes/tablero/Lienzo";
@@ -23,13 +23,15 @@ import { columnasPorProfesorYPi, contarSecciones, leyendaDeCompetencias, tablaDe
 // P8 «Resumen del curso» (spec 011, enmienda del 2026-12-09, US-180, US-181, US-184 y US-185). Replica la página «Resumen Curso» del
 // tablero de Stefanny en Power BI: lee la ruta 28 una sola vez y filtra y suma en el navegador. Las medidas están en
 // src/servicios/tablero.ts, el estado de los segmentadores en src/servicios/segmentadores.ts y el diseño en
-// design-system/abet-ulima/pages/tableros.md. La franja de cifras provisionales y el botón del R-18 propuesto van sobre el lienzo.
+// design-system/abet-ulima/pages/tableros.md. La franja de cifras provisionales y la entrada a P12 «R-18 del curso» (spec 022, US-279) van sobre el lienzo.
 
 interface Props {
   /** El periodo elegido en la cabecera: nace elegido en «AÑO, CICLO» (US-185). */
   periodo?: string;
   /** El curso que trae el enlace de P7: nace elegido en «CURSO». */
   asignaturaInicial?: string;
+  /** Spec 022, US-279. Abre P12 del curso. Sin esta función, P8 no ofrece la entrada. */
+  alVerR18?: (asignatura: string) => void;
 }
 
 const POS = {
@@ -52,7 +54,7 @@ const POS = {
   barra: { x: 1387, y: 877, w: 533, h: 203 },
 } as const;
 
-export function TableroDeResumen({ datos, periodo, asignaturaInicial, contexto }: Props & { datos: RespuestaTablero; contexto?: ContextoDelTablero }) {
+export function TableroDeResumen({ datos, periodo, asignaturaInicial, alVerR18, contexto }: Props & { datos: RespuestaTablero; contexto?: ContextoDelTablero }) {
   const registros = useMemo(() => registrosDe(datos), [datos]);
   const [inicial] = useState(() => {
     const repuesto = contexto?.repuesto;
@@ -83,7 +85,9 @@ export function TableroDeResumen({ datos, periodo, asignaturaInicial, contexto }
 
   const asignaturas = new Set(enVista.map((r) => r.seccion.asignatura));
   const periodos = new Set(enVista.map((r) => r.seccion.periodo));
-  const r18 = asignaturas.size === 1 && periodos.size === 1 ? { asignatura: [...asignaturas][0], periodo: [...periodos][0] } : null;
+  // La entrada abre P12 con el periodo de la cabecera, así que solo existe cuando el único periodo a la vista es ese (revisión de la 022).
+  const unicoPeriodo = periodos.size === 1 ? [...periodos][0] : undefined;
+  const r18 = asignaturas.size === 1 && unicoPeriodo !== undefined && unicoPeriodo === periodo ? { asignatura: [...asignaturas][0] } : null;
   const provisional = enVista.some((r) => r.fila.provisional);
 
   const celdaDeMeta = (porcentaje: number | null, enMeta: boolean | null): Celda => {
@@ -101,7 +105,13 @@ export function TableroDeResumen({ datos, periodo, asignaturaInicial, contexto }
     <>
       <BarraDelLienzo reserva="franja-y-r18">
         {provisional && <Franja />}
-        {r18 !== null && <BotonDelR18 key={`${r18.periodo}-${r18.asignatura}`} periodo={r18.periodo} asignatura={r18.asignatura} />}
+        {r18 !== null && alVerR18 !== undefined && (
+          <div className="my-3">
+            <button type="button" className={botonSecundario} onClick={() => alVerR18(r18.asignatura)}>
+              Ver el R-18 del curso
+            </button>
+          </div>
+        )}
       </BarraDelLienzo>
       <Lienzo nombre="Tablero de Resumen Curso">
         <Caja pos={POS.anioCiclo} tipo="segmentador">
@@ -234,10 +244,10 @@ function LeyendaDeCompetencias({ entradas }: { entradas: EntradaDeLeyenda[] }) {
 }
 
 /** P8. La ruta 28 una sola vez, y el tablero con sus segmentadores. */
-export function ResumenCurso({ periodo, asignaturaInicial, memoria }: Props & { memoria?: MemoriaDelTablero }) {
+export function ResumenCurso({ periodo, asignaturaInicial, alVerR18, memoria }: Props & { memoria?: MemoriaDelTablero }) {
   return (
     <PantallaDelTablero titulo={ROTULO_RESUMEN} espera="Cargando el tablero del curso…" pantalla="resumen" memoria={memoria} asignaturaInicial={asignaturaInicial}>
-      {(datos, contexto) => <TableroDeResumen datos={datos} periodo={periodo} asignaturaInicial={contexto.asignaturaInicial} contexto={contexto} />}
+      {(datos, contexto) => <TableroDeResumen datos={datos} periodo={periodo} asignaturaInicial={contexto.asignaturaInicial} alVerR18={alVerR18} contexto={contexto} />}
     </PantallaDelTablero>
   );
 }
