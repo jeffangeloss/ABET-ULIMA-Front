@@ -74,14 +74,15 @@ describe("US-118, guía del profesor de Ambiental verificada contra el Front y e
 
   it("La guía trae las reglas del lector y el flujo de 0.4.0, y coinciden con «Antes de subir»", () => {
     expect(guia, "falta docs/capacitacion/guia_ambiental.md").not.toBe("");
-    // El nombre exacto, el tipo puntos con 4 puntos, la nota entera y la celda vacía, no 0 (el lector del Back, spec 003).
+    // El nombre exacto, el tipo puntos con 4 puntos, la nota entera y un nivel en cada PI, sin celdas vacías ni 0 (el lector del Back, specs 003 y 023).
     expect(guia).toMatch(/exactamente `ABET SO` seguido del código del PI/);
     expect(guia).toMatch(/un espacio y el corchete que Blackboard agrega/);
     expect(guia).toMatch(/no lleva guiones ni palabras entre el código y el corchete/);
     expect(guia).toMatch(/tipo puntos, con 4 puntos/);
     expect(guia).toMatch(/un entero por estudiante/);
-    expect(guia).toMatch(/su celda va vacía y nunca con 0/);
-    expect(guia).toMatch(/Un 0 o un nivel fuera de 1 a 4 deja fuera la fila completa del estudiante/);
+    expect(guia).toMatch(/Cada estudiante lleva un nivel de 1 a 4 en cada PI, sin celdas vacías y nunca con 0/);
+    expect(guia).not.toMatch(/su celda va vacía/);
+    expect(guia).toMatch(/Una celda vacía, un 0 o un nivel fuera de 1 a 4 deja fuera la fila completa del estudiante/);
     expect(guia).toMatch(/Cuando el rechazo empieza con esas palabras, se revisa primero el nombre de la columna/);
     // El plan de la 410 tiene seis PI desde esta versión (el R-17 llega a seis PI, BR-R17-08 del Back), y la guía ya no cita un tope de mediciones ni de estudiantes.
     expect(guia).toContain("tiene seis: 4.1, 4.2, 4.3, 5.1, 5.2 y 5.3");
@@ -101,7 +102,7 @@ describe("US-118, guía del profesor de Ambiental verificada contra el Front y e
     const antes = lineasAntesDeSubir(["4.1", "4.2", "4.3", "5.1", "5.2", "5.3"]).join("\n");
     expect(antes).toContain("ABET SO4.1, ABET SO4.2, ABET SO4.3, ABET SO5.1, ABET SO5.2 y ABET SO5.3");
     expect(antes).toMatch(/tipo puntos, con 4 puntos/);
-    expect(antes).toMatch(/deje su celda vacía y no escriba 0/);
+    expect(antes).toMatch(/Cada estudiante lleva un nivel de 1 a 4 en cada PI\. No escriba 0\./);
     expect(antes).toMatch(/No lleve guion ni palabras entre el código y el corchete/);
     // La primera línea de «Antes de subir» de la 410 lista todos los PI del plan, y la guía la cita completa y no con un solo PI.
     expect(guia).toContain(`«${lineasAntesDeSubir(["4.1", "4.2", "4.3", "5.1", "5.2", "5.3"])[0]}»`);

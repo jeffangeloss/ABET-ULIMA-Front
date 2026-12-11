@@ -44,7 +44,7 @@ const lineasAntesDeSubir410 = [
   "En Blackboard, una columna por Indicador de Desempeño (PI), con los nombres ABET SO5.1, ABET SO5.2 y ABET SO5.3.",
   "El nombre de cada columna es ABET SO y el código del PI, con un espacio y el corchete que agrega Blackboard. No lleve guion ni palabras entre el código y el corchete.",
   "La columna es de tipo puntos, con 4 puntos, y cada estudiante lleva un nivel entero de 1 a 4.",
-  "Si un estudiante no tiene nivel, deje su celda vacía y no escriba 0. Un 0 o un nivel fuera de 1 a 4 deja fuera la fila completa de ese estudiante.",
+  "Cada estudiante lleva un nivel de 1 a 4 en cada PI. No escriba 0. Una celda vacía, un 0 o un nivel fuera de 1 a 4 puede dejar fuera la fila completa de ese estudiante.",
   "Conserve la columna Username (Nombre de usuario si Blackboard está en español) y no cambie el nombre de las columnas.",
   "Suba el export completo del Centro de calificaciones sin cambiarle el nombre, porque la hoja o el nombre que le pone Blackboard indican la sección.",
 ];

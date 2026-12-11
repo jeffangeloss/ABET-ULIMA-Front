@@ -255,7 +255,7 @@ export interface IndicadoresCarga {
   /** Nulo mientras CORTE_ROJO siga PENDIENTE, y entonces no hay banda ámbar (D-35). */
   corte_rojo_pct: number | null;
   /**
-   * Spec 015, J-95. Alumnos cuya fila se rechazó por la nota (NIVEL_FUERA_DE_ESCALA o NIVEL_NO_NUMERICO) y filas rechazadas
+   * Spec 015, J-95. Alumnos cuya fila se rechazó por la nota (NIVEL_FUERA_DE_ESCALA, NIVEL_NO_NUMERICO o, desde la spec 023, NIVEL_VACIO) y filas rechazadas
    * por el código (CODIGO_VACIO, CODIGO_INVALIDO o CODIGO_DUPLICADO), una vez por carga. Opcionales, porque un Back anterior
    * no los manda.
    */
