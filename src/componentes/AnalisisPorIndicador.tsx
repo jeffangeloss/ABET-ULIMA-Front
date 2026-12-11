@@ -25,6 +25,7 @@ import {
   ROTULOS_DE_CIFRAS,
   SIN_DECLARAR_COORDINADOR,
   textoDeLoQueFalta,
+  textoDeLoQueFaltaEscribir,
   TOPE_DE_CARACTERES,
   topeDe,
 } from "../servicios/mejora";
@@ -287,6 +288,11 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
 
   const estados = new Map(datos.indicadores.map((i) => [i.pi, estadoDelPi(i.tipo_registro, textos[i.pi], tope, clasifica)]));
   const completo = registros.every((i) => estados.get(i.pi) === "Completo");
+  // Pedido de Jefferson del 2026-12-11: el profesor ve qué texto le falta, con la misma frase de P12 y antes de las categorías.
+  const faltan = registros.flatMap((i) => [
+    ...(textos[i.pi].causa.trim() === "" ? [`la causa de ${i.pi}`] : []),
+    ...(textos[i.pi].accion.trim() === "" ? [`la acción de ${i.pi}`] : []),
+  ]);
   // Spec 017, FR-046. Con el catálogo, declarar exige al menos una categoría en la causa y en la acción de cada PI con registro.
   const porClasificar = clasifica
     ? registros.flatMap((i) => [
@@ -413,13 +419,15 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
       {errorDeclaracion && <Mensaje tipo="error">{errorDeclaracion}</Mensaje>}
       {/* Región de estado desde el primer dibujo, vacía cuando nada falta, para que el lector de pantalla anuncie cada cambio. */}
       <div id={`${base}-falta`} role="status" className="my-2 max-w-prose text-sm text-tinta">
+        {faltan.length > 0 && textoDeLoQueFaltaEscribir(faltan)}
+        {faltan.length > 0 && porClasificar.length > 0 && " "}
         {porClasificar.length > 0 && textoDeLoQueFalta(porClasificar)}
       </div>
       <button
         type="button"
         className={boton}
         disabled={!completo || declarando}
-        aria-describedby={porClasificar.length > 0 ? `${base}-falta` : undefined}
+        aria-describedby={faltan.length > 0 || porClasificar.length > 0 ? `${base}-falta` : undefined}
         onClick={() => void guardarDeclaracion()}
       >
         Guardar declaración

@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { textoDeLoQueFalta } from "../../src/servicios/mejora";
 import { json } from "../ayudas";
-import { indicadoresConPi, mejoraVaciaConCatalogo } from "../respuestas_mejora";
+import { borradorDe, indicadores410, indicadoresConPi, mejoraVaciaConCatalogo } from "../respuestas_mejora";
 import { analisis, bloque, casilla, grupo, GUARDADO, montar, puts } from "./comun";
 
 const MSG_422 = "Clasifique la causa y la acción de cada indicador con al menos una categoría.";
@@ -38,7 +38,9 @@ describe("Revisión 017 · una casilla marcada sin foco se guarda al dejar P4", 
 describe("Revisión 017 · «Falta clasificar…» vive en una región de estado", () => {
   it("La región role=status existe vacía desde el primer dibujo, y su texto cambia al desmarcar", async () => {
     const u = userEvent.setup();
-    montar({ rutas: { [PUT]: json(200, GUARDADO) } });
+    // Desde el 2026-12-11 la región dice también el texto que falta escribir, así que la causa y la acción vienen escritas en el borrador.
+    const escritos = Object.fromEntries(["5.1", "5.2", "5.3"].map((pi) => [pi, { causa: `Causa de ${pi}.`, accion: `Acción de ${pi}.` }]));
+    montar({ mejora: { ...mejoraVaciaConCatalogo, borrador: borradorDe(indicadores410, escritos) }, rutas: { [PUT]: json(200, GUARDADO) } });
     const region = await analisis();
     const estado = within(region).getByRole("status");
     expect(estado).toHaveTextContent(/^Falta clasificar /);
