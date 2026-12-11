@@ -201,7 +201,7 @@ describe("US-81 · Sistema visual común, claro y accesible AA", () => {
     const u = userEvent.setup();
     render(<App />);
     const encabezado = within(screen.getByRole("banner"));
-    expect(encabezado.getByText("ABET ULIMA, carga del R-17")).toBeInTheDocument();
+    expect(encabezado.getByText("ABET ULIMA")).toBeInTheDocument();
     await u.type(await screen.findByLabelText("Correo institucional"), "docente410@example.invalid");
     await u.type(screen.getByLabelText("Contraseña"), "clave-de-prueba");
     await u.click(screen.getByRole("button", { name: "Ingresar" }));

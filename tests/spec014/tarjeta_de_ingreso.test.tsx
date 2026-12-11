@@ -62,7 +62,7 @@ describe("US-288 · P1 en una tarjeta centrada, como el ingreso de IQBF", () => 
     await screen.findByRole("heading", { level: 1, name: "Ingreso" });
     const raiz = container.firstElementChild!;
     expect(screen.queryByRole("banner")).toBeNull();
-    expect(screen.queryByText("ABET ULIMA, carga del R-17")).toBeNull();
+    expect(screen.queryByText("ABET ULIMA")).toBeNull();
     expect(raiz).not.toHaveClass("border-marca");
     expect(raiz.className).not.toMatch(/border-(t|l)-/);
 
@@ -74,7 +74,7 @@ describe("US-288 · P1 en una tarjeta centrada, como el ingreso de IQBF", () => 
     await screen.findByRole("heading", { level: 1, name: "Mis secciones" });
     const encabezado = within(screen.getByRole("banner"));
     expect(encabezado.getByRole("img", { name: "Universidad de Lima" })).toBeInTheDocument();
-    expect(encabezado.getByText("ABET ULIMA, carga del R-17")).toBeInTheDocument();
+    expect(encabezado.getByText("ABET ULIMA")).toBeInTheDocument();
     expect(encabezado.getByRole("button", { name: "Salir" })).toBeInTheDocument();
     expect(raiz).toHaveClass("border-marca", "border-t-4", "md:border-l-8");
     expect(tarjeta()).toBeNull();
