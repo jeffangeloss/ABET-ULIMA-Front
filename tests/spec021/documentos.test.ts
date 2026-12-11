@@ -78,12 +78,18 @@ describe("US-245 · Las guías y los documentos describen P4 como queda", () => 
     expect(paso, "falta el paso 1 de 3.4").not.toBe("");
     expect(paso).toContain("tiene una pestaña por PI");
     expect(paso).toMatch(/su estado, que es «Pendiente», «Completo» o «Muy largo»/);
-    expect(paso).toContain("con qué mide el PI bajo su título");
+    // Cambio del 2026-12-11 (J-182). Lo que mide el PI va como subtítulo, con su rótulo.
+    expect(paso).toContain("con el subtítulo «Qué mide el PI 4.1» y la descripción del PI bajo su título");
+    expect(paso).not.toContain("con qué mide el PI bajo su título");
     // Las cifras van antes de los campos, en el orden de lectura del panel.
     const cifras = paso.indexOf("las cifras del PI");
     const campos = paso.indexOf("los dos campos debajo");
     expect(cifras).toBeGreaterThan(0);
     expect(campos).toBeGreaterThan(cifras);
+    // Cambio del 2026-12-11 (AD-327). Las cifras de cada pestaña dicen el mismo texto provisional que la tabla.
+    const provisional = apartado(guia, /^### 3\.5 Resultado provisional/);
+    expect(provisional).toContain("las cifras de cada pestaña empiezan con el mismo texto");
+    expect(provisional).not.toContain("empiezan con «Resultados provisionales.»");
   });
 
   it("La guía de Química sigue cierta con un solo PI", () => {
@@ -94,6 +100,7 @@ describe("US-245 · Las guías y los documentos describen P4 como queda", () => 
     const p4 = apartado(guia, /^### 2\.4 Leer el resultado en P4/) + apartado(guia, /^### 2\.5 Declarar el análisis/);
     expect(p4, "faltan los apartados 2.4 y 2.5").not.toBe("");
     expect(p4).toContain("qué mide ese PI");
+    expect(p4).toContain("el subtítulo «Qué mide el PI 6.1»"); // J-182, 2026-12-11
     expect(p4).not.toMatch(/pestaña/i);
     expect(p4).not.toMatch(/tarjeta|cuadrito/i);
   });

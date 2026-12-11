@@ -3,7 +3,7 @@ import { Mensaje } from "./Mensaje";
 import { boton, botonSecundario, campo, tarjeta } from "./estilos";
 import { declarar, ErrorApi, guardarBorrador } from "../servicios/api";
 import { alumnosSinEvidencia, fraseDeAlumnos } from "../servicios/meta";
-import { horaCorta, horaDeLima } from "../servicios/formato";
+import { franjaProvisional, horaCorta, horaDeLima } from "../servicios/formato";
 import {
   ayudaDelTope,
   cifrasDeLaFila,
@@ -105,11 +105,11 @@ function textosDelBorrador(datos: IndicadoresCarga, borrador: Borrador, categori
 const excede = (textos: Textos, tope: number) =>
   Object.values(textos).some((t) => contarCaracteres(t.causa) > tope || contarCaracteres(t.accion) > tope);
 
-function InicioDelPi({ indicador, tipo, propuesta, provisional }: {
+function InicioDelPi({ indicador, tipo, propuesta, textoProvisional }: {
   indicador: IndicadorDeCarga;
   tipo: string | null;
   propuesta: boolean;
-  provisional: boolean;
+  textoProvisional: string | null;
 }) {
   const cifras = cifrasDeLaFila(indicador);
   const valores = [...cifras.niveles, cifras.alumnos, cifras.estado];
@@ -125,10 +125,15 @@ function InicioDelPi({ indicador, tipo, propuesta, provisional }: {
           <span className="rounded-sm border border-borde-campo bg-pendiente-fondo px-2 py-0.5 text-xs font-medium text-tinta">Propuesta</span>
         )}
       </div>
-      {descripcion && <p className="mt-1 wrap-anywhere text-sm text-tinta">{descripcion}</p>}
+      {descripcion && (
+        <div className="my-2">
+          <p className="text-sm font-medium text-tinta-suave">Qué mide el PI {indicador.pi}</p>
+          <p className="wrap-anywhere text-base text-tinta">{descripcion}</p>
+        </div>
+      )}
       <p className="mt-1 text-sm text-tinta-suave">{indicador.hallazgo}</p>
       <div className="my-3 border-y border-linea py-2 text-sm text-tinta">
-        {provisional && <p className="mb-2 text-tinta-suave">Resultados provisionales.</p>}
+        {textoProvisional && <p className="mb-2 text-tinta-suave">{textoProvisional}</p>}
         <dl className="grid grid-cols-4 gap-2">
           {[...ROTULOS_DE_CIFRAS, "Estado"].map((rotulo, k) => (
             <div key={rotulo} className={k >= 4 ? "col-span-4" : undefined}>
@@ -273,18 +278,18 @@ function BloqueDeLectura({
   indicador,
   declaracion,
   catalogo,
-  provisional,
+  textoProvisional,
 }: {
   indicador: IndicadorDeCarga;
   declaracion: Declaracion;
-  provisional: boolean;
+  textoProvisional: string | null;
   catalogo: Categoria[] | undefined;
 }) {
   const registro = declaracion.indicadores.find((r) => r.pi === indicador.pi);
   const rotulos = registro ? ROTULOS[registro.tipo] : null;
   return (
     <div data-pi={indicador.pi} className={`my-3 ${tarjeta}`}>
-      <InicioDelPi indicador={indicador} tipo={rotulos?.tipo ?? null} propuesta={registro !== undefined} provisional={provisional} />
+      <InicioDelPi indicador={indicador} tipo={rotulos?.tipo ?? null} propuesta={registro !== undefined} textoProvisional={textoProvisional} />
       <CategoriasDeclaradas registro={registro} catalogo={catalogo} />
       {registro && rotulos && (
         <dl className="mt-3 space-y-2 text-sm text-tinta [&>dt]:font-medium [&>dt]:text-tinta-suave">
@@ -358,7 +363,7 @@ export function AnalisisPorIndicador(props: Props) {
           <>
             <p className="text-sm text-tinta-suave">Declarado el {horaDeLima(mejora.declaracion.declarada_en)}</p>
             {datos.indicadores.map((i) => (
-              <BloqueDeLectura key={i.pi} indicador={i} declaracion={mejora.declaracion!} catalogo={mejora.categorias} provisional={datos.provisional} />
+              <BloqueDeLectura key={i.pi} indicador={i} declaracion={mejora.declaracion!} catalogo={mejora.categorias} textoProvisional={franjaProvisional(datos)} />
             ))}
           </>
         )}
@@ -724,7 +729,7 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
             tabIndex={pestañas ? 0 : undefined}
             className={`my-3 ${tarjeta} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco`}
           >
-            <InicioDelPi indicador={i} tipo={rotulos?.tipo ?? null} propuesta={declarados.has(i.pi)} provisional={datos.provisional} />
+            <InicioDelPi indicador={i} tipo={rotulos?.tipo ?? null} propuesta={declarados.has(i.pi)} textoProvisional={franjaProvisional(datos)} />
             <CategoriasDeclaradas registro={declaracion?.indicadores.find((r) => r.pi === i.pi)} catalogo={clasifica ? catalogo : undefined} />
             {rotulos && (
               <>
