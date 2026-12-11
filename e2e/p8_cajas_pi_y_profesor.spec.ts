@@ -1,5 +1,6 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { simularApi } from "./api_simulada";
+import { caja, cajaDe, comprobarMosaicosDelPi, verConAncho } from "./cajas_del_lienzo";
 import { fila, seccion } from "../tests/respuestas_tablero";
 import type { RespuestaTablero } from "../src/servicios/tablero";
 
@@ -36,44 +37,21 @@ async function abrirP8(page: Page, curso: string) {
   await page.locator('[data-segmentador="CURSO"]').getByRole("button", { name: curso }).click();
 }
 
-/** La caja del lienzo que contiene un segmentador. */
-const cajaDe = (page: Page, titulo: string): Locator => page.locator(`[data-segmentador="${titulo}"]`).locator("xpath=..");
-
-async function caja(l: Locator) {
-  const c = await l.boundingBox();
-  expect(c, "la caja se dibuja").not.toBeNull();
-  return c!;
-}
-
 for (const ancho of [1240, 1366, 1920]) {
   for (const [curso, pis] of [
     ["Curso Inventado Seis", SEIS],
     ["Curso Inventado Nueve", NUEVE],
   ] as const) {
     test(`${ancho} px, ${pis.length} PI: cada mosaico del PI cabe entero en su caja`, async ({ page }) => {
-      await page.setViewportSize({ width: ancho, height: Math.round((ancho * 9) / 16) + 300 });
+      await verConAncho(page, ancho);
       await abrirP8(page, curso);
-      const lienzoFijo = await page.locator(".tablero-lienzo").evaluate((e) => getComputedStyle(e).position);
-      expect(lienzoFijo, "el lienzo es el fijo de 16:9").toBe("relative");
-
-      const pi = await caja(cajaDe(page, "PI"));
-      const mosaicos = page.locator('[data-segmentador="PI"]').getByRole("button");
-      await expect(mosaicos).toHaveCount(pis.length);
-      for (let i = 0; i < pis.length; i++) {
-        const m = await caja(mosaicos.nth(i));
-        expect(m.height, `${pis[i]} no baja de 24 px`).toBeGreaterThanOrEqual(23.5);
-        expect(m.y, `${pis[i]} empieza dentro de la caja`).toBeGreaterThanOrEqual(pi.y - 0.5);
-        expect(m.y + m.height, `${pis[i]} termina dentro de la caja`).toBeLessThanOrEqual(pi.y + pi.height + 0.5);
-      }
-      const rejilla = page.locator('[data-segmentador="PI"] .tablero-mosaicos');
-      const desborde = await rejilla.evaluate((e) => e.scrollHeight - e.clientHeight);
-      expect(desborde, "la rejilla del PI no esconde filas").toBeLessThanOrEqual(1);
+      await comprobarMosaicosDelPi(page, pis);
       if (process.env.CAPTURAS_P8) await page.screenshot({ path: `${process.env.CAPTURAS_P8}/p8_${ancho}_${pis.length}pi.png` });
     });
   }
 
   test(`${ancho} px: PI, PROFESOR y SECCIÓN no se pisan y PROFESOR es más baja que antes`, async ({ page }) => {
-    await page.setViewportSize({ width: ancho, height: Math.round((ancho * 9) / 16) + 300 });
+    await verConAncho(page, ancho);
     await abrirP8(page, "Curso Inventado Seis");
     const lienzo = await caja(page.locator(".tablero-lienzo"));
     const pi = await caja(cajaDe(page, "PI"));
