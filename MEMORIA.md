@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-11
-- **Rama de trabajo**: `test/022-titulos-de-escenarios`, en la copia `wt/front-022`, desde `develop` 1bf4e5c (la versión 0.13.0, PR #124)
-- **Versión publicada**: 0.12.4, con el tag `v0.12.4` en `main` (584e024, PR #123), que publicó la sesión de las cajas del PI; antes la 0.12.3 (2d236d2, PR #120). El Back sigue en 0.11.1 (133c558, PR #131).
-- **Último cambio**: los cuatro escenarios de las casillas de P12 tienen su prueba con el título exacto (entrada del 2026-12-11 11:47). Antes: la versión 0.13.0 con P12 «R-18 del curso» (PR #124, 1bf4e5c). Antes: P12 entra a `develop` con el PR #122 (bac711d).
-- **En curso**: la salida de la spec 022 a Production. El Back 0.12.0 (PR #137 con la migración V1_19_1 y las rutas 29 a 31 con categorías) sale primero, con V1_19 y V1_19_1 en la principal de Neon (T370), porque P12 llama a las rutas 29 a 31.
-- **Siguiente paso**: el merge de este PR a `develop`, que entra a la 0.13.0 sin cambiar la versión porque solo toca pruebas; el PR #125 de `develop` a `main` y el tag `v0.13.0` solo después de que el Back 0.12.0 esté en Production; después, T373 (humo de solo lectura en Production). La spec 023 entra a `develop` cuando la 0.13.0 esté en `main`.
+- **Rama de trabajo**: `docs/022-produccion`, en la copia `wt/front-022`, desde `develop` ca6bb9e
+- **Versión publicada**: 0.13.0, con el tag `v0.13.0` en `main` (6f0d41a, PR #125) y en Production desde el 2026-12-11 13:33; antes la 0.12.4 (584e024, PR #123). El Back está en 0.12.0 (8abf3ac, PR #139), en Production desde las 13:32.
+- **Último cambio**: la versión 0.13.0 con P12 en Production (entrada del 2026-12-11 13:55). Antes: los cuatro escenarios de las casillas de P12 con su prueba de título exacto (entrada de las 11:47, PR #126).
+- **En curso**: este PR de memoria. La parte con sesión de T373 la hace Jefferson con una cuenta real.
+- **Siguiente paso**: el merge de este PR. La sesión de la spec 023 sigue con sus PR, ya libres desde la publicación de la 022.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.11.1, con el tag `v0.11.1` en `main`, 133c558, PR #131).
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.12.0, con el tag `v0.12.0` en `main`, 8abf3ac, PR #139).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 13:55 (Lima) · docs/022-produccion · La versión 0.13.0 con P12 en Production
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022. El guion `herramientas_neon/publicar_022.sh` (fuera del repositorio) fusionó el PR #125 recién con el Back 0.12.0 en READY; dos agentes de Claude Sonnet lo revisaron antes y sus cuatro hallazgos se corrigieron.
+- Qué cambió: solo esta memoria. En Production está la 0.13.0 (`main` 6f0d41a, PR #125, tag `v0.13.0`) desde el 2026-12-11 a las 13:33, después del Back 0.12.0 (8abf3ac, PR #139) a las 13:32.
+- Por qué: T372 y T373 de la spec 022 (US-279 a US-287). P12 llama a las rutas 29 a 31, que solo tiene el Back 0.12.0.
+- Lo que debe hacer, cómo se probó: `comprobar_produccion_sin_claves.sh "Ver el R-18 del curso"` encuentra el alias del Front con el sha de `main` en READY, el texto en `/assets/index-CCPoSTh_.js`, el 410 de las rutas 26 y 27 por el Front y las cabeceras Referrer-Policy y frame-ancestors. `/api/r18` por el Front da 401 sin sesión.
+- Lo que no debe hacer, cómo se probó: el humo usa solo GET sin cookie y no escribe nada; el registro del guion muestra el READY del Back antes del merge del Front.
+- Correcciones: `/api/cargas` por el Front dio una vez 000, sin respuesta en 20 s, y repetida tres veces dio 401 en menos de un segundo.
+- Cómo se reporta: este registro, el Release v0.13.0 y el aviso a Jefferson.
+- Pendiente y siguiente paso: la parte con sesión de T373 (P12 de un curso con la ruta 29 y la descarga con la ruta 22), que hace Jefferson con una cuenta real.
 
 ### 2026-12-11 11:47 (Lima) · test/022-titulos-de-escenarios · Los escenarios de las casillas de P12 con su prueba de título exacto
 - Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022. Codex (gpt-6.2-sol) armó el borrador de `audit.md` de la 022 en el Back y listó 13 escenarios `@delegado_a_vitest` sin un `it` de título exacto; el líder los cotejó con un guion y quedaron 4 reales (los otros 9 son esquemas con el sufijo de sus parámetros, que es la forma admitida).
