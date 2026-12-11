@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-11
 - **Rama de trabajo**: `feat/022-r18-oficial`, en la copia `wt/front-022`, con `origin/develop` e9c4590 (la 0.12.1 de `main`, PR #116, y el contrato de categorías, PR #114) fusionado el 2026-12-11 a las 10:35
 - **Versión publicada**: 0.12.1, con el tag `v0.12.1` en `main` (b9f240f, PR #115), en Production desde el 2026-12-11 a las 10:31 (Lima), con el Back 0.11.1 (133c558, PR #131) en Production desde las 09:45. La 0.12.0 (f11f4ca, PR #113) estuvo en Production desde las 09:44.
-- **Último cambio**: la descarga del R-18 recibe el mismo arreglo del foco que «Guardar declaración» (entrada del 2026-12-11 10:48). Antes: el foco de «Guardar declaración» deja de depender de un efecto de montaje tardío (entrada de las 10:47). Antes: `origin/develop` con la 0.12.1 fusionado en la rama de la 022 (entrada del 2026-12-11 10:35). Antes: P12 clasifica la causa y la acción de cada PI con las casillas de P4 (entrada de las 10:03).
+- **Último cambio**: el humo del R-18 ingresa con la P1 nueva y revisa las filas «Curso» del libro (entrada del 2026-12-11 11:10). Antes: la descarga del R-18 recibe el mismo arreglo del foco que «Guardar declaración» (entrada de las 10:48). Antes: el foco de «Guardar declaración» deja de depender de un efecto de montaje tardío (entrada de las 10:47). Antes: `origin/develop` con la 0.12.1 fusionado en la rama de la 022 (entrada del 2026-12-11 10:35). Antes: P12 clasifica la causa y la acción de cada PI con las casillas de P4 (entrada de las 10:03).
 - **En curso**: la spec 022 (R-18 oficial) con la enmienda del 2026-12-11 que clasifica la causa y la acción del curso (K6 de `notas_spec022/categorias_del_curso.md`); el Back (migración V1_19_1 y rutas 29 a 31 con categorías, K1 a K5) y el PR de solo contrato del Front van aparte.
 - **Siguiente paso**: el líder corre `e2e/humo_r18.spec.ts` contra la API local con el Back de K1 a K5, y después el PR de la 022. Salida a Production como Front 0.13.0 con el Back 0.12.0 (K7).
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 11:10 (Lima) · feat/022-r18-oficial · El humo del R-18 ingresa con la P1 nueva y revisa las filas «Curso» del libro
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso.
+- Qué cambió: `e2e/comun.ts` (`ingresar`), `e2e/humo_r18.spec.ts` y `e2e/humo_tablero.spec.ts` buscan «Contraseña» con `exact: true`, porque la P1 de la tarjeta centrada (PR #107) suma el botón «Mostrar contraseña» y `getByLabel("Contraseña")` hallaba dos elementos. `e2e/humo_r18.spec.ts` suma `filasDelCurso()`, que lee «Resumen por categorías» del libro descargado: 999001 trae «Causa · Alumnos» y «Acción · Metodología», lo que clasificó la coordinación, y 999002, de una sección, ninguna fila «Curso» (K5 de la enmienda de J-173).
+- Por qué: con develop, todo humo que entra por `ingresar()` se detenía en P1, y el humo de la 022 no comprobaba de punta a punta que las categorías de la coordinación lleguen al libro.
+- Lo que debe hacer, cómo se probó: `HUMO_022=1 ABET_CLAVES_ARCHIVO=<archivo> EXPORT_022_*=<exports del Back> npx playwright test e2e/humo_r18.spec.ts --project otros` contra `scripts/api_local.sh --humo-022 --sin-https` de la rama `feat/022-categorias-del-curso` del Back (a831ed5), con base nueva: 6 pasan y 2 omitidas (las del Director, que piden la clave real).
+- Lo que no debe hacer, cómo se probó: en la corrida anterior al arreglo del ingreso falló el primer escenario en `ingresar` por la regla estricta de Playwright, y en la de 999002 la lista de filas «Curso» se exige vacía.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de P12.
+- Pendiente y siguiente paso: el PR de P12 a `develop` después del PR #137 del Back.
 
 ### 2026-12-11 10:48 (Lima) · feat/022-r18-oficial · La descarga del R-18 vuelve el foco solo cuando termina su petición
 - Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso, tras el aviso del agente de la entrada de las 10:47.

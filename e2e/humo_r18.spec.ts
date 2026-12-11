@@ -73,11 +73,11 @@ async function ingresarComoDirector(page: Page, correo: string, clave: string) {
   await expect(page.getByRole("heading", { level: 1, name: "Ingreso" })).toBeVisible();
   try {
     await page.getByLabel("Correo").fill(correo);
-    await page.getByLabel("Contraseña").fill(clave);
+    await page.getByLabel("Contraseña", { exact: true }).fill(clave);
     await page.getByRole("button", { name: "Ingresar" }).click();
     await expect(page.getByRole("heading", { level: 1, name: /^Avance del registro/ })).toBeVisible({ timeout: ESPERA });
   } catch {
-    await page.getByLabel("Contraseña").fill("").catch(() => undefined);
+    await page.getByLabel("Contraseña", { exact: true }).fill("").catch(() => undefined);
     throw new Error("El ingreso con la cuenta del Director no llegó a P7. Revise las variables de la corrida.");
   }
 }
@@ -193,6 +193,17 @@ const R17_902 = { causa: "Los grupos no recibieron la rúbrica antes de la entre
 const R17_999002 = { causa: "Las prácticas guiadas se hicieron cada semana.", accion: "Mantener las prácticas guiadas." };
 // 10 de 12 calificados es 83,3 %, y el libro escribe el porcentaje con un decimal, como la E24 del R-17 (BR-R18-25).
 const LOGRO_999002 = 0.833;
+
+// K5 de la enmienda de J-173 (2026-12-11). En «Resumen por categorías», cada fila del análisis del curso dice «Curso» en la columna A,
+// su campo en la C y sus categorías en la D; un texto largo repite esas columnas en sus filas de continuación. Devuelve los pares
+// «campo · categorías» distintos, ordenados.
+function filasDelCurso(libro: Buffer): string[] {
+  const celdas = celdasTipadas(libro, "Resumen por categorías");
+  const filas = Object.keys(celdas)
+    .filter((ref) => /^A\d+$/.test(ref) && celdas[ref].valor === "Curso")
+    .map((ref) => ref.slice(1));
+  return [...new Set(filas.map((f) => `${celdas[`C${f}`]?.valor ?? ""} · ${celdas[`D${f}`]?.valor ?? ""}`))].sort();
+}
 const CURSO_999001 = {
   causa: "Las dos secciones dedicaron pocas sesiones a la práctica guiada.",
   accion: "Coordinar una sesión de práctica común antes del informe.",
@@ -329,6 +340,9 @@ test.describe("US-287 · Humo del R-18 oficial de punta a punta", () => {
       });
 
       // D13 lleva el nombre de la cuenta que declaró el curso y D14 el día de la declaración, con el formato dd/mm/yyyy.
+      // La coordinación clasificó la causa con «Alumnos» y la acción con «Metodología» (clasificarTodo), y el libro lo escribe en las
+      // filas «Curso» de «Resumen por categorías».
+      expect(filasDelCurso(libro), "filas «Curso» de «Resumen por categorías»").toEqual(["Acción · Metodología", "Causa · Alumnos"]);
       expect(hoja.D13?.valor, "D13 de «I_y_II»").toBe("Luis Prueba Dos");
       const d14 = hoja.D14 === undefined ? null : fechaDeCelda(hoja.D14);
       expect(d14, "D14 de «I_y_II» es una fecha dd/mm/yyyy").not.toBeNull();
@@ -368,6 +382,8 @@ test.describe("US-287 · Humo del R-18 oficial de punta a punta", () => {
       esperarCifras(cifrasDeLaSeccion(hoja, "901"), [2, 10, 12, LOGRO_999002], "fila de la sección 901 en «I_y_II»");
       esperarCifras([Number(celdaEnLaFilaDe(hoja, "B", ROTULO_PORCENTAJE, "F")?.valor)], [LOGRO_999002], "porcentaje del PI 5.1 en «I_y_II»");
       revisarSeccionIII(libro, { logro: LOGRO_999002, plan: "¡Felicidades!", causa: R17_999002.causa, accion: R17_999002.accion });
+      // Con una sola sección el análisis es el R-17 de la profesora, ya listado, y no hay filas «Curso».
+      expect(filasDelCurso(libro), "filas «Curso» de «Resumen por categorías»").toEqual([]);
       expect(hoja.D13?.valor, "D13 de «I_y_II»").toBe("Ana Prueba Uno");
       const d14 = hoja.D14 === undefined ? null : fechaDeCelda(hoja.D14);
       expect(d14, "D14 de «I_y_II» es una fecha dd/mm/yyyy").not.toBeNull();

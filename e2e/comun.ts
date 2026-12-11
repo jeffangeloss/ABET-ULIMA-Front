@@ -60,7 +60,7 @@ export async function ingresar(page: Page, correo: string, llegada: string | Reg
   await expect(page.getByRole("heading", { level: 1, name: "Ingreso" })).toBeVisible();
   if (correo.startsWith("docente410")) await capturar(page, "P1_ingreso.png");
   await page.getByLabel("Correo").fill(correo);
-  await page.getByLabel("Contraseña").fill(clave(correo));
+  await page.getByLabel("Contraseña", { exact: true }).fill(clave(correo));
   await page.getByRole("button", { name: "Ingresar" }).click();
   await expect(page.getByRole("heading", { level: 1, name: llegada })).toBeVisible();
 }

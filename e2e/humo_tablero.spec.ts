@@ -158,7 +158,7 @@ test.describe("P8 · API local con la siembra de Química", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1, name: "Ingreso" })).toBeVisible();
     await page.getByLabel("Correo").fill(DOCENTE_701);
-    await page.getByLabel("Contraseña").fill(clave(DOCENTE_701));
+    await page.getByLabel("Contraseña", { exact: true }).fill(clave(DOCENTE_701));
     await page.getByRole("button", { name: "Ingresar" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Mis secciones" })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Resumen del curso" })).toHaveCount(0);
