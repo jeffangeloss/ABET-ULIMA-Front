@@ -86,6 +86,21 @@ export async function declararR17(page: Page, textos: { causa: string; accion: s
 }
 
 /**
+ * P12. La coordinación clasifica la causa y la acción de cada PI del curso con las mismas casillas que el profesor en P4 (enmienda de J-173
+ * del 2026-12-11, K6): comprueba que el PI trae sus ocho casillas, sin marcar, y marca «Alumnos» en la causa y «Metodología» en la acción de
+ * cada uno con clasificarTodo. Se llama antes de escribir los textos del curso, para que el guardado del último campo lleve las listas, y
+ * porque «Guardar declaración» y la ruta 31 las exigen.
+ */
+export async function clasificarElCurso(analisis: Locator, pi: string): Promise<void> {
+  const panel = await elegirPi(analisis, pi);
+  await expect(panel.getByRole("checkbox"), `casillas de categoría del PI ${pi} en P12`).toHaveCount(8);
+  await expect(panel.getByRole("checkbox", { checked: true }), `casillas marcadas del PI ${pi} antes de clasificar`).toHaveCount(0);
+  await clasificarTodo(analisis);
+  await expect(panel.getByRole("group", { name: `Categorías de la causa de ${pi}`, exact: true }).getByRole("checkbox", { checked: true })).toHaveCount(1);
+  await expect(panel.getByRole("group", { name: `Categorías de la acción de ${pi}`, exact: true }).getByRole("checkbox", { checked: true })).toHaveCount(1);
+}
+
+/**
  * P8 y P12. La coordinación abre «Resumen del curso» desde el menú, deja el curso a la vista (el segmentador «CURSO» solo si P8 no ofrece
  * ya la entrada) y pulsa «Ver el R-18 del curso». Comprueba que P12 pide la ruta 29 con el periodo y la asignatura, espera a que deje la espera
  * y diga cuántas secciones tienen el R-17 listo.

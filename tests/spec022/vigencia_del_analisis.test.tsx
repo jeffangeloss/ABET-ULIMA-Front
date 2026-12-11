@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   abrirAnalisis,
   accion,
+  borradorClasificado,
   borradorDe,
   botonDeclarar,
   causa,
@@ -14,6 +15,7 @@ import {
   DECLARAR,
   entradasDeLaAyuda,
   esperarFormulario,
+  LISTAS,
   respuestaJson,
   TRES_LISTAS,
 } from "./analisis_comun";
@@ -21,8 +23,8 @@ import { cursoCon, DECLARACION_AL_DIA, listaLa, pendiente } from "./comun";
 
 const CAUSA = "El tema se dictó con retraso.";
 const ACCION = "Adelantar el tema.";
-const DECLARADO_1530 = { declarada_en: "2026-12-10T20:30:00Z", indicadores: [{ pi: "5.1", tipo: "OPORTUNIDAD_MEJORA" as const, causa: CAUSA, accion: ACCION }] };
-const DESACTUALIZADO = { ...TRES_LISTAS, declaracion: DECLARADO_1530, desactualizada: true, borrador: borradorDe(2, CAUSA, ACCION) };
+const DECLARADO_1530 = { declarada_en: "2026-12-10T20:30:00Z", indicadores: [{ pi: "5.1", tipo: "OPORTUNIDAD_MEJORA" as const, causa: CAUSA, accion: ACCION, ...LISTAS }] };
+const DESACTUALIZADO = { ...TRES_LISTAS, declaracion: DECLARADO_1530, desactualizada: true, borrador: borradorClasificado(2, CAUSA, ACCION) };
 const libro = () => new Response("PK", { status: 200 });
 
 describe("US-285 · El análisis desactualizado", () => {
@@ -82,7 +84,7 @@ describe("US-285 · El análisis desactualizado", () => {
   });
 
   const alDia = [
-    ["el análisis declarado el 2026-12-10 a las 15:30", { ...TRES_LISTAS, declaracion: DECLARADO_1530, desactualizada: false, borrador: borradorDe(2, CAUSA, ACCION) }],
+    ["el análisis declarado el 2026-12-10 a las 15:30", { ...TRES_LISTAS, declaracion: DECLARADO_1530, desactualizada: false, borrador: borradorClasificado(2, CAUSA, ACCION) }],
     ["el borrador del análisis y ninguna declaración", { ...TRES_LISTAS, declaracion: null, desactualizada: false, borrador: borradorDe(1, CAUSA, null) }],
   ] as const;
   it.each(alDia)("Con el análisis al día o sin declarar P12 no muestra el aviso (%s)", async (_estado, curso) => {

@@ -20,6 +20,7 @@ import {
   LLEGADA_COORDINACION,
   abrirP12DesdeP8,
   camposDelPi,
+  clasificarElCurso,
   comoUsuario,
   cifrasDeLaSeccion,
   declararR17,
@@ -275,9 +276,9 @@ test.describe("US-287 · Humo del R-18 oficial de punta a punta", () => {
           await expect(fila.getByRole("list", { name: `Categorías de la causa de la sección ${seccion}`, exact: true })).toContainText("Alumnos");
           await expect(fila.getByRole("list", { name: `Categorías de la acción de la sección ${seccion}`, exact: true })).toContainText("Metodología");
         }
-        await expect(analisis.getByRole("checkbox")).toHaveCount(0);
 
-        // La coordinación escribe el análisis del curso y espera a que el borrador se guarde solo.
+        // La coordinación clasifica el PI con las mismas casillas de P4, escribe el análisis del curso y espera a que el borrador se guarde solo.
+        await clasificarElCurso(analisis, "5.1");
         const { causa, accion } = camposDelPi(panel);
         await causa.fill(CURSO_999001.causa);
         await accion.fill(CURSO_999001.accion);
@@ -290,6 +291,10 @@ test.describe("US-287 · Humo del R-18 oficial de punta a punta", () => {
         // y ningún nombre ni correo en la pantalla.
         const declarado = principal.getByText(/^Declarado el \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/);
         await expect(declarado).toBeVisible();
+        // Lo declarado se lee con las insignias de categoría que marcó la coordinación (K4).
+        const declaradas = panel.getByRole("group", { name: "Categorías declaradas de 5.1", exact: true });
+        await expect(declaradas).toContainText("Alumnos");
+        await expect(declaradas).toContainText("Metodología");
         const despues = horaEnLima();
         hoy = fechasDeHoy(hoy[0]);
         await expect(declarado).toHaveText(new RegExp(`^Declarado el (${hoy.join("|")}) \\d{2}:\\d{2}$`));

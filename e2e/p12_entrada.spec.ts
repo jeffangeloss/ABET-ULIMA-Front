@@ -3,7 +3,7 @@ import { fila, seccion } from "../tests/respuestas_tablero";
 import type { RespuestaTablero } from "../src/servicios/tablero";
 import { simularApi } from "./api_simulada";
 import { anchoDeLaPagina, controlEnfocado, tabularHasta } from "./comun";
-import { abrirP12DesdeP8, camposDelPi, revisarP12AAncho } from "./humo_r18_oficial";
+import { abrirP12DesdeP8, camposDelPi, clasificarElCurso, revisarP12AAncho } from "./humo_r18_oficial";
 
 // Spec 022, T356 y US-279. El escenario @playwright de p12_entrada_y_estados.feature (specs/022-r18-oficial/aceptacion/ del Back): la entrada
 // «Ver el R-18 del curso» de P8 se alcanza con el teclado y no desplaza la página a lo ancho. Corre con la API simulada de
@@ -76,6 +76,7 @@ test.describe("T356 · Las mediciones del humo de P12", () => {
       await page.goto("/");
       await page.goto("/#/r18?asignatura=999001");
       const analisis = page.getByRole("region", { name: "Análisis por indicador" });
+      await clasificarElCurso(analisis, "5.1");
       const { causa, accion } = camposDelPi(analisis.locator('[data-pi="5.1"]'));
       await causa.fill("Causa inventada del curso.");
       await accion.fill("Acción inventada del curso.");

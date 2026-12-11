@@ -488,7 +488,21 @@ export async function simularApi(page: Page, cuenta: Cuenta, opciones: OpcionesD
         if (cuerpo.version !== actual) return responder(ruta, 409, { detail: MSG_409_OTRA_PESTANA, borrador: estado.borrador });
         const version = actual + 1;
         const actualizado_en = "2026-12-10T19:32:00Z";
-        estado.borrador = { version, actualizado_en, indicadores: cuerpo.indicadores.map(({ pi, tipo, causa, accion }) => ({ pi, tipo, causa, accion })) };
+        // Spec 022, K2 y K4. El borrador guarda las dos listas en el orden del catálogo, vacías si el cuerpo no las trae.
+        const orden = catalogo.map((c) => c.codigo);
+        const enOrden = (l: string[] = []) => orden.filter((c) => l.includes(c));
+        estado.borrador = {
+          version,
+          actualizado_en,
+          indicadores: cuerpo.indicadores.map(({ pi, tipo, causa, accion, categorias_causa, categorias_accion }) => ({
+            pi,
+            tipo,
+            causa,
+            accion,
+            categorias_causa: enOrden(categorias_causa),
+            categorias_accion: enOrden(categorias_accion),
+          })),
+        };
         return responder(ruta, 200, { version, actualizado_en });
       }
       const { version } = peticion.postDataJSON() as { version: number };
@@ -498,11 +512,17 @@ export async function simularApi(page: Page, cuenta: Cuenta, opciones: OpcionesD
         estado.borrador!.indicadores.some((r) => r.pi === i.pi && texto(r.causa) && texto(r.accion)),
       );
       if (!completo) return responder(ruta, 422, { detail: MSG_422_INCOMPLETO });
+      // Spec 022, K3. Con la exigencia encendida cada PI trae al menos una categoría en la causa y en la acción.
+      const clasificado = curso.indicadores.every((i) => {
+        const r = estado.borrador!.indicadores.find((x) => x.pi === i.pi)!;
+        return (r.categorias_causa ?? []).length > 0 && (r.categorias_accion ?? []).length > 0;
+      });
+      if (!clasificado) return responder(ruta, 422, { detail: MSG_422_CLASIFICACION });
       const declaracion: DeclaracionR18 = {
         declarada_en: "2026-12-10T20:30:00Z",
         indicadores: curso.indicadores.map((i) => {
           const r = estado.borrador!.indicadores.find((x) => x.pi === i.pi)!;
-          return { pi: i.pi, tipo: i.tipo, causa: r.causa!, accion: r.accion! };
+          return { pi: i.pi, tipo: i.tipo, causa: r.causa!, accion: r.accion!, categorias_causa: r.categorias_causa ?? [], categorias_accion: r.categorias_accion ?? [] };
         }),
       };
       estado.declaracion = declaracion;

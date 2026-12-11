@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { vi } from "vitest";
 import { AnalisisDelCurso } from "../../src/pantallas/AnalisisDelCurso";
 import type { BorradorR18, IndicadorDelCursoR18, R18DelCurso } from "../../src/servicios/r18";
+import type { Clasificacion } from "../../src/servicios/tipos";
 import { catalogo } from "../respuestas_mejora";
 import { cursoCon, errorJson, listaLa, respuestaJson, simularRutas, type Manejador } from "./comun";
 
@@ -27,10 +28,24 @@ export function cursoConPi(indicadores: IndicadorDelCursoR18[], cambios: Partial
   return { ...TRES_LISTAS, indicadores, ...cambios };
 }
 
-/** El borrador de la ruta 29, con la causa y la acción del PI 5.1 que se den. */
-export function borradorDe(version: number, causa: string | null, accion: string | null, pi = "5.1", tipo = pi51.tipo): BorradorR18 {
-  return { version, actualizado_en: "2026-12-10T19:00:00Z", indicadores: [{ pi, tipo, causa, accion }] };
+/** El borrador de la ruta 29, con la causa y la acción del PI 5.1 que se den y, si se dan, sus listas de categorías (K4). */
+export function borradorDe(
+  version: number,
+  causa: string | null,
+  accion: string | null,
+  pi = "5.1",
+  tipo = pi51.tipo,
+  listas: Clasificacion = {},
+): BorradorR18 {
+  return { version, actualizado_en: "2026-12-10T19:00:00Z", indicadores: [{ pi, tipo, causa, accion, ...listas }] };
 }
+
+/** Las dos listas de categorías de un PI listo para declarar (K6): una en la causa y una en la acción, en códigos del catálogo. */
+export const LISTAS: Required<Clasificacion> = { categorias_causa: ["ALUMNOS"], categorias_accion: ["CONTENIDO"] };
+
+/** El borrador del PI 5.1 con texto y con `LISTAS`, el que deja el botón de declarar habilitado. */
+export const borradorClasificado = (version: number, causa: string | null, accion: string | null, pi = "5.1"): BorradorR18 =>
+  borradorDe(version, causa, accion, pi, pi51.tipo, LISTAS);
 
 /** Sin la lista de categorías ni la clave del catálogo, como un Back anterior. */
 export function sinCatalogo(curso: R18DelCurso): R18DelCurso {
@@ -95,6 +110,14 @@ export const causa = (pi = "5.1") => within(panel(pi)).getByRole("textbox", { na
 export const accion = (pi = "5.1") => within(panel(pi)).getByRole("textbox", { name: ACCION, hidden: true }) as HTMLTextAreaElement;
 export const escribir = (campo: HTMLElement, valor: string) => fireEvent.change(campo, { target: { value: valor } });
 export const botonDeclarar = () => screen.getByRole("button", { name: DECLARAR });
+
+/** Marca una categoría en la causa («Alumnos») y otra en la acción («Contenido») de un PI, como `LISTAS`, con un clic en cada casilla. */
+export function clasificar(pi = "5.1") {
+  for (const [campo, nombre] of [["causa", "Alumnos"], ["acción", "Contenido"]] as const) {
+    const grupo = within(panel(pi)).getByRole("group", { name: `Categorías de la ${campo} de ${pi}`, hidden: true });
+    fireEvent.click(within(grupo).getByRole("checkbox", { name: nombre, hidden: true }));
+  }
+}
 
 /** Espera a que P12 dibuje el formulario del análisis. */
 export const esperarFormulario = async () => (await screen.findAllByRole("textbox")).length;

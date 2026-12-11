@@ -34,7 +34,7 @@ const CAUSA_903 = "La sección 903 recibió el tema con dos semanas de retraso."
 const ACCION_903 = "Adelantar el tema y repasar la base en la primera semana.";
 
 describe("US-283 · El formulario del análisis del curso", () => {
-  it("Con todos los R-17 listos aparece el formulario del PI 5.1 sin categorías", async () => {
+  it("Con todos los R-17 listos aparece el formulario del PI 5.1 con sus casillas de categorías", async () => {
     abrirAnalisis(TRES_LISTAS);
     await esperarFormulario();
     const bloque = within(panel("5.1"));
@@ -46,11 +46,10 @@ describe("US-283 · El formulario del análisis del curso", () => {
     expect(accion()).toHaveValue("");
     expect(bloque.getAllByText("0 de 800 caracteres")).toHaveLength(2);
     expect(screen.getByText("No escriba nombres, códigos ni correos de estudiantes.")).toBeInTheDocument();
-    // Lo que no debe pasar: sin clasificar el análisis del curso (J-173).
-    expect(screen.queryAllByRole("checkbox")).toEqual([]);
-    expect(screen.queryByText("Categorías de la causa de 5.1")).toBeNull();
-    expect(screen.queryByText("Ver qué cubre cada categoría")).toBeNull();
-    expect(screen.queryByText(/^Categorías de la/)).toBeNull();
+    // Enmienda de J-173 (2026-12-11): la coordinación clasifica con las ocho casillas de P4, ninguna marcada al empezar. El detalle de las
+    // casillas está en categorias_del_curso.test.tsx.
+    expect(bloque.getAllByRole("checkbox", { hidden: true })).toHaveLength(8);
+    expect(bloque.getAllByRole("checkbox", { hidden: true }).some((c) => (c as HTMLInputElement).checked)).toBe(false);
     expect(botonDeclarar()).toBeDisabled();
   });
 
@@ -127,10 +126,11 @@ describe("US-283 · El borrador que se guarda solo", () => {
     expect(put.periodo).toBe("2026-2");
     expect(put.asignatura).toBe("999001");
     const cuerpo = cuerpoDe(put) as { version: number; indicadores: Record<string, unknown>[] };
-    // El primer guardado lleva la versión 0 y el tipo del PI, y la acción vacía va como nula.
-    expect(cuerpo).toEqual({ version: 0, indicadores: [{ pi: "5.1", tipo: "OPORTUNIDAD_MEJORA", causa: CAUSA_903, accion: null }] });
-    // Sin categorías: la ruta 30 las rechaza con 422.
-    expect(JSON.stringify(cuerpo)).not.toContain("categorias");
+    // El primer guardado lleva la versión 0 y el tipo del PI, la acción vacía va como nula y las dos listas van vacías (K2).
+    expect(cuerpo).toEqual({
+      version: 0,
+      indicadores: [{ pi: "5.1", tipo: "OPORTUNIDAD_MEJORA", causa: CAUSA_903, accion: null, categorias_causa: [], categorias_accion: [] }],
+    });
     expect(regionDeGuardado()).toHaveTextContent("Guardando…");
     respuesta.soltar(respuestaJson(200, { version: 1, actualizado_en: "2026-12-10T19:32:00Z" }));
     expect(await screen.findByText("Borrador guardado a las 14:32")).toBeInTheDocument();
@@ -146,7 +146,10 @@ describe("US-283 · El borrador que se guarda solo", () => {
     await salirDe(accion());
     expect(api.puts()).toHaveLength(1);
     // Sin avanzar el reloj: salió por el foco y no por la pausa.
-    expect(cuerpoDe(api.puts()[0])).toEqual({ version: 1, indicadores: [{ pi: "5.1", tipo: "OPORTUNIDAD_MEJORA", causa: null, accion: ACCION_903 }] });
+    expect(cuerpoDe(api.puts()[0])).toEqual({
+      version: 1,
+      indicadores: [{ pi: "5.1", tipo: "OPORTUNIDAD_MEJORA", causa: null, accion: ACCION_903, categorias_causa: [], categorias_accion: [] }],
+    });
     expect(regionDeGuardado()).toHaveTextContent("Guardando…");
     respuesta.soltar(respuestaJson(200, { version: 2, actualizado_en: "2026-12-10T19:32:00Z" }));
     await waitFor(() => expect(regionDeGuardado()).toHaveTextContent("Borrador guardado a las"));
@@ -175,7 +178,10 @@ describe("US-283 · El borrador que se guarda solo", () => {
     await salirDe(accion());
     expect(api.puts()).toHaveLength(1);
     // El siguiente PUT lleva la versión 1 y conserva la causa de la otra cuenta.
-    expect(cuerpoDe(api.puts()[0])).toEqual({ version: 1, indicadores: [{ pi: "5.1", tipo: "OPORTUNIDAD_MEJORA", causa: CAUSA_903, accion: ACCION_903 }] });
+    expect(cuerpoDe(api.puts()[0])).toEqual({
+      version: 1,
+      indicadores: [{ pi: "5.1", tipo: "OPORTUNIDAD_MEJORA", causa: CAUSA_903, accion: ACCION_903, categorias_causa: [], categorias_accion: [] }],
+    });
   });
 
   const opciones = [

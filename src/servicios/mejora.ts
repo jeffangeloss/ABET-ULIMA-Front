@@ -51,8 +51,8 @@ export function textoDeLoQueFalta(campos: readonly string[]): string {
 }
 
 /**
- * Spec 022, P12. La misma frase con «escribir» en lugar de «clasificar» (edición mínima, R22-043), porque la causa y la acción del
- * curso no se clasifican. Nombra hasta tres campos y cuenta el resto, como la de P4.
+ * Spec 022, P12. La misma frase con «escribir» en lugar de «clasificar» (edición mínima, R22-043), para el texto que falta: P12 la pone
+ * antes de la de las categorías que faltan (enmienda de J-173 del 2026-12-11). Nombra hasta tres campos y cuenta el resto, como la de P4.
  */
 export const textoDeLoQueFaltaEscribir = (campos: readonly string[]): string => textoDeLoQueFalta(campos).replace(/^Falta clasificar /, "Falta escribir ");
 

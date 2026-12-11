@@ -2,7 +2,8 @@ import { useId, useState } from "react";
 import { Mensaje } from "./Mensaje";
 import { boton, botonSecundario, tarjeta } from "./estilos";
 import { Campo } from "./analisis/Campo";
-import { Insignia } from "./analisis/Insignia";
+import { CategoriasDeclaradas, estaSinClasificar } from "./analisis/CategoriasDeclaradas";
+import { GrupoDeCategorias } from "./analisis/GrupoDeCategorias";
 import { idDePanel, Pestanas } from "./analisis/Pestanas";
 import { useGuardadoConVersion } from "./analisis/useGuardadoConVersion";
 import { declarar, ErrorApi, guardarBorrador } from "../servicios/api";
@@ -22,7 +23,6 @@ import {
   NOTA_RECUADROS,
   ROTULOS,
   ROTULOS_DE_CIFRAS,
-  SIN_CLASIFICAR,
   SIN_DECLARAR_COORDINADOR,
   textoDeLoQueFalta,
   TOPE_DE_CARACTERES,
@@ -38,7 +38,6 @@ import type {
   IndicadorDeCarga,
   IndicadoresCarga,
   Mejora,
-  RegistroDeclarado,
 } from "../servicios/tipos";
 
 /**
@@ -132,122 +131,6 @@ function InicioDelPi({ indicador, tipo, propuesta, provisional }: {
         {sinEvidencia && <p className="mt-1 text-tinta-suave">{sinEvidencia}</p>}
       </div>
     </>
-  );
-}
-
-/** Spec 017, US-149. Una declaración sin ninguna categoría, que es la de antes de V1_17 o la hecha con la exigencia apagada. */
-const estaSinClasificar = (r: RegistroDeclarado) =>
-  r.categorias_causa !== undefined && r.categorias_causa.length === 0 && (r.categorias_accion ?? []).length === 0;
-
-function FilaDeInsignias({ rotulo, codigos, catalogo }: { rotulo: string; codigos: CodigoCategoria[]; catalogo: Categoria[] }) {
-  return (
-    <>
-      <dt className="font-medium text-tinta-suave">{rotulo}</dt>
-      <dd>
-        <ul className="flex flex-wrap gap-2">
-          {codigos.length === 0 ? (
-            <li>
-              <Insignia sinClasificar>{SIN_CLASIFICAR}</Insignia>
-            </li>
-          ) : (
-            codigos.map((c) => (
-              <li key={c}>
-                <Insignia>{catalogo.find((k) => k.codigo === c)?.nombre ?? c}</Insignia>
-              </li>
-            ))
-          )}
-        </ul>
-      </dd>
-    </>
-  );
-}
-
-/**
- * Spec 017, US-149. Las categorías de lo declarado, para el profesor y para la coordinación. Sin la clave de las listas en
- * la declaración (un Back anterior) no existe, y con las dos listas vacías dice «Sin clasificar» una vez por PI.
- */
-function CategoriasDeclaradas({ registro, catalogo }: { registro: RegistroDeclarado | undefined; catalogo: Categoria[] | undefined }) {
-  if (!registro || !catalogo || registro.categorias_causa === undefined) return null;
-  return (
-    <div role="group" aria-label={`Categorías declaradas de ${registro.pi}`} className="mt-2 text-sm text-tinta">
-      {estaSinClasificar(registro) ? (
-        <Insignia sinClasificar>{SIN_CLASIFICAR}</Insignia>
-      ) : (
-        <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1">
-          <FilaDeInsignias rotulo="Causa" codigos={registro.categorias_causa} catalogo={catalogo} />
-          <FilaDeInsignias rotulo="Acción" codigos={registro.categorias_accion ?? []} catalogo={catalogo} />
-        </dl>
-      )}
-    </div>
-  );
-}
-
-/**
- * Spec 017, US-148. Las cuatro categorías de un campo como un fieldset con su legend y una casilla por categoría, que deja
- * visible solo su nombre. Debajo de la leyenda va un disclosure nativo cerrado, con la ayuda de la ruta 14 en una description
- * list en el orden del catálogo, y cada casilla la enlaza con aria-describedby hacia su dd, que la descripción accesible
- * incluye aunque el disclosure esté cerrado. El orden del foco es leyenda, resumen y cuatro casillas. El guardado sale al
- * sacar el foco del grupo y no entre una casilla y otra.
- */
-function GrupoDeCategorias({
-  id,
-  leyenda,
-  catalogo,
-  marcadas,
-  alCambiar,
-  alSalir,
-}: {
-  id: string;
-  leyenda: string;
-  catalogo: Categoria[];
-  marcadas: CodigoCategoria[];
-  alCambiar: (codigo: CodigoCategoria, marcada: boolean) => void;
-  alSalir: () => void;
-}) {
-  return (
-    <fieldset
-      className="mt-3 min-w-0"
-      onBlur={(e) => {
-        if (!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget)) alSalir();
-      }}
-    >
-      <legend className="text-sm font-medium text-tinta">{leyenda}</legend>
-      <details className="group">
-        <summary className="flex min-h-11 w-fit cursor-pointer items-center gap-2 text-sm font-medium text-institucional underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco">
-          <span aria-hidden="true" className="w-3 text-center group-open:hidden">
-            +
-          </span>
-          <span aria-hidden="true" className="hidden w-3 text-center group-open:inline">
-            −
-          </span>
-          Ver qué cubre cada categoría
-        </summary>
-        <dl className="grid gap-y-3 pb-2 pt-1 text-sm sm:grid-cols-2 sm:gap-x-6">
-          {catalogo.map((c) => (
-            <div key={c.codigo}>
-              <dt className="font-medium text-tinta">{c.nombre}</dt>
-              <dd id={`${id}-${c.codigo}-ayuda`} className="text-tinta-suave">
-                {c.ayuda}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </details>
-      <div className="grid gap-x-6 sm:grid-cols-2">
-        {catalogo.map((c) => (
-          <label key={c.codigo} className="flex min-h-11 items-center gap-2 text-sm font-medium text-tinta">
-            <input
-              type="checkbox"
-              className="h-5 w-5 shrink-0 accent-institucional focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco"
-              checked={marcadas.includes(c.codigo)}
-              aria-describedby={`${id}-${c.codigo}-ayuda`}
-              onChange={(e) => alCambiar(c.codigo, e.target.checked)}
-            />
-            {c.nombre}
-          </label>
-        ))}
-      </div>
-    </fieldset>
   );
 }
 

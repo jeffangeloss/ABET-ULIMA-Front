@@ -112,7 +112,7 @@ describe("guardarBorradorR18, la ruta 30", () => {
     expect(llamadas[0].init).not.toHaveProperty("keepalive");
   });
 
-  it("no manda categorías ni claves que la ruta rechaza, aunque el objeto las traiga", async () => {
+  it("manda las dos listas de categorías cuando el cuerpo las trae y deja fuera cualquier otra clave", async () => {
     const { llamadas } = simularApi({ [CLAVE]: json(200, { version: 1, actualizado_en: null }) });
     const sucio = {
       version: 0,
@@ -121,6 +121,15 @@ describe("guardarBorradorR18, la ruta 30", () => {
       ],
     };
     await guardarBorradorR18("2026-2", "999001", sucio as never);
+    expect(JSON.parse(String(llamadas[0].init?.body))).toEqual({
+      version: 0,
+      indicadores: [{ pi: "5.1", tipo: "OPORTUNIDAD_MEJORA", causa: "a", accion: "b", categorias_causa: ["CONTENIDO"], categorias_accion: [] }],
+    });
+  });
+
+  it("sin las listas en el cuerpo (un Back anterior) no manda ninguna de las dos claves", async () => {
+    const { llamadas } = simularApi({ [CLAVE]: json(200, { version: 1, actualizado_en: null }) });
+    await guardarBorradorR18("2026-2", "999001", { version: 0, indicadores: [{ pi: "5.1", tipo: "OPORTUNIDAD_MEJORA", causa: "a", accion: "b" }] });
     expect(JSON.parse(String(llamadas[0].init?.body))).toEqual({
       version: 0,
       indicadores: [{ pi: "5.1", tipo: "OPORTUNIDAD_MEJORA", causa: "a", accion: "b" }],
@@ -159,7 +168,19 @@ describe("guardarBorradorR18, la ruta 30", () => {
     expect(llamadas[0].init?.keepalive).toBe(true);
   });
 
-  it("el 409 por versión trae el borrador vigente con el tipo de cada PI y sin categorías", async () => {
+  it("el 409 por versión trae el borrador vigente con el tipo de cada PI y con sus listas de categorías si las trae", async () => {
+    const listas = { categorias_causa: ["ALUMNOS" as const], categorias_accion: [] };
+    const vigente = {
+      version: 2,
+      actualizado_en: "2026-12-10T19:40:00Z",
+      indicadores: [{ pi: "5.1", tipo: "OPORTUNIDAD_MEJORA" as const, causa: "otra", accion: null, ...listas }],
+    };
+    simularApi({ [CLAVE]: json(409, { detail: OTRA_PESTANA, borrador: vigente }) });
+    const error = await guardarBorradorR18("2026-2", "999001", CUERPO).catch((e: unknown) => e);
+    expect(borradorDelConflictoR18(error)).toEqual(vigente);
+  });
+
+  it("el 409 por versión de un Back anterior trae el borrador vigente sin las claves de categorías", async () => {
     const vigente = {
       version: 2,
       actualizado_en: "2026-12-10T19:40:00Z",

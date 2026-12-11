@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Mensaje } from "./Mensaje";
 import { boton, botonSecundario, tarjeta } from "./estilos";
 import { Campo } from "./analisis/Campo";
+import { CategoriasDeclaradas } from "./analisis/CategoriasDeclaradas";
+import { GrupoDeCategorias } from "./analisis/GrupoDeCategorias";
 import { Insignia } from "./analisis/Insignia";
 import { idDeCodigo, idDePanel, Pestanas } from "./analisis/Pestanas";
 import { useGuardadoConVersion } from "./analisis/useGuardadoConVersion";
@@ -9,6 +11,7 @@ import { ErrorApi } from "../servicios/api";
 import { porcentaje } from "../servicios/formato";
 import {
   contarCaracteres,
+  enOrdenDelCatalogo,
   estadoDelPi,
   MSG_GUARDANDO,
   MSG_NO_GUARDO,
@@ -16,6 +19,7 @@ import {
   NOTA_DATOS,
   ROTULOS,
   SIN_CLASIFICAR,
+  textoDeLoQueFalta,
   textoDeLoQueFaltaEscribir,
   TOPE_DE_CARACTERES,
 } from "../servicios/mejora";
@@ -30,12 +34,12 @@ import {
   type IndicadorDelCursoR18,
   type R18DelCurso,
 } from "../servicios/r18";
-import type { Categoria, CodigoCategoria, TipoRegistro } from "../servicios/tipos";
+import type { Categoria, Clasificacion, CodigoCategoria, TipoRegistro } from "../servicios/tipos";
 
 /**
  * Spec 022, T354, US-282 a US-285. El análisis por PI de P12 «R-18 del curso»: las pestañas por PI de la spec 021, la ayuda con lo que
- * declaró cada sección y sus conteos por categoría, los campos de la causa y la acción del curso (sin categorías, J-173), el
- * borrador que se guarda solo, «Guardar declaración» y el aviso de análisis desactualizado.
+ * declaró cada sección y sus conteos por categoría, los campos de la causa y la acción del curso con las mismas casillas de categoría
+ * que P4 (enmienda de J-173 del 2026-12-11, K6), el borrador que se guarda solo, «Guardar declaración» y el aviso de análisis desactualizado.
  *
  * P12 conserva el estado del curso (conteo, línea «Declarado el …» y descarga) y reemplaza su `declaracion` cuando este componente
  * avisa con `alDeclarar`. P12 lo monta con una `key` por periodo y curso, así que los textos de partida se leen una sola vez, y al
@@ -334,27 +338,44 @@ function Lectura({ curso }: { curso: R18DelCurso }) {
   );
 }
 
-/** La causa y la acción de cada PI del curso. El borrador no lleva categorías (J-173). */
-type Textos = Record<string, { causa: string; accion: string }>;
+/** La causa y la acción de cada PI del curso, con sus dos listas de categorías si el Back las clasifica (K2 y K4). */
+type Textos = Record<string, { causa: string; accion: string } & Clasificacion>;
+type CampoDeCategorias = "categorias_causa" | "categorias_accion";
 
-function textosDelBorrador(indicadores: readonly IndicadorDelCursoR18[], borrador: BorradorR18 | null): Textos {
+/** Con el catálogo de la ruta 29 cada PI lleva sus dos listas, en el orden del catálogo y vacías si el borrador no las trae. */
+function textosDelBorrador(indicadores: readonly IndicadorDelCursoR18[], borrador: BorradorR18 | null, catalogo: readonly Categoria[]): Textos {
   const textos: Textos = {};
   for (const i of indicadores) {
     const r = borrador?.indicadores.find((x) => x.pi === i.pi);
     textos[i.pi] = { causa: r?.causa ?? "", accion: r?.accion ?? "" };
+    if (catalogo.length > 0) {
+      textos[i.pi].categorias_causa = enOrdenDelCatalogo(r?.categorias_causa ?? [], catalogo);
+      textos[i.pi].categorias_accion = enOrdenDelCatalogo(r?.categorias_accion ?? [], catalogo);
+    }
   }
   return textos;
 }
 
 const normalizado = (t: string | null) => (t ?? "").normalize("NFC").replace(/\r\n/g, "\n");
 
-/** Verdadero si el borrador que trae la ruta 29 ya difiere de la declaración vigente: el curso tiene cambios sin declarar. */
+const mismasCategorias = (a: readonly CodigoCategoria[] | undefined, b: readonly CodigoCategoria[] | undefined) =>
+  (a ?? []).join(",") === (b ?? []).join(",");
+
+/**
+ * Verdadero si el borrador que trae la ruta 29 ya difiere de la declaración vigente: el curso tiene cambios sin declarar. Las listas
+ * de categorías cuentan solo si la declaración las trae, porque un Back anterior no las manda.
+ */
 function conCambiosSinDeclarar(borrador: BorradorR18 | null, declaracion: DeclaracionR18 | null): boolean {
   if (borrador === null || declaracion === null) return false;
   return borrador.indicadores.some((r) => {
     const d = declaracion.indicadores.find((x) => x.pi === r.pi);
-    if (d === undefined) return normalizado(r.causa) !== "" || normalizado(r.accion) !== "";
-    return normalizado(r.causa) !== normalizado(d.causa) || normalizado(r.accion) !== normalizado(d.accion);
+    if (d === undefined) {
+      return normalizado(r.causa) !== "" || normalizado(r.accion) !== "" || (r.categorias_causa ?? []).length > 0 || (r.categorias_accion ?? []).length > 0;
+    }
+    const categorias =
+      d.categorias_causa !== undefined &&
+      (!mismasCategorias(r.categorias_causa, d.categorias_causa) || !mismasCategorias(r.categorias_accion, d.categorias_accion));
+    return normalizado(r.causa) !== normalizado(d.causa) || normalizado(r.accion) !== normalizado(d.accion) || categorias;
   });
 }
 
@@ -362,6 +383,8 @@ function Edicion({ periodo, asignatura, curso, alDeclarar, sesion, alCambiarPend
   const base = useId();
   const indicadores = conCalificados(curso);
   const catalogo = curso.categorias ?? [];
+  // Como P4 (spec 017, FR-045), la clave `categorias` de la ruta 29 decide si P12 clasifica, y sin ella queda como antes de la enmienda.
+  const clasifica = catalogo.length > 0;
   const tope = curso.tope_por_campo ?? TOPE_DE_CARACTERES;
   const [piElegido, setPiElegido] = useState(indicadores[0]?.pi);
   const pestañas = indicadores.length > 1;
@@ -374,7 +397,7 @@ function Edicion({ periodo, asignatura, curso, alDeclarar, sesion, alCambiarPend
   // El guardado con versión vive en analisis/useGuardadoConVersion.ts, que P4 comparte. El primer guardado lleva la versión 0.
   const { textos, versionGuardada, guardado, fallo, cambiar, salir, guardarPendiente, conservarPantalla, usarGuardado, asegurarGuardado, marcarConflicto } =
     useGuardadoConVersion<Textos, CuerpoBorradorR18, BorradorR18>({
-      textosIniciales: () => textosDelBorrador(indicadores, curso.borrador),
+      textosIniciales: () => textosDelBorrador(indicadores, curso.borrador, catalogo),
       versionInicial: curso.borrador?.version ?? 0,
       armar: (t, version) => ({
         version,
@@ -383,6 +406,8 @@ function Edicion({ periodo, asignatura, curso, alDeclarar, sesion, alCambiarPend
           tipo: i.tipo,
           causa: t[i.pi].causa === "" ? null : t[i.pi].causa,
           accion: t[i.pi].accion === "" ? null : t[i.pi].accion,
+          // Con un Back anterior ni siquiera viajan vacías, porque su ruta 30 rechaza las claves que no conoce.
+          ...(clasifica ? { categorias_causa: t[i.pi].categorias_causa ?? [], categorias_accion: t[i.pi].categorias_accion ?? [] } : {}),
         })),
       }),
       claveDe: (cuerpo) => JSON.stringify(cuerpo.indicadores),
@@ -400,6 +425,14 @@ function Edicion({ periodo, asignatura, curso, alDeclarar, sesion, alCambiarPend
 
   function escribir(pi: string, que: "causa" | "accion", valor: string) {
     cambiar((actuales) => ({ ...actuales, [pi]: { ...actuales[pi], [que]: valor } }));
+  }
+
+  function marcar(pi: string, campo: CampoDeCategorias, codigo: CodigoCategoria, marcada: boolean) {
+    cambiar((actuales) => {
+      const previas = actuales[pi][campo] ?? [];
+      const nuevas = enOrdenDelCatalogo(marcada ? [...previas, codigo] : previas.filter((c) => c !== codigo), catalogo);
+      return { ...actuales, [pi]: { ...actuales[pi], [campo]: nuevas } };
+    });
   }
 
   function elegirPi(pi: string) {
@@ -436,12 +469,20 @@ function Edicion({ periodo, asignatura, curso, alDeclarar, sesion, alCambiarPend
     if (document.activeElement === document.body || document.activeElement === null) botonDeDeclarar.current?.focus();
   }, [declarando]);
 
-  const estados = new Map(indicadores.map((i) => [i.pi, estadoDelPi(i.tipo, textos[i.pi], tope, false)]));
+  const estados = new Map(indicadores.map((i) => [i.pi, estadoDelPi(i.tipo, textos[i.pi], tope, clasifica)]));
   const completo = indicadores.every((i) => estados.get(i.pi) === "Completo");
   const faltan = indicadores.flatMap((i) => [
     ...(textos[i.pi].causa.trim() === "" ? [`la causa de ${i.pi}`] : []),
     ...(textos[i.pi].accion.trim() === "" ? [`la acción de ${i.pi}`] : []),
   ]);
+  // Spec 017, FR-046, con la misma regla de P4: declarar exige al menos una categoría en la causa y en la acción de cada PI.
+  const porClasificar = clasifica
+    ? indicadores.flatMap((i) => [
+        ...((textos[i.pi].categorias_causa ?? []).length === 0 ? [`la causa de ${i.pi}`] : []),
+        ...((textos[i.pi].categorias_accion ?? []).length === 0 ? [`la acción de ${i.pi}`] : []),
+      ])
+    : [];
+  const hayQueDecir = faltan.length > 0 || porClasificar.length > 0;
   const idFalta = `${base}-falta`;
 
   return (
@@ -468,7 +509,7 @@ function Edicion({ periodo, asignatura, curso, alDeclarar, sesion, alCambiarPend
             <button
               type="button"
               className={botonSecundario}
-              onClick={() => usarGuardado(guardado.borrador.version, textosDelBorrador(indicadores, guardado.borrador))}
+              onClick={() => usarGuardado(guardado.borrador.version, textosDelBorrador(indicadores, guardado.borrador, catalogo))}
             >
               Usar el texto guardado
             </button>
@@ -487,6 +528,7 @@ function Edicion({ periodo, asignatura, curso, alDeclarar, sesion, alCambiarPend
       {indicadores.map((i) => (
         <PanelDelPi key={i.pi} base={base} pi={i.pi} conPestañas={pestañas} elegido={piElegido}>
           <InicioDelPi indicador={i} />
+          <CategoriasDeclaradas registro={curso.declaracion?.indicadores.find((r) => r.pi === i.pi)} catalogo={clasifica ? catalogo : undefined} />
           <Ayuda indicador={i} catalogo={catalogo} />
           <Conteos indicador={i} catalogo={catalogo} />
           <Campo
@@ -497,6 +539,16 @@ function Edicion({ periodo, asignatura, curso, alDeclarar, sesion, alCambiarPend
             alSalir={salir}
             tope={tope}
           />
+          {clasifica && (
+            <GrupoDeCategorias
+              id={`${base}-${i.pi}-categorias-causa`}
+              leyenda={`Categorías de la causa de ${i.pi}`}
+              catalogo={catalogo}
+              marcadas={textos[i.pi].categorias_causa ?? []}
+              alCambiar={(c, m) => marcar(i.pi, "categorias_causa", c, m)}
+              alSalir={salir}
+            />
+          )}
           <Campo
             id={`${base}-${i.pi}-accion`}
             rotulo={ROTULOS[i.tipo].accion}
@@ -505,19 +557,31 @@ function Edicion({ periodo, asignatura, curso, alDeclarar, sesion, alCambiarPend
             alSalir={salir}
             tope={tope}
           />
+          {clasifica && (
+            <GrupoDeCategorias
+              id={`${base}-${i.pi}-categorias-accion`}
+              leyenda={`Categorías de la acción de ${i.pi}`}
+              catalogo={catalogo}
+              marcadas={textos[i.pi].categorias_accion ?? []}
+              alCambiar={(c, m) => marcar(i.pi, "categorias_accion", c, m)}
+              alSalir={salir}
+            />
+          )}
         </PanelDelPi>
       ))}
       {errorDeclaracion && <Mensaje tipo="error">{errorDeclaracion}</Mensaje>}
       {/* Región de estado desde el primer dibujo, vacía cuando nada falta, sin el color del error: nadie se equivocó todavía. */}
       <div id={idFalta} role="status" data-componente="lo-que-falta" className="my-2 max-w-prose text-sm text-tinta">
         {faltan.length > 0 && textoDeLoQueFaltaEscribir(faltan)}
+        {faltan.length > 0 && porClasificar.length > 0 && " "}
+        {porClasificar.length > 0 && textoDeLoQueFalta(porClasificar)}
       </div>
       <button
         ref={botonDeDeclarar}
         type="button"
         className={boton}
         disabled={!completo || declarando}
-        aria-describedby={faltan.length > 0 ? idFalta : undefined}
+        aria-describedby={hayQueDecir ? idFalta : undefined}
         onClick={() => void guardarDeclaracion()}
       >
         Guardar declaración

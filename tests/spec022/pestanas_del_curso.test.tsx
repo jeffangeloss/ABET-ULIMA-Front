@@ -3,7 +3,7 @@
 // pestañas agregan. Solo datos inventados.
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { abrirAnalisis, accion, avanzar, causa, cuerpoDe, cursoConPi, escribir, esperarFormulario, guardaVersion, hayPanel, panel, pi51, regionDeGuardado, tras } from "./analisis_comun";
+import { abrirAnalisis, accion, avanzar, causa, clasificar, cuerpoDe, cursoConPi, escribir, esperarFormulario, guardaVersion, hayPanel, panel, pi51, regionDeGuardado, tras } from "./analisis_comun";
 import { respuestaJson } from "./comun";
 
 const pi52 = { ...pi51, pi: "5.2", tipo: "BUENA_PRACTICA" as const, logrados: 17, calificados: 20, logro_pct: 85, secciones: [] };
@@ -61,9 +61,9 @@ describe("Pestañas por PI de P12", () => {
     expect(cuerpoDe(api.puts()[0])).toEqual({
       version: 0,
       indicadores: [
-        { pi: "5.1", tipo: "OPORTUNIDAD_MEJORA", causa: "Texto de 5.1", accion: null },
-        { pi: "5.2", tipo: "BUENA_PRACTICA", causa: null, accion: null },
-        { pi: "5.3", tipo: "OPORTUNIDAD_MEJORA", causa: null, accion: null },
+        { pi: "5.1", tipo: "OPORTUNIDAD_MEJORA", causa: "Texto de 5.1", accion: null, categorias_causa: [], categorias_accion: [] },
+        { pi: "5.2", tipo: "BUENA_PRACTICA", causa: null, accion: null, categorias_causa: [], categorias_accion: [] },
+        { pi: "5.3", tipo: "OPORTUNIDAD_MEJORA", causa: null, accion: null, categorias_causa: [], categorias_accion: [] },
       ],
     });
     // Lo que no debe pasar: elegir la misma pestaña, o cambiar sin texto nuevo, no guarda otra vez.
@@ -79,6 +79,7 @@ describe("Pestañas por PI de P12", () => {
     await esperarFormulario();
     escribir(causa("5.1"), "Una causa.");
     escribir(accion("5.1"), "Una acción.");
+    clasificar("5.1");
     escribir(causa("5.2"), "a".repeat(801));
     escribir(accion("5.3"), "   ");
     const estado = (pi: string) => pestaña(pi).textContent;

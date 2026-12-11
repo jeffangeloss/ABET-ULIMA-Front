@@ -2,7 +2,7 @@
 // mismas funciones de petición de api.ts, así que comparten su manejo de errores (ErrorApi con el detail de la API), el aviso del
 // 401 y la época de los datos recordados. Ningún texto de la pantalla sale de aquí, y ningún nombre ni correo viaja ni vuelve (J-174).
 import { asignaturaCerrada, conConsulta, ErrorApi, leer, pedir, periodoCerrado } from "./api";
-import type { Borrador, BorradorGuardado, Categoria, CodigoCategoria, TipoRegistro } from "./tipos";
+import type { Borrador, BorradorGuardado, Categoria, Clasificacion, CodigoCategoria, TipoRegistro } from "./tipos";
 
 /** Por qué el R-18 de un curso no se arma (AD-351). Nulo si ninguno aplica. */
 export type BloqueoR18 = "CURSO_DE_VARIAS_CARRERAS" | "REGLAS_DISTINTAS" | "MAS_DE_44_SECCIONES";
@@ -52,8 +52,11 @@ export interface IndicadorDelCursoR18 {
   conteos: ConteosDelIndicadorR18;
 }
 
-/** El texto de un PI en el borrador del curso, nulo mientras la persona no lo escribe. El borrador no lleva categorías (J-173). */
-export interface RegistroBorradorR18 {
+/**
+ * El texto de un PI en el borrador del curso, nulo mientras la persona no lo escribe, con sus dos listas de categorías en el orden del
+ * catálogo (K2 y K4 de la enmienda de J-173 del 2026-12-11). Las listas son opcionales porque un Back anterior no las manda ni las acepta.
+ */
+export interface RegistroBorradorR18 extends Clasificacion {
   pi: string;
   /** El tipo del PI en la ruta 29. Cada indicador del cuerpo de la ruta 30 lo trae (FR-148), y el borrador que devuelve también. */
   tipo: TipoRegistro;
@@ -67,8 +70,8 @@ export interface BorradorR18 {
   indicadores: RegistroBorradorR18[];
 }
 
-/** Un PI de la declaración del curso, con la causa y la acción obligatorias. */
-export interface RegistroDeclaradoR18 {
+/** Un PI de la declaración del curso, con la causa y la acción obligatorias y, con el Back de las categorías, sus dos listas (K3 y K4). */
+export interface RegistroDeclaradoR18 extends Clasificacion {
   pi: string;
   tipo: TipoRegistro;
   causa: string;
@@ -103,7 +106,8 @@ export interface R18DelCurso {
 
 /**
  * El cuerpo de la ruta 30 (contrato, sección 22.3). `version` es la que la persona leyó, y 0 para el primer guardado (FR-148),
- * nunca nula. Cada indicador lleva su `tipo`. Sin `categorias_*`, que la ruta rechaza con 422.
+ * nunca nula. Cada indicador lleva su `tipo` y, con el catálogo de la ruta 29, sus dos listas de categorías (K2). Un Back anterior
+ * rechaza con 422 las claves que no conoce, así que sin catálogo no viajan.
  */
 export interface CuerpoBorradorR18 {
   version: number;
@@ -142,8 +146,15 @@ export async function guardarBorradorR18(
 ): Promise<BorradorGuardado> {
   const cerrado: CuerpoBorradorR18 = {
     version: cuerpo.version,
-    // El tipo viaja siempre, porque la ruta lo compara con el que fija la meta del curso.
-    indicadores: cuerpo.indicadores.map(({ pi, tipo, causa, accion }) => ({ pi, tipo, causa, accion })),
+    // El tipo viaja siempre, porque la ruta lo compara con el que fija la meta del curso. Las listas viajan solo si el cuerpo las trae.
+    indicadores: cuerpo.indicadores.map(({ pi, tipo, causa, accion, categorias_causa, categorias_accion }) => ({
+      pi,
+      tipo,
+      causa,
+      accion,
+      ...(categorias_causa === undefined ? {} : { categorias_causa }),
+      ...(categorias_accion === undefined ? {} : { categorias_accion }),
+    })),
   };
   const r = await pedir(
     conConsulta("/api/r18/borrador", consulta(periodo, asignatura)),
@@ -170,8 +181,8 @@ export async function declararR18(periodo: string, asignatura: string, version: 
 }
 
 /**
- * El borrador vigente que trae el 409 por versión de las rutas 30 y 31, con la forma del borrador del curso (sin categorías), o
- * null si el error no es un 409 con borrador. ErrorApi lo lee con la forma de P4 y aquí se vuelve a su tipo.
+ * El borrador vigente que trae el 409 por versión de las rutas 30 y 31, con la forma del borrador del curso y sus listas de categorías
+ * si las trae, o null si el error no es un 409 con borrador. ErrorApi lo lee con la forma de P4 y aquí se vuelve a su tipo.
  */
 export function borradorDelConflictoR18(error: unknown): BorradorR18 | null {
   if (!(error instanceof ErrorApi) || error.status !== 409 || error.borrador === null) return null;
@@ -179,6 +190,13 @@ export function borradorDelConflictoR18(error: unknown): BorradorR18 | null {
   return {
     version: b.version,
     actualizado_en: b.actualizado_en,
-    indicadores: b.indicadores.map(({ pi, tipo, causa, accion }) => ({ pi, tipo, causa, accion })),
+    indicadores: b.indicadores.map(({ pi, tipo, causa, accion, categorias_causa, categorias_accion }) => ({
+      pi,
+      tipo,
+      causa,
+      accion,
+      ...(categorias_causa === undefined ? {} : { categorias_causa }),
+      ...(categorias_accion === undefined ? {} : { categorias_accion }),
+    })),
   };
 }

@@ -7,9 +7,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   abrirAnalisis,
   accion,
+  borradorClasificado,
   borradorDe,
   botonDeclarar,
   causa,
+  clasificar,
   cuerpoDe,
   declaraEl,
   error409,
@@ -18,6 +20,7 @@ import {
   salirDe,
   esperarFormulario,
   guardaVersion,
+  LISTAS,
   SIN_CAMBIOS,
   TRES_LISTAS,
 } from "./analisis_comun";
@@ -25,8 +28,8 @@ import { DECLARACION_AL_DIA, respuestaJson, tardia } from "./comun";
 
 const CAUSA = "Falta práctica guiada en clase.";
 const ACCION = "Agregar dos talleres de práctica.";
-const YA_DECLARADO = { declarada_en: "2026-12-10T20:30:00Z", indicadores: [{ pi: "5.1", tipo: "OPORTUNIDAD_MEJORA" as const, causa: CAUSA, accion: ACCION }] };
-const IGUAL_A_LO_DECLARADO = { ...TRES_LISTAS, declaracion: YA_DECLARADO, borrador: borradorDe(3, CAUSA, ACCION) };
+const YA_DECLARADO = { declarada_en: "2026-12-10T20:30:00Z", indicadores: [{ pi: "5.1", tipo: "OPORTUNIDAD_MEJORA" as const, causa: CAUSA, accion: ACCION, ...LISTAS }] };
+const IGUAL_A_LO_DECLARADO = { ...TRES_LISTAS, declaracion: YA_DECLARADO, borrador: borradorClasificado(3, CAUSA, ACCION) };
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -44,6 +47,8 @@ describe("US-284 · Declarar el análisis del curso", () => {
   it.each(casos)("Sin causa o sin acción el botón de declarar no se habilita (%s, %s)", async (_c, _a, textoCausa, textoAccion, falta) => {
     const api = abrirAnalisis(TRES_LISTAS, { put: guardaVersion(), post: declaraEl("2026-12-10T20:30:00Z") });
     await esperarFormulario();
+    // Con las categorías marcadas, lo único que falta es el texto.
+    clasificar();
     escribir(causa(), textoCausa);
     escribir(accion(), textoAccion);
     expect(botonDeclarar()).toBeDisabled();
@@ -66,6 +71,7 @@ describe("US-284 · Declarar el análisis del curso", () => {
   it("Con un campo por encima del tope el botón de declarar no se habilita", async () => {
     abrirAnalisis(TRES_LISTAS);
     await esperarFormulario();
+    clasificar();
     escribir(causa(), "a".repeat(801));
     escribir(accion(), ACCION);
     expect(botonDeclarar()).toBeDisabled();
@@ -81,11 +87,12 @@ describe("US-284 · Declarar el análisis del curso", () => {
     // Un guardado pendiente: el texto está escrito y todavía no pasó la pausa.
     escribir(causa(), CAUSA);
     escribir(accion(), ACCION);
+    clasificar();
     expect(api.puts()).toHaveLength(0);
     fireEvent.click(botonDeclarar());
     // La ruta 30 recibe primero el PUT pendiente, con la versión 1, y la ruta 31 todavía nada.
     await waitFor(() => expect(api.puts()).toHaveLength(1));
-    expect(cuerpoDe(api.puts()[0])).toEqual({ version: 1, indicadores: [{ pi: "5.1", tipo: "OPORTUNIDAD_MEJORA", causa: CAUSA, accion: ACCION }] });
+    expect(cuerpoDe(api.puts()[0])).toEqual({ version: 1, indicadores: [{ pi: "5.1", tipo: "OPORTUNIDAD_MEJORA", causa: CAUSA, accion: ACCION, ...LISTAS }] });
     expect(api.posts()).toHaveLength(0);
     // El botón queda deshabilitado y un segundo clic no envía nada.
     expect(botonDeclarar()).toBeDisabled();
@@ -128,6 +135,7 @@ describe("US-284 · Declarar el análisis del curso", () => {
     await esperarFormulario();
     escribir(causa(), CAUSA);
     escribir(accion(), ACCION);
+    clasificar();
     fireEvent.click(botonDeclarar());
     expect(await screen.findByRole("alert")).toHaveTextContent("No se pudo guardar el borrador.");
     expect(api.posts()).toHaveLength(0);
@@ -151,7 +159,7 @@ describe("US-284 · Declarar el análisis del curso", () => {
 
   it("Un cambio guardado mientras responde la ruta 31 deja el aviso de cambios sin declarar", async () => {
     const declarada = tardia<Response>();
-    const api = abrirAnalisis({ ...TRES_LISTAS, declaracion: YA_DECLARADO, borrador: borradorDe(3, CAUSA, ACCION) }, { put: guardaVersion(), post: () => declarada.promesa });
+    const api = abrirAnalisis({ ...TRES_LISTAS, declaracion: YA_DECLARADO, borrador: borradorClasificado(3, CAUSA, ACCION) }, { put: guardaVersion(), post: () => declarada.promesa });
     await esperarFormulario();
     fireEvent.click(botonDeclarar());
     await waitFor(() => expect(api.posts()).toHaveLength(1));
@@ -169,7 +177,7 @@ describe("US-284 · Declarar el análisis del curso", () => {
   it("Una declaración nueva reemplaza en pantalla la hora de la anterior", async () => {
     // El borrador difiere de lo declarado: hay un cambio sin declarar desde que se abre la pantalla.
     const api = abrirAnalisis(
-      { ...TRES_LISTAS, declaracion: YA_DECLARADO, borrador: borradorDe(3, CAUSA, "Agregar tres talleres de práctica.") },
+      { ...TRES_LISTAS, declaracion: YA_DECLARADO, borrador: borradorClasificado(3, CAUSA, "Agregar tres talleres de práctica.") },
       { put: guardaVersion(), post: declaraEl("2026-12-10T21:00:00Z") },
     );
     expect(await screen.findByText("Declarado el 10/12/2026 15:30")).toBeInTheDocument();
@@ -187,6 +195,7 @@ describe("US-284 · Declarar el análisis del curso", () => {
     await esperarFormulario();
     escribir(causa(), CAUSA);
     escribir(accion(), ACCION);
+    clasificar();
     fireEvent.click(botonDeclarar());
     expect(await screen.findByRole("alert")).toHaveTextContent("Complete la causa y la acción de cada indicador.");
     expect(screen.queryByText(/Declarado el/)).toBeNull();
@@ -197,7 +206,7 @@ describe("US-284 · Declarar el análisis del curso", () => {
   it("Un 409 por versión al declarar ofrece las dos opciones y no declara", async () => {
     const detalle = "El borrador cambió después de este guardado. Guarde otra vez antes de declarar.";
     const vigente = borradorDe(4, "Causa guardada en otra pestaña.", "Acción guardada en otra pestaña.");
-    const api = abrirAnalisis({ ...TRES_LISTAS, borrador: borradorDe(3, CAUSA, ACCION) }, { put: guardaVersion(), post: () => error409(detalle, vigente) });
+    const api = abrirAnalisis({ ...TRES_LISTAS, borrador: borradorClasificado(3, CAUSA, ACCION) }, { put: guardaVersion(), post: () => error409(detalle, vigente) });
     await esperarFormulario();
     fireEvent.click(botonDeclarar());
     expect(await screen.findByText(detalle)).toBeInTheDocument();
@@ -214,7 +223,7 @@ describe("US-284 · Declarar el análisis del curso", () => {
 
   it("Si la ruta 31 no responde la pantalla lo dice y no declara", async () => {
     abrirAnalisis(
-      { ...TRES_LISTAS, borrador: borradorDe(3, CAUSA, ACCION) },
+      { ...TRES_LISTAS, borrador: borradorClasificado(3, CAUSA, ACCION) },
       {
         post: () => {
           throw new TypeError("sin red");
@@ -229,7 +238,7 @@ describe("US-284 · Declarar el análisis del curso", () => {
   });
 
   it("El error de la declaración queda junto al botón y no mueve el foco", async () => {
-    abrirAnalisis({ ...TRES_LISTAS, borrador: borradorDe(3, CAUSA, ACCION) }, { post: () => errorJson(422, "Complete la causa y la acción de cada indicador.") });
+    abrirAnalisis({ ...TRES_LISTAS, borrador: borradorClasificado(3, CAUSA, ACCION) }, { post: () => errorJson(422, "Complete la causa y la acción de cada indicador.") });
     await esperarFormulario();
     const otro = causa();
     otro.focus();
@@ -242,7 +251,7 @@ describe("US-284 · Declarar el análisis del curso", () => {
 describe("US-284 · El foco de «Guardar declaración»", () => {
   it("al terminar la petición el foco vuelve al botón si quedó en el cuerpo de la página", async () => {
     const respuesta = tardia<Response>();
-    abrirAnalisis({ ...TRES_LISTAS, borrador: borradorDe(3, CAUSA, ACCION) }, { post: () => respuesta.promesa });
+    abrirAnalisis({ ...TRES_LISTAS, borrador: borradorClasificado(3, CAUSA, ACCION) }, { post: () => respuesta.promesa });
     await esperarFormulario();
     const boton = botonDeclarar();
     boton.focus();
@@ -261,7 +270,7 @@ describe("US-284 · El foco de «Guardar declaración»", () => {
 
   it("al terminar la petición el foco no le gana a lo que la persona eligió mientras tanto", async () => {
     const respuesta = tardia<Response>();
-    abrirAnalisis({ ...TRES_LISTAS, borrador: borradorDe(3, CAUSA, ACCION) }, { post: () => respuesta.promesa });
+    abrirAnalisis({ ...TRES_LISTAS, borrador: borradorClasificado(3, CAUSA, ACCION) }, { post: () => respuesta.promesa });
     await esperarFormulario();
     fireEvent.click(botonDeclarar());
     await waitFor(() => expect(botonDeclarar()).toBeDisabled());

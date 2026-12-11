@@ -2,7 +2,7 @@
 // 999002 (una sección). Un `page` falso recibe el manejador de page.route y las peticiones se le entregan una por una.
 import type { Page, Route } from "@playwright/test";
 import { describe, expect, it } from "vitest";
-import { MSG_409_BORRADOR_CAMBIO, MSG_409_CURSO_AJENO, MSG_409_OTRA_PESTANA, MSG_422_INCOMPLETO, simularApi, type Cuenta } from "../../e2e/api_simulada";
+import { MSG_409_BORRADOR_CAMBIO, MSG_409_CURSO_AJENO, MSG_409_OTRA_PESTANA, MSG_422_CLASIFICACION, MSG_422_INCOMPLETO, simularApi, type Cuenta } from "../../e2e/api_simulada";
 import type { R18DelCurso } from "../../src/servicios/r18";
 
 async function instalar(cuenta: Cuenta = "coordinacion_curso") {
@@ -29,10 +29,12 @@ async function instalar(cuenta: Cuenta = "coordinacion_curso") {
 }
 
 const Q = (a: string, p = "2026-2") => `?periodo=${p}&asignatura=${a}`;
-const CUERPO = (version: number, causa: string | null, accion: string | null) => ({
+const CUERPO = (version: number, causa: string | null, accion: string | null, listas: Record<string, string[]> = {}) => ({
   version,
-  indicadores: [{ pi: "5.1", tipo: "OPORTUNIDAD_MEJORA", causa, accion }],
+  indicadores: [{ pi: "5.1", tipo: "OPORTUNIDAD_MEJORA", causa, accion, ...listas }],
 });
+const LISTAS = { categorias_causa: ["ALUMNOS", "CONTENIDO"], categorias_accion: ["METODOLOGIA"] };
+const EN_ORDEN = { categorias_causa: ["CONTENIDO", "ALUMNOS"], categorias_accion: ["METODOLOGIA"] };
 
 describe("la ruta 29 simulada", () => {
   it("999001 trae tres secciones con el R-17 listo, el PI 5.1 con 78 de 100 y puede_editar", async () => {
@@ -82,8 +84,15 @@ describe("las rutas 30 y 31 simuladas", () => {
     expect(curso.borrador).toEqual({
       version: 1,
       actualizado_en: "2026-12-10T19:32:00Z",
-      indicadores: [{ pi: "5.1", tipo: "OPORTUNIDAD_MEJORA", causa: "Falta práctica guiada en clase.", accion: null }],
+      indicadores: [{ pi: "5.1", tipo: "OPORTUNIDAD_MEJORA", causa: "Falta práctica guiada en clase.", accion: null, categorias_causa: [], categorias_accion: [] }],
     });
+  });
+
+  it("el borrador guarda las dos listas de categorías en el orden del catálogo (K2 y K4)", async () => {
+    const { pedir } = await instalar();
+    await pedir("PUT", `/api/r18/borrador${Q("999001")}`, CUERPO(0, "a", "b", LISTAS));
+    const curso = (await pedir("GET", `/api/r18${Q("999001")}`)).body as R18DelCurso;
+    expect(curso.borrador?.indicadores).toEqual([{ pi: "5.1", tipo: "OPORTUNIDAD_MEJORA", causa: "a", accion: "b", ...EN_ORDEN }]);
   });
 
   it("un guardado con una versión vieja responde 409 con el borrador vigente y no cambia nada", async () => {
@@ -97,16 +106,23 @@ describe("las rutas 30 y 31 simuladas", () => {
 
   it("declarar con causa y acción responde 201 con la hora y copia el borrador, y la ruta 29 lo devuelve", async () => {
     const { pedir } = await instalar();
-    await pedir("PUT", `/api/r18/borrador${Q("999001")}`, CUERPO(0, "Falta práctica.", "Agregar talleres."));
+    await pedir("PUT", `/api/r18/borrador${Q("999001")}`, CUERPO(0, "Falta práctica.", "Agregar talleres.", LISTAS));
     const r = await pedir("POST", `/api/r18/declaracion${Q("999001")}`, { version: 1 });
     expect(r).toEqual({
       status: 201,
       body: {
         declarada_en: "2026-12-10T20:30:00Z",
-        indicadores: [{ pi: "5.1", tipo: "OPORTUNIDAD_MEJORA", causa: "Falta práctica.", accion: "Agregar talleres." }],
+        indicadores: [{ pi: "5.1", tipo: "OPORTUNIDAD_MEJORA", causa: "Falta práctica.", accion: "Agregar talleres.", ...EN_ORDEN }],
       },
     });
     expect(((await pedir("GET", `/api/r18${Q("999001")}`)).body as R18DelCurso).declaracion?.declarada_en).toBe("2026-12-10T20:30:00Z");
+  });
+
+  it("declarar sin una categoría en la causa o en la acción responde el 422 de clasificación y no deja declaración (K3)", async () => {
+    const { pedir } = await instalar();
+    await pedir("PUT", `/api/r18/borrador${Q("999001")}`, CUERPO(0, "Falta práctica.", "Agregar talleres.", { categorias_causa: ["ALUMNOS"], categorias_accion: [] }));
+    expect(await pedir("POST", `/api/r18/declaracion${Q("999001")}`, { version: 1 })).toEqual({ status: 422, body: { detail: MSG_422_CLASIFICACION } });
+    expect(((await pedir("GET", `/api/r18${Q("999001")}`)).body as R18DelCurso).declaracion).toBeNull();
   });
 
   it("declarar sin la acción responde 422 y no deja declaración", async () => {
