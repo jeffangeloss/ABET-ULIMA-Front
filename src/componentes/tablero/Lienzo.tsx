@@ -74,8 +74,9 @@ export function Caja({ pos, tipo, children }: { pos: Posicion; tipo: "grafico" |
 
 /**
  * La región que mide el espacio de un gráfico y lo desplaza de lado si no cabe. Es enfocable y tiene nombre, así que se llega con el
- * teclado, y nunca desplaza la página. `anchoMinimo` solo rige con el lienzo estrecho (menos de 640 px). `altoMinimo` rige siempre: si la
- * caja es más baja, el gráfico conserva ese alto y la región se desplaza hacia abajo en lugar de recortarlo.
+ * teclado, y nunca desplaza la página. `anchoMinimo` solo rige con el lienzo estrecho (menos de 640 px), y solo entonces hay barra de
+ * lado. `altoMinimo` rige siempre: si la caja es más baja, el gráfico conserva ese alto y la región se desplaza hacia abajo en lugar de
+ * recortarlo.
  */
 export function Medido({
   nombre,
@@ -91,13 +92,17 @@ export function Medido({
   const { ref, ancho, alto } = useTamano({ ancho: 640, alto: 300 });
   const anchoDelLienzo = useAnchoDelLienzo();
   const minimo = anchoDelLienzo < ANCHO_ESTRECHO ? anchoMinimo : 0;
+  // Se mide la región y no su caja: su clientWidth y su clientHeight ya restan la barra que aparezca, y el gráfico cabe al lado de
+  // ella. La barra de lado sale solo si el gráfico necesita más ancho del que hay, porque un SVG del ancho redondeado de la región
+  // la desborda por menos de un píxel y el navegador ponía una barra que no desplazaba nada y tapaba el eje (Jefferson, 2026-12-11).
   return (
-    <div ref={ref} className="relative min-h-0 flex-1">
+    <div className="relative min-h-0 flex-1">
       <div
+        ref={ref}
         role="region"
         aria-label={nombre}
         tabIndex={0} // NOSONAR: región desplazable con nombre, como la tabla de P8 (US-82 de la spec 008).
-        className={`tablero-desplazable absolute inset-0 ${alto < altoMinimo ? "overflow-y-auto" : "overflow-y-hidden"} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco`}
+        className={`tablero-desplazable absolute inset-0 ${ancho < minimo ? "overflow-x-auto" : "overflow-x-hidden"} ${alto < altoMinimo ? "overflow-y-auto" : "overflow-y-hidden"} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco`}
       >
         {children(Math.max(ancho, minimo), Math.max(alto, altoMinimo))}
       </div>
