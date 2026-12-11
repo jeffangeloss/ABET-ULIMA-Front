@@ -55,6 +55,8 @@ const analisis = () => screen.findByRole("region", { name: "Análisis por indica
 
 /** El bloque de un PI, por su encabezado «5.2 · Oportunidad de mejora». */
 function bloque(region: HTMLElement, pi: string) {
+  const tab = within(region).queryByRole("tab", { name: new RegExp(`^${pi.replace(".", "\\.")} `) });
+  if (tab) fireEvent.click(tab);
   const encabezado = within(region).getByRole("heading", { name: new RegExp(`^${pi.replace(".", "\\.")}( ·|$)`) });
   const el = encabezado.closest("[data-pi]");
   if (!(el instanceof HTMLElement)) throw new Error(`Sin el bloque de ${pi}`);
@@ -113,7 +115,7 @@ describe("US-47 · Registrar por indicador la oportunidad de mejora o la buena p
     // Debajo de «Cómo va su sección».
     const comoVa = screen.getByRole("region", { name: "Cómo va su sección" });
     expect(comoVa.compareDocumentPosition(region) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    const encabezados = within(region).getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+    const encabezados = within(region).getAllByRole("heading", { level: 3, hidden: true }).map((h) => h.textContent);
     expect(encabezados).toEqual(["5.1 · Buena práctica", "5.2 · Oportunidad de mejora", "5.3 · Buena práctica"]);
     for (const ind of indicadores412.indicadores) {
       const b = bloque(region, ind.pi);
@@ -549,6 +551,31 @@ describe("US-47 · P4 avisa lo que el R-17 todavía no lleva", () => {
     await waitFor(() => expect(screen.queryByText(AVISO)).toBeNull());
     expect(within(region).getByText(/^Declarado el/).textContent).not.toBe(antes);
     expect(screen.getByRole("link", { name: "Descargar R-17" })).toBeInTheDocument();
+  });
+
+  it("P4 con un cambio guardado mientras responde la ruta 16 deja el aviso de cambios sin declarar", async () => {
+    let soltar!: (r: Respuesta) => void;
+    const tardia = new Promise<Respuesta>((res) => { soltar = res; });
+    const { llamadas } = montar({
+      indicadores: indicadores410,
+      mejora: conDeclaracion(),
+      rutas: {
+        "PUT /api/cargas/7/mejora/borrador": json(200, { version: 2, actualizado_en: "2026-12-07T09:20:00-05:00" }),
+        "POST /api/cargas/7/mejora/declaracion": () => tardia,
+      },
+    });
+    const u = userEvent.setup();
+    const region = await analisis();
+    await u.click(screen.getByRole("button", { name: "Guardar declaración" }));
+    await waitFor(() => expect(llamadas.some((l) => l.clave.startsWith("POST "))).toBe(true));
+    const causa = within(bloque(region, "5.1")).getAllByRole("textbox")[0];
+    await u.clear(causa);
+    await u.type(causa, corregidos["5.1"].causa);
+    await u.tab();
+    await waitFor(() => expect(puts(llamadas)).toHaveLength(1));
+    await act(async () => soltar(json(201, { ...declarada(), declarada_en: "2026-12-07T09:30:00-05:00" })));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Guardar declaración" })).toBeEnabled());
+    expect(screen.getByText(AVISO)).toBeInTheDocument();
   });
 
   it("P4 que se abre con la declaración y un borrador pendiente avisa junto a «Declarado el»", async () => {

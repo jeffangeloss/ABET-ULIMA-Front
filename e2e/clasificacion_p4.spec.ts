@@ -3,7 +3,6 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { simularApi, type Clasificacion } from "./api_simulada";
 import { clasificarTodo, declararSiHaceFalta } from "./comun";
-import { indicadoresConPi, mejoraVaciaConCatalogo } from "../tests/respuestas_mejora";
 
 // Escenario @playwright de US-148 en specs/017-clasificacion-y-sintesis/aceptacion/p4_clasifica.feature del Back (T052 y
 // T064). La API es la simulada de e2e/api_simulada.ts con datos inventados, así que basta el Front de Vite que levanta
@@ -259,24 +258,20 @@ test.describe("US-148 · Los humos que declaran marcan una categoría en cada ca
   });
 });
 
-/** Altos medidos de P4 con seis PI, el tope del R-17, antes y después de pasar la ayuda a un disclosure por grupo. */
+/** SC-093. Alto de la región con seis PI y un panel visible. */
 test.describe("US-148 · La ayuda en un disclosure mantiene corto a P4 con seis PI", () => {
-  // Antes, con la ayuda visible junto a cada casilla, la región medía 7536 px a 1100 px y 12 584 px a 375 px. Después mide 4472 px y 5708 px.
-  const TOPE = { 1100: 4800, 375: 6200 } as const;
+  const TOPE = { 1100: 4472 / 2, 375: 5708 / 2 } as const;
   for (const ancho of ANCHOS) {
     test(`A ${ancho} px la región con seis PI no supera ${TOPE[ancho]} px, con la ayuda cerrada`, async ({ page }) => {
       await page.setViewportSize({ width: ancho, height: 900 });
-      await simularApi(page, "docente701", { clasificacion: "vacia" });
-      const pis = ["4.1", "4.2", "4.3", "5.1", "5.2", "5.3"];
-      await page.route("**/api/cargas/31/indicadores", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(indicadoresConPi(pis, 31)) }));
-      await page.route("**/api/cargas/31/mejora", (r) =>
-        r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ...mejoraVaciaConCatalogo, tope_por_campo: 561 }) }),
-      );
+      await simularApi(page, "docente701", { p4: "ambiental" });
       await page.goto("/");
-      await page.getByRole("listitem").filter({ hasText: SECCION_701 }).getByRole("button", { name: "Ver resultado" }).click();
+      await page.getByRole("button", { name: "Ver resultado", exact: true }).click();
       const region = page.getByRole("region", { name: "Análisis por indicador" });
       await expect(region.locator("[data-pi]")).toHaveCount(6);
-      await expect(region.locator("details")).toHaveCount(12);
+      await expect(region.getByRole("tabpanel")).toHaveCount(1);
+      await expect(region.getByRole("tabpanel").locator("details")).toHaveCount(2);
+      await expect(region.locator("details[open]")).toHaveCount(0);
       const alto = await region.evaluate((e) => Math.round(e.getBoundingClientRect().height));
       const pagina = await page.evaluate(() => document.documentElement.scrollHeight);
       console.log(`ALTO ${ancho}: región ${alto} px, página ${pagina} px`);

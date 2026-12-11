@@ -94,8 +94,13 @@ describe("US-118, guía del profesor de Ambiental verificada contra el Front y e
     // Declarar va antes de descargar, y el botón aparece deshabilitado hasta declarar. P2 no ofrece la descarga.
     expect(guia).toMatch(/botón de descarga aparece deshabilitado/);
     expect(guia).toMatch(/«Mis secciones» no ofrece la descarga del R-17/);
-    // Las tarjetas de la meta de P4.
-    expect(guia).toMatch(/una tarjeta por cada PI del plan/);
+    // Cambio del 2026-12-10 (spec 021 del Back, US-245). «Cómo va su sección» muestra solo la tabla de niveles, y el
+    // análisis tiene una pestaña por PI. Antes decía «una tarjeta por cada PI del plan».
+    expect(guia).toContain("la tabla «Niveles y semáforo por PI», con una fila por cada PI del plan");
+    // Cambio del 2026-12-11 (spec 021, J-181). Antes de la tabla va la barra del logro de cada PI, la de P6, y no la rejilla.
+    expect(guia).toContain("muestra la barra del logro de cada PI del plan y, debajo, la tabla «Niveles y semáforo por PI»");
+    expect(guia).not.toMatch(/cuadrito|rejilla/i);
+    expect(guia).not.toMatch(/una tarjeta por cada PI/);
     expect(guia).not.toContain("«La meta de cada PI»");
     expect(guia).toContain("«Cómo va su sección»");
     // Lo que la guía dice del nombre y de la celda es lo mismo que dice P3 en «Antes de subir».

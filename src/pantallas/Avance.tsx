@@ -50,7 +50,7 @@ const MARCA: Record<Etapa, string> = {
  * mensaje de la ruta 7 como propuesta, porque ningún escenario lo fija (frontend.md, sección 15.4). Un motivo que la API sume
  * después se muestra tal cual, como las etapas.
  */
-const MOTIVO: Record<string, string> = {
+export const MOTIVO: Record<string, string> = {
   DECLARACION_PENDIENTE: "Declaración pendiente.",
   SIN_CARGA_PUBLICADA: "Sin carga publicada.",
   SUPERA_PLANTILLA: "La sección supera las filas de la plantilla del R-17.",
@@ -74,7 +74,7 @@ function r17DelCurso(secciones: SeccionDeAvance[]): { listas: number; total: num
 }
 
 /** «2 de 4 secciones con R-17 listo.» El singular del escenario «1 de 1» sigue el de resumen(). */
-function conteoR17(listas: number, total: number): string {
+export function conteoR17(listas: number, total: number): string {
   return `${listas} de ${total} ${total === 1 ? "sección" : "secciones"} con R-17 listo.`;
 }
 

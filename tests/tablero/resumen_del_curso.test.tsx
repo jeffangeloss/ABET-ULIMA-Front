@@ -2,7 +2,7 @@
 // Cada título es el del escenario de las historias.
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ResumenCurso } from "../../src/pantallas/ResumenCurso";
 import type { RespuestaTablero } from "../../src/servicios/tablero";
 import {
@@ -23,7 +23,7 @@ import { abrir, filasDeGrafico, mosaico, mosaicos, segmentador, tablaDeSecciones
 
 const LIENZO = /Tablero de Resumen Curso/;
 const abrirP8 = (respuesta = tableroQuimica, props: { periodo?: string; asignaturaInicial?: string } = { periodo: "2026-1", asignaturaInicial: "5643" }) =>
-  abrir(<ResumenCurso {...props} />, respuesta, LIENZO);
+  abrir(<ResumenCurso {...props} alVerR18={vi.fn()} />, respuesta, LIENZO);
 
 describe("US-180 · P8 replica las tarjetas, la torta y la barra al 100 % de «Resumen Curso»", () => {
   it("P8 escribe las tarjetas, la torta y la barra al 100 % con las cifras del curso", async () => {
@@ -41,17 +41,18 @@ describe("US-180 · P8 replica las tarjetas, la torta y la barra al 100 % de «R
     expect(barra.querySelector("rect[data-serie='desaprobados']")).toHaveAttribute("data-porcentaje", "20");
   });
 
-  it("P8 conserva el R-18 y la franja provisional sobre el lienzo", async () => {
+  it("P8 conserva la entrada al R-18 y la franja provisional sobre el lienzo", async () => {
     const { lienzo } = await abrirP8();
     const franja = screen.getByText(/^Cifras provisionales\./);
-    const boton = screen.getByRole("button", { name: "Descargar el R-18 del curso (propuesta)" });
+    // Spec 022, T355. El botón «Descargar el R-18 del curso (propuesta)» pasó a «Ver el R-18 del curso», que lleva a P12.
+    const boton = screen.getByRole("button", { name: "Ver el R-18 del curso" });
     expect(lienzo).not.toContainElement(franja);
     expect(lienzo).not.toContainElement(boton);
     expect(within(lienzo).queryByText(/Cifras provisionales/)).toBeNull();
     expect(screen.getAllByText(/Cifras provisionales/)).toHaveLength(1);
   });
 
-  it("la barra sobre el lienzo existe siempre y la franja y el botón del R-18 aparecen adentro sin mover el lienzo", async () => {
+  it("la barra sobre el lienzo existe siempre y la franja y la entrada al R-18 aparecen adentro sin mover el lienzo", async () => {
     const usuario = userEvent.setup();
     const { lienzo } = await abrirP8(tableroAmbiental, { periodo: "2026-2" });
     const barra = document.querySelector('[data-componente="barra-del-lienzo"]') as HTMLElement;

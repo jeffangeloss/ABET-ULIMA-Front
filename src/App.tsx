@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Textos } from "./componentes/AnalisisPorIndicador";
 import { ActivarCuenta } from "./pantallas/ActivarCuenta";
+import { AnalisisDelCurso } from "./pantallas/AnalisisDelCurso";
 import { Avance } from "./pantallas/Avance";
 import { Cargas } from "./pantallas/Cargas";
 import { CompetenciasPorNivel } from "./pantallas/CompetenciasPorNivel";
@@ -41,7 +42,9 @@ type Vista =
   /** Spec 011, US-182. P9, solo de la coordinación, con la misma asignatura opcional en el fragmento. */
   | { pantalla: "historico"; asignatura?: string }
   /** Spec 011, US-183. P10, de la coordinación: la de la carrera ve el tablero y la del curso, que no es suya. */
-  | { pantalla: "competencias" };
+  | { pantalla: "competencias" }
+  /** Spec 022, US-279. P12 «R-18 del curso», solo de la coordinación. La asignatura es obligatoria y va en el fragmento. */
+  | { pantalla: "r18"; asignatura: string };
 
 type Pantalla = Vista["pantalla"];
 
@@ -59,6 +62,7 @@ const RUTA_CARGA = new RegExp(`^#/cargas/${ID}$`);
 const RUTA_SUBIR = new RegExp(`^#/secciones/${ID}/subir(?:\\?reemplaza=${ID})?$`);
 const RUTA_RESUMEN = /^#\/resumen(?:\?asignatura=([0-9]{1,12}))?$/;
 const RUTA_HISTORICO = /^#\/historico(?:\?asignatura=([0-9]{1,12}))?$/;
+const RUTA_R18 = /^#\/r18\?asignatura=([0-9]{1,12})$/;
 const RUTAS_FIJAS: Record<string, Vista> = {
   "#/avance": { pantalla: "avance" },
   "#/secciones": { pantalla: "secciones" },
@@ -78,6 +82,8 @@ export function fragmentoDe(v: Vista): string {
       return v.asignatura === undefined ? "#/resumen" : `#/resumen?asignatura=${v.asignatura}`;
     case "historico":
       return v.asignatura === undefined ? "#/historico" : `#/historico?asignatura=${v.asignatura}`;
+    case "r18":
+      return `#/r18?asignatura=${v.asignatura}`;
     default:
       return `#/${v.pantalla}`;
   }
@@ -85,7 +91,7 @@ export function fragmentoDe(v: Vista): string {
 
 /**
  * La pantalla de un fragmento, o null si es desconocido. P3 necesita la sección, así que solo vuelve si esta sesión ya la
- * abrió, y P3 recargada cae a la pantalla de llegada. P7, P8, P9 y P10 son solo de la coordinación.
+ * abrió, y P3 recargada cae a la pantalla de llegada. P7, P8, P9, P10 y P12 son solo de la coordinación.
  */
 function vistaDe(fragmento: string, usuario: Usuario, secciones: Map<number, Seccion>): Vista | null {
   const fija = RUTAS_FIJAS[fragmento];
@@ -94,6 +100,8 @@ function vistaDe(fragmento: string, usuario: Usuario, secciones: Map<number, Sec
   if (resumen) return usuario.rol === "COORDINADOR" ? { pantalla: "resumen", asignatura: resumen[1] } : null;
   const historico = RUTA_HISTORICO.exec(fragmento);
   if (historico) return usuario.rol === "COORDINADOR" ? { pantalla: "historico", asignatura: historico[1] } : null;
+  const r18 = RUTA_R18.exec(fragmento);
+  if (r18) return usuario.rol === "COORDINADOR" ? { pantalla: "r18", asignatura: r18[1] } : null;
   const carga = RUTA_CARGA.exec(fragmento);
   if (carga) return { pantalla: "resultado", cargaId: Number(carga[1]) };
   const subir = RUTA_SUBIR.exec(fragmento);
@@ -179,7 +187,7 @@ function MarcaDelSistema() {
   return (
     <div className="flex items-center gap-3">
       <img src={`${import.meta.env.BASE_URL}logo-ulima.svg`} alt="Universidad de Lima" width={130} height={32} className="h-8 w-auto" />
-      <span className="font-titulo text-lg font-bold uppercase tracking-[0.02em] text-tinta">ABET ULIMA, carga del R-17</span>
+      <span className="font-titulo text-lg font-bold uppercase tracking-[0.02em] text-tinta">ABET ULIMA</span>
     </div>
   );
 }
@@ -198,6 +206,8 @@ export function App() {
   const [estadoPeriodo, setEstadoPeriodo] = useState<EstadoPeriodo | null>(null);
   /** Spec 005, AD-22. El usuario cuya P4 queda oculta bajo el ingreso tras un 401, con su texto en memoria. */
   const [retenido, setRetenido] = useState<Usuario | null>(null);
+  /** Spec 022, AD-22. El periodo de la cabecera con que se dibujó P12 cuando un 401 la dejó oculta bajo el ingreso con texto sin guardar. */
+  const [periodoRetenido, setPeriodoRetenido] = useState<string | null>(null);
   /** Sube cada vez que vuelve el mismo usuario, para que P4 reintente el guardado que recibió el 401. */
   const [sesion, setSesion] = useState(0);
   const correo = usuario?.correo;
@@ -282,10 +292,14 @@ export function App() {
       setEstadoPeriodo(null);
       olvidarTodo(memoriaDelTablero.current);
       olvidarPrecarga();
-      // AD-22. Con texto sin guardar en P4, la pantalla queda oculta bajo el ingreso en vez de desmontarse.
-      if (actual && vistaRef.current.pantalla === "resultado" && pendienteRef.current) {
+      // AD-22. Con texto sin guardar en P4 o en P12 (spec 022), la pantalla queda oculta bajo el ingreso en vez de desmontarse.
+      const pantalla = vistaRef.current.pantalla;
+      if (actual && (pantalla === "resultado" || pantalla === "r18") && pendienteRef.current) {
         setRetenido(actual);
+        // El periodo de la cabecera se borra con la sesión, y P12 sigue pidiendo y guardando con el que la dibujó.
+        setPeriodoRetenido(pantalla === "r18" ? (periodoActual.current ?? null) : null);
       } else {
+        setPeriodoRetenido(null);
         vistaRef.current = { pantalla: "secciones" };
         setVista({ pantalla: "secciones" });
       }
@@ -368,6 +382,7 @@ export function App() {
     setAviso(undefined);
     setUsuario(null);
     setRetenido(null);
+    setPeriodoRetenido(null);
     setEstadoPeriodo(null);
     vistaRef.current = { pantalla: "secciones" };
     setVista({ pantalla: "secciones" });
@@ -387,6 +402,7 @@ export function App() {
       return;
     }
     setRetenido(null);
+    setPeriodoRetenido(null);
     // Spec 019, US-190. Los datos de la pantalla de llegada salen en el mismo instante que la ruta 18.
     void precargar(recursosDeLlegada(u), undefined, { avisar: true });
     abrirSesion(u, false);
@@ -397,6 +413,7 @@ export function App() {
     setEnlace(null);
     setAviso(undefined);
     setRetenido(null);
+    setPeriodoRetenido(null);
     setUsuario(u);
     void precargar(recursosDeLlegada(u), undefined, { avisar: true });
     abrirSesion(u, false);
@@ -426,6 +443,7 @@ export function App() {
     ir({ pantalla: "historico", asignatura });
   };
   const verCompetencias = () => ir({ pantalla: "competencias" });
+  const verR18 = (asignatura: string) => ir({ pantalla: "r18", asignatura });
   const verCarga = (cargaId: number) => ir({ pantalla: "resultado", cargaId });
   const subir = (seccion: Seccion, reemplaza?: number) => {
     seccionesRef.current.set(seccion.seccion_id, seccion);
@@ -443,7 +461,7 @@ export function App() {
   const periodo = periodoListo ? estadoPeriodo!.elegido : undefined;
   const conSelector = periodos.length >= 2;
   // Spec 011, AD-243, enmienda del 2026-12-10 (ancho estable). La cabecera y el contenedor miden lo mismo en todas las
-  // pantallas; solo P8, P9 y P10 usan todo el ancho y las demás van en una columna de max-w-3xl alineada a la izquierda.
+  // pantallas; solo P8, P9 y P10 usan todo el ancho y las demás van en una columna de max-w-3xl centrada.
   const usaTodoElAncho = usuario && (vista.pantalla === "resumen" || vista.pantalla === "historico" || vista.pantalla === "competencias");
   // Spec 014, US-288 (enmienda del 2026-12-10). Sin sesión, P1 es una tarjeta centrada sin la cabecera ni el borde naranja de la
   // página. El contenedor y main siguen siendo los mismos nodos, así que P4 oculta bajo el ingreso conserva su texto (AD-22).
@@ -499,7 +517,7 @@ export function App() {
           </div>
         </header>
         <div className="mx-auto max-w-[1920px] px-pagina pb-12 pt-8">
-          <main className="max-w-3xl">
+          <main className="mx-auto max-w-3xl">
             <ActivarCuenta key={enlace.llave} token={enlace.token} alActivar={alActivar} alIrAIngresar={salirDeActivar} />
           </main>
         </div>
@@ -611,7 +629,7 @@ export function App() {
       )}
       <div className={enIngreso ? "flex min-h-screen items-center justify-center px-pagina py-8" : "mx-auto max-w-[1920px] px-pagina pb-12 pt-8"}>
         {/* Mientras responden la ruta 2 o la 18, main no muestra nada; solo el lector de pantalla oye «Cargando» (ADR-004, enmienda del 2026-12-07). */}
-        <main className={enIngreso ? "w-full max-w-[30rem]" : usaTodoElAncho ? undefined : "max-w-3xl"} aria-busy={usuario === undefined || (usuario !== null && !periodoListo)}>
+        <main className={enIngreso ? "w-full max-w-[30rem]" : usaTodoElAncho ? undefined : "mx-auto max-w-3xl"} aria-busy={usuario === undefined || (usuario !== null && !periodoListo)}>
           {/* Sin nada a la vista, el lector de pantalla sí oye que la página se prepara. */}
           {(usuario === undefined || (usuario && !periodoListo)) && (
             <p role="status" className="sr-only">
@@ -633,13 +651,30 @@ export function App() {
           )}
           {usuario && periodoListo && vista.pantalla === "resumen" && usuario.rol === "COORDINADOR" && (
             // El periodo de la cabecera no remonta P8: cambia su segmentador de periodo sin pedir otra vez la ruta 28.
-            <ResumenCurso key={vista.asignatura ?? ""} periodo={periodo} asignaturaInicial={vista.asignatura} memoria={memoriaDelTablero.current} />
+            <ResumenCurso key={vista.asignatura ?? ""} periodo={periodo} asignaturaInicial={vista.asignatura} memoria={memoriaDelTablero.current} alVerR18={verR18} />
           )}
           {usuario && periodoListo && vista.pantalla === "historico" && usuario.rol === "COORDINADOR" && (
             <HistoricoPorProfesor key={vista.asignatura ?? ""} asignaturaInicial={vista.asignatura} memoria={memoriaDelTablero.current} />
           )}
           {usuario && periodoListo && vista.pantalla === "competencias" && usuario.rol === "COORDINADOR" && (
             <CompetenciasPorNivel deCurso={!puedeVerCompetencias(usuario)} memoria={memoriaDelTablero.current} />
+          )}
+          {quien && vista.pantalla === "r18" && quien.rol === "COORDINADOR" && (periodoListo || periodoRetenido !== null) && (
+            // Spec 022. El periodo de la cabecera remonta P12: otro periodo empieza en la espera y sin el error de la descarga anterior.
+            // AD-22. Tras un 401 con texto sin guardar, P12 sigue montada y oculta bajo el ingreso con el periodo con que se dibujó.
+            <div hidden={!usuario}>
+              <AnalisisDelCurso
+                key={`${periodoListo ? llave : periodoRetenido}-${vista.asignatura}`}
+                periodo={periodoListo ? periodo : (periodoRetenido ?? undefined)}
+                asignatura={vista.asignatura}
+                sesion={sesion}
+                alCambiarPendiente={(p) => {
+                  pendienteRef.current = p;
+                }}
+                // «Salir» deja usuarioRef en null y otro usuario lo deja con otro correo: en los dos P12 descarta sin enviar.
+                descartaAlSalir={() => usuarioRef.current?.correo !== quien.correo}
+              />
+            </div>
           )}
           {usuario && periodoListo && vista.pantalla === "secciones" && (
             <MisSecciones

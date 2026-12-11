@@ -15,7 +15,13 @@ import {
   textos410,
   type Clasificaciones,
 } from "../respuestas_mejora";
-import { analisis, bloque, casilla, grupo, GUARDADO, montar, NOMBRES, puts } from "./comun";
+import { analisis, bloque as bloqueDelPi, casilla, grupo, GUARDADO, montar, NOMBRES, puts } from "./comun";
+
+function bloque(region: HTMLElement, pi: string) {
+  const tab = within(region).queryByRole("tab", { name: new RegExp(`^${pi.replace(".", "\\.")} `) });
+  if (tab) fireEvent.click(tab);
+  return bloqueDelPi(region, pi);
+}
 
 const TODAS: Clasificaciones = {
   "5.1": { categorias_causa: ["ALUMNOS"], categorias_accion: ["CONTENIDO", "METODOLOGIA"] },

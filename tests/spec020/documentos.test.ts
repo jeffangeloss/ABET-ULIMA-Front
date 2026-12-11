@@ -60,18 +60,6 @@ function apartado(texto: string, titulo: RegExp): string {
   return (fin < 0 ? resto : resto.slice(0, fin)).join("\n");
 }
 
-const enOrden = (texto: string, frases: string[]) => {
-  const posiciones = frases.map((f) => texto.indexOf(f));
-  return posiciones.every((p) => p >= 0) && posiciones.every((p, i) => i === 0 || p > posiciones[i - 1]);
-};
-
-const LEYENDA = [
-  "Alumno que llegó al nivel esperado",
-  "Alumno que a la sección le faltó para llegar a la meta",
-  "Otro alumno que no llegó al nivel esperado",
-  "Alumno con el que la sección llega a la meta",
-];
-
 describe("US-231 · Las guías del profesor citan los textos nuevos", () => {
   it.each(GUIAS)("Cada cita de la guía existe en el código o en el contrato (%s)", (ruta) => {
     const guia = leer(ruta);
@@ -80,18 +68,6 @@ describe("US-231 · Las guías del profesor citan los textos nuevos", () => {
     // Las citas que faltan en src/ son solo textos nuevos de textos.md, que F-codigo escribe en el código.
     expect(cotejar(guia, piezas, contrato)).toEqual([]);
     expect(retiradasFueraDeLoFechado(guia)).toEqual([]);
-  });
-
-  it("La guía de Ambiental describe la tarjeta de la meta con la leyenda nueva y sin el excedente", () => {
-    const guia = leer("docs/capacitacion/guia_ambiental.md");
-    const parrafo = guia.split("\n").find((l) => l.startsWith("La sección «Cómo va su sección»")) ?? "";
-    expect(parrafo, "falta el párrafo de «Cómo va su sección»").not.toBe("");
-    expect(enOrden(parrafo, LEYENDA.map((f) => `«${f}»`))).toBe(true);
-    expect(parrafo).toMatch(/cuántos alumnos le faltaron/);
-    expect(parrafo).not.toMatch(/sobr/);
-    for (const vieja of ["Lleno, llegó al nivel esperado", "Con borde doble, le faltó para la meta", "Vacío, no llegó", "Borde grueso, ahí se cumple la meta"]) {
-      expect(parrafo).not.toContain(`«${vieja}»`);
-    }
   });
 
   it.each(GUIAS)("Cada guía cita el aviso provisional sin la orden de no usar (%s)", (ruta) => {
@@ -134,12 +110,6 @@ describe("US-232 · El MASTER.md fija los términos y la lista de chequeo de los
     for (let n = 1; n <= 16; n++) {
       const senal = `T${String(n).padStart(2, "0")}`;
       expect(chequeo, `la lista de chequeo no nombra ${senal}`).toMatch(new RegExp(`\\b${senal}\\b`));
-    }
-    // Las filas de la rejilla y de la leyenda dicen los cuatro textos nuevos, en este orden.
-    for (const nombre of ["Rejilla de alumnos", "Leyenda de la rejilla"]) {
-      const fila = master.split("\n").find((l) => l.startsWith(`| ${nombre} |`)) ?? "";
-      expect(fila, `falta la fila «${nombre}»`).not.toBe("");
-      expect(enOrden(fila, LEYENDA.map((f) => `«${f}»`)), `la fila «${nombre}» no dice los cuatro textos en orden`).toBe(true);
     }
     expect(retiradasFueraDeLoFechado(master)).toEqual([]);
   });

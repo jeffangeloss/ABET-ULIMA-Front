@@ -1,3 +1,5 @@
+import { descripcion23, descripcion61, mejoraSeis, seisPI } from "../tests/spec021/datos";
+import { constancia412 } from "../tests/respuestas_meta";
 import type { Page, Route } from "@playwright/test";
 import {
   avance5643,
@@ -24,13 +26,14 @@ import type {
   Usuario,
 } from "../src/servicios/tipos";
 import type { RespuestaTablero } from "../src/servicios/tablero";
+import type { BorradorR18, CuerpoBorradorR18, DeclaracionR18, R18DelCurso } from "../src/servicios/r18";
 
 // API simulada de los escenarios @playwright de US-82 de la spec 008 (e2e/visual.spec.ts). El navegador nunca sale de
 // la página: page.route responde cada /api con las respuestas del contrato y datos inventados de tests/respuestas.ts, la
 // sección inventada 701 de 5643 en 2026-1, y una ruta que la prueba no simula responde 500 y queda anotada para que la
 // prueba falle. Sin contraseñas, sin API local y sin base de datos.
 // Spec 016, T040. La cuenta «director_ambiental» (COORDINADOR de la carrera AMB que dicta 450004 sección 410) recibe la ruta 4
-// con puede_subir, las rutas 20 y 21 de 450002 en el 2026-2 y la ruta 22, el R-18 propuesto, con un libro inventado.
+// con puede_subir, las rutas 20 y 21 de 450002 en el 2026-2 y la ruta 22, el R-18 propuesto, con un libro inventado. Desde la spec 022 la ruta 22 es el R-18 oficial (sin _PROPUESTA) y se pide desde P12.
 // Spec 011, enmienda del 2026-12-09. P8, P9 y P10 leen la ruta 28 una sola vez: la coordinación del curso recibe el tablero de Química
 // y el Director el de Ambiental, ambos de tests/respuestas_tablero.ts, con datos inventados.
 
@@ -196,6 +199,143 @@ export const MSG_422_CLASIFICACION = "Clasifique la causa y la acción de cada i
 /** El 422 que la ruta 15 da a una clave fuera del contrato, como las categorías en un Back anterior a la 017 (sección 20.4). */
 export const MSG_422_CLAVES = "El cuerpo trae claves que esta ruta no admite.";
 
+/**
+ * Spec 022, T352. El curso inventado 999001 del 2026-2 de la ruta 29, con tres secciones (901, 902 y 903) con el R-17 listo, el PI 5.1
+ * con 78 de 100 calificados logrados (78,0 %) contra una meta de 80,0 %, y lo que declaró cada sección con sus categorías. Los
+ * conteos siguen BR-R18-12: un texto cuenta una vez en cada categoría que marca (specs/022-r18-oficial/aceptacion/p12_ayuda_y_analisis.feature
+ * del Back). Sin borrador ni declaración del curso, y con `puede_editar` verdadero.
+ */
+export const r18Curso999001: R18DelCurso = {
+  periodo: "2026-2",
+  asignatura: "999001",
+  listo: true,
+  faltan: 0,
+  total: 3,
+  una_seccion: false,
+  bloqueo: null,
+  secciones: [
+    { numero: "901", listo: true, motivo: null },
+    { numero: "902", listo: true, motivo: null },
+    { numero: "903", listo: true, motivo: null },
+  ],
+  indicadores: [
+    {
+      pi: "5.1",
+      tipo: "OPORTUNIDAD_MEJORA",
+      calificados: 100,
+      logrados: 78,
+      logro_pct: 78.0,
+      meta_pct: 80.0,
+      semaforo: "ROJO",
+      secciones: [
+        {
+          numero: "901",
+          logro_pct: 83.7,
+          tipo: "BUENA_PRACTICA",
+          causa: "Las prácticas guiadas se hicieron cada semana.",
+          accion: "Mantener las prácticas guiadas.",
+          categorias_causa: ["METODOLOGIA"],
+          categorias_accion: ["CONTENIDO", "METODOLOGIA"],
+        },
+        {
+          numero: "902",
+          logro_pct: 83.3,
+          tipo: "BUENA_PRACTICA",
+          causa: "Los alumnos asistieron a casi todas las clases.",
+          accion: "Compartir la rúbrica con las otras secciones.",
+          categorias_causa: ["ALUMNOS"],
+          categorias_accion: ["METODOLOGIA"],
+        },
+        {
+          numero: "903",
+          logro_pct: 63.0,
+          tipo: "OPORTUNIDAD_MEJORA",
+          causa: "El tema se dictó con dos semanas de retraso y varios alumnos llegaron sin la base previa.",
+          accion: "Adelantar el tema y repasar la base en la primera semana.",
+          categorias_causa: ["CONTENIDO", "ALUMNOS"],
+          categorias_accion: ["CONTENIDO"],
+        },
+      ],
+      conteos: {
+        OPORTUNIDAD_MEJORA: { causa: { CONTENIDO: 1, ALUMNOS: 1 }, accion: { CONTENIDO: 1 } },
+        BUENA_PRACTICA: { causa: { METODOLOGIA: 1, ALUMNOS: 1 }, accion: { CONTENIDO: 1, METODOLOGIA: 2 } },
+      },
+    },
+  ],
+  categorias: catalogo,
+  borrador: null,
+  declaracion: null,
+  desactualizada: false,
+  puede_editar: true,
+  tope_por_campo: 800,
+};
+
+/**
+ * Spec 022, T352. El curso inventado 999002 del 2026-2, de una sola sección (901) con su R-17 declarado. En un curso de una sección
+ * la declaración del curso es la vigente del R-17 de esa sección, no hay borrador y `puede_editar` es falso.
+ */
+export const r18Curso999002: R18DelCurso = {
+  periodo: "2026-2",
+  asignatura: "999002",
+  listo: true,
+  faltan: 0,
+  total: 1,
+  una_seccion: true,
+  bloqueo: null,
+  secciones: [{ numero: "901", listo: true, motivo: null }],
+  indicadores: [
+    {
+      pi: "5.1",
+      tipo: "BUENA_PRACTICA",
+      calificados: 20,
+      logrados: 17,
+      logro_pct: 85.0,
+      meta_pct: 80.0,
+      semaforo: "VERDE",
+      secciones: [
+        {
+          numero: "901",
+          logro_pct: 85.0,
+          tipo: "BUENA_PRACTICA",
+          causa: "Las prácticas guiadas se hicieron cada semana.",
+          accion: "Mantener las prácticas guiadas.",
+          categorias_causa: ["METODOLOGIA"],
+          categorias_accion: ["METODOLOGIA"],
+        },
+      ],
+      conteos: {
+        OPORTUNIDAD_MEJORA: { causa: {}, accion: {} },
+        BUENA_PRACTICA: { causa: { METODOLOGIA: 1 }, accion: { METODOLOGIA: 1 } },
+      },
+    },
+  ],
+  categorias: catalogo,
+  borrador: null,
+  declaracion: {
+    declarada_en: "2026-12-10T19:32:00Z",
+    indicadores: [
+      { pi: "5.1", tipo: "BUENA_PRACTICA", causa: "Las prácticas guiadas se hicieron cada semana.", accion: "Mantener las prácticas guiadas." },
+    ],
+  },
+  desactualizada: false,
+  puede_editar: false,
+  tope_por_campo: 800,
+};
+
+/**
+ * Spec 022, T355. 450002 del 2026-2 con su única sección (la 410) con el R-17 listo, como 999002: el curso de la dirección de las
+ * pruebas de la spec 016, para que su «Ver el R-18 del curso» de P8 lleve a un P12 con la descarga a la vista.
+ */
+export const r18Curso450002: R18DelCurso = { ...r18Curso999002, asignatura: "450002", secciones: [{ numero: "410", listo: true, motivo: null }] };
+
+/** Spec 022, T352. Los cursos que la ruta 29 simulada conoce, por código de asignatura. Otro código responde el 409 del curso ajeno. */
+const CURSOS_R18: Record<string, R18DelCurso> = { "999001": r18Curso999001, "999002": r18Curso999002, "450002": r18Curso450002 };
+export const MSG_409_CURSO_AJENO = "Ninguna sección del curso está a su cargo en el periodo.";
+export const MSG_409_OTRA_PESTANA = "Otra pestaña guardó un texto más reciente.";
+export const MSG_409_BORRADOR_CAMBIO = "El borrador cambió después de este guardado. Guarde otra vez antes de declarar.";
+export const MSG_422_INCOMPLETO = "Complete la causa y la acción de cada indicador.";
+const MSG_409_UNA_SECCION = "El curso tiene una sola sección y toma el análisis del R-17 de esa sección.";
+
 export type Cuenta = "ninguna" | "docente701" | "coordinacion_curso" | "director_ambiental";
 
 const USUARIOS: Record<Exclude<Cuenta, "ninguna">, Usuario> = {
@@ -211,6 +351,7 @@ const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 export type RespuestaR18 = "libro" | { status: number; detail: string } | "lento";
 
 export interface OpcionesDeLaApi {
+  p4?: "ambiental" | "industrial";
   r18?: RespuestaR18;
   /** Spec 017. Qué trae la ruta 14 de la carga 31, y sin esta opción, la de un Back anterior. */
   clasificacion?: Clasificacion;
@@ -240,6 +381,18 @@ export async function simularApi(page: Page, cuenta: Cuenta, opciones: OpcionesD
   const liberaR18 = new Promise<void>((resolver) => (soltarR18 = resolver));
   /** El último cuerpo que aceptó la ruta 15, de donde la ruta 16 copia el texto y las listas (contrato, sección 20.5). */
   let ultimoPut: CuerpoBorrador | null = null;
+  /**
+   * Spec 022, T352. El borrador y la declaración de cada curso de las rutas 30 y 31, para que la ruta 29 siguiente los devuelva. Cada
+   * curso parte de lo que trae `CURSOS_R18`.
+   */
+  const analisisR18 = new Map<string, { borrador: BorradorR18 | null; declaracion: DeclaracionR18 | null }>();
+  const estadoR18 = (asignatura: string) => {
+    if (!analisisR18.has(asignatura)) {
+      const base = CURSOS_R18[asignatura];
+      analisisR18.set(asignatura, { borrador: base?.borrador ?? null, declaracion: base?.declaracion ?? null });
+    }
+    return analisisR18.get(asignatura)!;
+  };
   /** Spec 019. Una compuerta por ruta retenida, que se abre una sola vez y deja pasar todas sus peticiones. */
   const compuertas = new Map<string, { abierta: Promise<void>; abrir: () => void }>();
   for (const clave of opciones.retener ?? []) {
@@ -258,7 +411,36 @@ export async function simularApi(page: Page, cuenta: Cuenta, opciones: OpcionesD
     await page.context().addCookies([{ name: "abet_hay_sesion", value: "1", url: "http://localhost" }]);
   }
 
-  const anterior = (opciones.clasificacion ?? "anterior") === "anterior";
+  const director = cuenta === "director_ambiental";
+  const ambiental = opciones.p4 === "ambiental";
+  const seccion412: Seccion = {
+    ...seccion450002,
+    ...constancia412.seccion,
+    asignatura: seccion450002.asignatura,
+    pi: seisPI.indicadores.map((i) => i.pi),
+    carga_id: constancia412.carga_id,
+    filas_leidas: constancia412.filas_leidas,
+    filas_aceptadas: constancia412.filas_aceptadas,
+  };
+  const carga412: CargaResumida = {
+    ...carga31,
+    seccion: constancia412.seccion,
+    carga_id: constancia412.carga_id,
+    nombre_archivo: constancia412.nombre_archivo,
+    subida_por: constancia412.subida_por,
+    filas_leidas: constancia412.filas_leidas,
+    filas_aceptadas: constancia412.filas_aceptadas,
+    filas_rechazadas: constancia412.filas_rechazadas,
+  };
+  const ruta412 = `/api/cargas/${constancia412.carga_id}`;
+  const rutaMejora = ambiental ? ruta412 : "/api/cargas/31";
+  const indicadoresP4 = {
+    ...indicadores31,
+    indicadores: indicadores31.indicadores.map((i) => opciones.p4 === "industrial"
+      ? { ...i, pi: "2.3", so: 2, descripcion_pi: descripcion23, hallazgo: i.hallazgo.replace("6.1", "2.3") }
+      : { ...i, descripcion_pi: descripcion61 }),
+  };
+  const anterior = !ambiental && (opciones.clasificacion ?? "anterior") === "anterior";
   /** El 201 de la ruta 16 copia el borrador de esa versión, con las listas en el orden del catálogo, y sin ellas en un Back anterior. */
   const declaradaDelUltimoPut = () => {
     if (ultimoPut === null) {
@@ -291,14 +473,14 @@ export async function simularApi(page: Page, cuenta: Cuenta, opciones: OpcionesD
     respondidas.push(clave);
     if (clave === "GET /api/sesion") {
       if (cuenta === "ninguna") return responder(ruta, 401, { detail: "Ingrese con su correo y contraseña." });
-      return responder(ruta, 200, USUARIOS[cuenta]);
+      const usuario = USUARIOS[cuenta];
+      return responder(ruta, 200, ambiental ? { ...usuario, correo: constancia412.subida_por } : usuario);
     }
     if (cuenta === "ninguna") {
       sinRespuesta.push(clave);
       return responder(ruta, 500, { detail: "Ruta no simulada." });
     }
-    // Spec 017, T050. El guardado y la declaración de la 31, para las pruebas que marcan casillas.
-    if (clave === "PUT /api/cargas/31/mejora/borrador") {
+    if (clave === `PUT ${rutaMejora}/mejora/borrador`) {
       const cuerpo = peticion.postDataJSON() as CuerpoBorrador;
       // Un Back anterior a la 017 rechaza las claves que no conoce, como las categorías (sección 20.4).
       if (anterior && cuerpo.indicadores.some((r) => "categorias_causa" in r || "categorias_accion" in r)) {
@@ -307,9 +489,65 @@ export async function simularApi(page: Page, cuenta: Cuenta, opciones: OpcionesD
       ultimoPut = cuerpo;
       return responder(ruta, 200, { version: cuerpo.version + 1, actualizado_en: "2026-12-09T15:10:00-05:00" });
     }
-    if (clave === "POST /api/cargas/31/mejora/declaracion") {
+    if (clave === `POST ${rutaMejora}/mejora/declaracion`) {
       if (opciones.declarar422) return responder(ruta, 422, { detail: MSG_422_CLASIFICACION });
       return responder(ruta, 201, declaradaDelUltimoPut());
+    }
+    // Spec 022, T352. Las rutas 29, 30 y 31 del R-18 oficial, con datos inventados de 999001 (tres secciones) y 999002 (una).
+    if (clave === "GET /api/r18" || clave === "PUT /api/r18/borrador" || clave === "POST /api/r18/declaracion") {
+      const asignatura = url.searchParams.get("asignatura") ?? "";
+      const curso = CURSOS_R18[asignatura];
+      if (curso === undefined || url.searchParams.get("periodo") !== curso.periodo) return responder(ruta, 409, { detail: MSG_409_CURSO_AJENO });
+      const estado = estadoR18(asignatura);
+      if (clave === "GET /api/r18") {
+        return responder(ruta, 200, { ...curso, borrador: estado.borrador, declaracion: estado.declaracion });
+      }
+      if (curso.una_seccion) return responder(ruta, 409, { detail: MSG_409_UNA_SECCION });
+      const actual = estado.borrador?.version ?? 0;
+      if (clave === "PUT /api/r18/borrador") {
+        const cuerpo = peticion.postDataJSON() as CuerpoBorradorR18;
+        if (cuerpo.version !== actual) return responder(ruta, 409, { detail: MSG_409_OTRA_PESTANA, borrador: estado.borrador });
+        const version = actual + 1;
+        const actualizado_en = "2026-12-10T19:32:00Z";
+        // Spec 022, K2 y K4. El borrador guarda las dos listas en el orden del catálogo, vacías si el cuerpo no las trae.
+        const orden = catalogo.map((c) => c.codigo);
+        const enOrden = (l: string[] = []) => orden.filter((c) => l.includes(c));
+        estado.borrador = {
+          version,
+          actualizado_en,
+          indicadores: cuerpo.indicadores.map(({ pi, tipo, causa, accion, categorias_causa, categorias_accion }) => ({
+            pi,
+            tipo,
+            causa,
+            accion,
+            categorias_causa: enOrden(categorias_causa),
+            categorias_accion: enOrden(categorias_accion),
+          })),
+        };
+        return responder(ruta, 200, { version, actualizado_en });
+      }
+      const { version } = peticion.postDataJSON() as { version: number };
+      if (version !== actual || estado.borrador === null) return responder(ruta, 409, { detail: MSG_409_BORRADOR_CAMBIO, borrador: estado.borrador });
+      const texto = (t: string | null) => (t ?? "").trim() !== "";
+      const completo = curso.indicadores.every((i) =>
+        estado.borrador!.indicadores.some((r) => r.pi === i.pi && texto(r.causa) && texto(r.accion)),
+      );
+      if (!completo) return responder(ruta, 422, { detail: MSG_422_INCOMPLETO });
+      // Spec 022, K3. Con la exigencia encendida cada PI trae al menos una categoría en la causa y en la acción.
+      const clasificado = curso.indicadores.every((i) => {
+        const r = estado.borrador!.indicadores.find((x) => x.pi === i.pi)!;
+        return (r.categorias_causa ?? []).length > 0 && (r.categorias_accion ?? []).length > 0;
+      });
+      if (!clasificado) return responder(ruta, 422, { detail: MSG_422_CLASIFICACION });
+      const declaracion: DeclaracionR18 = {
+        declarada_en: "2026-12-10T20:30:00Z",
+        indicadores: curso.indicadores.map((i) => {
+          const r = estado.borrador!.indicadores.find((x) => x.pi === i.pi)!;
+          return { pi: i.pi, tipo: i.tipo, causa: r.causa!, accion: r.accion!, categorias_causa: r.categorias_causa ?? [], categorias_accion: r.categorias_accion ?? [] };
+        }),
+      };
+      estado.declaracion = declaracion;
+      return responder(ruta, 201, declaracion);
     }
     if (clave === "GET /api/resumen-curso/r18.xlsx") {
       const r18 = opciones.r18 ?? "libro";
@@ -319,18 +557,24 @@ export async function simularApi(page: Page, cuenta: Cuenta, opciones: OpcionesD
         status: 200,
         headers: {
           "content-type": XLSX,
-          "content-disposition": `attachment; filename="R018_${url.searchParams.get("asignatura")}_${url.searchParams.get("periodo")}_PROPUESTA.xlsx"`,
+          "content-disposition": `attachment; filename="R018_${url.searchParams.get("asignatura")}_${url.searchParams.get("periodo")}.xlsx"`,
         },
         body: "PK-libro-inventado",
       });
     }
-    const director = cuenta === "director_ambiental";
     const respuestas: Record<string, unknown> = {
-      "GET /api/periodos": director ? { vigente: "2026-2", periodos: ["2026-2", "2026-1"] } : PERIODOS,
-      "GET /api/secciones": director ? [seccion450004, seccion450002] : [seccion701Publicada],
-      "GET /api/cargas": [carga31, cargaRechazada701],
+      "GET /api/periodos": director || ambiental ? { vigente: "2026-2", periodos: ["2026-2", "2026-1"] } : PERIODOS,
+      // La dirección conserva sus dos secciones de la spec 016 (e2e/r18_en_p8_y_p2.spec.ts cuenta dos), así que su carga 9
+      // cuelga de la 410 de 450002, que ya lista, para que P5 muestre «Ver resultado» (e2e/ancho_estable.spec.ts).
+      "GET /api/secciones": director ? [seccion450004, seccion450002] : [ambiental ? seccion412 : seccion701Publicada],
+      "GET /api/cargas": director
+        ? [{ ...carga412, seccion: { ...carga412.seccion, seccion_id: seccion450002.seccion_id, numero: seccion450002.numero } }]
+        : ambiental ? [carga412] : [carga31, cargaRechazada701],
+      [`GET ${ruta412}`]: constancia412,
+      [`GET ${ruta412}/indicadores`]: seisPI,
+      [`GET ${ruta412}/mejora`]: { ...mejoraSeis, puede_editar: !director },
       "GET /api/cargas/31": constancia31,
-      "GET /api/cargas/31/indicadores": indicadores31,
+      "GET /api/cargas/31/indicadores": indicadoresP4,
       "GET /api/cargas/31/mejora": mejora31Con(opciones.clasificacion ?? "anterior"),
       "GET /api/resultados": resultados701,
       "GET /api/avance": director ? avanceVacio2026_2 : avance5643,

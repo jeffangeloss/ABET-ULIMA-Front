@@ -7,7 +7,7 @@ import { abrirEnlace, CONSULTA_VIGENTE } from "./spec018/comun";
 import { avanceVacio2026_2, usuarioDirector } from "./respuestas_r18";
 import { tableroAmbiental } from "./respuestas_tablero";
 
-it("Mantiene el ancho de la cabecera al abrir P8 y deja el límite de columna solo en P7", async () => {
+it("Mantiene el ancho de la cabecera al abrir P8 y deja la columna centrada solo en las pantallas de lista", async () => {
   simularApi({
     "GET /api/sesion": json(200, usuarioDirector),
     "GET /api/periodos": json(200, { vigente: "2026-2", periodos: ["2026-2"] }),
@@ -30,7 +30,9 @@ it("Mantiene el ancho de la cabecera al abrir P8 y deja el límite de columna so
   expect(marcoDeLaCabecera()).toHaveClass("max-w-[1920px]");
   expect(marcoDeLaCabecera()?.className).toBe(clasesEnAvance);
   expect(clasesDeMainEnAvance.split(/\s+/)).toContain("max-w-3xl");
+  expect(clasesDeMainEnAvance.split(/\s+/)).toContain("mx-auto");
   expect(screen.getByRole("main")).not.toHaveClass("max-w-3xl");
+  expect(screen.getByRole("main")).not.toHaveClass("mx-auto");
 });
 
 // Spec 014, enmienda del 2026-12-10 (US-288). P1 sale del marco común: sin cabecera y con su tarjeta centrada de hasta 480 px.
@@ -54,5 +56,5 @@ it("P11 usa el mismo marco que las demás pantallas y su contenido no pasa de la
   const marco = screen.getByRole("banner").querySelector(":scope > div");
   expect(marco).toHaveClass("max-w-[1920px]");
   expect(marco).not.toHaveClass("max-w-3xl");
-  expect(screen.getByRole("main")).toHaveClass("max-w-3xl");
+  expect(screen.getByRole("main")).toHaveClass("mx-auto", "max-w-3xl");
 });

@@ -83,7 +83,9 @@ describe("US-46 · Ver el semáforo en P4 al terminar la carga", () => {
       expect(franja).toHaveTextContent(
         "Resultados provisionales. Las reglas de la carrera aún no están aprobadas.",
       );
-      expect(franja!.compareDocumentPosition(within(region).getByRole("table")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(within(region).getByRole("table").compareDocumentPosition(franja!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(franja!.compareDocumentPosition(within(region).getByText(/^Verde:/)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(franja).not.toHaveClass("border-aviso-borde");
     } else {
       expect(franja).toBeNull();
     }

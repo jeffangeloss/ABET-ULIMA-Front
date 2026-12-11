@@ -11,20 +11,23 @@ export function Franja() {
 }
 
 /**
- * Lo que reserva la barra. Con `franja` cabe solo la franja provisional (P9 y P10); con `franja-y-r18` caben la franja y el bloque
- * del botón del R-18 (P8). Cuando los dos no caben en una fila se apilan, y la franja gana líneas al angostarse la pantalla, así que
- * el alto reservado baja por tramos de ancho. Los valores son los altos medidos con Playwright en e2e/tablero_segmentadores.spec.ts
- * (un tramo por cada salto del alto medido, de 320 a 1300 px de 10 en 10, con la franja sin la orden de no usar, spec 020, AD-303) y van escritos completos para que Tailwind los encuentre.
+ * Lo que reserva la barra. Con `franja` cabe solo la franja provisional (P9 y P10); con `franja-y-r18` caben la franja y la entrada a
+ * P12 «R-18 del curso» (P8, spec 022, US-279: un solo botón, sin el aviso de propuesta que llevaba la descarga). Cuando los dos no
+ * caben en una fila se apilan, y la franja gana líneas al angostarse la pantalla, así que el alto reservado baja por tramos de ancho.
+ * Los valores son los altos medidos con el mismo método que dio los de la spec 011 (la barra con todo visible en un navegador
+ * Chromium, de 320 a 1300 px de 10 en 10, con la franja sin la orden de no usar, spec 020, AD-303), un tramo por cada salto del alto
+ * medido, y la medición del 2026-12-10 de la 022 reprodujo al píxel la tabla anterior antes de medir el botón nuevo. Van escritos
+ * completos para que Tailwind los encuentre.
  */
 const RESERVA_DE_LA_BARRA = {
   franja: "min-h-[7.625rem] min-[350px]:min-h-[6.375rem] min-[500px]:min-h-[5.125rem] min-[880px]:min-h-[3.875rem]",
   "franja-y-r18":
-    "min-h-[15.75rem] min-[350px]:min-h-[13.375rem] min-[500px]:min-h-[12.125rem] min-[540px]:min-h-[10.875rem] min-[830px]:min-h-[7.625rem] min-[880px]:min-h-[6.375rem] min-[1040px]:min-h-[5.75rem]",
+    "min-h-[11.625rem] min-[350px]:min-h-[10.375rem] min-[490px]:min-h-[7.625rem] min-[550px]:min-h-[6.375rem] min-[700px]:min-h-[5.125rem] min-[1080px]:min-h-[4rem]",
 } as const;
 
 /**
  * La barra que va sobre el lienzo de P8, P9 y P10. Siempre existe y reserva alto para lo más alto que puede contener a ese ancho, así
- * que la franja provisional y el botón del R-18 aparecen y desaparecen adentro sin empujar el lienzo bajo el puntero (spec 011,
+ * que la franja provisional y la entrada al R-18 aparecen y desaparecen adentro sin empujar el lienzo bajo el puntero (spec 011,
  * hallazgo 30), también cuando se apilan en una pantalla angosta.
  */
 export function BarraDelLienzo({ children, reserva }: { children?: ReactNode; reserva: keyof typeof RESERVA_DE_LA_BARRA }) {

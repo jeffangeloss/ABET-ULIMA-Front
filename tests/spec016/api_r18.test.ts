@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { alSesionVencida, descargarR18DelCurso, ErrorApi } from "../../src/servicios/api";
 import { errorJson, libro, NOMBRE_R18, RUTA_R18, XLSX } from "./comun";
 
+/** Spec 022, T352. El nombre por omisión del R-18 oficial ya no lleva _PROPUESTA (FR-181). */
+const NOMBRE_POR_OMISION = "R018_450002_2026-2.xlsx";
 const PERIODOS_MALOS = ["../x", "2026-1?x=1", "2026-1#a", "//otro.host", "%2F..%2Fx", "2026-13", "2026", ""];
 const ASIGNATURAS_MALAS = ["../x", "450002?x=1", "450002#a", "//otro.host", "450002/../../x", "Q43", "45 002", "", "1234567890123"];
 
@@ -40,8 +42,9 @@ describe("descargarR18DelCurso, la ruta 22", () => {
   });
 
   it.each([
-    ['attachment; filename="R018_450002_2026-2_PROPUESTA.xlsx"', "R018_450002_2026-2_PROPUESTA.xlsx"],
-    ["attachment; filename=R018_450002_2026-2_PROPUESTA.xlsx", "R018_450002_2026-2_PROPUESTA.xlsx"],
+    ['attachment; filename="R018_450002_2026-2.xlsx"', "R018_450002_2026-2.xlsx"],
+    ["attachment; filename=R018_450002_2026-2.xlsx", "R018_450002_2026-2.xlsx"],
+    ['attachment; filename="R018_450002_2026-2_PROVISIONAL.xlsx"', "R018_450002_2026-2_PROVISIONAL.xlsx"],
   ])("lee el nombre de %s", async (cabecera, esperado) => {
     fetchCon(() => new Response("x", { status: 200, headers: { "content-type": XLSX, "content-disposition": cabecera } }));
     expect((await descargarR18DelCurso("2026-2", "450002")).nombre).toBe(esperado);
@@ -62,12 +65,12 @@ describe("descargarR18DelCurso, la ruta 22", () => {
         headers: cabecera === null ? { "content-type": XLSX } : { "content-type": XLSX, "content-disposition": cabecera },
       }),
     );
-    expect((await descargarR18DelCurso("2026-2", "450002")).nombre).toBe(NOMBRE_R18);
+    expect((await descargarR18DelCurso("2026-2", "450002")).nombre).toBe(NOMBRE_POR_OMISION);
   });
 
   it("el nombre por defecto sale del periodo y la asignatura pedidos", async () => {
     fetchCon(() => libro(null));
-    expect((await descargarR18DelCurso("2026-1", "5643")).nombre).toBe("R018_5643_2026-1_PROPUESTA.xlsx");
+    expect((await descargarR18DelCurso("2026-1", "5643")).nombre).toBe("R018_5643_2026-1.xlsx");
   });
 
   it.each([

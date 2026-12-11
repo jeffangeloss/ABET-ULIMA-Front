@@ -51,9 +51,6 @@ type Indicadores =
 /** Spec 005 y spec 015, J-97. Lo que P4 sabe de la ruta 14, que mueve «Análisis por indicador» y no las tarjetas. */
 type Analisis = { tipo: "cargando" } | { tipo: "error"; detalle: string } | { tipo: "lista"; mejora: Mejora };
 
-/** Spec 015, US-125. Cajas del esqueleto, con el alto de las tarjetas de la meta, que son tres en la carga típica. */
-const CAJAS_DEL_ESQUELETO = 3;
-
 const ETIQUETA_ESTADO: Record<EstadoCarga, string> = {
   PUBLICADA: "Publicada",
   RECHAZADA: "Rechazada",
@@ -69,22 +66,39 @@ const BORDE_DEL_ESTADO: Record<EstadoCarga, string> = {
   REEMPLAZADA: "border-borde-campo",
 };
 
+/** Spec 021, J-181. Tarjetas del logro que reserva el esqueleto, tres como en la carga típica (la 0.11.0 reservaba tres). */
+const CAJAS_DEL_LOGRO = 3;
+
 /**
- * Spec 015, US-125. Lo que ocupa el lugar de las tarjetas mientras la ruta 13 responde: cajas del color del papel sobre la
- * superficie, con el alto de las tarjetas, y el texto que lee el lector de pantalla. Solo late con motion-safe, así que con
- * prefers-reduced-motion queda quieto.
+ * Spec 021, J-181 (US-242). Lo que ocupa el lugar de «Cómo va su sección» mientras la ruta 13 responde: tres cajas con la
+ * forma de la tarjeta del logro y después la de la tabla, para que al llegar los datos la página no se corra. El alto de la
+ * caja del logro es el medido en Playwright de una tarjeta que lleva la frase de los alumnos que faltaron (274 px a 375 px,
+ * 226 px a 414 px y 210 px desde 560 px), que cambia con el ancho porque el texto parte sus líneas. La separación entre cajas
+ * es la de la lista real (space-y-3 y el my-3 del ul). Sin role="status", que P4 ya usa para sus avisos y que las pruebas de la
+ * spec 008 cuentan: aria-live lo anuncia igual. Solo late con motion-safe, así que con prefers-reduced-motion queda quieto.
  */
-function EsqueletoDeLaMeta() {
+function EsqueletoDeComoVa() {
   return (
-    // Sin role="status", que P4 ya usa para sus avisos y que las pruebas de la spec 008 cuentan: aria-live lo anuncia igual.
     <div aria-live="polite" aria-busy="true" data-componente="esqueleto-meta" className="my-5">
       <span className="sr-only">Cargando cómo va su sección</span>
       <div aria-hidden="true" className="space-y-3">
-        {Array.from({ length: CAJAS_DEL_ESQUELETO }, (_, k) => (
-          <div key={k} data-caja className="h-48 rounded-tarjeta border border-linea bg-superficie p-tarjeta">
+        {Array.from({ length: CAJAS_DEL_LOGRO }, (_, k) => (
+          <div
+            key={k}
+            data-caja="logro"
+            className="h-[17.125rem] min-[400px]:h-[14.125rem] min-[540px]:h-[13.125rem] rounded-tarjeta border border-linea bg-superficie p-tarjeta"
+          >
             <div className="h-full rounded-sm bg-papel motion-safe:animate-pulse" />
           </div>
         ))}
+        <div data-caja="tabla" className="overflow-hidden rounded-tarjeta border border-linea bg-superficie">
+          <div className="h-16 border-b border-linea bg-papel motion-safe:animate-pulse" />
+          {[1, 2, 3].map((fila) => (
+            <div key={fila} className="h-10 border-b border-linea px-3 py-3 last:border-b-0">
+              <div className="h-3 rounded-sm bg-papel motion-safe:animate-pulse" />
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -183,7 +197,7 @@ export function ResultadoCarga({
           {consejo !== null && <p className="my-3 max-w-prose text-sm font-semibold text-tinta">{`Qué corregir. ${consejo}`}</p>}
           {remitirAlReemplazo && <p className="my-3 max-w-prose text-sm text-tinta-suave">{REMISION_AL_REEMPLAZO}</p>}
           {/* Spec 015, US-125. «Cómo va su sección» va antes de «Rechazos» y de la constancia, con su propio estado. */}
-          {constancia.estado === "PUBLICADA" && indicadores.tipo === "cargando" && <EsqueletoDeLaMeta />}
+          {constancia.estado === "PUBLICADA" && indicadores.tipo === "cargando" && <EsqueletoDeComoVa />}
           {indicadores.tipo === "error" && constancia.estado === "PUBLICADA" && <Mensaje tipo="error">{indicadores.detalle}</Mensaje>}
           {indicadores.tipo === "lista" && <ComoVaSuSeccion datos={indicadores.datos} />}
           <TablaRechazos rechazos={constancia.rechazos} />

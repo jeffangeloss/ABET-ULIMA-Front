@@ -2,11 +2,61 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
-## [Sin publicar]
+## [0.13.0] - 2026-12-11
+
+### Agregado
+
+- P12 «R-18 del curso», solo de la coordinación. Desde «Resumen del curso» (P8), «Ver el R-18 del curso» abre el análisis del curso con una pestaña por PI. Cada pestaña muestra lo que declaró cada sección en su R-17 (tipo, causa, acción y categorías). La coordinación escribe la causa y la acción del curso, las clasifica con las cuatro categorías que usa el profesor en P4 (Contenido, Metodología, Alumnos y Articulación curricular), declara el análisis y descarga el R-18 oficial con la plantilla de la carrera. El borrador se guarda solo y avisa si otra pestaña lo cambió. Un curso de una sección toma lo que declaró su profesor (spec 022, US-279 a US-287, y la enmienda del 2026-12-11 de J-173).
+
+### Cambiado
+
+- «Resumen del curso» (P8) ya no descarga el R-18 propuesto. El botón «Descargar el R-18 del curso (propuesta)» pasa a «Ver el R-18 del curso», que lleva a P12, donde se descarga el R-18 oficial cuando el curso está listo.
+
+### Corregido
+
+- En P4, un guardado del análisis que responde después de «Salir» o de un cambio de usuario ya no programa otro guardado ni avisa a la pantalla, y una declaración que responde después de un guardado conserva el aviso de cambios sin declarar. Los dos defectos estaban en Production desde las specs 005 y 017 y los halló la revisión de la spec 022.
+
+## [0.12.4] - 2026-12-11
+
+### Corregido
+
+- En «Histórico por profesor» y en «Competencias por nivel», la caja del PI muestra enteras sus filas de mosaicos, como en «Resumen del curso» desde la 0.11.0, en lugar de cortar la segunda. En «Histórico por profesor», PROFESOR queda más baja; en «Competencias por nivel», Nivel Asignatura y Competencia bajan con su alto de siempre (enmienda del 2026-12-11 de la spec 011, P9 y P10).
+
+## [0.12.3] - 2026-12-11
+
+### Agregado
+
+- La pestaña del navegador muestra el ícono del sistema, tres barras blancas que suben sobre el naranja de la universidad y una línea oscura de la meta que la tercera barra pasa, en lugar del globo genérico (spec 014, J-184, pedido de Jefferson del 2026-12-11).
+
+## [0.12.2] - 2026-12-11
+
+### Cambiado
+
+- La cabecera de las pantallas con sesión y la pestaña del navegador dicen solo «ABET ULIMA», sin «, carga del R-17». La tarjeta de Ingreso sigue con la sigla «ABET» y la frase «Carga del R-17» (spec 014, J-183, pedido de Jefferson del 2026-12-11).
+
+## [0.12.1] - 2026-12-11
+
+### Cambiado
+
+- En P4, lo que mide cada PI en «Análisis por indicador» va como subtítulo, con el rótulo «Qué mide el PI 4.1» encima de la descripción y la descripción en letra más grande que el hallazgo, para que se note de qué trata el PI (spec 021, J-182).
+- En P4, cuando los resultados son provisionales, las cifras de cada PI dicen el motivo con el mismo texto que la tabla, por ejemplo «Resultados provisionales. Las reglas de la carrera aún no están aprobadas.», en lugar de «Resultados provisionales.» solo (spec 021, AD-327).
+
+## [0.12.0] - 2026-12-11
+
+### Agregado
+
+- En P4, «Análisis por indicador» dice bajo el título de cada PI qué mide, con el texto del catálogo de la carrera que envía la ruta 13 desde la versión 0.11.1 del Back. Con un Back anterior el análisis queda como antes (spec 021, US-240).
+- En P4, con dos PI o más, «Análisis por indicador» muestra una pestaña por PI con su estado escrito («Pendiente», «Completo», «Muy largo» o «Sin dato») y las cifras del PI junto a sus campos, así que ya no hace falta bajar por todos los PI para declarar. Con un solo PI no hay pestañas (spec 021, US-243, US-244 y US-247).
 
 ### Cambiado
 
 - P1 (Ingreso) pasa a una tarjeta blanca centrada, como el ingreso de IQBF: logo de la ULima, una línea y la sigla «ABET», la frase «Carga del R-17», una franja naranja de lado a lado, los campos «Correo institucional» y «Contraseña» con su rótulo encima, un botón «Mostrar» para ver la contraseña y el botón «Ingresar» a todo el ancho. P1 ya no lleva la cabecera común ni el borde naranja de la página. No se agrega «¿Olvidó su contraseña?» porque la recuperación por correo (US-20) sigue pendiente (enmienda del 2026-12-10 de la spec 014, US-288).
+- En P4, «Cómo va su sección» cambia la tarjeta de cuadritos de cada PI por la tarjeta del logro de P6, con el logro sobre los calificados, si llegó a la meta con las mismas palabras de su fila en la tabla, cuántos alumnos le faltaron, el instrumento, la barra con la marca de la meta y el reparto por nivel. Debajo sigue la tabla «Niveles y semáforo por PI», y mientras carga, la página reserva el lugar de tres tarjetas y de la tabla para no saltar (spec 021, J-181, pedido de Jefferson del 2026-12-11).
+- P2 a P7 y «Activar cuenta» vuelven a centrar su columna en la ventana, que desde la 0.10.1 quedaba pegada a la izquierda (spec 021, J-162).
+
+### Corregido
+
+- Las barras del logro y del reparto por nivel de P6 conservan sus colores con el alto contraste de Windows (spec 021, J-181).
 
 ## [0.11.0] - 2026-12-10
 

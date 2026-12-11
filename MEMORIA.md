@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-11
-- **Rama de trabajo**: `feat/023-notas-completas`, desde `origin/develop` (bd8457c), en la copia `wt/front-casilla-vacia`
-- **Versión publicada**: 0.11.0, con el tag `v0.11.0` en `main` (702c810, PR #105), en Production desde el 2026-12-10 a las 17:16 (Lima), con el Back 0.11.0 (9d2720e) en Production desde las 17:15.
-- **Último cambio**: `develop` a675dec (PR #109, la sección 22 del contrato de la spec 022) fusionado en la rama de la 023 (entrada del 2026-12-11 00:28). Antes: la spec 023, notas completas, en el Front: el consejo de NIVEL_VACIO en P4, la tercera línea nueva de «Antes de subir» en P3, el contrato y la guía de Ambiental al día (entrada del 2026-12-11 00:27). Antes: la sección 22 del contrato de la spec 022, antes del Back (entrada del 2026-12-11 00:21). Antes: `develop` con la sección 13.2 del contrato fusionado en la rama de P1 (entrada del 2026-12-10 18:16). Antes: P1 en una tarjeta centrada, como el ingreso de IQBF (entrada del 2026-12-10 18:05, spec 014, US-288), la sección 13.2 del contrato con `descripcion_pi` (entrada del 2026-12-10 18:06) y la 0.11.0 en Production (entrada del 2026-12-10 17:17).
-- **En curso**: el PR del Front de la spec 023, que entra antes que el Back porque la CI del Back clona la rama del Front del mismo nombre; el PR #127 del Back con la spec; el Back de la spec 022 en su sesión, con su contrato ya en `develop`. P4 «Solo la tabla (Claudia)» de la spec 021 (PR #103), que espera la revisión de Jefferson con Claudia en su vista previa (AD-326 del Back); hasta entonces el Front de `develop` no lee `descripcion_pi` y la ignora. El PR #103 choca con P1 en `src/pantallas/Ingreso.tsx`, en el `className` del `main` de `src/App.tsx` y en filas del MASTER.md, y su sesión está avisada.
-- **Siguiente paso**: P1 nuevo llega a Production solo cuando Jefferson pida la versión. Quedan sin medir P6 entre 391 y 639 px y P2 con secciones sin carga, con rechazo o sin plan.
+- **Rama de trabajo**: `feat/023-notas-completas`, en la copia `wt/front-casilla-vacia`, con `origin/develop` 1bf4e5c (P12 de la spec 022 y su versión 0.13.0, PR #124) fusionado el 2026-12-11 a las 11:40; antes, a675dec (PR #109) a las 00:28
+- **Versión publicada**: 0.12.4, con el tag `v0.12.4` en `main` (584e024, PR #123), que publicó la sesión de las cajas del PI de P9 y P10.
+- **Último cambio**: `origin/develop` 1bf4e5c, con P12 de la spec 022 y su versión 0.13.0, fusionado en la rama de la 023 (entrada del 2026-12-11 11:40). Antes: `develop` a675dec fusionado en la rama de la 023 (entrada de las 00:28) y la spec 023 en el Front (entrada de las 00:27).
+- **En curso**: el PR #110 del Front de la spec 023 espera a que la spec 022 llegue a `main` de los dos repos (Back 0.12.0 y Front 0.13.0). Así lo pidió la sesión de la 022 el 2026-12-11 a las 11:40, para que esas versiones no lleven la 023 sin su migración V1_20. Después el #110 entra a `develop` antes que el PR #128 del Back, porque la CI del Back clona la rama del Front del mismo nombre.
+- **Siguiente paso**: fusionar el PR #110 en `develop` cuando la 022 esté en `main`; después, el PR #128 del Back, V1_20 y la regla 3 en la base de la vista previa, el humo T464 y una versión aparte para la 023.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.11.0, con el tag `v0.11.0` en `main`, 9d2720e).
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.11.1, con el tag `v0.11.1` en `main`, 133c558, PR #131).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 11:40 (Lima) · feat/023-notas-completas · develop con P12 de la spec 022 y la versión 0.13.0 fusionado en la rama de la 023
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: `git merge origin/develop` (1bf4e5c, PR #124) trae 61 commits de `develop`, entre ellos la tarjeta del logro de P6 en P4 (spec 021), las versiones 0.12.0 a 0.12.4, P12 de la spec 022 y su versión 0.13.0, que todavía no está en `main`. Solo `MEMORIA.md` chocó. «Punto actual» se reescribe con el estado de las dos ramas, y el registro conserva las entradas de los dos lados, las de la 023 primero. Los mocks de NIVEL_VACIO (`e2e/api_simulada.ts` y `tests/spec008/carga_quimica.test.tsx`) siguen sin «también de» y coinciden con el Back, porque la sección 701 de Química mide solo el PI 6.1 y el Back escribe «también de» solo cuando el plan tiene otros PI (`_mensaje` de `abet_carga/constancia.py`).
+- Por qué: la rama de la 023 iba 61 commits detrás de `develop` y su PR habría chocado en `MEMORIA.md`.
+- Lo que debe hacer, cómo se probó: con `develop` 1bf4e5c ya fusionado, `npm run build` sale 0, `npx vitest run` da 1453 aprobadas y 1 todo en 109 archivos, y `bash scripts/preflight.sh --staged` sale sin fallas.
+- Lo que no debe hacer, cómo se probó: `grep -c` de las tres marcas de choque en `MEMORIA.md` da 0, y cada cabecera del registro de los dos lados aparece una sola vez (246 cabeceras distintas entre los dos lados y 247 con esta entrada, sin repetidas).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR #110.
+- Pendiente y siguiente paso: el PR #110 entra a `develop` cuando la sesión de la 022 avise que la 022 está en `main` de los dos repos.
 
 ### 2026-12-11 00:28 (Lima) · feat/023-notas-completas · develop con la sección 22 del contrato fusionado en la rama de la 023
 - Quién: Claude Code (Opus 5.5), sin subagentes.
@@ -56,6 +66,274 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: `revision-front` halló que la opción `celdaVacia` de `simularApi` chocaba con el bloque que reescribe la 022 y quedaba sin uso; `fix-front` la retiró y dejó solo la constante exportada. El líder halló que la guía de Ambiental seguía con el consejo de dejar la celda vacía y la corrigió con su prueba.
 - Cómo se reporta: este registro, el PR del Front a `develop` y `specs/023-notas-completas/audit.md` del Back.
 - Pendiente y siguiente paso: el PR del Front a `develop`; después, el Back de la 023 cuando el PR #127 y la V1_19 de la 022 estén en `develop`.
+### 2026-12-11 11:36 (Lima) · chore/version-0.13.0 · Versión 0.13.0 con P12 «R-18 del curso» (spec 022)
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso.
+- Qué cambió: `VERSION` pasa de 0.12.4 a 0.13.0 y `CHANGELOG.md` suma la 0.13.0, con P12 «R-18 del curso» en «Agregado», el botón de P8 que deja el R-18 propuesto en «Cambiado» y los dos defectos del guardado de P4 que estaban en Production en «Corregido» (H1 y H3 de la revisión de Copilot de la 022, de33c03).
+- Por qué: K7 de `notas_spec022/categorias_del_curso.md`, con la 0.12.x ya usada por la otra sesión. Es versión menor porque suma una pantalla.
+- Lo que debe hacer, cómo se probó: el check `pruebas` de este PR; antes, sobre la fusión del PR #122, `npx tsc --noEmit` limpio y `npx vitest run` con 108 archivos, 1444 aprobadas y 1 pendiente.
+- Lo que no debe hacer, cómo se probó: `git diff origin/develop` toca solo `VERSION`, `CHANGELOG.md` y este archivo; en `main` (584e024) `src/componentes/BotonDelR18.tsx` tiene el texto «Descargar el R-18 del curso (propuesta)» que el «Cambiado» cita.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, el CHANGELOG y el PR de la versión.
+- Pendiente y siguiente paso: el PR de `develop` a `main` espera al Back 0.12.0 en Production.
+
+### 2026-12-11 11:31 (Lima) · feat/022-r18-oficial · develop con la 0.12.4 fusionado en la rama de la 022
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso.
+- Qué cambió: `origin/develop` 1f46bf3 (la caja del PI de P9 y P10 con sus filas enteras, 0.12.4, PR #121) entra en `feat/022-r18-oficial`. Solo chocó este archivo: «Punto actual» junta las dos ramas y el registro conserva las entradas de las dos.
+- Por qué: GitHub marcó el PR #122 con choque después de que su CI pasara, porque el PR #121 entró a `develop` mientras tanto.
+- Lo que debe hacer, cómo se probó: `npx tsc --noEmit` y `npx vitest run` completos sobre la fusión, y el check `pruebas` del PR #122.
+- Lo que no debe hacer, cómo se probó: un guion comparó los títulos del registro con los de los dos padres y `grep` no halla marcas de conflicto.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR #122.
+- Pendiente y siguiente paso: el merge del PR #122 a `develop`.
+
+### 2026-12-11 11:14 (Lima) · fix/cajas-pi-p9-p10 · La caja del PI de P9 y P10 con sus filas enteras, versión 0.12.4
+- Quién: Claude Code (Opus 5.5), en la sesión de Jefferson del 2026-12-11, sin subagentes.
+- Qué cambió: en `src/pantallas/HistoricoPorProfesor.tsx` (P9), `POS.pi` pasa de 76 a 180 de alto y `POS.profesor` empieza en 447 y mide 351 (antes 343 y 455); las dos terminan donde terminaba PROFESOR (798), así que Competencia y Nivel no se mueven. En `src/pantallas/CompetenciasPorNivel.tsx` (P10), `POS.pi` pasa de 86 a 180, y `POS.nivel` y `POS.competencia` bajan 94 (a 490 y 634) con su alto de siempre; Competencia termina en 947, dentro del lienzo de 1080. Prueba nueva `e2e/p9_p10_cajas_pi.spec.ts`, y `e2e/cajas_del_lienzo.ts` con lo que comparte con `e2e/p8_cajas_pi_y_profesor.spec.ts` (la caja de un segmentador, su medida y la comprobación de los mosaicos del PI), que ahora lo usa. Tablas de medidas, nota y sección nueva en `design-system/abet-ulima/pages/tableros.md`. `VERSION` pasa a 0.12.4 y el CHANGELOG suma [0.12.4].
+- Por qué: Jefferson, con una captura de P9 (un curso con 6 PI y un solo profesor): «PI está muy comprimido». Es lo mismo que se corrigió en P8 el 2026-12-10 (entrada del 2026-12-10 16:37): el segmentador de botones reparte el alto de la caja entre hasta 3 filas de al menos 24 px, y con 76 o 86 de los 1080 la segunda fila salía cortada. P10 tenía la misma caja y el mismo corte, así que entra en el mismo cambio. Enmienda del 2026-12-11 de la spec 011, P9 y P10 (US-182 y US-183). Revisión con `ui-con-nombre` y `ui-ux-pro-max` (dominio `ux`): la búsqueda «content clipped scroll container» no dio una guía que aplique, así que manda `pages/tableros.md`, y el cambio no suma color, fuente, token ni clase.
+- Lo que debe hacer, cómo se probó: `PUERTO_VISUAL=5241 npx playwright test e2e/p9_p10_cajas_pi.spec.ts e2e/p8_cajas_pi_y_profesor.spec.ts e2e/tablero_segmentadores.spec.ts --project otros`, 54 pasan: a 1240, 1366 y 1920 px, con 6 y con 9 PI, en P9 y en P10, cada mosaico del PI cabe entero en su caja, mide al menos 24 px y la rejilla no esconde filas; las cajas de abajo no se pisan. `npx tsc -b` sin errores, `npm run build` bien, `npx vitest run` 93 archivos con 1200 aprobadas y 1 pendiente, y `PUERTO_VISUAL=5242 npx playwright test e2e/visual.spec.ts e2e/ancho_estable.spec.ts --project otros`, 28 pasan. Capturas de P9 y P10 a 1240, 1366 y 1920 px revisadas a ojo, fuera de git, en `ABET_SIS_MED/notas_cajas_pi/capturas/`.
+- Lo que no debe hacer, cómo se probó: con las medidas anteriores la prueba nueva falló antes del cambio en sus 12 pruebas de mosaicos (por ejemplo, «5.1 termina dentro de la caja» con 611 frente a 581 a 1240 px en P9) y en las 3 de PROFESOR (0,421 del lienzo frente al tope de 0,333). Las 3 de P10 sobre Nivel Asignatura y Competencia ya pasaban y quedan como guarda de que esas cajas no se pisan ni salen del lienzo. Debajo de 1180 px de contenedor el lienzo se apila y estas medidas no rigen.
+- Correcciones: SonarCloud falló en el PR #121 con 12,6 % de duplicación en el código nuevo (tope 3 %): su API marcó un solo bloque de 15 líneas, el ciclo que mide los mosaicos del PI, copiado de la prueba de P8. Pasó a `comprobarMosaicosDelPi` de `e2e/cajas_del_lienzo.ts`, que usan las dos pruebas; después las dos dan 27 de 27 y `npx tsc -b` sigue sin errores.
+- Cómo se reporta: este registro, el CHANGELOG [0.12.4] y el PR a `develop`, y después el PR de `develop` a `main` con el tag `v0.12.4`.
+- Pendiente y siguiente paso: el merge a `develop` con `pruebas` en verde, la 0.12.4 a `main` y su comprobación en Production. No se vio P9 ni P10 con una sesión real en Production.
+
+### 2026-12-11 11:13 (Lima) · feat/022-r18-oficial · develop con la 0.12.2 y la 0.12.3 fusionado en la rama de la 022
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso.
+- Qué cambió: `origin/develop` 877f968 (el nombre del sistema sin «carga del R-17», J-183, y el ícono de la pestaña, J-184, PR #117 y #119) entra en `feat/022-r18-oficial`. Solo chocó este archivo: «Punto actual» junta las dos ramas y el registro conserva las entradas de las dos.
+- Por qué: el PR de P12 sale a `develop` al día con lo que publicó la otra sesión, y la 0.13.0 sale después de la 0.12.3.
+- Lo que debe hacer, cómo se probó: `npx tsc --noEmit` y `npx vitest run` completos sobre la fusión (cifras en el PR de P12).
+- Lo que no debe hacer, cómo se probó: un guion comparó los títulos del registro con los de los dos padres y `grep` no halla marcas de conflicto.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de P12.
+- Pendiente y siguiente paso: el PR de P12 a `develop`.
+
+### 2026-12-11 11:10 (Lima) · feat/022-r18-oficial · El humo del R-18 ingresa con la P1 nueva y revisa las filas «Curso» del libro
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso.
+- Qué cambió: `e2e/comun.ts` (`ingresar`), `e2e/humo_r18.spec.ts` y `e2e/humo_tablero.spec.ts` buscan «Contraseña» con `exact: true`, porque la P1 de la tarjeta centrada (PR #107) suma el botón «Mostrar contraseña» y `getByLabel("Contraseña")` hallaba dos elementos. `e2e/humo_r18.spec.ts` suma `filasDelCurso()`, que lee «Resumen por categorías» del libro descargado: 999001 trae «Causa · Alumnos» y «Acción · Metodología», lo que clasificó la coordinación, y 999002, de una sección, ninguna fila «Curso» (K5 de la enmienda de J-173).
+- Por qué: con develop, todo humo que entra por `ingresar()` se detenía en P1, y el humo de la 022 no comprobaba de punta a punta que las categorías de la coordinación lleguen al libro.
+- Lo que debe hacer, cómo se probó: `HUMO_022=1 ABET_CLAVES_ARCHIVO=<archivo> EXPORT_022_*=<exports del Back> npx playwright test e2e/humo_r18.spec.ts --project otros` contra `scripts/api_local.sh --humo-022 --sin-https` de la rama `feat/022-categorias-del-curso` del Back (a831ed5), con base nueva: 6 pasan y 2 omitidas (las del Director, que piden la clave real).
+- Lo que no debe hacer, cómo se probó: en la corrida anterior al arreglo del ingreso falló el primer escenario en `ingresar` por la regla estricta de Playwright, y en la de 999002 la lista de filas «Curso» se exige vacía.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de P12.
+- Pendiente y siguiente paso: el PR de P12 a `develop` después del PR #137 del Back.
+
+
+### 2026-12-11 11:05 (Lima) · fix/icono-abet-pestana · El ícono de la pestaña de barras con la meta, versión 0.12.3 (J-184)
+- Quién: Claude Code (Opus 5.5), en la sesión de Jefferson del 2026-12-11, sin subagentes.
+- Qué cambió: `public/icono-abet.svg` (381 bytes, cuadrícula de 16) es un cuadrado `institucional` con tres barras blancas que suben y la línea de la meta en `tinta`, que la tercera barra cruza y a la que la segunda no llega; `index.html` lo enlaza con `<link rel="icon" type="image/svg+xml" href="/icono-abet.svg" />`. `tests/spec014/identidad_visual.test.tsx` suma la prueba del escenario «La pestaña muestra el ícono de barras con la meta servido desde el mismo origen» y la función `faltasDelIcono`, que lee los colores de los tokens. `design-system/abet-ulima/MASTER.md` suma la sección «Cambio del 2026-12-11, el ícono de la pestaña» y una regla a «Lo que no se hace»; `VERSION` pasa a 0.12.3 y el CHANGELOG suma [0.12.3].
+- Por qué: pedido de Jefferson del 2026-12-11, con una captura de la pestaña con el globo genérico: «qué logo sería bueno para el sistema? y qué título?». De tres opciones dibujadas (la estrella, barras con la meta y un monograma «A») eligió la segunda: «aplica la opción 2». Enmienda J-184 de la spec 014 del Back (FR-015 y T030), en la rama `docs/014-j184-icono-pestana` del Back. Revisión con `ui-con-nombre` y `ui-ux-pro-max`: las búsquedas «favicon page title browser tab» y «unique page title» del dominio `ux` no dieron una guía de íconos ni de títulos, así que el ícono sigue las reglas del MASTER.md.
+- Lo que debe hacer, cómo se probó: `npm run build` bien, con `dist/index.html` que enlaza el ícono y `dist/icono-abet.svg`; `npx vitest run`, 93 archivos con 1200 aprobadas y 1 pendiente, una más que antes por la prueba nueva. Con `npx vite preview` en el puerto 5241 y el navegador integrado, la página tiene un solo `link` de ícono, `/icono-abet.svg` responde 200 con `image/svg+xml` y a 16 px se ve el cuadrado naranja con las barras y la línea.
+- Lo que no debe hacer, cómo se probó: la prueba simula cinco fallas y cada una se detecta (la segunda barra en la meta, la tercera sin cruzarla, el cuadrado en `marca`, una forma que no es un rectángulo y un `<script>`); `index.html` no enlaza otro ícono, PNG ni ICO, y el ícono no trae `href`, `url(` ni el naranja #FF5117. La prueba de recursos de terceros de la spec 008 sigue en verde.
+- Correcciones: el MASTER.md decía 3,33 a 1 para la tinta sobre `institucional`; el cálculo da 3,32 y quedó así.
+- Cómo se reporta: este registro, el CHANGELOG [0.12.3] y el PR a `develop`, y después el PR de `develop` a `main` con el tag `v0.12.3`.
+- Pendiente y siguiente paso: el merge a `develop` con `pruebas` en verde, la 0.12.3 a `main` y su comprobación en Production; en el Back, el PR de la enmienda J-184 después del #135. No se vio la pestaña en Production.
+
+### 2026-12-11 10:58 (Lima) · fix/titulo-abet-ulima · El nombre del sistema sin «carga del R-17» en la cabecera y la pestaña, versión 0.12.2 (J-183)
+- Quién: Claude Code (Opus 5.5), en la sesión de Jefferson del 2026-12-11, sin subagentes.
+- Qué cambió: `MarcaDelSistema` de `src/App.tsx` y el `<title>` de `index.html` pasan de «ABET ULIMA, carga del R-17» a «ABET ULIMA». Las pruebas que fijaban el nombre (`tests/spec014/identidad_visual.test.tsx`, `tests/spec014/tarjeta_de_ingreso.test.tsx` y `tests/spec008/sistema_visual.test.tsx`) piden el nombre nuevo, y una prueba nueva lee el `<title>` de `index.html`. `design-system/abet-ulima/MASTER.md` dice de dónde salen la sigla y la frase de la tarjeta de P1, que no cambia. `VERSION` pasa a 0.12.2 y el CHANGELOG suma [0.12.2].
+- Por qué: pedido de Jefferson del 2026-12-11, con una captura de la cabecera de la coordinación que marca «, CARGA DEL R-17» junto a «ABET ULIMA»: «quita del título». Enmienda J-183 de la spec 014 del Back (T029), en la rama `docs/014-j183-nombre-abet-ulima` del Back. Revisión con `ui-con-nombre` y `ui-ux-pro-max` (dominio `ux`): la búsqueda «header brand name concise» no dio una guía que aplique, así que manda el MASTER.md, y el cambio no suma color, fuente, token ni clase.
+- Lo que debe hacer, cómo se probó: `npx tsc -b` sin errores; `npm run build` bien y `dist/index.html` con `<title>ABET ULIMA</title>`; `npx vitest run`, 93 archivos con 1199 aprobadas y 1 pendiente, una más que antes por la prueba del `<title>`; `PUERTO_VISUAL=5236 npx playwright test e2e/ancho_estable.spec.ts --project=otros`, 7 de 7, con la cabecera, el menú y el título quietos a 375, 1100 y 1920 px. Capturas de P2 de la dirección a 375 y 1100 px, fuera de git, con «ABET ULIMA» en una sola línea a 375 px.
+- Lo que no debe hacer, cómo se probó: con el nombre anterior en `App.tsx` e `index.html` fallan 6 pruebas de los tres archivos (mutante restaurado y `git diff` revisado); la cabecera no contiene «carga del R-17» en ninguna forma de mayúsculas y la pestaña tampoco (Vitest).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, el CHANGELOG [0.12.2] y el PR a `develop`, y después el PR de `develop` a `main` con el tag `v0.12.2`.
+- Pendiente y siguiente paso: el merge a `develop` con `pruebas` en verde, la 0.12.2 a `main` y su comprobación en Production; en el Back, el PR de la enmienda J-183. No se vio la cabecera con una sesión real en Production.
+
+### 2026-12-11 10:48 (Lima) · feat/022-r18-oficial · La descarga del R-18 vuelve el foco solo cuando termina su petición
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso, tras el aviso del agente de la entrada de las 10:47.
+- Qué cambió: `src/componentes/DescargaDelR18.tsx` cambia la bandera `lanzada` por `estabaArmando`, que guarda el valor de `armando` del efecto anterior, así que el foco vuelve al botón solo cuando `armando` pasa de verdadero a falso, como en «Guardar declaración».
+- Por qué: el mismo patrón de bandera dejó sin foco a «Guardar declaración» cuando el clic llegaba antes de los efectos del montaje. En P12 la descarga se monta antes de que aparezca su botón, así que hoy esa carrera no se alcanza, pero un remontaje por `key` con el curso ya cargado la abriría.
+- Lo que debe hacer, cómo se probó: `npx tsc --noEmit` limpio y `npx vitest run tests/spec022/descarga.test.tsx` con 24 de 24.
+- Lo que no debe hacer, cómo se probó: con `boton.current?.focus()` cambiado por `void 0` falla «al terminar la petición el foco vuelve al botón si quedó en el cuerpo de la página». Una prueba con el clic desde un `MutationObserver`, como la de las 10:47, pasó también con el código anterior porque el componente ya estaba montado, así que no se agregó: no distinguía el arreglo.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de P12.
+- Pendiente y siguiente paso: el humo de P12 contra la API local con el Back de K1 a K5, y el PR de P12 a `develop`.
+
+### 2026-12-11 10:47 (Lima) · feat/022-r18-oficial · El foco de «Guardar declaración» ya no depende de un efecto de montaje que llegaba tarde
+- Quién: Claude (Sonnet 5.5) como implementador del líder, solo en `wt/front-022`, sin subagentes, con la skill de depuración sistemática.
+- Qué cambió: `AnalisisDelCursoPorIndicador.tsx`: la bandera `lanzada` (se encendía en `guardarDeclaracion` y la apagaba cualquier corrida del efecto con `declarando` en falso) pasa a `estabaDeclarando`, que guarda el valor de `declarando` de la corrida anterior, y el foco vuelve solo cuando `declarando` pasa de true a false. `tests/spec022/declaracion_del_curso.test.tsx`: prueba nueva «al terminar la petición el foco vuelve al botón aunque el clic llegue antes de los efectos del montaje».
+- Por qué: «al terminar la petición el foco vuelve al botón si quedó en el cuerpo de la página» fallaba 1 de cada 3 o 4 corridas de la suite. Causa raíz, con un `console.log` temporal en el efecto: con carga, el efecto pasivo del montaje (`declarando` en falso, primera corrida) corría después del clic, encontraba `lanzada` en true y la apagaba sin mover el foco; las dos corridas siguientes ya no tenían bandera. En 12 copias del archivo en paralelo fallaron 4, 6 y 7 veces; en cada fallo las corridas fueron: 1 (montaje, `lanzada` true, foco en el botón), 2 (`declarando` true) y 3 (`declarando` false, `lanzada` false, foco en `body`). No era el guardado automático ni un botón viejo, y el botón ya estaba habilitado cuando el efecto corría. Es un defecto del componente, no solo de la prueba: un clic que llega entre el pintado y los efectos pasivos del montaje deja al teclado sin foco.
+- Lo que debe hacer, cómo se probó: la prueba nueva dispara el clic desde un `MutationObserver` (microtarea posterior al pintado y anterior a los efectos pasivos) y falló 3 de 3 contra el código anterior, en su último `waitFor` del foco; con el arreglo, 30 copias del archivo en paralelo dieron 540 pruebas aprobadas de 540 (antes 4 a 7 fallos en 12 copias); `npx tsc --noEmit` limpio; `npx vitest run` completo tres veces: 108 archivos, 1442 aprobadas y 1 pendiente, en las tres.
+- Lo que no debe hacer, cómo se probó: mutante que cambia `botonDeDeclarar.current?.focus()` por `void 0`: fallan las dos pruebas de foco que lo exigen (la anterior y la nueva); la prueba «el foco no le gana a lo que la persona eligió mientras tanto» y «sin haber declarado el foco no se mueve solo al botón» siguen pasando.
+- Correcciones: ninguna en lo ya entregado. `DescargaDelR18.tsx` (líneas 25 a 45) usa el mismo patrón de bandera `lanzada`; no se tocó porque su prueba no falló, queda como riesgo.
+- Cómo se reporta: este registro, sin push.
+- Pendiente y siguiente paso: decidir si `DescargaDelR18.tsx` recibe el mismo arreglo; el humo de P12 y el PR de P12 siguen como estaban.
+
+### 2026-12-11 10:35 (Lima) · feat/022-r18-oficial · develop con la 0.12.1 y el contrato de categorías fusionado en la rama de la 022
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso.
+- Qué cambió: `origin/develop` e9c4590 (la 0.12.1 de `main` con el subtítulo «Qué mide el PI» y el motivo de lo provisional en P4, PR #115 y #116, y el contrato de categorías del análisis del curso, PR #114) entra en `feat/022-r18-oficial`. Chocaron dos archivos. En `src/componentes/AnalisisPorIndicador.tsx` el import de `../servicios/formato` queda con `franjaProvisional` de develop y sin `horaCorta`, que la rama ya no usa desde que el guardado pasó a `useGuardadoConVersion`. En MEMORIA, «Punto actual» toma la versión publicada de develop y lo demás de la rama, y el registro conserva las 233 entradas de los dos padres, en orden de hora dentro del bloque de la fusión.
+- Por qué: P12 sale a `develop` después de la 0.12.1, como se acordó con la sesión de la 021.
+- Lo que debe hacer, cómo se probó: `npx tsc --noEmit` y `npx vitest run` completos sobre la fusión (cifras en la entrada siguiente o en el PR de P12).
+- Lo que no debe hacer, cómo se probó: un guion comparó los títulos del registro con los de los dos padres (233 únicos, 233 en el resultado); `grep` no halla marcas de conflicto.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de P12.
+- Pendiente y siguiente paso: el humo de P12 contra la API local con el Back de K1 a K5, y el PR de P12 a `develop`.
+
+
+### 2026-12-11 10:32 (Lima) · chore/main-0.12.1-a-develop · La versión 0.12.1 de main en develop, con la 0.12.0 y la 0.12.1 en Production
+- Quién: Claude Code (Opus 5.5), sesión de la spec 021, sin subagentes.
+- Qué cambió: `git merge origin/main` (b9f240f, PR #115) trae a `develop` la 0.12.1, que es el subtítulo «Qué mide el PI» y el motivo de lo provisional en el bloque de cifras de P4 (J-182 y AD-327), con `VERSION`, el CHANGELOG, las pruebas y los documentos. Solo chocó este archivo: «Punto actual» da la 0.12.1 en Production, y el registro guarda las entradas de las dos ramas por hora, la de las 10:22 de `main` y la de las 09:51 de `develop` (PR #114).
+- Por qué: `docs/devops.md` pide que un `hotfix/*` vuelva de `main` a `develop`, y P12 de la spec 022 sale de `develop` después de este PR.
+- Lo que debe hacer, cómo se probó: `esperar_production.sh` dio el alias de Production del Front en READY con la 0.12.1 (b9f240f) a las 10:31, y `comprobar_produccion_sin_claves.sh "Qué mide el PI"` dio los dos alias en `main` (Back 133c558 y Front b9f240f), el 401 sin cookie, el 410 sin cookies de las rutas 26 y 27, las cabeceras Referrer-Policy y frame-ancestors y el JS publicado con «Qué mide el PI». `release.yml` creó el tag `v0.12.1` sobre b9f240f y el Release «Versión 0.12.1». La CI de este PR corre la suite completa sobre el árbol fusionado.
+- Lo que no debe hacer, cómo se probó: un guion comparó el registro con los dos padres: 225 entradas antes de esta, las mismas que la unión, ninguna repetida y cada una con el texto de su padre; ninguna línea es un marcador de choque (`grep`). Frente a `develop` solo cambian los archivos de la 0.12.1 y este (`git diff --stat origin/develop`).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de `main` a `develop`.
+- Pendiente y siguiente paso: el merge de este PR con `pruebas` en verde; después la sesión de la spec 022 saca P12 de `develop`. En el Back, el PR #134 con la enmienda de la spec 021. No se vio P4 con una sesión iniciada en Production.
+
+### 2026-12-11 10:22 (Lima) · hotfix/0.12.1 · El subtítulo de lo que mide el PI y el motivo de lo provisional en P4, versión 0.12.1
+- Quién: Claude Code (Opus 5.5), líder, en la sesión de Jefferson del 2026-12-11. Un agente Implementer (Sonnet) cambió `AnalisisPorIndicador.tsx` y `resultado_carga.test.tsx` y corrió cinco mutantes; el líder revisó su diff, escribió los documentos y sus pruebas y corrió la verificación completa. Una revisión externa de solo lectura con OpenCode (deepseek-v4.1-flash-free) cotejó título a título cada escenario enmendado con su prueba y corrió `tsc`, Vitest, pytest y Playwright, sin hallazgos en el código y con dos en los documentos de la spec 021 del Back.
+- Qué cambió: en «Análisis por indicador» de P4, la descripción del PI lleva encima el subtítulo «Qué mide el PI 4.1», un párrafo en `text-sm font-medium text-tinta-suave` y no un encabezado, porque FR-112 pide uno solo por panel, y la descripción pasa a `text-base text-tinta`, más grande que el hallazgo, que sigue en `text-sm`. El bloque de cifras empieza con el texto de `franjaProvisional`, el mismo de la leyenda de la tabla, que dice por qué los resultados son provisionales, en la edición del profesor y en la lectura de la coordinación, en lugar de solo «Resultados provisionales.». Pruebas en `tests/spec021/resultado_carga.test.tsx`, con tres escenarios que buscan el subtítulo, uno que lo descarta con un Back anterior y el esquema de tres casos del bloque de cifras, y en `tests/spec021/documentos.test.ts`. Documentos: MASTER.md, la sección 20 de `docs/01-arquitectura/frontend.md`, las guías de Ambiental y de Química, el CHANGELOG [0.12.1] y `VERSION`.
+- Por qué: el 2026-12-11, mirando Production 0.12.0, Jefferson escribió «me parece bien que ahora se mencione sobre qué trata, pero no queda muy claro a quien lo lee porque está clasificado por PI y eso está bien, solo que quisiera que hicieras más evidente de lo trata la 4.1, quizá un subtítulo» (J-182 de la spec 021 del Back) y preguntó «por que dice : "Resultados provisionales."? hay alguna regla que hace falta aprobar?». Una consulta de solo lectura a la rama principal de Neon mostró que el conjunto R-2026-BORRADOR de Ambiental y el de Industrial siguen en BORRADOR, con el trato de los alumnos sin evidencia sin definir, así que el bloque de cifras ahora da ese motivo (AD-327). Sale por `hotfix/0.12.1` desde `main` (`docs/devops.md`) para publicar solo este cambio, porque `develop` ya recibe la spec 022.
+- Lo que debe hacer, cómo se probó: `npx tsc -b` sin errores; `npm run build` bien, y el JS del build trae «Qué mide el PI»; `npx vitest run`, 93 archivos con 1198 aprobadas y 1 pendiente, dos más que antes porque el esquema de tres casos reemplaza una prueba; `PUERTO_VISUAL=5235 npx playwright test e2e/p4_pestanas.spec.ts --project=otros`, 7 de 7, con la descripción más larga a 375 px. Una segunda corrida de `npx vitest run`, a las 10:28, dio lo mismo. En el Back, `test_lectura_gherkin_es.py` con `ABET_FRONT_RAIZ` en esta copia da 553 aprobadas, con 55 escenarios y 68 casos en la spec 021, 51 de ellos en Vitest.
+- Lo que no debe hacer, cómo se probó: con un Back anterior, sin la descripción, ningún panel dice «Qué mide el PI»; con reglas aprobadas y todos sus parámetros definidos, el bloque de cifras no dice «Resultados provisionales»; el panel sigue con un solo encabezado (Vitest). Mutantes del Implementer, cada uno restaurado: sin el subtítulo fallan 3 pruebas; con la descripción en `text-sm`, 1; con el subtítulo sin descripción, 3; con el texto fijo en la edición, 2, y en la lectura, 2.
+- Correcciones: ninguna en este repositorio. La revisión de OpenCode encontró en el Back que la nota de J-181 de `plan.md` da las cuentas de antes de su revisión y que T285 no nombraba `documentos.feature`, y se corrigen en su PR.
+- Cómo se reporta: este registro, el CHANGELOG [0.12.1] y el PR de `hotfix/0.12.1` a `main`, con el tag `v0.12.1`.
+- Pendiente y siguiente paso: el merge a `main` con la CI en verde, el tag `v0.12.1`, la comprobación de Production y el PR `chore/main-0.12.1-a-develop`; en el Back, el PR `docs/021-j182-subtitulo-del-pi`, después de que `develop` del Front tenga estas pruebas. No se vio P4 con una sesión iniciada en Production. En cada una de las dos corridas de la suite completa de la revisión de OpenCode falló una prueba distinta y ajena al cambio, `tests/spec015/meta_en_mis_logros.test.tsx` y `tests/spec019/arranque_y_llegada.test.tsx`, con otras suites corriendo en la Mac, y ninguna falló en las dos corridas del líder; si alguna falla en la CI, se revisa aparte.
+
+### 2026-12-11 10:03 (Lima) · feat/022-r18-oficial · P12 clasifica la causa y la acción de cada PI con las casillas de P4 (K6, enmienda de J-173)
+- Quién: Claude (Sonnet 5.5) como implementador del líder, solo en `wt/front-022`, sin subagentes. Antes de tocar la interfaz se invocaron `ui-con-nombre` y `ui-ux-pro-max` y se leyó `design-system/abet-ulima/MASTER.md`; no hay diseño nuevo.
+- Qué cambió: `src/componentes/analisis/GrupoDeCategorias.tsx` y `CategoriasDeclaradas.tsx` (extraídos tal cual de `AnalisisPorIndicador.tsx`, que ahora los importa y no cambia nada visible). `AnalisisDelCursoPorIndicador.tsx`: dos grupos de casillas por PI debajo de su campo, listas en el orden del catálogo, las listas viajan en el PUT solo con el catálogo de la ruta 29 (un Back anterior no las recibe), `estadoDelPi(..., clasifica)` como P4 (Pendiente mientras falte texto o categoría), «Falta clasificar …» después de «Falta escribir …», «Usar el texto guardado» trae también las listas, el aviso de cambios sin declarar cuenta una lista distinta de lo declarado, y las insignias de lo declarado por el curso. `src/servicios/r18.ts`: `categorias_causa` y `categorias_accion` opcionales en `RegistroBorradorR18` y `RegistroDeclaradoR18`, y `guardarBorradorR18` y `borradorDelConflictoR18` las conservan. `e2e/api_simulada.ts`: las rutas 30 y 31 simuladas guardan y devuelven las listas y dan el 422 de clasificación. `e2e/humo_r18_oficial.ts` (`clasificarElCurso`), `e2e/humo_r18.spec.ts` y `e2e/p12_entrada.spec.ts` clasifican antes de escribir y de declarar. `MASTER.md`: bloque del 2026-12-11, dos filas nuevas y la línea de lo que no se hace.
+- Por qué: pedido de Jefferson del 2026-12-11 citado en `notas_spec022/categorias_del_curso.md` (J-173 enmendada, decisiones K2 a K4 y K6).
+- Lo que debe hacer, cómo se probó: pruebas nuevas primero en `tests/spec022/categorias_del_curso.test.tsx` (19) y en `tests/servicios/`: antes del código 14 de las 19 fallaban. Cubren las ocho casillas en el orden del catálogo con su ayuda, el guardado con las listas en ese orden, el borrador que trae las listas, el 409 con las listas, el estado Pendiente y el botón, el 422 de la ruta 31 junto al formulario sin perder lo escrito, las insignias de lo declarado y la lectura de un curso de una sección con las del profesor. `npx tsc --noEmit` sin errores. `npx vitest run`: 108 archivos, 1439 pruebas pasan y 1 pendiente. `npx playwright test` sin variables: 138 pasan, 14 omitidas, 28 sin correr y 11 fallan solo por «falta ABET_CLAVES_ARCHIVO» o por no tener la API local (humo, activación, Química, tablero y zip).
+- Lo que no debe hacer, cómo se probó: con un Back anterior (sin `categorias` en la ruta 29) no hay casillas ni claves de categorías en el PUT (prueba en `categorias_del_curso.test.tsx` y en `tests/servicios/r18.test.ts`); una sola lista llena no habilita «Guardar declaración»; P4 no cambió, con sus pruebas de `tests/spec017` y `tests/spec021` sin tocar y en verde.
+- Correcciones: las pruebas de `tests/spec022/` que fijaban «sin categorías» (J-173) se pasaron a la regla nueva: `formulario_del_curso`, `declaracion_del_curso`, `pestanas_del_curso`, `vigencia_del_analisis`, `analisis_comun.tsx` (`LISTAS`, `borradorClasificado`, `clasificar`) y las de `tests/servicios/` de la API simulada y del servicio.
+- Cómo se reporta: commit en `feat/022-r18-oficial`, sin push.
+- Pendiente y siguiente paso: `docs/specs/api-contracts.md:69` de develop todavía dice «sin categorías» en la ruta 30 y va en el PR de solo contrato (K6); el humo contra la API local lo corre el líder. No hay aviso «Su declaración no tiene clasificación» en P12: una declaración sin listas lee «Sin clasificar» en sus insignias.
+
+
+### 2026-12-11 09:51 (Lima) · feat/022-r18-oficial · develop con la spec 021 y la 0.12.0 fusionado en la rama de la 022
+- Quién: Claude (Sonnet 5.5) como implementador del líder, solo en `wt/front-022`.
+- Qué cambió: `git merge origin/develop` (28fbae7). Chocaron `MEMORIA.md`, `design-system/abet-ulima/MASTER.md`, `docs/03-api/contrato.md` y `docs/specs/api-contracts.md`. En el contrato y en el índice queda la versión de develop, cuya sección 22 ya trae los PR #109 y #111 (la rama no tenía nada propio fuera de ella: `git diff HEAD origin/develop` solo mostraba líneas de develop). En `MEMORIA.md` y en `MASTER.md` se conservan las dos ramas; en la lista de lo que no se hace de `MASTER.md` el esqueleto de P4 queda como lo dice la 021 y P12 sigue entre las pantallas que usan `Espera`. `tests/spec022/sesion_vencida.test.tsx` busca «Correo institucional», el rótulo de la P1 nueva de develop (spec 014).
+- Por qué: la 021 de develop extrajo a `src/componentes/analisis/` (`Campo`, `Insignia`, `Pestanas`, `useGuardadoConVersion`) lo que P12 ya usaba, así que no hay nada duplicado que adoptar.
+- Lo que debe hacer, cómo se probó: `npx tsc --noEmit` sin errores. `npx vitest run` completo con el árbol fusionado: 1412 de 1416 pruebas con una pendiente; fallaron tres de `sesion_vencida.test.tsx` por el rótulo de la P1 nueva y una de foco de `declaracion_del_curso.test.tsx` que bajo carga del conjunto completo no pasa y sola da 17 de 17. Con el rótulo corregido `sesion_vencida.test.tsx` da 4 de 4.
+- Lo que no debe hacer, cómo se probó: `grep -n '^<<<<<<<\|^>>>>>>>'` sobre los cuatro archivos y sobre `src` y `tests` sin marcas de conflicto.
+- Correcciones: el rótulo de la P1 en `sesion_vencida.test.tsx`.
+- Cómo se reporta: el commit del merge en `feat/022-r18-oficial`, sin push.
+- Pendiente y siguiente paso: las casillas de categoría de P12 (enmienda de J-173).
+
+
+### 2026-12-11 09:51 (Lima) · docs/022-categorias-contrato · Contrato 22: categorías del análisis del curso (enmienda de J-173)
+- Quién: Claude Code (Sonnet 5.5), sin subagentes, con `notas_spec022/categorias_del_curso.md` (K2 a K5) como fuente.
+- Qué cambió: `docs/03-api/contrato.md` suma la nota «Cambio del 2026-12-11» y, en la sección 22, las claves opcionales `categorias_causa` y `categorias_accion` por indicador en la ruta 30 con los dos 422 de la ruta 15, el 422 de la clasificación en la ruta 31 con `EXIGIR_CLASIFICACION`, las dos listas en `borrador.indicadores[]` y `declaracion.indicadores[]` de la ruta 29 y las filas «Curso» de «Resumen por categorías» en la ruta 22. `docs/specs/api-contracts.md` actualiza su nota de estado y tres filas.
+- Por qué: pedido de Jefferson del 2026-12-11 («comentar de forma más macro, pero con la misma especificación que lo hizo el profesor»), que enmienda J-173. La CI del Back lee el contrato de develop del Front, así que va primero y solo.
+- Lo que debe hacer, cómo se probó: `npx vitest run` da 1196 aprobadas y 1 pendiente tras `npm run build`. Sin `dist/` fallan dos pruebas de identidad visual, ajenas al contrato.
+- Lo que no debe hacer, cómo se probó: `git diff --stat` muestra solo el contrato, el índice y esta memoria, sin código ni otra ruta.
+- Correcciones: el líder corrigió la concordancia de 22.6 («La entrada a P12 desde P7 y un registro … quedan para después»).
+- Cómo se reporta: PR de contrato hacia `develop`.
+- Pendiente y siguiente paso: el Back con V1_19_1 y las rutas 29 a 31 (0.12.0), y después P12 con las casillas en el Front (0.13.0).
+
+### 2026-12-11 03:06 (Lima) · feat/022-r18-oficial · El humo del R-18 oficial contra la API local (T356, spec 022)
+- Quién: Claude (Opus 5.5) como líder, con dos workflows:
+  - `wf_38aaa444-09f`: un lector Explore (Haiku) mapeó el humo de HUMO_017, `e2e/comun.ts`, `e2e/ancho_estable.spec.ts`, `playwright.config.ts` y los textos de P12.
+  - `wf_fbeaa537-c12`, carril Front: un constructor Implementer (Sonnet, esfuerzo alto) escribió el humo, sus módulos y sus pruebas de Vitest, con mutantes. Un revisor Opus de solo lectura dejó cinco hallazgos: uno alto, dos medios y dos bajos.
+    - Alto: la prueba de la guarda heredaba la URL_FRONT de una corrida contra Production.
+    - Medio: abrir P12 desde P8 no esperaba la petición a la ruta 29.
+    - Medio: la revisión de exposición ignoraba las celdas numéricas.
+    - Bajo: faltaba un aviso cuando no están los exports.
+    - Bajo: la hora de Lima no se comprobaba.
+  - Un corrector (Implementer) arregló los cinco con prueba.
+  - El líder corrió el humo completo contra la API local del Back y ajustó el logro de 999002.
+- Qué cambió:
+  - `e2e/humo_r18.spec.ts`. El humo de solo lectura del Director (spec 016) queda igual y se suma el describe de HUMO_022 con los cinco escenarios de `humo_r18_oficial.feature`, cada uno con su título exacto. Con HUMO_022=1 el archivo corre la guarda de localhost al cargarse.
+  - Módulos nuevos:
+    - `e2e/humo_r18_oficial.ts`, con los pasos de pantalla y la revisión del libro;
+    - `e2e/lectura_del_libro.ts`, que lee las celdas con su tipo, su formato y su fecha y las busca por rótulo;
+    - `e2e/guarda_de_localhost.ts`, a donde se muda `guardaDeLocalhost`, que `comun.ts` vuelve a exportar, así que `humo.spec.ts` no cambia; su mensaje ya no habla solo de la clasificación;
+    - `e2e/hora_de_lima.ts`.
+  - `e2e/p12_entrada.spec.ts`. El escenario @playwright de US-279 con la API simulada, más la medición de P12 y la petición a la ruta 29.
+  - `tests/spec022/humo_libro_y_guarda.test.ts`, con 30 pruebas de Vitest.
+  - `playwright.config.ts` no cambia, porque sin HUMO_022 el bloque se salta sin abrir el navegador.
+- Por qué: T356 y US-287 de la spec 022, y US-279.
+- Lo que debe hacer, cómo se probó:
+  - Con `bash scripts/api_local.sh --humo-022 --sin-https` del Back (PR #130) y `npx vite --port 5173`, `HUMO_022=1 ABET_CLAVES_ARCHIVO=<archivo> EXPORT_022_*=<exports del Back> npx playwright test e2e/humo_r18.spec.ts` da los cinco escenarios aprobados y los dos del Director omitidos.
+  - `npx vitest run` da 105 archivos y 1402 pruebas aprobadas, `npx tsc --noEmit` no tiene errores, y `npx playwright test e2e/p12_entrada.spec.ts e2e/humo_r18.spec.ts` sin variables da 7 aprobadas y 6 omitidas.
+- Lo que no debe hacer, cómo se probó:
+  - Con HUMO_022=1 y URL_FRONT o URL_API fuera de localhost, cargar el archivo se detiene antes del navegador, nombra la variable y no repite su valor. La prueba pasa también con la URL_FRONT de una vista previa heredada.
+  - Mueren los mutantes de Vitest de la guarda, la lectura del libro, las celdas numéricas y la hora de Lima.
+  - Mueren los mutantes de P12 de foco, ancho y columna.
+- Correcciones:
+  - La primera corrida del humo esperaba 10/12 en el logro de 999002, y el libro escribe 0.833, el porcentaje con un decimal como la E24 del R-17. La prueba usa `LOGRO_999002 = 0.833` y el Back enmienda el paso.
+  - El revisor sostuvo que el quinto escenario tenía una segunda mitad con P8 y la ruta 29. El .feature no la tiene, y la espera de la ruta 29 se conserva como comprobación adicional.
+- Cómo se reporta: este registro, el PR #130 del Back y el PR de la 022 del Front, que entra a `develop` después del #103.
+- Pendiente y siguiente paso: el PR de la 022 después del #103; T345 en Excel; la 0.12.0.
+
+### 2026-12-11 00:20 (Lima) · feat/022-r18-oficial · Orden de errores de la ruta 31 en el contrato y la fila de textos de P12
+- Quién: Claude (Opus 5.5), sin subagentes en este commit. Los dos cambios los pidió el corrector del workflow del Back de la spec 022 (`wf_770a356e-db1`), que no tocó el Front.
+- Qué cambió: la sección 22.4 de `docs/03-api/contrato.md` copia la enmienda del 2026-12-11 de plan.md 22.4: en la ruta 31 el 409 de versión va entre los dos 422 de «Complete la causa y la acción de cada indicador.», como en la ruta 16. El comentario de `src/servicios/mejora.ts:54` cita R22-043, la fila de `textos.md` que tiene la frase, y no R22-036.
+- Por qué: el revisor del Back encontró que el código de la ruta 31 da el 409 antes del 422 de un borrador incompleto, igual que la ruta 16, y el plan se enmendó al código. El corrector sumó las filas R22-038 a R22-045 a `textos.md`.
+- Lo que debe hacer, cómo se probó: `npx vitest run` y `npx tsc --noEmit -p .` en verde; P12 no depende del orden de esos dos errores.
+- Lo que no debe hacer, cómo se probó: ningún texto de pantalla cambia (`git diff` solo toca el contrato, un comentario y este registro).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de la 022.
+- Pendiente y siguiente paso: el PR del contrato a `develop` antes del PR del Back, y el humo T356.
+
+### 2026-12-10 22:57 (Lima) · feat/022-r18-oficial · Dos carreras del guardado de P4 y P12 que encontró la revisión de Copilot
+- Quién: Claude (Opus 5.5) como líder. Copilot (orchestra, solo lectura) revisó la rama y reportó cuatro hallazgos. En el workflow `wf_fe2baf22-321`, cuatro verificadores independientes (Opus, esfuerzo alto, solo lectura) intentaron refutarlos: confirmaron H1 y H3 con una secuencia que los reproduce y refutaron H2 y H4 con el contrato, el .feature y spec.md. Un Implementer (Sonnet, esfuerzo alto) arregló H1 y H3 con la prueba en rojo antes del arreglo, y un revisor (Opus, esfuerzo alto) comprobó en una copia temporal que las pruebas nuevas fallan sin el arreglo y que un arreglo ingenuo rompe la retención de AD-22. El líder arregló los dos detalles bajos del revisor.
+- Qué cambió: `src/componentes/analisis/useGuardadoConVersion.ts` deja de programar otro guardado cuando un PUT responde después de dejar la pantalla con «Salir» o con otro usuario (H1), y ese PUT tardío ya no avisa a App que no hay texto pendiente. El gancho expone `versionGuardada()`, y P4 y P12 mantienen «Tiene cambios sin declarar…» si un cambio se guardó mientras respondía la declaración (H3). Pruebas en `tests/componentes/analisis/guardado_con_version.test.tsx`, `tests/spec022/declaracion_del_curso.test.tsx` y `tests/spec005/declaracion.test.tsx`.
+- Por qué: AD-22 (salir o cambiar de usuario descarta el texto sin guardar) y FR-179 de la spec 022. Los dos defectos ya estaban en P4 antes de la spec 022.
+- Lo que debe hacer, cómo se probó: `npx vitest run` da 104 archivos y 1372 pruebas que pasan, con 1 `todo` previo; `npx tsc --noEmit -p .` sin errores. Con la misma cuenta y la pantalla desmontada por navegación, lo pendiente sigue saliendo.
+- Lo que no debe hacer, cómo se probó: con «Salir» u otro usuario, el PUT tardío no programa un segundo envío (la prueba fallaba con 2 llamadas); el PUT tardío no vuelve a llamar a `alCambiarPendiente` (fallaba con 1 llamada); la declaración que responde después de un guardado no quita el aviso de cambios sin declarar (fallaba en P12 y en P4).
+- Correcciones: H2 (la descarga con un borrador sin declarar) y H4 (el aviso al volver al texto declarado) quedan refutados: la ruta 22 no responde 409 por un borrador (contrato 22.5, AD-341) y FR-179 fija el aviso por evento guardado, como en P4. Informe en `notas_spec022/revisiones/copilot_front_022.md`, fuera de git.
+- Cómo se reporta: este registro y el PR de la 022.
+- Pendiente y siguiente paso: el `.then` de `guardarPendiente` (cambio de pestaña) mira el descarte sin exigir el desmontaje, como fija una prueba anterior; el PR, la revisión del Back y T356.
+
+### 2026-12-10 18:43 (Lima) · feat/022-r18-oficial · La rama de la 021 al día fusionada en la de la 022
+- Quién: Claude Code (Opus 5.5), sin subagentes en este commit.
+- Qué cambió: `git merge origin/feat/021-p4-tabla-y-pestanas` (b2cd4a7) trae la fila de la ruta 13 en el índice de contratos y dos entradas de este registro. Chocaron `docs/specs/api-contracts.md`, que conserva los dos estados del 2026-12-10 (el de la 022 primero), y este archivo, que conserva el punto actual de la 022 y todas las entradas.
+- Por qué: P12 usa las pestañas de la 021 y su PR entra a `develop` después del #103, así que la rama sigue a la de la 021.
+- Lo que debe hacer, cómo se probó: después de la fusión `npx vitest run` da 104 archivos y 1365 pruebas que pasan (1 `todo` previo) y `npx tsc --noEmit -p .` termina sin errores.
+- Lo que no debe hacer, cómo se probó: ninguna marca de conflicto queda en los dos archivos (búsqueda anclada al comienzo de línea).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de la 022.
+- Pendiente y siguiente paso: la revisión externa, T356 y los textos sin fila en `textos.md` del Back.
+
+### 2026-12-10 18:42 (Lima) · feat/022-r18-oficial · P12 «R-18 del curso» y la entrada desde P8 (spec 022)
+- Quién: Claude (Opus 5.5) como líder, con dos workflows. En `wf_e882936a-c3c` tres Implementer (Sonnet, esfuerzo alto) escribieron la sección 22 del contrato con su índice, `src/servicios/r18.ts`, la extracción de `src/componentes/analisis/` y la sección de P12 del MASTER.md. En `wf_6e0970a8-5b9` un Implementer resolvió los choques de rebasar ese trabajo sobre la rama de la 021 (P4 de la 021 manda), otro construyó la entrada de P8 y los estados de P12, otro la ayuda por PI, el formulario y la declaración, un revisor de solo lectura (Opus, esfuerzo alto) encontró seis hallazgos y un corrector arregló cuatro con prueba en rojo antes del arreglo (periodo de P8, AD-22 en P12, 409 de la ruta 31 en la API simulada y la prueba de vigencia) y refutó dos con el .feature y el MASTER.md. El líder leyó los informes, escribió la sección 21 de `docs/01-arquitectura/frontend.md`, fijó en el contrato que la spec está aprobada y corrió las pruebas completas.
+- Qué cambió: `src/servicios/r18.ts`, `src/componentes/analisis/` (`Campo.tsx`, `Insignia.tsx`, `Pestanas.tsx`, `useGuardadoConVersion.ts`), `src/pantallas/AnalisisDelCurso.tsx`, `src/componentes/AnalisisDelCursoPorIndicador.tsx`, `src/componentes/DescargaDelR18.tsx`, el botón «Ver el R-18 del curso» en `ResumenCurso.tsx` en lugar de `BotonDelR18.tsx`, la vista «r18» y `periodoRetenido` en `App.tsx`, `tests/spec022/`, los e2e del R-18 sin `_PROPUESTA`, la sección 22 de `docs/03-api/contrato.md`, el índice, la sección de P12 del MASTER.md y la sección 21 de `frontend.md`.
+- Por qué: US-279 a US-287 de la spec 022 del Back, aprobada con el merge del PR #123. La coordinación del curso escribe el análisis (J-170) y el R-18 oficial reemplaza al propuesto (J-171).
+- Lo que debe hacer, cómo se probó: `npx vitest run` da 104 archivos y 1365 pruebas que pasan, con 1 `todo` previo de `Avance.test.tsx`; `npx tsc --noEmit -p .` termina sin errores; `bash scripts/preflight.sh --staged` sin fallas. Los 29 títulos `@delegado_a_vitest` de `p12_ayuda_y_analisis.feature` y los de `p12_entrada_y_estados.feature` están en `tests/spec022/` con su título exacto. Playwright con la API simulada (`--project=otros`) dio 115 pruebas que pasan y 2 saltadas por falta de variables, en la corrida del corrector.
+- Lo que no debe hacer, cómo se probó: sin permiso no hay campos ni llamadas a las rutas 30 y 31; con el segmentador en otro periodo P8 no ofrece el botón ni pide la ruta 29; con otro usuario tras un 401 el texto se descarta sin un segundo PUT; con «Salir» el texto no se envía. Los mutantes del agente de la ayuda (sin `|| declarando`, sin `focus()`, versión inicial 1, ayuda invertida, sin «Sin clasificar», sin filtro de calificados) hacen fallar alguna prueba.
+- Correcciones: el 409 por versión de la ruta 31 en la API simulada no era el del Back y su prueba importaba la constante en vez del literal; ahora compara con el texto de `app/rutas/mejora.py`. P12 enviaba el PUT al desmontarse después de «Salir».
+- Cómo se reporta: PR propio a `develop`, que entra después del #103, y audit.md de la spec 022 del Back.
+- Pendiente y siguiente paso: fusionar la rama de la 021 al día, la revisión externa, el humo con la API local (T356) y los textos sin fila en `textos.md` del Back. Quedan abiertos, sin texto en la spec, el aviso de una cuenta sin permiso con el análisis desactualizado y el caso sin periodo en la cabecera.
+
+### 2026-12-11 09:40 (Lima) · chore/version-0.12.0 · Número de versión 0.12.0
+- Quién: Claude Code (Opus 5.5), sesión de la spec 021, sin subagentes.
+- Qué cambió: `VERSION` pasa de 0.11.0 a 0.12.0 y `CHANGELOG.md` abre «[0.12.0] - 2026-12-11» con la spec 021 (PR #103), P1 en una tarjeta centrada (PR #107) y las secciones 13.2 y 22 del contrato (PR #108, #109 y #111). No cambia código.
+- Por qué: publicar en Production los cuatro pedidos de Jefferson del 2026-12-11 sobre P4, que son centrar la columna, la tarjeta del logro de P6 en «Cómo va su sección», qué mide cada PI y una pestaña por PI, con el Back 0.11.1 (PR #131), que envía `descripcion_pi` en la ruta 13.
+- Lo que debe hacer, cómo se probó: la CI del PR corre la suite completa. Sobre el mismo árbol de `develop` (29268a6), el PR #103 dio `npx vitest run` 1196 aprobadas y 1 pendiente, `npm run build` sin errores y `PUERTO_VISUAL=5235 npx playwright test --project=otros` 130 aprobadas, con 3 que fallan solo por `falta ABET_CLAVES_ARCHIVO`.
+- Lo que no debe hacer, cómo se probó: ningún archivo fuera de `VERSION`, `CHANGELOG.md` y `MEMORIA.md` cambia (`git diff --stat`).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de la versión hacia `develop`.
+- Pendiente y siguiente paso: la 0.12.0 en `main` con el tag `v0.12.0`, antes del Back 0.11.1, y la comprobación de Production con `comprobar_produccion_sin_claves.sh "El logro de cada Indicador de Desempeño (PI) frente a la meta"`.
+
+### 2026-12-11 09:37 (Lima) · feat/021-p4-tabla-y-pestanas · La tarjeta del logro de P6 en «Cómo va su sección» de P4, con el estado de su fila (J-181)
+- Quién: Claude Code (Opus 5.5), líder. Con la herramienta Workflow, un agente Implementer (Sonnet) construyó el cambio y dos revisores (Sonnet), uno de fidelidad y regresiones y otro de accesibilidad y diseño, intentaron refutarlo sin hallazgos de gravedad alta ni media y con dos bajos. Un segundo Implementer (Sonnet) corrigió los dos bajos, el esqueleto y la celda del porcentaje sobre el total, con sus mutantes. Una revisión externa de solo lectura con OpenCode (deepseek-v4.1-flash-free) encontró tres hallazgos más, que el líder comprobó en el código. La tarjeta de un PI en ámbar decía «Debajo de la meta» y su fila «Cerca de la meta», `frontend.md` decía que la celda del porcentaje sobre el total escribe «Sin dato» solo sin calificaciones, y la prueba de la barra azul de la 014 ya no miraba la barra de la tarjeta. Un tercer Implementer (Sonnet) corrigió el primero con su prueba, los colores de la barra de la tarjeta y sus mutantes. El líder escribió los documentos y sus pruebas, revisó cada diff y corrió la verificación completa.
+- Qué cambió: `src/componentes/LogroDelPi.tsx` (nuevo) reúne la tarjeta del logro de P6, `TarjetaDelLogro`, con `COLORES`, la barra del logro y el reparto por nivel, y `pantallas/MisLogros.tsx` la usa con la sección y reexporta `COLORES`. La tarjeta recibe un `estado` opcional, que P6 no pasa. `componentes/ComoVaSuSeccion.tsx` dibuja, entre el aviso de rechazos y la tabla, la lista «El logro de cada Indicador de Desempeño (PI) frente a la meta» con una tarjeta por PI sin la sección y con el estado de su fila (`textoDelEstado`), así que un PI en ámbar dice «Cerca de la meta» en su tarjeta, en su barra y en su fila. Su celda «% sobre el total» escribe «Sin dato» solo sin calificaciones o sin nivel esperado. `pantallas/ResultadoCarga.tsx` espera con `EsqueletoDeComoVa`, que reserva tres tarjetas del logro y la tabla, y las dos barras llevan `forced-colors:forced-color-adjust-none`. Pruebas: `tests/spec021/barra_del_logro.test.tsx` es nueva, y cambian `resultado_carga` y `documentos` de la 021, `respuesta_de_la_meta` de la 015, `nivel_y_siglas` de la 020, `identidad_visual` de la 014, la guía de Ambiental de la 013, `e2e/p4_pestanas.spec.ts` y `e2e/visual.spec.ts`. Documentos: MASTER.md, `docs/01-arquitectura/frontend.md`, la guía de Ambiental y el CHANGELOG, que suma la spec 021 a «Sin publicar».
+- Por qué: el 2026-12-11, mirando Production, Jefferson pidió «te dije además que esto lo cambiaras» y «cambiar por esto», con las capturas de la tarjeta de cuadritos de P4 y de las tarjetas con barra de P6 (J-181, enmienda de J-161 en la spec 021 del Back). Sus otros tres pedidos de ese día, centrar la columna, decir de qué trata cada PI y desplazarse menos, ya los cumplía la rama (J-162, US-240 y J-160), así que la spec sale a Production con la 0.12.0 sin esperar la revisión en la vista previa que pedía AD-326.
+- Lo que debe hacer, cómo se probó: `npx tsc -b` sin errores; `npm run build` bien; `npx vitest run`, 93 archivos con 1196 aprobadas y 1 pendiente; `PUERTO_VISUAL=5235 npx playwright test --project=otros`, 130 aprobadas, y fallan solo `humo_quimica`, `humo_tablero` y `humo_zip` por «falta ABET_CLAVES_ARCHIVO», porque piden la API local con claves (21 no corren detrás de ellos). A 375 y 1100 px las tres cajas del esqueleto miden lo mismo que la tarjeta 4.2 de la API simulada, 274 px y 210 px.
+- Lo que no debe hacer, cómo se probó: P6 conserva su salida salvo `data-logro-pi` y la clase de colores forzados (la prueba de «Sección N de CÓDIGO» y las de la 015 y la 020 que comparan su línea completa); P4 no tiene ningún `[data-tarjeta-pi]`, `[data-rejilla]` ni `[data-cuadrito]` (Vitest y Playwright); un PI sin calificaciones o sin meta no dibuja una barra de 0 %; P6, sin `estado`, sigue con «Debajo de la meta» en el mismo PI en ámbar. Mutantes: sin la lista fallan 4 pruebas; sin la sección en P6, 14; con el esqueleto anterior, la prueba del esqueleto; con la condición anterior de la celda, el caso del PI sin meta; con la fila «Esqueleto» del MASTER.md y la frase de la guía anteriores, las tres pruebas de documentos. Del arreglo del ámbar, sin pasar el estado en P4, con la barra que lo ignora o con el relleno siempre verde falla una prueba en cada caso, y con la fila «Tarjeta del logro» del MASTER.md o la frase de «Sin dato» de `frontend.md` anteriores falla la prueba de documentos.
+- Correcciones: la sección 20.3 de `frontend.md` decía que el `main` de P1 lleva `mx-auto max-w-3xl` y que la 021 cambia `Ingreso.tsx`, lo que dejó de ser cierto con la fusión de `develop` (US-288); ahora dice que P1 va fuera del marco. La fila «Tarjeta del logro» del MASTER.md nombraba solo «En la meta», «Debajo de la meta» o «Sin meta definida», y la sección 20.2 de `frontend.md` decía «Sin dato» solo sin calificaciones.
+- Cómo se reporta: este registro, el CHANGELOG y el PR #103.
+- Pendiente y siguiente paso: el merge del PR #103 con la CI en verde, `chore/version-0.12.0`, el PR de `develop` a `main` y el tag `v0.12.0`; después, el PR #131 del Back (0.11.1) a `main` y la comprobación de Production. El alto del esqueleto sale de la tarjeta con frase de alumnos, así que con tarjetas sin frase la página sube hasta 76 px por tarjeta a 375 px y 28 px a 1100 px. La guía de Ambiental no cambia con el arreglo del ámbar, porque describe el semáforo sin corte rojo, que no tiene ámbar.
+
+### 2026-12-11 08:15 (Lima) · feat/021-p4-tabla-y-pestanas · develop con P1 nueva y el contrato 22 fusionado en la rama de la spec 021
+- Quién: Claude Code (Opus 5.5), líder, en la sesión de Jefferson del 2026-12-11. Tres agentes Explore (Haiku) leyeron sin editar las pruebas y los documentos que dependen de «Cómo va su sección», las piezas de P6 y la matriz de escenarios del Back (workflow `wf_4014f706-f1d`), y el líder resolvió los choques.
+- Qué cambió: `git merge origin/develop` (1a21929) trae P1 en una tarjeta (PR #107), el contrato 22 (PR #109 y #111) y la nota de la 13.2. Chocaron seis archivos. En `src/App.tsx` queda el `main` de P1 de `develop` y el `mx-auto max-w-3xl` de J-162; en `src/pantallas/Ingreso.tsx`, la tarjeta de `develop`, que se centra con su contenedor; en `tests/ancho_estable.test.tsx`, la prueba de P1 de `develop`; en `docs/specs/api-contracts.md`, las tres notas por fecha; en `design-system/abet-ulima/MASTER.md`, las dos notas del 2026-12-10, la distribución de P11 con `mx-auto max-w-sm`, el marco de `develop`, la columna centrada sin P1 y la regla del ancho con la excepción de P1; y este archivo, con las entradas de los dos lados por hora. `tests/spec021/columna_centrada.test.tsx` comprueba la tarjeta de P1 por su contenedor flexible, con el mismo título del escenario.
+- Por qué: el 2026-12-11 Jefferson escribió desde Production «hay que centrarlo para que se vea bien», «tienes que mencionar de qué trata el indicador» y «con viñetas o algo podemos hacer más dinámico ese espacio», que son J-162, US-240 y J-160 de esta rama, y el PR #103 chocaba con `develop`.
+- Lo que debe hacer, cómo se probó: `npx tsc --noEmit -p .` y `npm run build` sin errores; `npx vitest run`, 92 archivos, 1188 aprobadas y 1 pendiente.
+- Lo que no debe hacer, cómo se probó: un guion comparó el registro con los dos padres: 220 entradas, las mismas que la unión, ninguna repetida y cada una con el texto de su padre; ninguna línea es un marcador de choque. Con el `App.tsx` de `develop`, las pruebas de la columna centrada fallan (comprobado en una copia local que no se sube).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR #103.
+- Pendiente y siguiente paso: la barra del logro de P6 en «Cómo va su sección» en lugar de los cuadritos, la enmienda de la spec 021 en el Back y la versión.
+
+### 2026-12-11 01:02 (Lima) · docs/022-r18-no-cabe · El 422 de un renglón del R-18 que no cabe y el 403 repetido al escribir, en el contrato 22
+- Quién: Claude (Opus 5.5), sin subagentes en este commit. Las dos enmiendas salen de la revisión del PR #129 del Back, la de Copilot y la de un workflow de cinco lentes con un escéptico por hallazgo, y el líder las decidió en `notas_spec022/correcciones_pr129.md`, fuera del repositorio.
+- Qué cambió: `docs/03-api/contrato.md` suma a la ruta 31 (sección 22.4) el 422 «El análisis del PI {pi} no cabe en su renglón del R-18, porque cada salto de línea ocupa un renglón. Acorte su causa o su acción.», después del 422 de los campos en blanco, y anota en 22.3 que las rutas 30 y 31 repiten el 403 «El curso no está a su cargo.» dentro de la transacción que escribe. Suma la nota de cambio al comienzo del contrato y la de `docs/specs/api-contracts.md`.
+- Por qué: una causa de 36 viñetas en 791 caracteres pasa los 409 puntos del renglón, y Excel corta el final sin aviso. La ruta 16 del R-17 ya rechaza ese caso con NO_CABE. La CI del Back clona `develop` del Front, así que el contrato entra antes que el Back.
+- Lo que debe hacer, cómo se probó: el diff toca solo esos dos documentos. P12 muestra el `detail` de un 422 al declarar (`src/componentes/AnalisisDelCursoPorIndicador.tsx:426` en `feat/022-r18-oficial`), así que no cambia código.
+- Lo que no debe hacer, cómo se probó: ninguna ruta, clave ni camino cambia; ninguna pantalla de `develop` llama a la ruta 31 hasta que entre P12.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR.
+- Pendiente y siguiente paso: el PR #129 del Back con las correcciones D1 a D12; después del #103, el PR de P12, que trae el mismo contrato al fusionar `develop`.
 
 ### 2026-12-11 00:21 (Lima) · docs/022-contrato · La sección 22 del contrato antes del Back de la spec 022
 - Quién: Claude (Opus 5.5), sin subagentes en este commit. El texto es el de `feat/022-r18-oficial` (348f4e3), que escribieron los agentes del workflow `wf_e882936a-c3c` y revisó el líder.
@@ -66,6 +344,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: el índice chocó porque la rama de la 022 trae la nota de la 13.2 en otro lugar; queda solo la nota de la 022 y la de la 13.2 sigue donde estaba.
 - Cómo se reporta: este registro y el PR.
 - Pendiente y siguiente paso: el PR del Back de la spec 022 y, después del #103, el PR de P12.
+
+### 2026-12-10 18:29 (Lima) · feat/021-p4-tabla-y-pestanas · develop con el contrato 13.2 fusionado, el índice de contratos y la corrección de la entrada de las 18:06
+- Quién: Claude Code (Opus 5.5), sin subagentes en este commit. Corrige la entrada «2026-12-10 18:06 · La sección 13.2 del contrato con qué mide cada PI», cuyo «Quién» no decía que un agente revisor intentó refutar el PR #108 y otros tres verificaron cada hallazgo. El revisor comprobó con la misma extracción de las pruebas del Back que el ejemplo 13.2 da 20 claves por indicador, iguales a `CLAVES_RUTA_13`, que el contrato es idéntico al de esta rama y que ningún documento dice que la ruta 13 trae 19 claves. Dejó tres hallazgos menores, que este commit atiende.
+- Qué cambió: `git merge origin/develop` (56bc584, PR #108) trae el contrato 13.2, idéntico al de esta rama, así que solo chocó este archivo, con la entrada de las 18:06 encima de la de las 17:29. `docs/specs/api-contracts.md` suma la nota «Estado 2026-12-10» y la fila de la ruta 13 dice «y qué mide cada PI» y cita US-241 de la spec 021, como pide su «Regla de oro». La nota anota también las tres claves de la meta de la spec 015, que tampoco estaban en el índice.
+- Por qué: hallazgos de la revisión del PR #108 (informe en `notas_spec021/revisiones/`, fuera de git).
+- Lo que debe hacer, cómo se probó: `npx vitest run`, 91 archivos, 1182 aprobadas y 1 pendiente; `git diff HEAD -- docs/03-api/contrato.md` sale vacío después de la fusión, porque el contrato de `develop` y el de la rama son el mismo; la CI del PR corre el build y la suite.
+- Lo que no debe hacer, cómo se probó: ninguna entrada del registro se pierde ni se repite, y ninguna línea del archivo es un marcador de choque (un guion lo comprueba antes de escribir); fuera de este archivo y del índice, la fusión no cambia nada de la rama.
+- Correcciones: el «Quién» de la entrada de las 18:06 queda completado aquí, porque una entrada anterior no se reescribe. La regla de 13.2 dice en presente que «P4 lo muestra bajo el título de cada PI», y en `develop` eso solo es cierto cuando entre esta rama; hasta entonces, el «Punto actual» de `develop` dice que el Front no lee la clave. El índice de contratos queda al día en esta rama y llega a `develop` con ella.
+- Cómo se reporta: este registro y el PR #103.
+- Pendiente y siguiente paso: la revisión de Jefferson con Claudia en la vista previa del PR #103, y solo después el merge del #103, el humo de T266 y Production.
 
 ### 2026-12-10 18:16 (Lima) · feat/p1-tarjeta-de-ingreso · develop con la sección 13.2 del contrato fusionado en la rama de P1
 - Quién: Claude Code (Opus 5.5), la sesión de P1, sin subagentes.
@@ -97,6 +385,26 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Cómo se reporta: el PR hacia `develop`, la sección «Sin publicar» del CHANGELOG y esta entrada.
 - Pendiente y siguiente paso: la versión a Production solo si Jefferson la pide.
 
+### 2026-12-10 17:29 (Lima) · feat/021-p4-tabla-y-pestanas · develop con la 0.11.0 en Production fusionado en la rama de la spec 021
+- Quién: Claude Code (Opus 5.5), sin subagentes; la fusión anterior, de las 17:27, la revisaron dos agentes.
+- Qué cambió: `git merge origin/develop` (390127e, PR #106) trae solo la entrada «La 0.11.0 en Production» de la sesión de P8. Solo chocó este archivo: «Punto actual» sigue con la spec 021, toma de `develop` «Repos relacionados» sin la nota del cierre de la spec 020, que ya entró, y el registro guarda la entrada de las 17:17 entre la de las 17:27 y la de las 16:49.
+- Por qué: con el PR #106 en `develop`, el PR #103 chocaba en este archivo y la CI del PR no corría.
+- Lo que debe hacer, cómo se probó: fuera de este archivo la fusión no cambia nada (`git diff --cached HEAD --name-only` da solo `MEMORIA.md`), así que valen el build, Vitest y Playwright de la entrada de las 17:27; la CI del PR los vuelve a correr.
+- Lo que no debe hacer, cómo se probó: ninguna entrada del registro se pierde ni se repite, y ninguna línea del archivo es un marcador de choque (un guion lo comprueba antes de escribir).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR #103.
+- Pendiente y siguiente paso: el PR #121 del Back entra a `develop` y la vista previa del #103 muestra qué mide cada PI; la revisión de Jefferson con Claudia, y solo después el merge del #103, el humo de T266 y Production.
+
+### 2026-12-10 17:27 (Lima) · feat/021-p4-tabla-y-pestanas · develop con la 0.11.0 fusionado en la rama de la spec 021
+- Quién: Claude Code (Opus 5.5) hizo la fusión. Un agente revisor la comparó con los dos padres (las 210 entradas de la rama y las 207 de `develop`, una vez cada una y con el texto intacto; «Punto actual» contra `origin/main`, los tags y los PR; el CHANGELOG sin nada de la 021 en la 0.11.0) y halló un error en «Siguiente paso», que otro agente intentó refutar y confirmó.
+- Qué cambió: `git merge origin/develop` (b6aae4b, PR #104) trae `VERSION` 0.11.0 y la sección «[0.11.0] - 2026-12-10» del CHANGELOG. Solo chocó este archivo: «Punto actual» sigue con la spec 021 y da la 0.11.0 en Production, y el registro guarda la entrada de la versión debajo de la de las 16:49.
+- Por qué: la sesión de P8 avisó a las 17:16 que la 0.11.0 está en Production (Front 702c810, PR #105; Back 9d2720e, PR #124) y que `develop` queda libre para la 021.
+- Lo que debe hacer, cómo se probó: `npm run build` y `npx tsc --noEmit -p .` sin errores; `npx vitest run`, 91 archivos, 1182 aprobadas y 1 pendiente; `npx playwright test --project=otros`, 126 aprobadas, 6 omitidas y 21 sin correr. Las 3 que fallan (`humo_quimica`, `humo_tablero` y `humo_zip`) dan «falta ABET_CLAVES_ARCHIVO», porque piden la API local, como antes.
+- Lo que no debe hacer, cómo se probó: ninguna entrada del registro se pierde ni se repite, y ninguna línea del archivo es un marcador de choque (un guion lo comprueba antes de escribir); el CHANGELOG no atribuye a la 0.11.0 nada de la spec 021 (`git log` de la base a la rama no toca `CHANGELOG.md`).
+- Correcciones: «Siguiente paso» ponía el humo con la API local antes del merge del #103, citaba T281 como un paso posterior a la revisión, cuando es la revisión, y no nombraba T280; queda en el orden de `tasks.md` del Back, como en la MEMORIA del Back.
+- Cómo se reporta: este registro y el PR #103.
+- Pendiente y siguiente paso: el PR #121 del Back entra a `develop` y la vista previa del #103 muestra qué mide cada PI; la revisión de Jefferson con Claudia, y solo después el merge del #103, el humo de T266 y Production.
+
 ### 2026-12-10 17:17 (Lima) · docs/0110-production · La 0.11.0 en Production
 - Quién: Claude Code (Opus 5.5), sesión de la leyenda de P8, sin subagentes.
 - Qué cambió: «Punto actual» de este archivo. La 0.11.0 llegó a `main` con el PR #105 (702c810, tag `v0.11.0`) y a Production a las 17:16, después del Back (PR #124, 9d2720e, 17:15). Trae la leyenda «Competencias y Student Outcomes» de P8, las cajas del PI y de PROFESOR y el esqueleto de P2 entre 391 y 639 px.
@@ -106,6 +414,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: ninguna.
 - Cómo se reporta: esta entrada, los tags `v0.11.0` y el aviso a la sesión de la spec 021.
 - Pendiente y siguiente paso: ninguno de esta versión.
+
+### 2026-12-10 16:49 (Lima) · feat/021-p4-tabla-y-pestanas · develop con el PR #102 fusionado en la rama de la spec 021
+- Quién: Claude Code (Opus 5.5) hizo la fusión. Tres agentes la revisaron, cada uno con una lente distinta (textos de MEMORIA y del MASTER contra los dos padres, código fusionado solo, y P8 frente a la columna centrada), y otro agente intentó refutar cada hallazgo. Los cinco que se sostuvieron están en «Correcciones»; Claude Code los comprobó con `git show` y `grep` antes de corregirlos.
+- Qué cambió: `git merge origin/develop` (c1e7527) trae a la rama la leyenda «Competencias y Student Outcomes» y las cajas del PI y de PROFESOR de P8 (PR #102). Hubo dos choques. En el MASTER.md quedan las dos notas fechadas, la de la spec 021 y la de la leyenda de P8. En este archivo, «Punto actual» sigue con la spec 021 y el registro guarda las seis entradas de las dos ramas en orden de hora. `frontend.md`, `contrato.md` y `e2e/api_simulada.ts` se fusionaron solos.
+- Por qué: la sesión de P8 avisó que el PR #102 entró a `develop` y que el #103 iba a chocar en MEMORIA.md, CHANGELOG.md, `ResumenCurso.tsx` y `e2e/api_simulada.ts`.
+- Lo que debe hacer, cómo se probó: `npm run build` y `npx tsc --noEmit` sin errores; `npx vitest run`, 91 archivos, 1182 aprobadas y 1 pendiente; `npx playwright test --project=otros`, 126 aprobadas y 6 omitidas. Las 3 que fallan (`humo_quimica`, `humo_tablero` y `humo_zip`) piden la API local y el archivo de claves («falta ABET_CLAVES_ARCHIVO»), como antes de la fusión.
+- Lo que no debe hacer, cómo se probó: ninguna entrada del registro se pierde ni se repite (un guion contó las 203 entradas de cada lado en el resultado, una vez cada una), y ningún marcador de choque queda en el árbol (la búsqueda de marcadores con `git grep` sale vacía). `tests/spec021/documentos.test.ts` lee ahora también `pages/tableros.md` y prohíbe «centrar la columna de lectura» en una línea sin fecha; con cada frase vieja devuelta a su archivo la prueba falla, y con las corregidas pasan sus 4 casos.
+- Correcciones: «Siguiente paso» pedía abrir un PR que ya es el #103 y había perdido el pendiente de medir P6 y P2, que vuelve; esta entrada no traía las cifras de las pruebas; `pages/tableros.md` decía que la columna de las demás pantallas va alineada a la izquierda, y el MASTER.md prohibía centrarla en «Lo que no se hace», las dos cosas contrarias a J-162.
+- Cómo se reporta: este registro y el PR #103.
+- Pendiente y siguiente paso: la revisión de Jefferson con Claudia; el merge del #103 solo después de que la 0.11.0 esté en Production y de esa revisión.
 
 ### 2026-12-10 16:41 (Lima) · chore/version-0.11.0 · Número de versión 0.11.0
 - Quién: Claude Code (Opus 5.5), sesión de la leyenda de P8, sin subagentes.
@@ -136,6 +454,36 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: la propuesta inicial de 145 de alto daba 3 filas solo a 1920 px; a 1180 px de contenedor 3 filas piden unos 110 px (21,5 del título y 88 de la rejilla), así que el PI quedó en 180.
 - Cómo se reporta: PR #102 hacia develop, `CHANGELOG.md` en «Sin publicar», esta entrada.
 - Pendiente y siguiente paso: fusionar el PR #102 cuando pase la CI y publicar la 0.11.0.
+
+### 2026-12-10 16:35 (Lima) · feat/021-p4-tabla-y-pestanas · P4 con la tabla sola, una pestaña por PI con sus cifras y la columna centrada
+- Quién: codex-p4-021 (Codex gpt-6.2-sol, esfuerzo alto) escribió T251 a T256 y T258 (`ResultadoCarga.tsx`, `ComoVaSuSeccion.tsx`, `AnalisisPorIndicador.tsx`, `tipos.ts`, `meta.ts`, `mejora.ts`, el borrado de `TarjetaDeLaMeta.tsx`, `tests/spec021/`, `e2e/p4_pestanas.spec.ts`, la carga 9 de `e2e/api_simulada.ts` y las pruebas de las specs 005, 014, 015, 017 y 020). opencode-centrado-021 (OpenCode DeepSeek gratis) dejó T257 en `App.tsx`, `Ingreso.tsx`, `ActivarCuenta.tsx`, `tests/ancho_estable.test.tsx`, `tests/spec021/columna_centrada.test.tsx` y `e2e/ancho_estable.spec.ts` y se detuvo sin informe al acabarse su cupo. review-codex-p4-021 (Copilot gpt-6-luna, solo lectura) revisó a codex: build y Vitest bien, el selector de `e2e/p4_pestanas.spec.ts:70` demasiado amplio y la entrada de MEMORIA faltante. Claude Code (Opus 5.5) terminó T257, corrigió lo de abajo, revisó a mano el guardado al cambiar de pestaña y el teclado, y cruzó los títulos.
+- Qué cambió: «Cómo va su sección» queda con el aviso de rechazos, la tabla «Niveles y semáforo por PI», el texto provisional bajo la tabla y la leyenda del semáforo, sin tarjetas, rejilla ni leyenda de la rejilla. Cada PI dice qué mide (`descripcion_pi`) y trae sus cifras bajo el hallazgo. Con dos PI o más, «Análisis por indicador» es una lista de pestañas de WAI-ARIA APG con el estado de `estadoDelPi()` en cada nombre, paneles montados con `hidden` y el guardado pendiente al cambiar de pestaña. P1 a P7 y P11 van en una columna centrada. La fila «Pestañas» del MASTER.md pasa a describir los botones con borde y la elegida subrayada, como quedaron en el código.
+- Por qué: US-240 a US-247, FR-111 a FR-119 y J-160 a J-162 de la spec 021 del Back, pedidos de Claudia que transmite Jefferson.
+- Lo que debe hacer, cómo se probó: `npm run build` sin errores; `npx vitest run` da 90 archivos, 1173 pruebas aprobadas y 1 pendiente; `PUERTO_VISUAL=5233 npx playwright test e2e/r18_en_p8_y_p2.spec.ts e2e/ancho_estable.spec.ts e2e/p4_pestanas.spec.ts --project=otros` da 23 aprobadas; un guion cruza los 47 escenarios de la spec 021 y encuentra en `tests/` y `e2e/` el título exacto de los 34 `@delegado_a_vitest` y de los 9 `@playwright`. Capturas a 375, 1100 y 1920 px en `notas_spec021/capturas/`, fuera de git.
+- Lo que no debe hacer, cómo se probó: «A 375 y 1100 px «Cómo va su sección» no tiene tarjetas y la página no se desplaza a lo ancho», «Con un solo PI el análisis no muestra pestañas», «Un PI sin dato no inventa cifras en su panel» y «Quitar las tarjetas de P4 no cambia Mis logros» pasan en Vitest y Playwright.
+- Correcciones: el selector de `e2e/p4_pestanas.spec.ts:70` tomaba también los `<details>` de las ayudas, que tienen el rol de grupo, y ahora busca solo los grupos «Categorías de …»; codex sumó la 412 a las secciones de `director_ambiental` y rompió los tres casos de `e2e/r18_en_p8_y_p2.spec.ts`, que cuentan dos, así que la carga 9 de la dirección cuelga ahora de la 410 de 450002; la prueba de P4 de `e2e/ancho_estable.spec.ts` de opencode no esperaba el fin del esqueleto y usaba la cuenta del profesor en lugar de la de la coordinación.
+- Cómo se reporta: este registro, el PR de la rama a `develop`, que no se fusiona antes de la revisión de Jefferson con Claudia, y `audit.md` de la spec 021 del Back.
+- Pendiente y siguiente paso: la corrida completa de Playwright da 115 aprobadas, 10 omitidas y 14 fallas antes de las correcciones; 3 eran las de la spec 016, ya corregidas, y 11 son los humos de `humo`, `activacion`, `humo_quimica`, `humo_tablero` y `humo_zip`, que piden la API local y `ABET_CLAVES_ARCHIVO` y no corrieron, así que los cambios de codex en `humo.spec.ts`, `humo_ambiental.spec.ts`, `humo_zip.spec.ts` y `clasificacion_p4.spec.ts` siguen sin probar contra la API.
+
+### 2026-12-10 16:30 (Lima) · feat/021-p4-tabla-y-pestanas · Las guías y los documentos describen P4 con la tabla sola y las pestañas
+- Quién: Claude Code (Opus 5.5), con las skills `ui-con-nombre`, `ui-ux-pro-max` (dominio `ux`, reglas *Keyboard Navigation* y *Container Width*) y `redaccion-ieee-q1`. Sin subagentes en este cambio.
+- Qué cambió: `docs/capacitacion/guia_ambiental.md` describe «Cómo va su sección» con la tabla «Niveles y semáforo por PI», una pestaña por PI con su estado, qué mide el PI, sus cifras y los campos, y el texto provisional bajo la tabla; `guia_quimica.md` dice qué mide 6.1, sin pestañas. `design-system/abet-ulima/MASTER.md` cambia la sección de la spec 015 por «Cambio del 2026-12-10, P4 con la tabla sola y una pestaña por PI (spec 021)», con las piezas «Pestañas» y «Panel del PI», y centra la columna de lectura y la tarjeta de P11. `docs/01-arquitectura/frontend.md` enmienda la sección 16 con un cambio fechado y suma la sección 20. `tests/spec013/guia_del_profesor_ambiental.test.ts` pasa de la tarjeta por PI a la tabla. `tests/spec021/documentos.test.ts` es nuevo.
+- Por qué: US-245, FR-120 y J-160 a J-162 de la spec 021 del Back, pedidos de Claudia que transmite Jefferson.
+- Lo que debe hacer, cómo se probó: `npx vitest run tests/spec021/documentos.test.ts tests/spec020/documentos.test.ts tests/spec013/guia_del_profesor_ambiental.test.ts tests/spec017/guias_docentes.test.ts tests/spec008` da 11 archivos y 78 pruebas aprobadas, con los tres escenarios de `documentos.feature` y el cotejo de las dos guías sin citas sin respaldo.
+- Lo que no debe hacer, cómo se probó: con el MASTER.md anterior en su lugar, «Los documentos del Front ya no describen las tarjetas de la meta ni la columna a la izquierda» falla; la cuarta prueba comprueba que una línea fechada puede nombrar lo retirado y que una fila común, como la de la tarjeta de la meta o la de la columna sin `mx-auto`, no puede.
+- Correcciones: la fila «Columna de lectura» del MASTER.md decía «Antes iba pegado al borde izquierdo», fuera de una línea fechada, y se quitó; el lugar del Esqueleto de lista y la columna «Dónde» de J-151, J-155 y J-157 todavía nombraban la columna a la izquierda y la leyenda de la rejilla, y se enmendaron.
+- Cómo se reporta: este registro, el PR de la rama a `develop` y `audit.md` de la spec 021 del Back.
+- Pendiente y siguiente paso: la sección 20.1 de `frontend.md` nombra `estadoDelPi()` y `cifrasDeLaFila()` de `servicios/mejora.ts`, que escribe codex, y se coteja con su versión final al integrar.
+
+### 2026-12-10 16:18 (Lima) · feat/021-p4-tabla-y-pestanas · La sección 13.2 del contrato suma descripcion_pi
+- Quién: Claude Code (Opus 5.5), líder. En la misma copia, y fuera de este commit, codex-p4-021 (Codex gpt-6.2-sol) construye P4 y opencode-centrado-021 (OpenCode DeepSeek) centra la columna; su trabajo entra en commits propios después de su revisión.
+- Qué cambió: `docs/03-api/contrato.md` suma la nota fechada del encabezado, `descripcion_pi` en los tres indicadores del ejemplo de la sección 13.2, la regla nueva con el caso de 6.1 en dos catálogos y «qué mide el PI» en las tablas de las secciones 2 y 13.1.
+- Por qué: T233 de la spec 021 del Back (US-241, BR-MEJORA-26), aprobada con el merge del PR #119 del Back. El contrato va antes del código del Front, y la CI del Back compara sus 20 claves con este ejemplo en la rama del mismo nombre.
+- Lo que debe hacer, cómo se probó: en el Back, con `ABET_FRONT_RAIZ` en esta copia, «La ruta 13 trae solo su lista cerrada de claves con la descripción del PI» y la lista cerrada de la 015 pasan con el ejemplo de 20 claves (603 aprobadas en los módulos de la ruta 13).
+- Lo que no debe hacer, cómo se probó: la sección 12.2 no cambia y la prueba «La ruta 12 no suma la descripción del PI» del Back pasa; el commit solo toca el contrato y esta memoria.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de `feat/021-p4-tabla-y-pestanas` hacia `develop`, que se abre con el código de P4.
+- Pendiente y siguiente paso: el resto de T233 (guías, arquitectura y MASTER.md) y T250 a T259.
 
 ### 2026-12-10 15:55 (Lima) · feat/so-y-competencias · P8 con la leyenda de competencias y Student Outcomes
 - Quién: Claude Code (Sonnet 5.5) como implementador del líder, sin subagentes. Cambio de alcance del líder: Jefferson eligió «Solo la tabla (Claudia)» para P4, que lleva la spec 021 de otra sesión, así que esta rama trae solo P8 (se rehízo con `git reset --soft origin/develop`).
@@ -971,7 +1319,6 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Cómo se reporta: esta entrada y `CHANGELOG.md`. Dos de los mensajes sin escenario ya estaban antes de este cambio y no se tocaron.
 - Pendiente y siguiente paso: las pruebas y el código de T040 a T045 (servicio, P8, P2 y P4).
 
-
 ### 2026-12-07 06:56 (Lima) · chore/version-0.4.2 · Pruebas e2e al día con el producto
 - Quién: agente Implementer por encargo del líder, sin subagentes. Solo pruebas, sin tocar `src/`.
 - Qué cambió: `e2e/humo.spec.ts` (B29 y B34 con «PI 5.1 · Oportunidad de mejora» y el texto en la línea siguiente, como `componer_recuadros` del Back), `e2e/humo_csv.spec.ts` (declara antes de descargar, acepta «Sí, reemplazarla», `test.skip` de docente411 sin su contraseña), `e2e/comun.ts` (`exportInventado` busca `ABET-ULIMA-Back`, también desde `wt/<copia>/`; `hayClave`; `declararSiHaceFalta`, movida de `humo_quimica.spec.ts`), `e2e/humo_quimica.spec.ts` (importa la ayuda), `playwright.config.ts` (proyectos `humo`, `csv` con dependencia de `humo` y `otros`), `CHANGELOG.md`.
@@ -1332,7 +1679,6 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Cómo se reporta: esta entrada. El tasks.md del Back no se marca.
 - Pendiente y siguiente paso: correr el humo contra la vista previa con la construcción de la spec 010 ya desplegada.
 
-
 ### 2026-11-25 00:50 (Lima) · docs/010-nombre-del-profesor · Contrato de la spec 010, D10 del R-17 con los profesores asignados
 - Quién: Implementer (Sonnet) delegado por la sesión principal, sin subagentes ni Codex. La sesión principal revisa el diff antes de aceptarlo.
 - Qué cambió: `docs/03-api/contrato.md` suma una línea «Cambio del 2026-11-25 (spec 010, propuesta)» en las reglas de la ruta 7 y en la sección 13.6, que dice que D10 lleva los profesores asignados separados por comas y que ninguna ruta ni JSON cambia (AD-76). El punto 2 de la sección 13.7 aclara que el nombre del docente sale solo en D10.
@@ -1392,7 +1738,6 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: ninguna. Valores provisionales de texto, que decide Jefferson o la coordinación. La franja dice «Cifras provisionales.» con un texto general, porque la ruta 20 no trae el conjunto de reglas. La región de la tabla se desplaza dentro de sí a 375 px, y el segundo tramo de la barra es el resto hasta 100 de la cifra de la API. T011 y T012 ya estaban en `develop` desde el contrato de la spec 009 (76b2428).
 - Cómo se reporta: esta entrada. No marca `tasks.md` del Back, que lo hace el agente del Back.
 - Pendiente y siguiente paso: T032, T033 y el cierre, que son los de «Punto actual».
-
 
 ### 2026-11-24 23:10 (Lima) · docs/r17-recuadros-y-filas-de-pi · Contrato con el formato nuevo de los recuadros del R-17
 - Quién: Claude Code en la sesión principal, sin subagentes ni Codex.
@@ -1662,6 +2007,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: ninguna.
 - Cómo se reporta: esta entrada y el PR de esta rama.
 - Pendiente y siguiente paso: la construcción en el orden de `tasks.md`, desde T005, T006 y T010 a T013, y la fecha de la capacitación (J-56).
+
 ### 2026-11-23 13:17 (Lima) · docs/008-ciclo-quimica-industrial · Contrato propuesto de la spec 008
 - Quién: Claude Code, como redactor del workflow de la spec 008 del Back (cuatro subagentes de candidatas, tres lentes y un crítico de arquitectura), con las skills specs-back-front y redaccion-ieee-q1; el redactor traslada al Front lo que la auditoría deja en las rutas.
 - Qué cambió: `docs/03-api/contrato.md` suma la sección 15 «Rutas de la spec 008, ciclo de Química General en Ingeniería Industrial (propuesta)», `docs/specs/api-contracts.md` suma las filas de las rutas 17 y 18 y la nota de los cambios aditivos, y `docs/specs/feature-index.md` el párrafo de la spec 008. La tabla de la sección 2 del contrato suma las rutas 17 y 18 marcadas (propuesta), y `docs/01-arquitectura/frontend.md` suma la sección 12 con el periodo en el estado de `App.tsx`, los rótulos por alcance, el texto nuevo de «Qué corregir» y los tokens del sistema visual.
@@ -1851,7 +2197,6 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: el ejemplo de la sección 12 ordenaba `parametros_pendientes` por orden alfabético, y ahora sigue el orden de la constancia (TRATO_SIN_EVIDENCIA, CORTE_ROJO y CONVERSION_NIVEL_0_1), el que usa la ruta 12 por BR-RESULTADOS-08. La sección 9 de `frontend.md` ya no duda entre la cabecera de P2 y la de `App.tsx`, porque el corte 2 trae la barra de navegación.
 - Cómo se reporta: esta entrada, `CHANGELOG.md` y el PR de esta rama, que se abre con el permiso de Jefferson y cita el del Back.
 - Pendiente y siguiente paso: P6 y sus pruebas (T040 a T043) en esta rama.
-
 
 ### 2026-11-18 14:21 (Lima) · docs/004-reportes-docente · Spec 004 aprobada, con ADR-008 aceptado
 - Quién: Jefferson aprueba la spec 004 en el chat de la sesión principal con «Sí, apruébala», a la pregunta «¿Apruebas la propuesta de los gráficos por profesor?». La sesión principal transmite la cita, y Claude Code la comprueba en el registro de la sesión principal antes de escribir esta entrada, sin subagentes.

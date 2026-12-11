@@ -1,7 +1,7 @@
 // Spec 005. Textos y reglas de P4 que no calculan nada de la API. El semáforo, el hallazgo y el tipo de cada PI llegan
 // decididos de la ruta 13, y aquí solo se eligen sus palabras (contrato, sección 13, y frontend.md, sección 10.2).
-import { alumnos, meta } from "./formato";
-import type { Categoria, CodigoCategoria, IndicadorDeCarga, Mejora, Semaforo, TipoRegistro } from "./tipos";
+import { alumnos, fraccion, meta } from "./formato";
+import type { Categoria, Clasificacion, CodigoCategoria, IndicadorDeCarga, Mejora, Semaforo, TipoRegistro } from "./tipos";
 
 /** J-39. Tope de cada causa y de cada acción, en puntos de código, el mismo que cuenta el Back. Solo respalda al tope de la respuesta. */
 export const TOPE_DE_CARACTERES = 800;
@@ -17,6 +17,8 @@ export const MSG_GUARDANDO = "Guardando…";
 export const MSG_NO_GUARDO = "No se pudo guardar el borrador. Su texto sigue en pantalla.";
 /** Ronda 2, h10. Tras declarar, el texto corregido queda en el borrador y el R-17 sigue con la declaración anterior (D-37). */
 export const MSG_SIN_DECLARAR = "Tiene cambios sin declarar. El R-17 sale con la declaración anterior hasta que pulse Guardar declaración.";
+/** Spec 022, R22-033. El mismo aviso en P12, con «R-18» en lugar de «R-17». */
+export const MSG_SIN_DECLARAR_R18 = "Tiene cambios sin declarar. El R-18 sale con la declaración anterior hasta que pulse Guardar declaración.";
 export const NOTA_DATOS = "No escriba nombres, códigos ni correos de estudiantes.";
 export const NOTA_RECUADROS = "Sus textos van a los recuadros A y B del R-17.";
 /** Spec 017, US-149. El aviso al profesor cuya declaración vigente se hizo sin categorías, y la insignia de cada PI sin ellas. */
@@ -47,6 +49,12 @@ export function textoDeLoQueFalta(campos: readonly string[]): string {
   const resto = campos.length - CAMPOS_NOMBRADOS;
   return `Falta clasificar ${campos.slice(0, CAMPOS_NOMBRADOS).join(", ")} y ${resto} ${resto === 1 ? "campo" : "campos"} más.`;
 }
+
+/**
+ * Spec 022, P12. La misma frase con «escribir» en lugar de «clasificar» (edición mínima, R22-043), para el texto que falta: P12 la pone
+ * antes de la de las categorías que faltan (enmienda de J-173 del 2026-12-11). Nombra hasta tres campos y cuenta el resto, como la de P4.
+ */
+export const textoDeLoQueFaltaEscribir = (campos: readonly string[]): string => textoDeLoQueFalta(campos).replace(/^Falta clasificar /, "Falta escribir ");
 
 /**
  * Cuenta como el Back (AD-10). Normaliza a NFC, cambia \r\n por \n y cuenta puntos de código, de modo que un emoji vale
@@ -83,4 +91,35 @@ export function leyendaDelSemaforo(metaPct: number | null, corteRojoPct: number 
   if (corteRojoPct === null) return `Verde: el logro llega a la meta de ${laMeta}. Rojo: todavía no llega.`;
   const corte = meta(corteRojoPct);
   return `Verde: desde la meta de ${laMeta}. Ámbar: desde ${corte} hasta debajo de la meta. Rojo: debajo de ${corte}.`;
+}
+
+
+export function estadoDelPi(
+  tipo: TipoRegistro | null,
+  texto: ({ causa: string; accion: string } & Clasificacion) | undefined,
+  tope: number,
+  clasifica: boolean,
+): "Sin dato" | "Muy largo" | "Pendiente" | "Completo" {
+  if (tipo === null) return "Sin dato";
+  if (!texto) return "Pendiente";
+  if (contarCaracteres(texto.causa) > tope || contarCaracteres(texto.accion) > tope) return "Muy largo";
+  if (!texto.causa.trim() || !texto.accion.trim()) return "Pendiente";
+  if (clasifica && (!texto.categorias_causa?.length || !texto.categorias_accion?.length)) return "Pendiente";
+  return "Completo";
+}
+
+export const ROTULOS_DE_CIFRAS = [
+  "Nivel 1",
+  "Nivel 2",
+  "Nivel 3",
+  "Nivel 4",
+  "Alumnos que obtuvieron el nivel esperado o más, de los calificados",
+] as const;
+
+export function cifrasDeLaFila(i: IndicadorDeCarga) {
+  return {
+    niveles: i.estudiantes_por_nivel,
+    alumnos: i.logrados === null || i.calificados === 0 ? "Sin dato" : fraccion(i.logrados, i.calificados),
+    estado: textoDelEstado(i),
+  };
 }

@@ -6,6 +6,7 @@ import { inflateRawSync } from "node:zlib";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { archivoDeCorreo, fragmentoDelArchivo } from "./humo_activacion_local";
+import { celdasDeLaHoja, nombresDeHojas, type CeldaTipada } from "./lectura_del_libro";
 
 // Ayudas comunes de las pruebas de humo (e2e/humo.spec.ts, e2e/humo_csv.spec.ts y e2e/humo_quimica.spec.ts). Las
 // contraseñas se leen del archivo temporal de ABET_CLAVES_ARCHIVO (líneas "correo clave") que imprimen api_local.sh del
@@ -59,7 +60,7 @@ export async function ingresar(page: Page, correo: string, llegada: string | Reg
   await expect(page.getByRole("heading", { level: 1, name: "Ingreso" })).toBeVisible();
   if (correo.startsWith("docente410")) await capturar(page, "P1_ingreso.png");
   await page.getByLabel("Correo").fill(correo);
-  await page.getByLabel("Contraseña").fill(clave(correo));
+  await page.getByLabel("Contraseña", { exact: true }).fill(clave(correo));
   await page.getByRole("button", { name: "Ingresar" }).click();
   await expect(page.getByRole("heading", { level: 1, name: llegada })).toBeVisible();
 }
@@ -159,9 +160,82 @@ export function todasLasCeldas(datos: Buffer, hoja: string): Record<string, stri
   return celdasDelLibro(datos, hoja, referencias);
 }
 
+// Spec 022, T356. La lectura tipada del R-18 oficial vive en e2e/lectura_del_libro.ts, sin Node ni Playwright, para que Vitest la pruebe.
+// Estas dos funciones solo le dan las partes del zip ya leídas, y la guarda de localhost sigue importándose de aquí.
+export { exportsFaltantes, guardaDeLocalhost } from "./guarda_de_localhost";
+export { celdaEnLaFilaDe, celdaExpone, fechaDeCelda, filasDonde, type CeldaTipada } from "./lectura_del_libro";
+
+function textosDelZip(datos: Buffer): Map<string, string> {
+  return new Map([...partesDelZip(datos)].map(([nombre, parte]) => [nombre, parte.toString("utf8")]));
+}
+
+/** Los nombres de las hojas del libro, en el orden en que el libro las lista. */
+export function hojasDelLibro(datos: Buffer): string[] {
+  return nombresDeHojas(textosDelZip(datos));
+}
+
+/** Cada celda con valor de una hoja, con su tipo (texto o número) y su formato de número. */
+export function celdasTipadas(datos: Buffer, hoja: string): Record<string, CeldaTipada> {
+  return celdasDeLaHoja(textosDelZip(datos), hoja);
+}
+
+/**
+ * Spec 022, T356. Qué control tiene el foco, si lo trae por el teclado (`:focus-visible`) y si dibuja el anillo de foco, que es un contorno
+ * de al menos 2 px (MASTER.md, «Anillo de foco»). Null si el foco está en el documento.
+ */
+export async function controlEnfocado(page: Page): Promise<{ control: string; focoVisible: boolean; anillo: boolean } | null> {
+  return page.evaluate(() => {
+    const el = document.activeElement as HTMLElement | null;
+    if (el === null || el === document.body) return null;
+    const estilo = getComputedStyle(el);
+    const rotulo = el.getAttribute("aria-label") ?? el.id ?? "";
+    return {
+      control: `${el.tagName.toLowerCase()}${rotulo === "" ? "" : `: ${rotulo}`}`,
+      focoVisible: el.matches(":focus-visible"),
+      anillo: estilo.outlineStyle !== "none" && Number.parseFloat(estilo.outlineWidth) >= 2,
+    };
+  });
+}
+
+/** Spec 022, T356. Pone el foco al comienzo del documento, como al llegar con el teclado, y pulsa Tab hasta que el foco cae en el control. */
+export async function tabularHasta(page: Page, control: Locator, maximo = 40): Promise<void> {
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  // El clic en (1, 1) cae sobre la franja del borde de la página y mueve allí el punto de partida del Tab.
+  await page.mouse.click(1, 1);
+  for (let i = 0; i < maximo; i++) {
+    await page.keyboard.press("Tab");
+    if (await control.evaluate((el) => el === document.activeElement).catch(() => false)) return;
+  }
+  throw new Error(`Con ${maximo} pulsaciones de Tab el foco no llegó al control.`);
+}
+
+/** Spec 022, T356. El ancho desplazable de la página y su ancho visible: el primero no debe superar al segundo. */
+export async function anchoDeLaPagina(page: Page): Promise<{ scrollWidth: number; clientWidth: number }> {
+  return page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth }));
+}
+
 /** «81,8 %», como escribe P6 el porcentaje de un decimal. */
 export function porcentajeDeP6(valor: number): string {
   return `${valor.toFixed(1).replace(".", ",")} %`;
+}
+
+export async function elegirPi(analisis: Locator, pi: string) {
+  const lista = analisis.getByRole("tablist");
+  if (await lista.count() > 0) {
+    const pestaña = lista.getByRole("tab", { name: new RegExp(`^${pi.replace(".", "\\.")} `) });
+    await pestaña.click();
+    await expect(pestaña).toHaveAttribute("aria-selected", "true");
+  }
+  const panel = analisis.locator(`[data-pi="${pi}"]`);
+  await expect(panel).toBeVisible();
+  return panel;
+}
+
+export async function comprobarPestañasCompletas(analisis: Locator) {
+  const pestañas = analisis.getByRole("tab");
+  const sinDato = analisis.getByRole("tab", { name: / Sin dato$/ });
+  const completas = analisis.getByRole("tab", { name: / Completo$/ });
+  await expect(completas.or(sinDato)).toHaveCount(await pestañas.count());
 }
 
 /**
@@ -174,21 +248,17 @@ export async function clasificarTodo(analisis: Locator) {
   // La región se pinta cuando la ruta 14 responde, así que se espera a ella y a sus bloques antes de contar los grupos.
   await expect(analisis).toBeVisible();
   const bloques = analisis.locator("[data-pi]");
-  await expect(bloques.first(), "bloques de PI en «Análisis por indicador»").toBeVisible();
+  await expect(bloques.first(), "bloques de PI en «Análisis por indicador»").toBeAttached();
   const n = await bloques.count();
   for (let i = 0; i < n; i++) {
-    const bloque = bloques.nth(i);
+    const bloque = await elegirPi(analisis, (await bloques.nth(i).getAttribute("data-pi"))!);
     const causa = bloque.getByRole("group", { name: /^Categorías de la causa de / });
     if ((await causa.count()) === 0) continue;
     await causa.getByRole("checkbox", { name: "Alumnos", exact: true }).check();
-    await bloque.getByRole("group", { name: /^Categorías de la acción de / }).getByRole("checkbox", { name: "Metodología", exact: true }).check();
-  }
-  // Con catálogo, cada grupo de categorías queda con al menos una casilla marcada. Con un Back anterior no hay grupos y no se afirma nada.
-  const grupos = analisis.getByRole("group", { name: /^Categorías de (la causa|la acción) de / });
-  const total = await grupos.count();
-  for (let i = 0; i < total; i++) {
-    const grupo = grupos.nth(i);
-    await expect.poll(() => grupo.getByRole("checkbox", { checked: true }).count(), `casillas marcadas del grupo ${i + 1} de ${total}`).toBeGreaterThanOrEqual(1);
+    const accion = bloque.getByRole("group", { name: /^Categorías de la acción de / });
+    await accion.getByRole("checkbox", { name: "Metodología", exact: true }).check();
+    await expect(causa.getByRole("checkbox", { checked: true }).first()).toBeChecked();
+    await expect(accion.getByRole("checkbox", { checked: true }).first()).toBeChecked();
   }
 }
 
@@ -208,43 +278,21 @@ export async function declararSiHaceFalta(page: Page) {
   expect(n, "bloques de PI en «Análisis por indicador»").toBeGreaterThan(0);
   await clasificarTodo(analisis);
   for (let i = 0; i < n; i++) {
-    const bloque = bloques.nth(i);
-    const pi = await bloque.getAttribute("data-pi");
-    await bloque.getByLabel("Causa probable").fill(`Causa inventada del PI ${pi} para la prueba de humo.`);
-    await bloque.getByLabel("Acción de mejora").fill(`Acción inventada del PI ${pi} para la prueba de humo.`);
+    const pi = (await bloques.nth(i).getAttribute("data-pi"))!;
+    const bloque = await elegirPi(analisis, pi);
+    const campos = bloque.getByRole("textbox");
+    if (await campos.count() === 0) continue;
+    await campos.nth(0).fill(`Causa inventada del PI ${pi} para la prueba de humo.`);
+    await campos.nth(1).fill(`Acción inventada del PI ${pi} para la prueba de humo.`);
   }
+  await comprobarPestañasCompletas(analisis);
   await analisis.getByRole("button", { name: "Guardar declaración" }).click();
   await expect(analisis.getByText(/^Declarado el \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/)).toBeVisible();
   await expect(enlace).toBeVisible();
 }
 
 /**
- * Spec 017, T056 (FR-058). Guarda del humo de la clasificación y de la síntesis: solo corre contra el Front y la API de esta
- * máquina, porque declarar escribe una declaración que no se borra. Un nombre de host que no sea localhost, 127.0.0.1 o ::1
- * (una vista previa de Vercel, Production, un host con subdominio de localhost) la rechaza. El mensaje nombra la variable y
- * no repite el valor.
- */
-export function guardaDeLocalhost(env: Record<string, string | undefined>): { ok: true } | { ok: false; mensaje: string } {
-  const pares: [string, string][] = [
-    ["URL_FRONT", env.URL_FRONT ?? "http://localhost:5173"],
-    ["URL_API", env.URL_API ?? "http://127.0.0.1:8000"],
-  ];
-  for (const [variable, valor] of pares) {
-    let host = "";
-    try {
-      host = new URL(valor).hostname;
-    } catch {
-      return { ok: false, mensaje: `${variable} no es una dirección válida; el humo de la clasificación no corre.` };
-    }
-    if (!["localhost", "127.0.0.1", "[::1]", "::1"].includes(host)) {
-      return { ok: false, mensaje: `${variable} no apunta a localhost; el humo de la clasificación solo corre contra la API local y no declara.` };
-    }
-  }
-  return { ok: true };
-}
-
-/**
- * Spec 017, T056. Conteos de «Síntesis por PI» del bloque de un PI, buscados por rótulos y sin direcciones fijas. La fila
+ * Spec 017, T056, y spec 022 (la hoja «Síntesis por PI» pasó a «Resumen por categorías», que conserva el cuadro de conteos). Conteos del bloque de un PI, buscados por rótulos y sin direcciones fijas. La fila
  * cuya columna A es «Conteo por categoría del PI <pi>» trae en la misma fila las cabeceras de las columnas, y las cuatro
  * filas de debajo (A «Oportunidad de mejora · Causas», «… · Acciones», «Buena práctica · Causas» y «… · Acciones») traen los
  * conteos. Devuelve fila de conteo -> cabecera -> valor.
@@ -254,14 +302,14 @@ export function conteosDeSintesis(celdas: Record<string, string | null>, pi: str
   const filaDe = (r: string) => Number(/\d+$/.exec(r)?.[0]);
   const columnaDe = (r: string) => r.replace(/\d+$/, "");
   const titulo = referencias.find((r) => columnaDe(r) === "A" && celdas[r] === `Conteo por categoría del PI ${pi}`);
-  if (!titulo) throw new Error(`«Síntesis por PI» no tiene la fila «Conteo por categoría del PI ${pi}»`);
+  if (!titulo) throw new Error(`«Resumen por categorías» no tiene la fila «Conteo por categoría del PI ${pi}»`);
   const fila = filaDe(titulo);
   const cabeceras = referencias.filter((r) => filaDe(r) === fila && columnaDe(r) !== "A" && celdas[r]);
   const rotulos = ["Oportunidad de mejora · Causas", "Oportunidad de mejora · Acciones", "Buena práctica · Causas", "Buena práctica · Acciones"];
   const resultado: Record<string, Record<string, string | null>> = {};
   for (const rotulo of rotulos) {
     const celda = referencias.find((r) => columnaDe(r) === "A" && filaDe(r) > fila && filaDe(r) <= fila + rotulos.length && celdas[r] === rotulo);
-    if (!celda) throw new Error(`«Síntesis por PI» no tiene la fila «${rotulo}» bajo el conteo del PI ${pi}`);
+    if (!celda) throw new Error(`«Resumen por categorías» no tiene la fila «${rotulo}» bajo el conteo del PI ${pi}`);
     resultado[rotulo] = Object.fromEntries(cabeceras.map((c) => [celdas[c] as string, celdas[`${columnaDe(c)}${filaDe(celda)}`] ?? null]));
   }
   return resultado;
