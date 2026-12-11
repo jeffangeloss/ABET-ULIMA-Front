@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-11
-- **Rama de trabajo**: `feat/023-notas-completas`, en la copia `wt/front-casilla-vacia`, con `origin/develop` 1bf4e5c (P12 de la spec 022 y su versión 0.13.0, PR #124) fusionado el 2026-12-11 a las 11:40; antes, a675dec (PR #109) a las 00:28
-- **Versión publicada**: 0.12.4, con el tag `v0.12.4` en `main` (584e024, PR #123), que publicó la sesión de las cajas del PI de P9 y P10.
-- **Último cambio**: el humo T464 de la celda de PI vacía, que pasa contra la API local de la 023 (entrada del 2026-12-11 12:22). Antes: la revisión de OpenCode del Front de la 023 (T433) y sus dos arreglos de documentación (entrada de las 11:54).
-- **En curso**: el PR #110 del Front de la spec 023 espera a que la spec 022 llegue a `main` de los dos repos (Back 0.12.0 y Front 0.13.0). Así lo pidió la sesión de la 022 el 2026-12-11 a las 11:40, para que esas versiones no lleven la 023 sin su migración V1_20. Después el #110 entra a `develop` antes que el PR #128 del Back, porque la CI del Back clona la rama del Front del mismo nombre.
-- **Siguiente paso**: fusionar el PR #110 en `develop` cuando la 022 esté en `main`; después, el PR #128 del Back, V1_20 y la regla 3 en la base de la vista previa y una versión aparte para la 023.
+- **Rama de trabajo**: `feat/023-notas-completas`, en la copia `wt/front-casilla-vacia`, con `origin/develop` ca6bb9e (las pruebas de título exacto de P12 de la spec 022, PR #126) fusionado el 2026-12-11 a las 12:31; antes, 1bf4e5c (PR #124) a las 11:40 y a675dec (PR #109) a las 00:28
+- **Versión publicada**: 0.12.4, con el tag `v0.12.4` en `main` (584e024, PR #123), que publicó la sesión de las cajas del PI de P9 y P10. El Back sigue en 0.11.1 (133c558, PR #131).
+- **Último cambio**: `origin/develop` ca6bb9e fusionado en la rama de la 023 (entrada del 2026-12-11 12:31). Antes: el humo T464 de la celda de PI vacía, que pasa contra la API local de la 023 (entrada de las 12:22), y la revisión de OpenCode del Front de la 023 (T433) con sus dos arreglos de documentación (entrada de las 11:54).
+- **En curso**: el PR #110 del Front de la spec 023 espera a que la spec 022 llegue a Production en los dos repos (Back 0.12.0 y Front 0.13.0). Así lo pidió la sesión de la 022 el 2026-12-11 a las 11:40, y lo repitió cuando su PR #137 entró a `develop` del Back, para que esas versiones no lleven la 023 sin su migración V1_20. Después el #110 entra a `develop` antes que el PR #128 del Back, porque la CI del Back clona la rama del Front del mismo nombre.
+- **Siguiente paso**: fusionar el PR #110 en `develop` cuando la 022 esté en Production; después, el PR #128 del Back, V1_20 y la regla 3 en la base de la vista previa y una versión aparte para la 023.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.11.1, con el tag `v0.11.1` en `main`, 133c558, PR #131).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 12:31 (Lima) · feat/023-notas-completas · develop con las pruebas de título exacto de P12 (spec 022) fusionado en la rama de la 023
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: `git merge origin/develop` (ca6bb9e, PR #126) trae 2 commits de `develop`, que suman a `tests/spec022/categorias_del_curso.test.tsx` y `tests/spec022/formulario_del_curso.test.tsx` las pruebas de título exacto de los escenarios de las casillas de P12. Solo `MEMORIA.md` chocó. «Punto actual» se reescribe con el estado de las dos ramas, y el registro conserva las entradas de los dos lados, las de la 023 primero. La fusión se hizo en una copia temporal, para no mover los archivos del Front que leían la suite del Back y la revisión T427 mientras corrían.
+- Por qué: el PR #110 chocaba con `develop` en `MEMORIA.md` y GitHub lo marcaba con conflictos.
+- Lo que debe hacer, cómo se probó: con `develop` ca6bb9e ya fusionado, `npm run build` sale 0, `npx vitest run` da 1458 aprobadas y 1 todo en 109 archivos, cinco más que en la fusión de las 11:40, que son las del PR #126, y `bash scripts/preflight.sh --pr origin/develop` sale sin fallas.
+- Lo que no debe hacer, cómo se probó: `grep -c` de las tres marcas de choque en `MEMORIA.md` da 0, y cada cabecera del registro de los dos lados aparece una sola vez (250 cabeceras de la rama de la 023 y 245 de `develop`, 251 distintas, y 252 en el resultado con esta entrada, sin repetidas ni faltantes).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR #110.
+- Pendiente y siguiente paso: el PR #110 entra a `develop` cuando la sesión de la 022 avise que la 022 está en Production en los dos repos.
 
 ### 2026-12-11 12:22 (Lima) · feat/023-notas-completas · Humo de la celda de PI vacía (T464) contra la API local de la 023
 - Quién: Claude Code (Opus 5.5), sin subagentes.
@@ -96,6 +106,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: `revision-front` halló que la opción `celdaVacia` de `simularApi` chocaba con el bloque que reescribe la 022 y quedaba sin uso; `fix-front` la retiró y dejó solo la constante exportada. El líder halló que la guía de Ambiental seguía con el consejo de dejar la celda vacía y la corrigió con su prueba.
 - Cómo se reporta: este registro, el PR del Front a `develop` y `specs/023-notas-completas/audit.md` del Back.
 - Pendiente y siguiente paso: el PR del Front a `develop`; después, el Back de la 023 cuando el PR #127 y la V1_19 de la 022 estén en `develop`.
+### 2026-12-11 11:47 (Lima) · test/022-titulos-de-escenarios · Los escenarios de las casillas de P12 con su prueba de título exacto
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022. Codex (gpt-6.2-sol) armó el borrador de `audit.md` de la 022 en el Back y listó 13 escenarios `@delegado_a_vitest` sin un `it` de título exacto; el líder los cotejó con un guion y quedaron 4 reales (los otros 9 son esquemas con el sufijo de sus parámetros, que es la forma admitida).
+- Qué cambió: `tests/spec022/categorias_del_curso.test.tsx` suma «Marcar categorías en la causa y en la acción las manda en el PUT, en el orden del catálogo», «El formulario muestra marcadas las categorías que trae la ruta 29 en el borrador» y el esquema «La pestaña de un PI queda «Pendiente» mientras falte una categoría y el botón de declarar sigue deshabilitado» con sus tres ejemplos, cada uno con los pasos de su escenario de `p12_ayuda_y_analisis.feature`. En `tests/spec022/formulario_del_curso.test.tsx` el título pasa a «…con sus casillas de categoría», como el escenario, y la prueba suma el nombre de cada grupo, sus cuatro categorías en el orden del catálogo y «Ver qué cubre cada categoría». El código de P12 no cambia.
+- Por qué: T357 y T360 de la spec 022. Las pruebas que había (de 1796f05) cubrían la conducta con otros títulos y sin algunos pasos (la versión 1 del borrador, las cinco casillas sin marcar, que no salga error y que la ruta 31 no reciba llamadas).
+- Lo que debe hacer, cómo se probó: `npx vitest run` con 108 archivos, 1449 aprobadas y 1 pendiente (cinco más que antes); `npx tsc --noEmit` limpio; el guion de cotejo no halla escenarios de la 022 sin prueba de título exacto, salvo dos esquemas con `it.each` que `grep` encuentra con el sufijo «($estado)».
+- Lo que no debe hacer, cómo se probó: tres mutantes en `src/componentes/AnalisisDelCursoPorIndicador.tsx`, uno por vez y restaurados con `git checkout`: sin `enOrdenDelCatalogo` al marcar falla la del PUT; con las listas del borrador ignoradas falla la de las casillas marcadas; con `estadoDelPi(…, false)`, que no exige categorías, fallan los tres ejemplos del esquema.
+- Correcciones: ninguna en el código. El título en plural de 1796f05 no coincidía con el escenario.
+- Cómo se reporta: este registro, el PR y `audit.md` de la 022 en el Back.
+- Pendiente y siguiente paso: el merge a `develop`; la 0.13.0 a `main` después del Back 0.12.0 en Production.
+
 ### 2026-12-11 11:36 (Lima) · chore/version-0.13.0 · Versión 0.13.0 con P12 «R-18 del curso» (spec 022)
 - Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso.
 - Qué cambió: `VERSION` pasa de 0.12.4 a 0.13.0 y `CHANGELOG.md` suma la 0.13.0, con P12 «R-18 del curso» en «Agregado», el botón de P8 que deja el R-18 propuesto en «Cambiado» y los dos defectos del guardado de P4 que estaban en Production en «Corregido» (H1 y H3 de la revisión de Copilot de la 022, de33c03).

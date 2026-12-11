@@ -173,6 +173,67 @@ describe("K6 · El formulario del análisis del curso clasifica la causa y la ac
   });
 });
 
+// Los tres escenarios @delegado_a_vitest de la enmienda de J-173 en p12_ayuda_y_analisis.feature, con su título exacto (T357 y T360).
+describe("K6 · Escenarios de p12_ayuda_y_analisis.feature", () => {
+  it("Marcar categorías en la causa y en la acción las manda en el PUT, en el orden del catálogo", async () => {
+    const api = abrirAnalisis({ ...TRES_LISTAS, borrador: borradorDe(1, null, null) }, { put: guardaVersion() });
+    await esperarFormulario();
+    marcar("causa", "Alumnos");
+    marcar("causa", "Contenido");
+    marcar("acción", "Metodología");
+    await salirDe(casilla("acción", "Metodología"));
+    expect(api.puts()).toHaveLength(1);
+    const cuerpo = cuerpoDe(api.puts()[0]) as { version: number; indicadores: Record<string, unknown>[] };
+    expect(cuerpo.version).toBe(1);
+    const [pi] = cuerpo.indicadores.filter((i) => i.pi === "5.1");
+    expect(pi.categorias_causa).toEqual(["CONTENIDO", "ALUMNOS"]);
+    expect(pi.categorias_accion).toEqual(["METODOLOGIA"]);
+    await waitFor(() => expect(marcadas("causa")).toEqual(["Contenido", "Alumnos"]));
+    expect(marcadas("acción")).toEqual(["Metodología"]);
+  });
+
+  it("El formulario muestra marcadas las categorías que trae la ruta 29 en el borrador", async () => {
+    const borrador = borradorDe(2, null, null, "5.1", pi51.tipo, {
+      categorias_causa: ["CONTENIDO", "ALUMNOS"],
+      categorias_accion: ["METODOLOGIA"],
+    });
+    abrirAnalisis({ ...TRES_LISTAS, borrador });
+    await esperarFormulario();
+    expect(marcadas("causa")).toEqual(["Contenido", "Alumnos"]);
+    expect(marcadas("acción")).toEqual(["Metodología"]);
+    const sinMarcar = (campo: "causa" | "acción") =>
+      within(grupo(campo))
+        .getAllByRole("checkbox", { hidden: true })
+        .filter((c) => !(c as HTMLInputElement).checked)
+        .map((c) => c.closest("label")?.textContent);
+    expect(sinMarcar("causa")).toEqual(["Metodología", "Articulación curricular"]);
+    expect(sinMarcar("acción")).toEqual(["Contenido", "Alumnos", "Articulación curricular"]);
+  });
+
+  it.each([
+    { marcadas: "ninguna categoría marcada", clics: [] as ["causa" | "acción", string][] },
+    { marcadas: "solo Contenido marcado en la causa", clics: [["causa", "Contenido"]] as ["causa" | "acción", string][] },
+    { marcadas: "solo Metodología marcada en la acción", clics: [["acción", "Metodología"]] as ["causa" | "acción", string][] },
+  ])(
+    "La pestaña de un PI queda «Pendiente» mientras falte una categoría y el botón de declarar sigue deshabilitado ($marcadas)",
+    async ({ clics }) => {
+      const api = abrirAnalisis(cursoConPi([pi51, { ...pi51, pi: "5.2" }]), {
+        put: guardaVersion(),
+        post: declaraEl("2026-12-10T19:40:00Z"),
+      });
+      await esperarFormulario();
+      escribir(causa("5.1"), "Falta práctica guiada en clase.");
+      escribir(accion("5.1"), "Agregar dos talleres de práctica.");
+      for (const [campo, nombre] of clics) marcar(campo, nombre);
+      expect(screen.getByRole("tab", { name: /^5\.1/ }).textContent).toMatch(/Pendiente$/);
+      expect(botonDeclarar()).toBeDisabled();
+      fireEvent.click(botonDeclarar());
+      expect(screen.queryAllByRole("alert").filter((a) => (a.textContent ?? "").trim() !== "")).toEqual([]);
+      expect(api.posts()).toHaveLength(0);
+    },
+  );
+});
+
 describe("K6 · Una pestaña está Pendiente mientras falte texto o categoría, como en P4", () => {
   const pi52 = { ...pi51, pi: "5.2" };
   const estadoDe = (pi: string) => screen.getByRole("tab", { name: new RegExp(`^${pi}`) }).textContent;
