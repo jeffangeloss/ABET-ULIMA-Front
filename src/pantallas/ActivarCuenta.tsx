@@ -30,7 +30,7 @@ interface Props {
 }
 
 /** Misma anchura que la tarjeta de P1. */
-const ancho = "max-w-sm";
+const ancho = "mx-auto max-w-sm";
 
 /**
  * P11 (spec 018, US-162 a US-165). Vive fuera de la sesión: comprueba el enlace con la ruta 26 y, con las dos contraseñas

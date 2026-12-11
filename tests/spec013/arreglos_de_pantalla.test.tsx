@@ -332,7 +332,7 @@ describe("P1 · Ingreso dice a quién acudir sin contraseña", () => {
     simularApi({ "POST /api/sesion": json(401, { detail: "Correo o contraseña incorrectos." }) });
     render(<Ingreso alIngresar={vi.fn()} />);
     const u = userEvent.setup();
-    await u.type(screen.getByLabelText("Correo"), "docente410@example.invalid");
+    await u.type(screen.getByLabelText("Correo institucional"), "docente410@example.invalid");
     await u.type(screen.getByLabelText("Contraseña"), "clave-de-prueba");
     await u.click(screen.getByRole("button", { name: "Ingresar" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Correo o contraseña incorrectos.");

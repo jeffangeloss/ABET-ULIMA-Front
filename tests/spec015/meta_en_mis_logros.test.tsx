@@ -5,7 +5,7 @@ import type { Resultados, Usuario } from "../../src/servicios/tipos";
 import { json, simularApi } from "../ayudas";
 import { resultadosConUnaPublicada, resultadosDelCoordinador, resultadosSinMedir, usuarioCoordinador } from "../respuestas";
 import { constancia412, indicadores412Meta, resultados412Meta, resultados412SinMeta, resultadosConMeta } from "../respuestas_meta";
-import { comoVa, montarP4, tarjetasDe } from "./comun";
+import { montarP4, panelDe } from "./comun";
 
 // Escenarios @delegado_a_vitest de US-127 en specs/015-alumnos-para-la-meta/aceptacion/meta_en_mis_logros.feature del Back.
 // Cada «it» lleva el título exacto del escenario, y cada esquema suma entre paréntesis el valor de su fila de Ejemplos.
@@ -61,7 +61,10 @@ describe("US-127 · La misma frase de la meta en Mis logros por SO", () => {
     const deP6 = frasesDeLa412();
     p6.unmount();
     montarP4(constancia412, indicadores412Meta);
-    const deP4 = tarjetasDe(await comoVa()).map((t) => t.querySelector("[data-frase]")?.textContent ?? null);
+    const deP4 = [];
+    for (const { pi } of indicadores412Meta.indicadores) {
+      deP4.push(within(await panelDe(pi)).queryByText(/^Le faltó|^Le faltaron/)?.textContent ?? null);
+    }
     expect(deP6).toEqual([null, "Le faltaron 3 alumnos para llegar a la meta.", null]);
     expect(deP4).toEqual(deP6);
   });

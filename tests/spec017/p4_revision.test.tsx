@@ -46,6 +46,7 @@ describe("Revisión 017 · «Falta clasificar…» vive en una región de estado
     expect(boton).toHaveAccessibleDescription(estado.textContent!);
     // Se marca todo lo que falta: la misma región sigue en el documento, vacía, y el botón ya no la enlaza.
     for (const pi of ["5.1", "5.2", "5.3"]) {
+      await u.click(within(region).getByRole("tab", { name: new RegExp(`^${pi.replace(".", "\\.")} `) }));
       await u.click(casilla(grupo(bloque(region, pi), "causa", pi), "Alumnos"));
       await u.click(casilla(grupo(bloque(region, pi), "acción", pi), "Metodología"));
     }
@@ -53,6 +54,7 @@ describe("Revisión 017 · «Falta clasificar…» vive en una región de estado
     expect(estado).toBeEmptyDOMElement();
     expect(boton).not.toHaveAttribute("aria-describedby");
     // Al desmarcar una, el texto vuelve a la misma región.
+    await u.click(within(region).getByRole("tab", { name: /^5\.2 / }));
     await u.click(casilla(grupo(bloque(region, "5.2"), "acción", "5.2"), "Metodología"));
     expect(estado).toHaveTextContent("Falta clasificar la acción de 5.2.");
   });

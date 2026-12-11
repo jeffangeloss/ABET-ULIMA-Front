@@ -303,7 +303,7 @@ describe("US-173 · Un Front con un Back sin la ruta 26 no rompe el ingreso", ()
     montar();
     // P1 funciona como siempre, sin pedir nada a las rutas de la activación.
     expect(await screen.findByRole("heading", { name: "Ingreso" })).toBeInTheDocument();
-    expect(screen.getByLabelText("Correo")).toBeInTheDocument();
+    expect(screen.getByLabelText("Correo institucional")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Ingresar" })).toBeInTheDocument();
     expect(llamadas).toHaveLength(0);
     // Abrir el enlace en la misma pestaña cambia el fragmento y P11 dice que no pudo comprobarlo.

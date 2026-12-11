@@ -7,6 +7,8 @@ import {
   capturar,
   celdasDelLibro,
   clasificarTodo,
+  comprobarPestañasCompletas,
+  elegirPi,
   conteosDeSintesis,
   exportInventado,
   guardaDeLocalhost,
@@ -152,7 +154,7 @@ test("docente410 reemplaza en P5 la carga con error por el export correcto", asy
   // Spec 017, T054. Una categoría en la causa y otra en la acción de cada PI, antes de los textos, porque «Guardar declaración» las exige.
   await clasificarTodo(analisis);
   for (const pi of ["5.1", "5.2", "5.3"]) {
-    const bloque = analisis.locator(`[data-pi="${pi}"]`);
+    const bloque = await elegirPi(analisis, pi);
     await expect(bloque.getByRole("heading", { name: `${pi} · Oportunidad de mejora` })).toBeVisible();
     const logro = pi === "5.3" ? "72,7" : "63,6";
     await expect(bloque.getByText(`${pi}: ${logro} % de alumnos en nivel Satisfactorio o más. Meta 80,0 %.`, { exact: true })).toBeVisible();
@@ -163,6 +165,7 @@ test("docente410 reemplaza en P5 la carga con error por el export correcto", asy
   await expect(analisis.getByText(/^Borrador guardado a las \d{2}:\d{2}$/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Descargar R-17" })).toBeDisabled();
   await capturar(page, "P4_analisis_por_indicador.png");
+  await comprobarPestañasCompletas(analisis);
   await analisis.getByRole("button", { name: "Guardar declaración" }).click();
   await expect(analisis.getByText(/^Declarado el \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/)).toBeVisible();
   await expect(analisis.getByText("Propuesta", { exact: true })).toHaveCount(3);
@@ -327,11 +330,11 @@ test.describe("US-156 · Del borrador clasificado al R-18 con síntesis", () => 
     const analisis = page.getByRole("region", { name: "Análisis por indicador" });
     await clasificarTodo(analisis);
     // La acción de 5.3 queda sin categoría.
-    const accion53 = analisis.locator('[data-pi="5.3"]').getByRole("group", { name: /^Categorías de la acción de / });
+    const accion53 = (await elegirPi(analisis, "5.3")).getByRole("group", { name: /^Categorías de la acción de / });
     await accion53.getByRole("checkbox", { name: "Metodología", exact: true }).uncheck();
     await expect(accion53.getByRole("checkbox", { checked: true })).toHaveCount(0);
     for (const pi of ["5.1", "5.2", "5.3"]) {
-      const bloque = analisis.locator(`[data-pi="${pi}"]`);
+      const bloque = await elegirPi(analisis, pi);
       await bloque.getByLabel("Causa probable").fill(TEXTOS_410[pi].causa);
       await bloque.getByLabel("Acción de mejora").fill(TEXTOS_410[pi].accion);
     }
@@ -350,24 +353,27 @@ test.describe("US-156 · Del borrador clasificado al R-18 con síntesis", () => 
     const analisis = page.getByRole("region", { name: "Análisis por indicador" });
     await clasificarTodo(analisis);
     // 5.1. «Alumnos» en la causa (de clasificarTodo) y «Metodología» y «Contenido» en la acción.
-    const accion51 = analisis.locator('[data-pi="5.1"]').getByRole("group", { name: /^Categorías de la acción de / });
+    const accion51 = (await elegirPi(analisis, "5.1")).getByRole("group", { name: /^Categorías de la acción de / });
     await accion51.getByRole("checkbox", { name: "Contenido", exact: true }).check();
     for (const pi of ["5.1", "5.2", "5.3"]) {
-      const bloque = analisis.locator(`[data-pi="${pi}"]`);
+      const bloque = await elegirPi(analisis, pi);
       await bloque.getByLabel("Causa probable").fill(TEXTOS_410[pi].causa);
       await bloque.getByLabel("Acción de mejora").fill(TEXTOS_410[pi].accion);
     }
     await analisis.getByLabel("Acción de mejora").last().blur();
     await expect(analisis.getByText(/^Borrador guardado a las \d{2}:\d{2}$/)).toBeVisible();
+    await comprobarPestañasCompletas(analisis);
     await analisis.getByRole("button", { name: "Guardar declaración" }).click();
     await expect(analisis.getByText(/^Declarado el \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/)).toBeVisible();
     expect(respuestas, "respuestas de la declaración").toEqual([201]);
 
+    await elegirPi(analisis, "5.1");
     const insignias51 = analisis.getByRole("group", { name: "Categorías declaradas de 5.1" });
     await expect(insignias51.getByText("Alumnos", { exact: true })).toBeVisible();
     await expect(insignias51.getByText("Metodología", { exact: true })).toBeVisible();
     await expect(insignias51.getByText("Contenido", { exact: true })).toBeVisible();
     for (const pi of ["5.2", "5.3"]) {
+      await elegirPi(analisis, pi);
       const insignias = analisis.getByRole("group", { name: `Categorías declaradas de ${pi}` });
       await expect(insignias.getByText("Alumnos", { exact: true })).toBeVisible();
       await expect(insignias.getByText("Metodología", { exact: true })).toBeVisible();

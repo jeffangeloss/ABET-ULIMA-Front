@@ -1,5 +1,11 @@
 # Contrato de la API
 
+> **Cambio del 2026-12-11 (spec 022 del Back, revisión del PR #129 del Back).** La ruta 31 suma un 422 cuando el renglón de un PI en los cuadros A y B del R-18 pasa de 409 puntos, como el 422 NO_CABE de la ruta 16, y las rutas 30 y 31 repiten dentro de la transacción que escribe el 403 «El curso no está a su cargo.» (secciones 22.3 y 22.4). Ninguna ruta, clave ni camino cambia, y P12 muestra el `detail` tal como llega.
+
+> **Cambio del 2026-12-10 (spec 021 del Back, aprobada con el merge del PR #119).** La sección 13.2 suma a cada indicador de la ruta 13 la clave `descripcion_pi`, el texto de `abet.pi.descripcion` del catálogo de la carrera de la carga, para que P4 diga qué mide cada PI (BR-MEJORA-26). La ruta 12 no la suma, y ninguna ruta, camino ni código de error cambia.
+
+> **Cambio del 2026-12-10 (spec 022 del Back, R-18 oficial y análisis del curso, aprobada con el merge del PR #123 del Back).** La sección 22 fija las rutas 29, 30 y 31, `GET /api/r18`, `PUT /api/r18/borrador` y `POST /api/r18/declaracion`, con las que la coordinación de un curso lee su estado, escribe el análisis del curso y lo declara en P12, y los cambios de la ruta 22, que pasa a entregar el R-18 oficial. La sección 19 recibe una nota que retira el R-18 propuesto. La tabla de la sección 2 suma las tres rutas, y la comprobación de la sección 10 suma `/api/r18`, `/api/r18/borrador` y `/api/r18/declaracion` y la carpeta de escenarios de la spec 022. Ninguna otra ruta cambia.
+
 > **Cambio del 2026-12-10 (spec 020 del Back, textos sin señales de redacción generada, propuesta).** Seis textos que la API devuelve cambian y ninguna ruta, clave, código de estado ni cifra cambia. El 410 de la activación pasa de «Si no, responda al correo que lo trajo para pedir uno nuevo.» a «Si no, responda al correo con el enlace para pedir uno nuevo.». El 409 de la declaración pasa de «El conjunto de reglas no define la meta o el nivel esperado. La declaración espera a la Coordinación.» a «Las reglas de la carrera aún no definen la meta o el nivel esperado. La declaración queda pendiente hasta que la coordinación los defina.». El 409 del R-18 propuesto pasa de «El curso tiene cargas de más de una carrera en el periodo, y el R-18 propuesto no las mezcla.» a «El curso tiene cargas de más de una carrera en el periodo, y el sistema no las mezcla en un R-18 propuesto.». El hallazgo de la ruta 13 pasa de «5.1: 81,8 % en Satisfactorio o más, meta 80,0 %» a «5.1: 81,8 % de alumnos en nivel Satisfactorio o más. Meta 80,0 %.». El aviso de puntaje pasa de «sus notas están entre 1 y 4» a «sus niveles están entre 1 y 4». La franja del R-17 pasa a «R-17 PROVISIONAL. Las reglas de la carrera aún no están aprobadas.» y pierde el código del conjunto y «No usar como evidencia oficial.». Los motivos de la hoja Constancia del R-18 pasan de `SIN_CARGA_PUBLICADA` y `DECLARACION_PENDIENTE` a «Sin carga publicada.» y «Declaración pendiente.», y las claves de la ruta 17 no cambian.
 
 > **Nota del 2026-12-10 (spec 019 del Back, aprobada por Jefferson en el chat el mismo día).** Las rutas 1 a 28 no cambian, ni sus parámetros, sus cuerpos, sus códigos de error ni sus mensajes. Cambia solo el orden en que el Front las pide. Al arrancar con la cookie compañera, el Front pide la ruta 4 y la 8, la 12 o la 17, según el fragmento de la dirección, junto con la ruta 2 y la 18 y sin periodo. Al ingresar o activar, pide las rutas de la pantalla de llegada del rol junto con la ruta 18. Tras la llegada puede pedir en segundo plano las rutas 4, 8 y 12 de su menú, nunca la 28. El Front recuerda esas respuestas GET en la memoria de JavaScript de la pestaña (`docs/01-arquitectura/frontend.md`, sección 19), que no es una caché HTTP, no pasa al almacenamiento del navegador y se vacía con cada escritura, cada 401, la salida, el ingreso y la activación. `Cache-Control: no-store` sigue en toda respuesta de `/api` (sección 3.1).
@@ -48,7 +54,7 @@ En local, `scripts/api_local.sh --sin-https` del Back define `ABET_COOKIE_SIN_SE
 | 9 | POST | `/api/secciones/{seccion_id}/cargas?reemplaza={carga_id}` | Sí | 201 o 200 | Reemplaza la carga publicada en una transacción (profesor en su sección, coordinador en cualquiera) | US-18 | BR-CARGA-19 y BR-ACCESO-08 | 2 |
 | 10 | POST | `/api/sesion/codigo` | No | 202 | Envía el código de acceso al correo, con la misma respuesta exista o no | US-20 | BR-ACCESO-09 | 2 |
 | 12 | GET | `/api/resultados?periodo=2026-2` | Sí | 200 | Devuelve los logros por SO y PI de las secciones al alcance del usuario (sección 12) | US-37 a US-44 (spec 004) | BR-RESULTADOS-01 a BR-RESULTADOS-11, BR-ACCESO-07 y BR-ACCESO-10 | spec 004 |
-| 13 | GET | `/api/cargas/{carga_id}/indicadores` | Sí | 200 | Devuelve, por PI de una carga publicada, los conteos por nivel, el logro, la meta, el semáforo, el hallazgo y el tipo de registro, sección 13.2 | US-45 y US-46 (spec 005) | BR-MEJORA-NN (propuesta) y BR-ACCESO-08 | spec 005 |
+| 13 | GET | `/api/cargas/{carga_id}/indicadores` | Sí | 200 | Devuelve, por PI de una carga publicada, los conteos por nivel, el logro, la meta, el semáforo, el hallazgo, el tipo de registro y qué mide el PI, sección 13.2 | US-45 y US-46 (spec 005) | BR-MEJORA-NN (propuesta) y BR-ACCESO-08 | spec 005 |
 | 14 | GET | `/api/cargas/{carga_id}/mejora` | Sí | 200 | Devuelve la declaración vigente y el borrador por PI, con el estado PROPUESTA derivado y `puede_editar`, sección 13.3 y, desde la spec 017, `categorias` y las listas por indicador (sección 20.3) | US-47, US-48 y US-54 (spec 005) | BR-MEJORA-NN (propuesta) y BR-ACCESO-07 | spec 005 |
 | 15 | PUT | `/api/cargas/{carga_id}/mejora/borrador` | Sí | 200 | Guarda el borrador de la causa y la acción de cada PI, con una sola versión por carga, sección 13.4 y, desde la spec 017, las listas de categorías por indicador (sección 20.4) | US-47, US-48 y US-53 (spec 005) | BR-MEJORA-NN (propuesta) y BR-ACCESO-08 | spec 005 |
 | 16 | POST | `/api/cargas/{carga_id}/mejora/declaracion` | Sí | 201 | Declara una versión exacta y completa del borrador, que habilita el R-17, sección 13.5 y, desde la spec 017, las categorías y el 422 de clasificar (sección 20.5) | US-47 y US-49 a US-53 (spec 005) | BR-MEJORA-NN (propuesta) y BR-ACCESO-08 | spec 005 |
@@ -57,13 +63,16 @@ En local, `scripts/api_local.sh --sin-https` del Back define `ABET_COOKIE_SIN_SE
 | 19 | GET | `/api/resumen-curso/r17.zip?periodo=2026-1&asignatura=5643` | Sí | 200 | Entrega a la coordinación, en un solo .zip, el R-17 de cada sección del curso con su R-17 listo, sección 18 (propuesta hasta su código) | US-109 y US-110 (spec 012) | BR-R17-15 y BR-R17-16 (propuestas) | spec 012 |
 | 20 | GET | `/api/resumen-curso?periodo=2026-1&asignatura=5643` | Sí | 200 | Devuelve a la coordinación las cifras del curso y de cada sección por PI, sección 16 (propuesta hasta su código) | US-91 (spec 009) | BR-RESULTADOS-12 a BR-RESULTADOS-14 y BR-ACCESO-13 | spec 009 |
 | 21 | GET | `/api/resumen-curso/cursos?periodo=2026-1` | Sí | 200 | Devuelve a la coordinación los cursos con plan en el periodo dentro de su alcance, sección 16 (propuesta) | US-93 (spec 009) | BR-RESULTADOS-12 y BR-ACCESO-13 | spec 009 |
-| 22 | GET | `/api/resumen-curso/r18.xlsx?periodo=2026-2&asignatura=450002` | Sí | 200 | Entrega a la coordinación el R-18 propuesto de un curso en un libro de seis hojas desde la spec 017 (cinco en la spec 016), sección 19 (propuesta hasta su código) | US-129 a US-132 y US-142 (spec 016) | BR-R18-01 a BR-R18-07 (propuestas) y BR-ACCESO-12 | spec 016 |
+| 22 | GET | `/api/resumen-curso/r18.xlsx?periodo=2026-2&asignatura=450002` | Sí | 200 | Entrega a la coordinación el R-18 propuesto de un curso en un libro de seis hojas desde la spec 017 (cinco en la spec 016), sección 19 (propuesta hasta su código). Desde la spec 022 entrega el R-18 oficial, sección 22.5 | US-129 a US-132 y US-142 (spec 016) | BR-R18-01 a BR-R18-07 (propuestas) y BR-ACCESO-12 | spec 016 |
 | 23 | GET | `/api/resumen-curso/evolucion` | Sí | — | Retirada antes de publicarse el 2026-12-09, la ruta 28 la reemplaza (AD-245) | US-100 (spec 011, retirada) | BR-RESULTADOS-16 a BR-RESULTADOS-18 | spec 011, retirada |
 | 24 | GET | `/api/resumen-carrera/competencias` | Sí | — | Retirada antes de publicarse el 2026-12-09, la ruta 28 la reemplaza (AD-245) | US-102 (spec 011, retirada) | BR-RESULTADOS-16 a BR-RESULTADOS-18 | spec 011, retirada |
 | 25 | GET | `/api/resumen-carrera/competencias/evolucion` | Sí | — | Retirada antes de publicarse el 2026-12-09, la ruta 28 la reemplaza (AD-245) | US-104 (spec 011, retirada) | BR-RESULTADOS-16 a BR-RESULTADOS-18 | spec 011, retirada |
 | 26 | POST | `/api/activacion/consulta` | No | 200 | Dice si un enlace de activación sirve y devuelve el correo de su cuenta, sin escribir nada, sección 21.2 (propuesta hasta su código) | US-158, US-161, US-162 y US-164 (spec 018) | BR-ACCESO-22 y BR-ACCESO-10 | spec 018 |
 | 27 | POST | `/api/activacion` | No | 200 | Fija la contraseña que la persona escribe, gasta el enlace y abre la sesión en una sola transacción, sección 21.3 (propuesta hasta su código) | US-159, US-161, US-163, US-164 y US-165 (spec 018) | BR-ACCESO-22 a BR-ACCESO-24 y BR-ACCESO-10 | spec 018 |
 | 28 | GET | `/api/tablero` y `/api/tablero?carrera=AMB` | Sí | 200 | Devuelve a la coordinación las filas por PI de cada carga PUBLICADA de su alcance, con los profesores de cada sección, para P8, P9 y P10, sección 17 (propuesta) | US-187 a US-189 (spec 011) | BR-RESULTADOS-16 a BR-RESULTADOS-18 y BR-ACCESO-13 | spec 011 |
+| 29 | GET | `/api/r18?periodo=2026-2&asignatura=999001` | Sí | 200 | Devuelve a la coordinación del curso el estado del curso y de su análisis para P12, sección 22.2 (propuesta hasta su código) | US-260, US-261, US-266 y US-280 a US-285 (spec 022) | BR-R18-16, BR-R18-17, BR-R18-21 y BR-ACCESO-27 (propuestas) | spec 022 |
+| 30 | PUT | `/api/r18/borrador?periodo=2026-2&asignatura=999001` | Sí | 200 | Guarda el borrador del análisis del curso con una sola versión, sección 22.3 (propuesta hasta su código) | US-263 y US-283 (spec 022) | BR-R18-19 y BR-ACCESO-28 (propuestas) | spec 022 |
+| 31 | POST | `/api/r18/declaracion?periodo=2026-2&asignatura=999001` | Sí | 201 | Declara la versión del borrador del análisis del curso, sección 22.4 (propuesta hasta su código) | US-264 y US-284 (spec 022) | BR-R18-20 y BR-ACCESO-28 (propuestas) | spec 022 |
 
 ## 3. Convenciones
 
@@ -441,10 +450,11 @@ Cuando exista el Back, cada ruta de la tabla 2 debe aparecer en el esquema OpenA
 # La ruta 28 de la spec 011 suma /api/tablero con su código del Back.
 # La spec 017 no suma caminos, porque solo cambia las rutas 14 a 16.
 # La spec 018 suma /api/activacion/consulta y /api/activacion con su código del Back, sin sesión.
+# La spec 022 suma /api/r18, /api/r18/borrador y /api/r18/declaracion con su código del Back, con sesión.
 curl -s "$URL_FRONT/api/openapi.json" | python -c "import json,sys; print('\n'.join(sorted(json.load(sys.stdin)['paths'])))"
 ```
 
-Los mensajes literales de este contrato y los de los escenarios de las specs 001, 003, 004, 005, 008, 012, 016 y 017 coinciden en los dos sentidos. La comprobación corre desde la carpeta que contiene los dos repositorios, y las variables `BACK` y `FRONT` cambian sus rutas si viven en otro lugar.
+Los mensajes literales de este contrato y los de los escenarios de las specs 001, 003, 004, 005, 008, 012, 016, 017 y 022 coinciden en los dos sentidos. La comprobación corre desde la carpeta que contiene los dos repositorios, y las variables `BACK` y `FRONT` cambian sus rutas si viven en otro lugar.
 
 ```bash
 # Esperado: «0 mensajes del contrato sin escenario» y «0 mensajes de los escenarios sin contrato».
@@ -463,7 +473,7 @@ contrato = pathlib.Path(os.environ["FRONT"], "docs/03-api/contrato.md").read_tex
 carpetas = [pathlib.Path(os.environ["BACK"], "specs", c, "aceptacion")
             for c in ("001-mvp-carga-r17", "003-exports-blackboard", "004-reportes-docente",
                       "005-oportunidades-de-mejora", "008-ciclo-quimica-industrial", "012-zip-r17-coordinacion",
-                      "016-r18-y-doble-rol", "017-clasificacion-y-sintesis")]
+                      "016-r18-y-doble-rol", "017-clasificacion-y-sintesis", "022-r18-oficial")]
 escenarios = "\n".join(p.read_text(encoding="utf-8") for c in carpetas for p in sorted(c.glob("*.feature")))
 
 del_contrato = {
@@ -589,7 +599,7 @@ Errores 401 con «La sesión venció. Ingrese otra vez.» (propuesta), sin cooki
 
 | # | Método | Ruta | Sesión | Éxito | Qué hace | Historia | Reglas | Corte |
 |---|---|---|---|---|---|---|---|---|
-| 13 | GET | `/api/cargas/{carga_id}/indicadores` | Sí | 200 | Devuelve, por PI de una carga publicada, los conteos por nivel, el logro, la meta, el semáforo, el hallazgo y el tipo de registro | US-45 y US-46 | BR-MEJORA-NN (propuesta) y BR-ACCESO-08 | spec 005 |
+| 13 | GET | `/api/cargas/{carga_id}/indicadores` | Sí | 200 | Devuelve, por PI de una carga publicada, los conteos por nivel, el logro, la meta, el semáforo, el hallazgo, el tipo de registro y qué mide el PI | US-45, US-46 y US-241 (spec 021) | BR-MEJORA-NN (propuesta) y BR-ACCESO-08 | spec 005 |
 | 14 | GET | `/api/cargas/{carga_id}/mejora` | Sí | 200 | Devuelve la declaración vigente y el borrador, con un elemento por PI, y quién puede editar | US-47, US-48 y US-54 | BR-MEJORA-NN (propuesta) y BR-ACCESO-07 | spec 005 |
 | 15 | PUT | `/api/cargas/{carga_id}/mejora/borrador` | Sí | 200 | Guarda el borrador de la causa y la acción de cada PI, con una sola versión por carga | US-47, US-48 y US-53 | BR-MEJORA-NN (propuesta) y BR-ACCESO-08 | spec 005 |
 | 16 | POST | `/api/cargas/{carga_id}/mejora/declaracion` | Sí | 201 | Declara una versión exacta del borrador, completa en cada PI con calificaciones, y esa declaración alimenta el R-17 | US-47 y US-49 a US-53 | BR-MEJORA-NN (propuesta) y BR-ACCESO-08 | spec 005 |
@@ -613,7 +623,8 @@ Sin cuerpo. Alcance de `puede_leer()`, una sola instantánea de `abet.v_r17_por_
 
 ```jsonc
 // Respuesta 200 recortada para docente.varias@example.invalid, con la 412 de 450002 publicada y el conjunto
-// R-2026-BORRADOR (cambio del 2026-11-21 y, con las cifras de la meta y los conteos de rechazos, del 2026-12-06).
+// R-2026-BORRADOR (cambio del 2026-11-21; con las cifras de la meta y los conteos de rechazos, del 2026-12-06; y con
+// descripcion_pi, del 2026-12-10).
 // El carga_id es de ejemplo y sale siempre de la API.
 // El instrumento de 5.2 y 5.3 se abrevia con «…».
 {
@@ -633,21 +644,24 @@ Sin cuerpo. Alcance de `puede_leer()`, una sola instantánea de `abet.v_r17_por_
       "estudiantes_por_nivel": [1, 1, 5, 4], "logrados": 9, "calificados": 11, "sin_evidencia": 0, "total": 11,
       "pct_sobre_calificados": 81.8, "pct_sobre_total": 81.8, "meta_pct": 80.0, "en_meta": true, "semaforo": "VERDE",
       "hallazgo": "5.1: 81,8 % de alumnos en nivel Satisfactorio o más. Meta 80,0 %.", "tipo_registro": "BUENA_PRACTICA",
-      "alumnos_para_la_meta": 9, "faltan_para_la_meta": 0, "pasa_la_meta_por": 0
+      "alumnos_para_la_meta": 9, "faltan_para_la_meta": 0, "pasa_la_meta_por": 0,
+      "descripcion_pi": "Contribuye al cumplimiento de tareas y metas del equipo"
     },
     {
       "so": 5, "pi": "5.2", "instrumento": "…", "nivel_esperado": 3,
       "estudiantes_por_nivel": [2, 3, 4, 2], "logrados": 6, "calificados": 11, "sin_evidencia": 0, "total": 11,
       "pct_sobre_calificados": 54.5, "pct_sobre_total": 54.5, "meta_pct": 80.0, "en_meta": false, "semaforo": "ROJO",
       "hallazgo": "5.2: 54,5 % de alumnos en nivel Satisfactorio o más. Meta 80,0 %.", "tipo_registro": "OPORTUNIDAD_MEJORA",
-      "alumnos_para_la_meta": 9, "faltan_para_la_meta": 3, "pasa_la_meta_por": 0
+      "alumnos_para_la_meta": 9, "faltan_para_la_meta": 3, "pasa_la_meta_por": 0,
+      "descripcion_pi": "Participa en la planificación y organización del trabajo para el logro de objetivos"
     },
     {
       "so": 5, "pi": "5.3", "instrumento": "…", "nivel_esperado": 3,
       "estudiantes_por_nivel": [0, 1, 4, 6], "logrados": 10, "calificados": 11, "sin_evidencia": 0, "total": 11,
       "pct_sobre_calificados": 90.9, "pct_sobre_total": 90.9, "meta_pct": 80.0, "en_meta": true, "semaforo": "VERDE",
       "hallazgo": "5.3: 90,9 % de alumnos en nivel Satisfactorio o más. Meta 80,0 %.", "tipo_registro": "BUENA_PRACTICA",
-      "alumnos_para_la_meta": 9, "faltan_para_la_meta": 0, "pasa_la_meta_por": 1
+      "alumnos_para_la_meta": 9, "faltan_para_la_meta": 0, "pasa_la_meta_por": 1,
+      "descripcion_pi": "Favorece un entorno colaborativo e inclusivo y ejerce liderazgo compartido cuando corresponde"
     }
   ]
 }
@@ -657,7 +671,7 @@ Con la 410 de 450002 y el export correcto, la misma ruta trae los tres PI en ROJ
 
 Reglas y por qué existen.
 
-- Las claves de cada indicador son las de la ruta 12 (sección 12.2) más `semaforo`, `hallazgo` y `tipo_registro`, y las cifras son las del bloque II y de la tabla K28:Q31 del R-17 de la misma carga. El logro es `round(100 × E, 1)` de su fila, la meta es `round(100 × G, 1)` y el porcentaje sobre el total es `round(100 × Q, 1)`. La ruta lee una sola instantánea.
+- Las claves de cada indicador son las de la ruta 12 (sección 12.2) más `semaforo`, `hallazgo`, `tipo_registro` y, desde el cambio del 2026-12-10, `descripcion_pi`, y las cifras son las del bloque II y de la tabla K28:Q31 del R-17 de la misma carga. El logro es `round(100 × E, 1)` de su fila, la meta es `round(100 × G, 1)` y el porcentaje sobre el total es `round(100 × Q, 1)`. La ruta lee una sola instantánea.
 - `semaforo` lo decide una función pura del Back, junto a la función de la meta de la spec 004 (J-29). Vale SIN_DATO si falta el logro o la meta, VERDE si `en_meta` es verdadero, AMBAR si `corte_rojo_pct` está definido y el logro es mayor o igual que el corte y menor que la meta, y ROJO en los demás casos. Así VERDE coincide con «En la meta» de P6 y ROJO o AMBAR con «El indicador aún no alcanza …» de la hoja del R-17.
 - `tipo_registro` lo decide `tipo_de_registro()`, otra función pura de `abet_carga/resultados.py`, junto a la del semáforo (D-39). VERDE da BUENA_PRACTICA, AMBAR y ROJO dan OPORTUNIDAD_MEJORA y SIN_DATO da nulo, porque un PI sin dato no exige registro (D-40). Un PI que alcanza o supera la meta también lleva su análisis, como pide la secretaría académica de Ingeniería Ambiental con la frase «incluso cuando se supera el valor de referencia, deberíamos hacer el análisis de causas hasta llegar a la BP», que propone cerrar D-36.
 - `hallazgo` es una frase automática del Back, armada con el logro sobre calificados y la meta de la misma fila, con coma decimal y un decimal, como «5.2: 63,6 % de alumnos en nivel Satisfactorio o más. Meta 80,0 %.» (propuesta). Un PI SIN_DATO sin calificaciones trae un hallazgo sin cifras, «5.3: sin calificaciones en esta carga.» (propuesta), y un conjunto sin META_LOGRO o sin NIVEL_ESPERADO definido trae «5.1: el conjunto de reglas no define la meta o el nivel esperado.» (propuesta). El Front copia el hallazgo sin cambios.
@@ -665,6 +679,7 @@ Reglas y por qué existen.
 - Un PI sin ninguna calificación trae `pct_sobre_calificados` nulo, `pct_sobre_total` igual a 0.0, SIN_DATO y `tipo_registro` nulo, nunca ROJO. Con NIVEL_ESPERADO o META_LOGRO sin DEFINIR, cada indicador trae SIN_DATO y la ruta responde 200 y no 500.
 - Cambio del 2026-12-06 (spec 015, J-96). Cada indicador trae además `alumnos_para_la_meta`, `faltan_para_la_meta` y `pasa_la_meta_por`, con los mismos valores que la ruta 12 (sección 12.2 y BR-RESULTADOS-20).
 - Cambio del 2026-12-06 (spec 015, J-95). La cabecera trae `alumnos_rechazados_por_nota` y `filas_rechazadas_por_codigo`, dos enteros por carga y no por PI, contados con `COUNT(DISTINCT fila_origen)` sobre `abet.rechazo_fila` de la carga con efecto RECHAZA_FILA en la misma instantánea. La primera cuenta los motivos NIVEL_FUERA_DE_ESCALA y NIVEL_NO_NUMERICO, cuyas filas tienen un código válido y único y son alumnos que faltan, y la segunda CODIGO_VACIO, CODIGO_INVALIDO y CODIGO_DUPLICADO, que P4 nombra como filas porque una fila vacía entre datos o la segunda aparición de un alumno también las dan (BR-MEJORA-15). Con `export_inventado_410_con_error.xlsx` publicado, la cabecera trae 1 y 0. La cabecera trae solo las once claves del ejemplo.
+- Cambio del 2026-12-10 (spec 021, BR-MEJORA-26). Cada indicador trae además `descripcion_pi`, el texto de `abet.pi.descripcion` del PI en el catálogo de la carrera de la carga, leído en la misma instantánea con el plan de la carga. El código 6.1 tiene un texto en AMB-2026 y otro en IND-2026, así que la 701 de 5643 trae el de Industrial. P4 lo muestra bajo el título de cada PI y lo trata como opcional, porque un Back anterior no lo envía (FR-111 y FR-112 de la spec 021). Cada indicador trae entonces 20 claves.
 - La respuesta no trae `subida_por`, `nombre_archivo`, `sha256` ni ningún código, nombre o correo de estudiante, y los conteos nuevos no traen números de fila.
 
 Errores 401, 403 («La sección no está a su cargo.»), también para una carga que no existe, y 409 con «La carga no está publicada y no tiene semáforo.» (propuesta) para una carga RECHAZADA o REEMPLAZADA. La ruta no tiene cuerpo ni parámetros, así que no responde 422.
@@ -1316,6 +1331,8 @@ Reglas y por qué existen.
 
 > **Contrato del 2026-12-07 (T014 de la spec 016, propuesta pendiente de la aprobación de Jefferson).** Esta sección traslada la ruta 22 y el campo `puede_subir` de la ruta 4 de la spec 016 del Back (`specs/016-r18-y-doble-rol/`, US-129, US-132, US-135 y US-142, con D-72 a D-76 y J-101 a J-113 en su valor provisional) antes de su código. Sus reglas serán BR-R18-01 a BR-R18-07 de `specs/features/r18/r18.spec.md` y BR-ACCESO-17 de `specs/features/acceso/acceso.spec.md`, todas propuestas. Mientras no llegue la plantilla oficial de la carrera (D-72), el R-18 es una propuesta armada desde las cifras del R-17, y cada hoja lo dice. Los ejemplos usan solo datos inventados.
 
+> **Cambio del 2026-12-10 (spec 022 del Back, propuesta).** El R-18 propuesto que describe esta sección se retira. La ruta 22 entrega el R-18 oficial, con las hojas «I_y_II», «III_y_IV», «Resumen por categorías» y «Constancia», el nombre `R018_{codigo}_{periodo}.xlsx` o `R018_{codigo}_{periodo}_PROVISIONAL.xlsx` y los 409 del análisis del curso, y la sección 22.5 fija sus cambios. Este texto queda como antecedente y la sección 22 manda sobre él. Las hojas «Curso», «Por sección», «Acciones de mejora» y «Síntesis por PI» de 19.2 y 20.6 dejan de existir.
+
 ### 19.1 Resumen
 
 | # | Método | Ruta | Sesión | Éxito | Qué hace | Historia | Reglas | Cambio |
@@ -1709,3 +1726,103 @@ Reglas y por qué existen.
 3. La emisión por la coordinación. Las historias C-139 a C-144 de la auditoría quedan diferidas, porque exigirían una función emisora propia con su rastro `generado_por` y una ampliación de los privilegios de `abet_app`.
 4. El envío de correos. El sistema no envía correos. Jefferson envía cada enlace.
 5. El código. Lo construyen las tareas de la spec 018 en el Back y en el Front. Hasta entonces las pruebas del Front usan la API simulada.
+
+## 22. R-18 oficial y análisis del curso (spec 022)
+
+> **Contrato del 2026-12-10 (spec 022 del Back, propuesta pendiente de la aprobación de Jefferson).** Esta sección traslada las rutas 29, 30 y 31 de la spec 022 del Back (`specs/022-r18-oficial/`, US-260 a US-267 y US-279 a US-287, con BR-R18-16 a BR-R18-36 y BR-ACCESO-27 y BR-ACCESO-28 propuestas) y los cambios de la ruta 22 antes de su código, con la sección 22 de su `plan.md` como texto de origen. Los ejemplos usan solo datos inventados (cursos 999001 y 999002).
+
+### 22.1 Resumen
+
+| Ruta | Método y camino | Quién | Respuesta correcta |
+| --- | --- | --- | --- |
+| 29 | `GET /api/r18?periodo=AAAA-C&asignatura=NNNNNN` | COORDINADOR con el curso en su alcance | 200 con el estado del curso y del análisis |
+| 30 | `PUT /api/r18/borrador?periodo=…&asignatura=…` | COORDINADOR que puede escribir el curso | 200 con `{version, actualizado_en}` |
+| 31 | `POST /api/r18/declaracion?periodo=…&asignatura=…` | COORDINADOR que puede escribir el curso | 201 con `{declarada_en, indicadores}` |
+| 22 | `GET /api/resumen-curso/r18.xlsx` | Como en la sección 19 | El R-18 oficial |
+
+Las cuatro rutas responden 401 «La sesión venció. Ingrese otra vez.» sin sesión, y 422 «El periodo no tiene la forma AAAA-C.» o «La asignatura no tiene la forma de un código de 4 o 6 cifras.» con una consulta mal formada (`app/configuracion.py:27-30`). Toda respuesta de error trae solo `detail` (`app/configuracion.py:187-189`).
+
+### 22.2 `GET /api/r18`
+
+Errores en orden. 401, 403 con `SOLO_COORDINACION` al profesor sin llamar a `secciones_visibles`, 422 de la consulta y 409 «Ninguna sección del curso está a su cargo en el periodo.» para un curso ajeno o vacío (J-106).
+
+```json
+{
+  "periodo": "2026-2",
+  "asignatura": "999001",
+  "listo": true,
+  "faltan": 0,
+  "total": 3,
+  "una_seccion": false,
+  "bloqueo": null,
+  "secciones": [
+    {"numero": "901", "listo": true, "motivo": null}
+  ],
+  "indicadores": [
+    {
+      "pi": "1.1", "tipo": "BUENA_PRACTICA", "calificados": 40, "logrados": 30,
+      "logro_pct": 75.0, "meta_pct": 70.0, "semaforo": "VERDE",
+      "secciones": [
+        {"numero": "901", "logro_pct": 75.0, "tipo": "BUENA_PRACTICA", "causa": "…", "accion": "…",
+         "categorias_causa": ["METODOLOGIA"], "categorias_accion": []}
+      ],
+      "conteos": {"OPORTUNIDAD_MEJORA": {"causa": {}, "accion": {}}, "BUENA_PRACTICA": {"causa": {}, "accion": {}}}
+    }
+  ],
+  "categorias": [{"codigo": "CONTENIDO", "nombre": "Contenido", "ayuda": "…"}],
+  "borrador": {"version": 3, "actualizado_en": "2026-12-10T19:32:00Z",
+               "indicadores": [{"pi": "1.1", "tipo": "BUENA_PRACTICA", "causa": "…", "accion": null}]},
+  "declaracion": {"declarada_en": "2026-12-10T20:05:00Z",
+                  "indicadores": [{"pi": "1.1", "tipo": "BUENA_PRACTICA", "causa": "…", "accion": "…"}]},
+  "desactualizada": false,
+  "puede_editar": true,
+  "tope_por_campo": 800
+}
+```
+
+| Clave | Regla |
+| --- | --- |
+| `listo`, `faltan`, `total` | El curso está listo cuando todas sus secciones tienen el R-17 completo de `r17.disponibilidad()` (`abet_carga/r17.py:277-297`) y `bloqueo` es nulo. Con `faltan` mayor que 0, P12 escribe el aviso con la plantilla «Faltan R-17 del curso en el periodo (completos {n} de {m}).», con `{n}` igual a `total` menos `faltan` y `{m}` igual a `total` de la respuesta, nunca un ejemplo fijo |
+| `bloqueo` | Nulo, CURSO_DE_VARIAS_CARRERAS, REGLAS_DISTINTAS o MAS_DE_44_SECCIONES (AD-351). P12 escribe con CURSO_DE_VARIAS_CARRERAS el texto del Back, «El curso tiene cargas de más de una carrera en el periodo, y el sistema no las mezcla en un R-18.» (AD-355), el mismo `detail` del 409 de las rutas 22, 30 y 31 |
+| `secciones[].motivo` | Nulo, SIN_CARGA_PUBLICADA, SUPERA_PLANTILLA o DECLARACION_PENDIENTE. Una sección sin profesor cuenta como SIN_CARGA_PUBLICADA (D-110) |
+| `indicadores` | Solo los PI con calificados en el curso, con el tipo de AD-344. Sin plan de acción (AD-352) |
+| `indicadores[].secciones` | Lo declarado en la declaración vigente del R-17 de cada sección, con sus categorías, para la ayuda (J-173) |
+| `categorias` | El catálogo de la ruta 14. El Front lo tolera ausente |
+| `borrador` | Nulo sin borrador o en un curso de una sección. Cada indicador trae su `tipo`, el que guardó la ruta 30 (FR-146), igual que el borrador del 409 de versión |
+| `declaracion` | Nula sin declaración. En un curso de una sección es la declaración vigente del R-17. Nunca trae nombre ni correo |
+| `desactualizada` | Resultado de la función de vigencia de AD-341, falso sin declaración |
+| `puede_editar` | Verdadero solo con `puede_analizar_curso()` (AD-343), con varias secciones, con `listo` verdadero y sin bloqueo |
+
+### 22.3 `PUT /api/r18/borrador`
+
+Cuerpo `{"version": 3, "indicadores": [{"pi": "1.1", "tipo": "BUENA_PRACTICA", "causa": "…", "accion": "…"}]}`, con `version` 0 para el primer guardado (FR-148) y nunca nula. Cada indicador trae su `tipo`, el `tipo` de la ruta 29 para ese PI, que la pantalla copia sin calcularlo, y el Back rechaza con 422 uno distinto («El tipo de registro de cada indicador lo fija su semáforo.»).
+
+Errores en orden.
+
+1. 401.
+2. 403 con `SOLO_COORDINACION` si la cuenta no es COORDINADOR.
+3. 422 de la consulta.
+4. 403 «El curso no está a su cargo.». La transacción que escribe lo repite, así que una cuenta que pierde la coordinación del curso mientras llega el cuerpo recibe el mismo 403 y no se guarda nada (enmienda del 2026-12-11).
+5. 422 del cuerpo, «El cuerpo trae claves que esta ruta no admite.» (`mejora.py:61`), también ante `categorias_*` o `carga_id`, «Cada indicador va una sola vez en el cuerpo.» (`:62`) y «La petición no tiene la forma esperada.».
+6. 409 «El curso tiene una sola sección y toma el análisis del R-17 de esa sección.».
+7. 409 «Faltan R-17 del curso en el periodo (completos {n} de {m}). El R-18 se arma cuando todos están completos.», con las cifras de ese curso. En los `.feature` aparece con «completos 2 de 3», «0 de 3», «0 de 1» y «1 de 2».
+8. 409 «Las secciones del curso usan reglas distintas de meta o de nivel esperado. El R-18 espera a que todas usen las mismas.».
+9. 409 «El curso tiene cargas de más de una carrera en el periodo, y el sistema no las mezcla en un R-18.».
+10. 422 del contenido, «El indicador 3.1 no pertenece a este curso.», «El indicador 2.1 no lleva registro porque su semáforo no tiene dato.», «El tipo de registro de cada indicador lo fija su semáforo.» (`:71`) y los textos de tope, de caracteres de control y de códigos (`:72-75`).
+11. 409 de versión, «Otra pestaña guardó un texto más reciente.» (`:64`), con el borrador vigente.
+
+La línea de registro de un rechazo es `evento=borrador_r18_rechazado`, como `mejora.py:520`.
+
+### 22.4 `POST /api/r18/declaracion`
+
+Cuerpo `{"version": 3}`. Los errores siguen el orden de 22.3 con cuatro cambios. El primero es que el 409 de versión va entre los dos 422 de «Complete la causa y la acción de cada indicador.», como en la ruta 16 (`app/rutas/mejora.py:565-572` del Back): un borrador que no existe da 422, una versión vieja da 409 y un borrador con campos en blanco da 422 (enmienda del 2026-12-11, plan.md 22.4 de la spec 022; el orden de 22.3, con el 422 del contenido antes del 409, vale para la ruta 30). El segundo es que el 422 de contenido suma «Complete la causa y la acción de cada indicador.» (`mejora.py:68`), y el tercero es que el 409 de versión es «El borrador cambió después de este guardado…» (`:65`). El cuarto es el 422 «El análisis del PI {pi} no cabe en su renglón del R-18, porque cada salto de línea ocupa un renglón. Acorte su causa o su acción.», que sigue al 422 de los campos en blanco cuando el renglón de un PI en los cuadros A y B pasa de 409 puntos, con el rótulo incluido y la misma medida que escribe el libro, como el 422 NO_CABE de la ruta 16 (enmienda del 2026-12-11, revisión del PR #129 del Back). `{pi}` es el primer PI que no cabe en el orden del plan, y no se guarda nada. La foto se toma con el borrador bloqueado (AD-342) y la respuesta es 201 con `{declarada_en, indicadores}`. La línea de registro de un rechazo es `evento=declaracion_r18_rechazada`, como `mejora.py:595`.
+
+### 22.5 Cambios de `GET /api/resumen-curso/r18.xlsx`
+
+Errores en orden. 401, 403, 422 del periodo, 422 de la asignatura, 409 «Ninguna sección del curso está a su cargo en el periodo.», 409 de varias carreras, 409 de reglas distintas, 409 de R-17 pendientes, 409 «Falta declarar el análisis del curso. Declárelo en la página del R-18 antes de descargar.» y 409 «El análisis del curso quedó desactualizado. Declárelo de nuevo antes de descargar el R-18.». Un curso de más de 44 secciones responde 422 «El curso tiene 45 secciones y el R-18 admite hasta 44.», y uno de más de seis PI 422 «El curso mide 7 PI y el R-18 admite hasta 6.».
+
+El 200 trae `R018_{codigo}_{periodo}.xlsx` o `R018_{codigo}_{periodo}_PROVISIONAL.xlsx`, con `Cache-Control: no-store` y `X-Content-Type-Options: nosniff`. La línea `evento=descarga_r18` suma `analisis=curso` o `analisis=seccion` y conserva las claves de BR-R18-01.
+
+### 22.6 Lo que esta sección no cubre
+
+La entrada a P12 desde P7, un registro `declaracion_r18` aparte (C-287) y la clasificación del análisis del curso quedan para después (cambio de diseño 13). C-295 queda refutada.

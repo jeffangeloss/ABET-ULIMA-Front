@@ -1,12 +1,15 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Mensaje } from "./Mensaje";
 import { boton, botonSecundario, campo, tarjeta } from "./estilos";
 import { declarar, ErrorApi, guardarBorrador } from "../servicios/api";
+import { alumnosSinEvidencia, fraseDeAlumnos } from "../servicios/meta";
 import { horaCorta, horaDeLima } from "../servicios/formato";
 import {
   ayudaDelTope,
+  cifrasDeLaFila,
   contarCaracteres,
   enOrdenDelCatalogo,
+  estadoDelPi,
   MSG_GUARDANDO,
   MSG_NO_GUARDO,
   MSG_SIN_CLASIFICACION,
@@ -15,6 +18,7 @@ import {
   NOTA_DATOS,
   NOTA_RECUADROS,
   ROTULOS,
+  ROTULOS_DE_CIFRAS,
   SIN_CLASIFICAR,
   SIN_DECLARAR_COORDINADOR,
   textoDeLoQueFalta,
@@ -101,14 +105,42 @@ function textosDelBorrador(datos: IndicadoresCarga, borrador: Borrador, categori
 const excede = (textos: Textos, tope: number) =>
   Object.values(textos).some((t) => contarCaracteres(t.causa) > tope || contarCaracteres(t.accion) > tope);
 
-function Encabezado({ indicador, tipo, propuesta }: { indicador: IndicadorDeCarga; tipo: string | null; propuesta: boolean }) {
+function InicioDelPi({ indicador, tipo, propuesta, provisional }: {
+  indicador: IndicadorDeCarga;
+  tipo: string | null;
+  propuesta: boolean;
+  provisional: boolean;
+}) {
+  const cifras = cifrasDeLaFila(indicador);
+  const valores = [...cifras.niveles, cifras.alumnos, cifras.estado];
+  const descripcion = indicador.descripcion_pi?.trim();
+  const medido = indicador.semaforo !== "SIN_DATO";
+  const faltaron = medido ? fraseDeAlumnos(indicador) : null;
+  const sinEvidencia = medido ? alumnosSinEvidencia(indicador.sin_evidencia) : null;
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <h3 className="font-titulo text-base font-semibold text-tinta">{tipo ? `${indicador.pi} · ${tipo}` : indicador.pi}</h3>
-      {propuesta && (
-        <span className="rounded-sm border border-borde-campo bg-pendiente-fondo px-2 py-0.5 text-xs font-medium text-tinta">Propuesta</span>
-      )}
-    </div>
+    <>
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 className="font-titulo text-base font-semibold text-tinta">{tipo ? `${indicador.pi} · ${tipo}` : indicador.pi}</h3>
+        {propuesta && (
+          <span className="rounded-sm border border-borde-campo bg-pendiente-fondo px-2 py-0.5 text-xs font-medium text-tinta">Propuesta</span>
+        )}
+      </div>
+      {descripcion && <p className="mt-1 wrap-anywhere text-sm text-tinta">{descripcion}</p>}
+      <p className="mt-1 text-sm text-tinta-suave">{indicador.hallazgo}</p>
+      <div className="my-3 border-y border-linea py-2 text-sm text-tinta">
+        {provisional && <p className="mb-2 text-tinta-suave">Resultados provisionales.</p>}
+        <dl className="grid grid-cols-4 gap-2">
+          {[...ROTULOS_DE_CIFRAS, "Estado"].map((rotulo, k) => (
+            <div key={rotulo} className={k >= 4 ? "col-span-4" : undefined}>
+              <dt className="text-tinta-suave">{rotulo}</dt>
+              <dd className="font-medium">{valores[k]}</dd>
+            </div>
+          ))}
+        </dl>
+        {faltaron && <p className="mt-2 font-medium">{faltaron}</p>}
+        {sinEvidencia && <p className="mt-1 text-tinta-suave">{sinEvidencia}</p>}
+      </div>
+    </>
   );
 }
 
@@ -241,17 +273,18 @@ function BloqueDeLectura({
   indicador,
   declaracion,
   catalogo,
+  provisional,
 }: {
   indicador: IndicadorDeCarga;
   declaracion: Declaracion;
+  provisional: boolean;
   catalogo: Categoria[] | undefined;
 }) {
   const registro = declaracion.indicadores.find((r) => r.pi === indicador.pi);
   const rotulos = registro ? ROTULOS[registro.tipo] : null;
   return (
     <div data-pi={indicador.pi} className={`my-3 ${tarjeta}`}>
-      <Encabezado indicador={indicador} tipo={rotulos?.tipo ?? null} propuesta={registro !== undefined} />
-      <p className="mt-1 text-sm text-tinta-suave">{indicador.hallazgo}</p>
+      <InicioDelPi indicador={indicador} tipo={rotulos?.tipo ?? null} propuesta={registro !== undefined} provisional={provisional} />
       <CategoriasDeclaradas registro={registro} catalogo={catalogo} />
       {registro && rotulos && (
         <dl className="mt-3 space-y-2 text-sm text-tinta [&>dt]:font-medium [&>dt]:text-tinta-suave">
@@ -300,6 +333,7 @@ function Campo({
       />
       <p id={`${id}-cuenta`} className={`mt-1 text-xs ${demasiado ? "font-semibold text-error-texto" : "text-tinta-suave"}`}>
         {cuenta} de {tope} caracteres
+        {demasiado && <span className="block">{msgTope(tope)}</span>}
       </p>
     </div>
   );
@@ -324,7 +358,7 @@ export function AnalisisPorIndicador(props: Props) {
           <>
             <p className="text-sm text-tinta-suave">Declarado el {horaDeLima(mejora.declaracion.declarada_en)}</p>
             {datos.indicadores.map((i) => (
-              <BloqueDeLectura key={i.pi} indicador={i} declaracion={mejora.declaracion!} catalogo={mejora.categorias} />
+              <BloqueDeLectura key={i.pi} indicador={i} declaracion={mejora.declaracion!} catalogo={mejora.categorias} provisional={datos.provisional} />
             ))}
           </>
         )}
@@ -336,6 +370,8 @@ export function AnalisisPorIndicador(props: Props) {
 
 function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendiente, descartaAlSalir, alDeclarar, alVerCarga }: Props) {
   const base = useId();
+  const [piElegido, setPiElegido] = useState(datos.indicadores[0]?.pi);
+  const pestañas = datos.indicadores.length > 1;
   const [textos, setTextos] = useState<Textos>(() => textosIniciales(datos, mejora, textosTraidos));
   const [guardado, setGuardadoCrudo] = useState<Guardado>({ tipo: "nada" });
   // El error o el rechazo del último guardado sigue en pantalla mientras sale el siguiente, para que quitarlo no desplace las
@@ -407,10 +443,7 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
     limpiarTemporizador();
     if (enVueloRef.current || detenidoRef.current) return false;
     const t = textosRef.current;
-    if (excede(t, tope)) {
-      setGuardado({ tipo: "rechazo", detalle: msgTope(tope) });
-      return false;
-    }
+    if (excede(t, tope)) return false;
     const cuerpo = armar(t);
     const clave = JSON.stringify(cuerpo.indicadores);
     if (clave === rechazadoRef.current) return false;
@@ -480,6 +513,34 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
 
   function salir() {
     if (sucioRef.current) void guardar();
+  }
+
+  function elegirPi(pi: string) {
+    if (pi === piElegido) return;
+    setPiElegido(pi);
+    if (!sucioRef.current) return;
+    const enVuelo = enVueloRef.current;
+    if (enVuelo) {
+      void enVuelo.then((bien) => {
+        if (bien && sucioRef.current && !descartaRef.current?.()) void guardar();
+      });
+    } else {
+      void guardar();
+    }
+  }
+
+  function moverFoco(evento: KeyboardEvent<HTMLButtonElement>, indice: number) {
+    const cantidad = datos.indicadores.length;
+    let siguiente: number;
+    switch (evento.key) {
+      case "ArrowLeft": siguiente = (indice + cantidad - 1) % cantidad; break;
+      case "ArrowRight": siguiente = (indice + 1) % cantidad; break;
+      case "Home": siguiente = 0; break;
+      case "End": siguiente = cantidad - 1; break;
+      default: return;
+    }
+    evento.preventDefault();
+    document.getElementById(`${base}-tab-${datos.indicadores[siguiente].pi}`)?.focus();
   }
 
   // El texto traído de la carga reemplazada se guarda en esta carga sin esperar a que la persona escriba.
@@ -560,7 +621,8 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
     }
   }
 
-  const completo = registros.every((i) => textos[i.pi].causa.trim() !== "" && textos[i.pi].accion.trim() !== "");
+  const estados = new Map(datos.indicadores.map((i) => [i.pi, estadoDelPi(i.tipo_registro, textos[i.pi], tope, clasifica)]));
+  const completo = registros.every((i) => estados.get(i.pi) === "Completo");
   // Spec 017, FR-046. Con el catálogo, declarar exige al menos una categoría en la causa y en la acción de cada PI con registro.
   const porClasificar = clasifica
     ? registros.flatMap((i) => [
@@ -618,12 +680,51 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
       {declaracion && <p className="my-2 text-sm font-medium text-tinta">Declarado el {horaDeLima(declaracion.declarada_en)}</p>}
       {declaracionSinClasificar && <Mensaje tipo="aviso">{MSG_SIN_CLASIFICACION}</Mensaje>}
       {declaracion && sinDeclarar && !declarando && <Mensaje tipo="aviso">{MSG_SIN_DECLARAR}</Mensaje>}
+      {pestañas && (
+        <div role="tablist" aria-label="Indicadores de Desempeño (PI) del análisis" className="mt-3 flex flex-wrap gap-2">
+          {datos.indicadores.map(({ pi }, indice) => {
+            const elegida = pi === piElegido;
+            return (
+              <button
+                key={pi}
+                id={`${base}-tab-${pi}`}
+                type="button"
+                role="tab"
+                aria-selected={elegida}
+                aria-labelledby={`${base}-pi-${pi} ${base}-estado-${pi}`}
+                aria-controls={`${base}-panel-${pi}`}
+                tabIndex={elegida ? 0 : -1}
+                className={`inline-flex min-h-11 items-center gap-2 rounded border border-borde-campo px-2 text-sm text-tinta
+                  focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco
+                  ${elegida ? "bg-superficie underline decoration-2 underline-offset-4" : "hover:bg-superficie"}`}
+                onClick={(evento) => {
+                  elegirPi(pi);
+                  evento.currentTarget.focus();
+                }}
+                onFocus={() => elegirPi(pi)}
+                onKeyDown={(evento) => moverFoco(evento, indice)}
+              >
+                <span id={`${base}-pi-${pi}`} className="font-semibold">{pi}</span>
+                <span id={`${base}-estado-${pi}`} className="w-18 text-left">{estados.get(pi)}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
       {datos.indicadores.map((i) => {
         const rotulos = i.tipo_registro ? ROTULOS[i.tipo_registro] : null;
         return (
-          <div key={i.pi} data-pi={i.pi} className={`my-3 ${tarjeta}`}>
-            <Encabezado indicador={i} tipo={rotulos?.tipo ?? null} propuesta={declarados.has(i.pi)} />
-            <p className="mt-1 text-sm text-tinta-suave">{i.hallazgo}</p>
+          <div
+            key={i.pi}
+            data-pi={i.pi}
+            id={pestañas ? `${base}-panel-${i.pi}` : undefined}
+            role={pestañas ? "tabpanel" : undefined}
+            aria-labelledby={pestañas ? `${base}-pi-${i.pi}` : undefined}
+            hidden={pestañas && i.pi !== piElegido}
+            tabIndex={pestañas ? 0 : undefined}
+            className={`my-3 ${tarjeta} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco`}
+          >
+            <InicioDelPi indicador={i} tipo={rotulos?.tipo ?? null} propuesta={declarados.has(i.pi)} provisional={datos.provisional} />
             <CategoriasDeclaradas registro={declaracion?.indicadores.find((r) => r.pi === i.pi)} catalogo={clasifica ? catalogo : undefined} />
             {rotulos && (
               <>
@@ -676,7 +777,7 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
       <button
         type="button"
         className={boton}
-        disabled={!completo || porClasificar.length > 0 || excede(textos, tope) || declarando}
+        disabled={!completo || declarando}
         aria-describedby={porClasificar.length > 0 ? `${base}-falta` : undefined}
         onClick={() => void guardarDeclaracion()}
       >

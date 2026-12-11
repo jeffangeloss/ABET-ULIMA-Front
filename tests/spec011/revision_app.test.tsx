@@ -57,7 +57,7 @@ describe("revisión · sesión y StrictMode", () => {
     // Con «Salir» pendiente, un 401 abre el ingreso y la persona vuelve a ingresar.
     soltar401(json(401, VENCIDA));
     await screen.findByRole("heading", { level: 1, name: "Ingreso" });
-    await u.type(screen.getByLabelText("Correo"), usuarioProfesor.correo);
+    await u.type(screen.getByLabelText("Correo institucional"), usuarioProfesor.correo);
     await u.type(screen.getByLabelText("Contraseña"), "clave-de-prueba");
     await u.click(screen.getByRole("button", { name: "Ingresar" }));
     // El ingreso espera al cierre: su POST sale después, y sus cookies quedan al final.
@@ -87,7 +87,7 @@ describe("revisión · sesión y StrictMode", () => {
         <App />
       </StrictMode>,
     );
-    await u.type(await screen.findByLabelText("Correo"), usuarioProfesor.correo);
+    await u.type(await screen.findByLabelText("Correo institucional"), usuarioProfesor.correo);
     await u.type(screen.getByLabelText("Contraseña"), "clave-de-prueba");
     await u.click(screen.getByRole("button", { name: "Ingresar" }));
     const boton = screen.getByRole("button", { name: "Ingresando" });
