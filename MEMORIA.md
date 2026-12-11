@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-11
-- **Rama de trabajo**: `chore/version-0.14.0`, en la copia `wt/front-casilla-vacia`, desde `develop` 3fa6eff (la spec 023, PR #110)
-- **Versión publicada**: 0.13.0, con el tag `v0.13.0` en `main` (6f0d41a, PR #125) y en Production desde el 2026-12-11 13:33; antes la 0.12.4 (584e024, PR #123). El Back está en 0.12.0 (8abf3ac, PR #139), en Production desde las 13:32.
-- **Último cambio**: la versión 0.14.0 con la spec 023 (entrada del 2026-12-11 14:14). Antes: el PR #110 de la spec 023 en `develop` (3fa6eff) y el humo de la 023 entra a P3 con el ayudante `abrirSubirExport` de `e2e/comun.ts` (entrada del 2026-12-11 14:09). Antes: `origin/develop` c2889dd fusionado en la rama de la 023 (entrada del 2026-12-11 14:03). Antes: la guía del profesor de Ambiental dice «puede dejar fuera», como la línea de P3 (entrada del 2026-12-11 13:06). Antes: `origin/develop` ca6bb9e fusionado en la rama de la 023 (entrada de las 12:31) y el humo T464 de la celda de PI vacía, que pasa contra la API local de la 023 (entrada de las 12:22), y la revisión de OpenCode del Front de la 023 (T433) con sus dos arreglos de documentación (entrada de las 11:54).
-- **En curso**: este PR de la versión 0.14.0 con la spec 023. Va a `main` después del Back 0.13.0, que espera el check `pruebas` de su PR #128.
-- **Siguiente paso**: el merge de este PR en `develop`; después, el Back 0.13.0 en `main`, el PR de `develop` a `main` de esta versión y Production con `publicar_produccion_reintento.sh`, porque Vercel no tiene cupo («Deployment rate limited — retry in 24 hours»).
+- **Rama de trabajo**: `docs/023-produccion`, en la copia `wt/front-casilla-vacia`, desde `develop` 5724889 (la versión 0.14.0, PR #128)
+- **Versión publicada**: 0.14.0, con el tag `v0.14.0` en `main` (73d4ec5, PR #129) y en Production desde el 2026-12-11 15:55; antes la 0.13.0 (6f0d41a, PR #125). El Back está en 0.13.0 (46530be, PR #142), en Production desde las 15:41.
+- **Último cambio**: la spec 023 en Production (entrada del 2026-12-11 16:11). Antes: la versión 0.14.0 con la spec 023 (entrada del 2026-12-11 14:14). Antes: el PR #110 de la spec 023 en `develop` (3fa6eff) y el humo de la 023 entra a P3 con el ayudante `abrirSubirExport` de `e2e/comun.ts` (entrada del 2026-12-11 14:09). Antes: `origin/develop` c2889dd fusionado en la rama de la 023 (entrada del 2026-12-11 14:03). Antes: la guía del profesor de Ambiental dice «puede dejar fuera», como la línea de P3 (entrada del 2026-12-11 13:06). Antes: `origin/develop` ca6bb9e fusionado en la rama de la 023 (entrada de las 12:31) y el humo T464 de la celda de PI vacía, que pasa contra la API local de la 023 (entrada de las 12:22), y la revisión de OpenCode del Front de la 023 (T433) con sus dos arreglos de documentación (entrada de las 11:54).
+- **En curso**: este PR de documentación, que cierra la spec 023 en el Front.
+- **Siguiente paso**: el merge de este PR. De la 023 no queda nada abierto, y su informe de cierre (T466) está en `specs/023-notas-completas/audit.md` del Back, con el PR #144.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.12.0, con el tag `v0.12.0` en `main`, 8abf3ac, PR #139).
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.13.0, con el tag `v0.13.0` en `main`, 46530be, PR #142).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 16:11 (Lima) · docs/023-produccion · La spec 023 en Production, con el Front 0.14.0 y el Back 0.13.0
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 023.
+- Qué cambió: solo este registro. La 0.14.0 entró a `main` con el PR #129 (73d4ec5, tag `v0.14.0` a las 15:41) y quedó en Production a las 15:55, después del Back 0.13.0, que llegó a las 15:41. Git no desplegó `main`, así que `herramientas_neon/publicar_produccion_reintento.sh` la pidió por la API desde las 15:43 hasta que Vercel la aceptó a las 15:55:23.
+- Por qué: la publicación de la spec 023 y su cierre T466, cuyo informe está en `specs/023-notas-completas/audit.md` del Back.
+- Lo que debe hacer, cómo se probó: `herramientas_neon/comprobar_produccion_sin_claves.sh` con «Algunas filas traen una celda de PI sin nivel» terminó a las 15:57 sin faltas. El alias de Production sirve 73d4ec5 y el JS publicado trae el consejo de NIVEL_VACIO. La CI `pruebas` del PR #129 dio 109 archivos, 1458 aprobadas y 1 `todo`.
+- Lo que no debe hacer, cómo se probó: entre las 15:41 y las 15:55 Production tuvo el Back 0.13.0 con el Front 0.13.0, que no trae el consejo de NIVEL_VACIO. Una consulta de solo lectura de las 15:59 da 0 cargas desde las 14:48 y 0 rechazos NIVEL_VACIO en las dos ramas de Neon, así que nadie vio ese rechazo sin su consejo.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y su PR. El informe de cierre va en el PR #144 del Back.
+- Pendiente y siguiente paso: nada de la 023.
 
 ### 2026-12-11 14:14 (Lima) · chore/version-0.14.0 · La versión 0.14.0 con la spec 023
 - Quién: Claude Code (Opus 5.5), sin subagentes.
