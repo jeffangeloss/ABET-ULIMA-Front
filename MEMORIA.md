@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-11
-- **Rama de trabajo**: `feat/022-r18-oficial`, en la copia `wt/front-022`, con `origin/develop` 1f46bf3 (la 0.12.4, la caja del PI de P9 y P10, PR #121) fusionado el 2026-12-11 a las 11:31; antes, 877f968 (la 0.12.2 y la 0.12.3) a las 11:13
-- **Versión publicada**: 0.12.3, con el tag `v0.12.3` en `main` (2d236d2, PR #120), que publicó la sesión del nombre y el ícono; antes la 0.12.2 (b1cec8e, PR #118) y la 0.12.1 (b9f240f, PR #115). La 0.12.4 está en `develop` (PR #121) y su sesión la lleva a `main`. El Back sigue en 0.11.1 (133c558, PR #131).
-- **Último cambio**: `origin/develop` con la 0.12.4 fusionado en la rama de la 022 (entrada del 2026-12-11 11:31). Antes: `origin/develop` con la 0.12.2 y la 0.12.3 (entrada de las 11:13). Antes: el humo del R-18 ingresa con la P1 nueva y revisa las filas «Curso» del libro (entrada de las 11:10).
-- **En curso**: la spec 022 (R-18 oficial) con la enmienda del 2026-12-11 que clasifica la causa y la acción del curso (K6 de `notas_spec022/categorias_del_curso.md`), en el PR #122; el Back va en el PR #137 (migración V1_19_1 y rutas 29 a 31 con categorías, K1 a K5).
-- **Siguiente paso**: el merge del PR #122 a `develop` con `pruebas` en verde; salida a Production como Front 0.13.0 con el Back 0.12.0 (K7), después de la 0.12.4.
+- **Rama de trabajo**: `chore/version-0.13.0`, en la copia `wt/front-022`, desde `develop` bac711d (P12 de la spec 022, PR #122)
+- **Versión publicada**: 0.12.4, con el tag `v0.12.4` en `main` (584e024, PR #123), que publicó la sesión de las cajas del PI; antes la 0.12.3 (2d236d2, PR #120). El Back sigue en 0.11.1 (133c558, PR #131).
+- **Último cambio**: la versión 0.13.0 con P12 «R-18 del curso» de la spec 022 (entrada del 2026-12-11 11:36). Antes: P12 entra a `develop` con el PR #122 (bac711d). Antes: `origin/develop` con la 0.12.4 fusionado en la rama de la 022 (entrada de las 11:31).
+- **En curso**: la salida de la spec 022 a Production. El Back 0.12.0 (PR #137 con la migración V1_19_1 y las rutas 29 a 31 con categorías) sale primero, con V1_19 y V1_19_1 en la principal de Neon (T370), porque P12 llama a las rutas 29 a 31.
+- **Siguiente paso**: el merge de este PR a `develop`; el PR de `develop` a `main` y el tag `v0.13.0` solo después de que el Back 0.12.0 esté en Production; después, T373 (humo de solo lectura en Production). La spec 023 entra a `develop` cuando la 0.13.0 esté en `main`.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.11.1, con el tag `v0.11.1` en `main`, 133c558, PR #131).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 11:36 (Lima) · chore/version-0.13.0 · Versión 0.13.0 con P12 «R-18 del curso» (spec 022)
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso.
+- Qué cambió: `VERSION` pasa de 0.12.4 a 0.13.0 y `CHANGELOG.md` suma la 0.13.0, con P12 «R-18 del curso» en «Agregado», el botón de P8 que deja el R-18 propuesto en «Cambiado» y los dos defectos del guardado de P4 que estaban en Production en «Corregido» (H1 y H3 de la revisión de Copilot de la 022, de33c03).
+- Por qué: K7 de `notas_spec022/categorias_del_curso.md`, con la 0.12.x ya usada por la otra sesión. Es versión menor porque suma una pantalla.
+- Lo que debe hacer, cómo se probó: el check `pruebas` de este PR; antes, sobre la fusión del PR #122, `npx tsc --noEmit` limpio y `npx vitest run` con 108 archivos, 1444 aprobadas y 1 pendiente.
+- Lo que no debe hacer, cómo se probó: `git diff origin/develop` toca solo `VERSION`, `CHANGELOG.md` y este archivo; en `main` (584e024) `src/componentes/BotonDelR18.tsx` tiene el texto «Descargar el R-18 del curso (propuesta)» que el «Cambiado» cita.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, el CHANGELOG y el PR de la versión.
+- Pendiente y siguiente paso: el PR de `develop` a `main` espera al Back 0.12.0 en Production.
 
 ### 2026-12-11 11:31 (Lima) · feat/022-r18-oficial · develop con la 0.12.4 fusionado en la rama de la 022
 - Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso.
