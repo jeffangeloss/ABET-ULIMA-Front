@@ -13,12 +13,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-11
-- **Rama de trabajo**: `fix/titulo-abet-ulima`, desde `develop` e9c4590 (PR #116), en la copia `wt/front-titulo-abet`
-- **Rama anterior**: `chore/main-0.12.1-a-develop`, que trajo `main` b9f240f (PR #115) a `develop` con el PR #116
-- **Versión publicada**: 0.12.1, con el tag `v0.12.1` en `main` (b9f240f, PR #115), en Production desde el 2026-12-11 a las 10:31 (Lima), con el Back 0.11.1 (133c558, PR #131) en Production desde las 09:45. La 0.12.0 (f11f4ca, PR #113) estuvo en Production desde las 09:44.
-- **Último cambio**: el nombre del sistema sin «carga del R-17» en la cabecera y la pestaña, con la versión 0.12.2 (J-183, entrada del 2026-12-11 10:58). Antes: la versión 0.12.1 de `main` en `develop` (entrada del 2026-12-11 10:32).
-- **En curso**: P12 de la spec 022 (`feat/022-r18-oficial`), en otra sesión, que entra a `develop` después de este PR; en el Back, el PR #134 con la enmienda J-182 y AD-327 de la spec 021.
-- **Siguiente paso**: el merge de este PR a `develop` con `pruebas` en verde, la 0.12.2 a `main` con el tag `v0.12.2` y su comprobación en Production; después, P12 de la spec 022 y su versión.
+- **Rama de trabajo**: `fix/icono-abet-pestana`, desde `develop` 09f5ed8 (PR #117), en la copia `wt/front-icono-abet`
+- **Rama anterior**: `fix/titulo-abet-ulima`, con J-183 y la versión 0.12.2 (PR #117 a `develop` y PR #118 a `main`)
+- **Versión publicada**: 0.12.2, con el tag `v0.12.2` en `main` (b1cec8e, PR #118), que publicó la sesión del título; antes la 0.12.1 (b9f240f, PR #115).
+- **Último cambio**: el ícono de la pestaña de barras con la meta, con la versión 0.12.3 (J-184, entrada del 2026-12-11 11:05). Antes: el nombre del sistema sin «carga del R-17» en la cabecera y la pestaña, con la 0.12.2 (J-183, entrada del 2026-12-11 10:58).
+- **En curso**: P12 de la spec 022 (`feat/022-r18-oficial`), en otra sesión; en el Back, el PR #135 con la enmienda J-183 y, después, el de la enmienda J-184 de la spec 014 (`docs/014-j184-icono-pestana`).
+- **Siguiente paso**: el merge de este PR a `develop` con `pruebas` en verde, la 0.12.3 a `main` con el tag `v0.12.3` y su comprobación en Production; después, P12 de la spec 022 y su versión.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.11.1, con el tag `v0.11.1` en `main`, 133c558, PR #131).
 
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 11:05 (Lima) · fix/icono-abet-pestana · El ícono de la pestaña de barras con la meta, versión 0.12.3 (J-184)
+- Quién: Claude Code (Opus 5.5), en la sesión de Jefferson del 2026-12-11, sin subagentes.
+- Qué cambió: `public/icono-abet.svg` (381 bytes, cuadrícula de 16) es un cuadrado `institucional` con tres barras blancas que suben y la línea de la meta en `tinta`, que la tercera barra cruza y a la que la segunda no llega; `index.html` lo enlaza con `<link rel="icon" type="image/svg+xml" href="/icono-abet.svg" />`. `tests/spec014/identidad_visual.test.tsx` suma la prueba del escenario «La pestaña muestra el ícono de barras con la meta servido desde el mismo origen» y la función `faltasDelIcono`, que lee los colores de los tokens. `design-system/abet-ulima/MASTER.md` suma la sección «Cambio del 2026-12-11, el ícono de la pestaña» y una regla a «Lo que no se hace»; `VERSION` pasa a 0.12.3 y el CHANGELOG suma [0.12.3].
+- Por qué: pedido de Jefferson del 2026-12-11, con una captura de la pestaña con el globo genérico: «qué logo sería bueno para el sistema? y qué título?». De tres opciones dibujadas (la estrella, barras con la meta y un monograma «A») eligió la segunda: «aplica la opción 2». Enmienda J-184 de la spec 014 del Back (FR-015 y T030), en la rama `docs/014-j184-icono-pestana` del Back. Revisión con `ui-con-nombre` y `ui-ux-pro-max`: las búsquedas «favicon page title browser tab» y «unique page title» del dominio `ux` no dieron una guía de íconos ni de títulos, así que el ícono sigue las reglas del MASTER.md.
+- Lo que debe hacer, cómo se probó: `npm run build` bien, con `dist/index.html` que enlaza el ícono y `dist/icono-abet.svg`; `npx vitest run`, 93 archivos con 1200 aprobadas y 1 pendiente, una más que antes por la prueba nueva. Con `npx vite preview` en el puerto 5241 y el navegador integrado, la página tiene un solo `link` de ícono, `/icono-abet.svg` responde 200 con `image/svg+xml` y a 16 px se ve el cuadrado naranja con las barras y la línea.
+- Lo que no debe hacer, cómo se probó: la prueba simula cinco fallas y cada una se detecta (la segunda barra en la meta, la tercera sin cruzarla, el cuadrado en `marca`, una forma que no es un rectángulo y un `<script>`); `index.html` no enlaza otro ícono, PNG ni ICO, y el ícono no trae `href`, `url(` ni el naranja #FF5117. La prueba de recursos de terceros de la spec 008 sigue en verde.
+- Correcciones: el MASTER.md decía 3,33 a 1 para la tinta sobre `institucional`; el cálculo da 3,32 y quedó así.
+- Cómo se reporta: este registro, el CHANGELOG [0.12.3] y el PR a `develop`, y después el PR de `develop` a `main` con el tag `v0.12.3`.
+- Pendiente y siguiente paso: el merge a `develop` con `pruebas` en verde, la 0.12.3 a `main` y su comprobación en Production; en el Back, el PR de la enmienda J-184 después del #135. No se vio la pestaña en Production.
 
 ### 2026-12-11 10:58 (Lima) · fix/titulo-abet-ulima · El nombre del sistema sin «carga del R-17» en la cabecera y la pestaña, versión 0.12.2 (J-183)
 - Quién: Claude Code (Opus 5.5), en la sesión de Jefferson del 2026-12-11, sin subagentes.
