@@ -14,7 +14,9 @@ import {
 import { leerTokensDeColor, razonDeContraste } from "../../src/servicios/contraste";
 import { json, simularApi } from "../ayudas";
 import indexCss from "../../src/index.css?raw";
+import indexHtml from "../../index.html?raw";
 import logoSvg from "../../public/logo-ulima.svg?raw";
+import iconoSvg from "../../public/icono-abet.svg?raw";
 import paqueteTexto from "../../package.json?raw";
 import {
   constanciaConError,
@@ -283,6 +285,39 @@ describe("US-122 · Tablas y gráficos que conservan su significado", () => {
   });
 });
 
+/**
+ * Lo que no cumple el ícono de la pestaña de FR-015 (J-184), con los colores leídos de los tokens: un cuadrado
+ * institucional de 16 por 16, tres barras de la superficie que suben desde la misma base y la línea de la meta en tinta,
+ * dibujada al final, que la tercera barra cruza y a la que la segunda no llega.
+ */
+function faltasDelIcono(texto: string): string[] {
+  const t = leerTokensDeColor(indexCss);
+  const [institucional, superficie, tinta] = [t.institucional, t.superficie, t.tinta].map((c) => c.toUpperCase());
+  const faltas: string[] = [];
+  if (/<script|\son[a-z]+\s*=|href|url\(|<image|<foreignObject/i.test(texto)) faltas.push("trae código o un recurso");
+  if (/#FF5117/i.test(texto)) faltas.push("usa el naranja de la marca");
+  const raiz = new DOMParser().parseFromString(texto, "image/svg+xml").documentElement;
+  if (raiz.getAttribute("viewBox") !== "0 0 16 16") faltas.push("el lienzo no es de 16 por 16");
+  if (Array.from(raiz.children).some((h) => h.tagName !== "rect")) faltas.push("trae una forma que no es un rectángulo");
+  const rects = Array.from(raiz.querySelectorAll("rect"), (r) => ({
+    x: Number(r.getAttribute("x") ?? 0), y: Number(r.getAttribute("y") ?? 0),
+    ancho: Number(r.getAttribute("width")), alto: Number(r.getAttribute("height")),
+    relleno: (r.getAttribute("fill") ?? "").toUpperCase(),
+  }));
+  const [fondo, ...resto] = rects;
+  if (!fondo || fondo.relleno !== institucional || fondo.ancho !== 16 || fondo.alto !== 16) faltas.push("el cuadrado no es institucional");
+  const barras = resto.filter((r) => r.relleno === superficie).sort((a, b) => a.x - b.x);
+  const meta = resto.at(-1);
+  if (barras.length !== 3 || resto.length !== 4 || meta?.relleno !== tinta) return [...faltas, "no son tres barras y una meta"];
+  if (!(barras[0].alto < barras[1].alto && barras[1].alto < barras[2].alto)) faltas.push("las barras no suben");
+  if (new Set(barras.map((b) => b.y + b.alto)).size !== 1) faltas.push("las barras no salen de la misma base");
+  if (!(barras[2].y < meta.y)) faltas.push("la tercera barra no cruza la meta");
+  if (!(barras[1].y >= meta.y + meta.alto)) faltas.push("la segunda barra llega a la meta");
+  if (meta.x > barras[0].x || meta.x + meta.ancho < barras[2].x + barras[2].ancho) faltas.push("la meta no pasa sobre las tres barras");
+  if (razonDeContraste(superficie, institucional) < 3 || razonDeContraste(tinta, institucional) < 3) faltas.push("no llega a 3 a 1");
+  return faltas;
+}
+
 describe("US-120 · Encabezado con el logo oficial de la universidad", () => {
   // Enmienda del 2026-12-10 (US-288). Ingreso ya no lleva el encabezado común, y su logo lo prueba tests/spec014/tarjeta_de_ingreso.test.tsx.
   it.each([
@@ -319,8 +354,9 @@ describe("US-120 · Encabezado con el logo oficial de la universidad", () => {
     expect(logo.closest("a")).toBeNull();
     expect(logo).not.toHaveAttribute("tabindex");
     expect(encabezado.queryAllByRole("link")).toEqual([]);
-    // El nombre del sistema sigue a su lado.
-    expect(encabezado.getByText("ABET ULIMA, carga del R-17")).toBeInTheDocument();
+    // El nombre del sistema sigue a su lado, sin «carga del R-17» desde J-183.
+    expect(encabezado.getByText("ABET ULIMA")).toHaveTextContent(/^ABET ULIMA$/);
+    expect(screen.getByRole("banner")).not.toHaveTextContent(/carga del R-17/i);
   });
 
   it("El logo es un SVG saneado y sin código", () => {
@@ -334,6 +370,35 @@ describe("US-120 · Encabezado con el logo oficial de la universidad", () => {
     expect(raiz).toMatch(/role="img"/);
     expect(raiz).toMatch(/aria-label="Universidad de Lima"/);
     expect(new Blob([logoSvg]).size).toBeLessThan(12 * 1024);
+  });
+
+  it("La pestaña del navegador lleva el mismo nombre que el encabezado, sin «carga del R-17» (J-183)", () => {
+    expect(/<title>([^<]*)<\/title>/.exec(indexHtml)?.[1]).toBe("ABET ULIMA");
+    // Lo que no debe pasar: que la pestaña conserve el nombre anterior.
+    expect(indexHtml).not.toMatch(/carga del R-17/i);
+  });
+
+  it("La pestaña muestra el ícono de barras con la meta servido desde el mismo origen", () => {
+    // index.html enlaza un solo ícono, en SVG y del mismo origen (FR-015 y J-184).
+    const enlaces = Array.from(indexHtml.matchAll(/<link\b[^>]*>/g), (m) => m[0]).filter((l) => /\brel="[^"]*icon/i.test(l));
+    expect(enlaces).toHaveLength(1);
+    expect(enlaces[0]).toMatch(/\brel="icon"/);
+    expect(enlaces[0]).toMatch(/\btype="image\/svg\+xml"/);
+    const href = /\bhref="([^"]*)"/.exec(enlaces[0])?.[1];
+    expect(href).toBe("/icono-abet.svg");
+    expect(href).not.toMatch(/^(https?:)?\/\//);
+    // El dibujo cumple, y cada falla simulada se detecta.
+    expect(faltasDelIcono(iconoSvg)).toEqual([]);
+    expect(new Blob([iconoSvg]).size).toBeLessThan(1024);
+    const conLaSegundaEnLaMeta = iconoSvg.replace('x="7" y="7" width="2" height="6"', 'x="7" y="5" width="2" height="8"');
+    expect(conLaSegundaEnLaMeta).not.toBe(iconoSvg);
+    expect(faltasDelIcono(conLaSegundaEnLaMeta)).toContain("la segunda barra llega a la meta");
+    const sinCruzar = iconoSvg.replace('x="11" y="3" width="2" height="10"', 'x="11" y="7" width="2" height="6"');
+    expect(sinCruzar).not.toBe(iconoSvg);
+    expect(faltasDelIcono(sinCruzar)).toContain("la tercera barra no cruza la meta");
+    expect(faltasDelIcono(iconoSvg.replace('rx="2" fill="#C93C0C"', 'rx="2" fill="#FF5117"'))).toContain("el cuadrado no es institucional");
+    expect(faltasDelIcono(iconoSvg.replace("</svg>", '<polygon points="8,0 9,7 8,8"/></svg>'))).toContain("trae una forma que no es un rectángulo");
+    expect(faltasDelIcono(iconoSvg.replace("</svg>", "<script>alert(1)</script></svg>"))).toContain("trae código o un recurso");
   });
 });
 
@@ -363,9 +428,9 @@ describe("US-123 · Cada pantalla toma la identidad sin cambiar textos ni uso", 
     expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toHaveTextContent(/^Mis secciones$/);
     const menu = within(screen.getByRole("navigation", { name: "Menú principal" }));
     expect(menu.getAllByRole("button").map((b) => b.textContent)).toEqual(["Mis secciones", "Cargas", "Ver mis logros por SO"]);
-    expect(within(screen.getByRole("banner")).getByText("ABET ULIMA, carga del R-17")).toHaveTextContent(/^ABET ULIMA, carga del R-17$/);
+    expect(within(screen.getByRole("banner")).getByText("ABET ULIMA")).toHaveTextContent(/^ABET ULIMA$/);
     expect(screen.getByRole("button", { name: "Salir" })).toHaveTextContent(/^Salir$/);
-    expect(document.body.innerHTML).not.toMatch(/MIS SECCIONES|ABET ULIMA, CARGA/);
+    expect(document.body.innerHTML).not.toMatch(/MIS SECCIONES/);
   });
 
   it("La identidad de la universidad no suma movimiento", () => {

@@ -1,5 +1,7 @@
 # Sistema de diseño de ABET-ULIMA-Front
 
+> **Cambio del 2026-12-11, al mediodía (enmienda de la spec 014, J-184).** La pestaña del navegador deja el globo genérico y muestra un ícono propio, `public/icono-abet.svg`, de barras con la meta sobre el naranja `institucional`. Se agregan la sección «Cambio del 2026-12-11, el ícono de la pestaña» y una regla a «Lo que no se hace». Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max`, cuya base no trae una guía de íconos de pestaña ni de títulos (las búsquedas «favicon page title browser tab» y «unique page title» del dominio `ux` dieron reglas de otro tema), así que el ícono sigue las reglas de este archivo. No se agrega ningún token, ningún color ni ninguna clase nueva de `estilos.ts`.
+
 > **Cambio del 2026-12-11, por la tarde (spec 021, J-182 y AD-327).** En el panel de cada PI de P4, lo que mide el PI pasa a ser un subtítulo. El rótulo «Qué mide el PI 4.1» va encima de la descripción en `text-sm`, `font-medium` y `tinta-suave`, como los rótulos de lo declarado, y la descripción pasa a `text-base` en `tinta`, más grande que el hallazgo. Los dos van en párrafos, así que el panel sigue con un solo encabezado. El bloque de cifras empieza con el texto provisional de la leyenda de la tabla, que dice el motivo, en lugar de un texto fijo sin él. Cambia la fila «Panel del PI». Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`, regla *Heading Hierarchy*, que pide no usar un encabezado para dar estilo). No se agrega ningún token, ningún color ni ninguna clase nueva de `estilos.ts`.
 
 > **Cambio del 2026-12-11 (spec 021, J-181, enmienda de J-161).** «Cómo va su sección» de P4 vuelve a tener una tarjeta por PI antes de la tabla de niveles, y es la tarjeta del logro de P6 (`TarjetaDelLogro` de `componentes/LogroDelPi.tsx`), con la barra del logro y la marca de la meta, la frase de alumnos, el instrumento y el reparto por nivel, sin la sección en su primera línea porque toda la página es de una sola. La rejilla de cuadritos no vuelve. Jefferson lo pidió el 2026-12-11 con las capturas de P4 y de P6 («cambiar por esto»). Se agrega la fila «Tarjeta del logro» a la sección de la spec 021, cambian la fila «Esqueleto» de esa sección, la fila «Barra» y dos reglas de «Lo que no se hace», y las dos barras llevan `forced-colors:forced-color-adjust-none` para que el alto contraste de Windows no borre sus colores. No se agrega ningún token, ningún color ni ninguna clase nueva de `estilos.ts`. Con la revisión del mismo día, la tarjeta de P4 escribe el estado con las palabras del semáforo de su fila, así que un PI en ámbar dice «Cerca de la meta» como su fila y la leyenda, y P6 no cambia.
@@ -266,7 +268,7 @@ Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`, reglas 
 | Pieza | Nombre | Regla |
 | --- | --- | --- |
 | Distribución | Centered card sobre el papel | `main` de hasta 480 px (`max-w-[30rem]`) en un contenedor `flex min-h-screen items-center justify-center` con `px-pagina` y `py-8`. Sin cabecera común ni borde `marca` de la página. A 375 px la tarjeta mide 343 px y a 1280 px queda centrada en los dos ejes |
-| Cabecera de la tarjeta | Brand lockup | El logo (36 px de alto por debajo de 360 px, 40 px desde 360 px y 48 px desde 640 px), una línea vertical `linea` del mismo alto y la sigla «ABET» en `font-titulo` negrita (24 px, 28 px desde 640 px), en una fila que no se parte desde 320 px. Debajo, la frase «Carga del R-17» en negrita de 16 px. Sigla y frase salen del nombre «ABET ULIMA, carga del R-17» |
+| Cabecera de la tarjeta | Brand lockup | El logo (36 px de alto por debajo de 360 px, 40 px desde 360 px y 48 px desde 640 px), una línea vertical `linea` del mismo alto y la sigla «ABET» en `font-titulo` negrita (24 px, 28 px desde 640 px), en una fila que no se parte desde 320 px. Debajo, la frase «Carga del R-17» en negrita de 16 px. Sigla y frase salen del nombre que tuvo el sistema hasta el 2026-12-11, «ABET ULIMA, carga del R-17». Desde J-183 la cabecera de la sesión y la pestaña del navegador dicen solo «ABET ULIMA», y la tarjeta conserva la frase |
 | Franja | Divider de marca | `h-1` en `marca`, de lado a lado de la tarjeta, con `aria-hidden` y sin texto |
 | Título | Visually hidden heading | El `h1` «Ingreso» con `Titulo oculto` (`sr-only`), que recibe el foco al montarse |
 | Campos | Text field con label visible | «Correo institucional» y «Contraseña», con `campo` y 44 px de alto, sin texto de ejemplo. Se puede pegar y el administrador de contraseñas los llena (`autocomplete` `username` y `current-password`) |
@@ -274,6 +276,15 @@ Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`, reglas 
 | Ingresar | Primary button a todo el ancho | `boton` de 44 px, en `institucional` con texto blanco como el resto del sistema (J-89), con «Ingresando» y `disabled` mientras la ruta 1 responde |
 | Mensajes | Inline alert | El aviso de la sesión vencida va antes del correo y el error antes de «Ingresar», los dos dentro de la tarjeta |
 | Orientación | Helper text | El párrafo de D-85 en `text-sm` `tinta-suave`, bajo el formulario y dentro de la tarjeta, alineado a la izquierda porque ocupa varias líneas |
+
+### Cambio del 2026-12-11, el ícono de la pestaña (spec 014, J-184)
+
+Jefferson eligió, de tres opciones dibujadas (la estrella de la universidad, barras con la meta y un monograma «A»), las barras con la meta. El ícono dice lo que muestra el sistema, el logro de cada sección frente a la meta, y separa la pestaña de las otras páginas de la universidad. La estrella queda fuera por C-14 y AD-158 de la spec 014.
+
+| Pieza | Nombre | Regla |
+| --- | --- | --- |
+| Ícono de la pestaña | Favicon en SVG, en una cuadrícula de 16 px | `public/icono-abet.svg`, enlazado una sola vez desde `index.html` con `rel="icon"` y `type="image/svg+xml"`, del mismo origen y sin PNG ni ICO. Cuadrado `institucional` de esquinas de 2 unidades; tres barras de `superficie` de 2 unidades de ancho en x 3, 7 y 11, de 4, 6 y 10 de alto desde la base 13; la línea de la meta en `tinta` de 12 por 1 en y 5, dibujada al final. Todo cae en píxeles enteros, así que a 16 px no se ve borroso |
+| Contraste | Non-text contrast | La superficie da 5,08 a 1 contra `institucional` y la tinta 3,32 a 1, los dos sobre el 3 a 1 de los componentes. El fondo naranja hace que el ícono se vea igual en una barra de pestañas clara y en una oscura |
 
 ## 4. Lo que no se hace
 
@@ -303,6 +314,7 @@ Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`, reglas 
 - Un punto de color, un semáforo o una barra de progreso como única señal de que una sección o el curso no están listos, o el botón de descarga deshabilitado como pista de lo que falta. El conteo y el motivo se escriben, y la descarga solo existe cuando la ruta 22 respondería 200.
 - Mostrar «¿Olvidó su contraseña?» o cualquier enlace en P1 mientras la recuperación por correo (US-20) siga pendiente. Quien olvidó su contraseña lee el párrafo de D-85.
 - Pintar «Ingresar» con `marca` o con texto oscuro sobre naranja para parecerse más a IQBF: la acción del sistema es `institucional` con texto blanco en todas las pantallas (J-89).
+- Usar la estrella de la universidad, el logo recortado o el naranja `marca` como ícono de la pestaña, o sumar otro ícono, un PNG o un ICO junto al de J-184.
 
 ## 5. Lista de chequeo antes de entregar una pantalla
 

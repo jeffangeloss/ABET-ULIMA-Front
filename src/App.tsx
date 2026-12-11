@@ -187,7 +187,7 @@ function MarcaDelSistema() {
   return (
     <div className="flex items-center gap-3">
       <img src={`${import.meta.env.BASE_URL}logo-ulima.svg`} alt="Universidad de Lima" width={130} height={32} className="h-8 w-auto" />
-      <span className="font-titulo text-lg font-bold uppercase tracking-[0.02em] text-tinta">ABET ULIMA, carga del R-17</span>
+      <span className="font-titulo text-lg font-bold uppercase tracking-[0.02em] text-tinta">ABET ULIMA</span>
     </div>
   );
 }

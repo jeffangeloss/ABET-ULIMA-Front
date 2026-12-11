@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-11
-- **Rama de trabajo**: `feat/022-r18-oficial`, en la copia `wt/front-022`, con `origin/develop` e9c4590 (la 0.12.1 de `main`, PR #116, y el contrato de categorías, PR #114) fusionado el 2026-12-11 a las 10:35
-- **Versión publicada**: 0.12.1, con el tag `v0.12.1` en `main` (b9f240f, PR #115), en Production desde el 2026-12-11 a las 10:31 (Lima), con el Back 0.11.1 (133c558, PR #131) en Production desde las 09:45. La 0.12.0 (f11f4ca, PR #113) estuvo en Production desde las 09:44.
-- **Último cambio**: el humo del R-18 ingresa con la P1 nueva y revisa las filas «Curso» del libro (entrada del 2026-12-11 11:10). Antes: la descarga del R-18 recibe el mismo arreglo del foco que «Guardar declaración» (entrada de las 10:48). Antes: el foco de «Guardar declaración» deja de depender de un efecto de montaje tardío (entrada de las 10:47). Antes: `origin/develop` con la 0.12.1 fusionado en la rama de la 022 (entrada del 2026-12-11 10:35). Antes: P12 clasifica la causa y la acción de cada PI con las casillas de P4 (entrada de las 10:03).
-- **En curso**: la spec 022 (R-18 oficial) con la enmienda del 2026-12-11 que clasifica la causa y la acción del curso (K6 de `notas_spec022/categorias_del_curso.md`); el Back (migración V1_19_1 y rutas 29 a 31 con categorías, K1 a K5) y el PR de solo contrato del Front van aparte.
-- **Siguiente paso**: el líder corre `e2e/humo_r18.spec.ts` contra la API local con el Back de K1 a K5, y después el PR de la 022. Salida a Production como Front 0.13.0 con el Back 0.12.0 (K7).
+- **Rama de trabajo**: `feat/022-r18-oficial`, en la copia `wt/front-022`, con `origin/develop` 877f968 (la 0.12.2 y la 0.12.3, el nombre del sistema y el ícono de la pestaña, PR #117 y #119) fusionado el 2026-12-11 a las 11:13
+- **Versión publicada**: 0.12.3, con el tag `v0.12.3` en `main` (2d236d2, PR #120), que publicó la sesión del nombre y el ícono; antes la 0.12.2 (b1cec8e, PR #118) y la 0.12.1 (b9f240f, PR #115). El Back sigue en 0.11.1 (133c558, PR #131).
+- **Último cambio**: `origin/develop` con la 0.12.2 y la 0.12.3 fusionado en la rama de la 022 (entrada del 2026-12-11 11:13). Antes: el humo del R-18 ingresa con la P1 nueva y revisa las filas «Curso» del libro (entrada de las 11:10). Antes: la descarga del R-18 recibe el mismo arreglo del foco que «Guardar declaración» (entrada de las 10:48). Antes: el foco de «Guardar declaración» deja de depender de un efecto de montaje tardío (entrada de las 10:47).
+- **En curso**: la spec 022 (R-18 oficial) con la enmienda del 2026-12-11 que clasifica la causa y la acción del curso (K6 de `notas_spec022/categorias_del_curso.md`); el Back va en el PR #137 (migración V1_19_1 y rutas 29 a 31 con categorías, K1 a K5).
+- **Siguiente paso**: el PR de P12 a `develop`, que se fusiona después del PR #137 del Back; salida a Production como Front 0.13.0 con el Back 0.12.0 (K7).
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.11.1, con el tag `v0.11.1` en `main`, 133c558, PR #131).
 
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-11 11:13 (Lima) · feat/022-r18-oficial · develop con la 0.12.2 y la 0.12.3 fusionado en la rama de la 022
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso.
+- Qué cambió: `origin/develop` 877f968 (el nombre del sistema sin «carga del R-17», J-183, y el ícono de la pestaña, J-184, PR #117 y #119) entra en `feat/022-r18-oficial`. Solo chocó este archivo: «Punto actual» junta las dos ramas y el registro conserva las entradas de las dos.
+- Por qué: el PR de P12 sale a `develop` al día con lo que publicó la otra sesión, y la 0.13.0 sale después de la 0.12.3.
+- Lo que debe hacer, cómo se probó: `npx tsc --noEmit` y `npx vitest run` completos sobre la fusión (cifras en el PR de P12).
+- Lo que no debe hacer, cómo se probó: un guion comparó los títulos del registro con los de los dos padres y `grep` no halla marcas de conflicto.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de P12.
+- Pendiente y siguiente paso: el PR de P12 a `develop`.
+
 ### 2026-12-11 11:10 (Lima) · feat/022-r18-oficial · El humo del R-18 ingresa con la P1 nueva y revisa las filas «Curso» del libro
 - Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso.
 - Qué cambió: `e2e/comun.ts` (`ingresar`), `e2e/humo_r18.spec.ts` y `e2e/humo_tablero.spec.ts` buscan «Contraseña» con `exact: true`, porque la P1 de la tarjeta centrada (PR #107) suma el botón «Mostrar contraseña» y `getByLabel("Contraseña")` hallaba dos elementos. `e2e/humo_r18.spec.ts` suma `filasDelCurso()`, que lee «Resumen por categorías» del libro descargado: 999001 trae «Causa · Alumnos» y «Acción · Metodología», lo que clasificó la coordinación, y 999002, de una sección, ninguna fila «Curso» (K5 de la enmienda de J-173).
@@ -46,6 +56,26 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: ninguna.
 - Cómo se reporta: este registro y el PR de P12.
 - Pendiente y siguiente paso: el PR de P12 a `develop` después del PR #137 del Back.
+
+### 2026-12-11 11:05 (Lima) · fix/icono-abet-pestana · El ícono de la pestaña de barras con la meta, versión 0.12.3 (J-184)
+- Quién: Claude Code (Opus 5.5), en la sesión de Jefferson del 2026-12-11, sin subagentes.
+- Qué cambió: `public/icono-abet.svg` (381 bytes, cuadrícula de 16) es un cuadrado `institucional` con tres barras blancas que suben y la línea de la meta en `tinta`, que la tercera barra cruza y a la que la segunda no llega; `index.html` lo enlaza con `<link rel="icon" type="image/svg+xml" href="/icono-abet.svg" />`. `tests/spec014/identidad_visual.test.tsx` suma la prueba del escenario «La pestaña muestra el ícono de barras con la meta servido desde el mismo origen» y la función `faltasDelIcono`, que lee los colores de los tokens. `design-system/abet-ulima/MASTER.md` suma la sección «Cambio del 2026-12-11, el ícono de la pestaña» y una regla a «Lo que no se hace»; `VERSION` pasa a 0.12.3 y el CHANGELOG suma [0.12.3].
+- Por qué: pedido de Jefferson del 2026-12-11, con una captura de la pestaña con el globo genérico: «qué logo sería bueno para el sistema? y qué título?». De tres opciones dibujadas (la estrella, barras con la meta y un monograma «A») eligió la segunda: «aplica la opción 2». Enmienda J-184 de la spec 014 del Back (FR-015 y T030), en la rama `docs/014-j184-icono-pestana` del Back. Revisión con `ui-con-nombre` y `ui-ux-pro-max`: las búsquedas «favicon page title browser tab» y «unique page title» del dominio `ux` no dieron una guía de íconos ni de títulos, así que el ícono sigue las reglas del MASTER.md.
+- Lo que debe hacer, cómo se probó: `npm run build` bien, con `dist/index.html` que enlaza el ícono y `dist/icono-abet.svg`; `npx vitest run`, 93 archivos con 1200 aprobadas y 1 pendiente, una más que antes por la prueba nueva. Con `npx vite preview` en el puerto 5241 y el navegador integrado, la página tiene un solo `link` de ícono, `/icono-abet.svg` responde 200 con `image/svg+xml` y a 16 px se ve el cuadrado naranja con las barras y la línea.
+- Lo que no debe hacer, cómo se probó: la prueba simula cinco fallas y cada una se detecta (la segunda barra en la meta, la tercera sin cruzarla, el cuadrado en `marca`, una forma que no es un rectángulo y un `<script>`); `index.html` no enlaza otro ícono, PNG ni ICO, y el ícono no trae `href`, `url(` ni el naranja #FF5117. La prueba de recursos de terceros de la spec 008 sigue en verde.
+- Correcciones: el MASTER.md decía 3,33 a 1 para la tinta sobre `institucional`; el cálculo da 3,32 y quedó así.
+- Cómo se reporta: este registro, el CHANGELOG [0.12.3] y el PR a `develop`, y después el PR de `develop` a `main` con el tag `v0.12.3`.
+- Pendiente y siguiente paso: el merge a `develop` con `pruebas` en verde, la 0.12.3 a `main` y su comprobación en Production; en el Back, el PR de la enmienda J-184 después del #135. No se vio la pestaña en Production.
+
+### 2026-12-11 10:58 (Lima) · fix/titulo-abet-ulima · El nombre del sistema sin «carga del R-17» en la cabecera y la pestaña, versión 0.12.2 (J-183)
+- Quién: Claude Code (Opus 5.5), en la sesión de Jefferson del 2026-12-11, sin subagentes.
+- Qué cambió: `MarcaDelSistema` de `src/App.tsx` y el `<title>` de `index.html` pasan de «ABET ULIMA, carga del R-17» a «ABET ULIMA». Las pruebas que fijaban el nombre (`tests/spec014/identidad_visual.test.tsx`, `tests/spec014/tarjeta_de_ingreso.test.tsx` y `tests/spec008/sistema_visual.test.tsx`) piden el nombre nuevo, y una prueba nueva lee el `<title>` de `index.html`. `design-system/abet-ulima/MASTER.md` dice de dónde salen la sigla y la frase de la tarjeta de P1, que no cambia. `VERSION` pasa a 0.12.2 y el CHANGELOG suma [0.12.2].
+- Por qué: pedido de Jefferson del 2026-12-11, con una captura de la cabecera de la coordinación que marca «, CARGA DEL R-17» junto a «ABET ULIMA»: «quita del título». Enmienda J-183 de la spec 014 del Back (T029), en la rama `docs/014-j183-nombre-abet-ulima` del Back. Revisión con `ui-con-nombre` y `ui-ux-pro-max` (dominio `ux`): la búsqueda «header brand name concise» no dio una guía que aplique, así que manda el MASTER.md, y el cambio no suma color, fuente, token ni clase.
+- Lo que debe hacer, cómo se probó: `npx tsc -b` sin errores; `npm run build` bien y `dist/index.html` con `<title>ABET ULIMA</title>`; `npx vitest run`, 93 archivos con 1199 aprobadas y 1 pendiente, una más que antes por la prueba del `<title>`; `PUERTO_VISUAL=5236 npx playwright test e2e/ancho_estable.spec.ts --project=otros`, 7 de 7, con la cabecera, el menú y el título quietos a 375, 1100 y 1920 px. Capturas de P2 de la dirección a 375 y 1100 px, fuera de git, con «ABET ULIMA» en una sola línea a 375 px.
+- Lo que no debe hacer, cómo se probó: con el nombre anterior en `App.tsx` e `index.html` fallan 6 pruebas de los tres archivos (mutante restaurado y `git diff` revisado); la cabecera no contiene «carga del R-17» en ninguna forma de mayúsculas y la pestaña tampoco (Vitest).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, el CHANGELOG [0.12.2] y el PR a `develop`, y después el PR de `develop` a `main` con el tag `v0.12.2`.
+- Pendiente y siguiente paso: el merge a `develop` con `pruebas` en verde, la 0.12.2 a `main` y su comprobación en Production; en el Back, el PR de la enmienda J-183. No se vio la cabecera con una sesión real en Production.
 
 ### 2026-12-11 10:48 (Lima) · feat/022-r18-oficial · La descarga del R-18 vuelve el foco solo cuando termina su petición
 - Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso, tras el aviso del agente de la entrada de las 10:47.
@@ -76,6 +106,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: ninguna.
 - Cómo se reporta: este registro y el PR de P12.
 - Pendiente y siguiente paso: el humo de P12 contra la API local con el Back de K1 a K5, y el PR de P12 a `develop`.
+
 
 ### 2026-12-11 10:32 (Lima) · chore/main-0.12.1-a-develop · La versión 0.12.1 de main en develop, con la 0.12.0 y la 0.12.1 en Production
 - Quién: Claude Code (Opus 5.5), sesión de la spec 021, sin subagentes.

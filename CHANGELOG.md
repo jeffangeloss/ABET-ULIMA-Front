@@ -2,6 +2,18 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.12.3] - 2026-12-11
+
+### Agregado
+
+- La pestaña del navegador muestra el ícono del sistema, tres barras blancas que suben sobre el naranja de la universidad y una línea oscura de la meta que la tercera barra pasa, en lugar del globo genérico (spec 014, J-184, pedido de Jefferson del 2026-12-11).
+
+## [0.12.2] - 2026-12-11
+
+### Cambiado
+
+- La cabecera de las pantallas con sesión y la pestaña del navegador dicen solo «ABET ULIMA», sin «, carga del R-17». La tarjeta de Ingreso sigue con la sigla «ABET» y la frase «Carga del R-17» (spec 014, J-183, pedido de Jefferson del 2026-12-11).
+
 ## [0.12.1] - 2026-12-11
 
 ### Cambiado
