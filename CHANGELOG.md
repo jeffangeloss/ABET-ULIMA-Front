@@ -2,6 +2,12 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.14.2] - 2026-12-11
+
+### Cambiado
+
+- En P4 y P12, los cuadros de causa y acción abren todos del mismo tamaño y lo bastante altos para mostrar entero el texto que se puede escribir, sin estirar la esquina. Con seis PI en P4 (561 caracteres) abren con 7 renglones y con 800 caracteres con 9; antes abrían con 3 y el resto del texto quedaba escondido (pedido de Jefferson, «tamaño predeterminado de todos los cuadros»).
+
 ## [0.14.1] - 2026-12-11
 
 ### Cambiado
