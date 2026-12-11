@@ -372,7 +372,7 @@ function Edicion({ periodo, asignatura, curso, alDeclarar, sesion, alCambiarPend
   const lanzada = useRef(false);
 
   // El guardado con versión vive en analisis/useGuardadoConVersion.ts, que P4 comparte. El primer guardado lleva la versión 0.
-  const { textos, guardado, fallo, cambiar, salir, guardarPendiente, conservarPantalla, usarGuardado, asegurarGuardado, marcarConflicto } =
+  const { textos, versionGuardada, guardado, fallo, cambiar, salir, guardarPendiente, conservarPantalla, usarGuardado, asegurarGuardado, marcarConflicto } =
     useGuardadoConVersion<Textos, CuerpoBorradorR18, BorradorR18>({
       textosIniciales: () => textosDelBorrador(indicadores, curso.borrador),
       versionInicial: curso.borrador?.version ?? 0,
@@ -417,7 +417,8 @@ function Edicion({ periodo, asignatura, curso, alDeclarar, sesion, alCambiarPend
       const version = await asegurarGuardado();
       if (version === null) return;
       const declaracion = await declararR18(periodo, asignatura, version);
-      setSinDeclarar(false);
+      // Un cambio guardado mientras respondía la ruta 31 ya quedó en una versión posterior a la declarada: el aviso sigue.
+      setSinDeclarar(versionGuardada() !== version);
       alDeclarar(declaracion);
     } catch (e) {
       const vigente = borradorDelConflictoR18(e);

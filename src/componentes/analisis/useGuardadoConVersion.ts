@@ -82,6 +82,9 @@ export function useGuardadoConVersion<T, C, B>(opciones: OpcionesDelGuardado<T, 
   avisarRef.current = opciones.alCambiarPendiente;
   const descartaRef = useRef(opciones.descartaAlSalir);
   descartaRef.current = opciones.descartaAlSalir;
+  /** Verdadero desde que la pantalla se desmontó. Solo entonces «Salir» o el cambio de usuario descartan: con la pantalla oculta bajo el ingreso, usuarioRef es null y no debe frenar el reintento de AD-22. */
+  const desmontadoRef = useRef(false);
+  const descartado = () => desmontadoRef.current && descartaRef.current?.() === true;
 
   function limpiarTemporizador() {
     if (temporizadorRef.current !== null) clearTimeout(temporizadorRef.current);
@@ -99,7 +102,7 @@ export function useGuardadoConVersion<T, C, B>(opciones: OpcionesDelGuardado<T, 
 
   async function guardar(keepalive = false): Promise<boolean> {
     limpiarTemporizador();
-    if (enVueloRef.current || detenidoRef.current) return false;
+    if (enVueloRef.current || detenidoRef.current || descartado()) return false;
     const t = textosRef.current;
     if (excede(t)) {
       if (avisarTope) setGuardado({ tipo: "rechazo", detalle: msgTope(tope) });
@@ -118,8 +121,10 @@ export function useGuardadoConVersion<T, C, B>(opciones: OpcionesDelGuardado<T, 
         rechazadoRef.current = null;
         alGuardar?.();
         setGuardado({ tipo: "guardado", hora: horaCorta(r.actualizado_en ?? new Date().toISOString()) });
-        if (sucioRef.current) programar();
-        else avisarRef.current?.(false);
+        // Un PUT que responde después de «Salir» o del cambio de usuario no programa otro: el texto pendiente se descarta (AD-22).
+        if (sucioRef.current && !descartado()) programar();
+        // Desmontado, la limpieza ya avisó a App, que puede tener otra pantalla con texto pendiente.
+        else if (!desmontadoRef.current) avisarRef.current?.(false);
         return true;
       } catch (e) {
         sucioRef.current = true;
@@ -191,12 +196,14 @@ export function useGuardadoConVersion<T, C, B>(opciones: OpcionesDelGuardado<T, 
       if (sucioRef.current) void guardarRef.current(true);
     };
     window.addEventListener("pagehide", alOcultar);
+    desmontadoRef.current = false;
     return () => {
       window.removeEventListener("pagehide", alOcultar);
+      desmontadoRef.current = true;
       // Dejar la pantalla con texto o casillas sin guardar envía el guardado con keepalive, porque Safari y Firefox de macOS no enfocan
       // la casilla con el clic y su salida de foco nunca ocurre. «Salir» y el cambio de usuario descartan (AD-22).
       limpiarTemporizador();
-      if (sucioRef.current && !detenidoRef.current && !descartaRef.current?.()) void guardarRef.current(true);
+      if (sucioRef.current && !detenidoRef.current && !descartado()) void guardarRef.current(true);
       avisarRef.current?.(false);
     };
   }, []);
@@ -258,6 +265,8 @@ export function useGuardadoConVersion<T, C, B>(opciones: OpcionesDelGuardado<T, 
 
   return {
     textos,
+    /** La versión del último guardado, para saber si un guardado llegó mientras una declaración estaba en vuelo. */
+    versionGuardada: () => versionRef.current,
     /** Los textos al instante, sin esperar al dibujo, para llevarlos a otra pantalla. */
     textosActuales: () => textosRef.current,
     guardado,

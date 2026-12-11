@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-10
 - **Rama de trabajo**: `feat/022-r18-oficial`, desde `feat/021-p4-tabla-y-pestanas` 0d8e815, con esa rama al día (b2cd4a7) fusionada a las 18:43, en la copia `wt/front-022`; la rama de la 021 sigue en `wt/front-021`
 - **Versión publicada**: 0.11.0, con el tag `v0.11.0` en `main` (702c810, PR #105), en Production desde el 2026-12-10 a las 17:16 (Lima), con el Back 0.11.0 (9d2720e, PR #124) en Production desde las 17:15.
-- **Último cambio**: P12 «R-18 del curso» y la entrada desde P8 de la spec 022 (entrada del 2026-12-10 18:42). Antes, en la rama de la 021: `develop` 390127e fusionado, con la 0.11.0 en Production (PR #106)
+- **Último cambio**: arreglos de dos carreras del guardado de P4 y P12 que encontró la revisión de Copilot (entrada del 2026-12-10 22:57). Antes: P12 «R-18 del curso» y la entrada desde P8 de la spec 022 y la rama de la 021 al día fusionada
 - **En curso**: la spec 022 (R-18 oficial): el Back construye el libro oficial y la ruta 22 en `feat/022-r18-oficial`; el Front espera la revisión externa y el humo con la API local (T356). El PR #103 de la 021 sigue esperando la revisión de Jefferson con Claudia (AD-326 del Back)
 - **Siguiente paso**: abrir el PR de la 022 cuando el Back esté listo, la revisión externa y T356. El PR de la 022 entra a `develop` solo después del #103
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-10 22:57 (Lima) · feat/022-r18-oficial · Dos carreras del guardado de P4 y P12 que encontró la revisión de Copilot
+- Quién: Claude (Opus 5.5) como líder. Copilot (orchestra, solo lectura) revisó la rama y reportó cuatro hallazgos. En el workflow `wf_fe2baf22-321`, cuatro verificadores independientes (Opus, esfuerzo alto, solo lectura) intentaron refutarlos: confirmaron H1 y H3 con una secuencia que los reproduce y refutaron H2 y H4 con el contrato, el .feature y spec.md. Un Implementer (Sonnet, esfuerzo alto) arregló H1 y H3 con la prueba en rojo antes del arreglo, y un revisor (Opus, esfuerzo alto) comprobó en una copia temporal que las pruebas nuevas fallan sin el arreglo y que un arreglo ingenuo rompe la retención de AD-22. El líder arregló los dos detalles bajos del revisor.
+- Qué cambió: `src/componentes/analisis/useGuardadoConVersion.ts` deja de programar otro guardado cuando un PUT responde después de dejar la pantalla con «Salir» o con otro usuario (H1), y ese PUT tardío ya no avisa a App que no hay texto pendiente. El gancho expone `versionGuardada()`, y P4 y P12 mantienen «Tiene cambios sin declarar…» si un cambio se guardó mientras respondía la declaración (H3). Pruebas en `tests/componentes/analisis/guardado_con_version.test.tsx`, `tests/spec022/declaracion_del_curso.test.tsx` y `tests/spec005/declaracion.test.tsx`.
+- Por qué: AD-22 (salir o cambiar de usuario descarta el texto sin guardar) y FR-179 de la spec 022. Los dos defectos ya estaban en P4 antes de la spec 022.
+- Lo que debe hacer, cómo se probó: `npx vitest run` da 104 archivos y 1372 pruebas que pasan, con 1 `todo` previo; `npx tsc --noEmit -p .` sin errores. Con la misma cuenta y la pantalla desmontada por navegación, lo pendiente sigue saliendo.
+- Lo que no debe hacer, cómo se probó: con «Salir» u otro usuario, el PUT tardío no programa un segundo envío (la prueba fallaba con 2 llamadas); el PUT tardío no vuelve a llamar a `alCambiarPendiente` (fallaba con 1 llamada); la declaración que responde después de un guardado no quita el aviso de cambios sin declarar (fallaba en P12 y en P4).
+- Correcciones: H2 (la descarga con un borrador sin declarar) y H4 (el aviso al volver al texto declarado) quedan refutados: la ruta 22 no responde 409 por un borrador (contrato 22.5, AD-341) y FR-179 fija el aviso por evento guardado, como en P4. Informe en `notas_spec022/revisiones/copilot_front_022.md`, fuera de git.
+- Cómo se reporta: este registro y el PR de la 022.
+- Pendiente y siguiente paso: el `.then` de `guardarPendiente` (cambio de pestaña) mira el descarte sin exigir el desmontaje, como fija una prueba anterior; el PR, la revisión del Back y T356.
 
 ### 2026-12-10 18:43 (Lima) · feat/022-r18-oficial · La rama de la 021 al día fusionada en la de la 022
 - Quién: Claude Code (Opus 5.5), sin subagentes en este commit.

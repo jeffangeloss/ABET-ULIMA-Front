@@ -149,6 +149,23 @@ describe("US-284 · Declarar el análisis del curso", () => {
     expect(screen.getByText("Declarado el 10/12/2026 15:30")).toBeInTheDocument();
   });
 
+  it("Un cambio guardado mientras responde la ruta 31 deja el aviso de cambios sin declarar", async () => {
+    const declarada = tardia<Response>();
+    const api = abrirAnalisis({ ...TRES_LISTAS, declaracion: YA_DECLARADO, borrador: borradorDe(3, CAUSA, ACCION) }, { put: guardaVersion(), post: () => declarada.promesa });
+    await esperarFormulario();
+    fireEvent.click(botonDeclarar());
+    await waitFor(() => expect(api.posts()).toHaveLength(1));
+    // Con la ruta 31 sin responder, la persona edita la acción y sale del campo: el PUT sale y responde antes que el POST.
+    escribir(accion(), ACCION + " Y una tutoría.");
+    await salirDe(accion());
+    await waitFor(() => expect(api.puts()).toHaveLength(1));
+    await screen.findByText(/Borrador guardado a las/);
+    declarada.soltar(respuestaJson(201, YA_DECLARADO));
+    await screen.findByText("Declarado el 10/12/2026 15:30");
+    await waitFor(() => expect(botonDeclarar()).toBeEnabled());
+    expect(screen.getByText(SIN_CAMBIOS)).toBeInTheDocument();
+  });
+
   it("Una declaración nueva reemplaza en pantalla la hora de la anterior", async () => {
     // El borrador difiere de lo declarado: hay un cambio sin declarar desde que se abre la pantalla.
     const api = abrirAnalisis(

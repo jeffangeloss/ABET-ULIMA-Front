@@ -159,6 +159,70 @@ describe("useGuardadoConVersion, el guardado de P4 y de P12", () => {
     expect(enviar).toHaveBeenCalledTimes(1);
   });
 
+  it("un PUT en vuelo que responde después de dejar la pantalla con «Salir» u otro usuario no programa otro guardado", async () => {
+    let soltar: (() => void) | null = null;
+    let otroUsuario = false;
+    const { vista, enviar, escribir } = montar({
+      descartaAlSalir: () => otroUsuario,
+      enviar: (c) => new Promise((res) => { soltar = () => res({ version: c.version + 1, actualizado_en: null }); }),
+    });
+    escribir("a");
+    act(() => vista.result.current.salir());
+    await avanzar(0);
+    expect(enviar).toHaveBeenCalledTimes(1);
+    escribir("ab");
+    otroUsuario = true;
+    vista.unmount();
+    await avanzar(0);
+    expect(enviar).toHaveBeenCalledTimes(1);
+    await act(async () => soltar!());
+    await avanzar(PAUSA_MS);
+    expect(enviar).toHaveBeenCalledTimes(1);
+  });
+
+  it("un PUT en vuelo que responde después de dejar la pantalla con la misma cuenta sí envía lo pendiente", async () => {
+    let soltar: (() => void) | null = null;
+    const { vista, enviar, escribir } = montar({
+      descartaAlSalir: () => false,
+      enviar: (c) => new Promise((res) => { soltar = () => res({ version: c.version + 1, actualizado_en: null }); }),
+    });
+    escribir("a");
+    act(() => vista.result.current.salir());
+    await avanzar(0);
+    escribir("ab");
+    vista.unmount();
+    await avanzar(0);
+    expect(enviar).toHaveBeenCalledTimes(1);
+    await act(async () => soltar!());
+    await avanzar(PAUSA_MS);
+    expect(enviar).toHaveBeenCalledTimes(2);
+    expect(enviar.mock.calls[1][0]).toEqual({ version: 1, textos: { "5.1": "ab" } });
+  });
+
+  it("mientras la pantalla sigue montada, el descarte no frena el guardado pendiente (la pantalla oculta bajo el ingreso)", async () => {
+    let soltar: (() => void) | null = null;
+    const { vista, enviar, escribir } = montar({
+      descartaAlSalir: () => true,
+      enviar: (c) => new Promise((res) => { soltar = () => res({ version: c.version + 1, actualizado_en: null }); }),
+    });
+    escribir("a");
+    act(() => vista.result.current.salir());
+    await avanzar(0);
+    escribir("ab");
+    await act(async () => soltar!());
+    await avanzar(PAUSA_MS);
+    expect(enviar).toHaveBeenCalledTimes(2);
+  });
+
+  it("versionGuardada dice la versión que quedó guardada", async () => {
+    const { vista, escribir } = montar({});
+    expect(vista.result.current.versionGuardada()).toBe(0);
+    escribir("a");
+    act(() => vista.result.current.salir());
+    await avanzar(0);
+    expect(vista.result.current.versionGuardada()).toBe(1);
+  });
+
   it("un 422 conserva el texto y no repite el PUT mientras el texto no cambie", async () => {
     const { vista, enviar, escribir } = montar({ enviar: async () => Promise.reject(new ErrorApi(422, "Complete la causa.")) });
     escribir("Reforzar con el alumno.");
@@ -260,6 +324,22 @@ describe("useGuardadoConVersion, el guardado de P4 y de P12", () => {
     descarta.vista.unmount();
     await avanzar(0);
     expect(descarta.enviar).not.toHaveBeenCalled();
+  });
+
+  it("un PUT que responde después de dejar la pantalla no vuelve a avisar a App, que ya puede tener otra pantalla con texto pendiente", async () => {
+    let soltar: (() => void) | null = null;
+    const alCambiarPendiente = vi.fn();
+    const { vista, escribir } = montar({
+      alCambiarPendiente,
+      enviar: (c) => new Promise((res) => { soltar = () => res({ version: c.version + 1, actualizado_en: null }); }),
+    });
+    escribir("a");
+    await avanzar(PAUSA_MS);
+    vista.unmount();
+    alCambiarPendiente.mockClear();
+    await act(async () => soltar!());
+    await avanzar(PAUSA_MS);
+    expect(alCambiarPendiente).not.toHaveBeenCalled();
   });
 
   it("avisa que hay texto pendiente al escribir y que ya no lo hay al guardar", async () => {

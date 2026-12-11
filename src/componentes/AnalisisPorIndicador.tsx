@@ -326,7 +326,7 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
   const catalogo = mejora.categorias ?? [];
 
   // Spec 022, T351. El guardado con versión vive en analisis/useGuardadoConVersion.ts, que P12 comparte.
-  const { textos, textosActuales, guardado, fallo, cambiar, salir, guardarPendiente, conservarPantalla, usarGuardado, asegurarGuardado, marcarConflicto } =
+  const { textos, textosActuales, versionGuardada, guardado, fallo, cambiar, salir, guardarPendiente, conservarPantalla, usarGuardado, asegurarGuardado, marcarConflicto } =
     useGuardadoConVersion<Textos, CuerpoBorrador, Borrador>({
       textosIniciales: () => textosIniciales(datos, mejora, textosTraidos),
       versionInicial: mejora.borrador?.version ?? 0,
@@ -383,7 +383,8 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
       if (version === null) return;
       const d = await declarar(cargaId, version);
       setDeclaracion(d);
-      setSinDeclarar(false);
+      // Un cambio guardado mientras respondía la ruta de declarar ya quedó en una versión posterior a la declarada: el aviso sigue.
+      setSinDeclarar(versionGuardada() !== version);
       alDeclarar(d);
     } catch (e) {
       if (e instanceof ErrorApi && e.status === 409 && e.borrador !== null) {
