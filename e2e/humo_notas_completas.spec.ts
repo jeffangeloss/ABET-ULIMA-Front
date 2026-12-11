@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { existsSync } from "node:fs";
-import { ARCHIVO_CLAVES, capturar, ingresar, omitirProteccion } from "./comun";
+import { ARCHIVO_CLAVES, abrirSubirExport, capturar, omitirProteccion } from "./comun";
 
 // Humo de la spec 023, notas completas (T464, SC-135 y C-30), con US-289, US-291 y US-292 de los .feature del Back. Un
 // profesor de prueba sube un export inventado con una sola celda de PI vacía cuando la regla 3 de su carrera
@@ -38,16 +38,10 @@ test.beforeEach(async ({ context }) => {
 });
 
 test("Una celda de PI vacía deja fuera su fila, y P4 da el rechazo y su consejo", async ({ page }) => {
-  // Solo cuentas inventadas, porque la prueba escribe una carga.
-  expect(CORREO.toLowerCase().endsWith("@example.invalid"), "CORREO_NOTAS debe ser de example.invalid").toBe(true);
-
-  await ingresar(page, CORREO);
-  const tarjeta = page.getByRole("main").getByRole("listitem").filter({ hasText: `sección ${SECCION}, ${PERIODO}` });
-  await expect(tarjeta).toHaveCount(1);
-  await tarjeta.getByRole("button", { name: "Subir export" }).click();
+  // Solo cuentas inventadas, porque la prueba escribe una carga: abrirSubirExport lo exige antes de ingresar.
+  await abrirSubirExport(page, CORREO, SECCION, PERIODO);
 
   // US-292. P3 pide un nivel en cada PI y ya no aconseja dejar la celda vacía.
-  await expect(page.getByRole("heading", { level: 1, name: "Subir export" })).toBeVisible();
   const antes = page.getByRole("region", { name: "Antes de subir" });
   await expect(antes.getByRole("listitem").filter({ hasText: LINEA_NUEVA })).toHaveCount(1);
   await expect(antes).not.toContainText(FRASE_VIEJA);

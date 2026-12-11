@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-11
 - **Rama de trabajo**: `feat/023-notas-completas`, en la copia `wt/front-casilla-vacia`, con `origin/develop` c2889dd (la memoria de la 0.13.0 en Production, PR #127) fusionado el 2026-12-11 a las 14:03; antes, ca6bb9e (PR #126) a las 12:31, 1bf4e5c (PR #124) a las 11:40 y a675dec (PR #109) a las 00:28
 - **Versión publicada**: 0.13.0, con el tag `v0.13.0` en `main` (6f0d41a, PR #125) y en Production desde el 2026-12-11 13:33; antes la 0.12.4 (584e024, PR #123). El Back está en 0.12.0 (8abf3ac, PR #139), en Production desde las 13:32.
-- **Último cambio**: `origin/develop` c2889dd fusionado en la rama de la 023 (entrada del 2026-12-11 14:03). Antes: la guía del profesor de Ambiental dice «puede dejar fuera», como la línea de P3 (entrada del 2026-12-11 13:06). Antes: `origin/develop` ca6bb9e fusionado en la rama de la 023 (entrada de las 12:31) y el humo T464 de la celda de PI vacía, que pasa contra la API local de la 023 (entrada de las 12:22), y la revisión de OpenCode del Front de la 023 (T433) con sus dos arreglos de documentación (entrada de las 11:54).
+- **Último cambio**: el humo de la 023 entra a P3 con el ayudante `abrirSubirExport` de `e2e/comun.ts` (entrada del 2026-12-11 14:09). Antes: `origin/develop` c2889dd fusionado en la rama de la 023 (entrada del 2026-12-11 14:03). Antes: la guía del profesor de Ambiental dice «puede dejar fuera», como la línea de P3 (entrada del 2026-12-11 13:06). Antes: `origin/develop` ca6bb9e fusionado en la rama de la 023 (entrada de las 12:31) y el humo T464 de la celda de PI vacía, que pasa contra la API local de la 023 (entrada de las 12:22), y la revisión de OpenCode del Front de la 023 (T433) con sus dos arreglos de documentación (entrada de las 11:54).
 - **En curso**: el PR #110 del Front de la spec 023, libre desde que la 022 llegó a Production en los dos repos (Back 0.12.0 y Front 0.13.0). Entra a `develop` antes que el PR #128 del Back, porque la CI del Back lee el contrato del Front de `develop`.
 - **Siguiente paso**: fusionar el PR #110 en `develop` y después el PR #128 del Back, V1_20 y la regla 3 en la rama develop de Neon y una versión aparte para la 023.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 14:09 (Lima) · feat/023-notas-completas · El humo de la 023 entra a P3 con un ayudante común
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: `e2e/comun.ts` suma `abrirSubirExport(page, correo, seccion, periodo)`, que exige una cuenta de example.invalid, ingresa, abre la tarjeta de la sección en P2 y espera P3. `e2e/humo_notas_completas.spec.ts` la usa en lugar de las 17 líneas que repetía de `e2e/humo_ambiental.spec.ts`, que no cambia.
+- Por qué: la puerta de calidad de SonarCloud del PR #110 falló con 6,4 % de líneas duplicadas en el código nuevo (umbral de 3 %), y su único bloque duplicado era ese, según `api/duplications/show` del PR.
+- Lo que debe hacer, cómo se probó: con la API local de la 023 (`bash scripts/api_local.sh --sin-https --quimica` del Back, su clúster desechable marcado `preview` y la regla 3 aplicada con `-v aplicar=1`) y Vite en 127.0.0.1:5173, `npx playwright test --project=otros e2e/humo_notas_completas.spec.ts` da «1 passed» con las capturas de P3 y P4.
+- Lo que no debe hacer, cómo se probó: con `CORREO_NOTAS=docente410@example.com` el mismo humo falla antes de ingresar con «La cuenta debe ser de example.invalid» y no deja capturas.
+- Correcciones: la duplicación que marcó SonarCloud.
+- Cómo se reporta: este registro y el PR #110.
+- Pendiente y siguiente paso: `pruebas` y SonarCloud del #110 en verde, y después el merge del #110 y del #128 del Back.
 
 ### 2026-12-11 14:03 (Lima) · feat/023-notas-completas · develop con la 0.13.0 en Production fusionado en la rama de la 023
 - Quién: Claude Code (Opus 5.5), sin subagentes. Antes de la fusión, la rama avanzó con `git merge --ff-only` hasta 1fc8e64, el commit de la copia temporal `tmp/023-front-con-126`, y esa copia se quitó con `git worktree remove` y `git branch -d`.
