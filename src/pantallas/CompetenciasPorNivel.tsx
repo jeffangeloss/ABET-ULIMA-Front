@@ -21,9 +21,11 @@ import { ordenarPeriodos, porPeriodo, tablaDeSecciones, tonosPorRango } from "..
 const POS = {
   periodo: { x: 31, y: 57, w: 334, h: 90 },
   so: { x: 31, y: 161, w: 334, h: 89 },
-  pi: { x: 31, y: 274, w: 333, h: 86 },
-  nivel: { x: 31, y: 396, w: 333, h: 116 },
-  competencia: { x: 32, y: 540, w: 333, h: 313 },
+  // Enmienda del 2026-12-11 (como P8 el 2026-12-10): en el .pbix el PI mide 86, Nivel Asignatura empieza en 396 y Competencia en
+  // 540. Con 86 no caben dos filas de mosaicos de 24 px; el PI crece a 180 y las dos cajas de abajo bajan 94 con su alto de siempre.
+  pi: { x: 31, y: 274, w: 333, h: 180 },
+  nivel: { x: 31, y: 490, w: 333, h: 116 },
+  competencia: { x: 32, y: 634, w: 333, h: 313 },
   area: { x: 416, y: 57, w: 1447, h: 455 },
   barras: { x: 416, y: 512, w: 736, h: 329 },
   alCien: { x: 416, y: 841, w: 736, h: 173 },

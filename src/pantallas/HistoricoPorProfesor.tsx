@@ -20,8 +20,10 @@ const POS = {
   // tapen el título «CURSO».
   anioCiclo: { x: 8, y: 41, w: 515, h: 120 },
   curso: { x: 16, y: 161, w: 499, h: 80 },
-  pi: { x: 16, y: 251, w: 499, h: 76 },
-  profesor: { x: 16, y: 343, w: 499, h: 455 },
+  // Enmienda del 2026-12-11 (como P8 el 2026-12-10): en el .pbix el PI mide 76 y PROFESOR empieza en 343 y mide 455. Con 76 no caben
+  // dos filas de mosaicos de 24 px y se cortaba la segunda; PROFESOR cede ese alto y sigue terminando en 798.
+  pi: { x: 16, y: 251, w: 499, h: 180 },
+  profesor: { x: 16, y: 447, w: 499, h: 351 },
   competencia: { x: 16, y: 813, w: 499, h: 141 },
   nivel: { x: 32, y: 966, w: 250, h: 74 },
   area: { x: 531, y: 40, w: 1390, h: 672 },
