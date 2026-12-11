@@ -19,7 +19,7 @@ Todos los ejemplos usan datos inventados. El correo docente.ambiental@example.in
 
    > PI 4.1. La columna declara 100 puntos y sus niveles están entre 1 y 4. Se cargó igual.
 
-5. Cada estudiante lleva un nivel de 1 a 4 en cada PI, sin celdas vacías y nunca con 0. Una celda vacía, un 0 o un nivel fuera de 1 a 4 deja fuera la fila completa del estudiante, también de los otros PI (spec 023). Una nota mayor que 4, como las de una escala de 20 o de 100, se rechaza en su fila. El sistema acepta `3,00`, `3.00` y `4.0` porque representan niveles enteros de la escala.
+5. Cada estudiante lleva un nivel de 1 a 4 en cada PI, sin celdas vacías y nunca con 0. Una celda vacía, un 0 o un nivel fuera de 1 a 4 deja fuera la fila completa del estudiante, también de los otros PI. Una nota mayor que 4, como las de una escala de 20 o de 100, se rechaza en su fila. El sistema acepta `3,00`, `3.00` y `4.0` porque representan niveles enteros de la escala.
 6. La columna Username (Nombre de usuario si Blackboard está en español) se conserva sin cambios. Cada código debe tener exactamente 8 cifras, como 99000001. Un código inválido, por ejemplo el de una cuenta de vista previa, deja fuera solo esa fila. Si Username trae correos u otros valores inválidos en todas sus filas, se rechazan todas y la carga queda «Rechazada». El sistema solo recurre a Student ID (`ID de estudiante`) cuando falta Username. Este es un ejemplo del mensaje de rechazo por fila.
 
    > Fila 3, el código de estudiante no tiene 8 cifras. La fila completa queda fuera.

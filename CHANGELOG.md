@@ -10,7 +10,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Cambiado
 
-- En P3, la tercera línea de «Antes de subir» ya no pide dejar vacía la celda del estudiante sin nivel. Ahora dice «Cada estudiante lleva un nivel de 1 a 4 en cada PI. No escriba 0. Una celda vacía, un 0 o un nivel fuera de 1 a 4 puede dejar fuera la fila completa de ese estudiante». La guía del profesor de Ambiental dice lo mismo (spec 023).
+- En P3, la cuarta línea de «Antes de subir» ya no pide dejar vacía la celda del estudiante sin nivel. Ahora dice «Cada estudiante lleva un nivel de 1 a 4 en cada PI. No escriba 0. Una celda vacía, un 0 o un nivel fuera de 1 a 4 puede dejar fuera la fila completa de ese estudiante». La guía del profesor de Ambiental dice lo mismo (spec 023).
 
 ## [0.13.0] - 2026-12-11
 

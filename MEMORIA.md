@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-11
 - **Rama de trabajo**: `feat/023-notas-completas`, en la copia `wt/front-casilla-vacia`, con `origin/develop` 1bf4e5c (P12 de la spec 022 y su versión 0.13.0, PR #124) fusionado el 2026-12-11 a las 11:40; antes, a675dec (PR #109) a las 00:28
 - **Versión publicada**: 0.12.4, con el tag `v0.12.4` en `main` (584e024, PR #123), que publicó la sesión de las cajas del PI de P9 y P10.
-- **Último cambio**: la spec 023 en «Sin publicar» de `CHANGELOG.md` (entrada del 2026-12-11 11:46). Antes: `origin/develop` 1bf4e5c, con P12 de la spec 022 y su versión 0.13.0, fusionado en la rama de la 023 (entrada de las 11:40).
+- **Último cambio**: la revisión de OpenCode del Front de la 023 (T433) y sus dos arreglos de documentación (entrada del 2026-12-11 11:54). Antes: la spec 023 en «Sin publicar» de `CHANGELOG.md` (entrada de las 11:46).
 - **En curso**: el PR #110 del Front de la spec 023 espera a que la spec 022 llegue a `main` de los dos repos (Back 0.12.0 y Front 0.13.0). Así lo pidió la sesión de la 022 el 2026-12-11 a las 11:40, para que esas versiones no lleven la 023 sin su migración V1_20. Después el #110 entra a `develop` antes que el PR #128 del Back, porque la CI del Back clona la rama del Front del mismo nombre.
 - **Siguiente paso**: fusionar el PR #110 en `develop` cuando la 022 esté en `main`; después, el PR #128 del Back, V1_20 y la regla 3 en la base de la vista previa, el humo T464 y una versión aparte para la 023.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 11:54 (Lima) · feat/023-notas-completas · Revisión de OpenCode del Front de la 023 y dos arreglos de documentación
+- Quién: Claude Code (Opus 5.5) como líder. `opencode-revision-front-023` (OpenCode, `opencode/deepseek-v4.1-flash-free`, de solo lectura) revisó el diff contra la spec 023 y `_mensaje` del Back (T433); el líder comprobó cada hallazgo en el archivo antes de aceptarlo.
+- Qué cambió: `docs/capacitacion/guia_ambiental.md` quita «(spec 023)» de su línea 5, porque la guía del profesor no lleva referencias internas y era la única. `CHANGELOG.md` dice «la cuarta línea de «Antes de subir»», que es la que ve el profesor en P3, como en `design-system/abet-ulima/MASTER.md`; la entrada de las 11:46 la llamó tercera, que es su lugar entre las líneas fijas.
+- Por qué: la revisión no halló problemas de gravedad alta ni media y dejó tres de baja, todos de documentación. El tercero, sumar la guía a las copias del texto viejo de FR-197, es del Back y va en su rama de la 023.
+- Lo que debe hacer, cómo se probó: la revisión corrió `npx vitest run tests/spec023 tests/spec008 tests/spec013` con 103 aprobadas en 10 archivos y `npx tsc -b --noEmit` con 0 errores, y comparó con un guion los textos de `src/servicios/ayudas.ts` con FR-195 y FR-196. Después de los arreglos, `npx vitest run tests/spec013` sigue en verde y `bash scripts/preflight.sh --staged` sale sin fallas.
+- Lo que no debe hacer, cómo se probó: `grep -c '(spec 0' docs/capacitacion/guia_ambiental.md` da 0, y la prueba de la guía (`tests/spec013/guia_del_profesor_ambiental.test.ts`) no exige la referencia quitada.
+- Correcciones: la entrada de las 11:46 dice «tercera línea» de «Antes de subir»; vale como tercera línea fija, y el CHANGELOG ya dice cuarta.
+- Cómo se reporta: este registro, el PR #110 y el informe de la revisión, fuera de git en `notas_spec023/revisiones/front_opencode_2026-12-11.md`.
+- Pendiente y siguiente paso: el PR #110 entra a `develop` cuando la sesión de la 022 avise que la 022 está en `main` de los dos repos.
 
 ### 2026-12-11 11:46 (Lima) · feat/023-notas-completas · La spec 023 en «Sin publicar» del CHANGELOG
 - Quién: Claude Code (Opus 5.5), sin subagentes.
