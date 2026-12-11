@@ -4,9 +4,20 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## [Sin publicar]
 
+### Agregado
+
+- En P4, «Análisis por indicador» dice bajo el título de cada PI qué mide, con el texto del catálogo de la carrera que envía la ruta 13 desde la versión 0.11.1 del Back. Con un Back anterior el análisis queda como antes (spec 021, US-240).
+- En P4, con dos PI o más, «Análisis por indicador» muestra una pestaña por PI con su estado escrito («Pendiente», «Completo», «Muy largo» o «Sin dato») y las cifras del PI junto a sus campos, así que ya no hace falta bajar por todos los PI para declarar. Con un solo PI no hay pestañas (spec 021, US-243, US-244 y US-247).
+
 ### Cambiado
 
 - P1 (Ingreso) pasa a una tarjeta blanca centrada, como el ingreso de IQBF: logo de la ULima, una línea y la sigla «ABET», la frase «Carga del R-17», una franja naranja de lado a lado, los campos «Correo institucional» y «Contraseña» con su rótulo encima, un botón «Mostrar» para ver la contraseña y el botón «Ingresar» a todo el ancho. P1 ya no lleva la cabecera común ni el borde naranja de la página. No se agrega «¿Olvidó su contraseña?» porque la recuperación por correo (US-20) sigue pendiente (enmienda del 2026-12-10 de la spec 014, US-288).
+- En P4, «Cómo va su sección» cambia la tarjeta de cuadritos de cada PI por la tarjeta del logro de P6, con el logro sobre los calificados, si llegó a la meta con las mismas palabras de su fila en la tabla, cuántos alumnos le faltaron, el instrumento, la barra con la marca de la meta y el reparto por nivel. Debajo sigue la tabla «Niveles y semáforo por PI», y mientras carga, la página reserva el lugar de tres tarjetas y de la tabla para no saltar (spec 021, J-181, pedido de Jefferson del 2026-12-11).
+- P2 a P7 y «Activar cuenta» vuelven a centrar su columna en la ventana, que desde la 0.10.1 quedaba pegada a la izquierda (spec 021, J-162).
+
+### Corregido
+
+- Las barras del logro y del reparto por nivel de P6 conservan sus colores con el alto contraste de Windows (spec 021, J-181).
 
 ## [0.11.0] - 2026-12-10
 

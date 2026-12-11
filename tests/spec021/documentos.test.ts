@@ -59,7 +59,7 @@ function retiradasFueraDeLoFechado(texto: string): string[] {
 }
 
 describe("US-245 · Las guías y los documentos describen P4 como queda", () => {
-  it("La guía de Ambiental describe P4 con la tabla sola, la descripción, las cifras y las pestañas", () => {
+  it("La guía de Ambiental describe P4 con la barra del logro, la tabla, la descripción, las cifras y las pestañas", () => {
     const guia = leer("docs/capacitacion/guia_ambiental.md");
     expect(guia, "falta la guía de Ambiental").not.toBe("");
     expect(cotejar(guia, piezas, contrato)).toEqual([]);
@@ -67,8 +67,11 @@ describe("US-245 · Las guías y los documentos describen P4 como queda", () => 
     const resultado = apartado(guia, /^### 3\.3 Leer el resultado/);
     const seccion = resultado.split("\n").find((l) => l.startsWith("La sección «Cómo va su sección»")) ?? "";
     expect(seccion, "falta el párrafo de «Cómo va su sección»").not.toBe("");
-    expect(seccion).toContain("muestra la tabla «Niveles y semáforo por PI»");
-    expect(resultado).not.toMatch(/tarjeta|cuadrito/i);
+    // Cambio del 2026-12-11 (J-181). La barra del logro de cada PI va antes de la tabla, y la rejilla de cuadritos no vuelve.
+    expect(seccion).toContain("muestra la barra del logro de cada PI del plan y, debajo, la tabla «Niveles y semáforo por PI»");
+    expect(seccion).toMatch(/si quedó «En la meta» o «Debajo de la meta»/);
+    expect(resultado).toContain("cuántos alumnos le faltaron para llegar a ella");
+    expect(resultado).not.toMatch(/tarjeta|cuadrito|rejilla/i);
 
     const analisis = apartado(guia, /^### 3\.4 Declarar el análisis/);
     const paso = analisis.split("\n").find((l) => l.startsWith("1. «Análisis por indicador»")) ?? "";
@@ -116,6 +119,38 @@ describe("US-245 · Las guías y los documentos describen P4 como queda", () => 
     const tableros = leer("design-system/abet-ulima/pages/tableros.md");
     expect(tableros, "falta tableros.md").not.toBe("");
     expect(retiradasFueraDeLoFechado(tableros).filter((r) => /columna|borde|mx-auto/.test(r))).toEqual([]);
+  });
+
+  it("Los documentos del Front describen la tarjeta del logro de cada PI en P4", () => {
+    // Cambio del 2026-12-11 (spec 021, J-181). La tarjeta de P6 vuelve a P4 antes de la tabla, y el esqueleto la reserva.
+    const master = leer("design-system/abet-ulima/MASTER.md");
+    const frontend = leer("docs/01-arquitectura/frontend.md");
+    const fila = (pieza: string) => master.split("\n").find((l) => l.startsWith(`| ${pieza} |`)) ?? "";
+
+    const tarjeta = fila("Tarjeta del logro");
+    expect(tarjeta, "el MASTER.md no trae la pieza «Tarjeta del logro»").not.toBe("");
+    expect(tarjeta).toContain("`TarjetaDelLogro`");
+    expect(tarjeta).toContain("sin la sección");
+    expect(tarjeta).toContain("no dibuja una barra de 0 %");
+    // Revisión del 2026-12-11. En P4 el estado de la tarjeta es el de su fila, así que un PI en ámbar no dice «Debajo de la meta».
+    expect(tarjeta).toContain("las palabras del semáforo de su fila («En la meta», «Cerca de la meta», «Debajo de la meta» o «Sin meta definida»)");
+    expect(tarjeta).not.toContain("el estado escrito («En la meta», «Debajo de la meta» o «Sin meta definida»)");
+    expect(fila("Barra")).toContain("forced-colors:forced-color-adjust-none");
+    expect(fila("Esqueleto")).toContain("Skeleton loader de tres tarjetas y una caja");
+    expect(fila("Esqueleto")).toContain("`EsqueletoDeComoVa`");
+
+    const p4 = apartado(frontend, /^### 20\.2 /);
+    expect(p4, "falta la sección 20.2 de frontend.md").not.toBe("");
+    expect(p4).toContain("con la tarjeta del logro de cada PI (J-181), la tabla «Niveles y semáforo por PI»");
+    expect(p4).toContain("`EsqueletoDeComoVa` reserva tres tarjetas del logro");
+    expect(p4).toContain("así que un PI en ámbar dice «Cerca de la meta», como la tabla y la leyenda del semáforo");
+    expect(p4).toContain("escribe «Sin dato» solo cuando el PI no tiene calificaciones o no tiene nivel esperado");
+    expect(p4).not.toContain("escribe «Sin dato» solo cuando el PI no tiene calificaciones, así que");
+    // Lo que describía el esqueleto de una sola caja no queda en ninguna línea sin fecha.
+    for (const texto of [master, frontend]) {
+      const sinFecha = texto.split("\n").filter((l) => !esLineaFechada(l));
+      expect(sinFecha.filter((l) => /esqueleto de una caja|Skeleton loader de una caja/i.test(l))).toEqual([]);
+    }
   });
 
   it("una línea fechada puede nombrar lo retirado y una línea común no", () => {

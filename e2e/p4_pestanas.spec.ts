@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { simularApi } from "./api_simulada";
 import { declararSiHaceFalta } from "./comun";
 import { descripcion23, seisPI } from "../tests/spec021/datos";
+import { constancia412 } from "../tests/respuestas_meta";
 
 // Escenarios @playwright de US-240, US-242, US-243 y US-247 en specs/021-p4-tabla-y-pestanas/aceptacion del Back.
 test.use({ baseURL: `http://localhost:${process.env.PUERTO_VISUAL ?? 5199}` });
@@ -35,14 +36,21 @@ test("La descripción más larga cabe a 375 px sin desplazar la página a lo anc
   await sinDesplazamiento(page);
 });
 
-test("A 375 y 1100 px «Cómo va su sección» no tiene tarjetas y la página no se desplaza a lo ancho", async ({ page }) => {
+test("A 375 y 1100 px «Cómo va su sección» dibuja la barra del logro y la página no se desplaza a lo ancho", async ({ page }) => {
   await abrir(page);
   const seccion = page.getByRole("region", { name: "Cómo va su sección" });
   const tabla = seccion.getByRole("table", { name: "Niveles y semáforo por PI" });
   for (const width of [375, 1100]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(tabla.getByRole("rowheader")).toHaveCount(6);
-    await expect(seccion.locator("[data-tarjeta-pi], [data-rejilla]")).toHaveCount(0);
+    await expect(seccion.locator("[data-tarjeta-pi], [data-rejilla], [data-cuadrito]")).toHaveCount(0);
+    const tarjetas = seccion.locator("[data-logro-pi]");
+    await expect(tarjetas).toHaveCount(6);
+    for (const tarjeta of await tarjetas.all()) {
+      const caja = await tarjeta.boundingBox();
+      const barra = await tarjeta.locator('[data-barra="logro"]').boundingBox();
+      expect(caja && barra && barra.x >= caja.x && barra.x + barra.width <= caja.x + caja.width).toBe(true);
+    }
     const desplazable = seccion.getByRole("region", { name: "Tabla de niveles por PI" });
     expect(await desplazable.evaluate((el) => {
       el.scrollLeft = el.scrollWidth;
@@ -52,6 +60,32 @@ test("A 375 y 1100 px «Cómo va su sección» no tiene tarjetas y la página no
     await sinDesplazamiento(page);
   }
 });
+
+// Spec 021, J-181. El esqueleto reserva tres cajas con la forma de la tarjeta del logro y la de la tabla. Su alto sale de una
+// tarjeta típica (la que lleva la frase de los alumnos que faltaron, 4.2 en la API simulada) y no puede alejarse más de 24 px.
+for (const width of [375, 1100]) {
+  test(`A ${width} px el esqueleto de «Cómo va su sección» reserva el alto de una tarjeta del logro`, async ({ page }, info) => {
+    await page.setViewportSize({ width, height: 900 });
+    const clave = `GET /api/cargas/${constancia412.carga_id}/indicadores`;
+    const api = await simularApi(page, "docente701", { p4: "ambiental", retener: [clave] });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Ver resultado", exact: true }).click();
+    const esqueleto = page.locator('[data-componente="esqueleto-meta"]');
+    await expect(esqueleto).toBeVisible();
+    await expect(esqueleto.locator('[data-caja="logro"]')).toHaveCount(3);
+    await expect(esqueleto.locator('[data-caja="tabla"]')).toHaveCount(1);
+    const delEsqueleto = await esqueleto.locator('[data-caja="logro"]').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
+    await sinDesplazamiento(page);
+    api.soltar();
+    const tarjeta = page.locator('[data-logro-pi="4.2"]');
+    await expect(tarjeta).toBeVisible();
+    await expect(esqueleto).toHaveCount(0);
+    const real = (await tarjeta.boundingBox())!.height;
+    info.annotations.push({ type: "alto", description: `esqueleto ${delEsqueleto.join(", ")} px, tarjeta real 4.2 ${real} px` });
+    for (const alto of delEsqueleto) expect(Math.abs(alto - real), `esqueleto ${alto} px contra tarjeta ${real} px`).toBeLessThan(24);
+    await sinDesplazamiento(page);
+  });
+}
 
 test("A 375 px las pestañas bajan de renglón sin desplazar la página y miden 44 px de alto", async ({ page }) => {
   await abrir(page);

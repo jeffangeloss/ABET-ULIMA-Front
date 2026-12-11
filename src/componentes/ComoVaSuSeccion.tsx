@@ -1,7 +1,8 @@
 import { Mensaje } from "./Mensaje";
+import { TarjetaDelLogro } from "./LogroDelPi";
 import { franjaProvisional, porcentaje } from "../servicios/formato";
 import { avisosDeRechazos } from "../servicios/meta";
-import { cifrasDeLaFila, leyendaDelSemaforo, ROTULOS_DE_CIFRAS } from "../servicios/mejora";
+import { cifrasDeLaFila, leyendaDelSemaforo, ROTULOS_DE_CIFRAS, textoDelEstado } from "../servicios/mejora";
 import type { IndicadorDeCarga, IndicadoresCarga, Semaforo } from "../servicios/tipos";
 
 /**
@@ -32,7 +33,6 @@ function Logro({ indicador }: { indicador: IndicadorDeCarga }) {
 }
 
 function Fila({ indicador: i }: { indicador: IndicadorDeCarga }) {
-  const sinDato = i.semaforo === "SIN_DATO";
   const cifras = cifrasDeLaFila(i);
   return (
     <tr className="border-b border-linea align-top last:border-b-0">
@@ -45,8 +45,11 @@ function Fila({ indicador: i }: { indicador: IndicadorDeCarga }) {
         </td>
       ))}
       <td className="px-1.5 py-2 whitespace-nowrap">{cifras.alumnos}</td>
-      {/* Un PI sin calificaciones no escribe el 0,0 % sobre el total, que se leería como un logro de cero. */}
-      <td className="px-1.5 py-2 whitespace-nowrap">{sinDato || i.pct_sobre_total === null ? SIN_DATO : porcentaje(i.pct_sobre_total)}</td>
+      {/* Un PI sin calificaciones no escribe el 0,0 % sobre el total, que se leería como un logro de cero. Sin meta pero con
+          calificados el semáforo también sale SIN_DATO, y la celda escribe el mismo porcentaje que la tarjeta del logro. */}
+      <td className="px-1.5 py-2 whitespace-nowrap">
+        {i.pct_sobre_calificados === null || i.pct_sobre_total === null ? SIN_DATO : porcentaje(i.pct_sobre_total)}
+      </td>
       <td className="px-1.5 py-2 whitespace-nowrap">
         <Logro indicador={i} />
       </td>
@@ -61,7 +64,11 @@ function Fila({ indicador: i }: { indicador: IndicadorDeCarga }) {
   );
 }
 
-/** US-46 y US-242. Tabla de niveles, leyendas y aviso de rechazos con los datos de la ruta 13. */
+/**
+ * US-46 y US-242. Aviso de rechazos, la tarjeta del logro de cada PI (la de P6 sin la sección, porque toda la página es de
+ * una sola), tabla de niveles y leyendas con los datos de la ruta 13. Spec 021, J-181 (enmienda del 2026-12-11 de J-161):
+ * la rejilla de cuadritos no vuelve, y la barra del logro de cada PI va antes de la tabla.
+ */
 export function ComoVaSuSeccion({ datos }: { datos: IndicadoresCarga }) {
   const franja = franjaProvisional(datos);
   const leyenda = leyendaDelSemaforo(datos.meta_pct, datos.corte_rojo_pct);
@@ -80,6 +87,11 @@ export function ComoVaSuSeccion({ datos }: { datos: IndicadoresCarga }) {
           </Mensaje>
         </div>
       )}
+      <ul aria-label="El logro de cada Indicador de Desempeño (PI) frente a la meta" className="my-3 space-y-3">
+        {datos.indicadores.map((i) => (
+          <TarjetaDelLogro key={i.pi} indicador={i} estado={textoDelEstado(i)} />
+        ))}
+      </ul>
       <div
         role="region"
         aria-label="Tabla de niveles por PI"

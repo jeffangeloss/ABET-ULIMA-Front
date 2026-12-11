@@ -67,7 +67,10 @@ describe("US-225 · PI y SO llevan su nombre completo una vez por pantalla", () 
     montarP4(constancia412, indicadores412Meta);
     const region = await comoVa();
     expect(within(region).getAllByRole("columnheader")[0].textContent).toBe("Indicador de Desempeño (PI)");
-    expect(within(region).queryByRole("list")).not.toBeInTheDocument();
+    // La única lista es la del logro de cada PI, y la rejilla de cuadritos no vuelve.
+    expect(within(region).getAllByRole("list")).toHaveLength(1);
+    expect(within(region).getByRole("list")).toHaveAccessibleName("El logro de cada Indicador de Desempeño (PI) frente a la meta");
+    expect(region.querySelector("[data-rejilla], [data-cuadrito], [data-tarjeta-pi]")).toBeNull();
   });
 
   it.each([
