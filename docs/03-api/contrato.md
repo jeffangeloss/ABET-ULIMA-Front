@@ -1813,7 +1813,7 @@ La línea de registro de un rechazo es `evento=borrador_r18_rechazado`, como `me
 
 ### 22.4 `POST /api/r18/declaracion`
 
-Cuerpo `{"version": 3}`. Los errores siguen el orden de 22.3 con dos cambios. El 422 de contenido suma «Complete la causa y la acción de cada indicador.» (`mejora.py:68`), y el 409 de versión es «El borrador cambió después de este guardado…» (`:65`). La foto se toma con el borrador bloqueado (AD-342) y la respuesta es 201 con `{declarada_en, indicadores}`. La línea de registro de un rechazo es `evento=declaracion_r18_rechazada`, como `mejora.py:595`.
+Cuerpo `{"version": 3}`. Los errores siguen el orden de 22.3 con tres cambios. El primero es que el 409 de versión va entre los dos 422 de «Complete la causa y la acción de cada indicador.», como en la ruta 16 (`app/rutas/mejora.py:565-572` del Back): un borrador que no existe da 422, una versión vieja da 409 y un borrador con campos en blanco da 422 (enmienda del 2026-12-11, plan.md 22.4 de la spec 022; el orden de 22.3, con el 422 del contenido antes del 409, vale para la ruta 30). El segundo es que el 422 de contenido suma «Complete la causa y la acción de cada indicador.» (`mejora.py:68`), y el tercero es que el 409 de versión es «El borrador cambió después de este guardado…» (`:65`). La foto se toma con el borrador bloqueado (AD-342) y la respuesta es 201 con `{declarada_en, indicadores}`. La línea de registro de un rechazo es `evento=declaracion_r18_rechazada`, como `mejora.py:595`.
 
 ### 22.5 Cambios de `GET /api/resumen-curso/r18.xlsx`
 

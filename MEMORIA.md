@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-11 00:20 (Lima) · feat/022-r18-oficial · Orden de errores de la ruta 31 en el contrato y la fila de textos de P12
+- Quién: Claude (Opus 5.5), sin subagentes en este commit. Los dos cambios los pidió el corrector del workflow del Back de la spec 022 (`wf_770a356e-db1`), que no tocó el Front.
+- Qué cambió: la sección 22.4 de `docs/03-api/contrato.md` copia la enmienda del 2026-12-11 de plan.md 22.4: en la ruta 31 el 409 de versión va entre los dos 422 de «Complete la causa y la acción de cada indicador.», como en la ruta 16. El comentario de `src/servicios/mejora.ts:54` cita R22-043, la fila de `textos.md` que tiene la frase, y no R22-036.
+- Por qué: el revisor del Back encontró que el código de la ruta 31 da el 409 antes del 422 de un borrador incompleto, igual que la ruta 16, y el plan se enmendó al código. El corrector sumó las filas R22-038 a R22-045 a `textos.md`.
+- Lo que debe hacer, cómo se probó: `npx vitest run` y `npx tsc --noEmit -p .` en verde; P12 no depende del orden de esos dos errores.
+- Lo que no debe hacer, cómo se probó: ningún texto de pantalla cambia (`git diff` solo toca el contrato, un comentario y este registro).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de la 022.
+- Pendiente y siguiente paso: el PR del contrato a `develop` antes del PR del Back, y el humo T356.
+
 ### 2026-12-10 22:57 (Lima) · feat/022-r18-oficial · Dos carreras del guardado de P4 y P12 que encontró la revisión de Copilot
 - Quién: Claude (Opus 5.5) como líder. Copilot (orchestra, solo lectura) revisó la rama y reportó cuatro hallazgos. En el workflow `wf_fe2baf22-321`, cuatro verificadores independientes (Opus, esfuerzo alto, solo lectura) intentaron refutarlos: confirmaron H1 y H3 con una secuencia que los reproduce y refutaron H2 y H4 con el contrato, el .feature y spec.md. Un Implementer (Sonnet, esfuerzo alto) arregló H1 y H3 con la prueba en rojo antes del arreglo, y un revisor (Opus, esfuerzo alto) comprobó en una copia temporal que las pruebas nuevas fallan sin el arreglo y que un arreglo ingenuo rompe la retención de AD-22. El líder arregló los dos detalles bajos del revisor.
 - Qué cambió: `src/componentes/analisis/useGuardadoConVersion.ts` deja de programar otro guardado cuando un PUT responde después de dejar la pantalla con «Salir» o con otro usuario (H1), y ese PUT tardío ya no avisa a App que no hay texto pendiente. El gancho expone `versionGuardada()`, y P4 y P12 mantienen «Tiene cambios sin declarar…» si un cambio se guardó mientras respondía la declaración (H3). Pruebas en `tests/componentes/analisis/guardado_con_version.test.tsx`, `tests/spec022/declaracion_del_curso.test.tsx` y `tests/spec005/declaracion.test.tsx`.
