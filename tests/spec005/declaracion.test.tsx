@@ -553,6 +553,31 @@ describe("US-47 · P4 avisa lo que el R-17 todavía no lleva", () => {
     expect(screen.getByRole("link", { name: "Descargar R-17" })).toBeInTheDocument();
   });
 
+  it("P4 con un cambio guardado mientras responde la ruta 16 deja el aviso de cambios sin declarar", async () => {
+    let soltar!: (r: Respuesta) => void;
+    const tardia = new Promise<Respuesta>((res) => { soltar = res; });
+    const { llamadas } = montar({
+      indicadores: indicadores410,
+      mejora: conDeclaracion(),
+      rutas: {
+        "PUT /api/cargas/7/mejora/borrador": json(200, { version: 2, actualizado_en: "2026-12-07T09:20:00-05:00" }),
+        "POST /api/cargas/7/mejora/declaracion": () => tardia,
+      },
+    });
+    const u = userEvent.setup();
+    const region = await analisis();
+    await u.click(screen.getByRole("button", { name: "Guardar declaración" }));
+    await waitFor(() => expect(llamadas.some((l) => l.clave.startsWith("POST "))).toBe(true));
+    const causa = within(bloque(region, "5.1")).getAllByRole("textbox")[0];
+    await u.clear(causa);
+    await u.type(causa, corregidos["5.1"].causa);
+    await u.tab();
+    await waitFor(() => expect(puts(llamadas)).toHaveLength(1));
+    await act(async () => soltar(json(201, { ...declarada(), declarada_en: "2026-12-07T09:30:00-05:00" })));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Guardar declaración" })).toBeEnabled());
+    expect(screen.getByText(AVISO)).toBeInTheDocument();
+  });
+
   it("P4 que se abre con la declaración y un borrador pendiente avisa junto a «Declarado el»", async () => {
     montar({
       indicadores: indicadores410,

@@ -1,14 +1,15 @@
 // Spec 011, hallazgo 30 (segunda vuelta). La barra sobre el lienzo reserva el alto de lo más alto que puede contener a cada ancho:
-// cuando la franja provisional y el bloque del R-18 no caben en una fila se apilan, y una reserva fija empujaría el lienzo.
-// Las alturas son las medidas con Playwright (scrollHeight de la barra con todo visible, en píxeles); e2e/tablero_segmentadores.spec.ts
-// repite la medición contra el navegador y este archivo comprueba que la reserva declarada las cubre.
+// cuando la franja provisional y el botón del R-18 no caben en una fila se apilan, y una reserva fija empujaría el lienzo.
+// Las alturas son las medidas de la barra con todo visible, en píxeles, en un navegador Chromium. Las de P8 se midieron de nuevo el
+// 2026-12-10 (spec 022, US-279) con la entrada «Ver el R-18 del curso» y sin el aviso de propuesta, y el mismo método reprodujo al
+// píxel las de la spec 011. Este archivo comprueba que la reserva declarada las cubre.
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { BarraDelLienzo } from "../../src/componentes/Franja";
 
-/** [ancho de la ventana, alto medido en px] con la franja y el botón del R-18 (P8). */
+/** [ancho de la ventana, alto medido en px] con la franja y el botón «Ver el R-18 del curso» (P8), uno por cada salto del alto medido y los de la medición anterior. */
 const MEDIDAS_P8: Array<[number, number]> = [
-  [320, 252], [350, 214], [500, 194], [540, 174], [830, 122], [880, 102], [1040, 92], [1300, 92],
+  [320, 186], [350, 166], [490, 122], [500, 122], [540, 122], [550, 102], [700, 82], [830, 82], [880, 82], [1040, 82], [1080, 64], [1300, 64],
 ];
 /** [ancho de la ventana, alto medido en px] solo con la franja (P9 y P10). */
 const MEDIDAS_P9_Y_P10: Array<[number, number]> = [
@@ -38,10 +39,17 @@ function claseDe(reserva: "franja" | "franja-y-r18"): string {
 }
 
 describe("la barra sobre el lienzo reserva el alto de lo más alto que puede contener", () => {
-  it("con la franja y el botón del R-18 apilados, la reserva cubre el alto medido a cada ancho", () => {
+  it("con la franja y el botón de la entrada al R-18, la reserva cubre el alto medido a cada ancho", () => {
     const clases = claseDe("franja-y-r18");
     for (const [ancho, medido] of MEDIDAS_P8) {
       expect(reservado(clases, ancho), `P8 a ${ancho} px`).toBeGreaterThanOrEqual(medido);
+    }
+  });
+
+  it("la reserva de P8 es el alto medido con el botón nuevo y no el del botón anterior con su aviso", () => {
+    const clases = claseDe("franja-y-r18");
+    for (const [ancho, medido] of MEDIDAS_P8) {
+      expect(reservado(clases, ancho), `P8 a ${ancho} px`).toBe(medido);
     }
   });
 

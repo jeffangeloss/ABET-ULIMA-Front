@@ -72,6 +72,7 @@ Ningún componente llama a `fetch` directamente. `api.ts` expone una función po
 | P6 Mis logros por Student Outcome (SO) | `pantallas/MisLogros.tsx` | US-37 a US-44 de la spec 004 | `GET /api/resultados` (sección 12) y `GET /api/cargas/{carga_id}/r17.xlsx` (sección 6) | spec 004 |
 | P7 Avance del registro | `pantallas/Avance.tsx` | US-65 de la spec 007, US-79 de la spec 008 y US-112 de la spec 012 | `GET /api/avance` (secciones 14.2, 15.5 y 18.3) y `GET /api/resumen-curso/r17.zip` (sección 18.2) | spec 008 (T046) y spec 012 (T030 y T031) |
 | P8 Resumen del curso | `pantallas/ResumenCurso.tsx` | US-92 y US-93 de la spec 009 | `GET /api/resumen-curso` y `GET /api/resumen-curso/cursos` (sección 16) | spec 009 (T030 y T031) |
+| P12 R-18 del curso | `pantallas/AnalisisDelCurso.tsx` | US-279 a US-287 de la spec 022 | `GET /api/r18`, `PUT /api/r18/borrador`, `POST /api/r18/declaracion` y `GET /api/resumen-curso/r18.xlsx` (sección 22) | spec 022 |
 | P11 Activar cuenta | `pantallas/ActivarCuenta.tsx` | US-162 a US-165 de la spec 018 | `POST /api/activacion/consulta` y `POST /api/activacion` (sección 21 del contrato) | spec 018 (propuesta) |
 
 La sesión (`GET` y `DELETE /api/sesion`, sección 4 del contrato) la usan `App.tsx` y su botón «Salir». Las historias US-01 a US-04 (base, rol, periodo y usuarios) no tienen pantalla, porque en el MVP las ejecuta el administrador técnico con scripts. US-17 (despliegue) tampoco tiene pantalla propia, y su prueba de humo recorre P1, P2, P3 y P4 en el Front desplegado y, en el corte 2, el reemplazo desde P5.
@@ -331,6 +332,7 @@ La spec 005 (US-52, J-34) agrega la navegación por el fragmento de la direcció
 | `#/logros` | P6 |
 | `#/avance` | P7, solo para la coordinación (spec 007) |
 | `#/resumen` y `#/resumen?asignatura={codigo}` | P8, solo para la coordinación (spec 009), con el curso que trae el enlace de P7 |
+| `#/r18?asignatura={codigo}` | P12, solo para la coordinación (spec 022), con el periodo de la cabecera |
 
 - **`history.state`** lleva solo la ruta y una marca del ingreso, nunca la constancia ni el borrador. Cada pantalla vuelve a pedir sus datos.
 - **Reemplazo tras la subida.** Después de una subida que termina en P4, `replaceState` reemplaza la entrada de P3 solo si la pantalla visible sigue siendo esa subida, de modo que atrás lleve a P2 sin repetir el POST. Una carga RECHAZADA ofrece «Subir otro export» (propuesta).
@@ -845,6 +847,35 @@ En P2 a P7 y P11 el `main` lleva `mx-auto max-w-3xl`, y la tarjeta `max-w-sm` de
 ### 20.4 Pruebas
 
 `tests/spec021/` cubre los escenarios `@delegado_a_vitest` de la spec 021, con un `it` por escenario y su título exacto, y `tests/spec021/documentos.test.ts` los de `documentos.feature`. `e2e/p4_pestanas.spec.ts` y `e2e/ancho_estable.spec.ts` cubren los escenarios `@playwright` con la API simulada de `e2e/api_simulada.ts`. Las pruebas de la spec 005, de la 015, de la 017 y de la 020 que llenan varios PI eligen antes la pestaña de cada uno (AD-325).
+
+## 21. Spec 022, P12 «R-18 del curso»
+
+> **Cambio del 2026-12-10 (spec 022 del Back, US-279 a US-287, aprobada con el merge del PR #123 del Back).** El R-18 propuesto de P8 se retira (J-171). La coordinación del curso escribe el análisis del curso por PI en P12 y descarga el R-18 oficial cuando todas las secciones del curso tienen su R-17 listo (J-170). El trabajo parte de la rama de la spec 021, porque P12 usa sus pestañas, y entra a `develop` después del PR #103.
+
+### 21.1 Qué cambia en `src/`
+
+- `servicios/r18.ts` pide las rutas 29, 30 y 31 con `obtenerR18()`, `guardarBorradorR18()` y `declararR18()`, y `borradorDelConflictoR18()` lee el borrador vigente de un 409 por versión. El cuerpo de la ruta 30 lleva el PI, el `tipo`, la causa, la acción y la versión, que vale 0 en el primer guardado (FR-148).
+- `componentes/analisis/` reúne lo que P4 y P12 comparten: `Campo.tsx`, `Insignia.tsx`, `Pestanas.tsx` y el gancho `useGuardadoConVersion.ts`, con la pausa del guardado, el tope de caracteres y el guardado pendiente al cambiar de pestaña. `AnalisisPorIndicador.tsx` de P4 usa esas piezas sin cambiar su conducta, y las pruebas de la spec 021 lo comprueban.
+- `pantallas/AnalisisDelCurso.tsx` dibuja los estados del curso (pendientes, bloqueo, una sección y listo), `componentes/AnalisisDelCursoPorIndicador.tsx` dibuja la ayuda y el formulario de cada PI, y `componentes/DescargaDelR18.tsx` descarga la ruta 22.
+- `pantallas/ResumenCurso.tsx` reemplaza `BotonDelR18` por el botón «Ver el R-18 del curso», que sale solo con un curso a la vista y con el periodo del segmentador igual al de la cabecera.
+- `App.tsx` suma la vista «r18» con su fragmento. Si la sesión vence con texto sin guardar, P12 queda montada bajo el ingreso con `periodoRetenido`, como P4 desde AD-22, y el mismo usuario recupera el texto al volver.
+
+### 21.2 P12 «R-18 del curso» (US-279 a US-287)
+
+- **Estados.** Con R-17 pendientes, P12 dice «Faltan R-17 del curso en el periodo (completos {n} de {m}).» y la tabla de secciones que faltan, con su sección y su motivo. Un bloqueo de la ruta 29, como `CURSO_DE_VARIAS_CARRERAS`, se muestra con el texto del Back. Un curso de una sección queda completo con su R-17 y no pide análisis.
+- **Ayuda por PI.** Cada PI muestra el logro del curso, la meta, lo declarado por cada sección con su insignia de categoría y los conteos de causas y acciones, contados desde `indicadores[].secciones` (BR-R18-12). P12 no muestra el plan de acción (AD-352).
+- **Formulario.** Con dos PI o más, una pestaña por PI con el patrón de la spec 021. La causa y la acción se guardan como borrador con la ruta 30, y «Guardar declaración» guarda antes lo pendiente y declara con la ruta 31. Una cuenta con `puede_editar` falso lee la ayuda y ve «Solo la coordinación de la asignatura o la de la carrera del curso escribe este análisis.», sin campos ni botones de escritura.
+- **Vigencia y descarga.** Con `desactualizada` verdadero, P12 avisa «El análisis del curso quedó desactualizado. Revise los textos y declárelo de nuevo.», conserva los textos y quita la descarga. «Descargar el R-18» sale solo cuando la ruta 22 respondería 200.
+- **Columna.** P12 va en la columna centrada de `max-w-3xl` (J-162).
+
+### 21.3 Pruebas
+
+`tests/spec022/` cubre los escenarios `@delegado_a_vitest` de `p12_entrada_y_estados.feature` y `p12_ayuda_y_analisis.feature`, con un `it` por escenario y su título exacto. `e2e/humo_r18.spec.ts` y `e2e/r18_en_p8_y_p2.spec.ts` siguen el flujo de P8 a P12 y la descarga, y la ruta 22 de `e2e/api_simulada.ts` ya no entrega el libro propuesto.
+
+### 21.4 Lo que esta sección deja abierto
+
+- Una cuenta sin permiso con el análisis desactualizado no ve la descarga ni un aviso propio, porque la spec no fija ese texto.
+- Sin periodo en la cabecera, P12 no pide la ruta 29 y dice «El servicio no respondió. Intente de nuevo.». Ningún escenario fija ese caso.
 
 ## Arreglos de pantalla de la spec 013 (2026-12-06)
 

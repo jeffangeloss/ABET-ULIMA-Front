@@ -1,4 +1,4 @@
-// Ayudas de las pruebas de la spec 016 (R-18 propuesto en P8, «Subir export» según puede_subir en P2 y P4 de la coordinación
+// Ayudas de las pruebas de la spec 016 (el R-18 en P8 hasta la spec 022, que lo pasó a P12, «Subir export» según puede_subir en P2 y P4 de la coordinación
 // que dicta). Solo datos inventados: cuentas @example.invalid y los cursos inventados de Ambiental del 2026-2.
 import { afterEach, beforeEach, vi } from "vitest";
 import { json, simularApi } from "../ayudas";
@@ -7,7 +7,8 @@ import { tableroAmbiental } from "../respuestas_tablero";
 export { seccion450002, seccion450004, usuarioDirector } from "../respuestas_r18";
 
 export const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-export const NOMBRE_R18 = "R018_450002_2026-2_PROPUESTA.xlsx";
+/** Spec 022, T355. El nombre del R-18 oficial no lleva _PROPUESTA (FR-181). */
+export const NOMBRE_R18 = "R018_450002_2026-2.xlsx";
 export const RUTA_R18 = "/api/resumen-curso/r18.xlsx?periodo=2026-2&asignatura=450002";
 
 /** Un libro inventado con el tipo y el nombre de la ruta 22. */

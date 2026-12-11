@@ -13,7 +13,7 @@ import { ResultadoCarga } from "../../src/pantallas/ResultadoCarga";
 import { ResumenCurso } from "../../src/pantallas/ResumenCurso";
 import type { Avance as RespuestaAvance, SeccionDeAvance } from "../../src/servicios/tipos";
 import { json, simularApi } from "../ayudas";
-import { errorJson, guardados, observarGuardado, simularP8 } from "../spec016/comun";
+import { abrirP12, cursoDescargable, errorJson, guardados, observarGuardado } from "../spec022/comun";
 import { abrirEnlace, ENLACE_NO_SIRVE } from "../spec018/comun";
 import {
   cargasDe410,
@@ -187,18 +187,19 @@ describe("US-230 · El tablero, P7 y el R-18 dicen cada condición con palabras 
   });
 });
 
-describe("US-230 · «Resumen del curso» dice el 409 del R-18 propuesto con el texto de la API", () => {
-  // El guardado del navegador, observado: un clic en un enlace con download dejaría su nombre en guardados.
+describe("US-230 · P12 dice el 409 del R-18 con el texto de la API", () => {
+  // Spec 022, T355. La descarga pasó de «Resumen del curso» a P12 (FR-174), así que el aviso del 409 de varias carreras sale debajo
+  // de «Descargar el R-18», y el texto ya no dice «propuesto» (decisión del 2026-12-10, AD-355).
   observarGuardado();
 
-  it("«Resumen del curso» muestra el aviso del 409 del R-18 propuesto", async () => {
-    const detail = "El curso tiene cargas de más de una carrera en el periodo, y el sistema no las mezcla en un R-18 propuesto.";
-    const { r18s } = simularP8(() => errorJson(409, detail));
-    render(<ResumenCurso periodo="2026-2" asignaturaInicial="450002" />);
-    const boton = await screen.findByRole("button", { name: "Descargar el R-18 del curso (propuesta)" });
+  it("P12 muestra el aviso del 409 del R-18 con el texto de la API, que ya no dice «propuesto»", async () => {
+    const detail = "El curso tiene cargas de más de una carrera en el periodo, y el sistema no las mezcla en un R-18.";
+    const { r22 } = abrirP12(cursoDescargable, { r22: () => errorJson(409, detail) });
+    const boton = await screen.findByRole("button", { name: "Descargar el R-18" });
     await userEvent.click(boton);
     expect(await screen.findByRole("alert")).toHaveTextContent(detail);
-    expect(r18s).toHaveLength(1);
+    expect(document.body.textContent).not.toMatch(/propuesto/i);
+    expect(r22()).toHaveLength(1);
     expect(guardados).toEqual([]);
     expect(boton).toBeEnabled();
   });
