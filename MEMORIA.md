@@ -13,7 +13,8 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-11
-- **Rama de trabajo**: `chore/version-0.12.0`, desde `origin/develop` con la spec 021 (PR #103, 29268a6), en la copia `wt/front-version-0120`
+- **Rama de trabajo**: `docs/022-categorias-contrato`, desde `origin/develop`, en la copia `wt/front-022-contrato`, con un PR solo de contrato (enmienda de J-173)
+- **Rama anterior**: `chore/version-0.12.0`, desde `origin/develop` con la spec 021 (PR #103, 29268a6), en la copia `wt/front-version-0120`
 - **Versión publicada**: 0.11.0, con el tag `v0.11.0` en `main` (702c810, PR #105), en Production desde el 2026-12-10 a las 17:16 (Lima), con el Back 0.11.0 (9d2720e, PR #124) en Production desde las 17:15.
 - **Último cambio**: el número de versión 0.12.0 (entrada del 2026-12-11 09:40). Antes: la tarjeta del logro de P6 en «Cómo va su sección» de P4, con el estado de su fila (J-181, entrada del 2026-12-11 09:37), que entró a `develop` con el PR #103.
 - **En curso**: la 0.12.0 del Front hacia `main` y Production, y después el Back 0.11.1 (PR #131), que envía `descripcion_pi`.
@@ -36,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 09:51 (Lima) · docs/022-categorias-contrato · Contrato 22: categorías del análisis del curso (enmienda de J-173)
+- Quién: Claude Code (Sonnet 5.5), sin subagentes, con `notas_spec022/categorias_del_curso.md` (K2 a K5) como fuente.
+- Qué cambió: `docs/03-api/contrato.md` suma la nota «Cambio del 2026-12-11» y, en la sección 22, las claves opcionales `categorias_causa` y `categorias_accion` por indicador en la ruta 30 con los dos 422 de la ruta 15, el 422 de la clasificación en la ruta 31 con `EXIGIR_CLASIFICACION`, las dos listas en `borrador.indicadores[]` y `declaracion.indicadores[]` de la ruta 29 y las filas «Curso» de «Resumen por categorías» en la ruta 22. `docs/specs/api-contracts.md` actualiza su nota de estado y tres filas.
+- Por qué: pedido de Jefferson del 2026-12-11 («comentar de forma más macro, pero con la misma especificación que lo hizo el profesor»), que enmienda J-173. La CI del Back lee el contrato de develop del Front, así que va primero y solo.
+- Lo que debe hacer, cómo se probó: `npx vitest run` da 1196 aprobadas y 1 pendiente tras `npm run build`. Sin `dist/` fallan dos pruebas de identidad visual, ajenas al contrato.
+- Lo que no debe hacer, cómo se probó: `git diff --stat` muestra solo el contrato, el índice y esta memoria, sin código ni otra ruta.
+- Correcciones: el líder corrigió la concordancia de 22.6 («La entrada a P12 desde P7 y un registro … quedan para después»).
+- Cómo se reporta: PR de contrato hacia `develop`.
+- Pendiente y siguiente paso: el Back con V1_19_1 y las rutas 29 a 31 (0.12.0), y después P12 con las casillas en el Front (0.13.0).
 
 ### 2026-12-11 09:40 (Lima) · chore/version-0.12.0 · Número de versión 0.12.0
 - Quién: Claude Code (Opus 5.5), sesión de la spec 021, sin subagentes.
