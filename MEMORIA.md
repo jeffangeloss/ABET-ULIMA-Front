@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-11
-- **Rama de trabajo**: `feat/021-p4-tabla-y-pestanas`, con `develop` 1a21929 (PR #111) fusionado el 2026-12-11 a las 08:15 (Lima), en la copia `wt/front-021`
+- **Rama de trabajo**: `chore/version-0.12.0`, desde `origin/develop` con la spec 021 (PR #103, 29268a6), en la copia `wt/front-version-0120`
 - **Versión publicada**: 0.11.0, con el tag `v0.11.0` en `main` (702c810, PR #105), en Production desde el 2026-12-10 a las 17:16 (Lima), con el Back 0.11.0 (9d2720e, PR #124) en Production desde las 17:15.
-- **Último cambio**: la tarjeta del logro de P6 en «Cómo va su sección» de P4, con el estado de su fila (J-181, entrada del 2026-12-11 09:37). Antes: `develop` con P1 nueva y el contrato 22 fusionado en la rama de la spec 021 (entrada del 2026-12-11 08:15).
-- **En curso**: la publicación de la spec 021 con la versión 0.12.0. Los cuatro pedidos de Jefferson del 2026-12-11 desde Production, centrar la columna, la barra del logro de P6 en P4, decir de qué trata cada PI y desplazarse menos, ya están en la rama (J-162, J-181, US-240 y J-160).
-- **Siguiente paso**: el merge del PR #103 a `develop` con la CI en verde, `chore/version-0.12.0`, el PR a `main` y el tag `v0.12.0`; después, el PR #131 del Back (0.11.1) a `main` y la comprobación de Production.
+- **Último cambio**: el número de versión 0.12.0 (entrada del 2026-12-11 09:40). Antes: la tarjeta del logro de P6 en «Cómo va su sección» de P4, con el estado de su fila (J-181, entrada del 2026-12-11 09:37), que entró a `develop` con el PR #103.
+- **En curso**: la 0.12.0 del Front hacia `main` y Production, y después el Back 0.11.1 (PR #131), que envía `descripcion_pi`.
+- **Siguiente paso**: la 0.12.0 en `main` con el tag `v0.12.0`, la 0.11.1 del Back y la comprobación de Production.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.11.0, con el tag `v0.11.0` en `main`, 9d2720e).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 09:40 (Lima) · chore/version-0.12.0 · Número de versión 0.12.0
+- Quién: Claude Code (Opus 5.5), sesión de la spec 021, sin subagentes.
+- Qué cambió: `VERSION` pasa de 0.11.0 a 0.12.0 y `CHANGELOG.md` abre «[0.12.0] - 2026-12-11» con la spec 021 (PR #103), P1 en una tarjeta centrada (PR #107) y las secciones 13.2 y 22 del contrato (PR #108, #109 y #111). No cambia código.
+- Por qué: publicar en Production los cuatro pedidos de Jefferson del 2026-12-11 sobre P4, que son centrar la columna, la tarjeta del logro de P6 en «Cómo va su sección», qué mide cada PI y una pestaña por PI, con el Back 0.11.1 (PR #131), que envía `descripcion_pi` en la ruta 13.
+- Lo que debe hacer, cómo se probó: la CI del PR corre la suite completa. Sobre el mismo árbol de `develop` (29268a6), el PR #103 dio `npx vitest run` 1196 aprobadas y 1 pendiente, `npm run build` sin errores y `PUERTO_VISUAL=5235 npx playwright test --project=otros` 130 aprobadas, con 3 que fallan solo por `falta ABET_CLAVES_ARCHIVO`.
+- Lo que no debe hacer, cómo se probó: ningún archivo fuera de `VERSION`, `CHANGELOG.md` y `MEMORIA.md` cambia (`git diff --stat`).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de la versión hacia `develop`.
+- Pendiente y siguiente paso: la 0.12.0 en `main` con el tag `v0.12.0`, antes del Back 0.11.1, y la comprobación de Production con `comprobar_produccion_sin_claves.sh "El logro de cada Indicador de Desempeño (PI) frente a la meta"`.
 
 ### 2026-12-11 09:37 (Lima) · feat/021-p4-tabla-y-pestanas · La tarjeta del logro de P6 en «Cómo va su sección» de P4, con el estado de su fila (J-181)
 - Quién: Claude Code (Opus 5.5), líder. Con la herramienta Workflow, un agente Implementer (Sonnet) construyó el cambio y dos revisores (Sonnet), uno de fidelidad y regresiones y otro de accesibilidad y diseño, intentaron refutarlo sin hallazgos de gravedad alta ni media y con dos bajos. Un segundo Implementer (Sonnet) corrigió los dos bajos, el esqueleto y la celda del porcentaje sobre el total, con sus mutantes. Una revisión externa de solo lectura con OpenCode (deepseek-v4.1-flash-free) encontró tres hallazgos más, que el líder comprobó en el código. La tarjeta de un PI en ámbar decía «Debajo de la meta» y su fila «Cerca de la meta», `frontend.md` decía que la celda del porcentaje sobre el total escribe «Sin dato» solo sin calificaciones, y la prueba de la barra azul de la 014 ya no miraba la barra de la tarjeta. Un tercer Implementer (Sonnet) corrigió el primero con su prueba, los colores de la barra de la tarjeta y sus mutantes. El líder escribió los documentos y sus pruebas, revisó cada diff y corrió la verificación completa.
