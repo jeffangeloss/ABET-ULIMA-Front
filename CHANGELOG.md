@@ -2,6 +2,13 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.12.1] - 2026-12-11
+
+### Cambiado
+
+- En P4, lo que mide cada PI en «Análisis por indicador» va como subtítulo, con el rótulo «Qué mide el PI 4.1» encima de la descripción y la descripción en letra más grande que el hallazgo, para que se note de qué trata el PI (spec 021, J-182).
+- En P4, cuando los resultados son provisionales, las cifras de cada PI dicen el motivo con el mismo texto que la tabla, por ejemplo «Resultados provisionales. Las reglas de la carrera aún no están aprobadas.», en lugar de «Resultados provisionales.» solo (spec 021, AD-327).
+
 ## [0.12.0] - 2026-12-11
 
 ### Agregado
