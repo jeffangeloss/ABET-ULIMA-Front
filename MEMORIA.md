@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-11
 - **Rama de trabajo**: `feat/023-notas-completas`, en la copia `wt/front-casilla-vacia`, con `origin/develop` 1bf4e5c (P12 de la spec 022 y su versión 0.13.0, PR #124) fusionado el 2026-12-11 a las 11:40; antes, a675dec (PR #109) a las 00:28
 - **Versión publicada**: 0.12.4, con el tag `v0.12.4` en `main` (584e024, PR #123), que publicó la sesión de las cajas del PI de P9 y P10.
-- **Último cambio**: la revisión de OpenCode del Front de la 023 (T433) y sus dos arreglos de documentación (entrada del 2026-12-11 11:54). Antes: la spec 023 en «Sin publicar» de `CHANGELOG.md` (entrada de las 11:46).
+- **Último cambio**: el humo T464 de la celda de PI vacía, que pasa contra la API local de la 023 (entrada del 2026-12-11 12:22). Antes: la revisión de OpenCode del Front de la 023 (T433) y sus dos arreglos de documentación (entrada de las 11:54).
 - **En curso**: el PR #110 del Front de la spec 023 espera a que la spec 022 llegue a `main` de los dos repos (Back 0.12.0 y Front 0.13.0). Así lo pidió la sesión de la 022 el 2026-12-11 a las 11:40, para que esas versiones no lleven la 023 sin su migración V1_20. Después el #110 entra a `develop` antes que el PR #128 del Back, porque la CI del Back clona la rama del Front del mismo nombre.
-- **Siguiente paso**: fusionar el PR #110 en `develop` cuando la 022 esté en `main`; después, el PR #128 del Back, V1_20 y la regla 3 en la base de la vista previa, el humo T464 y una versión aparte para la 023.
+- **Siguiente paso**: fusionar el PR #110 en `develop` cuando la 022 esté en `main`; después, el PR #128 del Back, V1_20 y la regla 3 en la base de la vista previa y una versión aparte para la 023.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.11.1, con el tag `v0.11.1` en `main`, 133c558, PR #131).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 12:22 (Lima) · feat/023-notas-completas · Humo de la celda de PI vacía (T464) contra la API local de la 023
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: `e2e/humo_notas_completas.spec.ts`, nuevo. Un profesor de prueba (`CORREO_NOTAS`, siempre de example.invalid) abre P3 de su sección, ve la línea nueva de «Antes de subir» sin la frase vieja, sube un export inventado con una sola celda de PI vacía (`EXPORT_NOTAS`) y en P4 ve la carga publicada, un solo rechazo «celda sin nivel» con el mensaje de FR-194 y el consejo de FR-195 una sola vez. Sin sus variables, la prueba se salta.
+- Por qué: T464 de la spec 023 (US-289, US-291 y US-292, SC-135 y C-30). Corre en local porque las secciones 5643-3NN de la vista previa de `develop` son secciones reales de Química en capacitación, y porque Vercel no tiene cupo para una vista previa hasta cerca de las 16:50.
+- Lo que debe hacer, cómo se probó: con `bash scripts/api_local.sh --sin-https --quimica` del Back de la 023 (3852c7c) en un clúster desechable, la base marcada `preview` con `marcar_entorno.sql`, el historial de Flyway que usan las pruebas y `db/datos/regla_3_notas_completas.sql` en seco («Conjuntos que cambian: 2.»), con `-v aplicar=1` y repetido («Conjuntos que cambian: 0.»), y Vite en 127.0.0.1:5173, `npx playwright test --project=otros e2e/humo_notas_completas.spec.ts` da 1 aprobada en 1,9 s con `docente410@example.invalid`, la sección 410 de 2026-2 y el export de la 410 con la celda 5.2 de la fila 3 vacía. P4 dice «11 filas leídas, 10 aceptadas y 1 rechazada», «Falta 1 alumno en este resultado, porque su fila se rechazó por el nivel» y «Fila 3, PI 5.2, celda sin nivel. La fila completa queda fuera, también de 5.1 y 5.3.».
+- Lo que no debe hacer, cómo se probó: la misma corrida exige que P3 no contenga la frase vieja que pedía dejar la celda vacía, que la tabla de rechazos tenga una sola celda «celda sin nivel» y que «Qué corregir.» salga una sola vez, y la prueba rechaza un `CORREO_NOTAS` que no sea de example.invalid.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR #110. Las capturas de P3 y P4, con datos inventados, quedan fuera de git en `notas_spec023/capturas/`, y el generador del export en `notas_spec023/generar_export_celda_vacia.py`.
+- Pendiente y siguiente paso: el PR #110 entra a `develop` cuando la sesión de la 022 avise que la 022 está en `main` de los dos repos.
 
 ### 2026-12-11 11:54 (Lima) · feat/023-notas-completas · Revisión de OpenCode del Front de la 023 y dos arreglos de documentación
 - Quién: Claude Code (Opus 5.5) como líder. `opencode-revision-front-023` (OpenCode, `opencode/deepseek-v4.1-flash-free`, de solo lectura) revisó el diff contra la spec 023 y `_mensaje` del Back (T433); el líder comprobó cada hallazgo en el archivo antes de aceptarlo.
