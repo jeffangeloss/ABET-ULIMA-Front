@@ -13,12 +13,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-11
-- **Rama de trabajo**: `fix/icono-abet-pestana`, desde `develop` 09f5ed8 (PR #117), en la copia `wt/front-icono-abet`
-- **Rama anterior**: `fix/titulo-abet-ulima`, con J-183 y la versión 0.12.2 (PR #117 a `develop` y PR #118 a `main`)
-- **Versión publicada**: 0.12.2, con el tag `v0.12.2` en `main` (b1cec8e, PR #118), que publicó la sesión del título; antes la 0.12.1 (b9f240f, PR #115).
-- **Último cambio**: el ícono de la pestaña de barras con la meta, con la versión 0.12.3 (J-184, entrada del 2026-12-11 11:05). Antes: el nombre del sistema sin «carga del R-17» en la cabecera y la pestaña, con la 0.12.2 (J-183, entrada del 2026-12-11 10:58).
-- **En curso**: P12 de la spec 022 (`feat/022-r18-oficial`), en otra sesión; en el Back, el PR #135 con la enmienda J-183 y, después, el de la enmienda J-184 de la spec 014 (`docs/014-j184-icono-pestana`).
-- **Siguiente paso**: el merge de este PR a `develop` con `pruebas` en verde, la 0.12.3 a `main` con el tag `v0.12.3` y su comprobación en Production; después, P12 de la spec 022 y su versión.
+- **Rama de trabajo**: `fix/cajas-pi-p9-p10`, desde `develop` 877f968 (PR #119), en la copia `wt/front-cajas-pi`
+- **Rama anterior**: `fix/icono-abet-pestana`, con J-184 y la versión 0.12.3 (PR #119 a `develop` y PR #120 a `main`)
+- **Versión publicada**: 0.12.3, con el tag `v0.12.3` en `main` (PR #120), que publicó la sesión del ícono; antes la 0.12.2 (b1cec8e, PR #118).
+- **Último cambio**: la caja del PI de P9 y P10 con sus filas enteras, con la versión 0.12.4 (enmienda del 2026-12-11 de la spec 011, entrada del 2026-12-11 11:14). Antes: el ícono de la pestaña de barras con la meta, con la 0.12.3 (J-184, entrada del 2026-12-11 11:05).
+- **En curso**: P12 de la spec 022 (`feat/022-r18-oficial`), en otra sesión; en el Back, los PR #135 y #136 con las enmiendas J-183 y J-184 de la spec 014.
+- **Siguiente paso**: el merge de este PR a `develop` con `pruebas` en verde, la 0.12.4 a `main` con el tag `v0.12.4` y su comprobación en Production; después, P12 de la spec 022 y su versión.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.11.1, con el tag `v0.11.1` en `main`, 133c558, PR #131).
 
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 11:14 (Lima) · fix/cajas-pi-p9-p10 · La caja del PI de P9 y P10 con sus filas enteras, versión 0.12.4
+- Quién: Claude Code (Opus 5.5), en la sesión de Jefferson del 2026-12-11, sin subagentes.
+- Qué cambió: en `src/pantallas/HistoricoPorProfesor.tsx` (P9), `POS.pi` pasa de 76 a 180 de alto y `POS.profesor` empieza en 447 y mide 351 (antes 343 y 455); las dos terminan donde terminaba PROFESOR (798), así que Competencia y Nivel no se mueven. En `src/pantallas/CompetenciasPorNivel.tsx` (P10), `POS.pi` pasa de 86 a 180, y `POS.nivel` y `POS.competencia` bajan 94 (a 490 y 634) con su alto de siempre; Competencia termina en 947, dentro del lienzo de 1080. Prueba nueva `e2e/p9_p10_cajas_pi.spec.ts`. Tablas de medidas, nota y sección nueva en `design-system/abet-ulima/pages/tableros.md`. `VERSION` pasa a 0.12.4 y el CHANGELOG suma [0.12.4].
+- Por qué: Jefferson, con una captura de P9 (un curso con 6 PI y un solo profesor): «PI está muy comprimido». Es lo mismo que se corrigió en P8 el 2026-12-10 (entrada del 2026-12-10 16:37): el segmentador de botones reparte el alto de la caja entre hasta 3 filas de al menos 24 px, y con 76 o 86 de los 1080 la segunda fila salía cortada. P10 tenía la misma caja y el mismo corte, así que entra en el mismo cambio. Enmienda del 2026-12-11 de la spec 011, P9 y P10 (US-182 y US-183). Revisión con `ui-con-nombre` y `ui-ux-pro-max` (dominio `ux`): la búsqueda «content clipped scroll container» no dio una guía que aplique, así que manda `pages/tableros.md`, y el cambio no suma color, fuente, token ni clase.
+- Lo que debe hacer, cómo se probó: `PUERTO_VISUAL=5241 npx playwright test e2e/p9_p10_cajas_pi.spec.ts e2e/p8_cajas_pi_y_profesor.spec.ts e2e/tablero_segmentadores.spec.ts --project otros`, 54 pasan: a 1240, 1366 y 1920 px, con 6 y con 9 PI, en P9 y en P10, cada mosaico del PI cabe entero en su caja, mide al menos 24 px y la rejilla no esconde filas; las cajas de abajo no se pisan. `npx tsc -b` sin errores, `npm run build` bien, `npx vitest run` 93 archivos con 1200 aprobadas y 1 pendiente, y `PUERTO_VISUAL=5242 npx playwright test e2e/visual.spec.ts e2e/ancho_estable.spec.ts --project otros`, 28 pasan. Capturas de P9 y P10 a 1240, 1366 y 1920 px revisadas a ojo, fuera de git, en `ABET_SIS_MED/notas_cajas_pi/capturas/`.
+- Lo que no debe hacer, cómo se probó: con las medidas anteriores la prueba nueva falló antes del cambio en sus 12 pruebas de mosaicos (por ejemplo, «5.1 termina dentro de la caja» con 611 frente a 581 a 1240 px en P9) y en las 3 de PROFESOR (0,421 del lienzo frente al tope de 0,333). Las 3 de P10 sobre Nivel Asignatura y Competencia ya pasaban y quedan como guarda de que esas cajas no se pisan ni salen del lienzo. Debajo de 1180 px de contenedor el lienzo se apila y estas medidas no rigen.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, el CHANGELOG [0.12.4] y el PR a `develop`, y después el PR de `develop` a `main` con el tag `v0.12.4`.
+- Pendiente y siguiente paso: el merge a `develop` con `pruebas` en verde, la 0.12.4 a `main` y su comprobación en Production. No se vio P9 ni P10 con una sesión real en Production.
 
 ### 2026-12-11 11:05 (Lima) · fix/icono-abet-pestana · El ícono de la pestaña de barras con la meta, versión 0.12.3 (J-184)
 - Quién: Claude Code (Opus 5.5), en la sesión de Jefferson del 2026-12-11, sin subagentes.
