@@ -2,6 +2,20 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.13.0] - 2026-12-11
+
+### Agregado
+
+- P12 «R-18 del curso», solo de la coordinación. Desde «Resumen del curso» (P8), «Ver el R-18 del curso» abre el análisis del curso con una pestaña por PI. Cada pestaña muestra lo que declaró cada sección en su R-17 (tipo, causa, acción y categorías). La coordinación escribe la causa y la acción del curso, las clasifica con las cuatro categorías que usa el profesor en P4 (Contenido, Metodología, Alumnos y Articulación curricular), declara el análisis y descarga el R-18 oficial con la plantilla de la carrera. El borrador se guarda solo y avisa si otra pestaña lo cambió. Un curso de una sección toma lo que declaró su profesor (spec 022, US-279 a US-287, y la enmienda del 2026-12-11 de J-173).
+
+### Cambiado
+
+- «Resumen del curso» (P8) ya no descarga el R-18 propuesto. El botón «Descargar el R-18 del curso (propuesta)» pasa a «Ver el R-18 del curso», que lleva a P12, donde se descarga el R-18 oficial cuando el curso está listo.
+
+### Corregido
+
+- En P4, un guardado del análisis que responde después de «Salir» o de un cambio de usuario ya no programa otro guardado ni avisa a la pantalla, y una declaración que responde después de un guardado conserva el aviso de cambios sin declarar. Los dos defectos estaban en Production desde las specs 005 y 017 y los halló la revisión de la spec 022.
+
 ## [0.12.4] - 2026-12-11
 
 ### Corregido
