@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-11
-- **Rama de trabajo**: `feat/023-notas-completas`, en la copia `wt/front-casilla-vacia`, con `origin/develop` c2889dd (la memoria de la 0.13.0 en Production, PR #127) fusionado el 2026-12-11 a las 14:03; antes, ca6bb9e (PR #126) a las 12:31, 1bf4e5c (PR #124) a las 11:40 y a675dec (PR #109) a las 00:28
+- **Rama de trabajo**: `chore/version-0.14.0`, en la copia `wt/front-casilla-vacia`, desde `develop` 3fa6eff (la spec 023, PR #110)
 - **Versión publicada**: 0.13.0, con el tag `v0.13.0` en `main` (6f0d41a, PR #125) y en Production desde el 2026-12-11 13:33; antes la 0.12.4 (584e024, PR #123). El Back está en 0.12.0 (8abf3ac, PR #139), en Production desde las 13:32.
-- **Último cambio**: el humo de la 023 entra a P3 con el ayudante `abrirSubirExport` de `e2e/comun.ts` (entrada del 2026-12-11 14:09). Antes: `origin/develop` c2889dd fusionado en la rama de la 023 (entrada del 2026-12-11 14:03). Antes: la guía del profesor de Ambiental dice «puede dejar fuera», como la línea de P3 (entrada del 2026-12-11 13:06). Antes: `origin/develop` ca6bb9e fusionado en la rama de la 023 (entrada de las 12:31) y el humo T464 de la celda de PI vacía, que pasa contra la API local de la 023 (entrada de las 12:22), y la revisión de OpenCode del Front de la 023 (T433) con sus dos arreglos de documentación (entrada de las 11:54).
-- **En curso**: el PR #110 del Front de la spec 023, libre desde que la 022 llegó a Production en los dos repos (Back 0.12.0 y Front 0.13.0). Entra a `develop` antes que el PR #128 del Back, porque la CI del Back lee el contrato del Front de `develop`.
-- **Siguiente paso**: fusionar el PR #110 en `develop` y después el PR #128 del Back, V1_20 y la regla 3 en la rama develop de Neon y una versión aparte para la 023.
+- **Último cambio**: la versión 0.14.0 con la spec 023 (entrada del 2026-12-11 14:14). Antes: el PR #110 de la spec 023 en `develop` (3fa6eff) y el humo de la 023 entra a P3 con el ayudante `abrirSubirExport` de `e2e/comun.ts` (entrada del 2026-12-11 14:09). Antes: `origin/develop` c2889dd fusionado en la rama de la 023 (entrada del 2026-12-11 14:03). Antes: la guía del profesor de Ambiental dice «puede dejar fuera», como la línea de P3 (entrada del 2026-12-11 13:06). Antes: `origin/develop` ca6bb9e fusionado en la rama de la 023 (entrada de las 12:31) y el humo T464 de la celda de PI vacía, que pasa contra la API local de la 023 (entrada de las 12:22), y la revisión de OpenCode del Front de la 023 (T433) con sus dos arreglos de documentación (entrada de las 11:54).
+- **En curso**: este PR de la versión 0.14.0 con la spec 023. Va a `main` después del Back 0.13.0, que espera el check `pruebas` de su PR #128.
+- **Siguiente paso**: el merge de este PR en `develop`; después, el Back 0.13.0 en `main`, el PR de `develop` a `main` de esta versión y Production con `publicar_produccion_reintento.sh`, porque Vercel no tiene cupo («Deployment rate limited — retry in 24 hours»).
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.12.0, con el tag `v0.12.0` en `main`, 8abf3ac, PR #139).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 14:14 (Lima) · chore/version-0.14.0 · La versión 0.14.0 con la spec 023
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: `VERSION` pasa a 0.14.0 y «Sin publicar» de `CHANGELOG.md` pasa a «[0.14.0] - 2026-12-11», con el consejo de la celda de PI sin nivel en P4 y la línea nueva de «Antes de subir» en P3 (spec 023, US-291 y US-292).
+- Por qué: la spec 023 sale en una versión aparte de la 0.13.0 de la spec 022, como lo pide su plan, con el Back 0.13.0.
+- Lo que debe hacer, cómo se probó: `bash scripts/preflight.sh --staged` sin fallas; el código es el de `develop` 3fa6eff, cuyo check `pruebas` pasó en el PR #110 (9a24e64) y cuyo humo T464 pasó contra la API local de la 023.
+- Lo que no debe hacer, cómo se probó: `git diff origin/develop --stat` solo trae `CHANGELOG.md`, `MEMORIA.md` y `VERSION`.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, el PR a `develop` y después el de `main` con el tag `v0.14.0`.
+- Pendiente y siguiente paso: Production después del Back 0.13.0, cuando Vercel tenga cupo.
 
 ### 2026-12-11 14:09 (Lima) · feat/023-notas-completas · El humo de la 023 entra a P3 con un ayudante común
 - Quién: Claude Code (Opus 5.5), sin subagentes.
