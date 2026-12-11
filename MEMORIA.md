@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-10
 - **Rama de trabajo**: `feat/p1-tarjeta-de-ingreso`, desde `origin/develop` (390127e) y al día con `develop` 56bc584 (PR #108), en la copia `wt/front-ingreso`
 - **Versión publicada**: 0.11.0, con el tag `v0.11.0` en `main` (702c810, PR #105), en Production desde el 2026-12-10 a las 17:16 (Lima), con el Back 0.11.0 (9d2720e) en Production desde las 17:15.
-- **Último cambio**: `develop` con la sección 13.2 del contrato fusionado en la rama de P1 (entrada del 2026-12-10 18:16). Antes: P1 en una tarjeta centrada, como el ingreso de IQBF (entrada del 2026-12-10 18:05, spec 014, US-288), la sección 13.2 del contrato con `descripcion_pi` (entrada del 2026-12-10 18:06) y la 0.11.0 en Production (entrada del 2026-12-10 17:17).
+- **Último cambio**: la sección 22 del contrato de la spec 022, antes del Back (entrada del 2026-12-11 00:21). Antes: `develop` con la sección 13.2 del contrato fusionado en la rama de P1 (entrada del 2026-12-10 18:16). Antes: P1 en una tarjeta centrada, como el ingreso de IQBF (entrada del 2026-12-10 18:05, spec 014, US-288), la sección 13.2 del contrato con `descripcion_pi` (entrada del 2026-12-10 18:06) y la 0.11.0 en Production (entrada del 2026-12-10 17:17).
 - **En curso**: P4 «Solo la tabla (Claudia)» de la spec 021 (PR #103), que espera la revisión de Jefferson con Claudia en su vista previa (AD-326 del Back); hasta entonces el Front de `develop` no lee `descripcion_pi` y la ignora. El PR #103 choca con P1 en `src/pantallas/Ingreso.tsx`, en el `className` del `main` de `src/App.tsx` y en filas del MASTER.md, y su sesión está avisada.
 - **Siguiente paso**: P1 nuevo llega a Production solo cuando Jefferson pida la versión. Quedan sin medir P6 entre 391 y 639 px y P2 con secciones sin carga, con rechazo o sin plan.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 00:21 (Lima) · docs/022-contrato · La sección 22 del contrato antes del Back de la spec 022
+- Quién: Claude (Opus 5.5), sin subagentes en este commit. El texto es el de `feat/022-r18-oficial` (348f4e3), que escribieron los agentes del workflow `wf_e882936a-c3c` y revisó el líder.
+- Qué cambió: `docs/03-api/contrato.md` suma la sección 22 (rutas 29, 30 y 31 y los cambios de la ruta 22), la nota que retira la sección 19, las filas de la tabla de rutas y la comprobación de la sección 10; `docs/specs/api-contracts.md` suma su nota y sus filas. Ningún archivo de `src/` cambia.
+- Por qué: la CI del Back clona `develop` del Front después del merge, así que el contrato de la 022 entra antes que el Back (como el PR #108 con la 021). P12 entra con su propio PR después del #103.
+- Lo que debe hacer, cómo se probó: el diff aplicado es el de la rama de la 021 a la de la 022 en esos dos archivos, sin otras líneas. `npx vitest run` da 1186 pruebas que pasan y 2 que fallan, las dos que fallan sin `dist/` (`spec008/sistema_visual` y `spec014/identidad_visual`).
+- Lo que no debe hacer, cómo se probó: ninguna pantalla cambia; las rutas 29 a 31 no se llaman desde `develop` hasta que entre P12.
+- Correcciones: el índice chocó porque la rama de la 022 trae la nota de la 13.2 en otro lugar; queda solo la nota de la 022 y la de la 13.2 sigue donde estaba.
+- Cómo se reporta: este registro y el PR.
+- Pendiente y siguiente paso: el PR del Back de la spec 022 y, después del #103, el PR de P12.
 
 ### 2026-12-10 18:16 (Lima) · feat/p1-tarjeta-de-ingreso · develop con la sección 13.2 del contrato fusionado en la rama de P1
 - Quién: Claude Code (Opus 5.5), la sesión de P1, sin subagentes.
