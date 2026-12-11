@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-11
 - **Rama de trabajo**: `feat/023-notas-completas`, en la copia `wt/front-casilla-vacia`, con `origin/develop` 1bf4e5c (P12 de la spec 022 y su versión 0.13.0, PR #124) fusionado el 2026-12-11 a las 11:40; antes, a675dec (PR #109) a las 00:28
 - **Versión publicada**: 0.12.4, con el tag `v0.12.4` en `main` (584e024, PR #123), que publicó la sesión de las cajas del PI de P9 y P10.
-- **Último cambio**: `origin/develop` 1bf4e5c, con P12 de la spec 022 y su versión 0.13.0, fusionado en la rama de la 023 (entrada del 2026-12-11 11:40). Antes: `develop` a675dec fusionado en la rama de la 023 (entrada de las 00:28) y la spec 023 en el Front (entrada de las 00:27).
+- **Último cambio**: la spec 023 en «Sin publicar» de `CHANGELOG.md` (entrada del 2026-12-11 11:46). Antes: `origin/develop` 1bf4e5c, con P12 de la spec 022 y su versión 0.13.0, fusionado en la rama de la 023 (entrada de las 11:40).
 - **En curso**: el PR #110 del Front de la spec 023 espera a que la spec 022 llegue a `main` de los dos repos (Back 0.12.0 y Front 0.13.0). Así lo pidió la sesión de la 022 el 2026-12-11 a las 11:40, para que esas versiones no lleven la 023 sin su migración V1_20. Después el #110 entra a `develop` antes que el PR #128 del Back, porque la CI del Back clona la rama del Front del mismo nombre.
 - **Siguiente paso**: fusionar el PR #110 en `develop` cuando la 022 esté en `main`; después, el PR #128 del Back, V1_20 y la regla 3 en la base de la vista previa, el humo T464 y una versión aparte para la 023.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 11:46 (Lima) · feat/023-notas-completas · La spec 023 en «Sin publicar» del CHANGELOG
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: `CHANGELOG.md` abre «Sin publicar» sobre la 0.13.0 con el consejo de NIVEL_VACIO en P4 (Agregado) y la tercera línea nueva de «Antes de subir» en P3, con la guía del profesor de Ambiental (Cambiado).
+- Por qué: el PR #110 cambia textos que ve el profesor y no tocaba `CHANGELOG.md`, y `bash scripts/preflight.sh --pr origin/develop` lo avisaba.
+- Lo que debe hacer, cómo se probó: `bash scripts/preflight.sh --pr origin/develop` sale sin fallas y sin el aviso de CHANGELOG.
+- Lo que no debe hacer, cómo se probó: los dos textos citados se comparan con un guion contra las cadenas de `src/servicios/ayudas.ts` antes de escribirlos, y `git diff` de `CHANGELOG.md` solo agrega líneas sobre la 0.13.0.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR #110.
+- Pendiente y siguiente paso: el PR #110 entra a `develop` cuando la sesión de la 022 avise que la 022 está en `main` de los dos repos.
 
 ### 2026-12-11 11:40 (Lima) · feat/023-notas-completas · develop con P12 de la spec 022 y la versión 0.13.0 fusionado en la rama de la 023
 - Quién: Claude Code (Opus 5.5), sin subagentes.
