@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-11
 - **Rama de trabajo**: `feat/023-notas-completas`, en la copia `wt/front-casilla-vacia`, con `origin/develop` ca6bb9e (las pruebas de título exacto de P12 de la spec 022, PR #126) fusionado el 2026-12-11 a las 12:31; antes, 1bf4e5c (PR #124) a las 11:40 y a675dec (PR #109) a las 00:28
 - **Versión publicada**: 0.12.4, con el tag `v0.12.4` en `main` (584e024, PR #123), que publicó la sesión de las cajas del PI de P9 y P10. El Back sigue en 0.11.1 (133c558, PR #131).
-- **Último cambio**: `origin/develop` ca6bb9e fusionado en la rama de la 023 (entrada del 2026-12-11 12:31). Antes: el humo T464 de la celda de PI vacía, que pasa contra la API local de la 023 (entrada de las 12:22), y la revisión de OpenCode del Front de la 023 (T433) con sus dos arreglos de documentación (entrada de las 11:54).
+- **Último cambio**: la guía del profesor de Ambiental dice «puede dejar fuera», como la línea de P3 (entrada del 2026-12-11 13:06). Antes: `origin/develop` ca6bb9e fusionado en la rama de la 023 (entrada de las 12:31) y el humo T464 de la celda de PI vacía, que pasa contra la API local de la 023 (entrada de las 12:22), y la revisión de OpenCode del Front de la 023 (T433) con sus dos arreglos de documentación (entrada de las 11:54).
 - **En curso**: el PR #110 del Front de la spec 023 espera a que la spec 022 llegue a Production en los dos repos (Back 0.12.0 y Front 0.13.0). Así lo pidió la sesión de la 022 el 2026-12-11 a las 11:40, y lo repitió cuando su PR #137 entró a `develop` del Back, para que esas versiones no lleven la 023 sin su migración V1_20. Después el #110 entra a `develop` antes que el PR #128 del Back, porque la CI del Back clona la rama del Front del mismo nombre.
 - **Siguiente paso**: fusionar el PR #110 en `develop` cuando la 022 esté en Production; después, el PR #128 del Back, V1_20 y la regla 3 en la base de la vista previa y una versión aparte para la 023.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 13:06 (Lima) · feat/023-notas-completas · La guía de Ambiental dice «puede dejar fuera», como la línea de P3
+- Quién: Claude Code (Opus 5.5) como líder. La revisión T427 del Back, un flujo de Claude con cuatro frentes y un refutador por frente, halló que la guía decía la regla en absoluto; el líder cotejó la guía con `src/servicios/ayudas.ts` y con FR-196 antes de cambiarla.
+- Qué cambió: el punto 5 de `docs/capacitacion/guia_ambiental.md` dice que una celda vacía, un 0 o un nivel fuera de 1 a 4 «puede dejar fuera» la fila completa del estudiante, como la cuarta línea de «Antes de subir» en P3, y su prueba `tests/spec013/guia_del_profesor_ambiental.test.ts` exige ese texto.
+- Por qué: FR-196 y FR-197 de la spec 023. Una celda vacía deja fuera la fila solo cuando la regla de los alumnos sin evidencia de la carrera está en NO_SE_ADMITE, y Ambiental la tendrá con la regla 3 (T463 y T465). Hasta entonces la celda vacía se guarda sin evidencia, y la guía decía que siempre dejaba fuera la fila. El CHANGELOG ya decía que la guía dice lo mismo que P3.
+- Lo que debe hacer, cómo se probó: `npx vitest run tests/spec013/guia_del_profesor_ambiental.test.ts` da 5 aprobadas.
+- Lo que no debe hacer, cómo se probó: con la guía anterior (`git show HEAD:docs/capacitacion/guia_ambiental.md`), la misma prueba falla 1 de 5, «La guía trae las reglas del lector y el flujo de 0.4.0, y coinciden con «Antes de subir»».
+- Correcciones: la corrección de la guía de la entrada del 2026-12-11 00:27 la dejó con «deja fuera», sin el «puede» de la línea de P3.
+- Cómo se reporta: este registro, el PR #110 y `specs/023-notas-completas/audit.md` del Back.
+- Pendiente y siguiente paso: el PR #110 entra a `develop` cuando la sesión de la 022 avise que la 022 está en Production en los dos repos.
 
 ### 2026-12-11 12:31 (Lima) · feat/023-notas-completas · develop con las pruebas de título exacto de P12 (spec 022) fusionado en la rama de la 023
 - Quién: Claude Code (Opus 5.5), sin subagentes.

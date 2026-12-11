@@ -82,7 +82,7 @@ describe("US-118, guía del profesor de Ambiental verificada contra el Front y e
     expect(guia).toMatch(/un entero por estudiante/);
     expect(guia).toMatch(/Cada estudiante lleva un nivel de 1 a 4 en cada PI, sin celdas vacías y nunca con 0/);
     expect(guia).not.toMatch(/su celda va vacía/);
-    expect(guia).toMatch(/Una celda vacía, un 0 o un nivel fuera de 1 a 4 deja fuera la fila completa del estudiante/);
+    expect(guia).toMatch(/Una celda vacía, un 0 o un nivel fuera de 1 a 4 puede dejar fuera la fila completa del estudiante/);
     expect(guia).toMatch(/Cuando el rechazo empieza con esas palabras, se revisa primero el nombre de la columna/);
     // El plan de la 410 tiene seis PI desde esta versión (el R-17 llega a seis PI, BR-R17-08 del Back), y la guía ya no cita un tope de mediciones ni de estudiantes.
     expect(guia).toContain("tiene seis: 4.1, 4.2, 4.3, 5.1, 5.2 y 5.3");
