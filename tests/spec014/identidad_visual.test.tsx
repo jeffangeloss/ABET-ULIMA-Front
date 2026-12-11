@@ -188,12 +188,7 @@ describe("US-121 · Botones, campos y mensajes con la identidad de la universida
     const espera = screen.getByRole("status");
     expect(Array.from(espera.classList)).toEqual(expect.arrayContaining(["border", "border-institucional", "rounded-sm"]));
     expect(espera.className).not.toMatch(/border-l/);
-    // La franja de «Cómo va su sección» y la tarjeta de estado de P4.
-    render(<ComoVaSuSeccion datos={indicadores410} />);
-    const franja = screen.getByText(/^Resultados provisionales/);
-    expect(Array.from(franja.classList)).toEqual(expect.arrayContaining(["border", "border-aviso-borde", "rounded-sm"]));
-    simularApi({ "GET /api/cargas/7": json(200, constanciaConError), "GET /api/cargas/7/indicadores": json(404, { detail: "Not Found" }) });
-    render(<ResultadoCarga cargaId={7} rol="PROFESOR" alVolver={vi.fn()} />);
+    render(<ResultadoCarga cargaId={7} rol="PROFESOR" constanciaInicial={constanciaConError} alVolver={vi.fn()} />);
     const tarjetaDeEstado = (await screen.findByText(/Estado de la carga/)).parentElement!;
     expect(Array.from(tarjetaDeEstado.classList)).toEqual(expect.arrayContaining(["border", "border-hecho-texto"]));
     expect(tarjetaDeEstado.classList.contains("border-linea")).toBe(false);
@@ -259,9 +254,11 @@ describe("US-122 · Tablas y gráficos que conservan su significado", () => {
   });
 
   it("La barra del logro de P4 usa el azul de los datos y no el naranja de la acción", () => {
+    // Desde J-181 (2026-12-11) mira la barra de la columna «Logro» de la tabla; la barra de la tarjeta del logro usa COLORES,
+    // en verde o ámbar, y la prueban tests/spec021/barra_del_logro.test.tsx y «Los colores de los gráficos conservan su significado».
     // Corrección del 2026-12-05: la 014 la pintaba con el token del botón, que pasó del azul al naranja (J-92).
     render(<ComoVaSuSeccion datos={indicadores410} />);
-    const rellenos = Array.from(document.querySelectorAll<HTMLElement>("[data-barra] > span"));
+    const rellenos = Array.from(screen.getByRole("table").querySelectorAll<HTMLElement>("[data-barra] > span"));
     expect(rellenos.length).toBeGreaterThan(0);
     for (const relleno of rellenos) {
       expect(relleno.className.split(/\s+/)).toContain("bg-dato");

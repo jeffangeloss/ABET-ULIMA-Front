@@ -8,7 +8,7 @@ import { json, simularApi } from "../ayudas";
 import { constanciaConError, indicador, resultados410, resultadosSinMedir, SO_5, seccionConCarga, usuarioProfesor } from "../respuestas";
 import { indicadores410, indicadores410SinNotas53 } from "../respuestas_mejora";
 import { constancia412, indicadores412Meta } from "../respuestas_meta";
-import { comoVa, montarP4, tarjetaDe } from "../spec015/comun";
+import { comoVa, montarP4, panelDe } from "../spec015/comun";
 
 const SIN_CALIFICACIONES = (n: string) => `Sin calificaciones (${n} sin evidencia)`;
 
@@ -84,8 +84,8 @@ describe("US-223 · Las cifras dicen de qué alumnos hablan", () => {
         { ...constanciaConError, carga_id: 7 },
         { ...indicadores410SinNotas53, indicadores: [base[0], base[1], { ...base[2], sin_evidencia: sin, total: sin }] },
       );
-      const tarjeta = tarjetaDe(await comoVa(), "5.3");
-      expect(within(tarjeta).getByText(texto)).toBeInTheDocument();
+      const panel = await panelDe("5.3");
+      expect(within(panel).getByText(texto)).toBeInTheDocument();
       const fila = within(await comoVa()).getByRole("rowheader", { name: "5.3" }).closest("tr")!;
       expect(fila).toHaveTextContent(texto);
     } else {

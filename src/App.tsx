@@ -443,7 +443,7 @@ export function App() {
   const periodo = periodoListo ? estadoPeriodo!.elegido : undefined;
   const conSelector = periodos.length >= 2;
   // Spec 011, AD-243, enmienda del 2026-12-10 (ancho estable). La cabecera y el contenedor miden lo mismo en todas las
-  // pantallas; solo P8, P9 y P10 usan todo el ancho y las demás van en una columna de max-w-3xl alineada a la izquierda.
+  // pantallas; solo P8, P9 y P10 usan todo el ancho y las demás van en una columna de max-w-3xl centrada.
   const usaTodoElAncho = usuario && (vista.pantalla === "resumen" || vista.pantalla === "historico" || vista.pantalla === "competencias");
   // Spec 014, US-288 (enmienda del 2026-12-10). Sin sesión, P1 es una tarjeta centrada sin la cabecera ni el borde naranja de la
   // página. El contenedor y main siguen siendo los mismos nodos, así que P4 oculta bajo el ingreso conserva su texto (AD-22).
@@ -499,7 +499,7 @@ export function App() {
           </div>
         </header>
         <div className="mx-auto max-w-[1920px] px-pagina pb-12 pt-8">
-          <main className="max-w-3xl">
+          <main className="mx-auto max-w-3xl">
             <ActivarCuenta key={enlace.llave} token={enlace.token} alActivar={alActivar} alIrAIngresar={salirDeActivar} />
           </main>
         </div>
@@ -611,7 +611,7 @@ export function App() {
       )}
       <div className={enIngreso ? "flex min-h-screen items-center justify-center px-pagina py-8" : "mx-auto max-w-[1920px] px-pagina pb-12 pt-8"}>
         {/* Mientras responden la ruta 2 o la 18, main no muestra nada; solo el lector de pantalla oye «Cargando» (ADR-004, enmienda del 2026-12-07). */}
-        <main className={enIngreso ? "w-full max-w-[30rem]" : usaTodoElAncho ? undefined : "max-w-3xl"} aria-busy={usuario === undefined || (usuario !== null && !periodoListo)}>
+        <main className={enIngreso ? "w-full max-w-[30rem]" : usaTodoElAncho ? undefined : "mx-auto max-w-3xl"} aria-busy={usuario === undefined || (usuario !== null && !periodoListo)}>
           {/* Sin nada a la vista, el lector de pantalla sí oye que la página se prepara. */}
           {(usuario === undefined || (usuario && !periodoListo)) && (
             <p role="status" className="sr-only">

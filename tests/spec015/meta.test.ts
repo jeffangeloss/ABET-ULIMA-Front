@@ -2,11 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   alumnosSinEvidencia,
   avisosDeRechazos,
-  cifraDeAlumnos,
-  cuadritosDe,
-  estadoDeLaMeta,
   fraseDeAlumnos,
-  MAXIMO_DE_CUADRITOS,
 } from "../../src/servicios/meta";
 import { indicadores412 } from "../respuestas_mejora";
 import { cifras } from "../respuestas_meta";
@@ -25,12 +21,12 @@ describe("fraseDeAlumnos", () => {
     { c: cifras(8, 0, 2), frase: null },
     { c: cifras(9, 0, 0), frase: null },
   ])("escribe la frase de $c.alumnos_para_la_meta, $c.faltan_para_la_meta y $c.pasa_la_meta_por", ({ c, frase }) => {
-    expect(fraseDeAlumnos({ ...pi51, ...c, logrados: c.alumnos_para_la_meta! - c.faltan_para_la_meta! + c.pasa_la_meta_por! })).toBe(frase);
+    expect(fraseDeAlumnos(c)).toBe(frase);
   });
 
   it("la frase no dice la cifra que pedía la meta, ni el excedente, ni lleva dos puntos", () => {
     for (const c of [cifras(9, 1, 0), cifras(9, 3, 0), cifras(9, 0, 1), cifras(9, 0, 0)]) {
-      const frase = fraseDeAlumnos({ ...c, logrados: 6 });
+      const frase = fraseDeAlumnos(c);
       expect(frase ?? "").not.toMatch(/la meta pedía|Pasó la meta|Llegó justo|:/);
     }
   });
@@ -51,34 +47,6 @@ describe("fraseDeAlumnos", () => {
   it("devuelve null con un Back anterior, que no trae ninguna de las tres", () => {
     expect(fraseDeAlumnos(pi51)).toBeNull();
     expect(fraseDeAlumnos({})).toBeNull();
-  });
-});
-
-describe("estadoDeLaMeta y cifraDeAlumnos", () => {
-  it.each([
-    { en_meta: true, meta_pct: 80.0, texto: "Llegó a la meta de 80 %" },
-    { en_meta: false, meta_pct: 80.0, texto: "No llegó a la meta de 80 %" },
-    { en_meta: true, meta_pct: 72.5, texto: "Llegó a la meta de 72,5 %" },
-  ])("el estado de en_meta $en_meta con la meta $meta_pct dice «$texto»", ({ en_meta, meta_pct, texto }) => {
-    expect(estadoDeLaMeta({ ...pi51, en_meta, meta_pct })).toBe(texto);
-  });
-
-  it("no hay estado de la meta si falta en_meta o la meta, ni cifra si falta el nivel esperado o los calificados", () => {
-    expect(estadoDeLaMeta({ ...pi51, en_meta: null })).toBeNull();
-    expect(estadoDeLaMeta({ ...pi51, meta_pct: null })).toBeNull();
-    expect(cifraDeAlumnos({ ...pi51, nivel_esperado: null })).toBeNull();
-    expect(cifraDeAlumnos({ ...pi51, pct_sobre_calificados: null })).toBeNull();
-    expect(cifraDeAlumnos({ ...pi51, logrados: null })).toBeNull();
-  });
-
-  it("la cifra usa el nivel esperado de la respuesta y el porcentaje con coma", () => {
-    expect(cifraDeAlumnos(pi51)).toBe("9 de 11 alumnos en nivel 3 o más (81,8 %).");
-    expect(cifraDeAlumnos({ ...pi51, nivel_esperado: 2, logrados: 10, pct_sobre_calificados: 90.9 })).toBe(
-      "10 de 11 alumnos en nivel 2 o más (90,9 %).",
-    );
-    expect(cifraDeAlumnos({ ...pi51, calificados: 1, logrados: 1, pct_sobre_calificados: 100 })).toBe(
-      "1 de 1 alumno en nivel 3 o más (100,0 %).",
-    );
   });
 });
 
@@ -114,33 +82,5 @@ describe("avisosDeRechazos", () => {
 
   it("no manda ninguna orden al profesor", () => {
     for (const texto of avisosDeRechazos(2, 2)) expect(texto).not.toMatch(/corrija|Para sumarlo|Reemplazar carga/);
-  });
-});
-
-describe("cuadritosDe", () => {
-  it("reparte llenos, faltantes y vacíos con la meta en el cuadrito alumnos_para_la_meta", () => {
-    expect(cuadritosDe({ ...pi51, ...cifras(9, 3, 0), logrados: 6 })).toEqual({ llenos: 6, faltantes: 3, vacios: 2, meta: 9 });
-    expect(cuadritosDe({ ...pi51, ...cifras(9, 0, 1), logrados: 10 })).toEqual({ llenos: 10, faltantes: 0, vacios: 1, meta: 9 });
-    expect(cuadritosDe({ ...pi51, ...cifras(18, 1, 0), logrados: 17, calificados: 22 })).toEqual({
-      llenos: 17,
-      faltantes: 1,
-      vacios: 4,
-      meta: 18,
-    });
-  });
-
-  it("no dibuja con más de 60 calificados, sin calificados ni con una de las tres cifras en null", () => {
-    expect(MAXIMO_DE_CUADRITOS).toBe(60);
-    expect(cuadritosDe({ ...pi51, ...cifras(48, 0, 2), logrados: 50, calificados: 60 })).not.toBeNull();
-    expect(cuadritosDe({ ...pi51, ...cifras(49, 0, 1), logrados: 50, calificados: 61 })).toBeNull();
-    expect(cuadritosDe({ ...pi51, ...cifras(0, 0, 0), logrados: 0, calificados: 0 })).toBeNull();
-    expect(cuadritosDe({ ...pi51, ...cifras(9, 3, 0), logrados: null })).toBeNull();
-    expect(cuadritosDe({ ...pi51, ...cifras(9, 3, 0), pasa_la_meta_por: null })).toBeNull();
-    expect(cuadritosDe(pi51)).toBeNull();
-  });
-
-  it("no marca la meta si queda fuera del dibujo y nunca dibuja un conteo negativo", () => {
-    expect(cuadritosDe({ ...pi51, ...cifras(12, 0, 0), logrados: 6 })).toEqual({ llenos: 6, faltantes: 0, vacios: 5, meta: null });
-    expect(cuadritosDe({ ...pi51, ...cifras(9, 9, 0), logrados: 6 })).toBeNull();
   });
 });

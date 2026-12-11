@@ -164,6 +164,25 @@ export function porcentajeDeP6(valor: number): string {
   return `${valor.toFixed(1).replace(".", ",")} %`;
 }
 
+export async function elegirPi(analisis: Locator, pi: string) {
+  const lista = analisis.getByRole("tablist");
+  if (await lista.count() > 0) {
+    const pestaña = lista.getByRole("tab", { name: new RegExp(`^${pi.replace(".", "\\.")} `) });
+    await pestaña.click();
+    await expect(pestaña).toHaveAttribute("aria-selected", "true");
+  }
+  const panel = analisis.locator(`[data-pi="${pi}"]`);
+  await expect(panel).toBeVisible();
+  return panel;
+}
+
+export async function comprobarPestañasCompletas(analisis: Locator) {
+  const pestañas = analisis.getByRole("tab");
+  const sinDato = analisis.getByRole("tab", { name: / Sin dato$/ });
+  const completas = analisis.getByRole("tab", { name: / Completo$/ });
+  await expect(completas.or(sinDato)).toHaveCount(await pestañas.count());
+}
+
 /**
  * Spec 017, T054. Marca una categoría en la causa («Alumnos») y otra en la acción («Metodología») de cada PI con registro de
  * la región «Análisis por indicador», porque con las casillas de la 017 «Guardar declaración» las exige y, con
@@ -174,21 +193,17 @@ export async function clasificarTodo(analisis: Locator) {
   // La región se pinta cuando la ruta 14 responde, así que se espera a ella y a sus bloques antes de contar los grupos.
   await expect(analisis).toBeVisible();
   const bloques = analisis.locator("[data-pi]");
-  await expect(bloques.first(), "bloques de PI en «Análisis por indicador»").toBeVisible();
+  await expect(bloques.first(), "bloques de PI en «Análisis por indicador»").toBeAttached();
   const n = await bloques.count();
   for (let i = 0; i < n; i++) {
-    const bloque = bloques.nth(i);
+    const bloque = await elegirPi(analisis, (await bloques.nth(i).getAttribute("data-pi"))!);
     const causa = bloque.getByRole("group", { name: /^Categorías de la causa de / });
     if ((await causa.count()) === 0) continue;
     await causa.getByRole("checkbox", { name: "Alumnos", exact: true }).check();
-    await bloque.getByRole("group", { name: /^Categorías de la acción de / }).getByRole("checkbox", { name: "Metodología", exact: true }).check();
-  }
-  // Con catálogo, cada grupo de categorías queda con al menos una casilla marcada. Con un Back anterior no hay grupos y no se afirma nada.
-  const grupos = analisis.getByRole("group", { name: /^Categorías de (la causa|la acción) de / });
-  const total = await grupos.count();
-  for (let i = 0; i < total; i++) {
-    const grupo = grupos.nth(i);
-    await expect.poll(() => grupo.getByRole("checkbox", { checked: true }).count(), `casillas marcadas del grupo ${i + 1} de ${total}`).toBeGreaterThanOrEqual(1);
+    const accion = bloque.getByRole("group", { name: /^Categorías de la acción de / });
+    await accion.getByRole("checkbox", { name: "Metodología", exact: true }).check();
+    await expect(causa.getByRole("checkbox", { checked: true }).first()).toBeChecked();
+    await expect(accion.getByRole("checkbox", { checked: true }).first()).toBeChecked();
   }
 }
 
@@ -208,11 +223,14 @@ export async function declararSiHaceFalta(page: Page) {
   expect(n, "bloques de PI en «Análisis por indicador»").toBeGreaterThan(0);
   await clasificarTodo(analisis);
   for (let i = 0; i < n; i++) {
-    const bloque = bloques.nth(i);
-    const pi = await bloque.getAttribute("data-pi");
-    await bloque.getByLabel("Causa probable").fill(`Causa inventada del PI ${pi} para la prueba de humo.`);
-    await bloque.getByLabel("Acción de mejora").fill(`Acción inventada del PI ${pi} para la prueba de humo.`);
+    const pi = (await bloques.nth(i).getAttribute("data-pi"))!;
+    const bloque = await elegirPi(analisis, pi);
+    const campos = bloque.getByRole("textbox");
+    if (await campos.count() === 0) continue;
+    await campos.nth(0).fill(`Causa inventada del PI ${pi} para la prueba de humo.`);
+    await campos.nth(1).fill(`Acción inventada del PI ${pi} para la prueba de humo.`);
   }
+  await comprobarPestañasCompletas(analisis);
   await analisis.getByRole("button", { name: "Guardar declaración" }).click();
   await expect(analisis.getByText(/^Declarado el \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/)).toBeVisible();
   await expect(enlace).toBeVisible();

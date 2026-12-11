@@ -55,6 +55,8 @@ const analisis = () => screen.findByRole("region", { name: "Análisis por indica
 
 /** El bloque de un PI, por su encabezado «5.2 · Oportunidad de mejora». */
 function bloque(region: HTMLElement, pi: string) {
+  const tab = within(region).queryByRole("tab", { name: new RegExp(`^${pi.replace(".", "\\.")} `) });
+  if (tab) fireEvent.click(tab);
   const encabezado = within(region).getByRole("heading", { name: new RegExp(`^${pi.replace(".", "\\.")}( ·|$)`) });
   const el = encabezado.closest("[data-pi]");
   if (!(el instanceof HTMLElement)) throw new Error(`Sin el bloque de ${pi}`);
@@ -113,7 +115,7 @@ describe("US-47 · Registrar por indicador la oportunidad de mejora o la buena p
     // Debajo de «Cómo va su sección».
     const comoVa = screen.getByRole("region", { name: "Cómo va su sección" });
     expect(comoVa.compareDocumentPosition(region) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    const encabezados = within(region).getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+    const encabezados = within(region).getAllByRole("heading", { level: 3, hidden: true }).map((h) => h.textContent);
     expect(encabezados).toEqual(["5.1 · Buena práctica", "5.2 · Oportunidad de mejora", "5.3 · Buena práctica"]);
     for (const ind of indicadores412.indicadores) {
       const b = bloque(region, ind.pi);
