@@ -1,5 +1,7 @@
 # Sistema de diseño de ABET-ULIMA-Front
 
+> **Cambio del 2026-12-11, por la tarde (pedido de Jefferson, «tamaño predeterminado de todos los cuadros»).** Los campos de causa y acción de P4 y P12 dejan los 3 renglones fijos y abren con los renglones que ocupa su tope, así que el texto permitido se ve entero sin estirar la esquina y todos los campos de una pantalla miden lo mismo. Se agregan la sección «Cambio del 2026-12-11, el tamaño de los campos del análisis» y una regla a «Lo que no se hace». Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max`, cuya base no trae una guía del alto de un textarea (las búsquedas «textarea height long text» e «input field size expected content» del dominio `ux` dieron reglas de otro tema), así que la regla sigue la medida de este archivo. No se agrega ningún token, ningún color ni ninguna clase nueva de `estilos.ts`.
+
 > **Cambio del 2026-12-11, al mediodía (enmienda de la spec 014, J-184).** La pestaña del navegador deja el globo genérico y muestra un ícono propio, `public/icono-abet.svg`, de barras con la meta sobre el naranja `institucional`. Se agregan la sección «Cambio del 2026-12-11, el ícono de la pestaña» y una regla a «Lo que no se hace». Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max`, cuya base no trae una guía de íconos de pestaña ni de títulos (las búsquedas «favicon page title browser tab» y «unique page title» del dominio `ux` dieron reglas de otro tema), así que el ícono sigue las reglas de este archivo. No se agrega ningún token, ningún color ni ninguna clase nueva de `estilos.ts`.
 
 > **Cambio del 2026-12-11, por la tarde (spec 021, J-182 y AD-327).** En el panel de cada PI de P4, lo que mide el PI pasa a ser un subtítulo. El rótulo «Qué mide el PI 4.1» va encima de la descripción en `text-sm`, `font-medium` y `tinta-suave`, como los rótulos de lo declarado, y la descripción pasa a `text-base` en `tinta`, más grande que el hallazgo. Los dos van en párrafos, así que el panel sigue con un solo encabezado. El bloque de cifras empieza con el texto provisional de la leyenda de la tabla, que dice el motivo, en lugar de un texto fijo sin él. Cambia la fila «Panel del PI». Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`, regla *Heading Hierarchy*, que pide no usar un encabezado para dar estilo). No se agrega ningún token, ningún color ni ninguna clase nueva de `estilos.ts`.
@@ -288,6 +290,14 @@ Jefferson eligió, de tres opciones dibujadas (la estrella de la universidad, ba
 | Ícono de la pestaña | Favicon en SVG, en una cuadrícula de 16 px | `public/icono-abet.svg`, enlazado una sola vez desde `index.html` con `rel="icon"` y `type="image/svg+xml"`, del mismo origen y sin PNG ni ICO. Cuadrado `institucional` de esquinas de 2 unidades; tres barras de `superficie` de 2 unidades de ancho en x 3, 7 y 11, de 4, 6 y 10 de alto desde la base 13; la línea de la meta en `tinta` de 12 por 1 en y 5, dibujada al final. Todo cae en píxeles enteros, así que a 16 px no se ve borroso |
 | Contraste | Non-text contrast | La superficie da 5,08 a 1 contra `institucional` y la tinta 3,32 a 1, los dos sobre el 3 a 1 de los componentes. El fondo naranja hace que el ícono se vea igual en una barra de pestañas clara y en una oscura |
 
+### Cambio del 2026-12-11, el tamaño de los campos del análisis
+
+Jefferson mandó una captura de una «Causa probable» de P4 estirada a mano, con 362 de 561 caracteres, y pidió «tamaño predeterminado de todos los cuadros». Con 3 renglones fijos, un texto largo quedaba escondido detrás de la barra del propio campo y cada profesor estiraba el suyo a otro alto.
+
+| Pieza | Nombre | Regla |
+| --- | --- | --- |
+| Alto de los campos del análisis | Textarea de alto fijo según su tope, la pieza `Campo` de `src/componentes/analisis/` | Abre con `renglonesDelCampo(tope)`, que es el tope entre 90 caracteres por renglón, redondeado hacia arriba y nunca menos de 3. Con el tope de seis PI (561) son 7 renglones y con 800 son 9. Medido a 1100 px, donde la columna del campo mide 724 px, 561 caracteres de texto corrido ocupan 6 renglones y 800 ocupan 8, así que el renglón de sobra cubre letras más anchas y el texto al tope se ve entero, sin barra dentro del campo. Todos los campos de una pantalla comparten el tope, así que miden lo mismo, escritos o vacíos. El campo se puede seguir estirando, y a 375 px, donde 561 caracteres ocupan 14 renglones, se desplaza por dentro |
+
 ## 4. Lo que no se hace
 
 - Tres tarjetas iguales en fila con un número grande, el cliché de tablero. P4 dice el resultado en la tarjeta del logro de cada PI, una debajo de otra, en la tabla de niveles y en las cifras de cada pestaña, con la frase de alumnos y sin un porcentaje gigante.
@@ -298,6 +308,7 @@ Jefferson eligió, de tres opciones dibujadas (la estrella de la universidad, ba
 - Bibliotecas de gráficos. Las barras son HTML y Tailwind (J-24).
 - Marcar el R-18 con la palabra «propuesta», un chip de color, un badge «Beta» o una franja nueva. Desde la spec 022 el R-18 usa la plantilla oficial de la carrera, y el único botón de P8 que lo nombra es «Ver el R-18 del curso», que lleva a P12 y no descarga. La regla anterior, que fijaba esa palabra en el nombre del botón y en su aviso, queda retirada con la nota fechada de la sección de la spec 016.
 - Distinguir a la coordinación que dicta una sección con un estilo propio de «Subir export». La pantalla no explica por qué puede subir y no repite la regla del Back, solo obedece `puede_subir`.
+- Campos del análisis de 3 renglones fijos o de altos distintos en una misma pantalla. El alto sale del tope con `renglonesDelCampo`, para que el profesor y la coordinación vean todo lo que pueden escribir sin estirar el campo.
 - Un tooltip, un `title` o un globo al pasar el mouse como único lugar de la ayuda de una categoría, porque no existe con el teclado ni en el teléfono.
 - Una insignia de categoría que se distinga solo por su color, o una lista desplegable múltiple en lugar de las cuatro casillas visibles (AD-198).
 - Un texto de error rojo para lo que falta clasificar antes de que la persona intente declarar.

@@ -3,6 +3,15 @@
 import { campo } from "../estilos";
 import { contarCaracteres, msgTope } from "../../servicios/mejora";
 
+/**
+ * Pedido de Jefferson del 2026-12-11, con una captura de una causa estirada a mano: «tamaño predeterminado de todos los cuadros». Cada
+ * campo abre con los renglones que ocupa su tope en el ancho de la columna (724 px): 561 caracteres son 6 renglones y 800 son 8, medidos
+ * con texto corrido. 90 caracteres por renglón deja uno de sobra para una letra más ancha. Todos los campos de una pantalla comparten el
+ * tope, así que miden lo mismo.
+ */
+const CARACTERES_POR_RENGLON = 90;
+export const renglonesDelCampo = (tope: number) => Math.max(3, Math.ceil(tope / CARACTERES_POR_RENGLON));
+
 export function Campo({
   id,
   rotulo,
@@ -28,7 +37,7 @@ export function Campo({
       {/* Sin maxLength, porque el navegador cuenta unidades de UTF-16 y el Back cuenta puntos de código (J-39). */}
       <textarea
         id={id}
-        rows={3}
+        rows={renglonesDelCampo(tope)}
         className={campo}
         value={valor}
         aria-invalid={demasiado}
