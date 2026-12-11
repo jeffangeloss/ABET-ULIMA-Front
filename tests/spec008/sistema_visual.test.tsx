@@ -202,7 +202,7 @@ describe("US-81 · Sistema visual común, claro y accesible AA", () => {
     render(<App />);
     const encabezado = within(screen.getByRole("banner"));
     expect(encabezado.getByText("ABET ULIMA, carga del R-17")).toBeInTheDocument();
-    await u.type(await screen.findByLabelText("Correo"), "docente410@example.invalid");
+    await u.type(await screen.findByLabelText("Correo institucional"), "docente410@example.invalid");
     await u.type(screen.getByLabelText("Contraseña"), "clave-de-prueba");
     await u.click(screen.getByRole("button", { name: "Ingresar" }));
 
@@ -223,7 +223,8 @@ describe("US-81 · Sistema visual común, claro y accesible AA", () => {
 
     await u.click(within(screen.getByRole("navigation", { name: "Menú principal" })).getByRole("button", { name: "Cargas" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Cargas" })).toBeInTheDocument();
-    await u.click(encabezado.getByRole("button", { name: "Ver mis logros por SO" }));
+    // Spec 014, US-288. P1 no lleva el encabezado común, así que el de la sesión es otro nodo que el de la espera inicial.
+    await u.click(within(screen.getByRole("banner")).getByRole("button", { name: "Ver mis logros por SO" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Mis logros por Student Outcome (SO)" })).toBeInTheDocument();
   });
 
@@ -320,14 +321,14 @@ describe("US-81 · Sistema visual común, claro y accesible AA", () => {
     simularApi({ "POST /api/sesion": json(401, { detail: "Correo o contraseña incorrectos." }) });
     const u = userEvent.setup();
     render(<Ingreso alIngresar={vi.fn()} />);
-    await u.type(screen.getByLabelText("Correo"), "docente701@example.invalid");
+    await u.type(screen.getByLabelText("Correo institucional"), "docente701@example.invalid");
     await u.type(screen.getByLabelText("Contraseña"), "clave-errada");
     await u.click(screen.getByRole("button", { name: "Ingresar" }));
     const alerta = await screen.findByRole("alert");
     expect(alerta).toHaveTextContent("Correo o contraseña incorrectos.");
     expect(alerta).toAppearBefore(screen.getByRole("button", { name: "Ingresar" }));
     expect(alerta.closest("form")).not.toBeNull();
-    expect(screen.getByLabelText("Correo")).toHaveValue("docente701@example.invalid");
+    expect(screen.getByLabelText("Correo institucional")).toHaveValue("docente701@example.invalid");
     expect(screen.getByLabelText("Contraseña")).toHaveValue("");
   });
 
@@ -335,11 +336,11 @@ describe("US-81 · Sistema visual común, claro y accesible AA", () => {
     simularApi({ "POST /api/sesion": json(429, { detail: "Demasiados intentos. Espere 15 minutos." }) });
     const u = userEvent.setup();
     render(<Ingreso alIngresar={vi.fn()} />);
-    await u.type(screen.getByLabelText("Correo"), "docente701@example.invalid");
+    await u.type(screen.getByLabelText("Correo institucional"), "docente701@example.invalid");
     await u.type(screen.getByLabelText("Contraseña"), "clave-errada");
     await u.click(screen.getByRole("button", { name: "Ingresar" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Demasiados intentos. Espere 15 minutos.");
-    expect(screen.getByLabelText("Correo")).toBeVisible();
+    expect(screen.getByLabelText("Correo institucional")).toBeVisible();
     expect(screen.getByLabelText("Contraseña")).toBeVisible();
     await waitFor(() => expect(screen.getByRole("button", { name: "Ingresar" })).toBeEnabled());
   });

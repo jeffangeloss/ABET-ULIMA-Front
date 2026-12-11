@@ -96,6 +96,9 @@ describe("US-118, guía del profesor de Ambiental verificada contra el Front y e
     // Cambio del 2026-12-10 (spec 021 del Back, US-245). «Cómo va su sección» muestra solo la tabla de niveles, y el
     // análisis tiene una pestaña por PI. Antes decía «una tarjeta por cada PI del plan».
     expect(guia).toContain("la tabla «Niveles y semáforo por PI», con una fila por cada PI del plan");
+    // Cambio del 2026-12-11 (spec 021, J-181). Antes de la tabla va la barra del logro de cada PI, la de P6, y no la rejilla.
+    expect(guia).toContain("muestra la barra del logro de cada PI del plan y, debajo, la tabla «Niveles y semáforo por PI»");
+    expect(guia).not.toMatch(/cuadrito|rejilla/i);
     expect(guia).not.toMatch(/una tarjeta por cada PI/);
     expect(guia).not.toContain("«La meta de cada PI»");
     expect(guia).toContain("«Cómo va su sección»");

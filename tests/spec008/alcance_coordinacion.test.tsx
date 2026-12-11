@@ -106,7 +106,7 @@ describe("US-71 · Rótulos de la coordinación del curso", () => {
     });
     const u = userEvent.setup();
     render(<App />);
-    await u.type(await screen.findByLabelText("Correo"), usuarioCoordinacionCurso.correo);
+    await u.type(await screen.findByLabelText("Correo institucional"), usuarioCoordinacionCurso.correo);
     await u.type(screen.getByLabelText("Contraseña"), "clave-inventada");
     await u.click(screen.getByRole("button", { name: "Ingresar" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Avance del registro del curso" })).toBeInTheDocument();

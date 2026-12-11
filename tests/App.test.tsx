@@ -88,7 +88,7 @@ describe("App", () => {
     });
     const u = userEvent.setup();
     render(<App />);
-    await u.type(await screen.findByLabelText("Correo"), "docente410@example.invalid");
+    await u.type(await screen.findByLabelText("Correo institucional"), "docente410@example.invalid");
     await u.type(screen.getByLabelText("Contraseña"), "clave-de-prueba");
     await u.click(screen.getByRole("button", { name: "Ingresar" }));
     const fila = (await screen.findAllByRole("listitem"))[0];
@@ -441,7 +441,7 @@ describe("App, arranque con la cookie compañera", () => {
     await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Ingreso" })).toHaveFocus());
     await waitFor(() => expect(periodosPedidos(llamadas)).toBe(1));
     expect(screen.queryByRole("status")).toBeNull();
-    await u.type(screen.getByLabelText("Correo"), usuarioProfesor.correo);
+    await u.type(screen.getByLabelText("Correo institucional"), usuarioProfesor.correo);
     await u.type(screen.getByLabelText("Contraseña"), "clave-de-prueba");
     await u.click(screen.getByRole("button", { name: "Ingresar" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
@@ -460,7 +460,7 @@ describe("App, arranque con la cookie compañera", () => {
     });
     const u = userEvent.setup();
     render(<App />);
-    await u.type(screen.getByLabelText("Correo"), usuarioProfesor.correo);
+    await u.type(screen.getByLabelText("Correo institucional"), usuarioProfesor.correo);
     await u.type(screen.getByLabelText("Contraseña"), "clave-de-prueba");
     await u.click(screen.getByRole("button", { name: "Ingresar" }));
     await waitFor(() => expect(periodosPedidos(llamadas)).toBe(1));
@@ -482,7 +482,7 @@ describe("App, arranque con la cookie compañera", () => {
     const u = userEvent.setup();
     render(<App />);
     await screen.findByRole("heading", { level: 1, name: "Ingreso" });
-    await u.type(screen.getByLabelText("Correo"), usuarioProfesor.correo);
+    await u.type(screen.getByLabelText("Correo institucional"), usuarioProfesor.correo);
     await u.type(screen.getByLabelText("Contraseña"), "clave-de-prueba");
     await u.click(screen.getByRole("button", { name: "Ingresar" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();

@@ -1,5 +1,7 @@
 # Contrato de la API
 
+> **Cambio del 2026-12-11 (spec 022 del Back, revisión del PR #129 del Back).** La ruta 31 suma un 422 cuando el renglón de un PI en los cuadros A y B del R-18 pasa de 409 puntos, como el 422 NO_CABE de la ruta 16, y las rutas 30 y 31 repiten dentro de la transacción que escribe el 403 «El curso no está a su cargo.» (secciones 22.3 y 22.4). Ninguna ruta, clave ni camino cambia, y P12 muestra el `detail` tal como llega.
+
 > **Cambio del 2026-12-10 (spec 021 del Back, aprobada con el merge del PR #119).** La sección 13.2 suma a cada indicador de la ruta 13 la clave `descripcion_pi`, el texto de `abet.pi.descripcion` del catálogo de la carrera de la carga, para que P4 diga qué mide cada PI (BR-MEJORA-26). La ruta 12 no la suma, y ninguna ruta, camino ni código de error cambia.
 
 > **Cambio del 2026-12-10 (spec 022 del Back, R-18 oficial y análisis del curso, aprobada con el merge del PR #123 del Back).** La sección 22 fija las rutas 29, 30 y 31, `GET /api/r18`, `PUT /api/r18/borrador` y `POST /api/r18/declaracion`, con las que la coordinación de un curso lee su estado, escribe el análisis del curso y lo declara en P12, y los cambios de la ruta 22, que pasa a entregar el R-18 oficial. La sección 19 recibe una nota que retira el R-18 propuesto. La tabla de la sección 2 suma las tres rutas, y la comprobación de la sección 10 suma `/api/r18`, `/api/r18/borrador` y `/api/r18/declaracion` y la carpeta de escenarios de la spec 022. Ninguna otra ruta cambia.
@@ -1800,7 +1802,7 @@ Errores en orden.
 1. 401.
 2. 403 con `SOLO_COORDINACION` si la cuenta no es COORDINADOR.
 3. 422 de la consulta.
-4. 403 «El curso no está a su cargo.».
+4. 403 «El curso no está a su cargo.». La transacción que escribe lo repite, así que una cuenta que pierde la coordinación del curso mientras llega el cuerpo recibe el mismo 403 y no se guarda nada (enmienda del 2026-12-11).
 5. 422 del cuerpo, «El cuerpo trae claves que esta ruta no admite.» (`mejora.py:61`), también ante `categorias_*` o `carga_id`, «Cada indicador va una sola vez en el cuerpo.» (`:62`) y «La petición no tiene la forma esperada.».
 6. 409 «El curso tiene una sola sección y toma el análisis del R-17 de esa sección.».
 7. 409 «Faltan R-17 del curso en el periodo (completos {n} de {m}). El R-18 se arma cuando todos están completos.», con las cifras de ese curso. En los `.feature` aparece con «completos 2 de 3», «0 de 3», «0 de 1» y «1 de 2».
@@ -1813,7 +1815,7 @@ La línea de registro de un rechazo es `evento=borrador_r18_rechazado`, como `me
 
 ### 22.4 `POST /api/r18/declaracion`
 
-Cuerpo `{"version": 3}`. Los errores siguen el orden de 22.3 con tres cambios. El primero es que el 409 de versión va entre los dos 422 de «Complete la causa y la acción de cada indicador.», como en la ruta 16 (`app/rutas/mejora.py:565-572` del Back): un borrador que no existe da 422, una versión vieja da 409 y un borrador con campos en blanco da 422 (enmienda del 2026-12-11, plan.md 22.4 de la spec 022; el orden de 22.3, con el 422 del contenido antes del 409, vale para la ruta 30). El segundo es que el 422 de contenido suma «Complete la causa y la acción de cada indicador.» (`mejora.py:68`), y el tercero es que el 409 de versión es «El borrador cambió después de este guardado…» (`:65`). La foto se toma con el borrador bloqueado (AD-342) y la respuesta es 201 con `{declarada_en, indicadores}`. La línea de registro de un rechazo es `evento=declaracion_r18_rechazada`, como `mejora.py:595`.
+Cuerpo `{"version": 3}`. Los errores siguen el orden de 22.3 con cuatro cambios. El primero es que el 409 de versión va entre los dos 422 de «Complete la causa y la acción de cada indicador.», como en la ruta 16 (`app/rutas/mejora.py:565-572` del Back): un borrador que no existe da 422, una versión vieja da 409 y un borrador con campos en blanco da 422 (enmienda del 2026-12-11, plan.md 22.4 de la spec 022; el orden de 22.3, con el 422 del contenido antes del 409, vale para la ruta 30). El segundo es que el 422 de contenido suma «Complete la causa y la acción de cada indicador.» (`mejora.py:68`), y el tercero es que el 409 de versión es «El borrador cambió después de este guardado…» (`:65`). El cuarto es el 422 «El análisis del PI {pi} no cabe en su renglón del R-18, porque cada salto de línea ocupa un renglón. Acorte su causa o su acción.», que sigue al 422 de los campos en blanco cuando el renglón de un PI en los cuadros A y B pasa de 409 puntos, con el rótulo incluido y la misma medida que escribe el libro, como el 422 NO_CABE de la ruta 16 (enmienda del 2026-12-11, revisión del PR #129 del Back). `{pi}` es el primer PI que no cabe en el orden del plan, y no se guarda nada. La foto se toma con el borrador bloqueado (AD-342) y la respuesta es 201 con `{declarada_en, indicadores}`. La línea de registro de un rechazo es `evento=declaracion_r18_rechazada`, como `mejora.py:595`.
 
 ### 22.5 Cambios de `GET /api/resumen-curso/r18.xlsx`
 

@@ -254,9 +254,11 @@ describe("US-122 · Tablas y gráficos que conservan su significado", () => {
   });
 
   it("La barra del logro de P4 usa el azul de los datos y no el naranja de la acción", () => {
+    // Desde J-181 (2026-12-11) mira la barra de la columna «Logro» de la tabla; la barra de la tarjeta del logro usa COLORES,
+    // en verde o ámbar, y la prueban tests/spec021/barra_del_logro.test.tsx y «Los colores de los gráficos conservan su significado».
     // Corrección del 2026-12-05: la 014 la pintaba con el token del botón, que pasó del azul al naranja (J-92).
     render(<ComoVaSuSeccion datos={indicadores410} />);
-    const rellenos = Array.from(document.querySelectorAll<HTMLElement>("[data-barra] > span"));
+    const rellenos = Array.from(screen.getByRole("table").querySelectorAll<HTMLElement>("[data-barra] > span"));
     expect(rellenos.length).toBeGreaterThan(0);
     for (const relleno of rellenos) {
       expect(relleno.className.split(/\s+/)).toContain("bg-dato");
@@ -282,12 +284,11 @@ describe("US-122 · Tablas y gráficos que conservan su significado", () => {
 });
 
 describe("US-120 · Encabezado con el logo oficial de la universidad", () => {
+  // Enmienda del 2026-12-10 (US-288). Ingreso ya no lleva el encabezado común, y su logo lo prueba tests/spec014/tarjeta_de_ingreso.test.tsx.
   it.each([
-    { pantalla: "Ingreso", sesion: "ninguna sesión abierta" },
     { pantalla: "P2", sesion: "una sesión de docente701 con rol PROFESOR" },
     { pantalla: "P8", sesion: "una sesión de coordinador.quimica con rol COORDINADOR" },
   ])("El encabezado muestra el logo oficial servido desde el mismo origen ($pantalla)", async ({ pantalla }) => {
-    if (pantalla === "Ingreso") simularApi({ "GET /api/sesion": json(401, { detail: "Ingrese con su correo y contraseña." }) });
     if (pantalla === "P2") {
       simularApi({
         "GET /api/sesion": json(200, usuarioDocente701),
@@ -305,7 +306,7 @@ describe("US-120 · Encabezado con el logo oficial de la universidad", () => {
       });
     }
     render(<App />);
-    const titulo = { Ingreso: "Ingreso", P2: "Mis secciones", P8: "Resumen del curso" }[pantalla]!;
+    const titulo = { P2: "Mis secciones", P8: "Resumen del curso" }[pantalla]!;
     await screen.findByRole("heading", { level: 1, name: titulo });
     const encabezado = within(screen.getByRole("banner"));
     const logo = encabezado.getByRole("img", { name: "Universidad de Lima" });

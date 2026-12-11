@@ -90,11 +90,20 @@ it.each([
   expect(region).not.toHaveTextContent(/undefined|null/);
 });
 
-it("«Cómo va su sección» muestra solo la tabla y sus leyendas", async () => {
+it("«Cómo va su sección» muestra la barra del logro de cada PI y la tabla con sus leyendas", async () => {
   montarP4(constancia412, seisPI);
   const region = await comoVa();
-  expect(region.querySelector("[data-tarjeta-pi], [data-rejilla]")).toBeNull();
-  expect(within(region).queryByRole("list")).not.toBeInTheDocument();
+  expect(region.querySelector("[data-tarjeta-pi], [data-rejilla], [data-cuadrito]")).toBeNull();
+  const tarjetas = Array.from(region.querySelectorAll<HTMLElement>("[data-logro-pi]"));
+  expect(tarjetas.map((t) => t.dataset.logroPi)).toEqual(seisPI.indicadores.map((i) => i.pi));
+  for (const t of tarjetas) {
+    expect(within(t).getByRole("img", { name: /^Logro / })).toBeInTheDocument();
+    // La página es de una sola sección: la línea del PI no lleva «Sección N de CÓDIGO».
+    expect(t.querySelector("p")?.textContent).not.toMatch(/Sección/);
+  }
+  const lista = within(region).getByRole("list", { name: "El logro de cada Indicador de Desempeño (PI) frente a la meta" });
+  expect(within(region).getAllByRole("list")).toEqual([lista]);
+  expect(vaAntes(lista, tabla())).toBe(true);
   const filas = within(tabla()).getAllByRole("rowheader");
   expect(filas.map((f) => f.textContent)).toEqual(seisPI.indicadores.map((i) => i.pi));
   expect(vaAntes(tabla(), within(region).getByText(leyenda))).toBe(true);
@@ -124,19 +133,28 @@ it("El aviso de rechazos va antes de la tabla de niveles", async () => {
   expect(vaAntes(region.getByText("Faltan 12 alumnos en este resultado, porque sus filas se rechazaron por el nivel. Están en «Rechazos»."), tabla())).toBe(true);
 });
 
-it("Mientras la ruta 13 responde, el esqueleto es una sola caja", async () => {
+it("Mientras la ruta 13 responde, el esqueleto reserva tres tarjetas del logro y la tabla", async () => {
   montarP4(constancia412, () => new Promise(() => {}));
   const aviso = await screen.findByText("Cargando cómo va su sección");
-  const esqueleto = aviso.closest("[aria-busy]");
+  expect(aviso).toHaveClass("sr-only");
+  const esqueleto = aviso.closest("[aria-busy]")!;
   expect(esqueleto).toHaveAttribute("aria-busy", "true");
   expect(esqueleto).toHaveAttribute("aria-live", "polite");
-  expect(esqueleto?.querySelectorAll("[data-caja]")).toHaveLength(1);
+  expect(esqueleto).not.toHaveAttribute("role");
+  const cajas = Array.from(esqueleto.querySelectorAll<HTMLElement>("[data-caja]"));
+  expect(cajas.map((c) => c.dataset.caja)).toEqual(["logro", "logro", "logro", "tabla"]);
+  // Las tres del logro llevan las clases de la tarjeta real y todas quedan ocultas al lector de pantalla.
+  for (const c of cajas.slice(0, 3)) expect(c).toHaveClass("rounded-tarjeta", "border", "border-linea", "bg-superficie", "p-tarjeta");
+  for (const c of cajas) expect(c.closest('[aria-hidden="true"]')).not.toBeNull();
   expect(screen.queryByRole("table", { name: "Niveles y semáforo por PI" })).not.toBeInTheDocument();
+  expect(document.querySelector("[data-logro-pi]")).toBeNull();
 });
 
-it("Quitar las tarjetas de P4 no cambia Mis logros", async () => {
+it("La barra del logro de P4 no cambia Mis logros", async () => {
   resultadosP6();
-  expect((await filasP6()).map((li) => li.querySelector("[data-frase-alumnos]")?.textContent ?? null)).toEqual([null, frase, null]);
+  const filas = await filasP6();
+  expect(filas.map((li) => li.querySelector("[data-frase-alumnos]")?.textContent ?? null)).toEqual([null, frase, null]);
+  for (const li of filas) expect(li.querySelector("p")?.textContent).toMatch(/^\d\.\d · Sección 412 de 450002 · /);
 });
 
 it("Cada panel muestra las cifras de su PI con el mismo texto que su fila de la tabla", async () => {

@@ -7,6 +7,9 @@ import { abrirEnlace, CONSULTA_VIGENTE } from "../spec018/comun";
 import { avanceVacio2026_2, usuarioDirector } from "../respuestas_r18";
 import { tableroAmbiental } from "../respuestas_tablero";
 
+// Spec 021, US-246 (J-162). Escenarios @delegado_a_vitest de columna_centrada.feature del Back. La columna de lectura de
+// las pantallas de lista y de P11 va centrada en el marco, y los tableros siguen con todo el ancho.
+
 const apiDeLaCoordinacion = {
   "GET /api/sesion": json(200, usuarioDirector),
   "GET /api/periodos": json(200, { vigente: "2026-2", periodos: ["2026-2"] }),
@@ -27,6 +30,7 @@ it("El main de las pantallas de lista lleva el centrado y el de los tableros no"
   await userEvent.click(within(menu).getByRole("button", { name: "Resumen del curso" }));
   await screen.findByRole("heading", { level: 1, name: "Resumen del curso" });
   expect(screen.getByRole("main")).not.toHaveClass("max-w-3xl");
+  expect(screen.getByRole("main")).not.toHaveClass("mx-auto");
 
   cleanup();
   quitarCookieCompanera();
@@ -36,16 +40,19 @@ it("El main de las pantallas de lista lleva el centrado y el de los tableros no"
   expect(screen.getByRole("main")).toHaveClass("mx-auto", "max-w-3xl");
 });
 
+// P1 centra su tarjeta desde la enmienda del 2026-12-10 de la spec 014 (US-288) con el contenedor flexible, no con mx-auto.
 it("Las tarjetas de ingreso y de activar la cuenta van centradas", async () => {
   quitarCookieCompanera();
   simularApi({});
   render(<App />);
   await screen.findByRole("heading", { level: 1, name: "Ingreso" });
-  expect(screen.getByLabelText("Correo").closest("form")).toHaveClass("mx-auto", "max-w-sm");
+  expect(screen.getByRole("main").parentElement).toHaveClass("flex", "justify-center");
 
   cleanup();
   const { montar } = await abrirEnlace("#/activar/T1", { "POST /api/activacion/consulta": CONSULTA_VIGENTE });
   montar();
   await screen.findByRole("heading", { level: 1, name: "Activar cuenta" });
-  expect((await screen.findByLabelText("Contraseña nueva")).closest("form")).toHaveClass("mx-auto", "max-w-sm");
+  const tarjeta = (await screen.findByLabelText("Contraseña nueva")).closest("form");
+  expect(tarjeta).toHaveClass("mx-auto", "max-w-sm");
+  expect(tarjeta).not.toHaveClass("max-w-3xl");
 });

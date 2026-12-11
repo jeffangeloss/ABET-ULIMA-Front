@@ -56,7 +56,7 @@ async function escribirYPerderLaSesion(u: ReturnType<typeof userEvent.setup>) {
 }
 
 async function ingresar(u: ReturnType<typeof userEvent.setup>, correo: string) {
-  await u.type(screen.getByLabelText("Correo"), correo);
+  await u.type(screen.getByLabelText("Correo institucional"), correo);
   await u.type(screen.getByLabelText("Contraseña"), "clave-de-prueba");
   await u.click(screen.getByRole("button", { name: "Ingresar" }));
 }

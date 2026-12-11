@@ -117,7 +117,8 @@ async function abrir(page: Page, pantalla: Pantalla) {
     await expect(page.getByText("34 filas leídas, 22 aceptadas y 12 rechazadas")).toBeVisible();
     const seccion = page.getByRole("region", { name: "Cómo va su sección" });
     await expect(seccion.getByRole("table", { name: "Niveles y semáforo por PI" })).toBeVisible();
-    await expect(seccion.locator("[data-tarjeta-pi], [data-rejilla]")).toHaveCount(0);
+    await expect(seccion.locator("[data-tarjeta-pi], [data-rejilla], [data-cuadrito]")).toHaveCount(0);
+    await expect(seccion.locator("[data-logro-pi]").first()).toBeVisible();
     await expect(page.getByRole("region", { name: "Análisis por indicador" })).toBeVisible();
   }
   if (pantalla === "P5") {
