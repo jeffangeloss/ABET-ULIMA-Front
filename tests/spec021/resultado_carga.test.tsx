@@ -53,9 +53,16 @@ it("Bajo el título de cada PI se lee qué mide, antes del hallazgo", async () =
   const region = await analisis();
   const panel = within(bloque(region, "5.1"));
   const titulo = panel.getByRole("heading", { name: "5.1 · Oportunidad de mejora" });
+  const rotulo = panel.getByText("Qué mide el PI 5.1", { selector: "p" });
   const descripcion = panel.getByText(descripcion51, { selector: "p" });
-  expect(titulo.parentElement?.nextElementSibling).toBe(descripcion);
-  expect(descripcion.nextElementSibling).toBe(panel.getByText(datos.indicadores[0].hallazgo));
+  const envoltorio = titulo.parentElement?.nextElementSibling as HTMLElement;
+  expect(Array.from(envoltorio.children)).toEqual([rotulo, descripcion]);
+  expect(envoltorio).toHaveClass("my-2");
+  expect(envoltorio.nextElementSibling).toBe(panel.getByText(datos.indicadores[0].hallazgo));
+  expect(descripcion).toHaveClass("text-base");
+  expect(descripcion).not.toHaveClass("text-sm");
+  expect(panel.getByText(datos.indicadores[0].hallazgo)).toHaveClass("text-sm");
+  expect(rotulo).toHaveClass("text-tinta-suave");
   expect(panel.getAllByRole("heading")).toHaveLength(1);
 });
 
@@ -63,7 +70,9 @@ it("Un PI sin dato también dice qué mide", async () => {
   montarP4(constanciaLimpia, conDescripciones(sinNotas(indicadores410, "5.3")));
   await analisis();
   elegir("5.3");
-  expect(within(screen.getByRole("tabpanel", { name: "5.3" })).getByText(descripcion53)).toBeVisible();
+  const panel = within(screen.getByRole("tabpanel", { name: "5.3" }));
+  expect(panel.getByText("Qué mide el PI 5.3")).toBeVisible();
+  expect(panel.getByText(descripcion53)).toBeVisible();
 });
 
 it("La coordinación lee qué mide cada PI en lo declarado", async () => {
@@ -71,9 +80,14 @@ it("La coordinación lee qué mide cada PI en lo declarado", async () => {
   montarP4(constanciaLimpia, datos, { rol: "COORDINADOR", mejora: lectura });
   const panel = within(bloque(await analisis(), "5.1"));
   const titulo = panel.getByRole("heading", { name: "5.1 · Oportunidad de mejora" });
+  const rotulo = panel.getByText("Qué mide el PI 5.1", { selector: "p" });
   const descripcion = panel.getByText(descripcion51, { selector: "p" });
-  expect(vaAntes(titulo, descripcion)).toBe(true);
-  expect(descripcion.nextElementSibling).toBe(panel.getByText(datos.indicadores[0].hallazgo));
+  const hallazgo = panel.getByText(datos.indicadores[0].hallazgo);
+  expect(vaAntes(titulo, rotulo)).toBe(true);
+  expect(vaAntes(rotulo, descripcion)).toBe(true);
+  expect(vaAntes(descripcion, hallazgo)).toBe(true);
+  expect(descripcion.nextElementSibling).toBeNull();
+  expect(rotulo.nextElementSibling).toBe(descripcion);
 });
 
 it.each([
@@ -88,6 +102,7 @@ it.each([
   expect(panel.getByRole("heading", { name: "5.1 · Oportunidad de mejora" }).parentElement?.nextElementSibling)
     .toBe(panel.getByText(datos.indicadores[0].hallazgo));
   expect(region).not.toHaveTextContent(/undefined|null/);
+  expect(region).not.toHaveTextContent("Qué mide el PI");
 });
 
 it("«Cómo va su sección» muestra la barra del logro de cada PI y la tabla con sus leyendas", async () => {
@@ -211,12 +226,27 @@ it("Un PI sin dato no inventa cifras en su panel", async () => {
   expect(panel).not.toHaveTextContent(/0,0 %|0 de 0|Le faltó|Le faltaron/);
 });
 
-it("Con resultados provisionales el bloque de cifras lo dice", async () => {
-  montarP4(constanciaLimpia, conDescripciones(indicadores410));
+it.each([
+  { caso: "borrador", conjunto_reglas_estado: "BORRADOR", provisional: true, texto: "Resultados provisionales. Las reglas de la carrera aún no están aprobadas." },
+  { caso: "parámetro pendiente", conjunto_reglas_estado: "APROBADO", provisional: true, texto: "Resultados provisionales. Las reglas de la carrera están aprobadas, pero no definen todos los parámetros que usan estos resultados." },
+  { caso: "aprobadas", conjunto_reglas_estado: "APROBADO", provisional: false, texto: null },
+])("El bloque de cifras dice si los resultados son provisionales y por qué ($caso)", async ({ texto, ...reglas }) => {
+  const datos = conDescripciones({ ...indicadores410, ...reglas, parametros_pendientes: reglas.provisional ? ["CORTE_ROJO"] : [] });
+  const comprobar = (panel: HTMLElement) => {
+    const cifras = compararCifras("5.1", panel, indicadores410.indicadores[0].hallazgo);
+    if (texto) {
+      expect(cifras.previousElementSibling?.textContent).toBe(texto);
+    } else {
+      expect(within(panel).queryByText(/^Resultados provisionales/)).not.toBeInTheDocument();
+      expect(panel).not.toHaveTextContent("Resultados provisionales");
+    }
+  };
+  const edicion = montarP4(constanciaLimpia, datos);
   await analisis();
-  const panel = screen.getByRole("tabpanel", { name: "5.1" });
-  const cifras = compararCifras("5.1", panel, indicadores410.indicadores[0].hallazgo);
-  expect(cifras.previousElementSibling).toHaveTextContent(/^Resultados provisionales\.$/);
+  comprobar(screen.getByRole("tabpanel", { name: "5.1" }));
+  edicion.unmount();
+  montarP4(constanciaLimpia, datos, { rol: "COORDINADOR", mejora: lectura });
+  comprobar(bloque(await analisis(), "5.1"));
 });
 
 it("La coordinación lee lo declarado junto a las cifras del PI", async () => {
