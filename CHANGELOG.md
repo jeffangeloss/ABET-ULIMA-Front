@@ -2,6 +2,16 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.14.0] - 2026-12-11
+
+### Agregado
+
+- En P4, el rechazo de una fila por una celda de PI sin nivel trae su consejo, «Algunas filas traen una celda de PI sin nivel. Escriba el nivel de 1 a 4 de cada estudiante en cada PI». El Back rechaza esa fila solo cuando la regla de los alumnos sin evidencia del conjunto de la carrera está en NO_SE_ADMITE (spec 023, pedido de Jefferson del 2026-12-10).
+
+### Cambiado
+
+- En P3, la cuarta línea de «Antes de subir» ya no pide dejar vacía la celda del estudiante sin nivel. Ahora dice «Cada estudiante lleva un nivel de 1 a 4 en cada PI. No escriba 0. Una celda vacía, un 0 o un nivel fuera de 1 a 4 puede dejar fuera la fila completa de ese estudiante». La guía del profesor de Ambiental dice lo mismo (spec 023).
+
 ## [0.13.0] - 2026-12-11
 
 ### Agregado

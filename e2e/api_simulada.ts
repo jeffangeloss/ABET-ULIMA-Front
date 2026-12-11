@@ -65,6 +65,27 @@ export const constancia31: Constancia = {
   rechazos: docePorFila,
 };
 
+/**
+ * Spec 023, T432. La carga 31 PUBLICADA con una celda de PI vacía: 33 filas aceptadas y un rechazo NIVEL_VACIO en la fila 3 del
+ * PI 6.1, con el mensaje de FR-194. La usa la prueba de Vitest de la spec 023 y no pasa por simularApi (el humo T464 va contra la vista previa).
+ */
+export const constancia31ConCeldaVacia: Constancia = {
+  ...constanciaPublicada701,
+  filas_de_datos: 34,
+  filas_leidas: 34,
+  filas_aceptadas: 33,
+  filas_rechazadas: 1,
+  rechazos: [
+    {
+      fila: 3,
+      pi: "6.1",
+      motivo: "NIVEL_VACIO",
+      efecto: "RECHAZA_FILA",
+      mensaje: "Fila 3, PI 6.1, celda sin nivel. La fila completa queda fuera.",
+    },
+  ],
+};
+
 /** La 31 vigente en P5, más reciente que la 8 rechazada. */
 const carga31: CargaResumida = {
   ...cargaRechazada701,

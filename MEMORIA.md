@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-11
-- **Rama de trabajo**: `test/022-titulos-de-escenarios`, en la copia `wt/front-022`, desde `develop` 1bf4e5c (la versión 0.13.0, PR #124)
-- **Versión publicada**: 0.12.4, con el tag `v0.12.4` en `main` (584e024, PR #123), que publicó la sesión de las cajas del PI; antes la 0.12.3 (2d236d2, PR #120). El Back sigue en 0.11.1 (133c558, PR #131).
-- **Último cambio**: los cuatro escenarios de las casillas de P12 tienen su prueba con el título exacto (entrada del 2026-12-11 11:47). Antes: la versión 0.13.0 con P12 «R-18 del curso» (PR #124, 1bf4e5c). Antes: P12 entra a `develop` con el PR #122 (bac711d).
-- **En curso**: la salida de la spec 022 a Production. El Back 0.12.0 (PR #137 con la migración V1_19_1 y las rutas 29 a 31 con categorías) sale primero, con V1_19 y V1_19_1 en la principal de Neon (T370), porque P12 llama a las rutas 29 a 31.
-- **Siguiente paso**: el merge de este PR a `develop`, que entra a la 0.13.0 sin cambiar la versión porque solo toca pruebas; el PR #125 de `develop` a `main` y el tag `v0.13.0` solo después de que el Back 0.12.0 esté en Production; después, T373 (humo de solo lectura en Production). La spec 023 entra a `develop` cuando la 0.13.0 esté en `main`.
+- **Rama de trabajo**: `chore/version-0.14.0`, en la copia `wt/front-casilla-vacia`, desde `develop` 3fa6eff (la spec 023, PR #110)
+- **Versión publicada**: 0.13.0, con el tag `v0.13.0` en `main` (6f0d41a, PR #125) y en Production desde el 2026-12-11 13:33; antes la 0.12.4 (584e024, PR #123). El Back está en 0.12.0 (8abf3ac, PR #139), en Production desde las 13:32.
+- **Último cambio**: la versión 0.14.0 con la spec 023 (entrada del 2026-12-11 14:14). Antes: el PR #110 de la spec 023 en `develop` (3fa6eff) y el humo de la 023 entra a P3 con el ayudante `abrirSubirExport` de `e2e/comun.ts` (entrada del 2026-12-11 14:09). Antes: `origin/develop` c2889dd fusionado en la rama de la 023 (entrada del 2026-12-11 14:03). Antes: la guía del profesor de Ambiental dice «puede dejar fuera», como la línea de P3 (entrada del 2026-12-11 13:06). Antes: `origin/develop` ca6bb9e fusionado en la rama de la 023 (entrada de las 12:31) y el humo T464 de la celda de PI vacía, que pasa contra la API local de la 023 (entrada de las 12:22), y la revisión de OpenCode del Front de la 023 (T433) con sus dos arreglos de documentación (entrada de las 11:54).
+- **En curso**: este PR de la versión 0.14.0 con la spec 023. Va a `main` después del Back 0.13.0, que espera el check `pruebas` de su PR #128.
+- **Siguiente paso**: el merge de este PR en `develop`; después, el Back 0.13.0 en `main`, el PR de `develop` a `main` de esta versión y Production con `publicar_produccion_reintento.sh`, porque Vercel no tiene cupo («Deployment rate limited — retry in 24 hours»).
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.11.1, con el tag `v0.11.1` en `main`, 133c558, PR #131).
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.12.0, con el tag `v0.12.0` en `main`, 8abf3ac, PR #139).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,126 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 14:14 (Lima) · chore/version-0.14.0 · La versión 0.14.0 con la spec 023
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: `VERSION` pasa a 0.14.0 y «Sin publicar» de `CHANGELOG.md` pasa a «[0.14.0] - 2026-12-11», con el consejo de la celda de PI sin nivel en P4 y la línea nueva de «Antes de subir» en P3 (spec 023, US-291 y US-292).
+- Por qué: la spec 023 sale en una versión aparte de la 0.13.0 de la spec 022, como lo pide su plan, con el Back 0.13.0.
+- Lo que debe hacer, cómo se probó: `bash scripts/preflight.sh --staged` sin fallas; el código es el de `develop` 3fa6eff, cuyo check `pruebas` pasó en el PR #110 (9a24e64) y cuyo humo T464 pasó contra la API local de la 023.
+- Lo que no debe hacer, cómo se probó: `git diff origin/develop --stat` solo trae `CHANGELOG.md`, `MEMORIA.md` y `VERSION`.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, el PR a `develop` y después el de `main` con el tag `v0.14.0`.
+- Pendiente y siguiente paso: Production después del Back 0.13.0, cuando Vercel tenga cupo.
+
+### 2026-12-11 14:09 (Lima) · feat/023-notas-completas · El humo de la 023 entra a P3 con un ayudante común
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: `e2e/comun.ts` suma `abrirSubirExport(page, correo, seccion, periodo)`, que exige una cuenta de example.invalid, ingresa, abre la tarjeta de la sección en P2 y espera P3. `e2e/humo_notas_completas.spec.ts` la usa en lugar de las 17 líneas que repetía de `e2e/humo_ambiental.spec.ts`, que no cambia.
+- Por qué: la puerta de calidad de SonarCloud del PR #110 falló con 6,4 % de líneas duplicadas en el código nuevo (umbral de 3 %), y su único bloque duplicado era ese, según `api/duplications/show` del PR.
+- Lo que debe hacer, cómo se probó: con la API local de la 023 (`bash scripts/api_local.sh --sin-https --quimica` del Back, su clúster desechable marcado `preview` y la regla 3 aplicada con `-v aplicar=1`) y Vite en 127.0.0.1:5173, `npx playwright test --project=otros e2e/humo_notas_completas.spec.ts` da «1 passed» con las capturas de P3 y P4.
+- Lo que no debe hacer, cómo se probó: con `CORREO_NOTAS=docente410@example.com` el mismo humo falla antes de ingresar con «La cuenta debe ser de example.invalid» y no deja capturas.
+- Correcciones: la duplicación que marcó SonarCloud.
+- Cómo se reporta: este registro y el PR #110.
+- Pendiente y siguiente paso: `pruebas` y SonarCloud del #110 en verde, y después el merge del #110 y del #128 del Back.
+
+### 2026-12-11 14:03 (Lima) · feat/023-notas-completas · develop con la 0.13.0 en Production fusionado en la rama de la 023
+- Quién: Claude Code (Opus 5.5), sin subagentes. Antes de la fusión, la rama avanzó con `git merge --ff-only` hasta 1fc8e64, el commit de la copia temporal `tmp/023-front-con-126`, y esa copia se quitó con `git worktree remove` y `git branch -d`.
+- Qué cambió: `git merge origin/develop` (c2889dd) trae el PR #127, que solo cambia `MEMORIA.md` con la 0.13.0 en Production. Solo chocó `MEMORIA.md`: «Punto actual» se reescribe y el registro guarda las entradas de los dos lados, las de la 023 primero.
+- Por qué: el PR #110 entra a `develop` ahora que la 022 está en Production en los dos repos.
+- Lo que debe hacer, cómo se probó: sobre la fusión, `npm run build` (`tsc --noEmit && vite build`) sale 0, `npx vitest run` da 1458 aprobadas y 1 todo en 109 archivos, como antes de la fusión, y `bash scripts/preflight.sh --pr origin/develop` termina con «Revisión previa sin fallas (pr)».
+- Lo que no debe hacer, cómo se probó: `grep -c` de las tres marcas de choque da 0 y cada cabecera del registro de los dos lados aparece una sola vez.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR #110.
+- Pendiente y siguiente paso: subir el #110, fusionarlo y después el #128 del Back.
+
+### 2026-12-11 13:06 (Lima) · feat/023-notas-completas · La guía de Ambiental dice «puede dejar fuera», como la línea de P3
+- Quién: Claude Code (Opus 5.5) como líder. La revisión T427 del Back, un flujo de Claude con cuatro frentes y un refutador por frente, halló que la guía decía la regla en absoluto; el líder cotejó la guía con `src/servicios/ayudas.ts` y con FR-196 antes de cambiarla.
+- Qué cambió: el punto 5 de `docs/capacitacion/guia_ambiental.md` dice que una celda vacía, un 0 o un nivel fuera de 1 a 4 «puede dejar fuera» la fila completa del estudiante, como la cuarta línea de «Antes de subir» en P3, y su prueba `tests/spec013/guia_del_profesor_ambiental.test.ts` exige ese texto.
+- Por qué: FR-196 y FR-197 de la spec 023. Una celda vacía deja fuera la fila solo cuando la regla de los alumnos sin evidencia de la carrera está en NO_SE_ADMITE, y Ambiental la tendrá con la regla 3 (T463 y T465). Hasta entonces la celda vacía se guarda sin evidencia, y la guía decía que siempre dejaba fuera la fila. El CHANGELOG ya decía que la guía dice lo mismo que P3.
+- Lo que debe hacer, cómo se probó: `npx vitest run tests/spec013/guia_del_profesor_ambiental.test.ts` da 5 aprobadas.
+- Lo que no debe hacer, cómo se probó: con la guía anterior (`git show HEAD:docs/capacitacion/guia_ambiental.md`), la misma prueba falla 1 de 5, «La guía trae las reglas del lector y el flujo de 0.4.0, y coinciden con «Antes de subir»».
+- Correcciones: la corrección de la guía de la entrada del 2026-12-11 00:27 la dejó con «deja fuera», sin el «puede» de la línea de P3.
+- Cómo se reporta: este registro, el PR #110 y `specs/023-notas-completas/audit.md` del Back.
+- Pendiente y siguiente paso: el PR #110 entra a `develop` cuando la sesión de la 022 avise que la 022 está en Production en los dos repos.
+
+### 2026-12-11 12:31 (Lima) · feat/023-notas-completas · develop con las pruebas de título exacto de P12 (spec 022) fusionado en la rama de la 023
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: `git merge origin/develop` (ca6bb9e, PR #126) trae 2 commits de `develop`, que suman a `tests/spec022/categorias_del_curso.test.tsx` y `tests/spec022/formulario_del_curso.test.tsx` las pruebas de título exacto de los escenarios de las casillas de P12. Solo `MEMORIA.md` chocó. «Punto actual» se reescribe con el estado de las dos ramas, y el registro conserva las entradas de los dos lados, las de la 023 primero. La fusión se hizo en una copia temporal, para no mover los archivos del Front que leían la suite del Back y la revisión T427 mientras corrían.
+- Por qué: el PR #110 chocaba con `develop` en `MEMORIA.md` y GitHub lo marcaba con conflictos.
+- Lo que debe hacer, cómo se probó: con `develop` ca6bb9e ya fusionado, `npm run build` sale 0, `npx vitest run` da 1458 aprobadas y 1 todo en 109 archivos, cinco más que en la fusión de las 11:40, que son las del PR #126, y `bash scripts/preflight.sh --pr origin/develop` sale sin fallas.
+- Lo que no debe hacer, cómo se probó: `grep -c` de las tres marcas de choque en `MEMORIA.md` da 0, y cada cabecera del registro de los dos lados aparece una sola vez (250 cabeceras de la rama de la 023 y 245 de `develop`, 251 distintas, y 252 en el resultado con esta entrada, sin repetidas ni faltantes).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR #110.
+- Pendiente y siguiente paso: el PR #110 entra a `develop` cuando la sesión de la 022 avise que la 022 está en Production en los dos repos.
+
+### 2026-12-11 12:22 (Lima) · feat/023-notas-completas · Humo de la celda de PI vacía (T464) contra la API local de la 023
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: `e2e/humo_notas_completas.spec.ts`, nuevo. Un profesor de prueba (`CORREO_NOTAS`, siempre de example.invalid) abre P3 de su sección, ve la línea nueva de «Antes de subir» sin la frase vieja, sube un export inventado con una sola celda de PI vacía (`EXPORT_NOTAS`) y en P4 ve la carga publicada, un solo rechazo «celda sin nivel» con el mensaje de FR-194 y el consejo de FR-195 una sola vez. Sin sus variables, la prueba se salta.
+- Por qué: T464 de la spec 023 (US-289, US-291 y US-292, SC-135 y C-30). Corre en local porque las secciones 5643-3NN de la vista previa de `develop` son secciones reales de Química en capacitación, y porque Vercel no tiene cupo para una vista previa hasta cerca de las 16:50.
+- Lo que debe hacer, cómo se probó: con `bash scripts/api_local.sh --sin-https --quimica` del Back de la 023 (3852c7c) en un clúster desechable, la base marcada `preview` con `marcar_entorno.sql`, el historial de Flyway que usan las pruebas y `db/datos/regla_3_notas_completas.sql` en seco («Conjuntos que cambian: 2.»), con `-v aplicar=1` y repetido («Conjuntos que cambian: 0.»), y Vite en 127.0.0.1:5173, `npx playwright test --project=otros e2e/humo_notas_completas.spec.ts` da 1 aprobada en 1,9 s con `docente410@example.invalid`, la sección 410 de 2026-2 y el export de la 410 con la celda 5.2 de la fila 3 vacía. P4 dice «11 filas leídas, 10 aceptadas y 1 rechazada», «Falta 1 alumno en este resultado, porque su fila se rechazó por el nivel» y «Fila 3, PI 5.2, celda sin nivel. La fila completa queda fuera, también de 5.1 y 5.3.».
+- Lo que no debe hacer, cómo se probó: la misma corrida exige que P3 no contenga la frase vieja que pedía dejar la celda vacía, que la tabla de rechazos tenga una sola celda «celda sin nivel» y que «Qué corregir.» salga una sola vez, y la prueba rechaza un `CORREO_NOTAS` que no sea de example.invalid.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR #110. Las capturas de P3 y P4, con datos inventados, quedan fuera de git en `notas_spec023/capturas/`, y el generador del export en `notas_spec023/generar_export_celda_vacia.py`.
+- Pendiente y siguiente paso: el PR #110 entra a `develop` cuando la sesión de la 022 avise que la 022 está en `main` de los dos repos.
+
+### 2026-12-11 11:54 (Lima) · feat/023-notas-completas · Revisión de OpenCode del Front de la 023 y dos arreglos de documentación
+- Quién: Claude Code (Opus 5.5) como líder. `opencode-revision-front-023` (OpenCode, `opencode/deepseek-v4.1-flash-free`, de solo lectura) revisó el diff contra la spec 023 y `_mensaje` del Back (T433); el líder comprobó cada hallazgo en el archivo antes de aceptarlo.
+- Qué cambió: `docs/capacitacion/guia_ambiental.md` quita «(spec 023)» de su línea 5, porque la guía del profesor no lleva referencias internas y era la única. `CHANGELOG.md` dice «la cuarta línea de «Antes de subir»», que es la que ve el profesor en P3, como en `design-system/abet-ulima/MASTER.md`; la entrada de las 11:46 la llamó tercera, que es su lugar entre las líneas fijas.
+- Por qué: la revisión no halló problemas de gravedad alta ni media y dejó tres de baja, todos de documentación. El tercero, sumar la guía a las copias del texto viejo de FR-197, es del Back y va en su rama de la 023.
+- Lo que debe hacer, cómo se probó: la revisión corrió `npx vitest run tests/spec023 tests/spec008 tests/spec013` con 103 aprobadas en 10 archivos y `npx tsc -b --noEmit` con 0 errores, y comparó con un guion los textos de `src/servicios/ayudas.ts` con FR-195 y FR-196. Después de los arreglos, `npx vitest run tests/spec013` sigue en verde y `bash scripts/preflight.sh --staged` sale sin fallas.
+- Lo que no debe hacer, cómo se probó: `grep -c '(spec 0' docs/capacitacion/guia_ambiental.md` da 0, y la prueba de la guía (`tests/spec013/guia_del_profesor_ambiental.test.ts`) no exige la referencia quitada.
+- Correcciones: la entrada de las 11:46 dice «tercera línea» de «Antes de subir»; vale como tercera línea fija, y el CHANGELOG ya dice cuarta.
+- Cómo se reporta: este registro, el PR #110 y el informe de la revisión, fuera de git en `notas_spec023/revisiones/front_opencode_2026-12-11.md`.
+- Pendiente y siguiente paso: el PR #110 entra a `develop` cuando la sesión de la 022 avise que la 022 está en `main` de los dos repos.
+
+### 2026-12-11 11:46 (Lima) · feat/023-notas-completas · La spec 023 en «Sin publicar» del CHANGELOG
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: `CHANGELOG.md` abre «Sin publicar» sobre la 0.13.0 con el consejo de NIVEL_VACIO en P4 (Agregado) y la tercera línea nueva de «Antes de subir» en P3, con la guía del profesor de Ambiental (Cambiado).
+- Por qué: el PR #110 cambia textos que ve el profesor y no tocaba `CHANGELOG.md`, y `bash scripts/preflight.sh --pr origin/develop` lo avisaba.
+- Lo que debe hacer, cómo se probó: `bash scripts/preflight.sh --pr origin/develop` sale sin fallas y sin el aviso de CHANGELOG.
+- Lo que no debe hacer, cómo se probó: los dos textos citados se comparan con un guion contra las cadenas de `src/servicios/ayudas.ts` antes de escribirlos, y `git diff` de `CHANGELOG.md` solo agrega líneas sobre la 0.13.0.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR #110.
+- Pendiente y siguiente paso: el PR #110 entra a `develop` cuando la sesión de la 022 avise que la 022 está en `main` de los dos repos.
+
+### 2026-12-11 11:40 (Lima) · feat/023-notas-completas · develop con P12 de la spec 022 y la versión 0.13.0 fusionado en la rama de la 023
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: `git merge origin/develop` (1bf4e5c, PR #124) trae 61 commits de `develop`, entre ellos la tarjeta del logro de P6 en P4 (spec 021), las versiones 0.12.0 a 0.12.4, P12 de la spec 022 y su versión 0.13.0, que todavía no está en `main`. Solo `MEMORIA.md` chocó. «Punto actual» se reescribe con el estado de las dos ramas, y el registro conserva las entradas de los dos lados, las de la 023 primero. Los mocks de NIVEL_VACIO (`e2e/api_simulada.ts` y `tests/spec008/carga_quimica.test.tsx`) siguen sin «también de» y coinciden con el Back, porque la sección 701 de Química mide solo el PI 6.1 y el Back escribe «también de» solo cuando el plan tiene otros PI (`_mensaje` de `abet_carga/constancia.py`).
+- Por qué: la rama de la 023 iba 61 commits detrás de `develop` y su PR habría chocado en `MEMORIA.md`.
+- Lo que debe hacer, cómo se probó: con `develop` 1bf4e5c ya fusionado, `npm run build` sale 0, `npx vitest run` da 1453 aprobadas y 1 todo en 109 archivos, y `bash scripts/preflight.sh --staged` sale sin fallas.
+- Lo que no debe hacer, cómo se probó: `grep -c` de las tres marcas de choque en `MEMORIA.md` da 0, y cada cabecera del registro de los dos lados aparece una sola vez (246 cabeceras distintas entre los dos lados y 247 con esta entrada, sin repetidas).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR #110.
+- Pendiente y siguiente paso: el PR #110 entra a `develop` cuando la sesión de la 022 avise que la 022 está en `main` de los dos repos.
+
+### 2026-12-11 00:28 (Lima) · feat/023-notas-completas · develop con la sección 22 del contrato fusionado en la rama de la 023
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: `git merge origin/develop` (a675dec, PR #109) trae la sección 22 del contrato de la spec 022 y su índice en `docs/specs/api-contracts.md`. `docs/03-api/contrato.md` se fusionó solo, porque la 023 toca el cambio fechado de BR-CARGA-15 y la tabla de motivos y la 022 la nota del comienzo y las secciones 2, 10, 19 y 22. Solo chocó este archivo: «Punto actual» suma las dos líneas de trabajo y el registro conserva las entradas de las dos ramas.
+- Por qué: la rama de la 023 iba 2 commits detrás de `develop` y su PR habría chocado.
+- Lo que debe hacer, cómo se probó: `npm test` y `npx tsc -b --noEmit` después de la fusión, con su salida en el PR.
+- Lo que no debe hacer, cómo se probó: `grep -c` de las tres marcas de choque da 0 y ninguna entrada del registro se pierde ni se repite.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR del Front de la 023.
+- Pendiente y siguiente paso: el PR del Front de la 023 a `develop`.
+
+### 2026-12-11 00:27 (Lima) · feat/023-notas-completas · Spec 023 en el Front, la celda de PI vacía con su consejo y la línea nueva de «Antes de subir»
+- Quién: Claude Code (Opus 5.5) como líder, con el flujo `wf_423a0919-e0b`. `front` (Implementer, Sonnet) escribió T401, T403 y T430 a T432; `revision-front` (Opus 5.5) revisó el diff contra la spec 023 sin editar y halló seis puntos; `fix-front` (Implementer, Sonnet) aplicó los cinco del Front; `suites` (Implementer, Sonnet) corrió `npm run build` y `npm test`. El líder leyó el diff completo, corrigió la guía de Ambiental y su prueba, y volvió a correr todo antes de aceptarlo.
+- Qué cambió: `src/servicios/ayudas.ts` suma la clave NIVEL_VACIO en `QUE_CORREGIR_FILA` («Algunas filas traen una celda de PI sin nivel. Escriba el nivel de 1 a 4 de cada estudiante en cada PI.», FR-195) y cambia la tercera línea de `LINEAS_FIJAS_ANTES_DE_SUBIR` («Cada estudiante lleva un nivel de 1 a 4 en cada PI. No escriba 0. Una celda vacía, un 0 o un nivel fuera de 1 a 4 puede dejar fuera la fila completa de ese estudiante.», FR-196); `MOTIVOS_DE_NIVEL` y `CORREGIR_SIN_FILAS_ACEPTADAS` no cambian. `docs/03-api/contrato.md` lleva el cambio fechado de BR-CARGA-15 y NIVEL_VACIO en la tabla de motivos, sin tocar las partes de la spec 022; `docs/01-arquitectura/frontend.md` (11.3, 11.4 y 12), `design-system/abet-ulima/MASTER.md` (nota fechada, sin tokens nuevos) y el comentario de `src/servicios/tipos.ts` al día. `e2e/api_simulada.ts` exporta `constancia31ConCeldaVacia`. `docs/capacitacion/guia_ambiental.md`, ítem 5, deja de decir que la celda va vacía. Las pruebas que copiaban la línea vieja (`tests/pantallas/SubirExport.test.tsx`, `tests/spec008/carga_quimica.test.tsx`, `tests/spec013/` y `tests/spec020/nivel_y_siglas.test.tsx`) quedan al día, y `tests/spec023/consejo_y_antes_de_subir.test.tsx` es nuevo, con los cinco títulos de los escenarios `@delegado_a_vitest`.
+- Por qué: pedido de Jefferson del 2026-12-10, «siempre deben estar calificados, así que esa regla debe estar»; spec 023, US-291 y US-292, BR-CARGA-15 y BR-CARGA-21 del Back.
+- Lo que debe hacer, cómo se probó: `npm test` da 1197 aprobadas y 1 todo en 89 archivos; `npx tsc -b --noEmit` sale 0; `npx vitest run tests/spec023 tests/spec013/guia_del_profesor_ambiental.test.ts` da 13 aprobadas.
+- Lo que no debe hacer, cómo se probó: con `ayudas.ts` y la guía de `HEAD` (los textos viejos), la misma corrida de `tests/spec023` y de la guía da 7 fallas de 13, y la prueba de la guía exige que no aparezca «su celda va vacía». Los textos no traen el código ni el valor leído de la celda.
+- Correcciones: `revision-front` halló que la opción `celdaVacia` de `simularApi` chocaba con el bloque que reescribe la 022 y quedaba sin uso; `fix-front` la retiró y dejó solo la constante exportada. El líder halló que la guía de Ambiental seguía con el consejo de dejar la celda vacía y la corrigió con su prueba.
+- Cómo se reporta: este registro, el PR del Front a `develop` y `specs/023-notas-completas/audit.md` del Back.
+- Pendiente y siguiente paso: el PR del Front a `develop`; después, el Back de la 023 cuando el PR #127 y la V1_19 de la 022 estén en `develop`.
+
+### 2026-12-11 13:55 (Lima) · docs/022-produccion · La versión 0.13.0 con P12 en Production
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022. El guion `herramientas_neon/publicar_022.sh` (fuera del repositorio) fusionó el PR #125 recién con el Back 0.12.0 en READY; dos agentes de Claude Sonnet lo revisaron antes y sus cuatro hallazgos se corrigieron.
+- Qué cambió: solo esta memoria. En Production está la 0.13.0 (`main` 6f0d41a, PR #125, tag `v0.13.0`) desde el 2026-12-11 a las 13:33, después del Back 0.12.0 (8abf3ac, PR #139) a las 13:32.
+- Por qué: T372 y T373 de la spec 022 (US-279 a US-287). P12 llama a las rutas 29 a 31, que solo tiene el Back 0.12.0.
+- Lo que debe hacer, cómo se probó: `comprobar_produccion_sin_claves.sh "Ver el R-18 del curso"` encuentra el alias del Front con el sha de `main` en READY, el texto en `/assets/index-CCPoSTh_.js`, el 410 de las rutas 26 y 27 por el Front y las cabeceras Referrer-Policy y frame-ancestors. `/api/r18` por el Front da 401 sin sesión.
+- Lo que no debe hacer, cómo se probó: el humo usa solo GET sin cookie y no escribe nada; el registro del guion muestra el READY del Back antes del merge del Front.
+- Correcciones: `/api/cargas` por el Front dio una vez 000, sin respuesta en 20 s, y repetida tres veces dio 401 en menos de un segundo.
+- Cómo se reporta: este registro, el Release v0.13.0 y el aviso a Jefferson.
+- Pendiente y siguiente paso: la parte con sesión de T373 (P12 de un curso con la ruta 29 y la descarga con la ruta 22), que hace Jefferson con una cuenta real.
 
 ### 2026-12-11 11:47 (Lima) · test/022-titulos-de-escenarios · Los escenarios de las casillas de P12 con su prueba de título exacto
 - Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022. Codex (gpt-6.2-sol) armó el borrador de `audit.md` de la 022 en el Back y listó 13 escenarios `@delegado_a_vitest` sin un `it` de título exacto; el líder los cotejó con un guion y quedaron 4 reales (los otros 9 son esquemas con el sufijo de sus parámetros, que es la forma admitida).

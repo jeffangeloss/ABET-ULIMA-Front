@@ -283,9 +283,9 @@ describe("«Antes de subir» de P3 trae las reglas del lector", () => {
     expect(texto).toMatch(/nivel entero de 1 a 4/);
   });
 
-  it("dice que sin nota la celda va vacía y no 0, y que un 0 deja fuera la fila completa", () => {
-    expect(texto).toMatch(/deje su celda vacía y no escriba 0/);
-    expect(texto).toMatch(/Un 0 o un nivel fuera de 1 a 4 deja fuera la fila completa de ese estudiante/);
+  it("dice que cada PI lleva un nivel, que no se escribe 0 y que una celda vacía o un 0 pueden dejar fuera la fila completa", () => {
+    expect(texto).toMatch(/Cada estudiante lleva un nivel de 1 a 4 en cada PI\. No escriba 0\./);
+    expect(texto).toMatch(/Una celda vacía, un 0 o un nivel fuera de 1 a 4 puede dejar fuera la fila completa de ese estudiante/);
   });
 
   it("ya no dice que otro puntaje máximo solo deja un aviso", () => {

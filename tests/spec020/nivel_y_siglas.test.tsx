@@ -33,7 +33,7 @@ describe("US-224 · El valor de 1 a 4 se llama nivel en P3 y en la Constancia", 
     const lineas = abrirP3(["5.1", "5.2", "5.3"]).map((l) => l.textContent);
     expect(lineas).toContain("La columna es de tipo puntos, con 4 puntos, y cada estudiante lleva un nivel entero de 1 a 4.");
     expect(lineas).toContain(
-      "Si un estudiante no tiene nivel, deje su celda vacía y no escriba 0. Un 0 o un nivel fuera de 1 a 4 deja fuera la fila completa de ese estudiante.",
+      "Cada estudiante lleva un nivel de 1 a 4 en cada PI. No escriba 0. Una celda vacía, un 0 o un nivel fuera de 1 a 4 puede dejar fuera la fila completa de ese estudiante.",
     );
     expect(lineas).toContain(NOMBRE_DE_LA_COLUMNA);
     expect(lineas.join(" ")).not.toMatch(/nota entera|no tiene nota|una nota fuera/);
