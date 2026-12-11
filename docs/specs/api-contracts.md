@@ -2,6 +2,8 @@
 
 > **Regla de oro.** `src/servicios/api.ts` del Front llama solo a estas rutas. Cualquier cambio de una ruta se refleja aquí y en [`docs/03-api/contrato.md`](../03-api/contrato.md) antes de implementarse, en una solicitud de integración (pull request, PR) del Front que cita el PR de la spec viva del Back que la cambia.
 
+> **Estado 2026-12-11.** La sección 22.4 de `docs/03-api/contrato.md` suma a la ruta 31, `POST /api/r18/declaracion`, el 422 de un renglón del R-18 que no cabe en 409 puntos, y las secciones 22.3 y 22.4 repiten el 403 «El curso no está a su cargo.» dentro de la transacción que escribe, por la revisión del PR #129 del Back. Ninguna ruta nace ni cambia de camino.
+
 > **Estado 2026-12-10.** La sección 22 de `docs/03-api/contrato.md` fija las rutas 29, 30 y 31 de la spec 022 del Back, `GET /api/r18`, `PUT /api/r18/borrador` y `POST /api/r18/declaracion`, con las que la coordinación de un curso lee su estado, escribe el análisis del curso y lo declara en P12, y los cambios de la ruta 22, que pasa a entregar el R-18 oficial, antes de su código. La sección 19 recibe una nota que retira el R-18 propuesto. Es una propuesta pendiente de la aprobación de Jefferson, y `src/servicios/r18.ts` llama solo a estas rutas.
 
 > **Estado 2026-12-09.** La sección 21 de `docs/03-api/contrato.md` fija las rutas 26 y 27 de la spec 018 del Back, la consulta y la activación de una cuenta por enlace personal, antes de su código. Son rutas públicas, sin sesión, y la lista cerrada de rutas públicas de BR-ACCESO-10 pasa de cuatro a seis. Es una propuesta pendiente de la aprobación de Jefferson, y el sistema sigue sin enviar correos.
