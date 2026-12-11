@@ -12,12 +12,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-10
+- **Fecha**: 2026-12-11
 - **Rama de trabajo**: `feat/022-r18-oficial`, desde `feat/021-p4-tabla-y-pestanas` 0d8e815, con esa rama al día (b2cd4a7) fusionada a las 18:43, en la copia `wt/front-022`; la rama de la 021 sigue en `wt/front-021`
 - **Versión publicada**: 0.11.0, con el tag `v0.11.0` en `main` (702c810, PR #105), en Production desde el 2026-12-10 a las 17:16 (Lima), con el Back 0.11.0 (9d2720e, PR #124) en Production desde las 17:15.
-- **Último cambio**: arreglos de dos carreras del guardado de P4 y P12 que encontró la revisión de Copilot (entrada del 2026-12-10 22:57). Antes: P12 «R-18 del curso» y la entrada desde P8 de la spec 022 y la rama de la 021 al día fusionada
-- **En curso**: la spec 022 (R-18 oficial): el Back construye el libro oficial y la ruta 22 en `feat/022-r18-oficial`; el Front espera la revisión externa y el humo con la API local (T356). El PR #103 de la 021 sigue esperando la revisión de Jefferson con Claudia (AD-326 del Back)
-- **Siguiente paso**: abrir el PR de la 022 cuando el Back esté listo, la revisión externa y T356. El PR de la 022 entra a `develop` solo después del #103
+- **Último cambio**: el humo del R-18 oficial contra la API local (T356, entrada del 2026-12-11 03:06). Antes: arreglos de dos carreras del guardado de P4 y P12 que encontró la revisión de Copilot (entrada del 2026-12-10 22:57). Antes: P12 «R-18 del curso» y la entrada desde P8 de la spec 022 y la rama de la 021 al día fusionada
+- **En curso**: la spec 022 (R-18 oficial): el Back está en `develop` del Back (PR #129, d405d15) y su API local del humo en el PR #130; el humo T356 pasa con sus cinco escenarios. El PR #103 de la 021 sigue esperando la revisión de Jefferson con Claudia (AD-326 del Back)
+- **Siguiente paso**: abrir el PR de la 022 después del #103, con develop fusionado en esta rama. El PR de la 022 entra a `develop` solo después del #103
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.11.0, con el tag `v0.11.0` en `main`, 9d2720e).
 
@@ -36,6 +36,41 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 03:06 (Lima) · feat/022-r18-oficial · El humo del R-18 oficial contra la API local (T356, spec 022)
+- Quién: Claude (Opus 5.5) como líder, con dos workflows:
+  - `wf_38aaa444-09f`: un lector Explore (Haiku) mapeó el humo de HUMO_017, `e2e/comun.ts`, `e2e/ancho_estable.spec.ts`, `playwright.config.ts` y los textos de P12.
+  - `wf_fbeaa537-c12`, carril Front: un constructor Implementer (Sonnet, esfuerzo alto) escribió el humo, sus módulos y sus pruebas de Vitest, con mutantes. Un revisor Opus de solo lectura dejó cinco hallazgos: uno alto, dos medios y dos bajos.
+    - Alto: la prueba de la guarda heredaba la URL_FRONT de una corrida contra Production.
+    - Medio: abrir P12 desde P8 no esperaba la petición a la ruta 29.
+    - Medio: la revisión de exposición ignoraba las celdas numéricas.
+    - Bajo: faltaba un aviso cuando no están los exports.
+    - Bajo: la hora de Lima no se comprobaba.
+  - Un corrector (Implementer) arregló los cinco con prueba.
+  - El líder corrió el humo completo contra la API local del Back y ajustó el logro de 999002.
+- Qué cambió:
+  - `e2e/humo_r18.spec.ts`. El humo de solo lectura del Director (spec 016) queda igual y se suma el describe de HUMO_022 con los cinco escenarios de `humo_r18_oficial.feature`, cada uno con su título exacto. Con HUMO_022=1 el archivo corre la guarda de localhost al cargarse.
+  - Módulos nuevos:
+    - `e2e/humo_r18_oficial.ts`, con los pasos de pantalla y la revisión del libro;
+    - `e2e/lectura_del_libro.ts`, que lee las celdas con su tipo, su formato y su fecha y las busca por rótulo;
+    - `e2e/guarda_de_localhost.ts`, a donde se muda `guardaDeLocalhost`, que `comun.ts` vuelve a exportar, así que `humo.spec.ts` no cambia; su mensaje ya no habla solo de la clasificación;
+    - `e2e/hora_de_lima.ts`.
+  - `e2e/p12_entrada.spec.ts`. El escenario @playwright de US-279 con la API simulada, más la medición de P12 y la petición a la ruta 29.
+  - `tests/spec022/humo_libro_y_guarda.test.ts`, con 30 pruebas de Vitest.
+  - `playwright.config.ts` no cambia, porque sin HUMO_022 el bloque se salta sin abrir el navegador.
+- Por qué: T356 y US-287 de la spec 022, y US-279.
+- Lo que debe hacer, cómo se probó:
+  - Con `bash scripts/api_local.sh --humo-022 --sin-https` del Back (PR #130) y `npx vite --port 5173`, `HUMO_022=1 ABET_CLAVES_ARCHIVO=<archivo> EXPORT_022_*=<exports del Back> npx playwright test e2e/humo_r18.spec.ts` da los cinco escenarios aprobados y los dos del Director omitidos.
+  - `npx vitest run` da 105 archivos y 1402 pruebas aprobadas, `npx tsc --noEmit` no tiene errores, y `npx playwright test e2e/p12_entrada.spec.ts e2e/humo_r18.spec.ts` sin variables da 7 aprobadas y 6 omitidas.
+- Lo que no debe hacer, cómo se probó:
+  - Con HUMO_022=1 y URL_FRONT o URL_API fuera de localhost, cargar el archivo se detiene antes del navegador, nombra la variable y no repite su valor. La prueba pasa también con la URL_FRONT de una vista previa heredada.
+  - Mueren los mutantes de Vitest de la guarda, la lectura del libro, las celdas numéricas y la hora de Lima.
+  - Mueren los mutantes de P12 de foco, ancho y columna.
+- Correcciones:
+  - La primera corrida del humo esperaba 10/12 en el logro de 999002, y el libro escribe 0.833, el porcentaje con un decimal como la E24 del R-17. La prueba usa `LOGRO_999002 = 0.833` y el Back enmienda el paso.
+  - El revisor sostuvo que el quinto escenario tenía una segunda mitad con P8 y la ruta 29. El .feature no la tiene, y la espera de la ruta 29 se conserva como comprobación adicional.
+- Cómo se reporta: este registro, el PR #130 del Back y el PR de la 022 del Front, que entra a `develop` después del #103.
+- Pendiente y siguiente paso: el PR de la 022 después del #103; T345 en Excel; la 0.12.0.
 
 ### 2026-12-11 00:20 (Lima) · feat/022-r18-oficial · Orden de errores de la ruta 31 en el contrato y la fila de textos de P12
 - Quién: Claude (Opus 5.5), sin subagentes en este commit. Los dos cambios los pidió el corrector del workflow del Back de la spec 022 (`wf_770a356e-db1`), que no tocó el Front.
