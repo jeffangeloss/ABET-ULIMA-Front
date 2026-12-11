@@ -17,6 +17,19 @@ export const idDePanel = (base: string, pi: string) => `${base}-panel-${pi}`;
 export const idDeCodigo = (base: string, pi: string) => `${base}-pi-${pi}`;
 const idDeEstado = (base: string, pi: string) => `${base}-estado-${pi}`;
 
+/**
+ * Pedido de Jefferson del 2026-12-11: «no quisiera que el profesor cuando escriba no sepa o no note que aún le falta». El estado va en
+ * una insignia con los colores de las marcas del camino de P2 (`src/pantallas/MisSecciones.tsx`): «Pendiente» en ámbar como «Ahora»,
+ * «Completo» en verde como «Hecho», «Muy largo» en rojo como «Corregir» y «Sin dato» en gris como «Pendiente» de P2. La palabra sigue
+ * diciendo el estado sin el color.
+ */
+const TONO_DEL_ESTADO: Record<string, string> = {
+  Pendiente: "bg-ahora-fondo text-ahora-texto",
+  Completo: "bg-hecho-fondo text-hecho-texto",
+  "Muy largo": "bg-corregir-fondo text-corregir-texto",
+  "Sin dato": "bg-pendiente-fondo text-pendiente-texto",
+};
+
 export function Pestanas({
   base,
   pestanas,
@@ -67,7 +80,15 @@ export function Pestanas({
             onKeyDown={(evento) => moverFoco(evento, indice)}
           >
             <span id={idDeCodigo(base, pi)} className="font-semibold">{pi}</span>
-            {estado !== undefined && <span id={idDeEstado(base, pi)} className="w-18 text-left">{estado}</span>}
+            {estado !== undefined && (
+              <span
+                id={idDeEstado(base, pi)}
+                data-estado={estado}
+                className={`inline-block w-18 rounded-full px-1 py-0.5 text-center text-xs font-semibold whitespace-nowrap ${TONO_DEL_ESTADO[estado] ?? "bg-pendiente-fondo text-pendiente-texto"}`}
+              >
+                {estado}
+              </span>
+            )}
           </button>
         );
       })}

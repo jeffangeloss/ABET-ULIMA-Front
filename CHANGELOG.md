@@ -2,6 +2,17 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.14.1] - 2026-12-11
+
+### Cambiado
+
+- En P4, el estado de cada pestaña del análisis va en una insignia de color: «Pendiente» en ámbar, «Completo» en verde, «Muy largo» en rojo y «Sin dato» en gris, con la palabra escrita como antes. P12 usa las mismas insignias. Así el profesor nota qué PI le falta (pedido de Jefferson del 2026-12-11).
+- En P4, junto a «Guardar declaración», el aviso dice también qué causa o acción falta escribir, por ejemplo «Falta escribir la acción de 5.3.», antes de lo que falta clasificar, como en P12. Antes solo hablaba de las categorías, y con todo marcado y un texto vacío el botón seguía gris sin decir por qué.
+
+### Corregido
+
+- En P8, P9 y P10, los gráficos ya no muestran una barra de desplazamiento de lado que no desplazaba nada y tapaba la última línea del eje, como «2026-2». Solo hay barra de lado cuando el lienzo es estrecho (menos de 640 px) y el gráfico no cabe, y el gráfico se dibuja al lado de la barra vertical cuando la hay, sin quedar debajo de ella (pedido de Jefferson del 2026-12-11).
+
 ## [0.14.0] - 2026-12-11
 
 ### Agregado

@@ -8,6 +8,7 @@ import {
   elementoDeLeyenda,
   estiloDeSerie,
 } from "../../src/componentes/tablero/Graficos";
+import { Lienzo } from "../../src/componentes/tablero/Lienzo";
 import { TablaDelTablero } from "../../src/componentes/tablero/TablaDelTablero";
 import { Leyenda } from "../../src/componentes/tablero/Visual";
 import { paresDeComponente, paresDeTexto } from "../../src/componentes/estilos";
@@ -46,7 +47,8 @@ function simularTamanos(medida: (el: HTMLElement) => { ancho: number; alto: numb
   return () => act(() => observadores.forEach((cb) => cb()));
 }
 
-const esMedido = (el: HTMLElement) => el.className.includes("relative") && el.className.includes("min-h-0");
+/** La región desplazable de `Medido`, que es la que se mide desde el arreglo de las barras del 2026-12-11. */
+const esMedido = (el: HTMLElement) => el.getAttribute("role") === "region" && el.className.includes("tablero-desplazable");
 
 const DATAS_COLORES_DEL_PBIX = [
   "#426871", "#d2b04c", "#a3623a", "#c25a3d", "#c39b6a", "#016e51", "#998f85", "#ffa500", "#87acb6", "#b8a901", "#fdb15d", "#f48459",
@@ -299,6 +301,37 @@ describe("GraficoDeLineas · eje de conteo de alumnos", () => {
       <GraficoDeLineas idTitulo="t" nombre="Promedio" unidad="Periodo" conLeyenda={false} categorias={["2026-1"]} formatoDeValor={String} series={[{ nombre: "Promedio", area: true, valores: [3.11] }]} />,
     );
     expect(marcasY(container).slice(0, 6)).toEqual(["2,6", "2,8", "3,0", "3,2", "3,4", "3,6"]);
+  });
+});
+
+describe("Medido · la barra de lado sale solo si el gráfico no cabe (arreglo del 2026-12-11)", () => {
+  // Jefferson, con capturas de P8 y P9: «estas barras de movimiento no se ven muy bien». El SVG medía el ancho redondeado de la caja
+  // y la desbordaba por menos de un píxel, así que el navegador ponía una barra de lado que no desplazaba nada y tapaba «2026-2».
+  const lineas = <GraficoDeLineas idTitulo="t" nombre="Promedio" unidad="Periodo" conLeyenda={false} categorias={["2026-2"]} formatoDeValor={String} series={[{ nombre: "Promedio", area: true, valores: [3.06] }]} />;
+  const region = (c: HTMLElement) => within(c).getByRole("region", { name: "Promedio, desplazable" });
+
+  it("Con el lienzo ancho la región no tiene barra de lado y el SVG mide lo que deja libre la región, sin su barra vertical", () => {
+    // 600 es el clientWidth de la región, que ya resta la barra vertical si la hay; su caja mediría 611.
+    simularTamanos((el) => (esMedido(el) ? { ancho: 600, alto: 300 } : { ancho: 611, alto: 300 }));
+    const { container } = render(lineas);
+    expect(region(container).className).toContain("overflow-x-hidden");
+    expect(region(container).className).not.toContain("overflow-x-auto");
+    expect(Number(container.querySelector("svg")!.getAttribute("width"))).toBe(600);
+  });
+
+  it("Con el lienzo estrecho y un gráfico más ancho que la región, la región se desplaza de lado y el SVG conserva su ancho mínimo", () => {
+    // Lienzo de 375 px: el gráfico de líneas pide 480 px y la región tiene 343.
+    simularTamanos((el) => (el.dataset.componente === "lienzo" ? { ancho: 375, alto: 600 } : esMedido(el) ? { ancho: 343, alto: 280 } : { ancho: 0, alto: 0 }));
+    const { container } = render(<Lienzo nombre="Tablero">{lineas}</Lienzo>);
+    expect(region(container).className).toContain("overflow-x-auto");
+    expect(Number(container.querySelector("svg")!.getAttribute("width"))).toBe(480);
+  });
+
+  it("Con el lienzo estrecho y un gráfico que cabe, tampoco hay barra de lado", () => {
+    simularTamanos((el) => (el.dataset.componente === "lienzo" ? { ancho: 600, alto: 600 } : esMedido(el) ? { ancho: 568, alto: 280 } : { ancho: 0, alto: 0 }));
+    const { container } = render(<Lienzo nombre="Tablero">{lineas}</Lienzo>);
+    expect(region(container).className).toContain("overflow-x-hidden");
+    expect(Number(container.querySelector("svg")!.getAttribute("width"))).toBe(568);
   });
 });
 
