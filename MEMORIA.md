@@ -13,12 +13,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-11
-- **Rama de trabajo**: `chore/main-0.12.1-a-develop`, desde `develop` 5059183 (PR #114) con `main` b9f240f (PR #115) fusionado, en la copia `wt/front-main-a-develop`
-- **Rama anterior**: `hotfix/0.12.1`, desde `main` f11f4ca (PR #113), en la copia `wt/front-hotfix-0121`, que entró a `main` con el PR #115
+- **Rama de trabajo**: `fix/titulo-abet-ulima`, desde `develop` e9c4590 (PR #116), en la copia `wt/front-titulo-abet`
+- **Rama anterior**: `chore/main-0.12.1-a-develop`, que trajo `main` b9f240f (PR #115) a `develop` con el PR #116
 - **Versión publicada**: 0.12.1, con el tag `v0.12.1` en `main` (b9f240f, PR #115), en Production desde el 2026-12-11 a las 10:31 (Lima), con el Back 0.11.1 (133c558, PR #131) en Production desde las 09:45. La 0.12.0 (f11f4ca, PR #113) estuvo en Production desde las 09:44.
-- **Último cambio**: la versión 0.12.1 de `main` en `develop` (entrada del 2026-12-11 10:32). Antes: el subtítulo «Qué mide el PI» y el motivo de lo provisional en el bloque de cifras de P4, con la versión 0.12.1 (J-182 y AD-327, entrada del 2026-12-11 10:22), que entró a `main` con el PR #115; las categorías del análisis del curso en el contrato 22 (enmienda de J-173, entrada del 2026-12-11 09:51), que entraron a `develop` con el PR #114; y el número de versión 0.12.0 (entrada del 2026-12-11 09:40).
+- **Último cambio**: el nombre del sistema sin «carga del R-17» en la cabecera y la pestaña, con la versión 0.12.2 (J-183, entrada del 2026-12-11 10:58). Antes: la versión 0.12.1 de `main` en `develop` (entrada del 2026-12-11 10:32).
 - **En curso**: P12 de la spec 022 (`feat/022-r18-oficial`), en otra sesión, que entra a `develop` después de este PR; en el Back, el PR #134 con la enmienda J-182 y AD-327 de la spec 021.
-- **Siguiente paso**: el merge de este PR a `develop` con `pruebas` en verde; después, P12 de la spec 022 y su versión.
+- **Siguiente paso**: el merge de este PR a `develop` con `pruebas` en verde, la 0.12.2 a `main` con el tag `v0.12.2` y su comprobación en Production; después, P12 de la spec 022 y su versión.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.11.1, con el tag `v0.11.1` en `main`, 133c558, PR #131).
 
@@ -37,6 +37,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 10:58 (Lima) · fix/titulo-abet-ulima · El nombre del sistema sin «carga del R-17» en la cabecera y la pestaña, versión 0.12.2 (J-183)
+- Quién: Claude Code (Opus 5.5), en la sesión de Jefferson del 2026-12-11, sin subagentes.
+- Qué cambió: `MarcaDelSistema` de `src/App.tsx` y el `<title>` de `index.html` pasan de «ABET ULIMA, carga del R-17» a «ABET ULIMA». Las pruebas que fijaban el nombre (`tests/spec014/identidad_visual.test.tsx`, `tests/spec014/tarjeta_de_ingreso.test.tsx` y `tests/spec008/sistema_visual.test.tsx`) piden el nombre nuevo, y una prueba nueva lee el `<title>` de `index.html`. `design-system/abet-ulima/MASTER.md` dice de dónde salen la sigla y la frase de la tarjeta de P1, que no cambia. `VERSION` pasa a 0.12.2 y el CHANGELOG suma [0.12.2].
+- Por qué: pedido de Jefferson del 2026-12-11, con una captura de la cabecera de la coordinación que marca «, CARGA DEL R-17» junto a «ABET ULIMA»: «quita del título». Enmienda J-183 de la spec 014 del Back (T029), en la rama `docs/014-j183-nombre-abet-ulima` del Back. Revisión con `ui-con-nombre` y `ui-ux-pro-max` (dominio `ux`): la búsqueda «header brand name concise» no dio una guía que aplique, así que manda el MASTER.md, y el cambio no suma color, fuente, token ni clase.
+- Lo que debe hacer, cómo se probó: `npx tsc -b` sin errores; `npm run build` bien y `dist/index.html` con `<title>ABET ULIMA</title>`; `npx vitest run`, 93 archivos con 1199 aprobadas y 1 pendiente, una más que antes por la prueba del `<title>`; `PUERTO_VISUAL=5236 npx playwright test e2e/ancho_estable.spec.ts --project=otros`, 7 de 7, con la cabecera, el menú y el título quietos a 375, 1100 y 1920 px. Capturas de P2 de la dirección a 375 y 1100 px, fuera de git, con «ABET ULIMA» en una sola línea a 375 px.
+- Lo que no debe hacer, cómo se probó: con el nombre anterior en `App.tsx` e `index.html` fallan 6 pruebas de los tres archivos (mutante restaurado y `git diff` revisado); la cabecera no contiene «carga del R-17» en ninguna forma de mayúsculas y la pestaña tampoco (Vitest).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, el CHANGELOG [0.12.2] y el PR a `develop`, y después el PR de `develop` a `main` con el tag `v0.12.2`.
+- Pendiente y siguiente paso: el merge a `develop` con `pruebas` en verde, la 0.12.2 a `main` y su comprobación en Production; en el Back, el PR de la enmienda J-183. No se vio la cabecera con una sesión real en Production.
 
 ### 2026-12-11 10:32 (Lima) · chore/main-0.12.1-a-develop · La versión 0.12.1 de main en develop, con la 0.12.0 y la 0.12.1 en Production
 - Quién: Claude Code (Opus 5.5), sesión de la spec 021, sin subagentes.

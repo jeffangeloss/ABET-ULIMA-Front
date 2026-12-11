@@ -14,6 +14,7 @@ import {
 import { leerTokensDeColor, razonDeContraste } from "../../src/servicios/contraste";
 import { json, simularApi } from "../ayudas";
 import indexCss from "../../src/index.css?raw";
+import indexHtml from "../../index.html?raw";
 import logoSvg from "../../public/logo-ulima.svg?raw";
 import paqueteTexto from "../../package.json?raw";
 import {
@@ -319,8 +320,9 @@ describe("US-120 · Encabezado con el logo oficial de la universidad", () => {
     expect(logo.closest("a")).toBeNull();
     expect(logo).not.toHaveAttribute("tabindex");
     expect(encabezado.queryAllByRole("link")).toEqual([]);
-    // El nombre del sistema sigue a su lado.
-    expect(encabezado.getByText("ABET ULIMA, carga del R-17")).toBeInTheDocument();
+    // El nombre del sistema sigue a su lado, sin «carga del R-17» desde J-183.
+    expect(encabezado.getByText("ABET ULIMA")).toHaveTextContent(/^ABET ULIMA$/);
+    expect(screen.getByRole("banner")).not.toHaveTextContent(/carga del R-17/i);
   });
 
   it("El logo es un SVG saneado y sin código", () => {
@@ -334,6 +336,12 @@ describe("US-120 · Encabezado con el logo oficial de la universidad", () => {
     expect(raiz).toMatch(/role="img"/);
     expect(raiz).toMatch(/aria-label="Universidad de Lima"/);
     expect(new Blob([logoSvg]).size).toBeLessThan(12 * 1024);
+  });
+
+  it("La pestaña del navegador lleva el mismo nombre que el encabezado, sin «carga del R-17» (J-183)", () => {
+    expect(/<title>([^<]*)<\/title>/.exec(indexHtml)?.[1]).toBe("ABET ULIMA");
+    // Lo que no debe pasar: que la pestaña conserve el nombre anterior.
+    expect(indexHtml).not.toMatch(/carga del R-17/i);
   });
 });
 
@@ -363,9 +371,9 @@ describe("US-123 · Cada pantalla toma la identidad sin cambiar textos ni uso", 
     expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toHaveTextContent(/^Mis secciones$/);
     const menu = within(screen.getByRole("navigation", { name: "Menú principal" }));
     expect(menu.getAllByRole("button").map((b) => b.textContent)).toEqual(["Mis secciones", "Cargas", "Ver mis logros por SO"]);
-    expect(within(screen.getByRole("banner")).getByText("ABET ULIMA, carga del R-17")).toHaveTextContent(/^ABET ULIMA, carga del R-17$/);
+    expect(within(screen.getByRole("banner")).getByText("ABET ULIMA")).toHaveTextContent(/^ABET ULIMA$/);
     expect(screen.getByRole("button", { name: "Salir" })).toHaveTextContent(/^Salir$/);
-    expect(document.body.innerHTML).not.toMatch(/MIS SECCIONES|ABET ULIMA, CARGA/);
+    expect(document.body.innerHTML).not.toMatch(/MIS SECCIONES/);
   });
 
   it("La identidad de la universidad no suma movimiento", () => {
