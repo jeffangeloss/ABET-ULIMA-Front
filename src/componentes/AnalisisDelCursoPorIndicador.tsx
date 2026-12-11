@@ -392,7 +392,8 @@ function Edicion({ periodo, asignatura, curso, alDeclarar, sesion, alCambiarPend
   const [sinDeclarar, setSinDeclarar] = useState(() => conCambiosSinDeclarar(curso.borrador, curso.declaracion));
   const [errorDeclaracion, setErrorDeclaracion] = useState<string | null>(null);
   const botonDeDeclarar = useRef<HTMLButtonElement>(null);
-  const lanzada = useRef(false);
+  // Lo que declarando valía en el efecto anterior: el foco vuelve solo cuando pasa de true a false, sin importar qué otro efecto corra antes.
+  const estabaDeclarando = useRef(false);
 
   // El guardado con versión vive en analisis/useGuardadoConVersion.ts, que P4 comparte. El primer guardado lleva la versión 0.
   const { textos, versionGuardada, guardado, fallo, cambiar, salir, guardarPendiente, conservarPantalla, usarGuardado, asegurarGuardado, marcarConflicto } =
@@ -442,7 +443,6 @@ function Edicion({ periodo, asignatura, curso, alDeclarar, sesion, alCambiarPend
   }
 
   async function guardarDeclaracion() {
-    lanzada.current = true;
     setErrorDeclaracion(null);
     setDeclarando(true);
     try {
@@ -464,8 +464,9 @@ function Edicion({ periodo, asignatura, curso, alDeclarar, sesion, alCambiarPend
 
   // El botón deshabilitado pierde el foco en el navegador. Al terminar la petición vuelve a él si nadie lo llevó a otro lugar.
   useEffect(() => {
-    if (declarando || !lanzada.current) return;
-    lanzada.current = false;
+    const terminoDeDeclarar = estabaDeclarando.current && !declarando;
+    estabaDeclarando.current = declarando;
+    if (!terminoDeDeclarar) return;
     if (document.activeElement === document.body || document.activeElement === null) botonDeDeclarar.current?.focus();
   }, [declarando]);
 

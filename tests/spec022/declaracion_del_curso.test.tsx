@@ -268,6 +268,33 @@ describe("US-284 · El foco de «Guardar declaración»", () => {
     await waitFor(() => expect(document.activeElement).toBe(botonDeclarar()));
   });
 
+  it("al terminar la petición el foco vuelve al botón aunque el clic llegue antes de los efectos del montaje", async () => {
+    const respuesta = tardia<Response>();
+    abrirAnalisis({ ...TRES_LISTAS, borrador: borradorClasificado(3, CAUSA, ACCION) }, { post: () => respuesta.promesa });
+    // Un MutationObserver corre como microtarea justo después de que React pinta el formulario, antes de que corran los efectos
+    // pasivos del montaje: es la carrera que aparecía sola con la máquina cargada, ahora a la fuerza.
+    let clic = false;
+    const observador = new MutationObserver(() => {
+      const boton = screen.queryByRole("button", { name: "Guardar declaración" });
+      if (clic || boton === null) return;
+      clic = true;
+      boton.focus();
+      fireEvent.click(boton);
+    });
+    observador.observe(document.body, { childList: true, subtree: true });
+    await waitFor(() => expect(clic).toBe(true));
+    observador.disconnect();
+    await waitFor(() => expect(botonDeclarar()).toBeDisabled());
+    const paso = causa();
+    paso.focus();
+    paso.blur();
+    expect(document.activeElement).toBe(document.body);
+    respuesta.soltar(respuestaJson(201, DECLARACION_AL_DIA));
+    await screen.findByText(/Declarado el/);
+    await waitFor(() => expect(botonDeclarar()).toBeEnabled());
+    await waitFor(() => expect(document.activeElement).toBe(botonDeclarar()));
+  });
+
   it("al terminar la petición el foco no le gana a lo que la persona eligió mientras tanto", async () => {
     const respuesta = tardia<Response>();
     abrirAnalisis({ ...TRES_LISTAS, borrador: borradorClasificado(3, CAUSA, ACCION) }, { post: () => respuesta.promesa });
