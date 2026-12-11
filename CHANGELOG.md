@@ -2,6 +2,12 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [Sin publicar]
+
+### Corregido
+
+- En P8, P9 y P10, los gráficos ya no muestran una barra de desplazamiento de lado que no desplazaba nada y tapaba la última línea del eje, como «2026-2». Solo hay barra de lado cuando el lienzo es estrecho (menos de 640 px) y el gráfico no cabe, y el gráfico se dibuja al lado de la barra vertical cuando la hay, sin quedar debajo de ella (pedido de Jefferson del 2026-12-11).
+
 ## [0.14.0] - 2026-12-11
 
 ### Agregado
