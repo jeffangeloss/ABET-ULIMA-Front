@@ -22,10 +22,11 @@ export const TITULO_ANTES_DE_SUBIR = "Antes de subir";
 
 /** Las líneas de «Antes de subir» que no dependen de la sección (D-06 y D-04), en su orden. */
 const LINEAS_FIJAS_ANTES_DE_SUBIR = [
-  // Spec 013. Las reglas del lector del Back: nombre exacto, columna de tipo puntos con 4 puntos, y celda vacía en vez de 0.
+  // Spec 013. Las reglas del lector del Back: nombre exacto, columna de tipo puntos con 4 puntos, y un nivel de 1 a 4 en cada PI, sin 0 (spec 023).
   "El nombre de cada columna es ABET SO y el código del PI, con un espacio y el corchete que agrega Blackboard. No lleve guion ni palabras entre el código y el corchete.",
   "La columna es de tipo puntos, con 4 puntos, y cada estudiante lleva un nivel entero de 1 a 4.",
-  "Si un estudiante no tiene nivel, deje su celda vacía y no escriba 0. Un 0 o un nivel fuera de 1 a 4 deja fuera la fila completa de ese estudiante.",
+  // Spec 023, FR-196. Con la regla 3 en NO_SE_ADMITE una celda vacía deja fuera la fila, y sin ella el texto sigue siendo cierto (AD-364).
+  "Cada estudiante lleva un nivel de 1 a 4 en cada PI. No escriba 0. Una celda vacía, un 0 o un nivel fuera de 1 a 4 puede dejar fuera la fila completa de ese estudiante.",
   "Conserve la columna Username (Nombre de usuario si Blackboard está en español) y no cambie el nombre de las columnas.",
   "Suba el export completo del Centro de calificaciones sin cambiarle el nombre, porque la hoja o el nombre que le pone Blackboard indican la sección.",
 ] as const;
@@ -105,6 +106,8 @@ export const QUE_CORREGIR_FILA: ReadonlyMap<string, string> = new Map([
     "Algunas filas traen un nivel fuera de 1 a 4. Si registró la nota sobre 20, conviértala al nivel de 1 a 4 de la rúbrica del curso.",
   ],
   ["NIVEL_NO_NUMERICO", "Algunas filas traen un nivel que no es un entero, como 3,5. Escriba un nivel entero de 1 a 4."],
+  // Spec 023, FR-195 (propuesta, J-179). Sin Blackboard, y MOTIVOS_DE_NIVEL no lo suma (AD-363).
+  ["NIVEL_VACIO", "Algunas filas traen una celda de PI sin nivel. Escriba el nivel de 1 a 4 de cada estudiante en cada PI."],
   ["CODIGO_VACIO", "Algunas filas no traen el código del estudiante. Complete la columna Username o Student ID (Nombre de usuario o ID de estudiante si Blackboard está en español)."],
   ["CODIGO_DUPLICADO", "Un mismo código aparece en dos filas. Deje una sola fila por estudiante."],
   ["CODIGO_INVALIDO", "Algunos códigos no tienen 8 cifras. Revise la columna Username o Student ID (Nombre de usuario o ID de estudiante si Blackboard está en español)."],

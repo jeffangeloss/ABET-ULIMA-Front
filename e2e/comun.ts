@@ -66,6 +66,19 @@ export async function ingresar(page: Page, correo: string, llegada: string | Reg
 }
 
 /**
+ * Spec 023 (T464). Entra con una cuenta inventada de profesor y abre P3, «Subir export», desde la tarjeta de su sección
+ * en P2. Solo acepta cuentas de example.invalid, porque los humos que la usan escriben una carga.
+ */
+export async function abrirSubirExport(page: Page, correo: string, seccion: string, periodo: string) {
+  expect(correo.toLowerCase().endsWith("@example.invalid"), "La cuenta debe ser de example.invalid").toBe(true);
+  await ingresar(page, correo);
+  const tarjeta = page.getByRole("main").getByRole("listitem").filter({ hasText: `sección ${seccion}, ${periodo}` });
+  await expect(tarjeta).toHaveCount(1);
+  await tarjeta.getByRole("button", { name: "Subir export" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Subir export" })).toBeVisible();
+}
+
+/**
  * Spec 008 (T053). Cabeceras de omisión para un contexto de peticiones sin navegador (request.newContext), que
  * context.route no alcanza. Vacías fuera de una vista previa o sin la clave.
  */

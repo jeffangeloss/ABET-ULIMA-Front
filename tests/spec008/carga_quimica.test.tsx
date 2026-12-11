@@ -16,6 +16,7 @@ const FILAS = [5, 9, 14, 27];
 const MENSAJE_DE_FILA: Record<string, (fila: number) => string> = {
   NIVEL_FUERA_DE_ESCALA: (fila) => `Fila ${fila}, PI 6.1, nivel fuera de la escala 1 a 4. La fila completa queda fuera.`,
   NIVEL_NO_NUMERICO: (fila) => `Fila ${fila}, PI 6.1, valor que no es un nivel de 1 a 4. La fila completa queda fuera.`,
+  NIVEL_VACIO: (fila) => `Fila ${fila}, PI 6.1, celda sin nivel. La fila completa queda fuera.`,
   CODIGO_VACIO: (fila) => `Fila ${fila}, sin código de estudiante. La fila completa queda fuera.`,
   CODIGO_DUPLICADO: (fila) => `Fila ${fila}, el código de estudiante ya aparece en una fila anterior. La fila completa queda fuera.`,
   CODIGO_INVALIDO: (fila) => `Fila ${fila}, el código de estudiante no tiene 8 cifras. La fila completa queda fuera.`,
@@ -90,6 +91,7 @@ const ejemplos = [
     consejo: "Algunas filas traen un nivel fuera de 1 a 4. Si registró la nota sobre 20, conviértala al nivel de 1 a 4 de la rúbrica del curso.",
   },
   { motivo: "NIVEL_NO_NUMERICO", consejo: "Algunas filas traen un nivel que no es un entero, como 3,5. Escriba un nivel entero de 1 a 4." },
+  { motivo: "NIVEL_VACIO", consejo: "Algunas filas traen una celda de PI sin nivel. Escriba el nivel de 1 a 4 de cada estudiante en cada PI." },
   { motivo: "CODIGO_VACIO", consejo: "Algunas filas no traen el código del estudiante. Complete la columna Username o Student ID (Nombre de usuario o ID de estudiante si Blackboard está en español)." },
   { motivo: "CODIGO_DUPLICADO", consejo: "Un mismo código aparece en dos filas. Deje una sola fila por estudiante." },
   { motivo: "CODIGO_INVALIDO", consejo: "Algunos códigos no tienen 8 cifras. Revise la columna Username o Student ID (Nombre de usuario o ID de estudiante si Blackboard está en español)." },
@@ -188,7 +190,7 @@ describe("US-77 · P4 dice qué corregir en filas rechazadas y avisos sin remiti
     // Un nombre de propiedad de Object no es un motivo con consejo.
     expect(queCorregir(carga31({ rechazos: rechazosDeFila("constructor", [5]) }), "PROFESOR")).toBeNull();
 
-    // Cada motivo RECHAZA_FILA de la sección 6 del contrato tiene su consejo, y son los cinco del esquema.
+    // Cada motivo RECHAZA_FILA de la sección 6 del contrato tiene su consejo, y son los seis del esquema (spec 023 suma NIVEL_VACIO).
     const motivos = motivosDeFilaDelContrato();
     expect(new Set(motivos)).toEqual(new Set(ejemplos.map((e) => e.motivo)));
     expect(new Set(QUE_CORREGIR_FILA.keys())).toEqual(new Set(motivos));
