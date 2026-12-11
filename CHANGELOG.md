@@ -2,7 +2,12 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
-## [Sin publicar]
+## [0.14.1] - 2026-12-11
+
+### Cambiado
+
+- En P4, el estado de cada pestaña del análisis va en una insignia de color: «Pendiente» en ámbar, «Completo» en verde, «Muy largo» en rojo y «Sin dato» en gris, con la palabra escrita como antes. P12 usa las mismas insignias. Así el profesor nota qué PI le falta (pedido de Jefferson del 2026-12-11).
+- En P4, junto a «Guardar declaración», el aviso dice también qué causa o acción falta escribir, por ejemplo «Falta escribir la acción de 5.3.», antes de lo que falta clasificar, como en P12. Antes solo hablaba de las categorías, y con todo marcado y un texto vacío el botón seguía gris sin decir por qué.
 
 ### Corregido
 

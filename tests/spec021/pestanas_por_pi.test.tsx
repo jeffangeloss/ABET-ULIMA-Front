@@ -141,7 +141,7 @@ it("Los avisos, lo que falta y «Guardar declaración» se ven con cualquier pes
   expect(bloque("4.1").querySelector("textarea")).toHaveValue("Causa guardada de 4.1.");
   for (const pi of pis) {
     elegir(pi);
-    const falta = screen.getByText(/^Falta clasificar/);
+    const falta = screen.getByText(/Falta clasificar/);
     expect(falta).toBeVisible();
     expect(boton()).toBeVisible();
     expect(vaAntes(panel(pi), falta)).toBe(true);
