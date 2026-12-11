@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-11
-- **Rama de trabajo**: `chore/version-0.13.0`, en la copia `wt/front-022`, desde `develop` bac711d (P12 de la spec 022, PR #122)
+- **Rama de trabajo**: `test/022-titulos-de-escenarios`, en la copia `wt/front-022`, desde `develop` 1bf4e5c (la versión 0.13.0, PR #124)
 - **Versión publicada**: 0.12.4, con el tag `v0.12.4` en `main` (584e024, PR #123), que publicó la sesión de las cajas del PI; antes la 0.12.3 (2d236d2, PR #120). El Back sigue en 0.11.1 (133c558, PR #131).
-- **Último cambio**: la versión 0.13.0 con P12 «R-18 del curso» de la spec 022 (entrada del 2026-12-11 11:36). Antes: P12 entra a `develop` con el PR #122 (bac711d). Antes: `origin/develop` con la 0.12.4 fusionado en la rama de la 022 (entrada de las 11:31).
+- **Último cambio**: los cuatro escenarios de las casillas de P12 tienen su prueba con el título exacto (entrada del 2026-12-11 11:47). Antes: la versión 0.13.0 con P12 «R-18 del curso» (PR #124, 1bf4e5c). Antes: P12 entra a `develop` con el PR #122 (bac711d).
 - **En curso**: la salida de la spec 022 a Production. El Back 0.12.0 (PR #137 con la migración V1_19_1 y las rutas 29 a 31 con categorías) sale primero, con V1_19 y V1_19_1 en la principal de Neon (T370), porque P12 llama a las rutas 29 a 31.
-- **Siguiente paso**: el merge de este PR a `develop`; el PR de `develop` a `main` y el tag `v0.13.0` solo después de que el Back 0.12.0 esté en Production; después, T373 (humo de solo lectura en Production). La spec 023 entra a `develop` cuando la 0.13.0 esté en `main`.
+- **Siguiente paso**: el merge de este PR a `develop`, que entra a la 0.13.0 sin cambiar la versión porque solo toca pruebas; el PR #125 de `develop` a `main` y el tag `v0.13.0` solo después de que el Back 0.12.0 esté en Production; después, T373 (humo de solo lectura en Production). La spec 023 entra a `develop` cuando la 0.13.0 esté en `main`.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.11.1, con el tag `v0.11.1` en `main`, 133c558, PR #131).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-11 11:47 (Lima) · test/022-titulos-de-escenarios · Los escenarios de las casillas de P12 con su prueba de título exacto
+- Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022. Codex (gpt-6.2-sol) armó el borrador de `audit.md` de la 022 en el Back y listó 13 escenarios `@delegado_a_vitest` sin un `it` de título exacto; el líder los cotejó con un guion y quedaron 4 reales (los otros 9 son esquemas con el sufijo de sus parámetros, que es la forma admitida).
+- Qué cambió: `tests/spec022/categorias_del_curso.test.tsx` suma «Marcar categorías en la causa y en la acción las manda en el PUT, en el orden del catálogo», «El formulario muestra marcadas las categorías que trae la ruta 29 en el borrador» y el esquema «La pestaña de un PI queda «Pendiente» mientras falte una categoría y el botón de declarar sigue deshabilitado» con sus tres ejemplos, cada uno con los pasos de su escenario de `p12_ayuda_y_analisis.feature`. En `tests/spec022/formulario_del_curso.test.tsx` el título pasa a «…con sus casillas de categoría», como el escenario, y la prueba suma el nombre de cada grupo, sus cuatro categorías en el orden del catálogo y «Ver qué cubre cada categoría». El código de P12 no cambia.
+- Por qué: T357 y T360 de la spec 022. Las pruebas que había (de 1796f05) cubrían la conducta con otros títulos y sin algunos pasos (la versión 1 del borrador, las cinco casillas sin marcar, que no salga error y que la ruta 31 no reciba llamadas).
+- Lo que debe hacer, cómo se probó: `npx vitest run` con 108 archivos, 1449 aprobadas y 1 pendiente (cinco más que antes); `npx tsc --noEmit` limpio; el guion de cotejo no halla escenarios de la 022 sin prueba de título exacto, salvo dos esquemas con `it.each` que `grep` encuentra con el sufijo «($estado)».
+- Lo que no debe hacer, cómo se probó: tres mutantes en `src/componentes/AnalisisDelCursoPorIndicador.tsx`, uno por vez y restaurados con `git checkout`: sin `enOrdenDelCatalogo` al marcar falla la del PUT; con las listas del borrador ignoradas falla la de las casillas marcadas; con `estadoDelPi(…, false)`, que no exige categorías, fallan los tres ejemplos del esquema.
+- Correcciones: ninguna en el código. El título en plural de 1796f05 no coincidía con el escenario.
+- Cómo se reporta: este registro, el PR y `audit.md` de la 022 en el Back.
+- Pendiente y siguiente paso: el merge a `develop`; la 0.13.0 a `main` después del Back 0.12.0 en Production.
 
 ### 2026-12-11 11:36 (Lima) · chore/version-0.13.0 · Versión 0.13.0 con P12 «R-18 del curso» (spec 022)
 - Quién: Claude Code (Opus 5.5), líder de la sesión de la spec 022, sin subagentes en este paso.

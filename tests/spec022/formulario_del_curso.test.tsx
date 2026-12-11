@@ -34,7 +34,7 @@ const CAUSA_903 = "La sección 903 recibió el tema con dos semanas de retraso."
 const ACCION_903 = "Adelantar el tema y repasar la base en la primera semana.";
 
 describe("US-283 · El formulario del análisis del curso", () => {
-  it("Con todos los R-17 listos aparece el formulario del PI 5.1 con sus casillas de categorías", async () => {
+  it("Con todos los R-17 listos aparece el formulario del PI 5.1 con sus casillas de categoría", async () => {
     abrirAnalisis(TRES_LISTAS);
     await esperarFormulario();
     const bloque = within(panel("5.1"));
@@ -50,6 +50,17 @@ describe("US-283 · El formulario del análisis del curso", () => {
     // casillas está en categorias_del_curso.test.tsx.
     expect(bloque.getAllByRole("checkbox", { hidden: true })).toHaveLength(8);
     expect(bloque.getAllByRole("checkbox", { hidden: true }).some((c) => (c as HTMLInputElement).checked)).toBe(false);
+    // Cada grupo lleva su nombre y las cuatro categorías en el orden del catálogo, y la ayuda va dentro del formulario.
+    for (const campo of ["causa", "acción"]) {
+      const grupo = bloque.getByRole("group", { name: `Categorías de la ${campo} de 5.1`, hidden: true });
+      expect(within(grupo).getAllByRole("checkbox", { hidden: true }).map((c) => c.closest("label")?.textContent)).toEqual([
+        "Contenido",
+        "Metodología",
+        "Alumnos",
+        "Articulación curricular",
+      ]);
+    }
+    expect(bloque.getAllByText("Ver qué cubre cada categoría").length).toBeGreaterThan(0);
     expect(botonDeclarar()).toBeDisabled();
   });
 
