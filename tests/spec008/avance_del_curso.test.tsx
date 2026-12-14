@@ -48,16 +48,17 @@ describe("US-79 · La ruta 17 y P7 alcanzan a la coordinación del curso", () =>
       "703 · Sin carga",
       "704 · Sin profesor asignado",
     ]);
-    // El menú del curso empieza por P7, marcada como la pantalla actual, y no habla de la carrera. Cambio del 2026-11-24 (spec 009,
-    // T031), «Resumen del curso» sigue a P7.
+    // El menú del curso llega a P7, marcada como la pantalla actual, y no habla de la carrera. Cambio del 2026-11-24 (spec 009,
+    // T031), «Resumen del curso» sigue a P7. Desde el 2026-12-14 (pedido de Jefferson) el menú sigue el orden de llenado: los tres
+    // botones del profesor primero y P7, P8 y P9 después.
     const menu = within(screen.getByRole("navigation", { name: "Menú principal" }));
     expect(menu.getAllByRole("button").map((b) => b.textContent)).toEqual([
-      "Avance del registro del curso",
-      "Resumen del curso",
-      "Histórico por profesor",
       "Secciones del curso",
       "Cargas",
       "Ver los logros por SO del curso",
+      "Avance del registro del curso",
+      "Resumen del curso",
+      "Histórico por profesor",
     ]);
     expect(menu.getByRole("button", { current: "page" })).toHaveTextContent("Avance del registro del curso");
     expect(screen.queryByText(/de la carrera/)).toBeNull();

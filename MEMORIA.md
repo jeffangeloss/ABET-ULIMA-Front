@@ -12,12 +12,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-11
-- **Rama de trabajo**: `fix/cuadros-de-texto`, en la copia `wt/front-cuadros`, desde `develop` 0516785 (las pestañas de P4, PR #132)
-- **Versión publicada**: 0.14.1 en `main` con el tag `v0.14.1` (8001130, PR #133), todavía sin Production por el cupo de Vercel; en Production sigue la 0.14.0 (73d4ec5, PR #129) desde el 2026-12-11 15:55. El Back está en 0.13.0 (46530be, PR #142), en Production desde las 15:41.
-- **Último cambio**: los cuadros de causa y acción de P4 y P12 abren del tamaño de su tope, y la versión 0.14.2 (entrada del 2026-12-11 16:40). Antes: las pestañas de P4 y P12 con su estado en una insignia de color, «Falta escribir…» en P4 y la versión 0.14.1 (entrada del 2026-12-11 16:27). Antes: el PR #131 en `develop` (1b5cc89, 16:26) y los gráficos de P8, P9 y P10 sin la barra de lado que no desplazaba nada (entrada del 2026-12-11 16:21). Antes: la spec 023 en Production (entrada del 2026-12-11 16:11). Antes: la versión 0.14.0 con la spec 023 (entrada del 2026-12-11 14:14). Antes: el PR #110 de la spec 023 en `develop` (3fa6eff) y el humo de la 023 entra a P3 con el ayudante `abrirSubirExport` de `e2e/comun.ts` (entrada del 2026-12-11 14:09). Antes: `origin/develop` c2889dd fusionado en la rama de la 023 (entrada del 2026-12-11 14:03). Antes: la guía del profesor de Ambiental dice «puede dejar fuera», como la línea de P3 (entrada del 2026-12-11 13:06). Antes: `origin/develop` ca6bb9e fusionado en la rama de la 023 (entrada de las 12:31) y el humo T464 de la celda de PI vacía, que pasa contra la API local de la 023 (entrada de las 12:22), y la revisión de OpenCode del Front de la 023 (T433) con sus dos arreglos de documentación (entrada de las 11:54).
-- **En curso**: este PR, que lleva la versión 0.14.2 con los cuadros de texto.
-- **Siguiente paso**: el merge de este PR en `develop`, el PR de `develop` a `main` con el tag `v0.14.2` y Production con `publicar_produccion_reintento.sh`, porque Vercel no tiene cupo. Una sola publicación lleva la 0.14.1 y la 0.14.2. El Back no cambia.
+- **Fecha**: 2026-12-14
+- **Rama de trabajo**: `fix/orden-del-menu-por-llenado`, desde `develop` 07cb016 (PR #138)
+- **Versión publicada**: 0.14.2, con el tag `v0.14.2` en `main` (cc044f4, PR #135) y en Production desde el 2026-12-11 16:55, con la 0.14.1 (8001130, PR #133), que no llegó a Production por separado; antes la 0.14.0 (73d4ec5, PR #129). El Back está en 0.13.0 (46530be, PR #142), en Production desde las 15:41.
+- **Último cambio**: el menú de arriba en el orden de llenado, lo del profesor primero y lo de la coordinación después (entrada del 2026-12-14 13:01). Antes: la versión 0.15.0 con el análisis del curso de una sección (entrada del 2026-12-14 11:04). Antes: el PR #137 en `develop` (3ca2553) y P12 edita el análisis del curso con una sola sección (entrada del 2026-12-14 10:51). Antes: la 0.14.2 en Production, con la 0.14.1 (entrada del 2026-12-11 16:56). Antes: los cuadros de causa y acción de P4 y P12 abren del tamaño de su tope, y la versión 0.14.2 (entrada del 2026-12-11 16:40). Antes: las pestañas de P4 y P12 con su estado en una insignia de color, «Falta escribir…» en P4 y la versión 0.14.1 (entrada del 2026-12-11 16:27). Antes: el PR #131 en `develop` (1b5cc89, 16:26) y los gráficos de P8, P9 y P10 sin la barra de lado que no desplazaba nada (entrada del 2026-12-11 16:21). Antes: la spec 023 en Production (entrada del 2026-12-11 16:11). Antes: la versión 0.14.0 con la spec 023 (entrada del 2026-12-11 14:14). Antes: el PR #110 de la spec 023 en `develop` (3fa6eff) y el humo de la 023 entra a P3 con el ayudante `abrirSubirExport` de `e2e/comun.ts` (entrada del 2026-12-11 14:09). Antes: `origin/develop` c2889dd fusionado en la rama de la 023 (entrada del 2026-12-11 14:03). Antes: la guía del profesor de Ambiental dice «puede dejar fuera», como la línea de P3 (entrada del 2026-12-11 13:06). Antes: `origin/develop` ca6bb9e fusionado en la rama de la 023 (entrada de las 12:31) y el humo T464 de la celda de PI vacía, que pasa contra la API local de la 023 (entrada de las 12:22), y la revisión de OpenCode del Front de la 023 (T433) con sus dos arreglos de documentación (entrada de las 11:54).
+- **En curso**: el PR de la 0.15.0 a `develop` y después a `main`, y su publicación en Production después del Back con la 022 (PR #150 del Back).
+- **Siguiente paso**: el siguiente pedido de Jefferson. Queda anotada la barra de arriba abajo de la barra al 100 % de P8 y P10 entre 1253 y 1483 px.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.13.0, con el tag `v0.13.0` en `main`, 46530be, PR #142).
 
@@ -36,6 +36,47 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-14 13:01 (Lima) · fix/orden-del-menu-por-llenado · El menú de arriba en el orden de llenado
+- Quién: Claude Code (Opus 5.5) como líder, con las skills `ui-con-nombre` y `ui-ux-pro-max` y el MASTER.md; sin subagentes en el código.
+- Qué cambió: en `src/App.tsx` el `nav` «Menú principal» pone primero los tres botones que tiene toda cuenta (secciones, «Cargas» y logros por SO) y después los de la coordinación («Avance del registro», «Resumen del curso», «Histórico por profesor» y, con alcance CARRERA, «Competencias por nivel»). La pantalla de llegada no cambia (J-46: P7 para la coordinación y P2 para el profesor). Cinco pruebas que fijaban el orden viejo (`tests/App.test.tsx`, `tests/pantallas/Avance.test.tsx`, `tests/spec008/alcance_coordinacion.test.tsx`, `tests/spec008/avance_del_curso.test.tsx` y `tests/spec009/resumen_del_curso.test.tsx`) esperan ahora el nuevo, y la de `Avance.test.tsx` compara los siete botones en vez de los cinco primeros. `CHANGELOG.md` lo suma a la 0.15.0.
+- Por qué: pedido de Jefferson del 2026-12-14, «quiero que las pestañas estén en el orden de cómo se deberían llenar por el profesor». Ninguna spec fija el orden del menú (búsqueda en `specs/` del Back y en `docs/`).
+- Lo que debe hacer, cómo se probó: `npm run build` sale 0 y `npx vitest run` da 1477 aprobadas y 1 todo en 1478. Una prueba de Playwright de un solo uso, con la API simulada y borrada después, leyó el menú a 1100 y 375 px: la coordinación del curso da «Secciones del curso, Cargas, Ver los logros por SO del curso, Avance del registro del curso, Resumen del curso, Histórico por profesor», la de la carrera suma «Competencias por nivel» al final y el docente sigue con «Mis secciones, Cargas, Ver mis logros por SO». Las capturas muestran el subrayado naranja en «Avance del registro del curso», la pantalla de llegada.
+- Lo que no debe hacer, cómo se probó: con el `src/App.tsx` de `develop` puesto de vuelta, `npx vitest run` de esos cinco archivos da 5 fallidas y 39 aprobadas, una por archivo, así que las pruebas detectan el orden viejo y el docente no ve ningún botón de la coordinación (prueba de `tests/spec014/identidad_visual.test.tsx`, sin cambios). A 1100 px el menú de la coordinación sigue ocupando dos filas, como antes (anotado en la revisión de la spec 014).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, `CHANGELOG.md` (0.15.0) y el PR.
+- Pendiente y siguiente paso: fusionar en `develop`, con lo que entra en el PR #139 de la 0.15.0 a `main`.
+
+### 2026-12-14 11:04 (Lima) · chore/version-0.15.0 · La versión 0.15.0 con el análisis del curso de una sección
+- Quién: Claude Code (sesión orquestadora).
+- Qué cambió: `VERSION` pasa a 0.15.0 y `CHANGELOG.md` suma la entrada de la 0.15.0 con el cambio de P12 del PR #137.
+- Por qué: la coordinadora de 450002 tiene que llenar ya el análisis del curso de su R-18 (pedido de Jefferson del 2026-12-14).
+- Lo que debe hacer, cómo se probó: `npm test` y `npm run build` sobre `develop` 3ca2553 pasaron en la CI del PR #137 (`pruebas` en SUCCESS).
+- Lo que no debe hacer, cómo se probó: este commit no toca código; el control previo del commit revisa que no haya correos ni fechas de ocho cifras.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de la versión.
+
+### 2026-12-14 10:51 (Lima) · feat/022-analisis-de-una-seccion · P12 edita el análisis del curso con una sola sección
+- Quién: Codex (codex-022-una-seccion).
+- Qué cambió: P12 reutiliza el editor, la clasificación y la ayuda por indicador. La descarga exige una declaración vigente del curso y el contrato de las rutas 22 y 29 a 31 recoge la enmienda.
+- Por qué: decisión de la carrera del 2026-12-14 (J-170, J-172 y US-281 de la 022).
+- Lo que debe hacer, cómo se probó: `npm run build` terminó bien. `npm test` dio 1477 aprobadas y una pendiente del repositorio. Con una sección, P12 muestra el R-17 como ayuda y permite guardar y declarar textos propios.
+- Lo que no debe hacer, cómo se probó: la misma suite comprueba que P12 solo ofrece la descarga con la declaración del curso y mantiene el estado pendiente si falta el R-17.
+- Correcciones: se retiran el aviso y la lectura exclusiva del R-17. La API simulada usa el análisis del curso en 999002 y el humo lee ese análisis en los cuadros A y B.
+- Enmienda documental del 2026-12-14 (codex-022-documentos). El sistema de diseño de P12 documenta la ayuda del R-17 y el editor del análisis del curso con una sola sección.
+- Delegación: codex-2 (gpt-6.2-sol, alto) escribió el cambio; codex-6 alineó la documentación; OpenCode (deepseek-v4.1-flash) lo revisó en solo lectura y aprobó el código, con cambios solo en la documentación, que codex-6 corrigió. La sesión orquestadora corrió `npm test` y `npm run build` en esta copia antes del commit.
+- Cómo se reporta: este registro y el informe de R18 en el tablero.
+- Pendiente y siguiente paso: humo `HUMO_022` de Playwright con el PostgreSQL desechable. El sandbox bloqueó su arranque.
+
+### 2026-12-11 16:56 (Lima) · docs/0142-produccion · La 0.14.2 en Production, con la 0.14.1
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: solo este registro. El PR #134 entró a `develop` a las 16:42 (6afcba8) y el PR #135 a `main` a las 16:44 (cc044f4, tag `v0.14.2` de `release.yml`). Git no desplegó `main` por el cupo de Vercel, así que `herramientas_neon/publicar_produccion_reintento.sh` pidió el despliegue por la API desde las 16:44:47 hasta que Vercel lo aceptó a las 16:55:33 (`dpl_E99jsQ1ispEBR4xTbXqTuFh6kS7d`). Una sola publicación llevó la 0.14.1 (las barras de los tableros y las pestañas de P4) y la 0.14.2 (los cuadros de texto). El reintento de la 0.14.1 de las 16:32 se detuvo a las 16:33 sin publicar nada.
+- Por qué: los pedidos de Jefferson del 2026-12-11 sobre las barras de P8, P9 y P10, las pestañas de P4 y el «tamaño predeterminado de todos los cuadros».
+- Lo que debe hacer, cómo se probó: `herramientas_neon/esperar_production.sh` dio READY a las 16:55 con el alias `abet-ulima-front.vercel.app` en cc044f4 de `main`. El JS publicado (`index-DgZC-wW1.js`, el mismo nombre que el `npm run build` local de la rama de los cuadros) trae `Math.max(3,Math.ceil(…))` para los renglones del cuadro, la insignia `w-18 rounded-full px-1` y «Falta escribir».
+- Lo que no debe hacer, cómo se probó: el Back no cambió con estas versiones, y el estado «failure, Deployment rate limited» que Vercel dejó en el commit es el del despliegue automático de Git, no el de la API.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y su PR.
+- Pendiente y siguiente paso: la barra al 100 % de P8 y P10 («Alumnos Aprobados y Alumnos Desaprobados») sigue con barra de arriba abajo cuando la página mide entre 1253 y 1483 px, porque su caja es más baja que lo que el gráfico necesita; la regla de `pages/tableros.md` la deja así.
 
 ### 2026-12-11 16:40 (Lima) · fix/cuadros-de-texto · Los cuadros de causa y acción de P4 y P12 abren del tamaño de su tope, y la versión 0.14.2
 - Quién: Claude Code (Opus 5.5), sin subagentes.

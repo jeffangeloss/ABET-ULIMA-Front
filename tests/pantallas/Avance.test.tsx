@@ -128,7 +128,16 @@ describe("US-65 · La coordinación entra a P7 y ve cuántas secciones faltan", 
       expect(pedidas).not.toContain("GET /api/avance");
     } else {
       // Cambio del 2026-11-24 (spec 009, T031). «Resumen del curso» va entre P7 y P2, solo para la coordinación. Desde la spec 011, «Histórico por profesor» y «Competencias por nivel» (solo con alcance CARRERA) siguen a «Resumen del curso».
-      expect(botones.slice(0, 5)).toEqual(["Avance del registro", "Resumen del curso", "Histórico por profesor", "Competencias por nivel", "Secciones de la carrera"]);
+      // Desde el 2026-12-14 (pedido de Jefferson) el menú sigue el orden de llenado: lo del profesor primero y lo de la coordinación después.
+      expect(botones).toEqual([
+        "Secciones de la carrera",
+        "Cargas",
+        "Ver los logros por SO de la carrera",
+        "Avance del registro",
+        "Resumen del curso",
+        "Histórico por profesor",
+        "Competencias por nivel",
+      ]);
       // La llegada es P7, así que P2 no se pide para dibujarla. Spec 019, 2026-12-10: la ruta 17 sale con la llegada (US-190) y la
       // 4 solo después, en segundo plano para el menú (US-194), así que se comprueba el orden y no la ausencia.
       expect(pedidas).toContain("GET /api/avance");

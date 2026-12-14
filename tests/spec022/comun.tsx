@@ -120,17 +120,14 @@ export const DECLARACION_AL_DIA = {
 /** 999001 del 2026-2 con las secciones dadas. `faltan` y `total` salen de ellas, y el curso está listo si ninguna falta. */
 export function cursoCon(secciones: SeccionDelCursoR18[], cambios: Partial<R18DelCurso> = {}): R18DelCurso {
   const faltan = secciones.filter((s) => !s.listo).length;
-  return { ...r18Curso999001, secciones, total: secciones.length, faltan, listo: faltan === 0, ...cambios };
+  return { ...r18Curso999001, secciones, total: secciones.length, una_seccion: secciones.length === 1, faltan, listo: faltan === 0, ...cambios };
 }
 
 /** 999001 listo, sin bloqueo y con la declaración del curso al día: la ruta 22 daría 200. */
 export const cursoDescargable: R18DelCurso = cursoCon([listaLa("901"), listaLa("902"), listaLa("903")], { declaracion: DECLARACION_AL_DIA });
 
-/** 999002, de una sola sección con el R-17 listo, declarado el 2026-12-05 a las 10:15 hora de Lima. */
-export const cursoDeUnaSeccion: R18DelCurso = {
-  ...r18Curso999002,
-  declaracion: { ...r18Curso999002.declaracion!, declarada_en: "2026-12-05T15:15:00Z" },
-};
+/** 999002, con el R-17 listo y el análisis del curso sin declarar. */
+export const cursoDeUnaSeccion = r18Curso999002;
 
 /** Monta P12 de 999001 del 2026-2 con la ruta 29 simulada y, si la prueba la pide, la ruta 22. */
 export function abrirP12(
