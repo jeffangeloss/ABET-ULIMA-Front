@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-14
-- **Rama de trabajo**: `feat/007-llegada-de-quien-dicta`, desde `develop` efc54fe
+- **Rama de trabajo**: `chore/version-0.16.0`, desde `develop` 211a19a (PR #140 y #142)
 - **Versión publicada**: 0.15.0, con el tag `v0.15.0` en `main` (35d08b3, PR #139) y en Production desde el 2026-12-14 13:39
-- **Último cambio**: `origin/develop` 287e556 (PR #140) fusionado en esta rama (entrada del 2026-12-14 13:44). Antes: la llegada a P2 de quien dicta y el aviso condicional de P7 (entrada del 2026-12-14 10:43).
-- **En curso**: el PR de `feat/007-llegada-de-quien-dicta` a `develop`, antes del PR del Back con `dicta_en_periodo_vigente` en la ruta 27, porque la CI del Back lee el contrato del `develop` del Front.
-- **Siguiente paso**: fusionar este PR y después el del Back de la llegada. Queda anotada la barra de arriba abajo de la barra al 100 % de P8 y P10 entre 1253 y 1483 px.
+- **Último cambio**: la versión 0.16.0 con el aviso del 0, la llegada a P2 de quien dicta y el aviso condicional de P7 (entrada del 2026-12-14 13:52). Antes: el PR #142 en `develop` (211a19a, 13:47) y el PR #140 (287e556, 13:44). Antes: `origin/develop` 287e556 (PR #140) fusionado en esta rama (entrada del 2026-12-14 13:44). Antes: la llegada a P2 de quien dicta y el aviso condicional de P7 (entrada del 2026-12-14 10:43).
+- **En curso**: el PR de la 0.16.0 a `develop` y después a `main`, que se publica en Production después del Back 0.15.0 (PR #157 del 0 y #158 de la llegada), porque la línea nueva de «Antes de subir» solo es cierta con la regla del 0 en el Back.
+- **Siguiente paso**: fusionar la 0.16.0 en `develop` y llevarla a `main` cuando el Back 0.15.0 esté en Production. Queda anotada la barra de arriba abajo de la barra al 100 % de P8 y P10 entre 1253 y 1483 px.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.14.0, con el tag `v0.14.0` en `main`, c4446c8, PR #153, en Production desde el 2026-12-14 13:39).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-14 13:52 (Lima) · chore/version-0.16.0 · La versión 0.16.0 con el aviso del 0 y la llegada
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: `VERSION` pasa a 0.16.0 y `CHANGELOG.md` suma la entrada de la 0.16.0 con el aviso de «Antes de subir» sobre el 0 (PR #140) y la llegada a P2 con el aviso condicional de P7 (PR #142).
+- Por qué: decisiones de Jefferson del 2026-12-14, el 0 que no ingresa y la llegada de quien dicta.
+- Lo que debe hacer, cómo se probó: `develop` 211a19a tiene el mismo árbol que e63ac8a (`git rev-parse <commit>^{tree}` da a620644 en los dos), donde `npm run build` salió 0 y `npx vitest run` dio 111 archivos, 1488 pruebas aprobadas y 1 todo; la CI de los PR #140 y #142 dio `pruebas` en SUCCESS.
+- Lo que no debe hacer, cómo se probó: este commit no toca código; el control previo del commit revisa que no haya correos ni fechas de ocho cifras.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de la versión.
+- Pendiente y siguiente paso: llevar la 0.16.0 a `main` y a Production después del Back 0.15.0.
 
 ### 2026-12-14 13:44 (Lima) · feat/007-llegada-de-quien-dicta · `origin/develop` 287e556 fusionado en la rama de la llegada
 - Quién: Claude Code (Opus 5.5), sin subagentes.
