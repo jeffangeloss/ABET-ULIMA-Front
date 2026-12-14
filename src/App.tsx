@@ -547,7 +547,25 @@ export function App() {
           </div>
           {usuario && (
             <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
+              {/* Pedido de Jefferson del 2026-12-14: los botones siguen el orden en que se llena el registro. Primero lo del
+                  profesor (subir el export de cada sección, revisar las cargas y ver los logros por SO) y después lo de la
+                  coordinación (seguir el avance, el resumen del curso con su R-18, el histórico y las competencias). La pantalla
+                  de llegada no cambia: P7 para la coordinación y P2 para el profesor (J-46). */}
               <nav aria-label="Menú principal" className="flex flex-wrap items-center gap-1">
+                <button type="button" className={botonDelMenu} aria-current={actual(vista.pantalla, "secciones")} onClick={volver}>
+                  {rotuloDeSecciones(usuario)}
+                </button>
+                <button
+                  type="button"
+                  className={botonDelMenu}
+                  aria-current={actual(vista.pantalla, "cargas")}
+                  onClick={() => ir({ pantalla: "cargas" })}
+                >
+                  Cargas
+                </button>
+                <button type="button" className={botonDelMenu} aria-current={actual(vista.pantalla, "logros")} onClick={verLogros}>
+                  {rotuloDeLogros(usuario)}
+                </button>
                 {usuario.rol === "COORDINADOR" && (
                   <button
                     type="button"
@@ -588,20 +606,6 @@ export function App() {
                     {ROTULO_COMPETENCIAS}
                   </button>
                 )}
-                <button type="button" className={botonDelMenu} aria-current={actual(vista.pantalla, "secciones")} onClick={volver}>
-                  {rotuloDeSecciones(usuario)}
-                </button>
-                <button
-                  type="button"
-                  className={botonDelMenu}
-                  aria-current={actual(vista.pantalla, "cargas")}
-                  onClick={() => ir({ pantalla: "cargas" })}
-                >
-                  Cargas
-                </button>
-                <button type="button" className={botonDelMenu} aria-current={actual(vista.pantalla, "logros")} onClick={verLogros}>
-                  {rotuloDeLogros(usuario)}
-                </button>
               </nav>
               {periodoListo && periodo !== undefined && !conSelector && (
                 <span className="px-1 font-medium text-tinta">Periodo {periodo}</span>

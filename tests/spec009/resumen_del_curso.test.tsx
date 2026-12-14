@@ -25,12 +25,12 @@ describe("US-92 · El menú y P7 llevan a P8 solo para la coordinación", () => 
     const { unmount } = render(<App />);
     const menu = within(await screen.findByRole("navigation", { name: "Menú principal" }));
     expect(menu.getAllByRole("button").map((b) => b.textContent)).toEqual([
-      "Avance del registro del curso",
-      "Resumen del curso",
-      "Histórico por profesor",
       "Secciones del curso",
       "Cargas",
       "Ver los logros por SO del curso",
+      "Avance del registro del curso",
+      "Resumen del curso",
+      "Histórico por profesor",
     ]);
     unmount();
 
