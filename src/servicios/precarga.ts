@@ -246,12 +246,17 @@ export function recursosDelFragmento(hash: string): Recurso[] {
   }
 }
 
-/** La pantalla de llegada de cada rol: P2 para el profesor y P7 para la coordinación. */
+/** J-46 de la spec 007. Destino compartido por la navegación y la precarga. */
+export function pantallaInicial(u: Usuario): "avance" | "secciones" {
+  return u.rol === "COORDINADOR" && u.dicta_en_periodo_vigente !== true ? "avance" : "secciones";
+}
+
 export function recursosDeLlegada(u: Usuario): Recurso[] {
-  return u.rol === "COORDINADOR" ? ["avance"] : ["secciones", "cargas"];
+  return pantallaInicial(u) === "avance" ? ["avance"] : ["secciones", "cargas"];
 }
 
 /** Las otras pantallas de lista del menú. Nunca P8 a P10, que leen la ruta 28. */
 export function recursosDelMenu(u: Usuario): Recurso[] {
-  return u.rol === "COORDINADOR" ? ["secciones", "cargas", "resultados"] : ["resultados"];
+  if (u.rol !== "COORDINADOR") return ["resultados"];
+  return pantallaInicial(u) === "avance" ? ["secciones", "cargas", "resultados"] : ["avance", "resultados"];
 }

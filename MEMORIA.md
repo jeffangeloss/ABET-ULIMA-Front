@@ -12,11 +12,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-11
-- **Rama de trabajo**: `docs/0142-produccion`, desde `develop` 6afcba8 (los cuadros de texto, PR #134)
+- **Fecha**: 2026-12-14
+- **Rama de trabajo**: `feat/007-llegada-de-quien-dicta`, desde `develop` efc54fe
 - **Versión publicada**: 0.14.2, con el tag `v0.14.2` en `main` (cc044f4, PR #135) y en Production desde el 2026-12-11 16:55, con la 0.14.1 (8001130, PR #133), que no llegó a Production por separado; antes la 0.14.0 (73d4ec5, PR #129). El Back está en 0.13.0 (46530be, PR #142), en Production desde las 15:41.
-- **Último cambio**: la 0.14.2 en Production, con la 0.14.1 (entrada del 2026-12-11 16:56). Antes: los cuadros de causa y acción de P4 y P12 abren del tamaño de su tope, y la versión 0.14.2 (entrada del 2026-12-11 16:40). Antes: las pestañas de P4 y P12 con su estado en una insignia de color, «Falta escribir…» en P4 y la versión 0.14.1 (entrada del 2026-12-11 16:27). Antes: el PR #131 en `develop` (1b5cc89, 16:26) y los gráficos de P8, P9 y P10 sin la barra de lado que no desplazaba nada (entrada del 2026-12-11 16:21). Antes: la spec 023 en Production (entrada del 2026-12-11 16:11). Antes: la versión 0.14.0 con la spec 023 (entrada del 2026-12-11 14:14). Antes: el PR #110 de la spec 023 en `develop` (3fa6eff) y el humo de la 023 entra a P3 con el ayudante `abrirSubirExport` de `e2e/comun.ts` (entrada del 2026-12-11 14:09). Antes: `origin/develop` c2889dd fusionado en la rama de la 023 (entrada del 2026-12-11 14:03). Antes: la guía del profesor de Ambiental dice «puede dejar fuera», como la línea de P3 (entrada del 2026-12-11 13:06). Antes: `origin/develop` ca6bb9e fusionado en la rama de la 023 (entrada de las 12:31) y el humo T464 de la celda de PI vacía, que pasa contra la API local de la 023 (entrada de las 12:22), y la revisión de OpenCode del Front de la 023 (T433) con sus dos arreglos de documentación (entrada de las 11:54).
-- **En curso**: nada en el Front.
+- **Último cambio**: la llegada a P2 de quien dicta y el aviso condicional de P7 (entrada del 2026-12-14 10:43). Antes: la 0.14.2 en Production, con la 0.14.1 (entrada del 2026-12-11 16:56). Antes: los cuadros de causa y acción de P4 y P12 abren del tamaño de su tope, y la versión 0.14.2 (entrada del 2026-12-11 16:40). Antes: las pestañas de P4 y P12 con su estado en una insignia de color, «Falta escribir…» en P4 y la versión 0.14.1 (entrada del 2026-12-11 16:27). Antes: el PR #131 en `develop` (1b5cc89, 16:26) y los gráficos de P8, P9 y P10 sin la barra de lado que no desplazaba nada (entrada del 2026-12-11 16:21). Antes: la spec 023 en Production (entrada del 2026-12-11 16:11). Antes: la versión 0.14.0 con la spec 023 (entrada del 2026-12-11 14:14). Antes: el PR #110 de la spec 023 en `develop` (3fa6eff) y el humo de la 023 entra a P3 con el ayudante `abrirSubirExport` de `e2e/comun.ts` (entrada del 2026-12-11 14:09). Antes: `origin/develop` c2889dd fusionado en la rama de la 023 (entrada del 2026-12-11 14:03). Antes: la guía del profesor de Ambiental dice «puede dejar fuera», como la línea de P3 (entrada del 2026-12-11 13:06). Antes: `origin/develop` ca6bb9e fusionado en la rama de la 023 (entrada de las 12:31) y el humo T464 de la celda de PI vacía, que pasa contra la API local de la 023 (entrada de las 12:22), y la revisión de OpenCode del Front de la 023 (T433) con sus dos arreglos de documentación (entrada de las 11:54).
+- **En curso**: el PR de `feat/007-llegada-de-quien-dicta` a `develop`, después de que la 0.15.0 llegue a Production, y antes del PR del Back con `dicta_en_periodo_vigente` y `r17.provisional`.
 - **Siguiente paso**: el siguiente pedido de Jefferson. Queda anotada la barra de arriba abajo de la barra al 100 % de P8 y P10 entre 1253 y 1483 px.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.13.0, con el tag `v0.13.0` en `main`, 46530be, PR #142).
@@ -36,6 +36,18 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-14 10:43 (Lima) · feat/007-llegada-de-quien-dicta · Llegada a P2 y aviso condicional en P7
+- Quién: Codex, agente Llegada.
+- Qué cambió: `App.tsx` y `precarga.ts` comparten el destino. P2 recibe al profesor y a la coordinación que dicta en el periodo vigente. P7 muestra el aviso por curso con `r17.listo` y `r17.provisional` verdaderos. El contrato documenta ambos campos aditivos.
+- Por qué: J-46 de la spec 007 y FR-012 de la spec 012, por pedido de Jefferson del 2026-12-14.
+- Lo que debe hacer, cómo se probó: `npm run build` pasa y `npm test` da 1483 aprobadas y 1 pendiente. Vitest cubre el ingreso como profesor, coordinación de curso docente y coordinación de carrera y curso docente, así como el aviso con un R-17 provisional listo.
+- Lo que no debe hacer, cómo se probó: Vitest comprueba que la cuenta que solo coordina llega a P7 y que un curso con R-17 definitivos y pendientes ofrece la descarga de los listos sin el aviso de provisionales.
+- Correcciones: las respuestas simuladas de las specs 019 y 020 incluyen la marca provisional en los casos que esperan el aviso.
+- Cómo se reporta: informe del agente Llegada en el tablero.
+- Pendiente y siguiente paso: coordinar la incorporación del contrato a `develop` del Front para que lo lea el CI del Back.
+- Delegación: Codex (codex-3, gpt-6.2-sol, esfuerzo medio) escribió el cambio. OpenCode (opencode-2, deepseek-v4.1-flash, solo lectura) encontró cuatro defectos: el aviso se calculaba con el grupo filtrado, la ruta 27 no traía la asignación docente, un `provisional` ausente ocultaba el aviso y había documentos desfasados. Codex (codex-5) los arregló con siete pruebas de regresión, y OpenCode (opencode-4) aprobó el Front con `npm test` (1490 aprobadas y 1 pendiente) y `npm run build`. Claude Code, como líder, repartió el trabajo y leyó los informes.
+- Revisión de Llegada: el aviso considera todos los R-17 listos del curso y conserva la compatibilidad si falta `provisional`. Si falla la lectura de sesión tras activar, P11 conserva la asignación docente de la ruta 27. Pasan `npm test` (1490 aprobadas, 1 pendiente) y `npm run build`.
 
 ### 2026-12-11 16:56 (Lima) · docs/0142-produccion · La 0.14.2 en Production, con la 0.14.1
 - Quién: Claude Code (Opus 5.5), sin subagentes.

@@ -45,7 +45,7 @@ const avanceConR17 = {
   ...avanceAmbiental,
   secciones: avanceAmbiental.secciones.map((s) => ({
     ...s,
-    r17: s.etapa === "PUBLICADA" ? { listo: true, motivo: null } : { listo: false, motivo: "SIN_CARGA_PUBLICADA" as const },
+    r17: s.etapa === "PUBLICADA" ? { listo: true, motivo: null, provisional: true } : { listo: false, motivo: "SIN_CARGA_PUBLICADA" as const },
   })),
 };
 

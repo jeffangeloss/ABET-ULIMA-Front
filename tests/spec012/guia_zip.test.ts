@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 import contrato from "../../docs/03-api/contrato.md?raw";
+import contratosVivos from "../../docs/specs/api-contracts.md?raw";
+import frontend from "../../docs/01-arquitectura/frontend.md?raw";
+import adr from "../../docs/00-vision/adr/ADR-012-zip-de-los-r17-se-arma-en-el-back.md?raw";
 import { citasDeLaGuia, cotejar, piezasDeFuentes, seccion } from "../spec008/cotejo_guia";
+
+it.each([
+  ["contrato", contrato, /^\| 17 \|.*Suma a cada sección.*$/m],
+  ["contratos vivos", contratosVivos, /^\| GET \| `\/api\/avance\?[^\n]+$/m],
+  ["arquitectura", frontend, /^- `servicios\/tipos\.ts` suma el objeto `r17`.*$/m],
+  ["ADR-012", adr, /^La ruta 17 suma a cada sección el objeto `r17`.*$/m],
+] as const)("%s documenta los tres campos de r17 en la ruta 17", (_nombre, documento, linea) => {
+  expect(documento.match(linea)?.[0]).toMatch(/`listo`.*`motivo`.*`provisional`/);
+});
 
 // T040 de la spec 012 del Back (FR-013). La guía de la coordinación explica la descarga del .zip de los R-17 desde P7,
 // la subida en el Portafolio de Medición y el borrado del provisional, sin enlaces de Blackboard (D-63 sigue abierta).
