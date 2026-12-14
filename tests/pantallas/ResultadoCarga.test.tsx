@@ -129,12 +129,12 @@ describe("P4 Resultado de la carga", () => {
     expect(celdas).toEqual([
       "3",
       "5.2",
-      "Fila 3, PI 5.2, nivel fuera de la escala 1 a 4. La fila completa queda fuera, también de 5.1 y 5.3.",
+      "Fila 3, PI 5.2, valor que no es un nivel de 1 a 4. La fila completa queda fuera, también de 5.1 y 5.3.",
     ]);
     expect(await screen.findByRole("link", { name: "Descargar R-17" })).toHaveAttribute("href", "/api/cargas/7/r17.xlsx");
     // Cambio del 2026-11-23 (FR-012 de la spec 008, US-77). Una carga PUBLICADA con rechazos de fila dice qué corregir,
     // y la que no tiene rechazos ni avisos sigue sin consejo, como pedía «Una carga publicada no muestra «Qué corregir»».
-    expect(screen.getByText(`Qué corregir. ${QUE_CORREGIR_FILA.get("NIVEL_FUERA_DE_ESCALA")}`)).toBeInTheDocument();
+    expect(screen.getByText(`Qué corregir. ${QUE_CORREGIR_FILA.get("NIVEL_NO_NUMERICO")}`)).toBeInTheDocument();
   });
 
   it("una carga publicada sin rechazos ni avisos no muestra «Qué corregir»", () => {
@@ -163,7 +163,7 @@ describe("P4 Resultado de la carga", () => {
   it("la constancia trae archivo sin ruta, hoja, huella, reglas PROVISIONAL, correo y horas de Lima", () => {
     montar(constanciaConError);
     const constancia = screen.getByRole("region", { name: "Constancia" });
-    expect(constancia).toHaveTextContent("export_inventado_410_con_error.xlsx");
+    expect(constancia).toHaveTextContent("export_inventado_410_sin_nivel.xlsx");
     expect(constancia).toHaveTextContent("gc_SINTETICO_20262_450002_410_f");
     expect(constancia).toHaveTextContent(SHA);
     expect(constancia).toHaveTextContent("R-2026-BORRADOR (provisional)");

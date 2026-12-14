@@ -50,9 +50,9 @@ export const seccion701Publicada: Seccion = {
 export const docePorFila: Rechazo[] = Array.from({ length: 12 }, (_, i) => ({
   fila: i + 3,
   pi: "6.1",
-  motivo: "NIVEL_FUERA_DE_ESCALA",
+  motivo: "NIVEL_NO_NUMERICO",
   efecto: "RECHAZA_FILA",
-  mensaje: `Fila ${i + 3}, PI 6.1, nivel fuera de la escala 1 a 4. La fila completa queda fuera.`,
+  mensaje: `Fila ${i + 3}, PI 6.1, valor que no es un nivel de 1 a 4. La fila completa queda fuera.`,
 }));
 
 /** La carga 31 de la 701 en P4, PUBLICADA con los 12 rechazos de fila. */
@@ -126,7 +126,7 @@ export const indicadores31: IndicadoresCarga = {
   parametros_pendientes: ["CORTE_ROJO"],
   meta_pct: 80.0,
   corte_rojo_pct: null,
-  // Spec 015. Los 12 rechazos por NIVEL_FUERA_DE_ESCALA son 12 alumnos que faltan, y ninguno es por el código (J-95).
+  // Spec 015. Los 12 rechazos por NIVEL_NO_NUMERICO (NIVEL_FUERA_DE_ESCALA hasta el 2026-12-13) son 12 alumnos que faltan, y ninguno es por el código (J-95).
   alumnos_rechazados_por_nota: 12,
   filas_rechazadas_por_codigo: 0,
   indicadores: [

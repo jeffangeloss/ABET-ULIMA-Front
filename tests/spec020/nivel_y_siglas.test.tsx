@@ -33,16 +33,27 @@ describe("US-224 · El valor de 1 a 4 se llama nivel en P3 y en la Constancia", 
     const lineas = abrirP3(["5.1", "5.2", "5.3"]).map((l) => l.textContent);
     expect(lineas).toContain("La columna es de tipo puntos, con 4 puntos, y cada estudiante lleva un nivel entero de 1 a 4.");
     expect(lineas).toContain(
-      "Cada estudiante lleva un nivel de 1 a 4 en cada PI. No escriba 0. Una celda vacía, un 0 o un nivel fuera de 1 a 4 puede dejar fuera la fila completa de ese estudiante.",
+      "Cada estudiante lleva un nivel de 1 a 4 en cada PI. Una celda vacía puede dejar fuera la fila completa de ese estudiante. Un 0 o un nivel fuera de 1 a 4 rechaza el archivo completo.",
     );
     expect(lineas).toContain(NOMBRE_DE_LA_COLUMNA);
     expect(lineas.join(" ")).not.toMatch(/nota entera|no tiene nota|una nota fuera/);
   });
 
+  // Cambio del 2026-12-14 (nivel fuera de escala, decisión de Jefferson). Un nivel fuera de 1 a 4 ya no deja publicar la
+  // carga, así que el consejo se comprueba en la carga 31 RECHAZADA con sus 12 filas fuera de escala. Hasta el
+  // 2026-12-13 se comprobaba en la carga 31 PUBLICADA, que ahora trae rechazos NIVEL_NO_NUMERICO.
   it("El consejo de las filas con un nivel fuera de 1 a 4 dice «nivel»", async () => {
-    montarP4(constancia31, indicadores31);
-    await comoVa();
-    const consejo = screen.getByText(/^Qué corregir\. /, { selector: "p" });
+    const rechazada: typeof constancia31 = {
+      ...constancia31,
+      estado: "RECHAZADA",
+      rechazos: constancia31.rechazos.map((r) => ({
+        ...r,
+        motivo: "NIVEL_FUERA_DE_ESCALA",
+        mensaje: r.mensaje.replace("valor que no es un nivel de 1 a 4", "nivel fuera de la escala 1 a 4"),
+      })),
+    };
+    montarP4(rechazada, indicadores31);
+    const consejo = await screen.findByText(/^Qué corregir\. /, { selector: "p" });
     expect(consejo.textContent).toBe(
       "Qué corregir. Algunas filas traen un nivel fuera de 1 a 4. Si registró la nota sobre 20, conviértala al nivel de 1 a 4 de la rúbrica del curso.",
     );

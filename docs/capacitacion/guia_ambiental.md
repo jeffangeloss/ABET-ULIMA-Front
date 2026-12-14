@@ -19,7 +19,7 @@ Todos los ejemplos usan datos inventados. El correo docente.ambiental@example.in
 
    > PI 4.1. La columna declara 100 puntos y sus niveles están entre 1 y 4. Se cargó igual.
 
-5. Cada estudiante lleva un nivel de 1 a 4 en cada PI, sin celdas vacías y nunca con 0. Una celda vacía, un 0 o un nivel fuera de 1 a 4 puede dejar fuera la fila completa del estudiante, también de los otros PI. Una nota mayor que 4, como las de una escala de 20 o de 100, se rechaza en su fila. El sistema acepta `3,00`, `3.00` y `4.0` porque representan niveles enteros de la escala.
+5. Cada estudiante lleva un nivel de 1 a 4 en cada PI, sin celdas vacías y nunca con 0. Una celda vacía puede dejar fuera la fila completa del estudiante, también de los otros PI. Un 0 o un nivel fuera de 1 a 4, como una nota de una escala de 20 o de 100, rechaza el archivo completo y la carga no se publica. El sistema acepta `3,00`, `3.00` y `4.0` porque representan niveles enteros de la escala.
 6. La columna Username (Nombre de usuario si Blackboard está en español) se conserva sin cambios. Cada código debe tener exactamente 8 cifras, como 99000001. Un código inválido, por ejemplo el de una cuenta de vista previa, deja fuera solo esa fila. Si Username trae correos u otros valores inválidos en todas sus filas, se rechazan todas y la carga queda «Rechazada». El sistema solo recurre a Student ID (`ID de estudiante`) cuando falta Username. Este es un ejemplo del mensaje de rechazo por fila.
 
    > Fila 3, el código de estudiante no tiene 8 cifras. La fila completa queda fuera.
@@ -74,7 +74,7 @@ Si el sistema no identifica la sección por el nombre del CSV, muestra una pregu
 
 ### 3.3 Leer el resultado
 
-El sistema abre «Resultado de la carga». La línea «Estado de la carga: Publicada» confirma que la medición quedó registrada. Si una fila se rechaza, la tabla «Rechazos» dice la fila, el PI y el motivo. Un 0 o un nivel fuera de la escala de 1 a 4 deja fuera la fila completa, también de los otros PI.
+El sistema abre «Resultado de la carga». La línea «Estado de la carga: Publicada» confirma que la medición quedó registrada. Si una fila se rechaza, la tabla «Rechazos» dice la fila, el PI y el motivo. Una celda vacía deja fuera la fila completa, también de los otros PI. Si el archivo trae un 0 o un nivel fuera de 1 a 4, la carga no se publica y «Rechazos» dice la fila y el PI de cada uno.
 
 Si la carga queda rechazada, se corrige el archivo en Blackboard y se sube un export nuevo. Si la carga se publica y hay filas que corregir, se usa «Reemplazar carga» en «Cargas». Si se sube un archivo nuevo por la vía de una carga normal, el sistema pregunta, por ejemplo, «La sección 410 ya tiene una carga publicada. ¿Desea reemplazarla?». Se pulsa «Sí, reemplazarla» para continuar o «No» para cancelar. Si el reemplazo queda rechazado, la carga anterior sigue publicada.
 
