@@ -13,10 +13,10 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-14
-- **Rama de trabajo**: `chore/version-0.16.0`, desde `develop` 211a19a (PR #140 y #142)
+- **Rama de trabajo**: `fix/p4-sin-ayuda-del-tope`, desde `develop` d725ee8 (PR #143, la 0.16.0)
 - **Versión publicada**: 0.15.0, con el tag `v0.15.0` en `main` (35d08b3, PR #139) y en Production desde el 2026-12-14 13:39
-- **Último cambio**: la versión 0.16.0 con el aviso del 0, la llegada a P2 de quien dicta y el aviso condicional de P7 (entrada del 2026-12-14 13:52). Antes: el PR #142 en `develop` (211a19a, 13:47) y el PR #140 (287e556, 13:44). Antes: `origin/develop` 287e556 (PR #140) fusionado en esta rama (entrada del 2026-12-14 13:44). Antes: la llegada a P2 de quien dicta y el aviso condicional de P7 (entrada del 2026-12-14 10:43).
-- **En curso**: el PR de la 0.16.0 a `develop` y después a `main`, que se publica en Production después del Back 0.15.0 (PR #157 del 0 y #158 de la llegada), porque la línea nueva de «Antes de subir» solo es cierta con la regla del 0 en el Back.
+- **Último cambio**: P4 sin la línea de ayuda del tope de caracteres, por pedido de Jefferson (entrada del 2026-12-14 14:17). Antes: la versión 0.16.0 con el aviso del 0, la llegada a P2 de quien dicta y el aviso condicional de P7 (entrada del 2026-12-14 13:52).
+- **En curso**: el PR de `fix/p4-sin-ayuda-del-tope` a `develop`, que entra en la 0.16.0 si la sesión que coordina el día la lleva a `main` después. La 0.16.0 va a `main` y a Production después del Back 0.15.0 (PR #157, #155 y #158).
 - **Siguiente paso**: fusionar la 0.16.0 en `develop` y llevarla a `main` cuando el Back 0.15.0 esté en Production. Queda anotada la barra de arriba abajo de la barra al 100 % de P8 y P10 entre 1253 y 1483 px.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.14.0, con el tag `v0.14.0` en `main`, c4446c8, PR #153, en Production desde el 2026-12-14 13:39).
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-14 14:17 (Lima) · fix/p4-sin-ayuda-del-tope · P4 sin la línea de ayuda del tope de caracteres
+- Quién: Claude Code (Opus 5.5), sin subagentes, con `ui-con-nombre` y `ui-ux-pro-max` (dominio `ux`; la consulta del contador no dio resultado en la base y la de formularios dio filas que no tratan el caso, así que la decisión sigue la regla del MASTER.md de poner la ayuda junto al campo).
+- Qué cambió: `AnalisisPorIndicador.tsx` deja de mostrar, con un tope menor de 800, la línea «Con {n} indicadores, el R-17 admite hasta {tope} caracteres por campo. Cada salto de línea ocupa un renglón.», y `mejora.ts` pierde `ayudaDelTope`. El contador de cada campo («0 de 561 caracteres») y el bloqueo del guardado por encima del tope no cambian. `tests/spec005/cabida.test.tsx`, el MASTER.md (fila «Línea de ayuda del tope», retirada), `docs/01-arquitectura/frontend.md`, la guía de Ambiental y el CHANGELOG (en la 0.16.0) lo dicen.
+- Por qué: pedido de Jefferson del 2026-12-14: «quitar esto "Con 6 indicadores, el R-17 admite hasta 561 caracteres por campo. Cada salto de línea ocupa un renglón."».
+- Lo que debe hacer, cómo se probó: `npx vitest run tests/spec005/cabida.test.tsx` da 6 aprobadas, con «0 de 561 caracteres» bajo los 12 campos de una carga de 6 PI. `npm run build` termina sin errores y `npx vitest run` da 111 archivos y 1488 pruebas aprobadas (1 pendiente, la de siempre).
+- Lo que no debe hacer, cómo se probó: con 6 PI y tope 561, ningún texto de la pantalla dice «el R-17 admite hasta» ni «ocupa un renglón». Con el código anterior (sin este cambio en `src/`) esa prueba falla, «1 failed | 5 passed».
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, el CHANGELOG de la 0.16.0 y el PR a `develop`.
+- Pendiente y siguiente paso: fusionar el PR cuando pase la CI y avisar a la sesión que coordina el día para que la 0.16.0 lo lleve.
 
 ### 2026-12-14 13:52 (Lima) · chore/version-0.16.0 · La versión 0.16.0 con el aviso del 0 y la llegada
 - Quién: Claude Code (Opus 5.5), sin subagentes.

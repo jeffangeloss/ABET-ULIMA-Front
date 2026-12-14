@@ -1,5 +1,7 @@
 // Tope por campo de P4 según los PI de la carga (contrato, sección 13.3, cambio del 2026-12-08). Con 6 PI el R-17 solo
-// admite 561 caracteres por campo, y la pantalla lo dice antes de guardar en vez de enterarse con un rechazo.
+// admite 561 caracteres por campo, y el contador de cada campo lo dice antes de guardar en vez de enterarse con un rechazo.
+// Pedido de Jefferson del 2026-12-14: se quita la línea de ayuda «Con 6 indicadores, el R-17 admite hasta 561 caracteres
+// por campo. Cada salto de línea ocupa un renglón.», que salía sobre los bloques con un tope menor de 800.
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -11,7 +13,6 @@ import { borradorDe, indicadoresConPi, mejoraVacia } from "../respuestas_mejora"
 
 const SEIS = indicadoresConPi(["4.1", "4.2", "4.3", "5.1", "5.2", "5.3"]);
 const CUATRO = indicadoresConPi(["5.1", "5.2", "5.3", "5.4"]);
-const AYUDA6 = "Con 6 indicadores, el R-17 admite hasta 561 caracteres por campo. Cada salto de línea ocupa un renglón.";
 
 function montar(indicadores: IndicadoresCarga, mejora: Mejora, rutas: Parameters<typeof simularApi>[0] = {}) {
   const id = indicadores.carga_id;
@@ -28,11 +29,12 @@ const analisis = () => screen.findByRole("region", { name: "Análisis por indica
 const primerCampo = (region: HTMLElement) => within(region).getAllByRole("textbox")[0];
 
 describe("Tope por campo de P4 según el R-17", () => {
-  it("con 6 PI muestra «de 561 caracteres» y la línea de ayuda sobre los renglones", async () => {
+  it("con 6 PI muestra «de 561 caracteres» bajo cada campo y ninguna línea de ayuda sobre el tope", async () => {
     montar(SEIS, { ...mejoraVacia, tope_por_campo: 561 });
     const region = await analisis();
     expect(within(region).getAllByText("0 de 561 caracteres")).toHaveLength(12);
-    expect(within(region).getByText(AYUDA6)).toBeInTheDocument();
+    expect(screen.queryByText(/el R-17 admite hasta/)).toBeNull();
+    expect(screen.queryByText(/ocupa un renglón/)).toBeNull();
     expect(within(region).queryByText(/de 800 caracteres/)).toBeNull();
   });
 
