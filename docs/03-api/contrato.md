@@ -1734,6 +1734,8 @@ Reglas y por qué existen.
 
 > **Contrato del 2026-12-10 (spec 022 del Back, propuesta pendiente de la aprobación de Jefferson).** Esta sección traslada las rutas 29, 30 y 31 de la spec 022 del Back (`specs/022-r18-oficial/`, US-260 a US-267 y US-279 a US-287, con BR-R18-16 a BR-R18-36 y BR-ACCESO-27 y BR-ACCESO-28 propuestas) y los cambios de la ruta 22 antes de su código, con la sección 22 de su `plan.md` como texto de origen. Los ejemplos usan solo datos inventados (cursos 999001 y 999002).
 
+**Enmienda del 2026-12-14 (J-170 y J-172).** La coordinación declara el análisis del curso con cualquier número de secciones. La ruta 29 conserva `una_seccion` como dato y la ruta 22 exige una declaración vigente del curso.
+
 ### 22.1 Resumen
 
 | Ruta | Método y camino | Quién | Respuesta correcta |
@@ -1793,10 +1795,10 @@ Errores en orden. 401, 403 con `SOLO_COORDINACION` al profesor sin llamar a `sec
 | `indicadores` | Solo los PI con calificados en el curso, con el tipo de AD-344. Sin plan de acción (AD-352) |
 | `indicadores[].secciones` | Lo declarado en la declaración vigente del R-17 de cada sección, con sus categorías, para la ayuda (J-173, enmendada el 2026-12-11 en las filas siguientes) |
 | `categorias` | El catálogo de la ruta 14. El Front lo tolera ausente, y entonces P12 no muestra casillas de categoría |
-| `borrador` | Nulo sin borrador o en un curso de una sección. Cada indicador trae su `tipo`, el que guardó la ruta 30 (FR-146), igual que el borrador del 409 de versión. Cada indicador suma `categorias_causa` y `categorias_accion`, arreglos de códigos nunca nulos, sin repetir y en el orden del catálogo, como en la ruta 14 (sección 20.3), vacíos si el guardado no los trajo (enmienda del 2026-12-11) |
-| `declaracion` | Nula sin declaración. En un curso de una sección es la declaración vigente del R-17, con las categorías que el profesor clasificó en esa sección. Cada indicador suma `categorias_causa` y `categorias_accion` (enmienda del 2026-12-11), vacías en toda declaración anterior a la migración que las crea. Nunca trae nombre ni correo |
+| `borrador` | Nulo sin borrador. Cada indicador trae su `tipo`, el que guardó la ruta 30 (FR-146), igual que el borrador del 409 de versión. Cada indicador suma `categorias_causa` y `categorias_accion`, arreglos de códigos nunca nulos, sin repetir y en el orden del catálogo, como en la ruta 14 (sección 20.3), vacíos si el guardado no los trajo (enmienda del 2026-12-11) |
+| `declaracion` | Nula sin declaración. Cada indicador suma `categorias_causa` y `categorias_accion` (enmienda del 2026-12-11), vacías en toda declaración anterior a la migración que las crea. Nunca trae nombre ni correo |
 | `desactualizada` | Resultado de la función de vigencia de AD-341, falso sin declaración. Las categorías no entran en la foto ni en la vigencia (BR-R18-21 no cambia) |
-| `puede_editar` | Verdadero solo con `puede_analizar_curso()` (AD-343), con varias secciones, con `listo` verdadero y sin bloqueo |
+| `puede_editar` | Verdadero solo con `puede_analizar_curso()` (AD-343), con `listo` verdadero y sin bloqueo |
 
 ### 22.3 `PUT /api/r18/borrador`
 
@@ -1809,12 +1811,11 @@ Errores en orden.
 3. 422 de la consulta.
 4. 403 «El curso no está a su cargo.». La transacción que escribe lo repite, así que una cuenta que pierde la coordinación del curso mientras llega el cuerpo recibe el mismo 403 y no se guarda nada (enmienda del 2026-12-11).
 5. 422 del cuerpo, «El cuerpo trae claves que esta ruta no admite.» (`mejora.py:61`), también ante `carga_id`, «La petición no tiene la forma esperada.» (también cuando `categorias_causa` o `categorias_accion` está presente y no es un arreglo de textos, con el valor nulo incluido), «Cada indicador va una sola vez en el cuerpo.» (`:62`), «La categoría no pertenece al catálogo.» (un código que no es uno de los cuatro, con las mayúsculas exactas) y «Cada categoría va una sola vez en cada lista.» (una lista que repite un código, lo que incluye toda lista de más de cuatro elementos), en ese orden y con los mismos mensajes de la ruta 15 (sección 20.4; enmienda del 2026-12-11).
-6. 409 «El curso tiene una sola sección y toma el análisis del R-17 de esa sección.».
-7. 409 «Faltan R-17 del curso en el periodo (completos {n} de {m}). El R-18 se arma cuando todos están completos.», con las cifras de ese curso. En los `.feature` aparece con «completos 2 de 3», «0 de 3», «0 de 1» y «1 de 2».
-8. 409 «Las secciones del curso usan reglas distintas de meta o de nivel esperado. El R-18 espera a que todas usen las mismas.».
-9. 409 «El curso tiene cargas de más de una carrera en el periodo, y el sistema no las mezcla en un R-18.».
-10. 422 del contenido, «El indicador 3.1 no pertenece a este curso.», «El indicador 2.1 no lleva registro porque su semáforo no tiene dato.», «El tipo de registro de cada indicador lo fija su semáforo.» (`:71`) y los textos de tope, de caracteres de control y de códigos (`:72-75`).
-11. 409 de versión, «Otra pestaña guardó un texto más reciente.» (`:64`), con el borrador vigente.
+6. 409 «Faltan R-17 del curso en el periodo (completos {n} de {m}). El R-18 se arma cuando todos están completos.», con las cifras de ese curso. En los `.feature` aparece con «completos 2 de 3», «0 de 3», «0 de 1» y «1 de 2».
+7. 409 «Las secciones del curso usan reglas distintas de meta o de nivel esperado. El R-18 espera a que todas usen las mismas.».
+8. 409 «El curso tiene cargas de más de una carrera en el periodo, y el sistema no las mezcla en un R-18.».
+9. 422 del contenido, «El indicador 3.1 no pertenece a este curso.», «El indicador 2.1 no lleva registro porque su semáforo no tiene dato.», «El tipo de registro de cada indicador lo fija su semáforo.» (`:71`) y los textos de tope, de caracteres de control y de códigos (`:72-75`).
+10. 409 de versión, «Otra pestaña guardó un texto más reciente.» (`:64`), con el borrador vigente.
 
 Cada indicador admite las claves opcionales `categorias_causa` y `categorias_accion`, y una clave ausente deja la lista vacía. La ruta las valida, las ordena en el orden del catálogo y las guarda con el texto bajo la misma versión, con las funciones de la ruta 15, y el 409 de versión devuelve el borrador con sus categorías. Un borrador admite una sola lista llena y texto sin categoría (J-117). Un cliente que no encuentra la clave `categorias` en la ruta 29 no envía ninguna de las dos claves, ni siquiera como arreglos vacíos, porque un Back anterior las rechaza con 422 «El cuerpo trae claves que esta ruta no admite.». La respuesta 200 no cambia.
 
@@ -1828,9 +1829,9 @@ Cuerpo `{"version": 3}`. Los errores siguen el orden de 22.3 con cinco cambios. 
 
 Errores en orden. 401, 403, 422 del periodo, 422 de la asignatura, 409 «Ninguna sección del curso está a su cargo en el periodo.», 409 de varias carreras, 409 de reglas distintas, 409 de R-17 pendientes, 409 «Falta declarar el análisis del curso. Declárelo en la página del R-18 antes de descargar.» y 409 «El análisis del curso quedó desactualizado. Declárelo de nuevo antes de descargar el R-18.». Un curso de más de 44 secciones responde 422 «El curso tiene 45 secciones y el R-18 admite hasta 44.», y uno de más de seis PI 422 «El curso mide 7 PI y el R-18 admite hasta 6.».
 
-Las hojas «I_y_II» y «III_y_IV» no cambian, porque la plantilla de la coordinación no trae celdas de categoría, igual que el R-17. «Resumen por categorías» suma, en cada bloque de PI de un curso de varias secciones, las filas del análisis del curso después de las de las secciones, con «Curso» en la columna Sección, su tipo, su campo, sus categorías y su texto (enmienda del 2026-12-11). La tabla de conteo sigue contando solo lo que declaró cada sección (BR-R18-12), porque el análisis del curso sintetiza esas mismas secciones y sumarlo las contaría dos veces. En un curso de una sección no hay filas «Curso», porque su análisis es el R-17 de esa sección, que ya está listado.
+La cabecera de «I_y_II» identifica a la cuenta que declara el análisis del curso y el día de esa declaración. Los cuadros A y B de «III_y_IV» llevan la causa y la acción del análisis del curso. «Resumen por categorías» suma, en cada bloque de PI, las filas del análisis del curso después de las de las secciones, con «Curso» en la columna Sección, su tipo, su campo, sus categorías y su texto (enmienda del 2026-12-11). La tabla de conteo sigue contando solo lo que declaró cada sección (BR-R18-12), porque el análisis del curso sintetiza esas mismas secciones y sumarlo las contaría dos veces.
 
-El 200 trae `R018_{codigo}_{periodo}.xlsx` o `R018_{codigo}_{periodo}_PROVISIONAL.xlsx`, con `Cache-Control: no-store` y `X-Content-Type-Options: nosniff`. La línea `evento=descarga_r18` suma `analisis=curso` o `analisis=seccion` y conserva las claves de BR-R18-01.
+El 200 trae `R018_{codigo}_{periodo}.xlsx` o `R018_{codigo}_{periodo}_PROVISIONAL.xlsx`, con `Cache-Control: no-store` y `X-Content-Type-Options: nosniff`. La línea `evento=descarga_r18` suma `analisis=curso` y conserva las claves de BR-R18-01.
 
 ### 22.6 Lo que esta sección no cubre
 

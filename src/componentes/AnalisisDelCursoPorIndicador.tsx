@@ -288,26 +288,15 @@ function Conteos({ indicador, catalogo }: { indicador: IndicadorDelCursoR18; cat
   );
 }
 
-/** El PI de un curso de una sección: lo que declaró el profesor, en lectura, sin la ayuda por sección ni los conteos que lo repetirían. */
-function LecturaDelPi({ indicador, catalogo }: { indicador: IndicadorDelCursoR18; catalogo: readonly Categoria[] }) {
-  const declarado = indicador.secciones[0];
-  return (
-    <>
-      <InicioDelPi indicador={indicador} />
-      {declarado && <Declarado s={declarado} rotulos={ROTULOS[declarado.tipo]} catalogo={catalogo} />}
-    </>
-  );
-}
-
 // --- El análisis ---------------------------------------------------------------------------------------------------------------------
 
 export function AnalisisDelCursoPorIndicador(props: PropsAnalisisDelCursoPorIndicador) {
   const { curso } = props;
   if (conCalificados(curso).length === 0) return null;
-  return curso.puede_editar && !curso.una_seccion ? <Edicion {...props} /> : <Lectura curso={curso} />;
+  return curso.puede_editar ? <Edicion {...props} /> : <Lectura curso={curso} />;
 }
 
-/** Un curso de una sección, o una cuenta sin permiso de escritura: pestañas por PI y lectura, sin campos ni botones. */
+/** Una cuenta sin permiso de escritura: pestañas por PI y lectura, sin campos ni botones. */
 function Lectura({ curso }: { curso: R18DelCurso }) {
   const base = useId();
   const indicadores = conCalificados(curso);
@@ -319,19 +308,13 @@ function Lectura({ curso }: { curso: R18DelCurso }) {
       <h2 id={`${base}-titulo`} className="mb-2 font-titulo text-seccion font-semibold text-tinta">
         {TITULO}
       </h2>
-      {!curso.una_seccion && !curso.puede_editar && <Mensaje tipo="aviso">{MSG_SIN_PERMISO}</Mensaje>}
+      <Mensaje tipo="aviso">{MSG_SIN_PERMISO}</Mensaje>
       {pestañas && <Pestanas base={base} pestanas={indicadores.map(({ pi }) => ({ pi }))} elegida={piElegido} alElegir={setPiElegido} />}
       {indicadores.map((i) => (
         <PanelDelPi key={i.pi} base={base} pi={i.pi} conPestañas={pestañas} elegido={piElegido}>
-          {curso.una_seccion ? (
-            <LecturaDelPi indicador={i} catalogo={catalogo} />
-          ) : (
-            <>
-              <InicioDelPi indicador={i} />
-              <Ayuda indicador={i} catalogo={catalogo} />
-              <Conteos indicador={i} catalogo={catalogo} />
-            </>
-          )}
+          <InicioDelPi indicador={i} />
+          <Ayuda indicador={i} catalogo={catalogo} />
+          <Conteos indicador={i} catalogo={catalogo} />
         </PanelDelPi>
       ))}
     </section>
