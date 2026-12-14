@@ -2,6 +2,14 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.16.0] - 2026-12-14
+
+### Cambiado
+
+- «Antes de subir» avisa que una celda vacía puede dejar fuera la fila completa de ese estudiante, y que un 0 o un nivel fuera de 1 a 4 rechaza el archivo completo, porque el Back 0.15.0 ya no publica una carga con un nivel así (decisión de Jefferson del 2026-12-14). Antes decía que la fila con ese nivel quedaba fuera y el resto se publicaba.
+- Quien dicta en el periodo vigente entra a sus secciones (P2), donde sube el export, también la coordinación que dicta una sección. La cuenta que solo coordina sigue entrando a «Avance del registro» (P7). Con un Back anterior, que no dice si la cuenta dicta, la coordinación sigue entrando a P7.
+- P7 avisa de los R-17 provisionales solo cuando el curso tiene alguno. Con un Back anterior, que no marca el R-17 como provisional, el aviso se muestra como antes.
+
 ## [0.15.0] - 2026-12-14
 
 ### Cambiado
