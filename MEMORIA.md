@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-14
-- **Rama de trabajo**: `fix/p4-sin-ayuda-del-tope`, desde `develop` d725ee8 (PR #143, la 0.16.0)
-- **Versión publicada**: 0.15.0, con el tag `v0.15.0` en `main` (35d08b3, PR #139) y en Production desde el 2026-12-14 13:39
-- **Último cambio**: P4 sin la línea de ayuda del tope de caracteres, por pedido de Jefferson (entrada del 2026-12-14 14:17). Antes: la versión 0.16.0 con el aviso del 0, la llegada a P2 de quien dicta y el aviso condicional de P7 (entrada del 2026-12-14 13:52).
-- **En curso**: el PR de `fix/p4-sin-ayuda-del-tope` a `develop`, que entra en la 0.16.0 si la sesión que coordina el día la lleva a `main` después. La 0.16.0 va a `main` y a Production después del Back 0.15.0 (PR #157, #155 y #158).
-- **Siguiente paso**: fusionar la 0.16.0 en `develop` y llevarla a `main` cuando el Back 0.15.0 esté en Production. Queda anotada la barra de arriba abajo de la barra al 100 % de P8 y P10 entre 1253 y 1483 px.
+- **Rama de trabajo**: `docs/version-016-en-production`, desde `develop` 31447e9
+- **Versión publicada**: 0.16.0, con el tag `v0.16.0` en `main` (15d269d, PR #145) y en Production desde el 2026-12-14 15:41
+- **Último cambio**: registro de la versión 0.16.0 en Production en `MEMORIA.md` (entrada del 2026-12-14 16:05). Antes: P4 sin la línea de ayuda del tope de caracteres, por pedido de Jefferson (entrada del 2026-12-14 14:17). Antes: la versión 0.16.0 con el aviso del 0, la llegada a P2 de quien dicta y el aviso condicional de P7 (entrada del 2026-12-14 13:52).
+- **En curso**: el PR de `docs/version-016-en-production` a `develop`.
+- **Siguiente paso**: queda anotada la barra de arriba abajo de la barra al 100 % de P8 y P10 entre 1253 y 1483 px; la siguiente spec o ajuste lo elige Jefferson.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.14.0, con el tag `v0.14.0` en `main`, c4446c8, PR #153, en Production desde el 2026-12-14 13:39).
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.15.0, con el tag `v0.15.0` en `main`, 770de84, PR #160, en Production desde el 2026-12-14 15:41).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-14 16:05 (Lima) · docs/version-016-en-production · Versión 0.16.0 en Production
+- Quién: Gemini (AGY) (`agy-docs-022`), sin subagentes.
+- Qué cambió: `MEMORIA.md` actualiza «Punto actual» con la versión 0.16.0 publicada en Production desde el 2026-12-14 15:41 (15d269d, PR #145, tag `v0.16.0`), la rama `docs/version-016-en-production` desde `develop` 31447e9 y el Back en la 0.15.0 (770de84, PR #160, tag `v0.15.0`).
+- Por qué: cierre documental de la publicación de la 0.16.0 en Production.
+- Lo que debe hacer, cómo se probó: `bash scripts/preflight.sh` y `git diff --check` pasan sin errores.
+- Lo que no debe hacer, cómo se probó: este cambio no toca código ni pruebas; `preflight.sh` verifica que no haya datos reales, correos ni fechas de ocho cifras.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR a `develop`.
+- Pendiente y siguiente paso: abrir y fusionar el PR de `docs/version-016-en-production` a `develop`.
 
 ### 2026-12-14 14:17 (Lima) · fix/p4-sin-ayuda-del-tope · P4 sin la línea de ayuda del tope de caracteres
 - Quién: Claude Code (Opus 5.5), sin subagentes, con `ui-con-nombre` y `ui-ux-pro-max` (dominio `ux`; la consulta del contador no dio resultado en la base y la de formularios dio filas que no tratan el caso, así que la decisión sigue la regla del MASTER.md de poner la ayuda junto al campo).
