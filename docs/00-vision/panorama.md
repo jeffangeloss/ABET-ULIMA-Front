@@ -53,7 +53,7 @@ flowchart LR
 
 Dos barreras protegen la base. La primera es el programa, que valida antes de escribir. La segunda son las restricciones y los índices únicos parciales de la base, como la restricción `ck_carga_conciliada` (una carga publicada lee tantas filas como trae el archivo) o el índice `uq_carga_publicada_por_seccion` (una sola carga publicada por sección), que detienen un defecto del programa aunque la validación falle.
 
-El R-17 nunca recalcula el archivo. Sus porcentajes salen de la vista `abet.v_r17_por_pi`, que solo ve cargas en estado PUBLICADA. Con el export de prueba que trae un 5 en la columna del PI 5.2 en la fila 3, la carga lee 11 filas, acepta 10 y rechaza 1 con el motivo NIVEL_FUERA_DE_ESCALA. Con esa carga, el R-17 muestra 60,0 % (6 de 10), 60,0 % (6 de 10) y 70,0 % (7 de 10) en los PI 5.1, 5.2 y 5.3, frente a una meta de 80 %, con la franja PROVISIONAL.
+El R-17 nunca recalcula el archivo. Sus porcentajes salen de la vista `abet.v_r17_por_pi`, que solo ve cargas en estado PUBLICADA. Con el export de prueba que trae «Needs Grading» en la columna del PI 5.2 en la fila 3, la carga lee 11 filas, acepta 10 y rechaza 1 con el motivo NIVEL_NO_NUMERICO. Cambio del 2026-12-14 (decisión de Jefferson). Hasta el 2026-12-13 el ejemplo era el export con un 5 en esa celda, que rechazaba solo la fila con NIVEL_FUERA_DE_ESCALA. Desde ese día un 0 o un nivel fuera de 1 a 4 rechaza la carga entera, y una celda vacía o un valor que no es nivel sigue sacando solo la fila. Con esa carga, el R-17 muestra 60,0 % (6 de 10), 60,0 % (6 de 10) y 70,0 % (7 de 10) en los PI 5.1, 5.2 y 5.3, frente a una meta de 80 %, con la franja PROVISIONAL.
 
 ---
 
