@@ -21,7 +21,6 @@ const AVISO_DE_BLOQUEO: Record<BloqueoR18, string> = {
   CURSO_DE_VARIAS_CARRERAS: "El curso tiene cargas de más de una carrera en el periodo, y el sistema no las mezcla en un R-18.",
 };
 
-const NOTA_UNA_SECCION = "Curso de una sección. El R-18 toma el análisis que declaró el profesor en su R-17.";
 const SIN_LISTAS = "Ninguna sección del curso tiene R-17 listo.";
 
 /** La plantilla de la ruta 22 para R-17 pendientes (contrato, sección 22.2), con las cifras de la respuesta y no un ejemplo fijo. */
@@ -32,9 +31,9 @@ function sinBloqueo(c: R18DelCurso): boolean {
   return c.listo && c.bloqueo === null;
 }
 
-/** El botón de la descarga existe solo con el curso listo, sin bloqueo y con la declaración al día o con el curso de una sección completo. */
+/** El botón de la descarga existe solo con el curso listo, sin bloqueo y con la declaración al día. */
 function descargable(c: R18DelCurso): boolean {
-  return sinBloqueo(c) && (c.una_seccion || (c.declaracion !== null && !c.desactualizada));
+  return sinBloqueo(c) && c.declaracion !== null && !c.desactualizada;
 }
 
 type Estado =
@@ -114,7 +113,7 @@ export function AnalisisDelCurso({
   );
 }
 
-/** El conteo, la nota del curso de una sección, la línea de lo declarado, el aviso y la tabla de las secciones que faltan. */
+/** El conteo, la línea de lo declarado, el aviso y la tabla de las secciones que faltan. */
 function EstadoDelCurso({ curso }: { curso: R18DelCurso }) {
   const idConteo = useId();
   const listas = curso.total - curso.faltan;
@@ -125,7 +124,6 @@ function EstadoDelCurso({ curso }: { curso: R18DelCurso }) {
       <p id={idConteo} className="font-semibold text-tinta">
         {listas === 0 ? SIN_LISTAS : conteoR17(listas, curso.total)}
       </p>
-      {curso.una_seccion && curso.listo && <p className="mt-1 text-sm text-tinta">{NOTA_UNA_SECCION}</p>}
       {sinBloqueo(curso) && (
         // Existe vacía desde el primer dibujo del análisis, para que el lector de pantalla oiga la hora de una declaración nueva.
         <p role="status" data-componente="linea-declarada" className="mt-1 min-h-5 text-sm font-medium text-tinta">

@@ -204,11 +204,14 @@ function filasDelCurso(libro: Buffer): string[] {
     .map((ref) => ref.slice(1));
   return [...new Set(filas.map((f) => `${celdas[`C${f}`]?.valor ?? ""} · ${celdas[`D${f}`]?.valor ?? ""}`))].sort();
 }
+const CURSO_999002 = {
+  causa: "La práctica semanal cubre el instrumento de evaluación del curso.",
+  accion: "Mantener la guía común de práctica durante el próximo periodo.",
+};
 const CURSO_999001 = {
   causa: "Las dos secciones dedicaron pocas sesiones a la práctica guiada.",
   accion: "Coordinar una sesión de práctica común antes del informe.",
 };
-const NOTA_UNA_SECCION = "Curso de una sección. El R-18 toma el análisis que declaró el profesor en su R-17.";
 
 test.describe("US-287 · Humo del R-18 oficial de punta a punta", () => {
   test.skip(!HUMO_022, "Corre solo con HUMO_022=1 sobre la API local recién arrancada con la siembra de la 022.");
@@ -351,7 +354,7 @@ test.describe("US-287 · Humo del R-18 oficial de punta a punta", () => {
     });
   });
 
-  test("El curso de una sección descarga el R-18 con lo que declaró la profesora y sin análisis de la coordinación", async ({ browser, baseURL }) => {
+  test("El curso de una sección descarga el R-18 con el análisis que declara la coordinación", async ({ browser, baseURL }) => {
     const dias = fechasDeHoy(hoyEnLima());
     await test.step("La profesora de 999002 publica 12 calificados con 10 en los niveles 3 y 4 y declara el R-17 de la 901", async () => {
       await comoUsuario(browser, baseURL, PROFESORA_999002, "Mis secciones", async (page) => {
@@ -363,17 +366,16 @@ test.describe("US-287 · Humo del R-18 oficial de punta a punta", () => {
     await comoUsuario(browser, baseURL, DIRECCION_AMB, LLEGADA_COORDINACION, async (page) => {
       await abrirP12DesdeP8(page, "999002");
       const principal = page.getByRole("main");
-      await expect(principal.getByText(NOTA_UNA_SECCION, { exact: true })).toBeVisible();
-      // Lo declarado se lee, sin campos ni «Guardar declaración», y sin el nombre de la profesora ni «Coordinador:» ni un correo.
-      await expect(principal.getByText(R17_999002.causa)).toBeVisible();
-      await expect(principal.getByText(R17_999002.accion)).toBeVisible();
-      await expect(principal.getByText(new RegExp(`^Declarado el (${dias.join("|")}) \\d{2}:\\d{2}$`))).toBeVisible();
-      const visible = await principal.innerText();
-      expect(visible).not.toContain("Ana Prueba Uno");
-      expect(visible).not.toContain("Coordinador:");
-      expect(visible).not.toContain("@");
-      await expect(principal.getByRole("textbox")).toHaveCount(0);
-      await expect(principal.getByRole("button", { name: "Guardar declaración" })).toHaveCount(0);
+      await expect(principal.getByText("1 de 1 sección con R-17 listo.")).toBeVisible();
+      await expect(principal.getByRole("button", { name: "Descargar el R-18" })).toHaveCount(0);
+      const analisis = principal.getByRole("region", { name: "Análisis por indicador" });
+      const { causa, accion } = camposDelPi(analisis.locator('[data-pi="5.1"]'));
+      await causa.fill(CURSO_999002.causa);
+      await accion.fill(CURSO_999002.accion);
+      await clasificarElCurso(analisis, "5.1");
+      await analisis.getByRole("button", { name: "Guardar declaración" }).click();
+      await expect(principal.getByText(/^Declarado el /)).toBeVisible();
+      expect(await principal.innerText()).not.toMatch(/Coordinador:|Ana Prueba Uno|@/);
 
       const { nombre, libro } = await descargarR18(page);
       expect(nombre).toBe("R018_999002_2026-2.xlsx");
@@ -381,13 +383,12 @@ test.describe("US-287 · Humo del R-18 oficial de punta a punta", () => {
       // El libro escribe el logro con un decimal del porcentaje, 83,3 %, como la E24 del R-17 (enmienda del 2026-12-11, T356).
       esperarCifras(cifrasDeLaSeccion(hoja, "901"), [2, 10, 12, LOGRO_999002], "fila de la sección 901 en «I_y_II»");
       esperarCifras([Number(celdaEnLaFilaDe(hoja, "B", ROTULO_PORCENTAJE, "F")?.valor)], [LOGRO_999002], "porcentaje del PI 5.1 en «I_y_II»");
-      revisarSeccionIII(libro, { logro: LOGRO_999002, plan: "¡Felicidades!", causa: R17_999002.causa, accion: R17_999002.accion });
-      // Con una sola sección el análisis es el R-17 de la profesora, ya listado, y no hay filas «Curso».
-      expect(filasDelCurso(libro), "filas «Curso» de «Resumen por categorías»").toEqual([]);
-      expect(hoja.D13?.valor, "D13 de «I_y_II»").toBe("Ana Prueba Uno");
+      revisarSeccionIII(libro, { logro: LOGRO_999002, plan: "¡Felicidades!", causa: CURSO_999002.causa, accion: CURSO_999002.accion });
+      expect(filasDelCurso(libro), "filas «Curso» de «Resumen por categorías»").toEqual(["Acción · Metodología", "Causa · Alumnos"]);
+      expect(hoja.D13?.valor ?? "", "La cuenta que declara el curso carece de nombre").toBe("");
       const d14 = hoja.D14 === undefined ? null : fechaDeCelda(hoja.D14);
       expect(d14, "D14 de «I_y_II» es una fecha dd/mm/yyyy").not.toBeNull();
-      expect(dias, "D14 es el día en que la profesora declaró").toContain(d14);
+      expect(dias, "D14 es el día de la declaración del curso").toContain(d14);
     });
   });
 
@@ -444,7 +445,7 @@ test.describe("US-287 · Guarda del humo del R-18 oficial", () => {
     for (const titulo of [
       "De los R-17 pendientes al análisis del curso declarado",
       "El R-18 oficial de dos secciones trae las cifras y el análisis declarados",
-      "El curso de una sección descarga el R-18 con lo que declaró la profesora y sin análisis de la coordinación",
+      "El curso de una sección descarga el R-18 con el análisis que declara la coordinación",
       "P12 no desplaza la página a lo ancho ni mueve la cabecera en 375, 1100 y 1920 px",
       "El humo no corre contra una dirección que no es localhost y no declara nada",
     ]) {

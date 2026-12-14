@@ -390,8 +390,8 @@ describe("K6 · El 422 de la ruta 31 y lo declarado", () => {
 });
 
 describe("K4 · La lectura del análisis del curso", () => {
-  it("Un curso de una sección lee lo del profesor con sus categorías, sin casillas ni campos", async () => {
-    abrirAnalisis(cursoDeUnaSeccion, {}, { asignatura: "999002" });
+  it("Una cuenta sin permiso consulta las categorías del R-17 de la única sección", async () => {
+    abrirAnalisis({ ...cursoDeUnaSeccion, puede_editar: false }, {}, { asignatura: "999002" });
     await screen.findByRole("heading", { level: 2, name: "Análisis por indicador" });
     const bloque = within(panel("5.1"));
     expect(bloque.getByRole("list", { name: "Categorías de la causa de la sección 901" })).toHaveTextContent("Metodología");
