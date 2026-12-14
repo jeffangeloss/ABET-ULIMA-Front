@@ -33,7 +33,7 @@ const FRANJA =
   "Estos R-17 son provisionales. Cuando se publique el definitivo, borre en Blackboard el archivo que termina en _PROVISIONAL.";
 
 type R17 = NonNullable<SeccionDeAvance["r17"]>;
-const LISTO: R17 = { listo: true, motivo: null };
+const LISTO: R17 = { listo: true, motivo: null, provisional: false };
 const PENDIENTE: R17 = { listo: false, motivo: "DECLARACION_PENDIENTE" };
 const SIN_CARGA: R17 = { listo: false, motivo: "SIN_CARGA_PUBLICADA" };
 
@@ -266,11 +266,48 @@ describe("US-112 · P7 ofrece el .zip y dice dónde subirlo", () => {
   });
 
   it("Con R-17 provisionales P7 avisa que el provisional se borra a mano", async () => {
-    simular(avance([fila(21, QUIMICA, "701", "PUBLICADA", 31, LISTO)]));
+    simular(avance([fila(21, QUIMICA, "701", "PUBLICADA", 31, { ...LISTO, provisional: true })]));
     p7();
     const curso = await bloque();
     expect(curso.getByText(FRANJA)).toBeInTheDocument();
     expect(curso.getByText(FRANJA).closest("[data-componente='aviso']")).not.toBeNull();
+  });
+
+  it("Con los R-17 listos definitivos P7 omite el aviso de provisionales", async () => {
+    simular(avance([
+      fila(21, QUIMICA, "701", "PUBLICADA", 31, LISTO),
+      fila(22, QUIMICA, "702", "PUBLICADA", 32, { ...PENDIENTE, provisional: null }),
+    ]));
+    p7();
+    const curso = await bloque();
+    expect(curso.getByRole("button", { name: BOTON })).toBeEnabled();
+    expect(curso.queryByText(FRANJA)).toBeNull();
+  });
+
+  it("El filtro conserva el aviso del R-17 provisional de una sección oculta", async () => {
+    simular(avance([
+      fila(21, QUIMICA, "701", "PUBLICADA", 31, { ...LISTO, provisional: true }),
+      fila(22, QUIMICA, "702", "SIN_CARGA", null, SIN_CARGA),
+    ]));
+    p7();
+    const curso = await bloque();
+    expect(curso.getByText(FRANJA)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("checkbox", { name: "Mostrar solo las secciones que faltan" }));
+    expect(curso.getAllByRole("listitem")).toHaveLength(1);
+    expect(curso.getByRole("listitem")).toHaveTextContent("702");
+    expect(curso.getByRole("button", { name: BOTON })).toBeEnabled();
+    expect(curso.getByText(FRANJA)).toBeInTheDocument();
+  });
+
+  it("Un R-17 listo de un Back anterior conserva el aviso cuando falta provisional", async () => {
+    simular(avance([
+      fila(21, QUIMICA, "701", "PUBLICADA", 31, { listo: true, motivo: null }),
+      fila(22, AMBIENTAL, "901", "PUBLICADA", 32, LISTO),
+    ]));
+    p7();
+    expect((await bloque()).getByText(FRANJA)).toBeInTheDocument();
+    const ambiental = screen.getByRole("region", { name: /^450002 / });
+    expect(within(ambiental).queryByText(FRANJA)).toBeNull();
   });
 
   it("Un curso sin R-17 listo no ofrece el botón", async () => {

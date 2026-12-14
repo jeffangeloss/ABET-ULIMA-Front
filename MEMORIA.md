@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-14
-- **Rama de trabajo**: `fix/nivel-fuera-de-escala-rechaza-la-carga`
+- **Rama de trabajo**: `feat/007-llegada-de-quien-dicta`, desde `develop` efc54fe
 - **Versión publicada**: 0.15.0, con el tag `v0.15.0` en `main` (35d08b3, PR #139) y en Production desde el 2026-12-14 13:39
-- **Último cambio**: `origin/develop` 8f43838 (PR #141) fusionado en esta rama (entrada del 2026-12-14 13:42). Antes: la tercera línea fija de «Antes de subir» avisa que un 0 o un nivel fuera de 1 a 4 rechaza el archivo completo (entrada del 2026-12-14 11:26).
-- **En curso**: alinear textos del Front y specs del Back al rechazo de la carga entera por nivel fuera de escala (0 o fuera de 1 a 4); una celda vacía o «Needs Grading» sigue como rechazo de fila.
-- **Siguiente paso**: fusionar el PR #140 en `develop` y después el PR del Back con la regla; la línea del `CHANGELOG.md` entra con la 0.16.0.
+- **Último cambio**: `origin/develop` 287e556 (PR #140) fusionado en esta rama (entrada del 2026-12-14 13:44). Antes: la llegada a P2 de quien dicta y el aviso condicional de P7 (entrada del 2026-12-14 10:43).
+- **En curso**: el PR de `feat/007-llegada-de-quien-dicta` a `develop`, antes del PR del Back con `dicta_en_periodo_vigente` en la ruta 27, porque la CI del Back lee el contrato del `develop` del Front.
+- **Siguiente paso**: fusionar este PR y después el del Back de la llegada. Queda anotada la barra de arriba abajo de la barra al 100 % de P8 y P10 entre 1253 y 1483 px.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.14.0, con el tag `v0.14.0` en `main`, c4446c8, PR #153, en Production desde el 2026-12-14 13:39).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-14 13:44 (Lima) · feat/007-llegada-de-quien-dicta · `origin/develop` 287e556 fusionado en la rama de la llegada
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: entran a la rama la 0.15.0 (P12 con el análisis del curso de una sección, PR #137 y #138), el menú en el orden de llenado (PR #141) y el aviso de «Antes de subir» sobre el 0 (PR #140), hasta `develop` 287e556. `src/App.tsx`, `tests/pantallas/Avance.test.tsx` y los documentos se unieron sin choque; solo chocó `MEMORIA.md`, donde «Punto actual» sigue con la llegada y la versión publicada pasa a 0.15.0, y el «Registro» conserva las entradas de las dos ramas por hora.
+- Por qué: el PR de la llegada debe ir a `develop` sobre lo que ya está en Production.
+- Lo que debe hacer, cómo se probó: después de la fusión, `npm run build` sale 0 y `npx vitest run` da 111 archivos, 1488 pruebas aprobadas y 1 todo en 1489; las de la llegada (P2 para quien dicta, aviso de P7 solo con R-17 provisionales) y las del menú del PR #141 pasan juntas.
+- Lo que no debe hacer, cómo se probó: `grep -nE '^(<<<<<<<|=======|>>>>>>>)' MEMORIA.md` no encuentra marcas de conflicto.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR a `develop`.
+- Pendiente y siguiente paso: fusionar el PR y después el del Back de la llegada (`wt/b-llegada`).
 
 ### 2026-12-14 13:42 (Lima) · fix/nivel-fuera-de-escala-rechaza-la-carga · `origin/develop` 8f43838 fusionado en la rama del nivel fuera de escala
 - Quién: Claude Code (Opus 5.5), sin subagentes.
@@ -87,6 +97,18 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Delegación: codex-2 (gpt-6.2-sol, alto) escribió el cambio; codex-6 alineó la documentación; OpenCode (deepseek-v4.1-flash) lo revisó en solo lectura y aprobó el código, con cambios solo en la documentación, que codex-6 corrigió. La sesión orquestadora corrió `npm test` y `npm run build` en esta copia antes del commit.
 - Cómo se reporta: este registro y el informe de R18 en el tablero.
 - Pendiente y siguiente paso: humo `HUMO_022` de Playwright con el PostgreSQL desechable. El sandbox bloqueó su arranque.
+
+### 2026-12-14 10:43 (Lima) · feat/007-llegada-de-quien-dicta · Llegada a P2 y aviso condicional en P7
+- Quién: Codex, agente Llegada.
+- Qué cambió: `App.tsx` y `precarga.ts` comparten el destino. P2 recibe al profesor y a la coordinación que dicta en el periodo vigente. P7 muestra el aviso por curso con `r17.listo` y `r17.provisional` verdaderos. El contrato documenta ambos campos aditivos.
+- Por qué: J-46 de la spec 007 y FR-012 de la spec 012, por pedido de Jefferson del 2026-12-14.
+- Lo que debe hacer, cómo se probó: `npm run build` pasa y `npm test` da 1483 aprobadas y 1 pendiente. Vitest cubre el ingreso como profesor, coordinación de curso docente y coordinación de carrera y curso docente, así como el aviso con un R-17 provisional listo.
+- Lo que no debe hacer, cómo se probó: Vitest comprueba que la cuenta que solo coordina llega a P7 y que un curso con R-17 definitivos y pendientes ofrece la descarga de los listos sin el aviso de provisionales.
+- Correcciones: las respuestas simuladas de las specs 019 y 020 incluyen la marca provisional en los casos que esperan el aviso.
+- Cómo se reporta: informe del agente Llegada en el tablero.
+- Pendiente y siguiente paso: coordinar la incorporación del contrato a `develop` del Front para que lo lea el CI del Back.
+- Delegación: Codex (codex-3, gpt-6.2-sol, esfuerzo medio) escribió el cambio. OpenCode (opencode-2, deepseek-v4.1-flash, solo lectura) encontró cuatro defectos: el aviso se calculaba con el grupo filtrado, la ruta 27 no traía la asignación docente, un `provisional` ausente ocultaba el aviso y había documentos desfasados. Codex (codex-5) los arregló con siete pruebas de regresión, y OpenCode (opencode-4) aprobó el Front con `npm test` (1490 aprobadas y 1 pendiente) y `npm run build`. Claude Code, como líder, repartió el trabajo y leyó los informes.
+- Revisión de Llegada: el aviso considera todos los R-17 listos del curso y conserva la compatibilidad si falta `provisional`. Si falla la lectura de sesión tras activar, P11 conserva la asignación docente de la ruta 27. Pasan `npm test` (1490 aprobadas, 1 pendiente) y `npm run build`.
 
 ### 2026-12-11 16:56 (Lima) · docs/0142-produccion · La 0.14.2 en Production, con la 0.14.1
 - Quién: Claude Code (Opus 5.5), sin subagentes.

@@ -68,23 +68,19 @@ const FRANJA_PROVISIONAL =
  * Spec 012, US-112. Las cifras del R-17 de un curso, tal como las manda la ruta 17 y sin recalcular la disponibilidad (FR-009).
  * Es null si la API no trae el campo r17 en ninguna sección, que es un Back anterior, y entonces P7 no habla del .zip.
  */
-function r17DelCurso(secciones: SeccionDeAvance[]): { listas: number; total: number } | null {
+function r17DelCurso(secciones: SeccionDeAvance[]): { listas: number; total: number; hayProvisionales: boolean } | null {
   if (!secciones.some((s) => s.r17)) return null;
-  return { listas: secciones.filter((s) => s.r17?.listo === true).length, total: secciones.length };
+  const listas = secciones.flatMap(({ r17 }) => r17?.listo === true ? [r17] : []);
+  return {
+    listas: listas.length,
+    total: secciones.length,
+    hayProvisionales: listas.some(({ provisional }) => provisional === true || provisional === undefined),
+  };
 }
 
 /** «2 de 4 secciones con R-17 listo.» El singular del escenario «1 de 1» sigue el de resumen(). */
 export function conteoR17(listas: number, total: number): string {
   return `${listas} de ${total} ${total === 1 ? "sección" : "secciones"} con R-17 listo.`;
-}
-
-/**
- * Spec 012, FR-012. Hoy todos los conjuntos de reglas están en BORRADOR y todo R-17 del .zip lleva _PROVISIONAL (contrato,
- * sección 18.2). La ruta 17 no dice qué R-17 es definitivo, así que P7 avisa siempre que ofrece el .zip. Es la decisión
- * pendiente de frontend.md, sección 15.4, punto 2, y vive en esta sola función.
- */
-function hayProvisionales(): boolean {
-  return true;
 }
 
 /** «1 de 5 secciones con carga publicada.», con las cifras del conteo de la API (FR-009 de la spec 007). */
@@ -227,7 +223,7 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
                           <p id={idInstrucciones} className="mt-2 text-sm text-tinta-suave">
                             {INSTRUCCIONES_DEL_ZIP}
                           </p>
-                          {hayProvisionales() && <Mensaje tipo="aviso">{FRANJA_PROVISIONAL}</Mensaje>}
+                          {r17.hayProvisionales && <Mensaje tipo="aviso">{FRANJA_PROVISIONAL}</Mensaje>}
                         </>
                       )}
                     </div>

@@ -130,6 +130,8 @@ Desde el 2026-12-07 (ADR-004, enmienda del 2026-12-07), la API acompaña `abet_s
 
 #### `POST /api/sesion`: iniciar sesión con contraseña asignada (BR-ACCESO-02 a BR-ACCESO-05)
 
+La respuesta 200 incluye `dicta_en_periodo_vigente` según la sección 15.3.
+
 Cuerpo `IngresoEntrada` (propuesta).
 
 | Campo | Tipo | Obl. |
@@ -142,7 +144,7 @@ Cuerpo `IngresoEntrada` (propuesta).
 { "correo": "docente410@example.invalid", "contrasena": "<la que asigna Jefferson>" }
 
 // Respuesta 200, con las cabeceras Set-Cookie de abet_sesion y de abet_hay_sesion
-{ "correo": "docente410@example.invalid", "rol": "PROFESOR" }
+{ "correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true }
 ```
 
 Reglas y por qué existen.
@@ -157,7 +159,7 @@ Errores 401, 422 (cuerpo mal formado) y 429.
 
 #### `GET /api/sesion`: usuario actual (BR-ACCESO-06)
 
-Sin cuerpo. Responde 200 con `{ "correo": "...", "rol": "PROFESOR" | "COORDINADOR" }`, o 401 con «La sesión venció. Ingrese otra vez.» (propuesta) si no hay sesión vigente. Este 401 devuelve además `abet_hay_sesion` con Max-Age 0, para que el Front no vuelva a preguntar en la siguiente apertura.
+Sin cuerpo. Responde 200 con el usuario de la sección 15.3, o 401 con «La sesión venció. Ingrese otra vez.» (propuesta) si no hay sesión vigente. Este 401 devuelve además `abet_hay_sesion` con Max-Age 0, para que el Front no vuelva a preguntar en la siguiente apertura.
 
 #### `DELETE /api/sesion`: cerrar sesión (BR-ACCESO-06)
 
@@ -991,17 +993,22 @@ Errores.
 
 ### 15.3 `GET /api/sesion`: el campo aditivo `alcance` (BR-ACCESO-13)
 
+Desde la enmienda de J-46 del 2026-12-14, GET y POST de `/api/sesion` incluyen el booleano `dicta_en_periodo_vigente`. Vale verdadero si la cuenta tiene alguna sección asignada donde puede subir según BR-ACCESO-17 en `PERIODO_VIGENTE`. P2 conserva su comprobación de `puede_subir` por sección.
+
 ```jsonc
 // Respuesta 200 para la coordinación del curso, con datos inventados
 { "correo": "coordinador.quimica@example.invalid", "rol": "COORDINADOR",
+  "dicta_en_periodo_vigente": true,
   "alcance": { "tipo": "CURSO", "carreras": [], "asignaturas": ["5643"] } }
 
 // Respuesta 200 para la coordinación de la carrera
 { "correo": "coordinacion@example.invalid", "rol": "COORDINADOR",
+  "dicta_en_periodo_vigente": false,
   "alcance": { "tipo": "CARRERA", "carreras": ["AMB"], "asignaturas": [] } }
 
 // Respuesta 200 para un profesor
 { "correo": "docente701@example.invalid", "rol": "PROFESOR",
+  "dicta_en_periodo_vigente": true,
   "alcance": { "tipo": "SECCIONES", "carreras": [], "asignaturas": [] } }
 ```
 
@@ -1232,7 +1239,7 @@ P8, P9 y P10 calculan cada medida sobre las filas que dejan los segmentadores co
 | # | Método | Ruta | Sesión | Éxito | Qué hace | Historia | Reglas | Cambio |
 |---|---|---|---|---|---|---|---|---|
 | 19 | GET | `/api/resumen-curso/r17.zip?periodo=2026-1&asignatura=5643` | Sí | 200 | Entrega a la coordinación, en un solo .zip, el R-17 de cada sección del curso con su R-17 listo | US-109 y US-110 (spec 012) | BR-R17-15 y BR-R17-16 | nueva (propuesta) |
-| 17 | GET | `/api/avance?periodo=2026-1` | Sí | 200 | Suma a cada sección el objeto `r17` con `listo` y `motivo` | US-111 (spec 012) | BR-AVANCE-06 y BR-R17-16 | aditivo (propuesta) |
+| 17 | GET | `/api/avance?periodo=2026-1` | Sí | 200 | Suma a cada sección el objeto `r17` con `listo`, `motivo` y `provisional` | US-111 (spec 012) | BR-AVANCE-06 y BR-R17-16 | aditivo (propuesta) |
 
 La ruta 19 existe porque «Cargar paquete ZIP» de la Colección de contenido institucional de Blackboard es la única vía sin contraseñas para que los R-17 lleguen al Portafolio de Medición, ya que la API REST pública de Blackboard solo lee la Colección. La ruta 7 no cambia de forma, de código ni de mensajes.
 
@@ -1298,23 +1305,23 @@ La ruta 17 conserva su forma, sus reglas y su orden de errores (secciones 14 y 1
   "secciones": [
     { "seccion_id": 21, "asignatura": { "codigo": "5643", "nombre": "Química General" },
       "numero": "701", "etapa": "PUBLICADA", "carga_id": 31,
-      "r17": { "listo": true, "motivo": null } },
+      "r17": { "listo": true, "motivo": null, "provisional": true } },
     { "seccion_id": 22, "asignatura": { "codigo": "5643", "nombre": "Química General" },
       "numero": "702", "etapa": "PUBLICADA", "carga_id": 32,
-      "r17": { "listo": false, "motivo": "DECLARACION_PENDIENTE" } },
+      "r17": { "listo": false, "motivo": "DECLARACION_PENDIENTE", "provisional": null } },
     { "seccion_id": 23, "asignatura": { "codigo": "5643", "nombre": "Química General" },
       "numero": "703", "etapa": "CON_RECHAZO", "carga_id": null,
-      "r17": { "listo": false, "motivo": "SIN_CARGA_PUBLICADA" } },
+      "r17": { "listo": false, "motivo": "SIN_CARGA_PUBLICADA", "provisional": null } },
     { "seccion_id": 24, "asignatura": { "codigo": "5643", "nombre": "Química General" },
       "numero": "704", "etapa": "SIN_PROFESOR", "carga_id": null,
-      "r17": { "listo": false, "motivo": "SIN_CARGA_PUBLICADA" } }
+      "r17": { "listo": false, "motivo": "SIN_CARGA_PUBLICADA", "provisional": null } }
   ]
 }
 ```
 
 Reglas y por qué existen.
 
-- `r17` trae solo las claves `listo` (booleano) y `motivo`. `motivo` es `null` cuando `listo` es verdadero, y `SIN_CARGA_PUBLICADA`, `SUPERA_PLANTILLA` o `DECLARACION_PENDIENTE` cuando es falso. Es un campo aditivo de BR-AVANCE-04, así que las demás claves, el orden y el conteo no cambian.
+- `r17` trae las claves `listo` (booleano), `motivo` y `provisional`. Para un R-17 listo, `provisional` es verdadero si alguna fila de la carga en `abet.v_r17_por_pi` tiene esa marca. Para un R-17 pendiente, vale `null`. `motivo` es `null` cuando `listo` es verdadero, y `SIN_CARGA_PUBLICADA`, `SUPERA_PLANTILLA` o `DECLARACION_PENDIENTE` cuando es falso. Es un campo aditivo de BR-AVANCE-04, así que las demás claves, el orden y el conteo no cambian.
 - `SIN_CARGA_PUBLICADA` significa que la sección no tiene carga PUBLICADA, también con una carga RECHAZADA, EN_CURSO o REEMPLAZADA y ninguna PUBLICADA. `SUPERA_PLANTILLA` significa que la carga PUBLICADA tiene más PI o más mediciones que las filas fijas de la plantilla (BR-R17-08). `DECLARACION_PENDIENTE` significa que la carga PUBLICADA no tiene la declaración vigente completa (BR-R17-12), aunque su etapa siga siendo PUBLICADA (BR-AVANCE-03).
 - Si se dan dos motivos, manda el anterior en el orden de la lista, que es el orden en que `_generar()` comprueba. Una carga que no cabe en la plantilla y no tiene declaración trae `SUPERA_PLANTILLA`.
 - El valor sale de `r17.disponibilidad()` (propuesta), la función que `_generar()` también llama antes de armar el libro, así que las rutas 17, 7 y 19 dicen lo mismo de cada sección. Las secciones con `listo` verdadero son exactamente las del .zip, y una sección con `listo` falso y una carga PUBLICADA recibe de la ruta 7 el 409 o el 422 de su motivo (sección 13.6 y sección 6).
@@ -1673,11 +1680,13 @@ Cuerpo JSON con dos campos.
 { "token": "<token del enlace>", "contrasena": "<la que escribe la persona>" }
 
 // Respuesta 200 para docente410@example.invalid, con las cabeceras Set-Cookie de abet_sesion y de abet_hay_sesion
-{ "correo": "docente410@example.invalid", "rol": "PROFESOR" }
+{ "correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true }
 
 // Respuesta 422 para una contraseña de menos de 15 caracteres
 { "detail": "La contraseña debe tener entre 15 y 128 caracteres." }
 ```
+
+`dicta_en_periodo_vigente` es el mismo booleano que devuelven las rutas 1 y 2. Indica si la cuenta tiene asignación docente en alguna sección a su alcance del periodo vigente (J-46).
 
 El orden de las comprobaciones es fijo (AD-224).
 
@@ -1689,7 +1698,7 @@ El orden de las comprobaciones es fijo (AD-224).
 | 4 | Comprueba que la contraseña no sea el correo del enlace, sin distinguir mayúsculas y después de recortar espacios | 422 con el texto de la fila siguiente |
 | 5 | Calcula el hash Argon2id (la función de hash de contraseñas de la ruta 1) con `PasswordHasher()` | No falla por la contraseña |
 | 6 | En una sola transacción llama a `acceso.activar_cuenta(p_token, p_hash_clave)`, vence la sesión de la cookie `abet_sesion` que traiga la petición y abre la sesión nueva | 410 si la función devuelve NULL, o 500 sin gastar el enlace |
-| 7 | Responde 200 con el correo y el rol, y fija las dos cookies | |
+| 7 | Responde 200 con el correo, el rol y `dicta_en_periodo_vigente`, y fija las dos cookies | |
 
 Errores, en el orden en que se evalúan.
 

@@ -341,13 +341,14 @@ export async function activarCuenta(token: string, contrasena: string): Promise<
     { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, contrasena }) },
     { avisar: false },
   );
-  const cuerpo = await leer<{ correo?: unknown; rol?: unknown }>(r);
+  const cuerpo = await leer<{ correo?: unknown; rol?: unknown; dicta_en_periodo_vigente?: unknown }>(r);
   if (typeof cuerpo?.correo !== "string" || (cuerpo.rol !== "PROFESOR" && cuerpo.rol !== "COORDINADOR")) {
     throw new ErrorApi(r.status, MSG_NO_RESPONDE);
   }
   // Spec 019. La sesión nueva no lee nada de lo que recordaba la anterior.
   invalidar();
-  return { correo: cuerpo.correo, rol: cuerpo.rol };
+  const { correo, rol, dicta_en_periodo_vigente } = cuerpo;
+  return { correo, rol, ...(typeof dicta_en_periodo_vigente === "boolean" && { dicta_en_periodo_vigente }) };
 }
 
 export async function sesionActual(): Promise<Usuario> {

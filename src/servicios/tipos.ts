@@ -21,6 +21,8 @@ export interface Usuario {
   rol: Rol;
   /** Spec 008. Opcional, porque un Back anterior no lo manda y el Front sigue con los rótulos del rol. */
   alcance?: Alcance;
+  /** J-46 de la spec 007. Opcional para conservar la llegada por rol con un Back anterior. */
+  dicta_en_periodo_vigente?: boolean;
 }
 
 /** Spec 008. Cuerpo de GET /api/periodos, la ruta 18 (contrato, sección 15.2). */
@@ -203,6 +205,8 @@ export type MotivoR17 = "SIN_CARGA_PUBLICADA" | "DECLARACION_PENDIENTE" | "SUPER
 export interface R17DeSeccion {
   listo: boolean;
   motivo: MotivoR17 | null;
+  /** FR-012 de la spec 012. Una respuesta anterior puede omitirlo. */
+  provisional?: boolean | null;
 }
 
 /** Spec 007, US-64. Una sección de GET /api/avance (contrato, secciones 14.2 y 15.5). */
