@@ -288,12 +288,12 @@ describe("App", () => {
   });
 
   // US-63, esquema «La cabecera nombra lo que ve cada cuenta» de rotulos_por_cuenta.feature. Cambio del 2026-11-23 (T046 de
-  // la spec 008). Desde la etapa B el coordinador llega a P7 y su menú suma «Avance del registro» antes de los tres
-  // botones del esquema (US-65 de la spec 007) y, desde la spec 009, «Resumen del curso» (y, desde la 011, «Histórico por profesor» y, solo con alcance CARRERA, «Competencias por nivel»), así que la prueba abre P2 desde el menú antes de mirar su título.
+  // la spec 008). Desde la etapa B el coordinador llega a P7 y su menú suma «Avance del registro» después de los tres
+  // botones del esquema (desde el 2026-12-14, pedido de Jefferson: el menú sigue el orden de llenado) (US-65 de la spec 007) y, desde la spec 009, «Resumen del curso» (y, desde la 011, «Histórico por profesor» y, solo con alcance CARRERA, «Competencias por nivel»), así que la prueba abre P2 desde el menú antes de mirar su título.
   it.each([
-    { usuario: usuarioProfesor, antes: [], secciones: "Mis secciones", logros: "Ver mis logros por SO", otro: "Secciones de la carrera" },
-    { usuario: usuarioCoordinador, antes: ["Avance del registro", "Resumen del curso", "Histórico por profesor", "Competencias por nivel"], secciones: "Secciones de la carrera", logros: "Ver los logros por SO de la carrera", otro: "Mis secciones" },
-  ])("con el rol $usuario.rol la cabecera dice «$secciones», «Cargas» y «$logros», y P2 lleva el título de su botón", async ({ usuario, antes, secciones, logros, otro }) => {
+    { usuario: usuarioProfesor, coordinacion: [], secciones: "Mis secciones", logros: "Ver mis logros por SO", otro: "Secciones de la carrera" },
+    { usuario: usuarioCoordinador, coordinacion: ["Avance del registro", "Resumen del curso", "Histórico por profesor", "Competencias por nivel"], secciones: "Secciones de la carrera", logros: "Ver los logros por SO de la carrera", otro: "Mis secciones" },
+  ])("con el rol $usuario.rol la cabecera dice «$secciones», «Cargas» y «$logros», y P2 lleva el título de su botón", async ({ usuario, coordinacion, secciones, logros, otro }) => {
     simularApi({
       "GET /api/sesion": json(200, usuario),
       "GET /api/secciones": json(200, []),
@@ -302,7 +302,7 @@ describe("App", () => {
     const u = userEvent.setup();
     render(<App />);
     const menu = within(await screen.findByRole("navigation", { name: "Menú principal" }));
-    expect(menu.getAllByRole("button").map((b) => b.textContent)).toEqual([...antes, secciones, "Cargas", logros]);
+    expect(menu.getAllByRole("button").map((b) => b.textContent)).toEqual([secciones, "Cargas", logros, ...coordinacion]);
     await u.click(menu.getByRole("button", { name: secciones }));
     expect(await screen.findByRole("heading", { level: 1, name: secciones })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: otro })).toBeNull();

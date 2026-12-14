@@ -50,9 +50,9 @@ export const seccion701Publicada: Seccion = {
 export const docePorFila: Rechazo[] = Array.from({ length: 12 }, (_, i) => ({
   fila: i + 3,
   pi: "6.1",
-  motivo: "NIVEL_FUERA_DE_ESCALA",
+  motivo: "NIVEL_NO_NUMERICO",
   efecto: "RECHAZA_FILA",
-  mensaje: `Fila ${i + 3}, PI 6.1, nivel fuera de la escala 1 a 4. La fila completa queda fuera.`,
+  mensaje: `Fila ${i + 3}, PI 6.1, valor que no es un nivel de 1 a 4. La fila completa queda fuera.`,
 }));
 
 /** La carga 31 de la 701 en P4, PUBLICADA con los 12 rechazos de fila. */
@@ -126,7 +126,7 @@ export const indicadores31: IndicadoresCarga = {
   parametros_pendientes: ["CORTE_ROJO"],
   meta_pct: 80.0,
   corte_rojo_pct: null,
-  // Spec 015. Los 12 rechazos por NIVEL_FUERA_DE_ESCALA son 12 alumnos que faltan, y ninguno es por el código (J-95).
+  // Spec 015. Los 12 rechazos por NIVEL_NO_NUMERICO (NIVEL_FUERA_DE_ESCALA hasta el 2026-12-13) son 12 alumnos que faltan, y ninguno es por el código (J-95).
   alumnos_rechazados_por_nota: 12,
   filas_rechazadas_por_codigo: 0,
   indicadores: [
@@ -311,22 +311,28 @@ export const r18Curso999002: R18DelCurso = {
   ],
   categorias: catalogo,
   borrador: null,
-  declaracion: {
-    declarada_en: "2026-12-10T19:32:00Z",
-    indicadores: [
-      { pi: "5.1", tipo: "BUENA_PRACTICA", causa: "Las prácticas guiadas se hicieron cada semana.", accion: "Mantener las prácticas guiadas." },
-    ],
-  },
+  declaracion: null,
   desactualizada: false,
-  puede_editar: false,
+  puede_editar: true,
   tope_por_campo: 800,
 };
 
 /**
  * Spec 022, T355. 450002 del 2026-2 con su única sección (la 410) con el R-17 listo, como 999002: el curso de la dirección de las
- * pruebas de la spec 016, para que su «Ver el R-18 del curso» de P8 lleve a un P12 con la descarga a la vista.
+ * pruebas de la spec 016, para que su «Ver el R-18 del curso» de P8 lleve a P12.
  */
-export const r18Curso450002: R18DelCurso = { ...r18Curso999002, asignatura: "450002", secciones: [{ numero: "410", listo: true, motivo: null }] };
+export const r18Curso450002: R18DelCurso = {
+  ...r18Curso999002,
+  asignatura: "450002",
+  secciones: [{ numero: "410", listo: true, motivo: null }],
+  declaracion: {
+    declarada_en: "2026-12-10T19:32:00Z",
+    indicadores: [{
+      pi: "5.1", tipo: "BUENA_PRACTICA", causa: "La práctica del curso cubre el instrumento.",
+      accion: "Mantener una guía común para el curso.",
+    }],
+  },
+};
 
 /** Spec 022, T352. Los cursos que la ruta 29 simulada conoce, por código de asignatura. Otro código responde el 409 del curso ajeno. */
 const CURSOS_R18: Record<string, R18DelCurso> = { "999001": r18Curso999001, "999002": r18Curso999002, "450002": r18Curso450002 };
@@ -334,7 +340,6 @@ export const MSG_409_CURSO_AJENO = "Ninguna sección del curso está a su cargo 
 export const MSG_409_OTRA_PESTANA = "Otra pestaña guardó un texto más reciente.";
 export const MSG_409_BORRADOR_CAMBIO = "El borrador cambió después de este guardado. Guarde otra vez antes de declarar.";
 export const MSG_422_INCOMPLETO = "Complete la causa y la acción de cada indicador.";
-const MSG_409_UNA_SECCION = "El curso tiene una sola sección y toma el análisis del R-17 de esa sección.";
 
 export type Cuenta = "ninguna" | "docente701" | "coordinacion_curso" | "director_ambiental";
 
@@ -502,7 +507,6 @@ export async function simularApi(page: Page, cuenta: Cuenta, opciones: OpcionesD
       if (clave === "GET /api/r18") {
         return responder(ruta, 200, { ...curso, borrador: estado.borrador, declaracion: estado.declaracion });
       }
-      if (curso.una_seccion) return responder(ruta, 409, { detail: MSG_409_UNA_SECCION });
       const actual = estado.borrador?.version ?? 0;
       if (clave === "PUT /api/r18/borrador") {
         const cuerpo = peticion.postDataJSON() as CuerpoBorradorR18;

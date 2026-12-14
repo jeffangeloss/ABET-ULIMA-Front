@@ -70,7 +70,7 @@ function pi410ConError(pi: string, niveles: [number, number, number, number], lo
   );
 }
 
-/** La 410 de 450002 del export con error: la fila 3 rechazada por NIVEL_FUERA_DE_ESCALA, 6, 6 y 7 de 10 y la meta pide 8. */
+/** La 410 de 450002 del export con error: la fila 3 rechazada por NIVEL_NO_NUMERICO, 6, 6 y 7 de 10 y la meta pide 8. */
 export const indicadores410ConError: IndicadoresCarga = {
   ...indicadores410,
   alumnos_rechazados_por_nota: 1,

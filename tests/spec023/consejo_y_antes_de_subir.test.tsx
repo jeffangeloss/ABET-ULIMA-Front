@@ -12,7 +12,7 @@ import { constanciaLimpia, seccionPublicada } from "../respuestas";
 const CONSEJO_NIVEL_VACIO = "Algunas filas traen una celda de PI sin nivel. Escriba el nivel de 1 a 4 de cada estudiante en cada PI.";
 const CONSEJO_NIVEL_NO_NUMERICO = "Algunas filas traen un nivel que no es un entero, como 3,5. Escriba un nivel entero de 1 a 4.";
 const LINEA_NUEVA =
-  "Cada estudiante lleva un nivel de 1 a 4 en cada PI. No escriba 0. Una celda vacía, un 0 o un nivel fuera de 1 a 4 puede dejar fuera la fila completa de ese estudiante.";
+  "Cada estudiante lleva un nivel de 1 a 4 en cada PI. Una celda vacía puede dejar fuera la fila completa de ese estudiante. Un 0 o un nivel fuera de 1 a 4 rechaza el archivo completo.";
 // La frase vieja se arma por partes para que este archivo no la copie.
 const FRASE_VIEJA = ["deje su", "celda vacía"].join(" ");
 
@@ -149,7 +149,8 @@ describe("T432 · La API simulada de los humos trae una carga con NIVEL_VACIO", 
     expect(constancia31ConCeldaVacia.rechazos.map((r) => r.motivo)).toEqual(["NIVEL_VACIO"]);
     expect(constancia31ConCeldaVacia.filas_aceptadas + constancia31ConCeldaVacia.filas_rechazadas).toBe(constancia31ConCeldaVacia.filas_leidas);
     expect(queCorregir(constancia31ConCeldaVacia, "PROFESOR")).toBe(CONSEJO_NIVEL_VACIO);
-    // La carga de siempre no cambia: sigue con sus 12 rechazos de nivel fuera de escala.
-    expect(new Set(constancia31.rechazos.map((r) => r.motivo))).toEqual(new Set(["NIVEL_FUERA_DE_ESCALA"]));
+    // La carga de siempre no cambia de forma: sigue con sus 12 rechazos de fila. Desde el 2026-12-14 son NIVEL_NO_NUMERICO,
+    // porque un nivel fuera de 1 a 4 ya no deja publicar la carga (hasta el 2026-12-13, NIVEL_FUERA_DE_ESCALA).
+    expect(new Set(constancia31.rechazos.map((r) => r.motivo))).toEqual(new Set(["NIVEL_NO_NUMERICO"]));
   });
 });

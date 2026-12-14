@@ -26,7 +26,7 @@ const secciones5643 = [seccion701, seccionQuimica(22, "702"), seccionQuimica(23,
 
 describe("US-71 · Rótulos de la coordinación del curso", () => {
   // Cambio del 2026-11-23 (T046). La coordinación del curso llega a P7 (J-46 de la spec 007 y US-79), así que la prueba
-  // abre P2 desde el menú, que suma «Avance del registro del curso» antes de los tres botones de T043.
+  // abre P2 desde el menú, que suma «Avance del registro del curso» después de los tres botones de T043 (orden de llenado, pedido de Jefferson del 2026-12-14).
   it("P2 rotula el curso y no ofrece subir", async () => {
     simularApi({
       "GET /api/sesion": json(200, usuarioCoordinacionCurso),
@@ -40,12 +40,12 @@ describe("US-71 · Rótulos de la coordinación del curso", () => {
     await u.click(menu.getByRole("button", { name: "Secciones del curso" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Secciones del curso" })).toBeInTheDocument();
     expect(menu.getAllByRole("button").map((b) => b.textContent)).toEqual([
-      "Avance del registro del curso",
-      "Resumen del curso",
-      "Histórico por profesor",
       "Secciones del curso",
       "Cargas",
       "Ver los logros por SO del curso",
+      "Avance del registro del curso",
+      "Resumen del curso",
+      "Histórico por profesor",
     ]);
     expect(await screen.findAllByRole("listitem")).toHaveLength(4);
     expect(screen.queryByRole("button", { name: "Subir export" })).toBeNull();

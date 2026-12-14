@@ -218,7 +218,7 @@ El orden del trabajo es fijo (BR-CARGA-03). Primero comprueba la sesión, el alc
   "reemplaza_carga_id": null, // corte 2, la carga que esta reemplaza (ruta 9)
   "reemplazada_por": null,    // corte 2, la carga que reemplaza a esta
   "seccion": { "seccion_id": 1, "asignatura": "450002", "numero": "410", "periodo": "2026-2" },
-  "nombre_archivo": "export_inventado_410_con_error.xlsx",
+  "nombre_archivo": "export_inventado_410_sin_nivel.xlsx",
   "hoja": "gc_SINTETICO_20262_450002_410_f", // null en un export de texto (.csv o .xls)
   "sha256": "<64 caracteres hexadecimales en minúscula>",
   "filas_de_datos": 11,
@@ -232,8 +232,8 @@ El orden del trabajo es fijo (BR-CARGA-03). Primero comprueba la sesión, el alc
     { "pi": "5.3", "puntaje_maximo_declarado": 20 }
   ],
   "rechazos": [
-    { "fila": 3, "pi": "5.2", "motivo": "NIVEL_FUERA_DE_ESCALA", "efecto": "RECHAZA_FILA",
-      "mensaje": "Fila 3, PI 5.2, nivel fuera de la escala 1 a 4. La fila completa queda fuera, también de 5.1 y 5.3." }
+    { "fila": 3, "pi": "5.2", "motivo": "NIVEL_NO_NUMERICO", "efecto": "RECHAZA_FILA",
+      "mensaje": "Fila 3, PI 5.2, valor que no es un nivel de 1 a 4. La fila completa queda fuera, también de 5.1 y 5.3." }
   ],
   "avisos": [
     { "pi": "5.3", "motivo": "PUNTAJE_MAXIMO_DISTINTO", "efecto": "AVISO",
@@ -281,7 +281,7 @@ Reglas y por qué existen.
 - **Archivo publicado en otra sección (BR-CARGA-09).** Si la huella ya tiene una carga PUBLICADA en otra sección, responde 409 con «Este archivo ya está publicado en otra sección. No se cargó.», antes de escribir y sin ningún dato de esa sección, porque el índice único parcial `uq_carga_archivo_util` lo impediría.
 - **Archivo con cargas que no están publicadas (BR-CARGA-09).** Si la huella solo tiene cargas RECHAZADA o REEMPLAZADA, la carga nueva reutiliza ese `archivo_id`, lo que `uq_carga_archivo_util` permite porque solo limita las PUBLICADA.
 - **Sección con otra carga publicada (BR-CARGA-10).** Si la sección ya tiene una carga PUBLICADA de otro archivo, responde 409 con «La sección 410 ya tiene una carga publicada. No se cargó el archivo.» y no escribe nada. En el corte 2 el cuerpo suma `"carga_publicada"` con el `carga_id` de esa carga (propuesta), y P3 pregunta «La sección 410 ya tiene una carga publicada. ¿Desea reemplazarla?» antes de ofrecer la ruta 9. La respalda el índice único parcial `uq_carga_publicada_por_seccion`.
-- **Filas inválidas (BR-CARGA-15).** Un nivel -1, 0 o 5 rechaza la fila completa con NIVEL_FUERA_DE_ESCALA (valor provisional de D-06). El texto «3.00» vale 3, como «3,00» y «4.0» (spec 003, US-29), y un valor como «3.50», «3,5», «Needs Grading», «-» o «NP» la rechaza con NIVEL_NO_NUMERICO (valor provisional de D-03), con efecto RECHAZA_FILA (valor provisional de D-01). El estudiante de esa fila sale de todos los indicadores de desempeño (performance indicators, PI) de la carga. Una celda de PI vacía no rechaza la fila y se carga como SIN_EVIDENCIA, salvo en el caso del cambio del 2026-12-10 que sigue, que la rechaza con NIVEL_VACIO. Un Username vacío rechaza su fila con CODIGO_VACIO, y uno repetido rechaza la segunda aparición con CODIGO_DUPLICADO. La respalda `ck_medicion_nivel`.
+- **Filas inválidas (BR-CARGA-15).** Cambio del 2026-12-14 (nivel fuera de escala, decisión de Jefferson): un 0 o un nivel fuera de 1 a 4 rechaza la carga entera y ya no solo la fila; el rechazo trae motivo NIVEL_FUERA_DE_ESCALA y mensaje «Fila 3, PI 5.2, nivel fuera de la escala 1 a 4. La carga no se publicó.». Una celda vacía o «Needs Grading» sigue sacando solo la fila (NIVEL_VACIO / NIVEL_NO_NUMERICO). Antes de este cambio, un nivel -1, 0 o 5 rechazaba la fila completa con NIVEL_FUERA_DE_ESCALA (valor provisional de D-06). El texto «3.00» vale 3, como «3,00» y «4.0» (spec 003, US-29), y un valor como «3.50», «3,5», «Needs Grading», «-» o «NP» la rechaza con NIVEL_NO_NUMERICO (valor provisional de D-03), con efecto RECHAZA_FILA (valor provisional de D-01). El estudiante de esa fila sale de todos los indicadores de desempeño (performance indicators, PI) de la carga. Una celda de PI vacía no rechaza la fila y se carga como SIN_EVIDENCIA, salvo en el caso del cambio del 2026-12-10 que sigue, que la rechaza con NIVEL_VACIO. Un Username vacío rechaza su fila con CODIGO_VACIO, y uno repetido rechaza la segunda aparición con CODIGO_DUPLICADO. La respalda `ck_medicion_nivel`.
 - **Cambio del 2026-12-10 de BR-CARGA-15 (spec 023 del Back, US-289 y US-290, J-178 y J-179, propuesta).** Cuando el conjunto de reglas de la carga tiene TRATO_SIN_EVIDENCIA DEFINIDO en NO_SE_ADMITE, una celda de PI vacía rechaza la fila completa con NIVEL_VACIO, efecto RECHAZA_FILA y el PI de esa celda, igual que un nivel no numérico, y ninguna medición de esa carga nace como SIN_EVIDENCIA (BR-CARGA-21). Con el parámetro en PENDIENTE, en CUENTA_COMO_NO_LOGRADO o en SE_EXCLUYE_DEL_DENOMINADOR la celda vacía sigue cargándose como SIN_EVIDENCIA, como hoy. Entre una celda vacía y otra celda inválida de la misma fila manda la primera en el orden de los PI del plan. El mensaje es «Fila 3, PI 5.2, celda sin nivel. La fila completa queda fuera, también de 5.1 y 5.3.» (propuesta), sin el código del estudiante ni el valor leído (BR-CARGA-17). Una carga sin filas aceptadas por celdas vacías queda RECHAZADA por BR-CARGA-16, sin un motivo de carga nuevo, y P4 da el consejo de CORREGIR_SIN_FILAS_ACEPTADAS. La ruta 5 no cambia de forma: NIVEL_VACIO es un valor más de `motivo` en `rechazos`.
 - **Columnas dudosas (BR-CARGA-14).** Un Total Pts distinto de 4 deja un aviso PUNTAJE_MAXIMO_DISTINTO y la carga sigue (valor provisional de D-04). Una columna de un PI que no está en el plan se ignora con el aviso COLUMNA_PI_FUERA_DEL_PLAN.
 - **Rechazo por estructura (BR-CARGA-13).** La carga queda RECHAZADA con efecto RECHAZA_CARGA, `filas_leidas` 0 y 201 con esa constancia en cinco casos. Son el archivo sin filas de datos (ARCHIVO_SIN_FILAS, «El archivo no trae filas de estudiantes.»), la falta de la columna de un PI del plan (PI_DEL_PLAN_AUSENTE, «Falta la columna del PI 5.2 que el plan de medición pide para esta sección.»), la falta de Username y Student ID (COLUMNA_CODIGO_AUSENTE, «El archivo no tiene la columna Username ni Student ID (Nombre de usuario ni ID de estudiante si Blackboard está en español).»), un PI repetido (PI_REPETIDO, «El PI 5.1 aparece en dos columnas del archivo.») y el archivo cuyas filas aceptadas no traen ningún nivel en las columnas de los PI del plan (SIN_CALIFICACIONES, «El archivo no trae ningún nivel en las columnas de los PI del plan. La carga no se publicó.», spec 003, US-36 y BR-CARGA-16).
@@ -1743,6 +1743,8 @@ Reglas y por qué existen.
 
 > **Contrato del 2026-12-10 (spec 022 del Back, propuesta pendiente de la aprobación de Jefferson).** Esta sección traslada las rutas 29, 30 y 31 de la spec 022 del Back (`specs/022-r18-oficial/`, US-260 a US-267 y US-279 a US-287, con BR-R18-16 a BR-R18-36 y BR-ACCESO-27 y BR-ACCESO-28 propuestas) y los cambios de la ruta 22 antes de su código, con la sección 22 de su `plan.md` como texto de origen. Los ejemplos usan solo datos inventados (cursos 999001 y 999002).
 
+**Enmienda del 2026-12-14 (J-170 y J-172).** La coordinación declara el análisis del curso con cualquier número de secciones. La ruta 29 conserva `una_seccion` como dato y la ruta 22 exige una declaración vigente del curso.
+
 ### 22.1 Resumen
 
 | Ruta | Método y camino | Quién | Respuesta correcta |
@@ -1802,10 +1804,10 @@ Errores en orden. 401, 403 con `SOLO_COORDINACION` al profesor sin llamar a `sec
 | `indicadores` | Solo los PI con calificados en el curso, con el tipo de AD-344. Sin plan de acción (AD-352) |
 | `indicadores[].secciones` | Lo declarado en la declaración vigente del R-17 de cada sección, con sus categorías, para la ayuda (J-173, enmendada el 2026-12-11 en las filas siguientes) |
 | `categorias` | El catálogo de la ruta 14. El Front lo tolera ausente, y entonces P12 no muestra casillas de categoría |
-| `borrador` | Nulo sin borrador o en un curso de una sección. Cada indicador trae su `tipo`, el que guardó la ruta 30 (FR-146), igual que el borrador del 409 de versión. Cada indicador suma `categorias_causa` y `categorias_accion`, arreglos de códigos nunca nulos, sin repetir y en el orden del catálogo, como en la ruta 14 (sección 20.3), vacíos si el guardado no los trajo (enmienda del 2026-12-11) |
-| `declaracion` | Nula sin declaración. En un curso de una sección es la declaración vigente del R-17, con las categorías que el profesor clasificó en esa sección. Cada indicador suma `categorias_causa` y `categorias_accion` (enmienda del 2026-12-11), vacías en toda declaración anterior a la migración que las crea. Nunca trae nombre ni correo |
+| `borrador` | Nulo sin borrador. Cada indicador trae su `tipo`, el que guardó la ruta 30 (FR-146), igual que el borrador del 409 de versión. Cada indicador suma `categorias_causa` y `categorias_accion`, arreglos de códigos nunca nulos, sin repetir y en el orden del catálogo, como en la ruta 14 (sección 20.3), vacíos si el guardado no los trajo (enmienda del 2026-12-11) |
+| `declaracion` | Nula sin declaración. Cada indicador suma `categorias_causa` y `categorias_accion` (enmienda del 2026-12-11), vacías en toda declaración anterior a la migración que las crea. Nunca trae nombre ni correo |
 | `desactualizada` | Resultado de la función de vigencia de AD-341, falso sin declaración. Las categorías no entran en la foto ni en la vigencia (BR-R18-21 no cambia) |
-| `puede_editar` | Verdadero solo con `puede_analizar_curso()` (AD-343), con varias secciones, con `listo` verdadero y sin bloqueo |
+| `puede_editar` | Verdadero solo con `puede_analizar_curso()` (AD-343), con `listo` verdadero y sin bloqueo |
 
 ### 22.3 `PUT /api/r18/borrador`
 
@@ -1818,12 +1820,11 @@ Errores en orden.
 3. 422 de la consulta.
 4. 403 «El curso no está a su cargo.». La transacción que escribe lo repite, así que una cuenta que pierde la coordinación del curso mientras llega el cuerpo recibe el mismo 403 y no se guarda nada (enmienda del 2026-12-11).
 5. 422 del cuerpo, «El cuerpo trae claves que esta ruta no admite.» (`mejora.py:61`), también ante `carga_id`, «La petición no tiene la forma esperada.» (también cuando `categorias_causa` o `categorias_accion` está presente y no es un arreglo de textos, con el valor nulo incluido), «Cada indicador va una sola vez en el cuerpo.» (`:62`), «La categoría no pertenece al catálogo.» (un código que no es uno de los cuatro, con las mayúsculas exactas) y «Cada categoría va una sola vez en cada lista.» (una lista que repite un código, lo que incluye toda lista de más de cuatro elementos), en ese orden y con los mismos mensajes de la ruta 15 (sección 20.4; enmienda del 2026-12-11).
-6. 409 «El curso tiene una sola sección y toma el análisis del R-17 de esa sección.».
-7. 409 «Faltan R-17 del curso en el periodo (completos {n} de {m}). El R-18 se arma cuando todos están completos.», con las cifras de ese curso. En los `.feature` aparece con «completos 2 de 3», «0 de 3», «0 de 1» y «1 de 2».
-8. 409 «Las secciones del curso usan reglas distintas de meta o de nivel esperado. El R-18 espera a que todas usen las mismas.».
-9. 409 «El curso tiene cargas de más de una carrera en el periodo, y el sistema no las mezcla en un R-18.».
-10. 422 del contenido, «El indicador 3.1 no pertenece a este curso.», «El indicador 2.1 no lleva registro porque su semáforo no tiene dato.», «El tipo de registro de cada indicador lo fija su semáforo.» (`:71`) y los textos de tope, de caracteres de control y de códigos (`:72-75`).
-11. 409 de versión, «Otra pestaña guardó un texto más reciente.» (`:64`), con el borrador vigente.
+6. 409 «Faltan R-17 del curso en el periodo (completos {n} de {m}). El R-18 se arma cuando todos están completos.», con las cifras de ese curso. En los `.feature` aparece con «completos 2 de 3», «0 de 3», «0 de 1» y «1 de 2».
+7. 409 «Las secciones del curso usan reglas distintas de meta o de nivel esperado. El R-18 espera a que todas usen las mismas.».
+8. 409 «El curso tiene cargas de más de una carrera en el periodo, y el sistema no las mezcla en un R-18.».
+9. 422 del contenido, «El indicador 3.1 no pertenece a este curso.», «El indicador 2.1 no lleva registro porque su semáforo no tiene dato.», «El tipo de registro de cada indicador lo fija su semáforo.» (`:71`) y los textos de tope, de caracteres de control y de códigos (`:72-75`).
+10. 409 de versión, «Otra pestaña guardó un texto más reciente.» (`:64`), con el borrador vigente.
 
 Cada indicador admite las claves opcionales `categorias_causa` y `categorias_accion`, y una clave ausente deja la lista vacía. La ruta las valida, las ordena en el orden del catálogo y las guarda con el texto bajo la misma versión, con las funciones de la ruta 15, y el 409 de versión devuelve el borrador con sus categorías. Un borrador admite una sola lista llena y texto sin categoría (J-117). Un cliente que no encuentra la clave `categorias` en la ruta 29 no envía ninguna de las dos claves, ni siquiera como arreglos vacíos, porque un Back anterior las rechaza con 422 «El cuerpo trae claves que esta ruta no admite.». La respuesta 200 no cambia.
 
@@ -1837,9 +1838,9 @@ Cuerpo `{"version": 3}`. Los errores siguen el orden de 22.3 con cinco cambios. 
 
 Errores en orden. 401, 403, 422 del periodo, 422 de la asignatura, 409 «Ninguna sección del curso está a su cargo en el periodo.», 409 de varias carreras, 409 de reglas distintas, 409 de R-17 pendientes, 409 «Falta declarar el análisis del curso. Declárelo en la página del R-18 antes de descargar.» y 409 «El análisis del curso quedó desactualizado. Declárelo de nuevo antes de descargar el R-18.». Un curso de más de 44 secciones responde 422 «El curso tiene 45 secciones y el R-18 admite hasta 44.», y uno de más de seis PI 422 «El curso mide 7 PI y el R-18 admite hasta 6.».
 
-Las hojas «I_y_II» y «III_y_IV» no cambian, porque la plantilla de la coordinación no trae celdas de categoría, igual que el R-17. «Resumen por categorías» suma, en cada bloque de PI de un curso de varias secciones, las filas del análisis del curso después de las de las secciones, con «Curso» en la columna Sección, su tipo, su campo, sus categorías y su texto (enmienda del 2026-12-11). La tabla de conteo sigue contando solo lo que declaró cada sección (BR-R18-12), porque el análisis del curso sintetiza esas mismas secciones y sumarlo las contaría dos veces. En un curso de una sección no hay filas «Curso», porque su análisis es el R-17 de esa sección, que ya está listado.
+La cabecera de «I_y_II» identifica a la cuenta que declara el análisis del curso y el día de esa declaración. Los cuadros A y B de «III_y_IV» llevan la causa y la acción del análisis del curso. «Resumen por categorías» suma, en cada bloque de PI, las filas del análisis del curso después de las de las secciones, con «Curso» en la columna Sección, su tipo, su campo, sus categorías y su texto (enmienda del 2026-12-11). La tabla de conteo sigue contando solo lo que declaró cada sección (BR-R18-12), porque el análisis del curso sintetiza esas mismas secciones y sumarlo las contaría dos veces.
 
-El 200 trae `R018_{codigo}_{periodo}.xlsx` o `R018_{codigo}_{periodo}_PROVISIONAL.xlsx`, con `Cache-Control: no-store` y `X-Content-Type-Options: nosniff`. La línea `evento=descarga_r18` suma `analisis=curso` o `analisis=seccion` y conserva las claves de BR-R18-01.
+El 200 trae `R018_{codigo}_{periodo}.xlsx` o `R018_{codigo}_{periodo}_PROVISIONAL.xlsx`, con `Cache-Control: no-store` y `X-Content-Type-Options: nosniff`. La línea `evento=descarga_r18` suma `analisis=curso` y conserva las claves de BR-R18-01.
 
 ### 22.6 Lo que esta sección no cubre
 

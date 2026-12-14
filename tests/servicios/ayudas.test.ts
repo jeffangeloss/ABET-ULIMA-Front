@@ -38,7 +38,7 @@ describe("ayudas de la spec 007", () => {
   // Cambio del 2026-11-23 (FR-012 de la spec 008, US-77). Una carga PUBLICADA recibe el consejo de sus rechazos de
   // fila, y una sin rechazos, EN_CURSO o REEMPLAZADA sigue sin consejo.
   it("una carga RECHAZADA, o PUBLICADA con rechazos de fila, recibe consejo", () => {
-    expect(queCorregir(constanciaConError, "PROFESOR")).toBe(QUE_CORREGIR_FILA.get("NIVEL_FUERA_DE_ESCALA"));
+    expect(queCorregir(constanciaConError, "PROFESOR")).toBe(QUE_CORREGIR_FILA.get("NIVEL_NO_NUMERICO"));
     expect(queCorregir(constanciaLimpia, "PROFESOR")).toBeNull();
     expect(queCorregir(constanciaReemplazada, "PROFESOR")).toBeNull();
     expect(queCorregir({ ...constanciaSinColumna, estado: "EN_CURSO" }, "PROFESOR")).toBeNull();

@@ -14,12 +14,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 - **Fecha**: 2026-12-14
 - **Rama de trabajo**: `feat/007-llegada-de-quien-dicta`, desde `develop` efc54fe
-- **Versión publicada**: 0.14.2, con el tag `v0.14.2` en `main` (cc044f4, PR #135) y en Production desde el 2026-12-11 16:55, con la 0.14.1 (8001130, PR #133), que no llegó a Production por separado; antes la 0.14.0 (73d4ec5, PR #129). El Back está en 0.13.0 (46530be, PR #142), en Production desde las 15:41.
-- **Último cambio**: la llegada a P2 de quien dicta y el aviso condicional de P7 (entrada del 2026-12-14 10:43). Antes: la 0.14.2 en Production, con la 0.14.1 (entrada del 2026-12-11 16:56). Antes: los cuadros de causa y acción de P4 y P12 abren del tamaño de su tope, y la versión 0.14.2 (entrada del 2026-12-11 16:40). Antes: las pestañas de P4 y P12 con su estado en una insignia de color, «Falta escribir…» en P4 y la versión 0.14.1 (entrada del 2026-12-11 16:27). Antes: el PR #131 en `develop` (1b5cc89, 16:26) y los gráficos de P8, P9 y P10 sin la barra de lado que no desplazaba nada (entrada del 2026-12-11 16:21). Antes: la spec 023 en Production (entrada del 2026-12-11 16:11). Antes: la versión 0.14.0 con la spec 023 (entrada del 2026-12-11 14:14). Antes: el PR #110 de la spec 023 en `develop` (3fa6eff) y el humo de la 023 entra a P3 con el ayudante `abrirSubirExport` de `e2e/comun.ts` (entrada del 2026-12-11 14:09). Antes: `origin/develop` c2889dd fusionado en la rama de la 023 (entrada del 2026-12-11 14:03). Antes: la guía del profesor de Ambiental dice «puede dejar fuera», como la línea de P3 (entrada del 2026-12-11 13:06). Antes: `origin/develop` ca6bb9e fusionado en la rama de la 023 (entrada de las 12:31) y el humo T464 de la celda de PI vacía, que pasa contra la API local de la 023 (entrada de las 12:22), y la revisión de OpenCode del Front de la 023 (T433) con sus dos arreglos de documentación (entrada de las 11:54).
-- **En curso**: el PR de `feat/007-llegada-de-quien-dicta` a `develop`, después de que la 0.15.0 llegue a Production, y antes del PR del Back con `dicta_en_periodo_vigente` y `r17.provisional`.
-- **Siguiente paso**: el siguiente pedido de Jefferson. Queda anotada la barra de arriba abajo de la barra al 100 % de P8 y P10 entre 1253 y 1483 px.
+- **Versión publicada**: 0.15.0, con el tag `v0.15.0` en `main` (35d08b3, PR #139) y en Production desde el 2026-12-14 13:39
+- **Último cambio**: `origin/develop` 287e556 (PR #140) fusionado en esta rama (entrada del 2026-12-14 13:44). Antes: la llegada a P2 de quien dicta y el aviso condicional de P7 (entrada del 2026-12-14 10:43).
+- **En curso**: el PR de `feat/007-llegada-de-quien-dicta` a `develop`, antes del PR del Back con `dicta_en_periodo_vigente` en la ruta 27, porque la CI del Back lee el contrato del `develop` del Front.
+- **Siguiente paso**: fusionar este PR y después el del Back de la llegada. Queda anotada la barra de arriba abajo de la barra al 100 % de P8 y P10 entre 1253 y 1483 px.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.13.0, con el tag `v0.13.0` en `main`, 46530be, PR #142).
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.14.0, con el tag `v0.14.0` en `main`, c4446c8, PR #153, en Production desde el 2026-12-14 13:39).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,67 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-14 13:44 (Lima) · feat/007-llegada-de-quien-dicta · `origin/develop` 287e556 fusionado en la rama de la llegada
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: entran a la rama la 0.15.0 (P12 con el análisis del curso de una sección, PR #137 y #138), el menú en el orden de llenado (PR #141) y el aviso de «Antes de subir» sobre el 0 (PR #140), hasta `develop` 287e556. `src/App.tsx`, `tests/pantallas/Avance.test.tsx` y los documentos se unieron sin choque; solo chocó `MEMORIA.md`, donde «Punto actual» sigue con la llegada y la versión publicada pasa a 0.15.0, y el «Registro» conserva las entradas de las dos ramas por hora.
+- Por qué: el PR de la llegada debe ir a `develop` sobre lo que ya está en Production.
+- Lo que debe hacer, cómo se probó: después de la fusión, `npm run build` sale 0 y `npx vitest run` da 111 archivos, 1488 pruebas aprobadas y 1 todo en 1489; las de la llegada (P2 para quien dicta, aviso de P7 solo con R-17 provisionales) y las del menú del PR #141 pasan juntas.
+- Lo que no debe hacer, cómo se probó: `grep -nE '^(<<<<<<<|=======|>>>>>>>)' MEMORIA.md` no encuentra marcas de conflicto.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR a `develop`.
+- Pendiente y siguiente paso: fusionar el PR y después el del Back de la llegada (`wt/b-llegada`).
+
+### 2026-12-14 13:42 (Lima) · fix/nivel-fuera-de-escala-rechaza-la-carga · `origin/develop` 8f43838 fusionado en la rama del nivel fuera de escala
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: entra `origin/develop` 8f43838 (PR #141, el menú de arriba en el orden de llenado). El único choque fue `MEMORIA.md`: «Punto actual» queda con el de esta rama y la versión publicada pasa a 0.15.0 (tag `v0.15.0`, 35d08b3, PR #139, en Production desde el 2026-12-14 13:39), y el «Registro» conserva las entradas de las dos ramas por hora.
+- Por qué: el PR #140 debe ir a `develop` con lo que ya está en la 0.15.0, sin reescribir la entrada de la otra rama.
+- Lo que debe hacer, cómo se probó: después de la fusión, `npm run build` sale 0 y `npx vitest run` da 111 archivos, 1477 pruebas aprobadas y 1 todo en 1478, lo mismo que antes de la fusión.
+- Lo que no debe hacer, cómo se probó: `grep -nE '^(<<<<<<<|=======|>>>>>>>)' MEMORIA.md` no encuentra marcas de conflicto.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR #140.
+- Pendiente y siguiente paso: fusionar el PR #140 cuando pase `pruebas`; la línea del `CHANGELOG.md` entra con la versión 0.16.0. Después va el PR del Back con la regla.
+
+### 2026-12-14 13:01 (Lima) · fix/orden-del-menu-por-llenado · El menú de arriba en el orden de llenado
+- Quién: Claude Code (Opus 5.5) como líder, con las skills `ui-con-nombre` y `ui-ux-pro-max` y el MASTER.md; sin subagentes en el código.
+- Qué cambió: en `src/App.tsx` el `nav` «Menú principal» pone primero los tres botones que tiene toda cuenta (secciones, «Cargas» y logros por SO) y después los de la coordinación («Avance del registro», «Resumen del curso», «Histórico por profesor» y, con alcance CARRERA, «Competencias por nivel»). La pantalla de llegada no cambia (J-46: P7 para la coordinación y P2 para el profesor). Cinco pruebas que fijaban el orden viejo (`tests/App.test.tsx`, `tests/pantallas/Avance.test.tsx`, `tests/spec008/alcance_coordinacion.test.tsx`, `tests/spec008/avance_del_curso.test.tsx` y `tests/spec009/resumen_del_curso.test.tsx`) esperan ahora el nuevo, y la de `Avance.test.tsx` compara los siete botones en vez de los cinco primeros. `CHANGELOG.md` lo suma a la 0.15.0.
+- Por qué: pedido de Jefferson del 2026-12-14, «quiero que las pestañas estén en el orden de cómo se deberían llenar por el profesor». Ninguna spec fija el orden del menú (búsqueda en `specs/` del Back y en `docs/`).
+- Lo que debe hacer, cómo se probó: `npm run build` sale 0 y `npx vitest run` da 1477 aprobadas y 1 todo en 1478. Una prueba de Playwright de un solo uso, con la API simulada y borrada después, leyó el menú a 1100 y 375 px: la coordinación del curso da «Secciones del curso, Cargas, Ver los logros por SO del curso, Avance del registro del curso, Resumen del curso, Histórico por profesor», la de la carrera suma «Competencias por nivel» al final y el docente sigue con «Mis secciones, Cargas, Ver mis logros por SO». Las capturas muestran el subrayado naranja en «Avance del registro del curso», la pantalla de llegada.
+- Lo que no debe hacer, cómo se probó: con el `src/App.tsx` de `develop` puesto de vuelta, `npx vitest run` de esos cinco archivos da 5 fallidas y 39 aprobadas, una por archivo, así que las pruebas detectan el orden viejo y el docente no ve ningún botón de la coordinación (prueba de `tests/spec014/identidad_visual.test.tsx`, sin cambios). A 1100 px el menú de la coordinación sigue ocupando dos filas, como antes (anotado en la revisión de la spec 014).
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, `CHANGELOG.md` (0.15.0) y el PR.
+- Pendiente y siguiente paso: fusionar en `develop`, con lo que entra en el PR #139 de la 0.15.0 a `main`.
+
+### 2026-12-14 11:26 (Lima) · fix/nivel-fuera-de-escala-rechaza-la-carga · «Antes de subir» avisa que un 0 rechaza el archivo completo
+- Quién: OpenCode (big-pickle) escribió el cambio hasta que se le acabó el cupo gratuito, sin informe. Claude Code (Opus 5.5), como líder, revisó su diff, arregló lo que faltaba y corrió las pruebas.
+- Qué cambió: la tercera línea fija de «Antes de subir» (`src/servicios/ayudas.ts`) pasa a «Cada estudiante lleva un nivel de 1 a 4 en cada PI. Una celda vacía puede dejar fuera la fila completa de ese estudiante. Un 0 o un nivel fuera de 1 a 4 rechaza el archivo completo.». La carga 31 de la API simulada y la carga 7 de `tests/respuestas.ts`, que están PUBLICADAS con rechazos de fila, pasan de NIVEL_FUERA_DE_ESCALA a NIVEL_NO_NUMERICO con su mensaje, porque una carga publicada ya no puede traer un nivel fuera de escala. Los casos de una carga RECHAZADA conservan NIVEL_FUERA_DE_ESCALA. `e2e/humo.spec.ts` sube `export_inventado_410_sin_nivel.xlsx` (variable `EXPORT_SIN_NIVEL`) en lugar del export con el 5. Cambian con ellos `docs/01-arquitectura/frontend.md`, `docs/03-api/contrato.md`, `docs/00-vision/panorama.md`, `docs/capacitacion/guia_ambiental.md` y las pruebas que copiaban la línea vieja. La guía del profesor ya no dice que un 0 o una nota sobre 20 se rechaza en su fila, sino que rechaza el archivo completo y la carga no se publica.
+- Por qué: decisión de Jefferson del 2026-12-14. Un 0 no debe ingresar, así que un 0 o un nivel fuera de 1 a 4 rechaza la carga entera en el Back (rama `fix/nivel-fuera-de-escala-rechaza-la-carga` del Back). Una celda vacía, que es un alumno que no entregó, sigue sacando solo su fila.
+- Lo que debe hacer, cómo se probó: `npm run build` ok y `npm test` da 111 archivos, 1477 pruebas aprobadas y 1 todo. «El consejo de las filas con un nivel fuera de 1 a 4 dice «nivel»» se comprueba ahora en la carga 31 RECHAZADA con sus 12 filas fuera de escala, y `queCorregir()` le da el mismo consejo que antes.
+- Lo que no debe hacer, cómo se probó: `grep -rn "No escriba 0" src tests docs e2e` solo encuentra la línea vieja citada como texto anterior en `frontend.md`. La prueba de la 023 que busca copias de la frase vieja en `src` y `tests` pasa.
+- Correcciones: el agente dejó `readFileSync(EXPORT_CON_ERROR)` en `e2e/humo.spec.ts:112`, que ya no existía, y un párrafo de `panorama.md` que decía a la vez que el export con el 5 se publica y que se rechaza entero. Tampoco ajustó dos pruebas, la del consejo de la spec 020 y la de la carga 31 de la 023, que fallaban. Tampoco tocó la guía del profesor (`docs/capacitacion/guia_ambiental.md`), que en dos párrafos seguía diciendo que un 0 deja fuera solo la fila. Todo queda corregido aquí, y `tests/spec013/guia_del_profesor_ambiental.test.ts` exige el texto nuevo y rechaza el viejo.
+- Cómo se reporta: este registro y el PR a `develop`.
+- Pendiente y siguiente paso: el PR del Back con la regla y sus specs, después de este. Los guiones de `herramientas_neon/` que pasan `EXPORT_CON_ERROR` al humo (`humo_preview_con_error.sh` y `comprobar_version_020.sh`, fuera de git) quedan con la variable vieja, y el humo cae al archivo de la copia del Back.
+
+### 2026-12-14 11:04 (Lima) · chore/version-0.15.0 · La versión 0.15.0 con el análisis del curso de una sección
+- Quién: Claude Code (sesión orquestadora).
+- Qué cambió: `VERSION` pasa a 0.15.0 y `CHANGELOG.md` suma la entrada de la 0.15.0 con el cambio de P12 del PR #137.
+- Por qué: la coordinadora de 450002 tiene que llenar ya el análisis del curso de su R-18 (pedido de Jefferson del 2026-12-14).
+- Lo que debe hacer, cómo se probó: `npm test` y `npm run build` sobre `develop` 3ca2553 pasaron en la CI del PR #137 (`pruebas` en SUCCESS).
+- Lo que no debe hacer, cómo se probó: este commit no toca código; el control previo del commit revisa que no haya correos ni fechas de ocho cifras.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de la versión.
+
+### 2026-12-14 10:51 (Lima) · feat/022-analisis-de-una-seccion · P12 edita el análisis del curso con una sola sección
+- Quién: Codex (codex-022-una-seccion).
+- Qué cambió: P12 reutiliza el editor, la clasificación y la ayuda por indicador. La descarga exige una declaración vigente del curso y el contrato de las rutas 22 y 29 a 31 recoge la enmienda.
+- Por qué: decisión de la carrera del 2026-12-14 (J-170, J-172 y US-281 de la 022).
+- Lo que debe hacer, cómo se probó: `npm run build` terminó bien. `npm test` dio 1477 aprobadas y una pendiente del repositorio. Con una sección, P12 muestra el R-17 como ayuda y permite guardar y declarar textos propios.
+- Lo que no debe hacer, cómo se probó: la misma suite comprueba que P12 solo ofrece la descarga con la declaración del curso y mantiene el estado pendiente si falta el R-17.
+- Correcciones: se retiran el aviso y la lectura exclusiva del R-17. La API simulada usa el análisis del curso en 999002 y el humo lee ese análisis en los cuadros A y B.
+- Enmienda documental del 2026-12-14 (codex-022-documentos). El sistema de diseño de P12 documenta la ayuda del R-17 y el editor del análisis del curso con una sola sección.
+- Delegación: codex-2 (gpt-6.2-sol, alto) escribió el cambio; codex-6 alineó la documentación; OpenCode (deepseek-v4.1-flash) lo revisó en solo lectura y aprobó el código, con cambios solo en la documentación, que codex-6 corrigió. La sesión orquestadora corrió `npm test` y `npm run build` en esta copia antes del commit.
+- Cómo se reporta: este registro y el informe de R18 en el tablero.
+- Pendiente y siguiente paso: humo `HUMO_022` de Playwright con el PostgreSQL desechable. El sandbox bloqueó su arranque.
 
 ### 2026-12-14 10:43 (Lima) · feat/007-llegada-de-quien-dicta · Llegada a P2 y aviso condicional en P7
 - Quién: Codex, agente Llegada.

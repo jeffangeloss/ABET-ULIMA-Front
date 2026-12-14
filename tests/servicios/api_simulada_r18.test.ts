@@ -43,17 +43,15 @@ describe("la ruta 29 simulada", () => {
     const curso = r.body as R18DelCurso;
     expect(r.status).toBe(200);
     expect(curso.secciones.map((s) => [s.numero, s.listo])).toEqual([["901", true], ["902", true], ["903", true]]);
-    expect(curso.una_seccion).toBe(false);
     expect(curso.indicadores[0]).toMatchObject({ pi: "5.1", logrados: 78, calificados: 100, logro_pct: 78, tipo: "OPORTUNIDAD_MEJORA" });
     expect(curso.puede_editar).toBe(true);
     expect(curso.borrador).toBeNull();
   });
 
-  it("999002 es de una sección, con la declaración del R-17 y sin permiso de escritura", async () => {
+  it("999002 tiene una sección lista y puede iniciar el análisis del curso", async () => {
     const { pedir } = await instalar();
     const curso = (await pedir("GET", `/api/r18${Q("999002")}`)).body as R18DelCurso;
-    expect(curso).toMatchObject({ una_seccion: true, total: 1, puede_editar: false, borrador: null });
-    expect(curso.declaracion?.indicadores).toHaveLength(1);
+    expect(curso).toMatchObject({ total: 1, puede_editar: true, borrador: null, declaracion: null });
   });
 
   it("un curso ajeno o un periodo distinto responden el 409 del curso ajeno", async () => {
@@ -142,10 +140,15 @@ describe("las rutas 30 y 31 simuladas", () => {
     expect(MSG_409_BORRADOR_CAMBIO).toBe("El borrador cambió después de este guardado. Guarde otra vez antes de declarar.");
   });
 
-  it("un curso de una sección no admite borrador ni declaración propios", async () => {
+  it("un curso de una sección guarda y declara sus propios textos", async () => {
     const { pedir } = await instalar();
-    expect((await pedir("PUT", `/api/r18/borrador${Q("999002")}`, CUERPO(0, "a", "b"))).status).toBe(409);
-    expect((await pedir("POST", `/api/r18/declaracion${Q("999002")}`, { version: 1 })).status).toBe(409);
+    const cuerpo = CUERPO(0, "La práctica cubre el instrumento.", "Mantener la práctica.", LISTAS);
+    cuerpo.indicadores[0].tipo = "BUENA_PRACTICA";
+    expect((await pedir("PUT", `/api/r18/borrador${Q("999002")}`, cuerpo)).status).toBe(200);
+    expect((await pedir("POST", `/api/r18/declaracion${Q("999002")}`, { version: 1 })).status).toBe(201);
+    const curso = (await pedir("GET", `/api/r18${Q("999002")}`)).body as R18DelCurso;
+    expect(curso.declaracion?.indicadores).toEqual([{ ...cuerpo.indicadores[0], ...EN_ORDEN }]);
+    expect(curso.indicadores[0].secciones[0].causa).toBe("Las prácticas guiadas se hicieron cada semana.");
   });
 
   it("el estado de un curso no pasa al otro ni a la instalación siguiente", async () => {

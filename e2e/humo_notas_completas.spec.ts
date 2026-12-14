@@ -24,7 +24,7 @@ const FALTAN = !(CORREO && SECCION && EXPORT && ARCHIVO_CLAVES && existsSync(EXP
 // Los textos esperados se escriben aquí, sin importarlos de src/servicios/ayudas.ts, para que el humo vea lo que lee el
 // profesor y no lo que dice la constante (FR-195 y FR-196 de la spec 023).
 const LINEA_NUEVA =
-  "Cada estudiante lleva un nivel de 1 a 4 en cada PI. No escriba 0. Una celda vacía, un 0 o un nivel fuera de 1 a 4 puede dejar fuera la fila completa de ese estudiante.";
+  "Cada estudiante lleva un nivel de 1 a 4 en cada PI. Una celda vacía puede dejar fuera la fila completa de ese estudiante. Un 0 o un nivel fuera de 1 a 4 rechaza el archivo completo.";
 const CONSEJO = "Algunas filas traen una celda de PI sin nivel. Escriba el nivel de 1 a 4 de cada estudiante en cada PI.";
 // La frase vieja se arma por partes para que este archivo no la copie.
 const FRASE_VIEJA = ["deje su", "celda vacía"].join(" ");

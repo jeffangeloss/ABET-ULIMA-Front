@@ -4,7 +4,7 @@
 // inventados: ningún nombre ni correo de persona sale de la ruta 29, y la prueba lo comprueba con un campo de más.
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { AnalisisDelCurso } from "../../src/pantallas/AnalisisDelCurso";
 import {
   abrirApp,
@@ -255,92 +255,53 @@ describe("US-280 · Un periodo nuevo en la misma pantalla", () => {
 });
 
 describe("US-281 · El curso de una sección", () => {
-  it("El R-17 listo deja completo el R-18 y P12 lee lo que declaró el profesor sin nombres", async () => {
-    // La respuesta trae un nombre y un correo de más, que P12 no debe escribir aunque lleguen (J-174).
-    const conIntruso = { ...cursoDeUnaSeccion, declarado_por: "Ana Prueba Uno", correo: "profesor.999002@example.invalid" };
-    abrirP12(respuestaJson(200, conIntruso), { asignatura: "999002" });
-    expect(await screen.findByText("Curso de una sección. El R-18 toma el análisis que declaró el profesor en su R-17.")).toBeInTheDocument();
-    expect(screen.getByText("1 de 1 sección con R-17 listo.")).toBeInTheDocument();
-    // La hora de Lima de la declaración vigente del R-17, sin quién la hizo.
-    const linea = document.querySelector("[data-componente='linea-declarada']");
-    expect(linea).toHaveAttribute("role", "status");
-    expect(linea).toHaveTextContent("Declarado el 05/12/2026 10:15");
-    expect(screen.getByRole("button", { name: DESCARGA })).toBeEnabled();
-    expect(screen.queryAllByRole("textbox")).toEqual([]);
-    expect(screen.queryByRole("checkbox")).toBeNull();
-    expect(screen.queryByRole("button", { name: DECLARAR })).toBeNull();
-    for (const prohibido of ["Coordinador:", "Ana Prueba Uno", "profesor.999002@example.invalid"]) {
-      expect(document.body.textContent).not.toContain(prohibido);
+  it("P12 permite declarar el análisis de un curso de una sección", async () => {
+    const causa = "La práctica semanal cubre el instrumento del curso.";
+    const accion = "Mantener una guía común para el siguiente periodo.";
+    const api = simularRutas({
+      "GET /api/r18": respuestaJson(200, cursoDeUnaSeccion),
+      "PUT /api/r18/borrador": () => respuestaJson(200, { version: 1, actualizado_en: "2026-12-05T15:10:00Z" }),
+      "POST /api/r18/declaracion": () => respuestaJson(201, {
+        declarada_en: "2026-12-05T15:15:00Z",
+        indicadores: [{ pi: "5.1", tipo: "BUENA_PRACTICA", causa, accion }],
+      }),
+    });
+    render(<AnalisisDelCurso periodo="2026-2" asignatura="999002" />);
+    const usuario = userEvent.setup();
+    const campoCausa = await screen.findByRole("textbox", { name: /Causa del logro/ });
+    const ayuda = screen.getByRole("list", { name: "Lo declarado por cada sección del PI 5.1" });
+    expect(ayuda).toHaveTextContent("Las prácticas guiadas se hicieron cada semana.");
+    expect(ayuda).toHaveTextContent("Mantener las prácticas guiadas.");
+    expect(campoCausa).toHaveValue("");
+    await usuario.type(campoCausa, causa);
+    await usuario.type(screen.getByRole("textbox", { name: /Buena práctica que conviene/ }), accion);
+    for (const campo of ["causa", "acción"]) {
+      const grupo = screen.getByRole("group", { name: new RegExp(`Categorías de la ${campo} de 5.1`) });
+      await usuario.click(within(grupo).getByRole("checkbox", { name: "Metodología" }));
     }
-    // «Análisis por indicador» es el título del análisis; lo que no puede decir es quién declaró.
-    expect(document.body.textContent).not.toMatch(/Declarado el [\d/: ]+ por/);
+    await usuario.click(screen.getByRole("button", { name: DECLARAR }));
+    expect(await screen.findByText("Declarado el 05/12/2026 10:15")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: DESCARGA })).toBeEnabled();
+    expect(api.llamadas.map(({ metodo, ruta }) => [metodo, ruta])).toEqual(expect.arrayContaining([
+      ["PUT", "/api/r18/borrador"], ["POST", "/api/r18/declaracion"],
+    ]));
   });
 
-  it("Sin la declaración del profesor el curso de una sección no está completo", async () => {
-    abrirP12(cursoCon([pendiente("901", "DECLARACION_PENDIENTE")], { una_seccion: true, declaracion: null, puede_editar: false }), { asignatura: "999002" });
-    expect(await screen.findByText("Ninguna sección del curso tiene R-17 listo.")).toBeInTheDocument();
-    expect(filasQueFaltan()).toEqual([["901", "Declaración pendiente."]]);
+  it("P12 de un curso de una sección espera el análisis del curso antes de ofrecer la descarga", async () => {
+    abrirP12(cursoDeUnaSeccion, { asignatura: "999002" });
+    expect(await screen.findByText("1 de 1 sección con R-17 listo.")).toBeInTheDocument();
+    expect(screen.getAllByRole("textbox")).toHaveLength(2);
+    expect(screen.getByRole("button", { name: DECLARAR })).toBeDisabled();
     expect(screen.queryByRole("button", { name: DESCARGA })).toBeNull();
-    expect(screen.queryByText("Curso de una sección. El R-18 toma el análisis que declaró el profesor en su R-17.")).toBeNull();
     expect(screen.queryByText(/Declarado el/)).toBeNull();
   });
 
-  it("P12 de un curso de una sección no pide ni envía borrador ni declaración", async () => {
-    const api = abrirP12(cursoDeUnaSeccion, { asignatura: "999002" });
-    await screen.findByText("1 de 1 sección con R-17 listo.");
-    // Espera 5 segundos con el reloj de la prueba: ningún guardado ni declaración sale solo.
-    vi.useFakeTimers();
-    try {
-      await vi.advanceTimersByTimeAsync(5000);
-    } finally {
-      vi.useRealTimers();
-    }
-    expect(api.llamadas.filter((l) => l.ruta === "/api/r18/borrador" || l.ruta === "/api/r18/declaracion")).toEqual([]);
-    expect(api.llamadas.filter((l) => l.metodo !== "GET")).toEqual([]);
-    expect(screen.queryAllByRole("textbox")).toEqual([]);
-  });
-
-  // T354. La lectura del PI del curso de una sección: el tipo y los rótulos de su tipo, los textos de la declaración del profesor y las
-  // insignias de categoría (o «Sin clasificar»), sin campos, sin quién declaró y sin la ayuda por sección ni los conteos.
-  it("El R-17 listo deja completo el R-18 y P12 lee lo que declaró el profesor sin nombres (el PI 5.1 con «Buena práctica», sus textos y sus insignias)", async () => {
-    const [indicador] = cursoDeUnaSeccion.indicadores;
-    const accionDelProfesor = "Mantener las prácticas guiadas y compartir la guía.";
-    const curso = {
-      ...cursoDeUnaSeccion,
-      indicadores: [{ ...indicador, secciones: [{ ...indicador.secciones[0], accion: accionDelProfesor, logro_pct: 83.3, categorias_accion: ["CONTENIDO", "METODOLOGIA"] }] }],
-    };
-    abrirP12(respuestaJson(200, curso), { asignatura: "999002" });
-    const bloque = await screen.findByRole("heading", { level: 3, name: "5.1 · Buena práctica" });
-    const panel = bloque.closest("[data-pi]") as HTMLElement;
-    expect(panel).not.toBeNull();
-    // Los rótulos de su tipo, los dos textos del profesor y sus insignias con el nombre escrito.
-    expect(within(panel).getByText("Causa del logro")).toBeInTheDocument();
-    expect(within(panel).getByText("Buena práctica que conviene mantener o compartir")).toBeInTheDocument();
-    expect(within(panel).getByText("Las prácticas guiadas se hicieron cada semana.")).toBeInTheDocument();
-    expect(within(panel).getByText(accionDelProfesor)).toBeInTheDocument();
-    const nombres = (rotulo: RegExp) => within(within(panel).getByRole("list", { name: rotulo })).getAllByRole("listitem").map((i) => i.textContent);
-    expect(nombres(/^Categorías de la causa/)).toEqual(["Metodología"]);
-    expect(nombres(/^Categorías de la acción/)).toEqual(["Contenido", "Metodología"]);
-    // Sin campos ni casillas, sin la ayuda por sección ni los conteos.
-    expect(within(panel).queryAllByRole("textbox")).toEqual([]);
-    expect(screen.queryAllByRole("checkbox")).toEqual([]);
-    expect(screen.queryByRole("list", { name: /Lo declarado por cada sección/ })).toBeNull();
-    expect(screen.queryByRole("region", { name: /^Conteo de/ })).toBeNull();
-    expect(screen.queryByRole("button", { name: DECLARAR })).toBeNull();
-    expect(screen.queryByText("Su declaración no tiene clasificación. Clasifique y declare de nuevo.")).toBeNull();
-    expect(document.body.textContent).not.toContain("Ana Prueba Uno");
-  });
-
-  it("Una declaración del profesor sin categorías se lee con la insignia «Sin clasificar»", async () => {
-    const [indicador] = cursoDeUnaSeccion.indicadores;
-    const curso = { ...cursoDeUnaSeccion, indicadores: [{ ...indicador, secciones: [{ ...indicador.secciones[0], categorias_causa: [], categorias_accion: [] }] }] };
-    abrirP12(respuestaJson(200, curso), { asignatura: "999002" });
-    const bloque = (await screen.findByRole("heading", { level: 3, name: "5.1 · Buena práctica" })).closest("[data-pi]") as HTMLElement;
-    // Una sola insignia en el PI, y ninguna de las cuatro categorías.
-    expect(within(bloque).getAllByText("Sin clasificar")).toHaveLength(1);
-    for (const nombre of ["Contenido", "Metodología", "Alumnos", "Articulación curricular"]) expect(within(bloque).queryByText(nombre)).toBeNull();
-    expect(screen.getByRole("button", { name: DESCARGA })).toBeEnabled();
-    expect(screen.queryByText("Su declaración no tiene clasificación. Clasifique y declare de nuevo.")).toBeNull();
+  it("Sin la declaración del profesor el curso de una sección no está completo", async () => {
+    abrirP12(cursoCon([pendiente("901", "DECLARACION_PENDIENTE")], { declaracion: null, puede_editar: false }), { asignatura: "999002" });
+    expect(await screen.findByText("Ninguna sección del curso tiene R-17 listo.")).toBeInTheDocument();
+    expect(filasQueFaltan()).toEqual([["901", "Declaración pendiente."]]);
+    sinAnalisisNiDescarga();
+    expect(screen.queryByText(/Declarado el/)).toBeNull();
   });
 });
 

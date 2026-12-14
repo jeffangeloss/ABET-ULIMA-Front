@@ -2,6 +2,13 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.15.0] - 2026-12-14
+
+### Cambiado
+
+- El menú de arriba sigue el orden en que se llena el registro: primero lo del profesor (sus secciones, donde sube el export de cada una, «Cargas» y los logros por SO) y después lo de la coordinación («Avance del registro», «Resumen del curso», «Histórico por profesor» y, para la carrera, «Competencias por nivel»). Antes la coordinación veía primero sus botones. Cada cuenta sigue llegando a la misma pantalla al ingresar (pedido de Jefferson del 2026-12-14).
+- En P12, la coordinación de un curso de una sola sección escribe y declara su propio análisis del curso, con la declaración del R-17 de la sección a la vista como ayuda, aunque la misma cuenta sea el profesor de esa sección. Esos textos llenan los cuadros A y B del R-18, que se descarga cuando el análisis del curso está declarado. Antes, el R-18 de una sección copiaba la declaración del R-17 (decisión de la carrera del 2026-12-14).
+
 ## [0.14.2] - 2026-12-11
 
 ### Cambiado
