@@ -26,7 +26,8 @@ const LINEAS_FIJAS_ANTES_DE_SUBIR = [
   "El nombre de cada columna es ABET SO y el código del PI, con un espacio y el corchete que agrega Blackboard. No lleve guion ni palabras entre el código y el corchete.",
   "La columna es de tipo puntos, con 4 puntos, y cada estudiante lleva un nivel entero de 1 a 4.",
   // Spec 023, FR-196. Con la regla 3 en NO_SE_ADMITE una celda vacía deja fuera la fila, y sin ella el texto sigue siendo cierto (AD-364).
-  "Cada estudiante lleva un nivel de 1 a 4 en cada PI. No escriba 0. Una celda vacía, un 0 o un nivel fuera de 1 a 4 puede dejar fuera la fila completa de ese estudiante.",
+  // Cambio del 2026-12-14 (decisión de Jefferson). Un 0 o un nivel fuera de 1 a 4 rechaza la carga entera, no solo la fila.
+  "Cada estudiante lleva un nivel de 1 a 4 en cada PI. Una celda vacía puede dejar fuera la fila completa de ese estudiante. Un 0 o un nivel fuera de 1 a 4 rechaza el archivo completo.",
   "Conserve la columna Username (Nombre de usuario si Blackboard está en español) y no cambie el nombre de las columnas.",
   "Suba el export completo del Centro de calificaciones sin cambiarle el nombre, porque la hoja o el nombre que le pone Blackboard indican la sección.",
 ] as const;

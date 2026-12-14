@@ -10,9 +10,6 @@ export const TOPE_DE_CARACTERES = 800;
 export const topeDe = (mejora: Mejora): number => mejora.tope_por_campo ?? TOPE_DE_CARACTERES;
 
 export const msgTope = (tope: number) => `Cada campo admite hasta ${tope} caracteres.`;
-/** La ayuda de P4 cuando el R-17 admite menos de 800 caracteres por campo, con n los PI de la carga. */
-export const ayudaDelTope = (n: number, tope: number) =>
-  `Con ${n} indicadores, el R-17 admite hasta ${tope} caracteres por campo. Cada salto de línea ocupa un renglón.`;
 export const MSG_GUARDANDO = "Guardando…";
 export const MSG_NO_GUARDO = "No se pudo guardar el borrador. Su texto sigue en pantalla.";
 /** Ronda 2, h10. Tras declarar, el texto corregido queda en el borrador y el R-17 sigue con la declaración anterior (D-37). */

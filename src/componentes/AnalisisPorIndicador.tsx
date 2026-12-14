@@ -10,7 +10,6 @@ import { declarar, ErrorApi, guardarBorrador } from "../servicios/api";
 import { alumnosSinEvidencia, fraseDeAlumnos } from "../servicios/meta";
 import { franjaProvisional, horaDeLima } from "../servicios/formato";
 import {
-  ayudaDelTope,
   cifrasDeLaFila,
   contarCaracteres,
   enOrdenDelCatalogo,
@@ -26,7 +25,6 @@ import {
   SIN_DECLARAR_COORDINADOR,
   textoDeLoQueFalta,
   textoDeLoQueFaltaEscribir,
-  TOPE_DE_CARACTERES,
   topeDe,
 } from "../servicios/mejora";
 import type {
@@ -310,9 +308,6 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
       </h2>
       <p className="max-w-prose text-sm text-tinta">{NOTA_RECUADROS}</p>
       <p className="my-2 max-w-prose text-sm font-semibold text-tinta">{NOTA_DATOS}</p>
-      {tope < TOPE_DE_CARACTERES && (
-        <p className="my-2 max-w-prose text-sm text-tinta-suave">{ayudaDelTope(datos.indicadores.length, tope)}</p>
-      )}
       {/* Con el alto de una línea reservado, «Guardando…» no empuja los controles de abajo entre el mousedown y el mouseup del clic que sacó el foco del campo. */}
       <div aria-live="polite" className="min-h-5 text-sm text-tinta-suave">
         {guardado.tipo === "guardando" && <p>{MSG_GUARDANDO}</p>}

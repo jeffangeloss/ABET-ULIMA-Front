@@ -16,7 +16,7 @@ import { botonSecundario } from "./componentes/estilos";
 import { haySesionMarcada } from "./servicios/cookie_companera";
 import { memoriaVacia, olvidarParaUnCurso, olvidarTodo } from "./servicios/memoria_tablero";
 import { alSesionVencida, cerrarSesion, epocaDeLosDatos, generacionDeLaSesion, listarPeriodos, sesionActual } from "./servicios/api";
-import { fijarVigente, olvidarPrecarga, precargar, recursosDeLlegada, recursosDelFragmento, recursosDelMenu } from "./servicios/precarga";
+import { fijarVigente, olvidarPrecarga, pantallaInicial, precargar, recursosDeLlegada, recursosDelFragmento, recursosDelMenu } from "./servicios/precarga";
 import { puedeVerCompetencias, ROTULO_COMPETENCIAS, ROTULO_HISTORICO, ROTULO_RESUMEN, rotuloDeAvance, rotuloDeLogros, rotuloDeSecciones } from "./servicios/rotulos";
 import type { Constancia, Periodos, Seccion, Usuario } from "./servicios/tipos";
 
@@ -139,13 +139,9 @@ function nuevaMarca(): string {
   return `${Date.now().toString(36)}-${marcas}`;
 }
 
-/**
- * J-46 de la spec 007. La pantalla a la que llega cada cuenta al ingresar, al abrir la aplicación con sesión y al volver
- * de un 401: P7 para el COORDINADOR, de la carrera o del curso, y P2 para el PROFESOR. US-52 de la spec 005 la reutiliza
- * para el fragmento vacío o desconocido cuando llegue la navegación por fragmento.
- */
+/** J-46 de la spec 007. Destino al ingresar o al resolver un fragmento vacío o desconocido (US-52). */
 export function pantallaDeLlegada(usuario: Usuario): Vista {
-  return usuario.rol === "COORDINADOR" ? { pantalla: "avance" } : { pantalla: "secciones" };
+  return { pantalla: pantallaInicial(usuario) };
 }
 
 /** Botón del menú que lleva aria-current en la pantalla a la vista. P3 y P4 no marcan ninguno (spec 007, US-63). */
@@ -408,7 +404,7 @@ export function App() {
     abrirSesion(u, false);
   }
 
-  /** Spec 018. La ruta 27 abrió la sesión y P11 ya pidió la ruta 2: se llega con reemplazo a la pantalla del rol. */
+  /** Spec 018. La ruta 27 abrió la sesión y P11 ya pidió la ruta 2: se llega con reemplazo a la pantalla de llegada. */
   function alActivar(u: Usuario) {
     setEnlace(null);
     setAviso(undefined);

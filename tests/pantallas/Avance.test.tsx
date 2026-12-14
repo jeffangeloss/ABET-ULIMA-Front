@@ -101,15 +101,19 @@ describe("US-65 · La coordinación entra a P7 y ve cuántas secciones faltan", 
   });
 
   it.each([
-    { usuario: usuarioProfesor, rol: "PROFESOR", pagina: "Mis secciones" },
-    { usuario: usuarioCoordinador, rol: "COORDINADOR", pagina: "Avance del registro" },
+    { usuario: { ...usuarioProfesor, dicta_en_periodo_vigente: true }, rol: "PROFESOR", pagina: "Mis secciones" },
+    { usuario: { ...usuarioCoordinador, dicta_en_periodo_vigente: false }, rol: "COORDINADOR", pagina: "Avance del registro" },
+    { usuario: { ...usuarioCoordinador, correo: "coord.curso@example.invalid", dicta_en_periodo_vigente: true },
+      rol: "COORDINADOR de curso que dicta", pagina: "Secciones de la carrera" },
+    { usuario: { ...usuarioCoordinador, correo: "coord.carrera.y.curso@example.invalid", dicta_en_periodo_vigente: true },
+      rol: "COORDINADOR de carrera y curso que dicta", pagina: "Secciones de la carrera" },
   ])("Cada cuenta entra a su página ($rol)", async ({ usuario, pagina }) => {
     const avance = respuestaAnotada(json(200, avanceAmbiental));
     const { llamadas } = simularApi({
       "GET /api/sesion": json(401, { detail: "La sesión venció. Ingrese otra vez." }),
       "POST /api/sesion": json(200, usuario),
       "GET /api/periodos": json(500, { detail: "Ocurrió un error interno. Intente de nuevo." }),
-      "GET /api/secciones": json(200, [seccionPublicada]),
+      "GET /api/secciones": json(200, [{ ...seccionPublicada, puede_subir: true }]),
       "GET /api/cargas": json(200, []),
       "GET /api/avance": avance.ruta,
     });
@@ -126,6 +130,14 @@ describe("US-65 · La coordinación entra a P7 y ve cuántas secciones faltan", 
     if (usuario.rol === "PROFESOR") {
       expect(botones).not.toContain("Avance del registro");
       expect(pedidas).not.toContain("GET /api/avance");
+    } else if (usuario.dicta_en_periodo_vigente) {
+      expect(await screen.findByRole("button", { name: "Subir export" })).toBeEnabled();
+      expect(botones.some((boton) => boton?.startsWith("Avance del registro"))).toBe(true);
+      expect(window.location.hash).toBe("#/secciones");
+      expect(pedidas).toContain("GET /api/secciones");
+      if (pedidas.includes("GET /api/avance")) {
+        expect(pedidas.indexOf("GET /api/secciones")).toBeLessThan(pedidas.indexOf("GET /api/avance"));
+      }
     } else {
       // Cambio del 2026-11-24 (spec 009, T031). «Resumen del curso» va entre P7 y P2, solo para la coordinación. Desde la spec 011, «Histórico por profesor» y «Competencias por nivel» (solo con alcance CARRERA) siguen a «Resumen del curso».
       // Desde el 2026-12-14 (pedido de Jefferson) el menú sigue el orden de llenado: lo del profesor primero y lo de la coordinación después.
@@ -148,6 +160,24 @@ describe("US-65 · La coordinación entra a P7 y ve cuántas secciones faltan", 
       await waitFor(() => expect(avance.antes()).not.toBeNull());
       expect(avance.antes()!.filter((c) => /^GET \/api\/(secciones|cargas|resultados)(\?|$)/.test(c))).toEqual([]);
     }
+  });
+
+  it("Una sesión vigente de coordinación docente abre P2 con el alcance de la sesión", async () => {
+    simularApi({
+      "GET /api/sesion": json(200, {
+        ...usuarioCoordinador, dicta_en_periodo_vigente: true,
+        alcance: { tipo: "CURSO", carreras: [], asignaturas: ["450002"] },
+      }),
+      "GET /api/periodos": json(200, { vigente: "2026-2", periodos: ["2026-2"] }),
+      "GET /api/secciones": json(200, [{ ...seccionPublicada, puede_subir: true }]),
+      "GET /api/secciones?periodo=2026-2": json(200, [{ ...seccionPublicada, puede_subir: true }]),
+      "GET /api/cargas": json(200, []),
+      "GET /api/cargas?periodo=2026-2": json(200, []),
+    });
+    render(<App />);
+    expect(await screen.findByRole("heading", { level: 1, name: "Secciones del curso" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Subir export" })).toBeEnabled();
+    expect(window.location.hash).toBe("#/secciones");
   });
 
   // Espera a US-52 de la spec 005, la navegación por fragmento, que el Front todavía no tiene. Sin ella no hay botón

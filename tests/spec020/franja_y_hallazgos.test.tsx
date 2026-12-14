@@ -34,7 +34,7 @@ const AVANCE_450002: RespuestaAvance = {
       numero: "410",
       etapa: "PUBLICADA",
       carga_id: 7,
-      r17: { listo: true, motivo: null },
+      r17: { listo: true, motivo: null, provisional: true },
     },
   ],
 };

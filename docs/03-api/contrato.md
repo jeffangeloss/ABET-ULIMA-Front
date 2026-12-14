@@ -130,6 +130,8 @@ Desde el 2026-12-07 (ADR-004, enmienda del 2026-12-07), la API acompaña `abet_s
 
 #### `POST /api/sesion`: iniciar sesión con contraseña asignada (BR-ACCESO-02 a BR-ACCESO-05)
 
+La respuesta 200 incluye `dicta_en_periodo_vigente` según la sección 15.3.
+
 Cuerpo `IngresoEntrada` (propuesta).
 
 | Campo | Tipo | Obl. |
@@ -142,7 +144,7 @@ Cuerpo `IngresoEntrada` (propuesta).
 { "correo": "docente410@example.invalid", "contrasena": "<la que asigna Jefferson>" }
 
 // Respuesta 200, con las cabeceras Set-Cookie de abet_sesion y de abet_hay_sesion
-{ "correo": "docente410@example.invalid", "rol": "PROFESOR" }
+{ "correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true }
 ```
 
 Reglas y por qué existen.
@@ -157,7 +159,7 @@ Errores 401, 422 (cuerpo mal formado) y 429.
 
 #### `GET /api/sesion`: usuario actual (BR-ACCESO-06)
 
-Sin cuerpo. Responde 200 con `{ "correo": "...", "rol": "PROFESOR" | "COORDINADOR" }`, o 401 con «La sesión venció. Ingrese otra vez.» (propuesta) si no hay sesión vigente. Este 401 devuelve además `abet_hay_sesion` con Max-Age 0, para que el Front no vuelva a preguntar en la siguiente apertura.
+Sin cuerpo. Responde 200 con el usuario de la sección 15.3, o 401 con «La sesión venció. Ingrese otra vez.» (propuesta) si no hay sesión vigente. Este 401 devuelve además `abet_hay_sesion` con Max-Age 0, para que el Front no vuelva a preguntar en la siguiente apertura.
 
 #### `DELETE /api/sesion`: cerrar sesión (BR-ACCESO-06)
 
@@ -216,7 +218,7 @@ El orden del trabajo es fijo (BR-CARGA-03). Primero comprueba la sesión, el alc
   "reemplaza_carga_id": null, // corte 2, la carga que esta reemplaza (ruta 9)
   "reemplazada_por": null,    // corte 2, la carga que reemplaza a esta
   "seccion": { "seccion_id": 1, "asignatura": "450002", "numero": "410", "periodo": "2026-2" },
-  "nombre_archivo": "export_inventado_410_con_error.xlsx",
+  "nombre_archivo": "export_inventado_410_sin_nivel.xlsx",
   "hoja": "gc_SINTETICO_20262_450002_410_f", // null en un export de texto (.csv o .xls)
   "sha256": "<64 caracteres hexadecimales en minúscula>",
   "filas_de_datos": 11,
@@ -230,8 +232,8 @@ El orden del trabajo es fijo (BR-CARGA-03). Primero comprueba la sesión, el alc
     { "pi": "5.3", "puntaje_maximo_declarado": 20 }
   ],
   "rechazos": [
-    { "fila": 3, "pi": "5.2", "motivo": "NIVEL_FUERA_DE_ESCALA", "efecto": "RECHAZA_FILA",
-      "mensaje": "Fila 3, PI 5.2, nivel fuera de la escala 1 a 4. La fila completa queda fuera, también de 5.1 y 5.3." }
+    { "fila": 3, "pi": "5.2", "motivo": "NIVEL_NO_NUMERICO", "efecto": "RECHAZA_FILA",
+      "mensaje": "Fila 3, PI 5.2, valor que no es un nivel de 1 a 4. La fila completa queda fuera, también de 5.1 y 5.3." }
   ],
   "avisos": [
     { "pi": "5.3", "motivo": "PUNTAJE_MAXIMO_DISTINTO", "efecto": "AVISO",
@@ -279,7 +281,7 @@ Reglas y por qué existen.
 - **Archivo publicado en otra sección (BR-CARGA-09).** Si la huella ya tiene una carga PUBLICADA en otra sección, responde 409 con «Este archivo ya está publicado en otra sección. No se cargó.», antes de escribir y sin ningún dato de esa sección, porque el índice único parcial `uq_carga_archivo_util` lo impediría.
 - **Archivo con cargas que no están publicadas (BR-CARGA-09).** Si la huella solo tiene cargas RECHAZADA o REEMPLAZADA, la carga nueva reutiliza ese `archivo_id`, lo que `uq_carga_archivo_util` permite porque solo limita las PUBLICADA.
 - **Sección con otra carga publicada (BR-CARGA-10).** Si la sección ya tiene una carga PUBLICADA de otro archivo, responde 409 con «La sección 410 ya tiene una carga publicada. No se cargó el archivo.» y no escribe nada. En el corte 2 el cuerpo suma `"carga_publicada"` con el `carga_id` de esa carga (propuesta), y P3 pregunta «La sección 410 ya tiene una carga publicada. ¿Desea reemplazarla?» antes de ofrecer la ruta 9. La respalda el índice único parcial `uq_carga_publicada_por_seccion`.
-- **Filas inválidas (BR-CARGA-15).** Un nivel -1, 0 o 5 rechaza la fila completa con NIVEL_FUERA_DE_ESCALA (valor provisional de D-06). El texto «3.00» vale 3, como «3,00» y «4.0» (spec 003, US-29), y un valor como «3.50», «3,5», «Needs Grading», «-» o «NP» la rechaza con NIVEL_NO_NUMERICO (valor provisional de D-03), con efecto RECHAZA_FILA (valor provisional de D-01). El estudiante de esa fila sale de todos los indicadores de desempeño (performance indicators, PI) de la carga. Una celda de PI vacía no rechaza la fila y se carga como SIN_EVIDENCIA, salvo en el caso del cambio del 2026-12-10 que sigue, que la rechaza con NIVEL_VACIO. Un Username vacío rechaza su fila con CODIGO_VACIO, y uno repetido rechaza la segunda aparición con CODIGO_DUPLICADO. La respalda `ck_medicion_nivel`.
+- **Filas inválidas (BR-CARGA-15).** Cambio del 2026-12-14 (nivel fuera de escala, decisión de Jefferson): un 0 o un nivel fuera de 1 a 4 rechaza la carga entera y ya no solo la fila; el rechazo trae motivo NIVEL_FUERA_DE_ESCALA y mensaje «Fila 3, PI 5.2, nivel fuera de la escala 1 a 4. La carga no se publicó.». Una celda vacía o «Needs Grading» sigue sacando solo la fila (NIVEL_VACIO / NIVEL_NO_NUMERICO). Antes de este cambio, un nivel -1, 0 o 5 rechazaba la fila completa con NIVEL_FUERA_DE_ESCALA (valor provisional de D-06). El texto «3.00» vale 3, como «3,00» y «4.0» (spec 003, US-29), y un valor como «3.50», «3,5», «Needs Grading», «-» o «NP» la rechaza con NIVEL_NO_NUMERICO (valor provisional de D-03), con efecto RECHAZA_FILA (valor provisional de D-01). El estudiante de esa fila sale de todos los indicadores de desempeño (performance indicators, PI) de la carga. Una celda de PI vacía no rechaza la fila y se carga como SIN_EVIDENCIA, salvo en el caso del cambio del 2026-12-10 que sigue, que la rechaza con NIVEL_VACIO. Un Username vacío rechaza su fila con CODIGO_VACIO, y uno repetido rechaza la segunda aparición con CODIGO_DUPLICADO. La respalda `ck_medicion_nivel`.
 - **Cambio del 2026-12-10 de BR-CARGA-15 (spec 023 del Back, US-289 y US-290, J-178 y J-179, propuesta).** Cuando el conjunto de reglas de la carga tiene TRATO_SIN_EVIDENCIA DEFINIDO en NO_SE_ADMITE, una celda de PI vacía rechaza la fila completa con NIVEL_VACIO, efecto RECHAZA_FILA y el PI de esa celda, igual que un nivel no numérico, y ninguna medición de esa carga nace como SIN_EVIDENCIA (BR-CARGA-21). Con el parámetro en PENDIENTE, en CUENTA_COMO_NO_LOGRADO o en SE_EXCLUYE_DEL_DENOMINADOR la celda vacía sigue cargándose como SIN_EVIDENCIA, como hoy. Entre una celda vacía y otra celda inválida de la misma fila manda la primera en el orden de los PI del plan. El mensaje es «Fila 3, PI 5.2, celda sin nivel. La fila completa queda fuera, también de 5.1 y 5.3.» (propuesta), sin el código del estudiante ni el valor leído (BR-CARGA-17). Una carga sin filas aceptadas por celdas vacías queda RECHAZADA por BR-CARGA-16, sin un motivo de carga nuevo, y P4 da el consejo de CORREGIR_SIN_FILAS_ACEPTADAS. La ruta 5 no cambia de forma: NIVEL_VACIO es un valor más de `motivo` en `rechazos`.
 - **Columnas dudosas (BR-CARGA-14).** Un Total Pts distinto de 4 deja un aviso PUNTAJE_MAXIMO_DISTINTO y la carga sigue (valor provisional de D-04). Una columna de un PI que no está en el plan se ignora con el aviso COLUMNA_PI_FUERA_DEL_PLAN.
 - **Rechazo por estructura (BR-CARGA-13).** La carga queda RECHAZADA con efecto RECHAZA_CARGA, `filas_leidas` 0 y 201 con esa constancia en cinco casos. Son el archivo sin filas de datos (ARCHIVO_SIN_FILAS, «El archivo no trae filas de estudiantes.»), la falta de la columna de un PI del plan (PI_DEL_PLAN_AUSENTE, «Falta la columna del PI 5.2 que el plan de medición pide para esta sección.»), la falta de Username y Student ID (COLUMNA_CODIGO_AUSENTE, «El archivo no tiene la columna Username ni Student ID (Nombre de usuario ni ID de estudiante si Blackboard está en español).»), un PI repetido (PI_REPETIDO, «El PI 5.1 aparece en dos columnas del archivo.») y el archivo cuyas filas aceptadas no traen ningún nivel en las columnas de los PI del plan (SIN_CALIFICACIONES, «El archivo no trae ningún nivel en las columnas de los PI del plan. La carga no se publicó.», spec 003, US-36 y BR-CARGA-16).
@@ -991,17 +993,22 @@ Errores.
 
 ### 15.3 `GET /api/sesion`: el campo aditivo `alcance` (BR-ACCESO-13)
 
+Desde la enmienda de J-46 del 2026-12-14, GET y POST de `/api/sesion` incluyen el booleano `dicta_en_periodo_vigente`. Vale verdadero si la cuenta tiene alguna sección asignada donde puede subir según BR-ACCESO-17 en `PERIODO_VIGENTE`. P2 conserva su comprobación de `puede_subir` por sección.
+
 ```jsonc
 // Respuesta 200 para la coordinación del curso, con datos inventados
 { "correo": "coordinador.quimica@example.invalid", "rol": "COORDINADOR",
+  "dicta_en_periodo_vigente": true,
   "alcance": { "tipo": "CURSO", "carreras": [], "asignaturas": ["5643"] } }
 
 // Respuesta 200 para la coordinación de la carrera
 { "correo": "coordinacion@example.invalid", "rol": "COORDINADOR",
+  "dicta_en_periodo_vigente": false,
   "alcance": { "tipo": "CARRERA", "carreras": ["AMB"], "asignaturas": [] } }
 
 // Respuesta 200 para un profesor
 { "correo": "docente701@example.invalid", "rol": "PROFESOR",
+  "dicta_en_periodo_vigente": true,
   "alcance": { "tipo": "SECCIONES", "carreras": [], "asignaturas": [] } }
 ```
 
@@ -1232,7 +1239,7 @@ P8, P9 y P10 calculan cada medida sobre las filas que dejan los segmentadores co
 | # | Método | Ruta | Sesión | Éxito | Qué hace | Historia | Reglas | Cambio |
 |---|---|---|---|---|---|---|---|---|
 | 19 | GET | `/api/resumen-curso/r17.zip?periodo=2026-1&asignatura=5643` | Sí | 200 | Entrega a la coordinación, en un solo .zip, el R-17 de cada sección del curso con su R-17 listo | US-109 y US-110 (spec 012) | BR-R17-15 y BR-R17-16 | nueva (propuesta) |
-| 17 | GET | `/api/avance?periodo=2026-1` | Sí | 200 | Suma a cada sección el objeto `r17` con `listo` y `motivo` | US-111 (spec 012) | BR-AVANCE-06 y BR-R17-16 | aditivo (propuesta) |
+| 17 | GET | `/api/avance?periodo=2026-1` | Sí | 200 | Suma a cada sección el objeto `r17` con `listo`, `motivo` y `provisional` | US-111 (spec 012) | BR-AVANCE-06 y BR-R17-16 | aditivo (propuesta) |
 
 La ruta 19 existe porque «Cargar paquete ZIP» de la Colección de contenido institucional de Blackboard es la única vía sin contraseñas para que los R-17 lleguen al Portafolio de Medición, ya que la API REST pública de Blackboard solo lee la Colección. La ruta 7 no cambia de forma, de código ni de mensajes.
 
@@ -1298,23 +1305,23 @@ La ruta 17 conserva su forma, sus reglas y su orden de errores (secciones 14 y 1
   "secciones": [
     { "seccion_id": 21, "asignatura": { "codigo": "5643", "nombre": "Química General" },
       "numero": "701", "etapa": "PUBLICADA", "carga_id": 31,
-      "r17": { "listo": true, "motivo": null } },
+      "r17": { "listo": true, "motivo": null, "provisional": true } },
     { "seccion_id": 22, "asignatura": { "codigo": "5643", "nombre": "Química General" },
       "numero": "702", "etapa": "PUBLICADA", "carga_id": 32,
-      "r17": { "listo": false, "motivo": "DECLARACION_PENDIENTE" } },
+      "r17": { "listo": false, "motivo": "DECLARACION_PENDIENTE", "provisional": null } },
     { "seccion_id": 23, "asignatura": { "codigo": "5643", "nombre": "Química General" },
       "numero": "703", "etapa": "CON_RECHAZO", "carga_id": null,
-      "r17": { "listo": false, "motivo": "SIN_CARGA_PUBLICADA" } },
+      "r17": { "listo": false, "motivo": "SIN_CARGA_PUBLICADA", "provisional": null } },
     { "seccion_id": 24, "asignatura": { "codigo": "5643", "nombre": "Química General" },
       "numero": "704", "etapa": "SIN_PROFESOR", "carga_id": null,
-      "r17": { "listo": false, "motivo": "SIN_CARGA_PUBLICADA" } }
+      "r17": { "listo": false, "motivo": "SIN_CARGA_PUBLICADA", "provisional": null } }
   ]
 }
 ```
 
 Reglas y por qué existen.
 
-- `r17` trae solo las claves `listo` (booleano) y `motivo`. `motivo` es `null` cuando `listo` es verdadero, y `SIN_CARGA_PUBLICADA`, `SUPERA_PLANTILLA` o `DECLARACION_PENDIENTE` cuando es falso. Es un campo aditivo de BR-AVANCE-04, así que las demás claves, el orden y el conteo no cambian.
+- `r17` trae las claves `listo` (booleano), `motivo` y `provisional`. Para un R-17 listo, `provisional` es verdadero si alguna fila de la carga en `abet.v_r17_por_pi` tiene esa marca. Para un R-17 pendiente, vale `null`. `motivo` es `null` cuando `listo` es verdadero, y `SIN_CARGA_PUBLICADA`, `SUPERA_PLANTILLA` o `DECLARACION_PENDIENTE` cuando es falso. Es un campo aditivo de BR-AVANCE-04, así que las demás claves, el orden y el conteo no cambian.
 - `SIN_CARGA_PUBLICADA` significa que la sección no tiene carga PUBLICADA, también con una carga RECHAZADA, EN_CURSO o REEMPLAZADA y ninguna PUBLICADA. `SUPERA_PLANTILLA` significa que la carga PUBLICADA tiene más PI o más mediciones que las filas fijas de la plantilla (BR-R17-08). `DECLARACION_PENDIENTE` significa que la carga PUBLICADA no tiene la declaración vigente completa (BR-R17-12), aunque su etapa siga siendo PUBLICADA (BR-AVANCE-03).
 - Si se dan dos motivos, manda el anterior en el orden de la lista, que es el orden en que `_generar()` comprueba. Una carga que no cabe en la plantilla y no tiene declaración trae `SUPERA_PLANTILLA`.
 - El valor sale de `r17.disponibilidad()` (propuesta), la función que `_generar()` también llama antes de armar el libro, así que las rutas 17, 7 y 19 dicen lo mismo de cada sección. Las secciones con `listo` verdadero son exactamente las del .zip, y una sección con `listo` falso y una carga PUBLICADA recibe de la ruta 7 el 409 o el 422 de su motivo (sección 13.6 y sección 6).
@@ -1673,11 +1680,13 @@ Cuerpo JSON con dos campos.
 { "token": "<token del enlace>", "contrasena": "<la que escribe la persona>" }
 
 // Respuesta 200 para docente410@example.invalid, con las cabeceras Set-Cookie de abet_sesion y de abet_hay_sesion
-{ "correo": "docente410@example.invalid", "rol": "PROFESOR" }
+{ "correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true }
 
 // Respuesta 422 para una contraseña de menos de 15 caracteres
 { "detail": "La contraseña debe tener entre 15 y 128 caracteres." }
 ```
+
+`dicta_en_periodo_vigente` es el mismo booleano que devuelven las rutas 1 y 2. Indica si la cuenta tiene asignación docente en alguna sección a su alcance del periodo vigente (J-46).
 
 El orden de las comprobaciones es fijo (AD-224).
 
@@ -1689,7 +1698,7 @@ El orden de las comprobaciones es fijo (AD-224).
 | 4 | Comprueba que la contraseña no sea el correo del enlace, sin distinguir mayúsculas y después de recortar espacios | 422 con el texto de la fila siguiente |
 | 5 | Calcula el hash Argon2id (la función de hash de contraseñas de la ruta 1) con `PasswordHasher()` | No falla por la contraseña |
 | 6 | En una sola transacción llama a `acceso.activar_cuenta(p_token, p_hash_clave)`, vence la sesión de la cookie `abet_sesion` que traiga la petición y abre la sesión nueva | 410 si la función devuelve NULL, o 500 sin gastar el enlace |
-| 7 | Responde 200 con el correo y el rol, y fija las dos cookies | |
+| 7 | Responde 200 con el correo, el rol y `dicta_en_periodo_vigente`, y fija las dos cookies | |
 
 Errores, en el orden en que se evalúan.
 

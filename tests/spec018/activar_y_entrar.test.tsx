@@ -174,6 +174,24 @@ describe("US-163 · El profesor escribe su contraseña, activa la cuenta y entra
     expect(screen.queryByRole("alert")).toBeNull();
     expect(claves(llamadas)).toContain("GET /api/sesion");
   });
+
+  it("Si la ruta 2 falla, la coordinación que dicta llega a P2 con los datos de la ruta 27", async () => {
+    const { montar } = await abrirEnlace("#/activar/T1", {
+      "POST /api/activacion/consulta": json(200, { correo: CORREO_COORDINACION }),
+      "POST /api/activacion": json(200, {
+        correo: CORREO_COORDINACION, rol: "COORDINADOR", dicta_en_periodo_vigente: true,
+      }),
+      "GET /api/sesion": json(500, { detail: "Ocurrió un error interno. Intente de nuevo." }),
+      "GET /api/periodos": PERIODOS,
+      "GET /api/secciones?periodo=2026-2": json(200, [seccionPublicada]),
+      "GET /api/avance?periodo=2026-2": json(200, avanceAmbiental),
+    });
+    montar();
+    await screen.findByText(CORREO_COORDINACION);
+    await escribirYActivar(CONTRASENA, CONTRASENA);
+    expect(await screen.findByRole("heading", { level: 1, name: "Secciones de la carrera" })).toBeInTheDocument();
+    expect(window.location.hash).toBe("#/secciones");
+  });
 });
 
 describe("US-164 · Un 410 al activar lleva al mismo estado de la pantalla", () => {

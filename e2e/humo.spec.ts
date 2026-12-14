@@ -26,8 +26,8 @@ import {
 // develop. Las contraseñas se leen de ABET_CLAVES_ARCHIVO (e2e/comun.ts). Datos inventados. Necesita una API recién
 // arrancada, porque la carga de la 410 se hace una sola vez (la huella repetida responde 200 y no recorre P4 con el
 // rechazo).
-const EXPORT_CON_ERROR = exportInventado("EXPORT_CON_ERROR", "export_inventado_410_con_error.xlsx");
-// Corte 2 (T085). El export correcto de la 410 reemplaza a la carga con el error del primer test.
+const EXPORT_SIN_NIVEL = exportInventado("EXPORT_SIN_NIVEL", "export_inventado_410_sin_nivel.xlsx");
+// Corte 2 (T085). El export correcto de la 410 reemplaza a la carga con el rechazo de fila del primer test.
 const EXPORT_CORRECTO = exportInventado("EXPORT_CORRECTO", "sintetico_20262_450002_410.xlsx");
 const DIR_CAPTURAS = process.env.DIR_CAPTURAS ?? "";
 // Contra una vista previa de Vercel (T075), la base de Neon no tiene a docente.varias, así que el caso del 403 lo hace
@@ -73,10 +73,10 @@ test("docente410 recorre P1, P2, P3 y P4", async ({ page }) => {
   expect(lista).toHaveLength(1);
   seccion410 = String(lista[0].seccion_id);
 
-  // P3. Subida del export con el 5 en la fila 3.
+  // P3. Subida del export con una celda sin nivel en la fila 3.
   await tarjeta.getByRole("button", { name: "Subir export" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Subir export" })).toBeVisible();
-  await page.locator("#archivo").setInputFiles(EXPORT_CON_ERROR);
+  await page.locator("#archivo").setInputFiles(EXPORT_SIN_NIVEL);
   await capturar(page, "P3_subir_export.png");
   await page.getByRole("button", { name: "Subir", exact: true }).click();
 
@@ -85,7 +85,7 @@ test("docente410 recorre P1, P2, P3 y P4", async ({ page }) => {
   await expect(page.getByText("11 filas leídas, 10 aceptadas y 1 rechazada")).toBeVisible();
 
   const rechazos = page.getByRole("region", { name: "Rechazos" });
-  await expect(rechazos).toContainText("Fila 3, PI 5.2, nivel fuera de la escala 1 a 4. La fila completa queda fuera, también de 5.1 y 5.3.");
+  await expect(rechazos).toContainText("Fila 3, PI 5.2, valor que no es un nivel de 1 a 4. La fila completa queda fuera, también de 5.1 y 5.3.");
   const avisos = page.getByRole("region", { name: "Avisos" });
   await expect(avisos).toContainText("PI 5.3. La columna declara 20 puntos y sus niveles están entre 1 y 4. Se cargó igual.");
   await capturar(page, "P4_resultado_con_rechazo_y_aviso.png");
@@ -109,14 +109,14 @@ test(`${AJENO.correo} ve solo sus secciones y recibe 403 en la 410`, async ({ pa
   expect(seccion410).not.toBe("");
   const r = await page.request.post(`/api/secciones/${seccion410}/cargas`, {
     multipart: {
-      archivo: { name: "x.xlsx", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buffer: readFileSync(EXPORT_CON_ERROR) },
+      archivo: { name: "x.xlsx", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buffer: readFileSync(EXPORT_SIN_NIVEL) },
     },
   });
   expect(r.status()).toBe(403);
   expect(await r.json()).toEqual({ detail: "La sección no está a su cargo." });
 });
 
-test("docente410 reemplaza en P5 la carga con error por el export correcto", async ({ page }) => {
+test("docente410 reemplaza en P5 la carga con el rechazo de fila por el export correcto", async ({ page }) => {
   await ingresar(page, "docente410@example.invalid");
 
   // P5. La 410 de 450002 tiene vigente la carga con error que subió el primer test.
