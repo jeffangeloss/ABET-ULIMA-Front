@@ -13,10 +13,10 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-14
-- **Rama de trabajo**: `feat/022-analisis-de-una-seccion`, desde `develop` efc54fe
+- **Rama de trabajo**: `chore/version-0.15.0`, desde `develop` 3ca2553 (PR #137)
 - **Versión publicada**: 0.14.2, con el tag `v0.14.2` en `main` (cc044f4, PR #135) y en Production desde el 2026-12-11 16:55, con la 0.14.1 (8001130, PR #133), que no llegó a Production por separado; antes la 0.14.0 (73d4ec5, PR #129). El Back está en 0.13.0 (46530be, PR #142), en Production desde las 15:41.
-- **Último cambio**: P12 edita el análisis del curso con una sola sección (entrada del 2026-12-14 10:51). Antes: la 0.14.2 en Production, con la 0.14.1 (entrada del 2026-12-11 16:56). Antes: los cuadros de causa y acción de P4 y P12 abren del tamaño de su tope, y la versión 0.14.2 (entrada del 2026-12-11 16:40). Antes: las pestañas de P4 y P12 con su estado en una insignia de color, «Falta escribir…» en P4 y la versión 0.14.1 (entrada del 2026-12-11 16:27). Antes: el PR #131 en `develop` (1b5cc89, 16:26) y los gráficos de P8, P9 y P10 sin la barra de lado que no desplazaba nada (entrada del 2026-12-11 16:21). Antes: la spec 023 en Production (entrada del 2026-12-11 16:11). Antes: la versión 0.14.0 con la spec 023 (entrada del 2026-12-11 14:14). Antes: el PR #110 de la spec 023 en `develop` (3fa6eff) y el humo de la 023 entra a P3 con el ayudante `abrirSubirExport` de `e2e/comun.ts` (entrada del 2026-12-11 14:09). Antes: `origin/develop` c2889dd fusionado en la rama de la 023 (entrada del 2026-12-11 14:03). Antes: la guía del profesor de Ambiental dice «puede dejar fuera», como la línea de P3 (entrada del 2026-12-11 13:06). Antes: `origin/develop` ca6bb9e fusionado en la rama de la 023 (entrada de las 12:31) y el humo T464 de la celda de PI vacía, que pasa contra la API local de la 023 (entrada de las 12:22), y la revisión de OpenCode del Front de la 023 (T433) con sus dos arreglos de documentación (entrada de las 11:54).
-- **En curso**: el PR de `feat/022-analisis-de-una-seccion` a `develop`; después, el del Back de la misma rama y la versión a Production, con prioridad porque la coordinadora de 450002 debe llenar su R-18.
+- **Último cambio**: la versión 0.15.0 con el análisis del curso de una sección (entrada del 2026-12-14 11:04). Antes: el PR #137 en `develop` (3ca2553) y P12 edita el análisis del curso con una sola sección (entrada del 2026-12-14 10:51). Antes: la 0.14.2 en Production, con la 0.14.1 (entrada del 2026-12-11 16:56). Antes: los cuadros de causa y acción de P4 y P12 abren del tamaño de su tope, y la versión 0.14.2 (entrada del 2026-12-11 16:40). Antes: las pestañas de P4 y P12 con su estado en una insignia de color, «Falta escribir…» en P4 y la versión 0.14.1 (entrada del 2026-12-11 16:27). Antes: el PR #131 en `develop` (1b5cc89, 16:26) y los gráficos de P8, P9 y P10 sin la barra de lado que no desplazaba nada (entrada del 2026-12-11 16:21). Antes: la spec 023 en Production (entrada del 2026-12-11 16:11). Antes: la versión 0.14.0 con la spec 023 (entrada del 2026-12-11 14:14). Antes: el PR #110 de la spec 023 en `develop` (3fa6eff) y el humo de la 023 entra a P3 con el ayudante `abrirSubirExport` de `e2e/comun.ts` (entrada del 2026-12-11 14:09). Antes: `origin/develop` c2889dd fusionado en la rama de la 023 (entrada del 2026-12-11 14:03). Antes: la guía del profesor de Ambiental dice «puede dejar fuera», como la línea de P3 (entrada del 2026-12-11 13:06). Antes: `origin/develop` ca6bb9e fusionado en la rama de la 023 (entrada de las 12:31) y el humo T464 de la celda de PI vacía, que pasa contra la API local de la 023 (entrada de las 12:22), y la revisión de OpenCode del Front de la 023 (T433) con sus dos arreglos de documentación (entrada de las 11:54).
+- **En curso**: el PR de la 0.15.0 a `develop` y después a `main`, y su publicación en Production después del Back con la 022 (PR #150 del Back).
 - **Siguiente paso**: el siguiente pedido de Jefferson. Queda anotada la barra de arriba abajo de la barra al 100 % de P8 y P10 entre 1253 y 1483 px.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.13.0, con el tag `v0.13.0` en `main`, 46530be, PR #142).
@@ -36,6 +36,15 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-14 11:04 (Lima) · chore/version-0.15.0 · La versión 0.15.0 con el análisis del curso de una sección
+- Quién: Claude Code (sesión orquestadora).
+- Qué cambió: `VERSION` pasa a 0.15.0 y `CHANGELOG.md` suma la entrada de la 0.15.0 con el cambio de P12 del PR #137.
+- Por qué: la coordinadora de 450002 tiene que llenar ya el análisis del curso de su R-18 (pedido de Jefferson del 2026-12-14).
+- Lo que debe hacer, cómo se probó: `npm test` y `npm run build` sobre `develop` 3ca2553 pasaron en la CI del PR #137 (`pruebas` en SUCCESS).
+- Lo que no debe hacer, cómo se probó: este commit no toca código; el control previo del commit revisa que no haya correos ni fechas de ocho cifras.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR de la versión.
 
 ### 2026-12-14 10:51 (Lima) · feat/022-analisis-de-una-seccion · P12 edita el análisis del curso con una sola sección
 - Quién: Codex (codex-022-una-seccion).
