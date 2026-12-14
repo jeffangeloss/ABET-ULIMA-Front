@@ -133,7 +133,7 @@ Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`, formula
 | Pieza | Nombre | Regla |
 | --- | --- | --- |
 | Contador del campo | Character counter bajo cada textarea, «N de {tope} caracteres» | `text-xs` en `tinta-suave`. Pasado el tope pasa a `font-semibold` en `error-texto`, junto a `aria-invalid`, así que el estado nunca depende solo del color. El tope sale de `tope_por_campo` de la ruta 14 y, sin él, vale 800 |
-| Línea de ayuda del tope | Helper text una vez por pantalla, bajo la nota de datos y antes de los bloques | `text-sm` y `tinta-suave`, sin fondo ni borde, porque no es un aviso de error. Solo existe con un tope menor de 800 y dice cuántos indicadores hay, el tope y que cada salto de línea ocupa un renglón. No se repite en cada campo |
+| Línea de ayuda del tope (retirada el 2026-12-14) | Ninguna. Era un helper text bajo la nota de datos, con un tope menor de 800 | Se quitó por pedido de Jefferson. El character counter de cada campo ya dice el tope junto al campo, que es donde se lee al escribir, así que la línea repetía lo mismo lejos del campo |
 
 ### Cambio del 2026-12-08, la clasificación de la causa y de la acción en P4
 

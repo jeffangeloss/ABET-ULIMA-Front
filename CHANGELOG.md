@@ -6,6 +6,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Cambiado
 
+- En P4, el análisis por indicador ya no muestra la línea «Con 6 indicadores, el R-17 admite hasta 561 caracteres por campo. Cada salto de línea ocupa un renglón.» sobre los campos. El contador de cada campo sigue diciendo el tope, como «0 de 561 caracteres», y el guardado lo sigue haciendo cumplir.
 - «Antes de subir» avisa que una celda vacía puede dejar fuera la fila completa de ese estudiante, y que un 0 o un nivel fuera de 1 a 4 rechaza el archivo completo, porque el Back 0.15.0 ya no publica una carga con un nivel así (decisión de Jefferson del 2026-12-14). Antes decía que la fila con ese nivel quedaba fuera y el resto se publicaba.
 - Quien dicta en el periodo vigente entra a sus secciones (P2), donde sube el export, también la coordinación que dicta una sección. La cuenta que solo coordina sigue entrando a «Avance del registro» (P7). Con un Back anterior, que no dice si la cuenta dicta, la coordinación sigue entrando a P7.
 - P7 avisa de los R-17 provisionales solo cuando el curso tiene alguno. Con un Back anterior, que no marca el R-17 como provisional, el aviso se muestra como antes.
