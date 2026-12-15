@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-15
-- **Rama de trabajo**: `feat/024-entregables-por-so`, desde `develop` eb3cc8a
-- **Versión publicada**: 0.17.1, con el release `v0.17.1` en `main` (3cacf9c, PR #154) y en Production desde el 2026-12-15 13:11, comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Cargar y descomprimir"`. Antes, la 0.17.0 (412a2f7, PR #152) desde el 2026-12-15 12:33
-- **Último cambio**: la versión 0.18.0 y las ayudas compartidas de las pruebas que bajan la duplicación de SonarCloud (entrada del 2026-12-15 14:46). Antes: el humo de Playwright del .zip por SO (entrada del 2026-12-15 14:31). Antes: el foco de P7 con dos descargas a la vez (entrada del 2026-12-15 13:50). Antes: la sección de P7 y P4 de la spec 024 en `design-system/abet-ulima/MASTER.md` (entrada del 2026-12-15 13:46)
-- **En curso**: el PR #156 de esta rama hacia `develop`, con la 0.18.0, que entra después del PR #172 del Back (AD-403)
-- **Siguiente paso**: la fusión de los dos PR y los PR de `develop` a `main` con el release `v0.18.0`, el Back antes que el Front en Production (AD-406), comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Descargar el .zip del SO"`
+- **Rama de trabajo**: `docs/version-0180-en-production`, desde `develop` 1829c8b
+- **Versión publicada**: 0.18.0, con el Release `v0.18.0` en `main` (05e21a1, PR #157 fusionado a las 15:33) y en Production desde el 2026-12-15 15:34, comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Descargar el .zip del SO"`. Antes, la 0.17.1 (3cacf9c, PR #154) desde el 2026-12-15 13:11
+- **Último cambio**: registro de la versión 0.18.0 en Production (entrada del 2026-12-15 15:36). Antes: la versión 0.18.0 y las ayudas compartidas de las pruebas que bajan la duplicación de SonarCloud (entrada del 2026-12-15 14:46). Antes: el humo de Playwright del .zip por SO (entrada del 2026-12-15 14:31)
+- **En curso**: nada.
+- **Siguiente paso**: las respuestas de Claudia León a D-118 a D-121 de la spec 024 del Back (los nombres exactos de las cuatro carpetas, la carpeta «Rúbricas», los `LEAME.txt` y quién sube el R-17 por SO)
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.17.0, con el tag `v0.17.0` en `main`, 8d0f0b0, PR #169, en Production desde el 2026-12-15 12:33), con la spec 024 en el PR #171 de `docs/024-entregables-por-so`.
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.18.0, con el tag y el Release `v0.18.0` en `main`, 35870db, PR #173, en Production desde el 2026-12-15 15:33).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 15:36 (Lima) · docs/version-0180-en-production · Versión 0.18.0 en Production
+- Quién: Claude (sesión líder), sin subagentes.
+- Qué cambió: `MEMORIA.md` deja en «Punto actual» la 0.18.0 del Front y del Back en Production.
+- Por qué: cierre de la publicación de la spec 024. `herramientas_neon/publicar_0180.sh` fusionó el PR #156 en `develop` (1829c8b, 15:11:28) y, con el Back 0.18.0 ya servido en READY por su alias, el PR #157 de `develop` a `main` (05e21a1, 15:33:13). `release.yml` creó el Release `v0.18.0` a las 15:33:24.
+- Lo que debe hacer, cómo se probó: `bash herramientas_neon/comprobar_produccion_sin_claves.sh "Descargar el .zip del SO"` sale con 0. El alias del Front sirve 05e21a1 en READY y el JS publicado trae «Descargar el .zip del SO».
+- Lo que no debe hacer, cómo se probó: sin sesión, `/api/cargas` responde 401 por el Front y las rutas 7, 19 y 22 responden 401 con `so` y sin `so`; con un token inventado, las rutas de activación dan 410 sin cookies y con no-store; la página trae Referrer-Policy no-referrer y frame-ancestors 'none'.
+- Correcciones: ninguna. P7 y P4 con una cuenta no se abrieron en Production, porque el navegador de la app no tenía sesión y la sesión no escribe contraseñas; quedan probados por los humos locales y por la prueba en Blackboard Staging de la spec 024.
+- Cómo se reporta: este registro y el PR a `develop`.
+- Pendiente y siguiente paso: los del «Punto actual».
 
 ### 2026-12-15 14:46 (Lima) · feat/024-entregables-por-so · Versión 0.18.0 y ayudas compartidas de las pruebas (duplicación de SonarCloud)
 - Quién: Claude (sesión líder) y un subagente Implementer (Sonnet), que sacó las ayudas y corrió las pruebas. La sesión revisó su diferencia (10 archivos, 61 inserciones y 109 borrados) y que las cifras de las pruebas no cambiaran
