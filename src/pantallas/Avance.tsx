@@ -56,12 +56,16 @@ export const MOTIVO: Record<string, string> = {
   SUPERA_PLANTILLA: "La sección supera las filas de la plantilla del R-17.",
 };
 
-/** Spec 012, FR-011 enmendado el 2026-12-15 y FR-012 (propuestas). Sin enlace mientras D-63 siga abierta. */
+/**
+ * Spec 012, FR-011 enmendado el 2026-12-15 y FR-012 (propuestas). Sin enlace mientras D-63 siga abierta. Desde la
+ * 0.17.1 nombra también «Cargar y descomprimir», la opción de Learn 4001.9 que T080 encontró en Staging.
+ */
 const INSTRUCCIONES_DEL_ZIP =
-  "Suba el .zip en el Portafolio de Medición, dentro de la carpeta del curso de este periodo, que lleva el mismo nombre del " +
-  ".zip. Entre primero a esa carpeta y elija «Cargar paquete ZIP». Después marque la casilla para sobrescribir el archivo " +
-  "existente con el mismo nombre. Cada sección queda en su propia carpeta. Si lo sube en otra carpeta, Blackboard crea ahí " +
-  "las carpetas de las secciones.";
+  "Suba el .zip en el Portafolio de Medición, dentro de la carpeta del curso de este periodo, que lleva el mismo nombre " +
+  "del .zip. Entre primero a esa carpeta y elija «Cargar paquete ZIP» o, en la versión nueva de Blackboard, «Cargar» y " +
+  "luego «Cargar y descomprimir». Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. " +
+  "Cada sección queda en su propia carpeta. Si lo sube en otra carpeta, Blackboard crea ahí las carpetas de las " +
+  "secciones.";
 const FRANJA_PROVISIONAL =
   "Estos R-17 son provisionales. Cuando se publique el definitivo, borre en Blackboard el archivo que termina en _PROVISIONAL.";
 

@@ -2,6 +2,12 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.17.1] - 2026-12-15
+
+### Cambiado
+
+- La ayuda de P7 junto al botón del .zip dice «Entre primero a esa carpeta y elija «Cargar paquete ZIP» o, en la versión nueva de Blackboard, «Cargar» y luego «Cargar y descomprimir».». La prueba en Staging del 2026-12-15 (T080 de la spec 012 del Back), con Learn 4001.9, mostró ese nombre, mientras el Blackboard oficial sigue en 4001.7. La guía de Química, la arquitectura del Front, el contrato y ADR-012 lo anotan.
+
 ## [0.17.0] - 2026-12-15
 
 ### Cambiado
