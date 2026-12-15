@@ -155,6 +155,8 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
   /** Los botones de descarga por su clave, y la clave a la que debe volver el foco cuando termina su petición. */
   const botones = useRef(new Map<string, HTMLButtonElement | null>());
   const [devolverFoco, setDevolverFoco] = useState<string | null>(null);
+  /** La clave del último botón pulsado, que es a quien le toca el foco cuando varias descargas terminan en otro orden. */
+  const ultimoPulsado = useRef<string | null>(null);
   const prefijo = useId();
 
   const sin = <T,>(registro: Record<string, T>, clave: string) => {
@@ -163,6 +165,7 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
   };
 
   async function descargarZip(clave: string, codigo: string, periodoAvance: string, so?: number) {
+    ultimoPulsado.current = clave;
     setArmando((actual) => new Set(actual).add(clave));
     setErroresDelZip((actuales) => sin(actuales, clave));
     setAvisosDelR18((actuales) => sin(actuales, clave));
@@ -184,14 +187,17 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
   }
 
   // El botón deshabilitado pierde el foco, así que al terminar la petición el foco vuelve a él, salvo que la persona ya lo haya
-  // puesto en otro control mientras esperaba.
+  // puesto en otro control mientras esperaba. Si terminó una descarga que no es la del último botón pulsado y esa sigue en espera,
+  // el foco no se mueve, para que no quede en un botón viejo cuando la última termine.
   useEffect(() => {
     if (devolverFoco === null) return;
+    const ultimo = ultimoPulsado.current;
+    const cedeAlUltimo = ultimo !== null && devolverFoco !== ultimo && armando.has(ultimo);
     const boton = botones.current.get(devolverFoco);
     const enfocado = document.activeElement;
-    if (boton && !boton.disabled && (enfocado === null || enfocado === document.body || enfocado === boton)) boton.focus();
+    if (!cedeAlUltimo && boton && !boton.disabled && (enfocado === null || enfocado === document.body || enfocado === boton)) boton.focus();
     setDevolverFoco(null);
-  }, [devolverFoco]);
+  }, [devolverFoco, armando]);
 
   // Spec 013. Una sección publicada cuyo R-17 no está listo todavía falta (declaración pendiente o fuera de la plantilla).
   // Sin el campo r17, que es un Back anterior, falta solo la que no está publicada.

@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-15
 - **Rama de trabajo**: `feat/024-entregables-por-so`, desde `develop` eb3cc8a
 - **Versión publicada**: 0.17.1, con el release `v0.17.1` en `main` (3cacf9c, PR #154) y en Production desde el 2026-12-15 13:11, comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Cargar y descomprimir"`. Antes, la 0.17.0 (412a2f7, PR #152) desde el 2026-12-15 12:33
-- **Último cambio**: la sección de P7 y P4 de la spec 024 en `design-system/abet-ulima/MASTER.md` (entrada del 2026-12-15 13:46). Antes, la guía de la coordinación y `frontend.md` con un .zip por SO (T543, entrada del 2026-12-15 13:45). Antes, el código de P7 y P4 de la spec 024 con `tests/spec024/` (entrada del 2026-12-15 13:45). Antes, el contrato de la spec 024, sección 23 de `docs/03-api/contrato.md` (entrada del 2026-12-15 13:25). Antes: la ayuda de P7 con «Cargar y descomprimir» (0.17.1, entrada del 2026-12-15 12:45)
+- **Último cambio**: el foco de P7 con dos descargas a la vez (entrada del 2026-12-15 13:50). Antes: la sección de P7 y P4 de la spec 024 en `design-system/abet-ulima/MASTER.md` (entrada del 2026-12-15 13:46). Antes, la guía de la coordinación y `frontend.md` con un .zip por SO (T543, entrada del 2026-12-15 13:45). Antes, el código de P7 y P4 de la spec 024 con `tests/spec024/` (entrada del 2026-12-15 13:45). Antes, el contrato de la spec 024, sección 23 de `docs/03-api/contrato.md` (entrada del 2026-12-15 13:25). Antes: la ayuda de P7 con «Cargar y descomprimir» (0.17.1, entrada del 2026-12-15 12:45)
 - **En curso**: la spec 024 en esta rama, con el código (T540 a T542 y T570), los documentos (T543) y la sección de `MASTER.md` hechos; la revisión del código por otro modelo y el código del Back. La spec quedó aprobada con la fusión del PR #171 del Back el 2026-12-15 13:40
 - **Siguiente paso**: la revisión del código por otro modelo, el humo con Playwright de US-318 y el PR de esta rama después del Back (AD-403)
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 13:50 (Lima) · feat/024-entregables-por-so · El foco de P7 con dos descargas a la vez (revisión de Codex)
+- Quién: Implementer (Sonnet) por pedido del líder, sin subagentes propios. El caso lo halló la revisión de Codex en `Avance.tsx`.
+- Qué cambió: `src/pantallas/Avance.tsx` guarda en un ref la clave del último botón pulsado, y al terminar una descarga que no es la de ese botón, mientras él sigue en espera, no mueve el foco. En los demás casos queda la regla de antes (el foco va al botón si está en body, en null o en el propio botón). `tests/spec024/zip_por_so_en_p7.test.tsx` suma una prueba con los dos órdenes de llegada.
+- Por qué: con el teclado, la persona pulsa el SO 2 y luego el SO 5. Al terminar el SO 2 el foco iba al SO 2, y al terminar el SO 5 ya no estaba en body y se quedaba en el SO 2, cuando debía ir al SO 5.
+- Lo que debe hacer, cómo se probó: «Con dos descargas a la vez el foco termina en el último botón pulsado», con los dos órdenes, cuenta las llamadas a `focus()` y deja el foco en el SO 5 en ambos. `npx vitest run tests/spec024 tests/spec012` da 167 passed, `npm run build` termina bien y `npx vitest run` da 114 archivos con 1598 passed y 1 todo.
+- Lo que no debe hacer, cómo se probó: si termina primero el SO 2, `focus()` no se llama; si termina primero el SO 5, el SO 2 no mueve el foco al terminar. Un mutante sin la guarda nueva hace fallar el orden «termina primero el SO 2».
+- Correcciones: la prueba simula el foco en body con un getter simulado de `document.activeElement`, porque jsdom no quita el foco de un botón deshabilitado.
+- Cómo se reporta: informe al líder.
+- Pendiente y siguiente paso: el humo con Playwright de US-318 y el PR después del Back.
 
 ### 2026-12-15 13:46 (Lima) · feat/024-entregables-por-so · Sección de P7 y P4 de la spec 024 en MASTER.md
 - Quién: Claude (sesión líder), con `ui-con-nombre` y `ui-ux-pro-max`, sobre el código que el Implementer dejó en 6a35b14, leído en `src/pantallas/Avance.tsx` antes de escribir cada fila

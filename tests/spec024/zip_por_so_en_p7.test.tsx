@@ -286,6 +286,42 @@ describe("US-318 · P7 ofrece un .zip por SO y dice dónde subirlo", () => {
   });
 
   it.each([
+    ["termina primero el SO 2", ["2", "5"]],
+    ["termina primero el SO 5", ["5", "2"]],
+  ])("Con dos descargas a la vez el foco termina en el último botón pulsado (%s)", async (_caso, orden) => {
+    const pendientes: Record<string, (r: Response) => void> = {};
+    simular(DOS_SO, (so) => new Promise<Response>((resolver) => (pendientes[so!] = resolver)));
+    const foco = vi.spyOn(HTMLElement.prototype, "focus");
+    const u = userEvent.setup();
+    p7("2026-2");
+    const curso = await bloque(BLOQUE_DE_RESIDUOS);
+    await u.click(porSo(curso, 2));
+    await u.click(porSo(curso, 5));
+    await waitFor(() => expect(curso.getAllByRole("button", { name: PREPARANDO })).toHaveLength(2));
+    // El navegador deja el foco en body cuando los dos botones se deshabilitan, y jsdom no lo hace solo.
+    let enfocado: Element = document.body;
+    vi.spyOn(document, "activeElement", "get").mockImplementation(() => enfocado);
+    foco.mockImplementation(function (this: HTMLElement) {
+      enfocado = this;
+    });
+    const focosAntes = foco.mock.contexts.length;
+
+    await act(async () => pendientes[orden[0]](zip(`attachment; filename="R017_450010_2026-2_SO${orden[0]}.zip"`)));
+    await waitFor(() => expect(guardados).toHaveLength(1));
+    await waitFor(() => expect(curso.getAllByRole("button", { name: PREPARANDO })).toHaveLength(1));
+    // Mientras el último pulsado sigue en espera, el foco no se mueve a otro botón, y si el último ya terminó, va a él.
+    const alTerminarElPrimero = foco.mock.contexts.slice(focosAntes);
+    expect(alTerminarElPrimero).toEqual(orden[0] === "5" ? [porSo(curso, 5)] : []);
+
+    await act(async () => pendientes[orden[1]](zip(`attachment; filename="R017_450010_2026-2_SO${orden[1]}.zip"`)));
+    await waitFor(() => expect(guardados).toHaveLength(2));
+    await waitFor(() => expect(curso.queryByRole("button", { name: PREPARANDO })).toBeNull());
+    // Al final el foco cayó solo en el SO 5, el último que se pulsó, y el SO 2 nunca lo recibió después del SO 5.
+    expect(foco.mock.contexts.slice(focosAntes)).toEqual([porSo(curso, 5)]);
+    expect(enfocado).toBe(porSo(curso, 5));
+  });
+
+  it.each([
     ["attachment; filename=\"R017_450010_2026-2_SO2.zip\"", "R017_450010_2026-2_SO2.zip"],
     [
       "attachment; filename=\"R017_450010_2026-2_SO2.zip\"; filename*=UTF-8''450010%20GESTI%C3%93N%20SOSTENIBLE%20(SO%202).zip",
