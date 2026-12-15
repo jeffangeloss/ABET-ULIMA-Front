@@ -176,7 +176,7 @@ El .zip trae en su raíz una carpeta por sección, nombrada solo con su número,
 Para subir el .zip en Blackboard, la coordinación sigue estos pasos.
 
 1. Entre primero a la carpeta del curso de este periodo dentro del Portafolio de Medición, que lleva el mismo nombre del .zip. Esta guía no trae el enlace de esa carpeta, porque la Secretaría Académica todavía no lo entrega. La carpeta vive en la Colección de contenido institucional de Blackboard.
-2. Estando dentro de esa carpeta, elija «Cargar paquete ZIP» y escoja el .zip descargado.
+2. Estando dentro de esa carpeta, elija «Cargar paquete ZIP» y escoja el .zip descargado. En la versión nueva de Blackboard, esa opción se elige con «Cargar» y luego «Cargar y descomprimir».
 3. Marque la casilla sobrescribir el archivo existente con el mismo nombre y confirme la subida.
 
 Blackboard descomprime el .zip en la carpeta donde la coordinación está parada, así que cada sección queda en su propia carpeta dentro de la del curso. Subirlo en otra carpeta crea allí las carpetas de las secciones o deja los R-17 dentro de las carpetas de igual número que ya estén ahí. Si eso ocurre, esos archivos y carpetas se borran y la subida se repite desde la carpeta del curso. Cómo se borra un archivo en Blackboard todavía no está comprobado en Staging (tarea T005 de la spec 012), así que esta guía lo explica cuando se compruebe.
