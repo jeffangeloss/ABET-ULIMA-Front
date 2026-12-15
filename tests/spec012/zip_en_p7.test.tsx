@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../../src/App";
 import { Avance } from "../../src/pantallas/Avance";
 import type { Avance as RespuestaAvance, SeccionDeAvance, Usuario } from "../../src/servicios/tipos";
-import { json, simularApi } from "../ayudas";
+import { json, quitarGuardado, simularApi, simularGuardado, type Guardado } from "../ayudas";
 import {
   cargasDe410,
   resultados410,
@@ -105,7 +105,7 @@ function simular(av: RespuestaAvance, respuestaZip: () => Response | Promise<Res
 }
 
 /** El guardado del navegador, observado: cada clic en un enlace con download deja su nombre. */
-let guardados: { nombre: string; href: string }[] = [];
+let guardados: Guardado[] = [];
 /** Los temporizadores del guardado (de 60 s o más) se retienen para soltarlos a mano. El resto corre como siempre. */
 let sueltas: { espera: number; soltar: () => void }[] = [];
 
@@ -120,19 +120,11 @@ beforeEach(() => {
     }
     return verdadero(manejador, espera, ...args);
   }) as typeof setTimeout);
-  URL.createObjectURL = vi.fn(() => "blob:inventado");
-  URL.revokeObjectURL = vi.fn();
-  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
-    guardados.push({ nombre: this.download, href: this.href });
-  });
+  simularGuardado(guardados);
 });
 
 afterEach(() => {
-  vi.restoreAllMocks();
-  // @ts-expect-error jsdom no trae estas funciones y la prueba las agrega.
-  delete URL.createObjectURL;
-  // @ts-expect-error igual que la anterior.
-  delete URL.revokeObjectURL;
+  quitarGuardado();
 });
 
 function p7(usuario: Usuario = usuarioCoordinacionCurso) {

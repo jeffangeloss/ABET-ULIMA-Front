@@ -201,6 +201,15 @@ export function asignaturaCerrada(codigo: string): string {
 }
 
 /**
+ * Spec 024. El SO de la consulta es un entero de 1 a 20, el rango de ck_so_numero (contrato, sección 23.2). Otro valor no sale a la
+ * red, con el mismo 422 de forma que la API daría.
+ */
+function soCerrado(so: number): string {
+  if (!Number.isSafeInteger(so) || so < 1 || so > 20) throw new ErrorApi(422, MSG_FORMA);
+  return so.toString(10);
+}
+
+/**
  * Un identificador de la API es un entero positivo. Cualquier otro valor no arma una ruta. El segmento sale del
  * número que devuelve Number.parseInt, no del valor recibido, y SonarCloud reconoce esa conversión como limpieza
  * (S7044 y S8476 del PR #41, con el carga_id que llega de la respuesta de la API).
@@ -441,10 +450,12 @@ export async function obtenerAvance(periodo?: string, avisar = true): Promise<Av
 /**
  * Enlace normal de descarga, para que el navegador use el nombre de archivo que fija la API. El carga_id llega de una
  * respuesta de la API, así que pasa por idCerrado como en obtenerCarga: fuera de entero positivo, lanza ErrorApi y la
- * pantalla no muestra el enlace (componentes/EnlaceR17.tsx).
+ * pantalla no muestra el enlace (componentes/EnlaceR17.tsx). Spec 024. Con so, la consulta pide solo los PI de ese SO (contrato,
+ * sección 23.3).
  */
-export function urlR17(cargaId: number): RutaApi {
-  return `/api/cargas/${idCerrado(cargaId)}/r17.xlsx`;
+export function urlR17(cargaId: number, so?: number): RutaApi {
+  const ruta: RutaApi = `/api/cargas/${idCerrado(cargaId)}/r17.xlsx`;
+  return so === undefined ? ruta : conConsulta(ruta, { so: soCerrado(so) });
 }
 
 /** El nombre del .xlsx de la ruta 7 en la cabecera, solo ASCII y sin ruta. Otro nombre no se usa. */
@@ -461,8 +472,8 @@ export interface LibroDescargado {
  * (más de seis PI) y los demás errores lleguen como ErrorApi y P4 los diga sin dejar la aplicación, que es lo que
  * hace un enlace directo con la respuesta JSON. Un 200 que no es un libro de Excel no se entrega como archivo.
  */
-export async function descargarR17(cargaId: number): Promise<LibroDescargado> {
-  const r = await pedir(urlR17(cargaId));
+export async function descargarR17(cargaId: number, so?: number): Promise<LibroDescargado> {
+  const r = await pedir(urlR17(cargaId, so));
   if (!(r.headers.get("content-type") ?? "").includes("spreadsheetml")) throw new ErrorApi(r.status, MSG_NO_RESPONDE);
   let blob: Blob;
   try {
@@ -471,7 +482,8 @@ export async function descargarR17(cargaId: number): Promise<LibroDescargado> {
     throw new ErrorApi(r.status, MSG_NO_RESPONDE);
   }
   const nombre = /filename="?([^";]*)"?/i.exec(r.headers.get("content-disposition") ?? "")?.[1];
-  return { nombre: nombre !== undefined && NOMBRE_DEL_XLSX.test(nombre) ? nombre : `R017_carga_${idCerrado(cargaId)}.xlsx`, blob };
+  const respaldo = `R017_carga_${idCerrado(cargaId)}${so === undefined ? "" : `_SO${soCerrado(so)}`}.xlsx`;
+  return { nombre: nombre !== undefined && NOMBRE_DEL_XLSX.test(nombre) ? nombre : respaldo, blob };
 }
 
 /** Spec 005, US-45. Cifras, semáforo, hallazgo y tipo de registro de cada PI de una carga publicada (ruta 13). */
@@ -569,20 +581,27 @@ function nombreUtf8(valor: string | undefined): string | undefined {
 /**
  * El nombre de Content-Disposition (contrato, secciones 18.2 y 18.5, J-193). Primero filename* si cumple la lista cerrada,
  * luego filename ASCII si cumple su patrón y, si ninguno, el de siempre, R017_CODIGO_AAAA-C.zip (FR-004 de la spec 012,
- * enmendado el 2026-12-15).
+ * enmendado el 2026-12-15), o con so, R017_CODIGO_AAAA-C_SOn.zip (FR-254 de la spec 024).
  */
-function nombreDelZip(cabecera: string | null, periodo: string, asignatura: string): string {
+function nombreDelZip(cabecera: string | null, periodo: string, asignatura: string, so?: number): string {
   const parametros = parametrosDeLaCabecera(cabecera ?? "");
   const utf8 = nombreUtf8(parametros.get("filename*"));
   if (utf8 !== undefined) return utf8;
   const ascii = parametros.get("filename");
-  return ascii !== undefined && NOMBRE_DEL_ZIP.test(ascii) ? ascii : `R017_${asignatura}_${periodo}.zip`;
+  const respaldo = `R017_${asignatura}_${periodo}${so === undefined ? "" : `_SO${so}`}.zip`;
+  return ascii !== undefined && NOMBRE_DEL_ZIP.test(ascii) ? ascii : respaldo;
 }
 
 /** Spec 012. El .zip de la ruta 19 ya leído, con el nombre que la API le fija. */
 export interface ZipDescargado {
   nombre: string;
   blob: Blob;
+  /**
+   * Spec 024, FR-255. Lo que dice la cabecera X-ABET-R18 de la ruta 19 con so (INCLUIDO o el código del rechazo), o null si no la
+   * trae, como la ruta 19 sin so o un Back anterior. P7 lee la cabecera sin Access-Control-Expose-Headers, porque la API y el Front
+   * comparten origen (AD-399).
+   */
+  r18: string | null;
 }
 
 /**
@@ -590,9 +609,10 @@ export interface ZipDescargado {
  * 18.2), porque un enlace directo no muestra el detail de un 409 o de un 413, que llegan como ErrorApi. Lee el cuerpo como
  * blob y el nombre de Content-Disposition. Un 200 que no es application/zip no se entrega como archivo.
  */
-export async function descargarZipDelCurso(periodo: string, asignatura: string): Promise<ZipDescargado> {
+export async function descargarZipDelCurso(periodo: string, asignatura: string, so?: number): Promise<ZipDescargado> {
   const cerrado = { periodo: periodoCerrado(periodo), asignatura: asignaturaCerrada(asignatura) };
-  const r = await pedir(conConsulta("/api/resumen-curso/r17.zip", cerrado));
+  // Spec 024. so viaja solo si viene, porque un Back anterior ignora la clave y entrega el .zip completo (AD-403).
+  const r = await pedir(conConsulta("/api/resumen-curso/r17.zip", so === undefined ? cerrado : { ...cerrado, so: soCerrado(so) }));
   if (!(r.headers.get("content-type") ?? "").includes("zip")) throw new ErrorApi(r.status, MSG_NO_RESPONDE);
   let blob: Blob;
   try {
@@ -600,7 +620,8 @@ export async function descargarZipDelCurso(periodo: string, asignatura: string):
   } catch {
     throw new ErrorApi(r.status, MSG_NO_RESPONDE);
   }
-  return { nombre: nombreDelZip(r.headers.get("content-disposition"), cerrado.periodo, cerrado.asignatura), blob };
+  const r18 = r.headers.get("x-abet-r18")?.trim() || null;
+  return { nombre: nombreDelZip(r.headers.get("content-disposition"), cerrado.periodo, cerrado.asignatura, so), blob, r18 };
 }
 
 /**

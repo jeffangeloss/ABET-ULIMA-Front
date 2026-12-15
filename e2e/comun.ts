@@ -1,6 +1,6 @@
 import { expect, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync } from "node:fs";
 import os from "node:os";
 import { inflateRawSync } from "node:zlib";
 import path from "node:path";
@@ -402,4 +402,45 @@ export async function ingresarConClave(page: Page, correo: string, contrasena: s
   await page.getByLabel("Contraseña", { exact: true }).fill(contrasena);
   await page.getByRole("button", { name: "Ingresar" }).click();
   await expect(page.getByRole("heading", { level: 1, name: llegada })).toBeVisible();
+}
+
+// Spec 024 (T560). Ayudas de los humos del .zip (humo_zip y humo_zip_por_so), movidas desde e2e/humo_zip.spec.ts.
+export interface EntradaZip {
+  nombre: string;
+  utf8: boolean;
+  datos: Buffer;
+}
+
+/** Lee el .zip por su directorio central, sin dependencias, con el nombre, la marca UTF-8 y los bytes de cada entrada. */
+export function entradasDelZip(zip: Buffer): EntradaZip[] {
+  let fin = zip.length - 22;
+  while (fin >= 0 && zip.readUInt32LE(fin) !== 0x06054b50) fin--;
+  if (fin < 0) throw new Error("La descarga no es un .zip");
+  const entradas: EntradaZip[] = [];
+  let p = zip.readUInt32LE(fin + 16);
+  for (let i = 0; i < zip.readUInt16LE(fin + 10); i++) {
+    if (zip.readUInt32LE(p) !== 0x02014b50) throw new Error("El directorio central del .zip está dañado");
+    const bandera = zip.readUInt16LE(p + 8);
+    const metodo = zip.readUInt16LE(p + 10);
+    const comprimido = zip.readUInt32LE(p + 20);
+    const [largoNombre, largoExtra, largoComentario] = [28, 30, 32].map((d) => zip.readUInt16LE(p + d));
+    const local = zip.readUInt32LE(p + 42);
+    const nombre = zip.subarray(p + 46, p + 46 + largoNombre).toString("utf8");
+    const inicio = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28);
+    const crudo = zip.subarray(inicio, inicio + comprimido);
+    entradas.push({ nombre, utf8: (bandera & 0x800) !== 0, datos: metodo === 8 ? inflateRawSync(crudo) : crudo });
+    p += 46 + largoNombre + largoExtra + largoComentario;
+  }
+  return entradas;
+}
+
+/** Verdadero si la ruta, o una carpeta que la contiene, es la raíz de un clon de git. */
+export function dentroDeUnRepositorio(ruta: string): boolean {
+  let actual = existsSync(ruta) ? realpathSync(ruta) : path.resolve(ruta);
+  for (;;) {
+    if (existsSync(path.join(actual, ".git"))) return true;
+    const arriba = path.dirname(actual);
+    if (arriba === actual) return false;
+    actual = arriba;
+  }
 }

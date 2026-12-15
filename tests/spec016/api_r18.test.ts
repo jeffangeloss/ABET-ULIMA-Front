@@ -3,6 +3,7 @@
 // Solo datos inventados.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { alSesionVencida, descargarR18DelCurso, ErrorApi } from "../../src/servicios/api";
+import { fetchCon } from "../ayudas";
 import { errorJson, libro, NOMBRE_R18, RUTA_R18, XLSX } from "./comun";
 
 /** Spec 022, T352. El nombre por omisión del R-18 oficial ya no lleva _PROPUESTA (FR-181). */
@@ -13,19 +14,6 @@ const ASIGNATURAS_MALAS = ["../x", "450002?x=1", "450002#a", "//otro.host", "450
 afterEach(() => {
   vi.unstubAllGlobals();
 });
-
-/** fetch falso que responde lo dado y deja el registro de lo que recibió. */
-function fetchCon(respuesta: () => Response) {
-  const pedidos: { url: string; init: RequestInit | undefined }[] = [];
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async (entrada: RequestInfo | URL, init?: RequestInit) => {
-      pedidos.push({ url: String(entrada), init });
-      return respuesta();
-    }),
-  );
-  return pedidos;
-}
 
 describe("descargarR18DelCurso, la ruta 22", () => {
   it("pide el libro en el mismo origen, con credenciales y sin método de escritura, y devuelve el nombre de la cabecera y el blob", async () => {

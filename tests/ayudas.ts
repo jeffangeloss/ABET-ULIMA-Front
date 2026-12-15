@@ -66,3 +66,37 @@ export function simularApi(rutas: Record<string, Ruta>) {
   vi.stubGlobal("fetch", falso);
   return { falso, llamadas };
 }
+
+/** Un guardado que el navegador simulado registró: el nombre del enlace con download y su href. */
+export type Guardado = { nombre: string; href: string };
+
+/** Instala el guardado simulado: URL de blob inventada y cada clic en un ancla deja su nombre y su href en `guardados`. */
+export function simularGuardado(guardados: Guardado[]) {
+  URL.createObjectURL = vi.fn(() => "blob:inventado");
+  URL.revokeObjectURL = vi.fn();
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+    guardados.push({ nombre: this.download, href: this.href });
+  });
+}
+
+/** Deshace simularGuardado: restaura los espías y quita las dos funciones de URL que jsdom no trae. */
+export function quitarGuardado() {
+  vi.restoreAllMocks();
+  // @ts-expect-error jsdom no trae estas funciones y la prueba las agrega.
+  delete URL.createObjectURL;
+  // @ts-expect-error igual que la anterior.
+  delete URL.revokeObjectURL;
+}
+
+/** fetch falso que responde lo dado y deja el registro de lo que recibió. */
+export function fetchCon(respuesta: () => Response) {
+  const pedidos: { url: string; init: RequestInit | undefined }[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (entrada: RequestInfo | URL, init?: RequestInit) => {
+      pedidos.push({ url: String(entrada), init });
+      return respuesta();
+    }),
+  );
+  return pedidos;
+}
