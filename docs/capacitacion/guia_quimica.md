@@ -168,18 +168,20 @@ Si se sube el archivo de otra sección, el resultado de esa carga dice a la coor
 P7 reúne los R-17 de las secciones del curso en un solo archivo .zip, para subirlos una vez al Portafolio de Medición en lugar de descargar y subir cada sección por separado. El sistema solo entrega el archivo, porque no escribe en Blackboard. La subida la hace la coordinación con su propia cuenta de Blackboard.
 
 1. En P7, mire el bloque del curso. Una línea como «2 de 4 secciones con R-17 listo.» dice cuántas secciones ya tienen su R-17. El primer número cuenta las secciones con R-17 listo y el segundo cuenta todas las secciones del curso en el periodo.
-2. Pulse «Descargar los R-17 del curso (.zip)». Mientras el sistema arma el archivo, el botón dice «Preparando el .zip…» y no responde a otro clic. El navegador guarda el .zip con el nombre que trae el sistema, en la carpeta de descargas.
+2. Pulse «Descargar los R-17 del curso (.zip)». Mientras el sistema arma el archivo, el botón dice «Preparando el .zip…» y no responde a otro clic. El navegador guarda el .zip con el nombre que trae el sistema, que es el código y el nombre del curso en mayúsculas, por ejemplo `5643 QUÍMICA GENERAL.zip`, en la carpeta de descargas.
 3. Si ninguna sección tiene R-17 listo, el bloque dice «Ninguna sección del curso tiene R-17 listo.» y el botón no aparece. En ese caso no hay nada que descargar todavía.
 
-El .zip trae una carpeta por periodo, por curso y por sección, y dentro de cada sección el R-17 de su carga publicada, por ejemplo `2026-1/5643 Química General/Sección 701/R017_5643_701_2026-1_PROVISIONAL.xlsx`. Las rutas no llevan nombres de personas y conservan las tildes. Solo entran las secciones con R-17 listo, así que las demás no tienen carpeta en el archivo.
+El .zip trae en su raíz una carpeta por sección, nombrada solo con su número, y dentro de cada una el R-17 de su carga publicada, por ejemplo `701/R017_5643_701_2026-1_PROVISIONAL.xlsx`. No lleva carpeta de periodo ni de curso, porque esas ya existen en el Portafolio de Medición. Las rutas no llevan nombres de personas. Solo entran las secciones con R-17 listo, así que las demás no tienen carpeta en el archivo.
 
 Para subir el .zip en Blackboard, la coordinación sigue estos pasos.
 
-1. Entre primero a la carpeta Portafolio de Medición del curso de coordinación de su carrera. Esta guía no trae el enlace de esa carpeta, porque la Secretaría Académica todavía no lo entrega. La carpeta vive en la Colección de contenido institucional de Blackboard.
+1. Entre primero a la carpeta del curso de este periodo dentro del Portafolio de Medición, que lleva el mismo nombre del .zip. Esta guía no trae el enlace de esa carpeta, porque la Secretaría Académica todavía no lo entrega. La carpeta vive en la Colección de contenido institucional de Blackboard.
 2. Estando dentro de esa carpeta, elija «Cargar paquete ZIP» y escoja el .zip descargado.
 3. Marque la casilla sobrescribir el archivo existente con el mismo nombre y confirme la subida.
 
-Blackboard descomprime el .zip en la carpeta donde la coordinación está parada, así que subirlo en otra carpeta crea allí una rama nueva de carpetas y deja el Portafolio con la estructura duplicada. Si eso ocurre, la rama sobrante debe quitarse y la subida se repite desde la carpeta correcta. Cómo se borra esa rama en Blackboard todavía no está comprobado en Staging (tarea T005 de la spec 012), así que esta guía lo explica cuando se compruebe.
+Blackboard descomprime el .zip en la carpeta donde la coordinación está parada, así que cada sección queda en su propia carpeta dentro de la del curso. Subirlo en otra carpeta crea allí las carpetas de las secciones o deja los R-17 dentro de las carpetas de igual número que ya estén ahí. Si eso ocurre, esos archivos y carpetas se borran y la subida se repite desde la carpeta del curso. Cómo se borra un archivo en Blackboard todavía no está comprobado en Staging (tarea T005 de la spec 012), así que esta guía lo explica cuando se compruebe.
+
+Si el curso mide dos SO, como 450002 con SO4 y SO5, el mismo .zip se sube en la carpeta del curso de cada SO, porque el R-17 de cada sección trae todos los PI de todos los SO de la carga. Es un valor provisional de la decisión D-117 hasta que la coordinación diga si necesita un .zip por SO.
 
 Cuando una sección cambia su carga, la coordinación descarga el .zip otra vez y lo sube de nuevo en la misma carpeta, con la casilla marcada. Blackboard fusiona el contenido, reemplaza los archivos de igual nombre, sin duplicar las carpetas. Una carga reemplazada no entra en el .zip, porque solo cuenta la carga publicada de cada sección, y su sucesora genera un R-17 con el mismo nombre que reemplaza al anterior.
 

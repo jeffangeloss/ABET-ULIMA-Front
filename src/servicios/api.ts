@@ -525,13 +525,58 @@ export async function declarar(cargaId: number, version: number): Promise<Declar
   return leer<Declaracion>(r);
 }
 
-/** El nombre del .zip de la ruta 19 en la cabecera, solo ASCII y sin ruta (contrato, sección 18.2). Otro nombre no se usa. */
+/** El filename ASCII de la ruta 19, sin ruta (contrato, sección 18.2). */
 const NOMBRE_DEL_ZIP = /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.zip$/;
 
-/** El nombre de Content-Disposition si cumple su patrón cerrado, o el de siempre, R017_CODIGO_AAAA-C.zip (FR-004 de la spec 012). */
+/**
+ * La lista cerrada del filename* (contrato, sección 18.5, J-193) pide el código de asignatura, un espacio y el nombre del
+ * curso en mayúsculas de la A a la Z, con Á, É, Í, Ó, Ú, Ü, Ñ, cifras, espacios y los signos ( ) . , ' -, sin empezar con un
+ * espacio ni terminar con un espacio o un punto antes de «.zip», sin barras ni «..» y de 100 caracteres como máximo antes de
+ * «.zip», el tope de FR-005.
+ */
+const NOMBRE_DEL_ZIP_UTF8 =
+  /^[0-9]{4}(?:[0-9]{2})? [0-9A-ZÁÉÍÓÚÜÑ().,'-](?:[0-9A-ZÁÉÍÓÚÜÑ ().,'-]*[0-9A-ZÁÉÍÓÚÜÑ(),'-])?\.zip$/u;
+const LARGO_MAXIMO_DEL_ZIP = 100 + ".zip".length;
+
+/**
+ * Los parámetros de Content-Disposition, con el nombre en minúsculas y el valor sin las comillas, y gana la primera
+ * aparición. Un «;» dentro de comillas no separa parámetros, así que un filename* escrito dentro del valor de otro parámetro
+ * no cuenta.
+ */
+function parametrosDeLaCabecera(cabecera: string): Map<string, string> {
+  const parametros = new Map<string, string>();
+  for (const m of cabecera.matchAll(/;\s*([A-Za-z0-9!#$%&'*+.^_`|~-]+)\s*=\s*(?:"((?:[^"\\]|\\.)*)"|([^;]*))/g)) {
+    const clave = m[1].toLowerCase();
+    if (!parametros.has(clave)) parametros.set(clave, m[2] ?? m[3].trim());
+  }
+  return parametros;
+}
+
+/** El nombre de filename* decodificado, o undefined si no viene, está mal formado o no cumple la lista cerrada. */
+function nombreUtf8(valor: string | undefined): string | undefined {
+  const crudo = valor === undefined ? undefined : /^UTF-8''(\S+)$/i.exec(valor)?.[1];
+  if (crudo === undefined) return undefined;
+  let nombre: string;
+  try {
+    nombre = decodeURIComponent(crudo).normalize("NFC");
+  } catch {
+    return undefined;
+  }
+  const cumple = NOMBRE_DEL_ZIP_UTF8.test(nombre) && nombre.length <= LARGO_MAXIMO_DEL_ZIP && !nombre.includes("..");
+  return cumple ? nombre : undefined;
+}
+
+/**
+ * El nombre de Content-Disposition (contrato, secciones 18.2 y 18.5, J-193). Primero filename* si cumple la lista cerrada,
+ * luego filename ASCII si cumple su patrón y, si ninguno, el de siempre, R017_CODIGO_AAAA-C.zip (FR-004 de la spec 012,
+ * enmendado el 2026-12-15).
+ */
 function nombreDelZip(cabecera: string | null, periodo: string, asignatura: string): string {
-  const nombre = /filename="?([^";]*)"?/i.exec(cabecera ?? "")?.[1];
-  return nombre !== undefined && NOMBRE_DEL_ZIP.test(nombre) ? nombre : `R017_${asignatura}_${periodo}.zip`;
+  const parametros = parametrosDeLaCabecera(cabecera ?? "");
+  const utf8 = nombreUtf8(parametros.get("filename*"));
+  if (utf8 !== undefined) return utf8;
+  const ascii = parametros.get("filename");
+  return ascii !== undefined && NOMBRE_DEL_ZIP.test(ascii) ? ascii : `R017_${asignatura}_${periodo}.zip`;
 }
 
 /** Spec 012. El .zip de la ruta 19 ya leído, con el nombre que la API le fija. */

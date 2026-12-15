@@ -159,7 +159,7 @@ describe("US-229 · Los avisos del enlace vencido, del periodo y del .zip dicen 
     abrirP7(avance([{ ...fila(21, "410", "PUBLICADA", 7, { listo: true, motivo: null }), asignatura: QUIMICA }], { PUBLICADA: 1 }));
     const texto = await screen.findByText(/^Suba el \.zip en el Portafolio/);
     expect(texto.textContent).toBe(
-      "Suba el .zip en el Portafolio de Medición del curso de coordinación de su carrera. Entre primero a esa carpeta y elija «Cargar paquete ZIP». Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. Si lo sube en otra carpeta, Blackboard crea ahí una copia.",
+      "Suba el .zip en el Portafolio de Medición, dentro de la carpeta del curso de este periodo, que lleva el mismo nombre del .zip. Entre primero a esa carpeta y elija «Cargar paquete ZIP». Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. Cada sección queda en su propia carpeta. Si lo sube en otra carpeta, Blackboard crea ahí las carpetas de las secciones.",
     );
     expect(texto.textContent).not.toMatch(/elija Cargar paquete ZIP y marque/);
   });
