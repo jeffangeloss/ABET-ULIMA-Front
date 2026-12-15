@@ -188,7 +188,7 @@ describe("US-283 · El borrador que se guarda solo", () => {
     escribir(accion(), ACCION_903);
     await salirDe(accion());
     expect(api.puts()).toHaveLength(1);
-    // El siguiente PUT lleva la versión 1 y conserva la causa de la otra cuenta.
+    // El siguiente PUT lleva la versión 1 y conserva la causa que guardó la otra pestaña.
     expect(cuerpoDe(api.puts()[0])).toEqual({
       version: 1,
       indicadores: [{ pi: "5.1", tipo: "OPORTUNIDAD_MEJORA", causa: CAUSA_903, accion: ACCION_903, categorias_causa: [], categorias_accion: [] }],

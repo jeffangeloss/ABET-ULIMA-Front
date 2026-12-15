@@ -862,7 +862,7 @@ En P2 a P7 y P11 el `main` lleva `mx-auto max-w-3xl`, y la tarjeta `max-w-sm` de
 
 ### 21.2 P12 «R-18 del curso» (US-279 a US-287)
 
-- **Estados.** Con R-17 pendientes, P12 dice «Faltan R-17 del curso en el periodo (completos {n} de {m}).» y la tabla de secciones que faltan, con su sección y su motivo. Un bloqueo de la ruta 29, como `CURSO_DE_VARIAS_CARRERAS`, se muestra con el texto del Back. Un curso de una sección queda completo con su R-17 y no pide análisis.
+- **Estados.** Con R-17 pendientes, P12 dice «Faltan R-17 del curso en el periodo (completos {n} de {m}).» y la tabla de secciones que faltan, con su sección y su motivo. Un bloqueo de la ruta 29, como `CURSO_DE_VARIAS_CARRERAS`, se muestra con el texto del Back. Un curso de una sección también pide el análisis de la coordinación del curso desde la enmienda de J-172 del 2026-12-14.
 - **Ayuda por PI.** Cada PI muestra el logro del curso, la meta, lo declarado por cada sección con su insignia de categoría y los conteos de causas y acciones, contados desde `indicadores[].secciones` (BR-R18-12). P12 no muestra el plan de acción (AD-352).
 - **Formulario.** Con dos PI o más, una pestaña por PI con el patrón de la spec 021. La causa y la acción se guardan como borrador con la ruta 30, y «Guardar declaración» guarda antes lo pendiente y declara con la ruta 31. Una cuenta con `puede_editar` falso lee la ayuda y ve «Solo la coordinación del curso escribe este análisis.», sin campos ni botones de escritura.
 - **Vigencia y descarga.** Con `desactualizada` verdadero, P12 avisa «El análisis del curso quedó desactualizado. Revise los textos y declárelo de nuevo.», conserva los textos y quita la descarga. «Descargar el R-18» sale solo cuando la ruta 22 respondería 200.
