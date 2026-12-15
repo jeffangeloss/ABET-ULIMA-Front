@@ -155,7 +155,7 @@ test("El humo descarga el .zip desde P7", async ({ page }) => {
   await expect(bloque.getByRole("listitem").filter({ hasText: /^703 · / })).toContainText("Sin carga publicada.");
   await expect(bloque.getByRole("listitem").filter({ hasText: /^704 · / })).toContainText("Sin carga publicada.");
   await expect(bloque).toContainText(
-    "Suba el .zip en el Portafolio de Medición, dentro de la carpeta del curso de este periodo, que lleva el mismo nombre del .zip. Entre primero a esa carpeta y elija «Cargar paquete ZIP». Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. Cada sección queda en su propia carpeta. Si lo sube en otra carpeta, Blackboard crea ahí las carpetas de las secciones.",
+    "Suba el .zip en el Portafolio de Medición, dentro de la carpeta del curso de este periodo, que lleva el mismo nombre del .zip. Entre primero a esa carpeta y elija «Cargar paquete ZIP» o, en la versión nueva de Blackboard, «Cargar» y luego «Cargar y descomprimir». Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. Cada sección queda en su propia carpeta. Si lo sube en otra carpeta, Blackboard crea ahí las carpetas de las secciones.",
   );
   await expect(bloque).toContainText("Estos R-17 son provisionales. Cuando se publique el definitivo, borre en Blackboard el archivo que termina en _PROVISIONAL.");
   // Sin D-63 cerrada, ningún enlace sale del bloque.

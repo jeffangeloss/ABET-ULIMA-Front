@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-15
-- **Rama de trabajo**: `feat/zip-formato-portafolio`, desde `develop` dfd6682
-- **Versión publicada**: 0.16.1, con el tag `v0.16.1` en `main` (76a7926, PR #148) y en Production desde el 2026-12-15 07:32. Antes, la 0.16.0 (15d269d, PR #145) desde el 2026-12-14 15:41.
-- **Último cambio**: el .zip de P7 se guarda con el nombre de la carpeta del curso, como «5643 QUÍMICA GENERAL.zip», y la ayuda manda a subirlo dentro de esa carpeta (versión 0.17.0, entrada del 2026-12-15 11:44). Antes: el humo del R-18 espera en D13 el nombre de la coordinación del curso en 999002 (entrada del 2026-12-15 08:32). Antes: registro de la versión 0.16.1 en Production (entrada del 2026-12-15 07:34).
-- **En curso**: el PR de `feat/zip-formato-portafolio` a `develop` y la publicación de la 0.17.0 con el Back 0.17.0.
-- **Siguiente paso**: T080, que Jefferson sube en Staging el .zip sin carpeta raíz dentro de la carpeta de un curso, y T085, D-116 y D-117 con Claudia León.
+- **Rama de trabajo**: `fix/ayuda-cargar-y-descomprimir`, desde `develop` 2a26850
+- **Versión publicada**: 0.17.0, con el tag `v0.17.0` en `main` (412a2f7, PR #152) y en Production desde el 2026-12-15 12:33. Antes, la 0.16.1 (76a7926, PR #148) desde el 2026-12-15 07:32.
+- **Último cambio**: la ayuda de P7 nombra también «Cargar» y luego «Cargar y descomprimir», la opción de Learn 4001.9 que T080 encontró en Staging (versión 0.17.1, entrada del 2026-12-15 12:45). Antes: el .zip de P7 se guarda con el nombre de la carpeta del curso, como «5643 QUÍMICA GENERAL.zip» (versión 0.17.0, entrada del 2026-12-15 11:44). Antes: el humo del R-18 espera en D13 el nombre de la coordinación del curso en 999002 (entrada del 2026-12-15 08:32).
+- **En curso**: el PR de `fix/ayuda-cargar-y-descomprimir` a `develop` y la publicación de la 0.17.1, solo del Front.
+- **Siguiente paso**: la spec 024 del Back, con el R-17, el R-18 y el .zip por SO y un botón por SO en P7. D-116 y D-117 de la spec 012 esperan las respuestas de Claudia León.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.16.0, con el tag `v0.16.0` en `main`, 8d55615, PR #166, en Production desde el 2026-12-15 10:27), con su rama `feat/zip-formato-portafolio` hacia la 0.17.0.
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.17.0, con el tag `v0.17.0` en `main`, 8d0f0b0, PR #169, en Production desde el 2026-12-15 12:33), con su rama `fix/ayuda-cargar-y-descomprimir`, que solo cambia la spec 012.
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 12:45 (Lima) · fix/ayuda-cargar-y-descomprimir · La ayuda de P7 nombra «Cargar y descomprimir» (0.17.1)
+- Quién: Claude (sesión de la spec 024, que retoma el trabajo de la sesión anterior). Sin subagentes. La sesión volvió a correr las pruebas y el humo antes del commit.
+- Qué cambió: `src/pantallas/Avance.tsx` (`INSTRUCCIONES_DEL_ZIP` suma «o, en la versión nueva de Blackboard, «Cargar» y luego «Cargar y descomprimir»»), `tests/spec012/zip_en_p7.test.tsx`, `tests/spec012/guia_zip.test.ts`, `tests/spec020/export_y_botones.test.tsx`, `e2e/humo_zip.spec.ts`, `docs/capacitacion/guia_quimica.md`, `docs/01-arquitectura/frontend.md`, `docs/03-api/contrato.md`, ADR-012, `VERSION` 0.17.1 y CHANGELOG.
+- Por qué: T080 de la spec 012 del Back. En Blackboard Staging (Learn 4001.9) la opción del menú «Cargar» de la Colección de contenido se llama «Cargar y descomprimir», mientras el Blackboard oficial sigue en 4001.7 con «Cargar paquete ZIP». Es FR-011 de la spec 012, con T086.
+- Lo que debe hacer, cómo se probó: `npx tsc --noEmit` sin errores; `npx vitest run`, 111 archivos con 1513 aprobadas y 1 todo (12:42); `npm run build` bien; el humo `URL_FRONT=http://localhost:5199 npx playwright test e2e/humo_zip.spec.ts` contra `scripts/api_local.sh --sin-https --quimica` del Back, con una base recién armada y los exports de `generar_exports_desde_maestra.py` en una carpeta temporal, da 5 aprobadas y lee la ayuda nueva completa en el bloque de 5643.
+- Lo que no debe hacer, cómo se probó: la ayuda sigue sin enlace mientras D-63 siga abierta, como comprueba el escenario «P7 dice dónde y cómo subir el .zip», y el texto anterior ya no aparece en ninguna prueba ni documento del Front.
+- Correcciones: la primera corrida de Vitest de la sesión anterior tuvo 2 fallas que no se repitieron ni se guardaron; esta corrida no tiene fallas. El primer intento del humo de esta sesión fue al 5173 porque faltaba `URL_FRONT`, y con el Vite del 5199 pasa.
+- Cómo se reporta: PR a `develop` antes del PR del Back, CHANGELOG 0.17.1 y la sección «T080 y la ayuda de P7» del `audit.md` de la spec 012 del Back.
+- Pendiente y siguiente paso: publicar la 0.17.1 en Production, solo el Front, porque el Back cambia únicamente su spec. Después, la spec 024 (R-17, R-18 y .zip por SO).
 
 ### 2026-12-15 11:44 (Lima) · feat/zip-formato-portafolio · El .zip con el nombre de la carpeta del curso (0.17.0)
 - Quién: Claude (sesión principal) con un Implementer de Sonnet, que escribió primero las pruebas y después `nombreDelZip`, la ayuda de P7, el humo y los documentos. La sesión revisó su diff, escribió la enmienda de ADR-012, rehízo la lista cerrada tras la revisión, sumó casos y corrió todo de nuevo. Revisaron Codex (gpt-6.2-sol, solo lectura), un revisor de Claude sobre el informe de Codex y tres revisores de Claude con un verificador cada uno (coherencia, pruebas y redacción). Cada hallazgo se cotejó con el archivo y la línea antes de corregirlo.

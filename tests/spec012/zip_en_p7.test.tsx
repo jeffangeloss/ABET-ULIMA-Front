@@ -28,10 +28,11 @@ const DETAIL_413 =
 const NOMBRE_DE_CLAUDIA = "5643 QUÍMICA GENERAL.zip";
 const CABECERA_COMPLETA = `attachment; filename="${NOMBRE}"; filename*=UTF-8''5643%20QU%C3%8DMICA%20GENERAL.zip`;
 const INSTRUCCIONES =
-  "Suba el .zip en el Portafolio de Medición, dentro de la carpeta del curso de este periodo, que lleva el mismo nombre del " +
-  ".zip. Entre primero a esa carpeta y elija «Cargar paquete ZIP». Después marque la casilla para sobrescribir el archivo " +
-  "existente con el mismo nombre. Cada sección queda en su propia carpeta. Si lo sube en otra carpeta, Blackboard crea ahí " +
-  "las carpetas de las secciones.";
+  "Suba el .zip en el Portafolio de Medición, dentro de la carpeta del curso de este periodo, que lleva el mismo nombre " +
+  "del .zip. Entre primero a esa carpeta y elija «Cargar paquete ZIP» o, en la versión nueva de Blackboard, «Cargar» y " +
+  "luego «Cargar y descomprimir». Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. " +
+  "Cada sección queda en su propia carpeta. Si lo sube en otra carpeta, Blackboard crea ahí las carpetas de las " +
+  "secciones.";
 const FRANJA =
   "Estos R-17 son provisionales. Cuando se publique el definitivo, borre en Blackboard el archivo que termina en _PROVISIONAL.";
 

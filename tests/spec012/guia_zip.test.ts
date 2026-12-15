@@ -37,6 +37,8 @@ describe("T040, guía de la coordinación con el .zip de los R-17", () => {
 
   it("La sección explica la subida con Cargar paquete ZIP, la carpeta correcta y la casilla de sobrescribir", () => {
     expect(delCurso).toContain("«Cargar paquete ZIP»");
+    // Cambio del 2026-12-15 tras T080: en Learn 4001.9 la opción es «Cargar» y luego «Cargar y descomprimir».
+    expect(delCurso).toContain("«Cargar» y luego «Cargar y descomprimir»");
     expect(delCurso).toMatch(/Portafolio de Medición/);
     expect(delCurso).toMatch(/entre primero a (?:esa|la) carpeta/i);
     expect(delCurso).toMatch(/sobrescribir el archivo existente con el mismo nombre/);
