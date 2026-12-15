@@ -26,13 +26,28 @@ const OCUPADO =
  * se ignoran. Una región aria-live que siempre existe dice «Preparando R-17…» al lector de pantalla, como el .zip de P7, y
  * el enlace ya no lleva aria-busy, que le permitía al lector callar ese cambio (WCAG 2.2, 4.1.3). La región no usa
  * role="status", que P4 ya usa para sus avisos y que las pruebas de la spec 008 cuentan.
+ *
+ * Spec 024, US-319. Con `so`, P4 ofrece un enlace por SO y cada uno pide su libro y espera por su cuenta, con el mismo texto de espera.
  */
-export function EnlaceR17({ cargaId, className, rol, children }: { cargaId: number | null; className: string; rol: Rol; children: ReactNode }) {
+export function EnlaceR17({
+  cargaId,
+  so,
+  className,
+  rol,
+  children,
+}: {
+  cargaId: number | null;
+  /** Spec 024, US-319. Con el SO, el enlace pide la ruta 7 con so y el libro trae solo los PI de ese SO. */
+  so?: number;
+  className: string;
+  rol: Rol;
+  children: ReactNode;
+}) {
   const [error, setError] = useState<string | null>(null);
   const [pidiendo, setPidiendo] = useState(false);
   let ruta: string;
   try {
-    ruta = urlR17(cargaId as number);
+    ruta = urlR17(cargaId as number, so);
   } catch (e) {
     if (e instanceof ErrorApi) return null;
     throw e;
@@ -45,7 +60,7 @@ export function EnlaceR17({ cargaId, className, rol, children }: { cargaId: numb
     setPidiendo(true);
     setError(null);
     try {
-      const { blob, nombre } = await descargarR17(cargaId as number);
+      const { blob, nombre } = await descargarR17(cargaId as number, so);
       guardarArchivo(blob, nombre);
     } catch (e) {
       if (e instanceof ErrorApi && e.status === 422) setError(rol === "COORDINADOR" ? R17_SUPERA_PLANTILLA : R17_SUPERA_PLANTILLA_PROFESOR);

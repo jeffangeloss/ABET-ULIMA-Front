@@ -8,6 +8,7 @@ import { AnalisisDelCurso } from "../../src/pantallas/AnalisisDelCurso";
 import type { SeccionDelCursoR18, R18DelCurso } from "../../src/servicios/r18";
 import type { RespuestaTablero } from "../../src/servicios/tablero";
 import { fila, seccion } from "../respuestas_tablero";
+import { quitarGuardado, simularGuardado, type Guardado } from "../ayudas";
 
 export const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 export const NOMBRE_OFICIAL = "R018_999001_2026-2.xlsx";
@@ -80,23 +81,15 @@ export function tardia<T>() {
 }
 
 /** Lo que el navegador guardó: cada clic en un enlace con download deja su nombre. Se instala en cada prueba del archivo. */
-export const guardados: { nombre: string; href: string }[] = [];
+export const guardados: Guardado[] = [];
 
 export function observarGuardado() {
   beforeEach(() => {
     guardados.length = 0;
-    URL.createObjectURL = vi.fn(() => "blob:inventado");
-    URL.revokeObjectURL = vi.fn();
-    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
-      guardados.push({ nombre: this.download, href: this.href });
-    });
+    simularGuardado(guardados);
   });
   afterEach(() => {
-    vi.restoreAllMocks();
-    // @ts-expect-error jsdom no trae estas funciones y la prueba las agrega.
-    delete URL.createObjectURL;
-    // @ts-expect-error igual que la anterior.
-    delete URL.revokeObjectURL;
+    quitarGuardado();
   });
 }
 

@@ -224,6 +224,11 @@ export interface SeccionDeAvance {
    * envía desde la spec 012. Es opcional para que un Back anterior no rompa P7, que sin él no ofrece el .zip.
    */
   r17?: R17DeSeccion;
+  /**
+   * Spec 024, US-317. Los SO que mide la asignatura de la sección en el periodo, en orden ascendente, o [] sin plan (contrato, sección
+   * 23.6). Es opcional, porque un Back anterior no lo trae, y sin él P7 ofrece el botón de hoy (AD-403).
+   */
+  so?: number[];
 }
 
 /** Spec 007, US-64. Cuerpo de GET /api/avance, la ruta 17, con el alcance de secciones_visibles() (spec 008, US-79). */
