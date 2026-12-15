@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-15
 - **Rama de trabajo**: `feat/024-entregables-por-so`, desde `develop` eb3cc8a
 - **Versión publicada**: 0.17.1, con el release `v0.17.1` en `main` (3cacf9c, PR #154) y en Production desde el 2026-12-15 13:11, comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Cargar y descomprimir"`. Antes, la 0.17.0 (412a2f7, PR #152) desde el 2026-12-15 12:33
-- **Último cambio**: el contrato de la spec 024, sección 23 de `docs/03-api/contrato.md` (entrada del 2026-12-15 13:25). Antes: la ayuda de P7 con «Cargar y descomprimir» (0.17.1, entrada del 2026-12-15 12:45)
-- **En curso**: el PR del contrato de la spec 024 a `develop`, que entra antes que el código del Back (AD-403), y el PR #171 del Back con la spec
-- **Siguiente paso**: la implementación de la spec 024 en el Back y, después, en este repositorio: botones por SO en P7, el aviso del R-18, la ayuda nueva, el enlace por SO en P4 y el humo con Playwright (T540 a T570)
+- **Último cambio**: el código de P7 y P4 de la spec 024, un .zip por SO y un R-17 por SO, con `tests/spec024/` (entrada del 2026-12-15 13:45). Antes, el contrato de la spec 024, sección 23 de `docs/03-api/contrato.md` (entrada del 2026-12-15 13:25). Antes: la ayuda de P7 con «Cargar y descomprimir» (0.17.1, entrada del 2026-12-15 12:45)
+- **En curso**: la spec 024 en esta rama, con el código de T540 a T542 y T570 hecho y la guía y `frontend.md` (T543) por entrar; el código del Back y el PR #171 del Back con la spec
+- **Siguiente paso**: la guía de la coordinación y `frontend.md` (T543), el humo con Playwright de US-318 y el PR de esta rama después del Back (AD-403)
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.17.0, con el tag `v0.17.0` en `main`, 8d0f0b0, PR #169, en Production desde el 2026-12-15 12:33), con la spec 024 en el PR #171 de `docs/024-entregables-por-so`.
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 13:45 (Lima) · feat/024-entregables-por-so · El .zip por SO en P7 y el R-17 por SO en P4 (T540 a T542 y T570)
+- Quién: Implementer (Sonnet) por pedido del líder, sin subagentes propios. Escribió primero las pruebas de `tests/spec024/` y después el código. Verificó el trabajo con mutaciones sobre `src/` (foco, aviso del R-18, espera por botón, `so` en el pedido, ayuda, lista de SO de P4) que hicieron fallar la prueba esperada, y con la suite completa.
+- Qué cambió: `src/servicios/api.ts` (`descargarZipDelCurso(periodo, asignatura, so?)` suma `so` a la consulta solo si viene, lo valida de 1 a 20, devuelve `r18` con la cabecera `X-ABET-R18` y usa `R017_{asignatura}_{periodo}_SO{n}.zip` como respaldo; `urlR17(cargaId, so?)` y `descargarR17(cargaId, so?)` con el respaldo `R017_carga_{id}_SO{n}.xlsx`), `src/servicios/tipos.ts` (`so?: number[]` en la sección de la ruta 17), `src/pantallas/Avance.tsx` (un botón «Descargar el .zip del SO {n}» por SO, espera, error y aviso del R-18 por curso y SO, región `role="status"` vacía desde el primer dibujo, foco de vuelta al botón y `INSTRUCCIONES_DEL_ZIP_POR_SO`), `src/componentes/EnlaceR17.tsx` y `src/pantallas/ResultadoCarga.tsx` (un enlace «Descargar el R-17 del SO {n}» por SO cuando la ruta 13 trae dos SO o más), y `tests/spec024/` con `api_por_so.test.ts`, `zip_por_so_en_p7.test.tsx` y `enlace_r17_por_so.test.tsx`.
+- Por qué: US-318 y US-319 de la spec 024 del Back, FR-253 a FR-257 (J-197 y J-198), con el contrato de la sección 23. Sin el campo `so` queda el botón de hoy con su ayuda de hoy, porque un Back de la 0.17.0 ignora `so` (AD-403).
+- Lo que debe hacer, cómo se probó: `npx vitest run tests/spec024` da 82 passed. Cada escenario `@delegado_a_vitest` de `pantalla_zip_por_so_en_p7.feature` y `enlace_r17_por_so.feature` tiene su `it` con el título exacto, y los valores esperados están escritos a mano. `npx vitest run` completo da 114 archivos con 1596 passed y 1 todo; `npm run build` termina bien.
+- Lo que no debe hacer, cómo se probó: sin `so` o con `so: []` P7 no trae botones por SO y pide la ruta 19 sin `so`; un curso sin R-17 listo no trae botón; el profesor no ve los botones ni pide la ruta 17; con `X-ABET-R18` en INCLUIDO o sin la cabecera no hay aviso; un nombre fuera de la lista cerrada no se usa; con un SO, sin indicadores o sin declaración vigente P4 no ofrece enlaces por SO; un `so` fuera de 1 a 20 no sale a la red; el foco no vuelve al botón si la persona ya lo puso en otro control.
+- Correcciones: la primera versión de la prueba del foco pasaba aun sin `focus()`, porque jsdom no quita el foco de un botón deshabilitado y su `blur()` no hace nada. Ahora cuenta las llamadas a `focus()` desde la respuesta y la mutación que quita `focus()` la hace fallar.
+- Cómo se reporta: informe al líder; el PR a `develop` lo abre el líder después del Back (AD-403).
+- Pendiente y siguiente paso: T543 (guía de la coordinación y `docs/01-arquitectura/frontend.md`), el humo de Playwright de US-318 (`@playwright`, `--humo-024` del Back) y la sección de P7 y P4 en `MASTER.md`, que escribe el líder.
 
 ### 2026-12-15 13:25 (Lima) · feat/024-entregables-por-so · Contrato de la spec 024, entregables por SO
 - Quién: Claude (sesión de la spec 024), sin subagentes en este paso. La spec y sus `.feature` salieron de la auditoría con subagentes que registra la MEMORIA del Back.

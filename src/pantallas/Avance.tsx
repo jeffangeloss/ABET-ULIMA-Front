@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Esqueleto } from "../componentes/Esqueleto";
 import { Mensaje } from "../componentes/Mensaje";
 import { Titulo } from "../componentes/Titulo";
@@ -66,6 +66,21 @@ const INSTRUCCIONES_DEL_ZIP =
   "luego «Cargar y descomprimir». Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. " +
   "Cada sección queda en su propia carpeta. Si lo sube en otra carpeta, Blackboard crea ahí las carpetas de las " +
   "secciones.";
+/**
+ * Spec 024, FR-256 (J-197). La ayuda con un .zip por SO, junto a los botones por SO. Ya no dice que la carpeta del curso lleva el nombre
+ * del .zip, porque el Portafolio se guarda como Ciclo, SO y curso. Sin el campo so, queda la de arriba.
+ */
+const INSTRUCCIONES_DEL_ZIP_POR_SO =
+  "Suba cada .zip en el Portafolio de Medición, dentro de la carpeta del curso en la carpeta de su SO. Entre primero a esa " +
+  "carpeta y elija «Cargar paquete ZIP» o, en la versión nueva de Blackboard, «Cargar» y luego «Cargar y descomprimir». " +
+  "Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. Cada sección queda en su propia carpeta.";
+/** Spec 024, FR-255. Lo dice junto al botón del SO cuando la cabecera X-ABET-R18 de la ruta 19 no es INCLUIDO. */
+function avisoDelR18(so: number): string {
+  return (
+    `Este .zip no trae el R-18 del SO ${so}, porque el R-18 del curso todavía no se puede descargar. Vea el motivo en ` +
+    "«Ver el resumen del curso» y luego en «Ver el R-18 del curso»."
+  );
+}
 const FRANJA_PROVISIONAL =
   "Estos R-17 son provisionales. Cuando se publique el definitivo, borre en Blackboard el archivo que termina en _PROVISIONAL.";
 
@@ -81,6 +96,15 @@ function r17DelCurso(secciones: SeccionDeAvance[]): { listas: number; total: num
     total: secciones.length,
     hayProvisionales: listas.some(({ provisional }) => provisional === true || provisional === undefined),
   };
+}
+
+/**
+ * Spec 024, FR-253. Los SO del curso, sin repetir y de menor a mayor, que salen de la unión del campo so de sus secciones. Una lista
+ * vacía, o sin el campo en ninguna sección (un Back anterior), deja el botón de hoy (AD-403). Un valor fuera de 1 a 20 no arma botón.
+ */
+function sosDelCurso(secciones: SeccionDeAvance[]): number[] {
+  const sos = secciones.flatMap(({ so }) => so ?? []).filter((n) => Number.isInteger(n) && n >= 1 && n <= 20);
+  return [...new Set(sos)].sort((a, b) => a - b);
 }
 
 /** «2 de 4 secciones con R-17 listo.» El singular del escenario «1 de 1» sigue el de resumen(). */
@@ -121,24 +145,53 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
   // anuncia otra vez, y se acepta (AD de la spec 019).
   const { datos: avance, error } = useDatosRecordados<RespuestaAvance>(["avance"], periodo, ({ avance }) => avance!);
   const [soloFaltan, setSoloFaltan] = useState(false);
-  /** Spec 012. El curso cuyo .zip se está armando, y el detalle del último error de cada curso. */
-  const [armando, setArmando] = useState<string | null>(null);
+  /**
+   * Spec 012 y spec 024. Los .zip que se están armando, por la clave del botón: el código del curso para el botón de hoy y
+   * «código#so» para cada botón por SO, y el detalle del último error y el aviso del R-18 de cada clave.
+   */
+  const [armando, setArmando] = useState<ReadonlySet<string>>(new Set());
   const [erroresDelZip, setErroresDelZip] = useState<Record<string, string>>({});
+  const [avisosDelR18, setAvisosDelR18] = useState<Record<string, string>>({});
+  /** Los botones de descarga por su clave, y la clave a la que debe volver el foco cuando termina su petición. */
+  const botones = useRef(new Map<string, HTMLButtonElement | null>());
+  const [devolverFoco, setDevolverFoco] = useState<string | null>(null);
   const prefijo = useId();
 
-  async function descargarZip(codigo: string, periodoAvance: string) {
-    setArmando(codigo);
-    setErroresDelZip(({ [codigo]: _anterior, ...resto }) => resto);
+  const sin = <T,>(registro: Record<string, T>, clave: string) => {
+    const { [clave]: _anterior, ...resto } = registro;
+    return resto;
+  };
+
+  async function descargarZip(clave: string, codigo: string, periodoAvance: string, so?: number) {
+    setArmando((actual) => new Set(actual).add(clave));
+    setErroresDelZip((actuales) => sin(actuales, clave));
+    setAvisosDelR18((actuales) => sin(actuales, clave));
     try {
-      const { blob, nombre } = await descargarZipDelCurso(periodoAvance, codigo);
+      const { blob, nombre, r18 } = await descargarZipDelCurso(periodoAvance, codigo, so);
       guardarArchivo(blob, nombre);
+      if (so !== undefined && r18 !== null && r18 !== "INCLUIDO") setAvisosDelR18((actuales) => ({ ...actuales, [clave]: avisoDelR18(so) }));
     } catch (e) {
       const detalle = e instanceof ErrorApi ? e.detail : MSG_NO_RESPONDE;
-      setErroresDelZip((actuales) => ({ ...actuales, [codigo]: detalle }));
+      setErroresDelZip((actuales) => ({ ...actuales, [clave]: detalle }));
     } finally {
-      setArmando(null);
+      setArmando((actual) => {
+        const resto = new Set(actual);
+        resto.delete(clave);
+        return resto;
+      });
+      setDevolverFoco(clave);
     }
   }
+
+  // El botón deshabilitado pierde el foco, así que al terminar la petición el foco vuelve a él, salvo que la persona ya lo haya
+  // puesto en otro control mientras esperaba.
+  useEffect(() => {
+    if (devolverFoco === null) return;
+    const boton = botones.current.get(devolverFoco);
+    const enfocado = document.activeElement;
+    if (boton && !boton.disabled && (enfocado === null || enfocado === document.body || enfocado === boton)) boton.focus();
+    setDevolverFoco(null);
+  }, [devolverFoco]);
 
   // Spec 013. Una sección publicada cuyo R-17 no está listo todavía falta (declaración pendiente o fuera de la plantilla).
   // Sin el campo r17, que es un Back anterior, falta solo la que no está publicada.
@@ -180,7 +233,10 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
               const idTitulo = `${prefijo}-asignatura-${codigo}`;
               const idInstrucciones = `${prefijo}-zip-${codigo}`;
               // El conteo es del curso entero de la respuesta, no de las filas que deja ver el filtro.
-              const r17 = avance === null ? null : r17DelCurso(avance.secciones.filter((s) => s.asignatura.codigo === codigo));
+              const delCurso = avance === null ? [] : avance.secciones.filter((s) => s.asignatura.codigo === codigo);
+              const r17 = avance === null ? null : r17DelCurso(delCurso);
+              // Spec 024, FR-253. Con el campo so en las secciones, un botón por SO en lugar del botón del curso.
+              const sos = sosDelCurso(delCurso);
               return (
                 <section key={codigo} aria-labelledby={idTitulo} className={tarjeta}>
                   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
@@ -209,24 +265,55 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
                       ) : (
                         <>
                           <p className="text-sm font-medium text-tinta">{conteoR17(r17.listas, r17.total)}</p>
-                          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
-                            <button
-                              type="button"
-                              className={botonSecundario}
-                              aria-describedby={idInstrucciones}
-                              disabled={armando !== null}
-                              onClick={() => void descargarZip(codigo, avance!.periodo)}
-                            >
-                              {armando === codigo ? "Preparando el .zip…" : "Descargar los R-17 del curso (.zip)"}
-                            </button>
-                          </div>
-                          {/* El botón deshabilitado pierde el foco, así que la región de estado dice el cambio a quien usa un lector de pantalla. */}
-                          <p role="status" className="sr-only">
-                            {armando === codigo ? "Preparando el .zip…" : ""}
-                          </p>
-                          {erroresDelZip[codigo] && <Mensaje tipo="error">{erroresDelZip[codigo]}</Mensaje>}
+                          {sos.length > 0 ? (
+                            <div className="mt-2 flex flex-wrap items-start gap-x-3 gap-y-2">
+                              {sos.map((so) => {
+                                const clave = `${codigo}#${so}`;
+                                const esperando = armando.has(clave);
+                                return (
+                                  <div key={so} className="flex flex-col items-start gap-1">
+                                    <button
+                                      type="button"
+                                      className={botonSecundario}
+                                      ref={(el) => void botones.current.set(clave, el)}
+                                      aria-describedby={idInstrucciones}
+                                      disabled={esperando}
+                                      onClick={() => void descargarZip(clave, codigo, avance!.periodo, so)}
+                                    >
+                                      {esperando ? "Preparando el .zip…" : `Descargar el .zip del SO ${so}`}
+                                    </button>
+                                    {/* Existe vacía desde el primer dibujo y no mueve el foco. Dice la espera al lector de pantalla, porque el botón deshabilitado pierde el foco, y después el aviso del R-18. */}
+                                    <p role="status" className="max-w-prose text-sm text-tinta-suave">
+                                      {esperando ? <span className="sr-only">Preparando el .zip…</span> : (avisosDelR18[clave] ?? "")}
+                                    </p>
+                                    {erroresDelZip[clave] && <Mensaje tipo="error">{erroresDelZip[clave]}</Mensaje>}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ) : (
+                            <>
+                              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+                                <button
+                                  type="button"
+                                  className={botonSecundario}
+                                  ref={(el) => void botones.current.set(codigo, el)}
+                                  aria-describedby={idInstrucciones}
+                                  disabled={armando.size > 0}
+                                  onClick={() => void descargarZip(codigo, codigo, avance!.periodo)}
+                                >
+                                  {armando.has(codigo) ? "Preparando el .zip…" : "Descargar los R-17 del curso (.zip)"}
+                                </button>
+                              </div>
+                              {/* El botón deshabilitado pierde el foco, así que la región de estado dice el cambio a quien usa un lector de pantalla. */}
+                              <p role="status" className="sr-only">
+                                {armando.has(codigo) ? "Preparando el .zip…" : ""}
+                              </p>
+                              {erroresDelZip[codigo] && <Mensaje tipo="error">{erroresDelZip[codigo]}</Mensaje>}
+                            </>
+                          )}
                           <p id={idInstrucciones} className="mt-2 text-sm text-tinta-suave">
-                            {INSTRUCCIONES_DEL_ZIP}
+                            {sos.length > 0 ? INSTRUCCIONES_DEL_ZIP_POR_SO : INSTRUCCIONES_DEL_ZIP}
                           </p>
                           {r17.hayProvisionales && <Mensaje tipo="aviso">{FRANJA_PROVISIONAL}</Mensaje>}
                         </>

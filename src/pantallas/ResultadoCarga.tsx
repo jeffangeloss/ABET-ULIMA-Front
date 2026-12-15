@@ -128,6 +128,9 @@ export function ResultadoCarga({
   const [analisis, setAnalisis] = useState<Analisis>({ tipo: "cargando" });
   const [declarada, setDeclarada] = useState(false);
   const idPublicada = constancia?.estado === "PUBLICADA" ? constancia.carga_id : null;
+  // Spec 024. Los SO de los indicadores de la ruta 13, sin repetir y de menor a mayor. Sin la ruta 13, la lista queda vacía.
+  const sosDeLaCarga =
+    indicadores.tipo === "lista" ? [...new Set(indicadores.datos.indicadores.map(({ so }) => so))].sort((a, b) => a - b) : [];
 
   // Spec 005, US-46. Solo una carga PUBLICADA pide la ruta 13, y la 14 después. Un 404 de la 13 es un Back anterior a la
   // spec 005, y P4 sigue como antes, con el enlace del R-17 (AD-28). Spec 015, J-97. Cada ruta tiene su estado, así que las
@@ -251,9 +254,22 @@ export function ResultadoCarga({
           {constancia.estado === "PUBLICADA" ? (
             // J-32. P4 es el único lugar del R-17, y lo ofrece solo con la declaración vigente o ante un Back anterior.
             indicadores.tipo === "anterior" || (indicadores.tipo === "lista" && analisis.tipo === "lista" && declarada) ? (
-              <EnlaceR17 className={boton} cargaId={constancia.carga_id} rol={rol}>
-                Descargar R-17
-              </EnlaceR17>
+              sosDeLaCarga.length >= 2 ? (
+                // Spec 024, FR-257. Dos SO o más en la ruta 13, un enlace por SO. Con uno o sin indicadores queda el de hoy.
+                <div className="flex flex-wrap items-start gap-2">
+                  {sosDeLaCarga.map((so) => (
+                    <div key={so}>
+                      <EnlaceR17 className={boton} cargaId={constancia.carga_id} so={so} rol={rol}>
+                        {`Descargar el R-17 del SO ${so}`}
+                      </EnlaceR17>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <EnlaceR17 className={boton} cargaId={constancia.carga_id} rol={rol}>
+                  Descargar R-17
+                </EnlaceR17>
+              )
             ) : indicadores.tipo === "cargando" || (indicadores.tipo === "lista" && analisis.tipo === "cargando") ? null : (
               <div>
                 <button type="button" className={boton} disabled>
