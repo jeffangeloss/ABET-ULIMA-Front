@@ -1,5 +1,7 @@
 # Sistema de diseño de ABET-ULIMA-Front
 
+> **Cambio del 2026-12-15 (spec 024, US-318 y US-319).** P7 cambia el botón «Descargar los R-17 del curso (.zip)» por un botón «Descargar el .zip del SO {n}» por cada SO del curso cuando la ruta 17 trae el campo `so`, con su espera propia, el aviso del R-18 y la ayuda nueva. P4 ofrece un enlace «Descargar el R-17 del SO {n}» por SO cuando la carga mide dos SO o más. Se agregan la sección «Cambio del 2026-12-15, un .zip por SO en P7 y un R-17 por SO en P4 (spec 024)» y una regla a «Lo que no se hace». Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`, reglas *Loading Indicators* y *Submit Button Not Pre-Disabled*). No se agrega ningún token, ningún color ni ninguna clase nueva de `estilos.ts`.
+
 > **Cambio del 2026-12-11, por la tarde (pedido de Jefferson, «tamaño predeterminado de todos los cuadros»).** Los campos de causa y acción de P4 y P12 dejan los 3 renglones fijos y abren con los renglones que ocupa su tope, así que el texto permitido se ve entero sin estirar la esquina y todos los campos de una pantalla miden lo mismo. Se agregan la sección «Cambio del 2026-12-11, el tamaño de los campos del análisis» y una regla a «Lo que no se hace». Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max`, cuya base no trae una guía del alto de un textarea (las búsquedas «textarea height long text» e «input field size expected content» del dominio `ux` dieron reglas de otro tema), así que la regla sigue la medida de este archivo. No se agrega ningún token, ningún color ni ninguna clase nueva de `estilos.ts`.
 
 > **Cambio del 2026-12-11, al mediodía (enmienda de la spec 014, J-184).** La pestaña del navegador deja el globo genérico y muestra un ícono propio, `public/icono-abet.svg`, de barras con la meta sobre el naranja `institucional`. Se agregan la sección «Cambio del 2026-12-11, el ícono de la pestaña» y una regla a «Lo que no se hace». Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max`, cuya base no trae una guía de íconos de pestaña ni de títulos (las búsquedas «favicon page title browser tab» y «unique page title» del dominio `ux` dieron reglas de otro tema), así que el ícono sigue las reglas de este archivo. No se agrega ningún token, ningún color ni ninguna clase nueva de `estilos.ts`.
@@ -300,6 +302,22 @@ Jefferson mandó una captura de una «Causa probable» de P4 estirada a mano, co
 | --- | --- | --- |
 | Alto de los campos del análisis | Textarea de alto fijo según su tope, la pieza `Campo` de `src/componentes/analisis/` | Abre con `renglonesDelCampo(tope)`, que es el tope entre 90 caracteres por renglón, redondeado hacia arriba y nunca menos de 3. Con el tope de seis PI (561) son 7 renglones y con 800 son 9. Medido a 1100 px, donde la columna del campo mide 724 px, 561 caracteres de texto corrido ocupan 6 renglones y 800 ocupan 8, así que el renglón de sobra cubre letras más anchas y el texto al tope se ve entero, sin barra dentro del campo. Todos los campos de una pantalla comparten el tope, así que miden lo mismo, escritos o vacíos. El campo se puede seguir estirando, y a 375 px, donde 561 caracteres ocupan 14 renglones, se desplaza por dentro |
 
+### Cambio del 2026-12-15, un .zip por SO en P7 y un R-17 por SO en P4 (spec 024)
+
+Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`, 2026-12-15). Del generador se toman dos reglas, «la espera conserva el foco y anuncia su estado de forma accesible» (Feedback, *Loading Indicators*) y «el botón queda deshabilitado solo mientras su petición está en curso y cambia su texto» (Forms, *Submit Button Not Pre-Disabled*). Ninguna pide un color, un icono ni una fuente nueva.
+
+| Pieza | Nombre | Regla |
+| --- | --- | --- |
+| Botones por SO | Button group de Secondary buttons, `botonSecundario`, uno por SO del curso, en el lugar del botón del curso | Cada botón dice «Descargar el .zip del SO {n}», en orden ascendente de SO, y existe también en un curso de un solo SO. Los SO salen de la unión del campo `so` de las secciones del curso. Si ninguna sección trae el campo, que es la respuesta de un Back anterior, o lo trae vacío, queda el botón «Descargar los R-17 del curso (.zip)» con su ayuda de antes. El profesor no ve ninguno |
+| Espera del botón del SO | Loading state por texto, sin spinner, por curso y SO | Solo el botón pulsado dice «Preparando el .zip…» y queda `disabled`, y los botones de los otros SO siguen activos. Al terminar la petición el foco vuelve al botón, salvo que la persona ya lo haya puesto en otro control |
+| Región del botón del SO | Status con `role="status"`, un párrafo en `text-sm` y `tinta-suave` debajo de cada botón | Existe vacía desde el primer dibujo y no mueve el foco. Mientras el botón espera dice «Preparando el .zip…» solo al lector de pantalla, porque el botón deshabilitado pierde el foco, y después muestra el aviso del R-18 si corresponde |
+| Aviso del R-18 | Inline note dentro de la región del botón de su SO | Aparece solo cuando la cabecera `X-ABET-R18` trae un valor distinto de INCLUIDO y escribe el texto de FR-255, sin el código de la cabecera. No detiene la descarga, porque el .zip se guarda igual |
+| Error de la descarga | Inline alert de `Mensaje tipo="error"` debajo del botón de su SO | Escribe el `detail` del 409, 413 o 422 sin reescribirlo, y el botón vuelve a quedar habilitado |
+| Ayuda del .zip | Párrafo de ayuda debajo de los botones, uno para todos y enlazado a cada botón por `aria-describedby` | Dice en qué carpeta del Portafolio de Medición va cada .zip, con el texto de FR-256 |
+| Enlaces por SO en P4 | Text links de `EnlaceR17`, uno por SO, en el lugar del enlace «Descargar R-17» | Cada enlace dice «Descargar el R-17 del SO {n}» y pide la ruta 7 con su SO, que sale del campo `so` de los indicadores de la ruta 13. Con un SO o sin indicadores queda el enlace de hoy, y sin la declaración vigente queda deshabilitado, como hoy |
+
+Los botones por SO van en una fila que se parte cuando no cabe, cada uno con su región y su error debajo. A 375 px quedan uno debajo del otro y la página no se desplaza a lo ancho, y a 1100 px van en la columna de la línea del curso, alineados a la izquierda.
+
 ## 4. Lo que no se hace
 
 - Tres tarjetas iguales en fila con un número grande, el cliché de tablero. P4 dice el resultado en la tarjeta del logro de cada PI, una debajo de otra, en la tabla de niveles y en las cifras de cada pestaña, con la frase de alumnos y sin un porcentaje gigante.
@@ -330,6 +348,7 @@ Jefferson mandó una captura de una «Causa probable» de P4 estirada a mano, co
 - Mostrar «¿Olvidó su contraseña?» o cualquier enlace en P1 mientras la recuperación por correo (US-20) siga pendiente. Quien olvidó su contraseña lee el párrafo de D-85.
 - Pintar «Ingresar» con `marca` o con texto oscuro sobre naranja para parecerse más a IQBF: la acción del sistema es `institucional` con texto blanco en todas las pantallas (J-89).
 - Usar la estrella de la universidad, el logo recortado o el naranja `marca` como ícono de la pestaña, o sumar otro ícono, un PNG o un ICO junto al de J-184.
+- Deshabilitar todos los botones de SO de P7 mientras uno descarga, o mostrar el aviso del R-18 como toast, como franja de la pantalla o con un color propio. El aviso va junto al botón de su SO y escribe el texto, sin el código de la cabecera (spec 024).
 
 ## 5. Lista de chequeo antes de entregar una pantalla
 

@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-15
 - **Rama de trabajo**: `feat/024-entregables-por-so`, desde `develop` eb3cc8a
 - **Versión publicada**: 0.17.1, con el release `v0.17.1` en `main` (3cacf9c, PR #154) y en Production desde el 2026-12-15 13:11, comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Cargar y descomprimir"`. Antes, la 0.17.0 (412a2f7, PR #152) desde el 2026-12-15 12:33
-- **Último cambio**: la guía de la coordinación y `frontend.md` con un .zip por SO (T543, entrada del 2026-12-15 13:45). Antes, el código de P7 y P4 de la spec 024 con `tests/spec024/` (entrada del 2026-12-15 13:45). Antes, el contrato de la spec 024, sección 23 de `docs/03-api/contrato.md` (entrada del 2026-12-15 13:25). Antes: la ayuda de P7 con «Cargar y descomprimir» (0.17.1, entrada del 2026-12-15 12:45)
-- **En curso**: la spec 024 en esta rama, con el código (T540 a T542 y T570) y los documentos (T543) hechos; el código del Back y el PR #171 del Back con la spec
-- **Siguiente paso**: la sección de P7 y P4 en `MASTER.md`, el humo con Playwright de US-318 y el PR de esta rama después del Back (AD-403)
+- **Último cambio**: la sección de P7 y P4 de la spec 024 en `design-system/abet-ulima/MASTER.md` (entrada del 2026-12-15 13:46). Antes, la guía de la coordinación y `frontend.md` con un .zip por SO (T543, entrada del 2026-12-15 13:45). Antes, el código de P7 y P4 de la spec 024 con `tests/spec024/` (entrada del 2026-12-15 13:45). Antes, el contrato de la spec 024, sección 23 de `docs/03-api/contrato.md` (entrada del 2026-12-15 13:25). Antes: la ayuda de P7 con «Cargar y descomprimir» (0.17.1, entrada del 2026-12-15 12:45)
+- **En curso**: la spec 024 en esta rama, con el código (T540 a T542 y T570), los documentos (T543) y la sección de `MASTER.md` hechos; la revisión del código por otro modelo y el código del Back. La spec quedó aprobada con la fusión del PR #171 del Back el 2026-12-15 13:40
+- **Siguiente paso**: la revisión del código por otro modelo, el humo con Playwright de US-318 y el PR de esta rama después del Back (AD-403)
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.17.0, con el tag `v0.17.0` en `main`, 8d0f0b0, PR #169, en Production desde el 2026-12-15 12:33), con la spec 024 en el PR #171 de `docs/024-entregables-por-so`.
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 13:46 (Lima) · feat/024-entregables-por-so · Sección de P7 y P4 de la spec 024 en MASTER.md
+- Quién: Claude (sesión líder), con `ui-con-nombre` y `ui-ux-pro-max`, sobre el código que el Implementer dejó en 6a35b14, leído en `src/pantallas/Avance.tsx` antes de escribir cada fila
+- Qué cambió: `design-system/abet-ulima/MASTER.md` suma la nota de cabecera del 2026-12-15, la sección «Cambio del 2026-12-15, un .zip por SO en P7 y un R-17 por SO en P4 (spec 024)» con siete piezas por su nombre y una regla en «Lo que no se hace»
+- Por qué: US-318 y US-319, FR-253 a FR-257 de la spec 024, y la regla de que cada pantalla nueva o cambiada deja su sección fechada en el sistema de diseño
+- Lo que debe hacer, cómo se probó: las búsquedas «loading button feedback» e «inline status message screen reader» del dominio `ux` de `ui-ux-pro-max` dieron *Loading Indicators* y *Submit Button Not Pre-Disabled*, que la sección cita; cada fila coincide con el código (botón `botonSecundario` por SO, región `role="status"` debajo de cada botón, espera por curso y SO, `Mensaje tipo="error"` y ayuda con `aria-describedby`)
+- Lo que no debe hacer, cómo se probó: la sección no agrega tokens, colores ni clases de `estilos.ts`, y la regla nueva prohíbe deshabilitar todos los botones de SO a la vez y el aviso del R-18 como toast o franja
+- Correcciones: el borrador decía que los botones se apilaban siempre en una columna a 375 px; el código usa una fila que se parte (`flex-wrap`), así que la sección lo dice así
+- Cómo se reporta: PR de esta rama a `develop`, después del PR del código del Back (AD-403)
+- Pendiente y siguiente paso: la revisión del código por otro modelo y el humo con Playwright de US-318 (T560)
 
 ### 2026-12-15 13:45 (Lima) · feat/024-entregables-por-so · La guía y frontend.md con un .zip por SO (T543)
 - Quién: Implementer (Sonnet) por pedido del líder, sin subagentes propios. La prosa se escribió con la skill de redacción IEEE Q1 del autor, en presente y sin dos puntos dentro de una oración, sin negritas y sin guion largo.
