@@ -1232,7 +1232,7 @@ P8, P9 y P10 calculan cada medida sobre las filas que dejan los segmentadores co
 
 ## 18. Ruta de la spec 012, los R-17 del curso en un .zip para la coordinación
 
-> **Contrato del 2026-12-02 (T011 de la spec 012, aprobada por Jefferson en el chat el mismo día, «Apruebo la 012»).** Esta sección traslada la ruta 19 y el campo `r17` de la ruta 17 de la spec 012 del Back (`specs/012-zip-r17-coordinacion/`, US-109 a US-112, con J-78 a J-81 y D-61 a D-65) antes de su código. Retoma la ruta 19 que la sección 15 reservó (J-55), sin cerrar D-53. Sus reglas son BR-R17-15 y BR-R17-16 de `specs/features/r17/r17.spec.md` y BR-AVANCE-06 de `specs/features/avance/avance.spec.md`, todas propuestas. D-61 a D-65 siguen con su valor provisional, y la construcción va en `feat/012-zip-r17-coordinacion` sin fusionarse a `develop` antes del 2026-12-12 (J-81). Los ejemplos usan solo datos inventados.
+> **Contrato del 2026-12-02 (T011 de la spec 012, aprobada por Jefferson en el chat el mismo día, «Apruebo la 012»).** Esta sección traslada la ruta 19 y el campo `r17` de la ruta 17 de la spec 012 del Back (`specs/012-zip-r17-coordinacion/`, US-109 a US-112, con J-78 a J-81 y D-61 a D-65) antes de su código. Retoma la ruta 19 que la sección 15 reservó (J-55), sin cerrar D-53. Sus reglas son BR-R17-15 y BR-R17-16 de `specs/features/r17/r17.spec.md` y BR-AVANCE-06 de `specs/features/avance/avance.spec.md`, todas propuestas. D-61, D-63, D-64 y D-65 siguen con su valor provisional (D-62 se cierra el 2026-12-15, sección 18.5), y la construcción va en `feat/012-zip-r17-coordinacion` sin fusionarse a `develop` antes del 2026-12-12 (J-81). Los ejemplos usan solo datos inventados.
 
 ### 18.1 Resumen
 
@@ -1255,26 +1255,26 @@ GET /api/resumen-curso/r17.zip?periodo=2026-1&asignatura=5643
 // Respuesta 200 para coordinador.quimica@example.invalid, con datos inventados.
 // La 701 y la 702 de 5643 tienen su R-17 listo, la 703 está publicada sin declaración y la 704 no tiene carga.
 Content-Type: application/zip
-Content-Disposition: attachment; filename="R017_5643_2026-1.zip"
+Content-Disposition: attachment; filename="R017_5643_2026-1.zip"; filename*=UTF-8''5643%20QU%C3%8DMICA%20GENERAL.zip
 Cache-Control: no-store
 X-Content-Type-Options: nosniff
 
-// Entradas del .zip, en orden de número de sección
-2026-1/5643 Química General/Sección 701/R017_5643_701_2026-1_PROVISIONAL.xlsx
-2026-1/5643 Química General/Sección 702/R017_5643_702_2026-1_PROVISIONAL.xlsx
+// Entradas del .zip, en orden de número de sección, sin carpeta de periodo ni de curso
+701/R017_5643_701_2026-1_PROVISIONAL.xlsx
+702/R017_5643_702_2026-1_PROVISIONAL.xlsx
 ```
 
 Reglas y por qué existen.
 
 - Entra al .zip la sección cuyo R-17 está listo, es decir, la que tiene carga PUBLICADA, cabe en la plantilla (BR-R17-08) y tiene la declaración vigente completa (BR-R17-12). Una sección cuya generación lanza una razón de `R17NoDisponible` (`DeclaracionPendiente`, `SeccionSuperaPlantilla` o `CargaNoPublicada`, que la ruta 17 llama `SIN_CARGA_PUBLICADA`) se omite sin fallar el .zip, y cualquier otro error, como una falla de la base, aborta toda la respuesta con el 500 de ERROR_INTERNO y sin un .zip parcial. Una carga REEMPLAZADA no entra, y su sucesora genera un R-17 con el mismo nombre.
 - Cada entrada es el mismo archivo que la ruta 7 entrega a esa cuenta, y el nombre del archivo es el mismo que da la ruta 7, con el sufijo `_PROVISIONAL` mientras el conjunto de reglas no esté aprobado (BR-R17-05). Hoy todos los conjuntos están en BORRADOR, así que todos los R-17 entran como provisionales (D-64). Un R-17 definitivo se llama sin sufijo y no sobrescribe al provisional que ya está en Blackboard.
-- La ruta de cada entrada es `AAAA-C/CODIGO Nombre de la asignatura/Sección NNN/` más el nombre del R-17, y la arma una sola función pura del Back (propuesta, `abet_carga/r17_zip.py`). El nombre de la asignatura pasa a NFC, cada carácter de control y cada «/», «\», «:», «*», «?», «"», «<», «>» y «|» se cambia por un espacio, los espacios repetidos quedan en uno, se quitan los puntos y espacios del final y el resultado se corta a 100 caracteres (propuesta) sin cortar el código. `zipfile` marca el nombre como UTF-8 cuando trae caracteres fuera de ASCII, y Blackboard conserva las tildes (comprobado en Staging el 2026-11-26). La estructura es provisional hasta D-62 y no lleva nombres de profesores.
+- La ruta de cada entrada es `NNN/` más el nombre del R-17, con el número de la sección y sin carpeta de periodo ni de curso, y la arma una sola función pura del Back (propuesta, `abet_carga/r17_zip.py`). El nombre del .zip es el código y el nombre de la asignatura en mayúsculas, como la carpeta del curso en el Portafolio, con la limpieza de caracteres de control y de «/», «\», «:», «*», «?», «"», «<», «>» y «|», NFC, `upper()` y un corte a 100 caracteres. Las entradas son solo ASCII, y el nombre con tildes viaja en `filename*` de la cabecera. La estructura es la de la captura 4 de Claudia León, que cierra D-62 el 2026-12-15, y no lleva nombres de profesores.
 - Las entradas van en orden de número de sección, y dos descargas del mismo curso y periodo traen los mismos nombres en el mismo orden. Sus bytes difieren, porque openpyxl escribe la hora en cada libro, y Blackboard sobrescribe por nombre y no por bytes.
 - Una sección con varios profesores lleva una sola carpeta, porque la carpeta se nombra por la sección. Los nombres de los profesores siguen solo en D10 del R-17 (BR-R17-14).
 - La ruta abre una sola transacción de solo lectura con aislamiento REPEATABLE READ, no escribe en la base y no necesita migraciones. Cada descarga deja una línea en el registro `abet.api` con `evento=descarga_r17`, `usuario_id`, `periodo`, `asignatura` y las secciones incluidas y omitidas, sin correos, nombres ni códigos de estudiante.
 - El .zip no suma datos de personas a los que la ruta 7 ya entrega a esa cuenta, y ningún nombre de carpeta o de archivo trae un correo, un nombre de persona ni un código de estudiante. Quién ve en la Colección los R-17 subidos, que traen códigos de estudiante, los nombres de los profesores en D10 y el correo de quien subió la carga en la hoja «Constancia», lo decide D-65.
 - El .zip se arma en memoria y su tope es de 4 000 000 bytes, por debajo de los 4,5 MB que Vercel admite como cuerpo de una respuesta. Un curso como Química General, con unas 18 secciones de unos 30 KB, ronda los 0,55 MB. La API no fija `maxDuration` hasta que T060 mida el curso más grande (J-80). Si la función no responde a tiempo, rige la fila de 502 o 504 de la sección 8.
-- El navegador la pide con `fetch` y credenciales y lee el nombre del archivo en `Content-Disposition`, porque una navegación directa no muestra el `detail` de un 409 o de un 413 (AD-130).
+- El navegador la pide con `fetch` y credenciales y lee el nombre del archivo en `Content-Disposition`, porque una navegación directa no muestra el `detail` de un 409 o de un 413 (AD-130). Prefiere `filename*` si cumple la lista cerrada de la sección 18.5 y, si no, usa `filename` o `R017_CODIGO_AAAA-C.zip`.
 
 Errores, en el orden 401, 403 y 422 con los dos 422 en el orden periodo y asignatura, todos sin rastro en la base, y después 409, 413 y 500.
 
@@ -1334,8 +1334,18 @@ Reglas y por qué existen.
 2. **El .zip para el profesor** (C-07), porque el profesor ya descarga el R-17 de cada una de sus secciones en la ruta 7.
 3. **Un .zip idéntico byte a byte entre descargas** (C-14), por la hora que escribe openpyxl en cada libro.
 4. **La subida del .zip a la Colección** (C-23 y C-24). La API REST pública de Blackboard solo lee la Colección, y la coordinación sube el .zip a mano con «Cargar paquete ZIP».
-5. **Las decisiones de la carrera.** D-62 (nombres de las carpetas del Portafolio de Medición), D-63 (enlace de la carpeta), D-64 (los R-17 provisionales en el Portafolio) y D-65 (quién ve los R-17 subidos, que depende de que T005 compruebe en Staging los permisos que heredan las carpetas creadas por el .zip) siguen con su valor provisional.
+5. **Las decisiones de la carrera.** D-63 (enlace de la carpeta), D-64 (los R-17 provisionales en el Portafolio) y D-65 (quién ve los R-17 subidos, que depende de que T005 compruebe en Staging los permisos que heredan las carpetas creadas por el .zip) siguen con su valor provisional. D-62 (nombres de las carpetas del Portafolio de Medición) se cierra el 2026-12-15 con el correo de Claudia León (sección 18.5).
 6. **El código de la ruta 19 y del campo `r17`**, que construyen T020 a T024 del Back. Hasta entonces las pruebas del Front usan la API simulada.
+
+### 18.5 Cambio del 2026-12-15, el nombre del .zip y su estructura (J-193)
+
+> **Cambio del 2026-12-15 (spec 012, FR-004, FR-005, FR-010 y FR-011 enmendados).** Pedido de Jefferson a partir del correo «Zip R17 Prueba» de Claudia León del 2026-12-14 y de sus capturas del Portafolio de Medición. La enmienda cierra D-62, que estaba provisional hasta ese día. El texto de la sección 18.2 se ajusta a lo nuevo, y la forma anterior, con la ruta `AAAA-C/CODIGO Nombre de la asignatura/Sección NNN/` y el nombre `R017_CODIGO_AAAA-C.zip`, queda dicha aquí.
+
+- **Cabecera.** `Content-Disposition: attachment; filename="R017_5643_2026-1.zip"; filename*=UTF-8''5643%20QU%C3%8DMICA%20GENERAL.zip`. `filename` sigue solo en ASCII y sirve de respaldo, porque Starlette escribe las cabeceras en latin-1. `filename*` lleva el nombre codificado según la RFC 5987 (Request for Comments 5987, la norma de los parámetros de cabecera con caracteres fuera de ASCII).
+- **Entradas.** La raíz del .zip trae una carpeta por sección, nombrada con su número, con su R-17 dentro, por ejemplo `701/R017_5643_701_2026-1_PROVISIONAL.xlsx`. La coordinación entra a la carpeta del curso del periodo y lo sube ahí con «Cargar paquete ZIP».
+- **Lista cerrada del Front (J-193).** El Front lee primero `filename*` con `UTF-8''`, decodifica con `decodeURIComponent` dentro de un `try`, pasa el resultado a NFC y lo acepta solo si cumple `^[0-9]{4}(?:[0-9]{2})? [0-9A-ZÁÉÍÓÚÜÑ().,'-](?:[0-9A-ZÁÉÍÓÚÜÑ ().,'-]*[0-9A-ZÁÉÍÓÚÜÑ(),'-])?\.zip$`, no trae «..» y no pasa de 100 caracteres antes de «.zip», el tope de FR-005. Los parámetros se leen enteros, así que un `filename*` escrito dentro del valor de otro parámetro entre comillas no cuenta. Si no cumple, usa `filename` cuando coincide con el patrón ASCII de siempre y, si no, `R017_{asignatura}_{periodo}.zip`.
+- **Curso con dos SO.** El mismo .zip sirve en la carpeta del curso de cada SO, valor provisional de D-117 hasta que la coordinación diga si necesita un .zip por SO.
+- **Pendiente.** La prueba en Staging de un .zip sin carpeta raíz subido dentro de una carpeta de curso que ya trae la carpeta de la sección (T080, de Jefferson) sigue abierta.
 
 ## 19. Ruta de la spec 016, el R-18 propuesto de un curso para la coordinación
 

@@ -25,10 +25,13 @@ const NOMBRE = "R017_5643_2026-1.zip";
 const DETAIL_409 = "Ninguna sección del curso tiene R-17 listo en el periodo.";
 const DETAIL_413 =
   "El .zip del curso supera el tamaño que el servidor puede entregar. Descargue los R-17 de cada sección en Cargas.";
+const NOMBRE_DE_CLAUDIA = "5643 QUÍMICA GENERAL.zip";
+const CABECERA_COMPLETA = `attachment; filename="${NOMBRE}"; filename*=UTF-8''5643%20QU%C3%8DMICA%20GENERAL.zip`;
 const INSTRUCCIONES =
-  "Suba el .zip en el Portafolio de Medición del curso de coordinación de su carrera. Entre primero a esa carpeta " +
-  "y elija «Cargar paquete ZIP». Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. " +
-  "Si lo sube en otra carpeta, Blackboard crea ahí una copia.";
+  "Suba el .zip en el Portafolio de Medición, dentro de la carpeta del curso de este periodo, que lleva el mismo nombre del " +
+  ".zip. Entre primero a esa carpeta y elija «Cargar paquete ZIP». Después marque la casilla para sobrescribir el archivo " +
+  "existente con el mismo nombre. Cada sección queda en su propia carpeta. Si lo sube en otra carpeta, Blackboard crea ahí " +
+  "las carpetas de las secciones.";
 const FRANJA =
   "Estos R-17 son provisionales. Cuando se publique el definitivo, borre en Blackboard el archivo que termina en _PROVISIONAL.";
 
@@ -68,10 +71,10 @@ const NINGUNA_LISTA = avance([
   fila(24, QUIMICA, "704", "SIN_PROFESOR", null, SIN_CARGA),
 ]);
 
-function zip(nombre = NOMBRE): Response {
+function zip(cabecera = CABECERA_COMPLETA): Response {
   return new Response("PK-inventado", {
     status: 200,
-    headers: { "content-type": "application/zip", "content-disposition": `attachment; filename="${nombre}"` },
+    headers: { "content-type": "application/zip", "content-disposition": cabecera },
   });
 }
 
@@ -204,7 +207,7 @@ describe("US-112 · P7 ofrece el .zip y dice dónde subirlo", () => {
     expect(guardados).toEqual([]);
 
     await act(async () => soltar(zip()));
-    await waitFor(() => expect(guardados).toEqual([{ nombre: NOMBRE, href: "blob:inventado" }]));
+    await waitFor(() => expect(guardados).toEqual([{ nombre: NOMBRE_DE_CLAUDIA, href: "blob:inventado" }]));
     expect(await curso.findByRole("button", { name: BOTON })).toBeEnabled();
     expect(curso.queryByRole("button", { name: PREPARANDO })).toBeNull();
     // El archivo sale una sola vez. La dirección temporal no se suelta en la misma vuelta del clic, porque Safari y algunas
@@ -217,6 +220,21 @@ describe("US-112 · P7 ofrece el .zip y dice dónde subirlo", () => {
     expect(URL.revokeObjectURL).toHaveBeenCalledTimes(1);
     expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:inventado");
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it.each([
+    ["solo el filename ASCII", `attachment; filename="${NOMBRE}"`, NOMBRE],
+    ["un filename* con ..%2F", `attachment; filename="${NOMBRE}"; filename*=UTF-8''..%2F..%2Fx.zip`, NOMBRE],
+    ["un filename* que termina en .exe", `attachment; filename*=UTF-8''5643%20QU%C3%8DMICA%20GENERAL.exe`, NOMBRE],
+    ["un filename* con un porcentaje mal formado", `attachment; filename*=UTF-8''5643%20QU%E0%A4%A`, NOMBRE],
+    ["un filename* con una barra invertida", `attachment; filename*=UTF-8''5643%5CQU%C3%8DMICA.zip`, NOMBRE],
+  ])("Un nombre de la cabecera que no cumple la lista cerrada no se usa", async (_caso, cabecera, guardado) => {
+    const u = userEvent.setup();
+    simular(DOS_DE_CUATRO, () => zip(cabecera));
+    p7();
+    const curso = await bloque();
+    await u.click(curso.getByRole("button", { name: BOTON }));
+    await waitFor(() => expect(guardados).toEqual([{ nombre: guardado, href: "blob:inventado" }]));
   });
 
   it("Un 409 o un 413 de la ruta 19 se muestra con su detalle", async () => {

@@ -4,8 +4,10 @@
 |---|---|
 | **Estado** | Aceptada (spec 012 del Back, aprobada por Jefferson en el chat el 2026-12-02, «Apruebo la 012»), vigente con el código de la spec 012, que no se fusiona a `develop` antes del 2026-12-12 (J-81) |
 | **Fecha** | 2026-12-02 |
-| **Enmienda** | La reserva de la ruta 19 de las secciones 15.1 y 15.7 del contrato (J-55 de la spec 008), que pasa a la sección 18 sin cerrar D-53. No cambia ningún ADR anterior, y ADR-005 sigue gobernando cada libro |
+| **Enmienda** | La reserva de la ruta 19 de las secciones 15.1 y 15.7 del contrato (J-55 de la spec 008), que pasa a la sección 18 sin cerrar D-53. No cambia ningún ADR anterior, y ADR-005 sigue gobernando cada libro. El 2026-12-15 la spec 012 se enmienda con el formato del Portafolio de Medición de Claudia León, que cierra D-62 y cambia la estructura y el nombre del .zip (sección «Enmienda del 2026-12-15»). Los invariantes 1 a 8 no cambian |
 | **Ámbito** | La ruta 19 y el campo `r17` de la ruta 17 de `docs/03-api/contrato.md` (sección 18), `app/rutas/resumen_curso.py`, `abet_carga/r17.py`, `abet_carga/r17_zip.py` (propuesta), `abet_carga/avance.py`, `src/pantallas/Avance.tsx` (P7), `src/servicios/api.ts` y `src/servicios/tipos.ts` |
+
+> **Enmienda del 2026-12-15 (spec 012 del Back).** El .zip ya no lleva `AAAA-C/CODIGO Nombre de la asignatura/Sección NNN/`. Su raíz trae una carpeta por sección, nombrada solo con su número, con el R-17 dentro (`701/R017_5643_701_2026-1.xlsx`), y el archivo se llama como la carpeta del curso en el Portafolio, en mayúsculas («5643 QUÍMICA GENERAL.zip»). El segundo, el tercero y el cuarto párrafo de esta decisión se leen con ese cambio, que detalla la sección «Enmienda del 2026-12-15».
 
 ## Decisión
 
@@ -54,7 +56,7 @@ Las decisiones de arquitectura de la spec 012 que esta decisión recoge son AD-1
 - Las specs vivas del Back suman BR-R17-15 y BR-R17-16 en `r17` y BR-AVANCE-06 en `avance`, todas propuestas hasta su Verification.
 - `abet_app` no gana permisos y no hay migraciones.
 - Cada descarga arma un libro por sección con openpyxl dentro de una función de Vercel, así que el tamaño y el tiempo tienen tope. Sin `maxDuration` hasta que T060 mida un curso de 30 secciones inventadas (J-80).
-- Si D-62 cambia los nombres de las carpetas después de las primeras subidas, quedan ramas duplicadas en la Colección que alguien borra a mano.
+- Si D-62 cambia los nombres de las carpetas después de las primeras subidas, quedan ramas duplicadas en la Colección que alguien borra a mano. D-62 se cierra el 2026-12-15, y una rama que una subida anterior deje con la estructura del 2026-12-02 se borra a mano.
 - Un R-17 provisional subido queda en Blackboard cuando se publica el definitivo, porque el definitivo se llama distinto, y la coordinación lo borra a mano (D-64).
 - Los permisos que heredan las carpetas creadas por el .zip siguen sin comprobarse, y deciden si el .zip puede usarse con R-17 que traen códigos de estudiante, los nombres de los profesores en D10 y el correo de quien subió la carga (D-65 y T005).
 
@@ -67,6 +69,8 @@ Los criterios se corren cuando exista el código, contra la base desechable de l
 #    con la 701 y la 702 con su R-17 listo y la 703 sin declaración).
 #    Esperado: «HTTP/… 200», «content-type: application/zip», un Content-Disposition con filename="R017_5643_2026-1.zip",
 #    «cache-control: no-store», «x-content-type-options: nosniff» y dos entradas, la 701 y la 702, bajo «2026-1/5643 Química General/».
+#    Desde la enmienda del 2026-12-15, el Content-Disposition trae además filename*=UTF-8''5643%20QU%C3%8DMICA%20GENERAL.zip
+#    y las entradas son «701/R017_5643_701_2026-1….xlsx» y «702/R017_5643_702_2026-1….xlsx», sin carpeta del periodo ni del curso.
 CARPETA="$(mktemp -d)"
 curl -s -b "$COOKIES_PRUEBA" -D "$CARPETA/cabeceras.txt" -o "$CARPETA/curso.zip" \
   "$URL_FRONT/api/resumen-curso/r17.zip?periodo=2026-1&asignatura=5643"
@@ -113,9 +117,21 @@ git ls-files '*.zip' | wc -l
 
 ## Lo que todavía NO está
 
-1. **Las decisiones de la carrera.** D-61 (curso o carrera), D-62 (estructura y nombres de las carpetas), D-63 (enlace del Portafolio), D-64 (los provisionales) y D-65 (quién ve los R-17 subidos) siguen con su valor provisional, y Jefferson las lleva a Claudia León y a la Secretaría Académica (T003).
+1. **Las decisiones de la carrera.** D-61 (curso o carrera), D-63 (enlace del Portafolio), D-64 (los provisionales) y D-65 (quién ve los R-17 subidos) siguen con su valor provisional, y Jefferson las lleva a Claudia León y a la Secretaría Académica (T003). D-62 se cierra el 2026-12-15, y D-116 (el R-18 y las otras carpetas del curso) y D-117 (un .zip por SO) quedan abiertas con Claudia León (T085).
 2. **Los permisos de las carpetas que crea el .zip y el borrado de un archivo dentro de ellas**, que Jefferson revisa en Staging (T005). Hasta entonces el borrado del provisional sigue sin verificar.
 3. **El código del Back y del Front.** La ruta 19, el campo `r17` y el botón de P7 se construyen en `feat/012-zip-r17-coordinacion` (T020 a T031), y los criterios 1 a 5 esperan ese código.
 4. **La medición del curso grande.** El tope de 4 000 000 bytes y la ausencia de `maxDuration` esperan a T060, con 30 secciones inventadas en la vista previa de Vercel (SC-003 y J-80).
-5. **La subida del .zip inventado en Staging** (T070, SC-004), de Jefferson.
+5. **La subida del .zip inventado en Staging** (T070, SC-004), de Jefferson, que desde la enmienda del 2026-12-15 es T080, con un .zip sin carpeta raíz subido dentro de la carpeta de un curso.
 6. **La guía de la coordinación con capturas del .zip inventado**, que escribe T040 en `docs/capacitacion/`.
+
+## Enmienda del 2026-12-15
+
+Claudia León envía el 2026-12-14 el formato real del Portafolio de Medición, con la captura de la carpeta de un curso. La Secretaría Académica crea una carpeta por curso con el código y el nombre en mayúsculas, y dentro una carpeta por sección nombrada solo con su número. Los profesores solo escriben dentro de la carpeta del curso, y lo que más tiempo les toma es ordenar las carpetas de las secciones. Jefferson pide que el .zip se llame como la carpeta del curso y que, al subirlo con «Cargar paquete ZIP» dentro de ella, deje las secciones en su lugar.
+
+Desde esta enmienda, `r17_zip` arma cada entrada como `NNN/` más el nombre del archivo de la ruta 7, y su raíz no lleva carpeta del periodo ni del curso (AD-387 y AD-388). El nombre del .zip sale de una función pura, `nombre_del_zip()`, que toma el código y el nombre de `abet.asignatura`, limpia los caracteres que una carpeta no admite, pasa a mayúsculas, normaliza a NFC, corta en 100 caracteres y quita el punto o el espacio final. El corte va después de las mayúsculas, porque «ß» pasa a «SS» y alarga el nombre (AD-386).
+
+La cabecera `Content-Disposition` conserva `filename="R017_5643_2026-1.zip"`, solo ASCII, y suma `filename*=UTF-8''` con el nombre en mayúsculas codificado según RFC 5987, porque Starlette escribe las cabeceras en latin-1 y una letra fuera de latin-1 daría un 500 (J-193 y AD-390). `nombreDelZip()` de `src/servicios/api.ts` lee primero `filename*`, lo decodifica dentro de un `try`, lo pasa a NFC y lo usa solo si cumple una lista cerrada. La lista pide el código de 4 o 6 dígitos, un espacio y el nombre con las mayúsculas de la A a la Z, Á, É, Í, Ó, Ú, Ü y Ñ, dígitos, espacios y `( ) . , ' -`, sin «..», sin un espacio ni un punto antes de `.zip` y de 100 caracteres como máximo antes de `.zip`. Si no la cumple, usa `filename` con su lista ASCII de siempre, y si tampoco, `R017_CODIGO_AAAA-C.zip`.
+
+El texto de P7 cambia en la misma versión, porque el .zip sin raíz se descomprime en la carpeta donde la persona lo sube. P7 pide entrar primero a la carpeta del curso del periodo, que lleva el mismo nombre del .zip, elegir «Cargar paquete ZIP» y marcar la casilla de sobrescribir, y avisa que en otra carpeta Blackboard crea ahí las carpetas de las secciones. Nadie probó todavía en Staging un .zip sin carpeta raíz, así que esa prueba es T080, de Jefferson.
+
+El R-18 y las carpetas de la encuesta, del plan de mejora y de las rúbricas no entran al .zip, porque el correo y la captura dan nombres distintos para la carpeta del R-18 y una carpeta con otro nombre dejaría una hermana (D-116 y AD-392). Un curso que mide dos SO, como 450002 con SO4 y SO5, sube el mismo .zip en la carpeta del curso de cada SO, porque cada R-17 trae todos los PI de todos los SO de la carga (D-117). Las dos decisiones esperan a Claudia León (T085). La ruta 19 conserva su dirección, sus guardias, su 409, su 413 y su línea `descarga_r17` (AD-385), y los invariantes 1 a 8 no cambian.

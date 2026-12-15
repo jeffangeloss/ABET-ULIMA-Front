@@ -2,6 +2,14 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.17.0] - 2026-12-15
+
+### Cambiado
+
+- En P7 «Avance del registro», el botón «Descargar los R-17 del curso (.zip)» guarda el archivo con el nombre de la carpeta del curso en el Portafolio de Medición, como «5643 QUÍMICA GENERAL.zip», que el Back 0.17.0 manda en `filename*` (J-193 de la spec 012 del Back). El nombre se acepta solo si son el código del curso y letras mayúsculas, cifras y unos pocos signos, con 100 caracteres como máximo. Si no, se guarda como antes, `R017_CODIGO_AAAA-C.zip`.
+- La ayuda junto al botón dice «Suba el .zip en el Portafolio de Medición, dentro de la carpeta del curso de este periodo, que lleva el mismo nombre del .zip. Entre primero a esa carpeta y elija «Cargar paquete ZIP». Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. Cada sección queda en su propia carpeta. Si lo sube en otra carpeta, Blackboard crea ahí las carpetas de las secciones.», porque el .zip ya no trae la carpeta del periodo ni la del curso (pedido de Claudia León del 2026-12-14). Antes mandaba a subirlo en el Portafolio del curso de coordinación de la carrera.
+- La guía de la coordinación de Química, el contrato (sección 18), la arquitectura del Front y ADR-012 describen el .zip nuevo.
+
 ## [0.16.1] - 2026-12-15
 
 ### Cambiado

@@ -57,11 +57,39 @@ describe("descargarZipDelCurso, la ruta 19", () => {
   });
 
   it.each([
+    ["attachment; filename=\"R017_5643_2026-1.zip\"; filename*=UTF-8''5643%20QU%C3%8DMICA%20GENERAL.zip", "5643 QUÍMICA GENERAL.zip"],
+    ["attachment; filename*=UTF-8''450002%20PRINCIPIOS%20DE%20INGENIER%C3%8DA%20SOSTENIBLE.zip", "450002 PRINCIPIOS DE INGENIERÍA SOSTENIBLE.zip"],
+    ["attachment; filename*=utf-8''5643%20QU%C3%8DMICA.zip", "5643 QUÍMICA.zip"],
+    // La Í descompuesta (I más el acento combinante) se guarda compuesta, en NFC.
+    ["attachment; filename*=UTF-8''5643%20QUI%CC%81MICA.zip", "5643 QUÍMICA.zip"],
+    ["attachment; filename*=UTF-8''5643%20C.zip", "5643 C.zip"],
+    ["attachment; filename*=UTF-8''5643%20%28LABORATORIO%29%20F%C3%8DSICA.zip", "5643 (LABORATORIO) FÍSICA.zip"],
+    ["attachment; filename*=UTF-8''5643%20O%27HIGGINS%2C%20TALLER%20-.zip", "5643 O'HIGGINS, TALLER -.zip"],
+    // 100 caracteres antes de «.zip», el tope de FR-005.
+    [`attachment; filename*=UTF-8''5643%20${"A".repeat(95)}.zip`, `5643 ${"A".repeat(95)}.zip`],
+  ])("lee el nombre con espacios y tildes del filename* de %s", async (cabecera, esperado) => {
+    fetchCon(() => zip(cabecera));
+    expect((await descargarZipDelCurso("2026-1", "5643")).nombre).toBe(esperado);
+  });
+
+  it.each([
     ["sin cabecera", null],
     ["con un nombre sin .zip", 'attachment; filename="R017.exe"'],
     ["con una ruta en el nombre", 'attachment; filename="../../R017_5643_2026-1.zip"'],
     ["con una barra invertida", 'attachment; filename="..\\R017.zip"'],
-    ["con espacios y tildes", 'attachment; filename="R017 Química.zip"'],
+    ["con espacios y tildes en el filename ASCII", 'attachment; filename="R017 Química.zip"'],
+    ["con .. en el filename*", "attachment; filename*=UTF-8''..%2F..%2Fx.zip"],
+    ["con un filename* sin .zip", "attachment; filename*=UTF-8''5643%20QU%C3%8DMICA%20GENERAL.exe"],
+    ["con un filename* de porcentaje mal formado", "attachment; filename*=UTF-8''5643%20QU%E0%A4%A"],
+    ["con una barra invertida en el filename*", "attachment; filename*=UTF-8''5643%5CQU%C3%8DMICA.zip"],
+    ["con un filename* en minúsculas", "attachment; filename*=UTF-8''5643%20qu%C3%ADmica.zip"],
+    ["con .. sin barras en el filename*", "attachment; filename*=UTF-8''5643%20A..B.zip"],
+    ["con un filename* de 101 caracteres antes de .zip", `attachment; filename*=UTF-8''5643%20${"A".repeat(96)}.zip`],
+    ["con un filename* que termina en espacio antes de .zip", "attachment; filename*=UTF-8''5643%20QU%C3%8DMICA%20.zip"],
+    ["con un filename* que empieza con un espacio", "attachment; filename*=UTF-8''5643%20%20QU%C3%8DMICA.zip"],
+    ["con un filename* de otra letra mayúscula", "attachment; filename*=UTF-8''5643%20%C3%87A.zip"],
+    ["con un ; codificado en el filename*", "attachment; filename*=UTF-8''5643%20QU%C3%8DMICA%3B%20GENERAL.zip"],
+    ["con un filename* escrito dentro de otro parámetro entre comillas", "attachment; x=\"a; filename*=UTF-8''5643%20QU%C3%8DMICA.zip\""],
     ["sin nombre", "attachment"],
   ])("un nombre %s no se usa y el archivo queda con el nombre de siempre", async (_caso, cabecera) => {
     fetchCon(() => zip(cabecera));

@@ -25,11 +25,12 @@ const COORDINACION = "coordinador.quimica@example.invalid";
 const DOCENTE_701 = "docente701@example.invalid";
 const DOCENTE_702 = "docente702@example.invalid";
 const EXPORTS = process.env.EXPORTS_QUIMICA ?? "";
-const NOMBRE_ZIP = `R017_${ASIGNATURA}_${PERIODO}.zip`;
+// Nombre de la ruta 19 desde la enmienda del 2026-12-15 (filename* de la cabecera, D-62 cerrada).
+const NOMBRE_ZIP = "5643 QUÍMICA GENERAL.zip";
 const BOTON = "Descargar los R-17 del curso (.zip)";
 const HOJA_R17 = "Cursos de Carrera";
 const ENTRADAS_ESPERADAS = [701, 702].map(
-  (n) => `${PERIODO}/${CURSO}/Sección ${n}/R017_${ASIGNATURA}_${n}_${PERIODO}_PROVISIONAL.xlsx`,
+  (n) => `${n}/R017_${ASIGNATURA}_${n}_${PERIODO}_PROVISIONAL.xlsx`,
 );
 const TEXTOS = {
   causa: "La entrega coincidió con la semana de parciales.",
@@ -154,7 +155,7 @@ test("El humo descarga el .zip desde P7", async ({ page }) => {
   await expect(bloque.getByRole("listitem").filter({ hasText: /^703 · / })).toContainText("Sin carga publicada.");
   await expect(bloque.getByRole("listitem").filter({ hasText: /^704 · / })).toContainText("Sin carga publicada.");
   await expect(bloque).toContainText(
-    "Suba el .zip en el Portafolio de Medición del curso de coordinación de su carrera. Entre primero a esa carpeta y elija «Cargar paquete ZIP». Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. Si lo sube en otra carpeta, Blackboard crea ahí una copia.",
+    "Suba el .zip en el Portafolio de Medición, dentro de la carpeta del curso de este periodo, que lleva el mismo nombre del .zip. Entre primero a esa carpeta y elija «Cargar paquete ZIP». Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. Cada sección queda en su propia carpeta. Si lo sube en otra carpeta, Blackboard crea ahí las carpetas de las secciones.",
   );
   await expect(bloque).toContainText("Estos R-17 son provisionales. Cuando se publique el definitivo, borre en Blackboard el archivo que termina en _PROVISIONAL.");
   // Sin D-63 cerrada, ningún enlace sale del bloque.
@@ -175,9 +176,12 @@ test("El humo descarga el .zip desde P7", async ({ page }) => {
   expect(zip.subarray(0, 2).toString()).toBe("PK");
   const entradas = entradasDelZip(zip);
   console.log(`ENTRADAS DEL ZIP (${entradas.length}):\n${entradas.map((e) => e.nombre).join("\n")}`);
-  // Las de la 701 y la 702 dentro de «2026-1/5643 Química General/», en ese orden, y ninguna más.
+  // Las de la 701 y la 702 dentro de su carpeta de sección, sin carpeta de periodo ni de curso, en ese orden, y ninguna más.
   expect(entradas.map((e) => e.nombre)).toEqual(ENTRADAS_ESPERADAS);
-  expect(entradas.every((e) => e.utf8), "los nombres con tilde van marcados UTF-8").toBe(true);
+  // Desde la enmienda del 2026-12-15 las entradas son ASCII («701/R017_…»), y zipfile marca UTF-8 solo un nombre fuera de
+  // ASCII. Antes cada entrada llevaba «Sección» y salía marcada.
+  expect(entradas.map((e) => e.nombre).every((n) => /^[\x20-\x7e]+$/.test(n)), "entradas en ASCII").toBe(true);
+  expect(entradas.every((e) => e.utf8 || /^[\x20-\x7e]+$/.test(e.nombre)), "un nombre fuera de ASCII va marcado UTF-8").toBe(true);
   for (const e of entradas) {
     expect(e.nombre.startsWith("/") || e.nombre.includes("\\") || e.nombre.split("/").includes(".."), e.nombre).toBe(false);
     expect(e.nombre.endsWith("/"), "sin entradas de carpeta").toBe(false);
