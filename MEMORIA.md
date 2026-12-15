@@ -12,11 +12,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-14
-- **Rama de trabajo**: `docs/version-016-en-production`, desde `develop` 31447e9
+- **Fecha**: 2026-12-15
+- **Rama de trabajo**: `fix/r18-solo-coordinacion-del-curso`, desde `develop` 3ba51bd
 - **Versión publicada**: 0.16.0, con el tag `v0.16.0` en `main` (15d269d, PR #145) y en Production desde el 2026-12-14 15:41
-- **Último cambio**: registro de la versión 0.16.0 en Production en `MEMORIA.md` (entrada del 2026-12-14 16:05). Antes: P4 sin la línea de ayuda del tope de caracteres, por pedido de Jefferson (entrada del 2026-12-14 14:17). Antes: la versión 0.16.0 con el aviso del 0, la llegada a P2 de quien dicta y el aviso condicional de P7 (entrada del 2026-12-14 13:52).
-- **En curso**: el PR de `docs/version-016-en-production` a `develop`.
+- **Último cambio**: la versión 0.16.1, con el aviso de P12 «Solo la coordinación del curso escribe este análisis.» y el humo del R-18 de una sección con la coordinación del curso (J-191, entrada del 2026-12-15 06:42). Antes: registro de la versión 0.16.0 en Production en `MEMORIA.md` (entrada del 2026-12-14 16:05). Antes: P4 sin la línea de ayuda del tope de caracteres, por pedido de Jefferson (entrada del 2026-12-14 14:17). Antes: la versión 0.16.0 con el aviso del 0, la llegada a P2 de quien dicta y el aviso condicional de P7 (entrada del 2026-12-14 13:52).
+- **En curso**: el PR de `fix/r18-solo-coordinacion-del-curso` a `develop`, que va antes que el del Back con la misma rama (la CI del Back clona esta rama del Front), y después la 0.16.1 a `main` y a Production junto con el Back 0.15.1.
 - **Siguiente paso**: queda anotada la barra de arriba abajo de la barra al 100 % de P8 y P10 entre 1253 y 1483 px; la siguiente spec o ajuste lo elige Jefferson.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.15.0, con el tag `v0.15.0` en `main`, 770de84, PR #160, en Production desde el 2026-12-14 15:41).
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 06:42 (Lima) · fix/r18-solo-coordinacion-del-curso · Solo la coordinación del curso escribe el R-18 (0.16.1)
+- Quién: Claude Code (Opus 5.5). Codex (`codex-review-r18-curso`, gpt-6.2-sol) revisa en solo lectura el cambio del Back y del Front.
+- Qué cambió: `src/componentes/AnalisisDelCursoPorIndicador.tsx` cambia `MSG_SIN_PERMISO` a «Solo la coordinación del curso escribe este análisis.». `tests/spec022/formulario_del_curso.test.tsx` afirma el texto nuevo y renombra «Otra cuenta de la coordinación ve el mismo borrador y puede seguir escribiendo» a «Otra pestaña de la coordinación del curso ve el mismo borrador y puede seguir escribiendo», el título que trae ahora `p12_ayuda_y_analisis.feature` del Back. `e2e/humo_r18.spec.ts` declara el R-18 de 999002 con `coordinacion.curso@example.invalid` y quita `DIRECCION_AMB`. `design-system/abet-ulima/MASTER.md` (fila «Aviso sin permiso») y `docs/01-arquitectura/frontend.md` llevan el texto nuevo. `VERSION` pasa a 0.16.1 y `CHANGELOG.md` suma la 0.16.1.
+- Por qué: decisión de Jefferson del 2026-12-15 (J-191 de la spec 022 del Back): «no tiene sentido que dos personas declaren por un R-18. Cada coordinador de curso hace su R18 pero es en función al consolidado de todas sus secciones. El coordinador de carrera solo lo visualiza para efectos diferentes». El Back 0.15.1 deja escribir solo a la fila de asignatura del curso.
+- Lo que debe hacer, cómo se probó: `npm run -s build` y después `npx vitest run` dan 111 archivos y 1488 pruebas pasadas con 1 pendiente (`todo`); `npx tsc --noEmit` pasa. `npx vitest run tests/spec022/formulario_del_curso.test.tsx` da 20 de 20.
+- Lo que no debe hacer, cómo se probó: la prueba del aviso usa `getByText` con el texto completo, así que el texto anterior la hace fallar; `git grep -F 'la de la carrera del curso'` no encuentra el texto viejo en el repositorio.
+- Correcciones: una corrida de `npx vitest run` sin `dist/` dio 2 fallas (`tests/spec008/sistema_visual.test.tsx` y `tests/spec014/identidad_visual.test.tsx` piden `npm run build` antes). Con la compilación primero pasan.
+- Cómo se reporta: este registro, el CHANGELOG 0.16.1 y el PR a `develop`.
+- Pendiente y siguiente paso: fusionar este PR antes que el del Back, llevar la 0.16.1 a `main` y publicarla después del Back 0.15.1. El humo de Playwright del R-18 (`HUMO_022=1`) no se corrió en esta entrada.
 
 ### 2026-12-14 16:05 (Lima) · docs/version-016-en-production · Versión 0.16.0 en Production
 - Quién: Gemini (AGY) (`agy-docs-022`), sin subagentes.

@@ -68,7 +68,8 @@ export interface PropsAnalisisDelCursoPorIndicador {
 // se reutilizan de P4 en src/servicios/mejora.ts.
 const TITULO = "Análisis por indicador";
 const MSG_DESACTUALIZADO = "El análisis del curso quedó desactualizado. Revise los textos y declárelo de nuevo.";
-const MSG_SIN_PERMISO = "Solo la coordinación de la asignatura o la de la carrera del curso escribe este análisis.";
+// J-191 (2026-12-15): solo la coordinación del curso escribe; la de la carrera lo ve sin campos ni botones.
+const MSG_SIN_PERMISO = "Solo la coordinación del curso escribe este análisis.";
 const MSG_SIN_RESPUESTA = "El servicio no respondió. Intente de nuevo.";
 const TITULO_AYUDA = "Lo declarado por cada sección";
 const ROTULO_LOGRO = "Logro del curso";

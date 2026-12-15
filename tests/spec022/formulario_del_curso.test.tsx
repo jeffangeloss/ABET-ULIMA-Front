@@ -180,7 +180,7 @@ describe("US-283 · El borrador que se guarda solo", () => {
     expect(region.className).toContain("min-h-5");
   });
 
-  it("Otra cuenta de la coordinación ve el mismo borrador y puede seguir escribiendo", async () => {
+  it("Otra pestaña de la coordinación del curso ve el mismo borrador y puede seguir escribiendo", async () => {
     const api = abrirAnalisis({ ...TRES_LISTAS, borrador: borradorDe(1, CAUSA_903, null) }, { put: guardaVersion() });
     await esperarFormulario();
     expect(causa()).toHaveValue(CAUSA_903);
@@ -322,7 +322,7 @@ describe("US-283 · El borrador que se guarda solo", () => {
     const api = abrirAnalisis({ ...TRES_LISTAS, puede_editar: false }, { put: guardaVersion() });
     // La ayuda del PI 5.1 con lo que declaró cada sección.
     await screen.findByRole("list", { name: "Lo declarado por cada sección del PI 5.1" });
-    const aviso = screen.getByText("Solo la coordinación de la asignatura o la de la carrera del curso escribe este análisis.");
+    const aviso = screen.getByText("Solo la coordinación del curso escribe este análisis.");
     expect(aviso.closest("[role='status']")).not.toBeNull();
     expect(screen.queryAllByRole("textbox")).toEqual([]);
     expect(screen.queryByRole("button", { name: "Guardar declaración" })).toBeNull();
@@ -353,6 +353,6 @@ describe("US-283 · El borrador que se guarda solo", () => {
   it("Con permiso de escritura no sale el aviso de que no puede escribir", async () => {
     abrirAnalisis(TRES_LISTAS);
     await esperarFormulario();
-    expect(screen.queryByText("Solo la coordinación de la asignatura o la de la carrera del curso escribe este análisis.")).toBeNull();
+    expect(screen.queryByText("Solo la coordinación del curso escribe este análisis.")).toBeNull();
   });
 });
