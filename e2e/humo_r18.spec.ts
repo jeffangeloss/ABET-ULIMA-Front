@@ -385,7 +385,8 @@ test.describe("US-287 · Humo del R-18 oficial de punta a punta", () => {
       esperarCifras([Number(celdaEnLaFilaDe(hoja, "B", ROTULO_PORCENTAJE, "F")?.valor)], [LOGRO_999002], "porcentaje del PI 5.1 en «I_y_II»");
       revisarSeccionIII(libro, { logro: LOGRO_999002, plan: "¡Felicidades!", causa: CURSO_999002.causa, accion: CURSO_999002.accion });
       expect(filasDelCurso(libro), "filas «Curso» de «Resumen por categorías»").toEqual(["Acción · Metodología", "Causa · Alumnos"]);
-      expect(hoja.D13?.valor ?? "", "La cuenta que declara el curso carece de nombre").toBe("");
+      // Desde J-191 declara la coordinación del curso, que tiene nombre, y D13 lo lleva, como en 999001.
+      expect(hoja.D13?.valor, "D13 de «I_y_II» lleva el nombre de la coordinación del curso").toBe("Luis Prueba Dos");
       const d14 = hoja.D14 === undefined ? null : fechaDeCelda(hoja.D14);
       expect(d14, "D14 de «I_y_II» es una fecha dd/mm/yyyy").not.toBeNull();
       expect(dias, "D14 es el día de la declaración del curso").toContain(d14);
