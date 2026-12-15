@@ -40,4 +40,6 @@ export const FRASES_RETIRADAS_DEL_FRONT = [
   "Logros por SO de la carrera",
   "Logros por SO del curso",
   "Falta la declaración del análisis",
+  "del curso de coordinación de su carrera",
+  "Blackboard crea ahí una copia",
 ];

@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-15
-- **Rama de trabajo**: `fix/r18-solo-coordinacion-del-curso`, desde `develop` 3ba51bd
-- **Versión publicada**: 0.16.0, con el tag `v0.16.0` en `main` (15d269d, PR #145) y en Production desde el 2026-12-14 15:41
-- **Último cambio**: tres comentarios que la revisión de Codex encontró viejos en P12 (entrada del 2026-12-15 06:48). Antes: la versión 0.16.1, con el aviso de P12 «Solo la coordinación del curso escribe este análisis.» y el humo del R-18 de una sección con la coordinación del curso (J-191, entrada del 2026-12-15 06:42). Antes: registro de la versión 0.16.0 en Production en `MEMORIA.md` (entrada del 2026-12-14 16:05). Antes: P4 sin la línea de ayuda del tope de caracteres, por pedido de Jefferson (entrada del 2026-12-14 14:17). Antes: la versión 0.16.0 con el aviso del 0, la llegada a P2 de quien dicta y el aviso condicional de P7 (entrada del 2026-12-14 13:52).
-- **En curso**: el PR de `fix/r18-solo-coordinacion-del-curso` a `develop`, que va antes que el del Back con la misma rama (la CI del Back clona esta rama del Front), y después la 0.16.1 a `main` y a Production junto con el Back 0.15.1.
-- **Siguiente paso**: queda anotada la barra de arriba abajo de la barra al 100 % de P8 y P10 entre 1253 y 1483 px; la siguiente spec o ajuste lo elige Jefferson.
+- **Rama de trabajo**: `feat/zip-formato-portafolio`, desde `develop` dfd6682
+- **Versión publicada**: 0.16.1, con el tag `v0.16.1` en `main` (76a7926, PR #148) y en Production desde el 2026-12-15 07:32. Antes, la 0.16.0 (15d269d, PR #145) desde el 2026-12-14 15:41.
+- **Último cambio**: el .zip de P7 se guarda con el nombre de la carpeta del curso, como «5643 QUÍMICA GENERAL.zip», y la ayuda manda a subirlo dentro de esa carpeta (versión 0.17.0, entrada del 2026-12-15 11:44). Antes: el humo del R-18 espera en D13 el nombre de la coordinación del curso en 999002 (entrada del 2026-12-15 08:32). Antes: registro de la versión 0.16.1 en Production (entrada del 2026-12-15 07:34).
+- **En curso**: el PR de `feat/zip-formato-portafolio` a `develop` y la publicación de la 0.17.0 con el Back 0.17.0.
+- **Siguiente paso**: T080, que Jefferson sube en Staging el .zip sin carpeta raíz dentro de la carpeta de un curso, y T085, D-116 y D-117 con Claudia León.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.15.0, con el tag `v0.15.0` en `main`, 770de84, PR #160, en Production desde el 2026-12-14 15:41).
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.16.0, con el tag `v0.16.0` en `main`, 8d55615, PR #166, en Production desde el 2026-12-15 10:27), con su rama `feat/zip-formato-portafolio` hacia la 0.17.0.
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,36 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 11:44 (Lima) · feat/zip-formato-portafolio · El .zip con el nombre de la carpeta del curso (0.17.0)
+- Quién: Claude (sesión principal) con un Implementer de Sonnet, que escribió primero las pruebas y después `nombreDelZip`, la ayuda de P7, el humo y los documentos. La sesión revisó su diff, escribió la enmienda de ADR-012, rehízo la lista cerrada tras la revisión, sumó casos y corrió todo de nuevo. Revisaron Codex (gpt-6.2-sol, solo lectura), un revisor de Claude sobre el informe de Codex y tres revisores de Claude con un verificador cada uno (coherencia, pruebas y redacción). Cada hallazgo se cotejó con el archivo y la línea antes de corregirlo.
+- Qué cambió: `src/servicios/api.ts` (`nombreDelZip` lee enteros los parámetros de Content-Disposition, prefiere `filename*` si cumple la lista cerrada de J-193 y el tope de 100 caracteres de FR-005, y si no usa `filename` o `R017_CODIGO_AAAA-C.zip`), `src/pantallas/Avance.tsx` (ayuda de P7), `tests/spec012/`, `tests/spec020/`, `e2e/humo_zip.spec.ts`, el contrato (18.2 y la 18.5 nueva), `docs/specs/api-contracts.md`, `docs/01-arquitectura/frontend.md` (15.2 a 15.5), la enmienda de ADR-012, `docs/capacitacion/guia_quimica.md` (4.6), `VERSION` 0.17.0 y CHANGELOG.
+- Por qué: pedido de Jefferson del 2026-12-15 sobre el correo «Zip R17 Prueba» de Claudia León del 2026-12-14. Es la enmienda del 2026-12-15 de la spec 012 del Back (US-109, US-110, US-112, FR-004, FR-005, FR-010, FR-011, D-62 cerrada y J-193).
+- Lo que debe hacer, cómo se probó: `npx tsc --noEmit` sin errores; `npx vitest run`, 111 archivos con 1513 aprobadas y 1 todo; `npm run build` bien; `bash scripts/preflight.sh` sin fallas; el humo `npx playwright test e2e/humo_zip.spec.ts` contra `scripts/api_local.sh --sin-https --quimica` del Back, con una base recién armada, da 5 aprobadas, guarda «5643 QUÍMICA GENERAL.zip» y trae `701/R017_5643_701_2026-1_PROVISIONAL.xlsx` y `702/R017_5643_702_2026-1_PROVISIONAL.xlsx`. `api_zip.test.ts` acepta «5643 C.zip», «5643 (LABORATORIO) FÍSICA.zip», un nombre de 100 caracteres y una Í descompuesta que guarda en NFC.
+- Lo que no debe hacer, cómo se probó: `api_zip.test.ts` rechaza 18 cabeceras, entre ellas «5643 A..B.zip», 101 caracteres, un espacio antes de «.zip», «Ç», un «;» codificado y un `filename*` escrito dentro de otro parámetro entre comillas. Cinco mutantes de `nombreDelZip` (sin «..», sin NFC, sin el tope, sin leer las comillas y con `filename` antes que `filename*`) hacen fallar al menos una prueba cada uno, y el archivo quedó restaurado byte a byte.
+- Correcciones: el humo exigía la marca UTF-8 en cada entrada y las entradas ahora son ASCII; la lista cerrada pedía dos caracteres como mínimo, rechazaba «(» al comienzo y no tenía el tope de 100 (Codex); un `filename*` dentro de otro parámetro contaba (Codex); el título del `it.each` del esquema no era el del escenario y traía una fila de más; los documentos decían «se cerró», «nueve escenarios», sección 18.2 por 18.5 y una «rama sobrante» que el .zip sin raíz ya no deja.
+- Cómo se reporta: PR a `develop`, CHANGELOG 0.17.0 y la sección «Enmienda del 2026-12-15» del `audit.md` de la spec 012 del Back.
+- Pendiente y siguiente paso: T080, la prueba de Jefferson en Staging de un .zip sin carpeta raíz, y T085, D-116 y D-117 con Claudia León. Un `filename` ASCII como `CON.zip` sigue aceptado como antes, porque la cabecera la escribe solo el Back y el nombre de siempre empieza con `R017_`.
+
+### 2026-12-15 08:32 (Lima) · fix/humo-r18-d13-coordinacion · El humo del R-18 espera el nombre de la coordinación en D13
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: en `e2e/humo_r18.spec.ts`, el escenario «El curso de una sección descarga el R-18 con el análisis que declara la coordinación» espera en D13 de «I_y_II» «Luis Prueba Dos», el nombre de `coordinacion.curso@example.invalid`. Antes esperaba D13 vacía.
+- Por qué: desde J-191 (0.16.1) el R-18 de 999002 lo declara la coordinación del curso, que tiene nombre, y no `direccion.amb`, que no lo tiene. El escenario del Back dice que D13 identifica a quien declara el análisis del curso (`humo_r18_oficial.feature`, «D13 lleva el nombre de la cuenta que declara el análisis del curso, si tiene nombre»). En la 0.16.1 cambié la cuenta y no esta afirmación, y publiqué sin correr el humo.
+- Lo que debe hacer, cómo se probó: con `wt/back-humo` en `develop` 3745f60, `bash scripts/api_local.sh --sin-https --humo-022` y Vite en el 5173, `HUMO_022=1 npx playwright test e2e/humo_r18.spec.ts --grep "US-287"` da 5 pasadas sobre una base recién armada. `npx tsc --noEmit` pasa.
+- Lo que no debe hacer, cómo se probó: con la afirmación anterior, la misma corrida da 3 pasadas, 1 falla («La cuenta que declara el curso carece de nombre», recibido «Luis Prueba Dos») y 1 sin correr. Una prueba temporal fuera de git, con `direccion.amb@example.invalid` en P12 de 999001 ya declarado, ve «Solo la coordinación del curso escribe este análisis.», ningún campo, ninguna casilla y ningún «Guardar declaración» (1 pasada).
+- Correcciones: la afirmación vieja de D13 en el humo de la 0.16.1.
+- Cómo se reporta: este registro y el PR a `develop`.
+- Pendiente y siguiente paso: ninguno de J-191. Solo cambia una prueba de Playwright, así que no hace falta publicar.
+
+### 2026-12-15 07:34 (Lima) · docs/version-0151-en-production · Versión 0.16.1 en Production
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: `MEMORIA.md` deja en «Punto actual» la 0.16.1 en Production y el Back 0.15.1.
+- Por qué: cierre de la publicación de J-191. `publicar_022.sh` fusionó el PR #148 de `develop` a `main` a las 07:32 (76a7926, tag `v0.16.1`), después de ver el alias del Back en 56848ce (0.15.1).
+- Lo que debe hacer, cómo se probó: `comprobar_produccion_sin_claves.sh "Solo la coordinación del curso escribe este análisis."` sale con 0. El alias sirve 76a7926, el JS publicado trae el texto y las cabeceras Referrer-Policy y frame-ancestors siguen.
+- Lo que no debe hacer, cómo se probó: el JS publicado no trae el texto anterior «…la de la carrera del curso escribe este análisis.» (0 coincidencias). P12 con la sesión de la coordinación de AMB no se abrió, porque pide la contraseña de una cuenta real.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR a `develop`.
+- Pendiente y siguiente paso: los del «Punto actual».
 
 ### 2026-12-15 06:48 (Lima) · fix/r18-solo-coordinacion-del-curso · Comentarios de P12 al día con J-191 y J-172
 - Quién: Claude Code (Opus 5.5). Codex (`codex-review-r18-curso`, gpt-6.2-sol, solo lectura) señaló los tres textos.
