@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-15
-- **Rama de trabajo**: `fix/ayuda-cargar-y-descomprimir`, desde `develop` 2a26850
-- **Versión publicada**: 0.17.0, con el tag `v0.17.0` en `main` (412a2f7, PR #152) y en Production desde el 2026-12-15 12:33. Antes, la 0.16.1 (76a7926, PR #148) desde el 2026-12-15 07:32.
-- **Último cambio**: la ayuda de P7 nombra también «Cargar» y luego «Cargar y descomprimir», la opción de Learn 4001.9 que T080 encontró en Staging (versión 0.17.1, entrada del 2026-12-15 12:45). Antes: el .zip de P7 se guarda con el nombre de la carpeta del curso, como «5643 QUÍMICA GENERAL.zip» (versión 0.17.0, entrada del 2026-12-15 11:44). Antes: el humo del R-18 espera en D13 el nombre de la coordinación del curso en 999002 (entrada del 2026-12-15 08:32).
-- **En curso**: el PR de `fix/ayuda-cargar-y-descomprimir` a `develop` y la publicación de la 0.17.1, solo del Front.
-- **Siguiente paso**: la spec 024 del Back, con el R-17, el R-18 y el .zip por SO y un botón por SO en P7. D-116 y D-117 de la spec 012 esperan las respuestas de Claudia León.
+- **Rama de trabajo**: `feat/024-entregables-por-so`, desde `develop` eb3cc8a
+- **Versión publicada**: 0.17.1, con el release `v0.17.1` en `main` (3cacf9c, PR #154) y en Production desde el 2026-12-15 13:11, comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Cargar y descomprimir"`. Antes, la 0.17.0 (412a2f7, PR #152) desde el 2026-12-15 12:33
+- **Último cambio**: el contrato de la spec 024, sección 23 de `docs/03-api/contrato.md` (entrada del 2026-12-15 13:25). Antes: la ayuda de P7 con «Cargar y descomprimir» (0.17.1, entrada del 2026-12-15 12:45)
+- **En curso**: el PR del contrato de la spec 024 a `develop`, que entra antes que el código del Back (AD-403), y el PR #171 del Back con la spec
+- **Siguiente paso**: la implementación de la spec 024 en el Back y, después, en este repositorio: botones por SO en P7, el aviso del R-18, la ayuda nueva, el enlace por SO en P4 y el humo con Playwright (T540 a T570)
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.17.0, con el tag `v0.17.0` en `main`, 8d0f0b0, PR #169, en Production desde el 2026-12-15 12:33), con su rama `fix/ayuda-cargar-y-descomprimir`, que solo cambia la spec 012.
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.17.0, con el tag `v0.17.0` en `main`, 8d0f0b0, PR #169, en Production desde el 2026-12-15 12:33), con la spec 024 en el PR #171 de `docs/024-entregables-por-so`.
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 13:25 (Lima) · feat/024-entregables-por-so · Contrato de la spec 024, entregables por SO
+- Quién: Claude (sesión de la spec 024), sin subagentes en este paso. La spec y sus `.feature` salieron de la auditoría con subagentes que registra la MEMORIA del Back.
+- Qué cambió: `docs/03-api/contrato.md` suma la sección 23 con el parámetro `so` de las rutas 7, 19 y 22, el campo `so` de la ruta 17, los 422 nuevos, el 413 con el SO, los nombres con `_SO{n}`, las carpetas del .zip, la cabecera `X-ABET-R18`, P7 y P4, y la sección 18.5 suma el cambio que cierra D-117. `docs/specs/api-contracts.md` suma las filas de las rutas 7, 19 y 22 con `so`. Ningún archivo de código cambia y la versión sigue en 0.17.1.
+- Por qué: pedido de Claudia León del 2026-12-15 (spec 024 del Back, US-311 a US-319). El contrato entra antes que el código del Back, porque la CI del Back lee el contrato del Front de la rama de igual nombre o de `develop` (AD-403).
+- Lo que debe hacer, cómo se probó: `npx vitest run tests/spec020/frases_retiradas.test.ts tests/spec020/documentos.test.ts tests/spec021/documentos.test.ts tests/spec012/guia_zip.test.ts` da 28 passed. Los dos nombres de ejemplo con « (SO N)» cumplen la lista cerrada de la sección 18.5, comprobado con su expresión regular.
+- Lo que no debe hacer, cómo se probó: sin `so`, ninguna ruta cambia (FR-230), así que la sección 18 conserva su texto y solo suma una línea fechada; la lista cerrada de J-193 no cambia.
+- Correcciones: el aviso del R-18 de P7 remite a «Ver el resumen del curso» y «Ver el R-18 del curso», porque la pantalla «Análisis del curso» del borrador no existe; P12 se titula «R-18 del curso» (`src/pantallas/AnalisisDelCurso.tsx:90`).
+- Cómo se reporta: PR a `develop`, fusionado antes que el código del Back.
+- Pendiente y siguiente paso: el código de la spec 024 en el Back y después en este repositorio, con sus pruebas de Vitest en `tests/spec024/` y el humo.
 
 ### 2026-12-15 12:45 (Lima) · fix/ayuda-cargar-y-descomprimir · La ayuda de P7 nombra «Cargar y descomprimir» (0.17.1)
 - Quién: Claude (sesión de la spec 024, que retoma el trabajo de la sesión anterior). Sin subagentes. La sesión volvió a correr las pruebas y el humo antes del commit.
