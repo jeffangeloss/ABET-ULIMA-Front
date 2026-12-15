@@ -29,10 +29,23 @@ const delCurso = seccion(guia, /coordinación del curso/i);
 describe("T040, guía de la coordinación con el .zip de los R-17", () => {
   it("La sección explica la descarga desde P7 con los rótulos de la pantalla", () => {
     const citas = citasDeLaGuia(delCurso).map((c) => c.rotulo);
-    expect(citas).toContain("Descargar los R-17 del curso (.zip)");
+    // Spec 024. Con el campo so de la ruta 17 hay un botón por SO, y la guía nombra el de un SO como ejemplo.
+    expect(citas).toContain("Descargar el .zip del SO 6");
+    expect(citas).not.toContain("Descargar los R-17 del curso (.zip)");
     expect(citas).toContain("Preparando el .zip…");
     expect(citas).toContain("Ninguna sección del curso tiene R-17 listo.");
     expect(citas.some((r) => /^\d+ de \d+ secciones con R-17 listo\.$/.test(r))).toBe(true);
+  });
+
+  it("La sección trae la ayuda de P7 con un .zip por SO tal como la pantalla la escribe", () => {
+    // Spec 024, FR-256. El texto está escrito a mano y no sale del código, y la guía ya no dice que la carpeta lleva el nombre del .zip.
+    expect(delCurso).toContain(
+      "Suba cada .zip en el Portafolio de Medición, dentro de la carpeta del curso en la carpeta de su SO. Entre primero a esa carpeta y " +
+        "elija «Cargar paquete ZIP» o, en la versión nueva de Blackboard, «Cargar» y luego «Cargar y descomprimir». Después marque la " +
+        "casilla para sobrescribir el archivo existente con el mismo nombre. Cada sección queda en su propia carpeta.",
+    );
+    expect(delCurso).not.toContain("que lleva el mismo nombre del .zip");
+    expect(delCurso).not.toContain("el mismo .zip se sube en la carpeta del curso de cada SO");
   });
 
   it("La sección explica la subida con Cargar paquete ZIP, la carpeta correcta y la casilla de sobrescribir", () => {

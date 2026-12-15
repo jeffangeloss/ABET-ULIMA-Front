@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-15
 - **Rama de trabajo**: `feat/024-entregables-por-so`, desde `develop` eb3cc8a
 - **Versión publicada**: 0.17.1, con el release `v0.17.1` en `main` (3cacf9c, PR #154) y en Production desde el 2026-12-15 13:11, comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Cargar y descomprimir"`. Antes, la 0.17.0 (412a2f7, PR #152) desde el 2026-12-15 12:33
-- **Último cambio**: el código de P7 y P4 de la spec 024, un .zip por SO y un R-17 por SO, con `tests/spec024/` (entrada del 2026-12-15 13:45). Antes, el contrato de la spec 024, sección 23 de `docs/03-api/contrato.md` (entrada del 2026-12-15 13:25). Antes: la ayuda de P7 con «Cargar y descomprimir» (0.17.1, entrada del 2026-12-15 12:45)
-- **En curso**: la spec 024 en esta rama, con el código de T540 a T542 y T570 hecho y la guía y `frontend.md` (T543) por entrar; el código del Back y el PR #171 del Back con la spec
-- **Siguiente paso**: la guía de la coordinación y `frontend.md` (T543), el humo con Playwright de US-318 y el PR de esta rama después del Back (AD-403)
+- **Último cambio**: la guía de la coordinación y `frontend.md` con un .zip por SO (T543, entrada del 2026-12-15 13:45). Antes, el código de P7 y P4 de la spec 024 con `tests/spec024/` (entrada del 2026-12-15 13:45). Antes, el contrato de la spec 024, sección 23 de `docs/03-api/contrato.md` (entrada del 2026-12-15 13:25). Antes: la ayuda de P7 con «Cargar y descomprimir» (0.17.1, entrada del 2026-12-15 12:45)
+- **En curso**: la spec 024 en esta rama, con el código (T540 a T542 y T570) y los documentos (T543) hechos; el código del Back y el PR #171 del Back con la spec
+- **Siguiente paso**: la sección de P7 y P4 en `MASTER.md`, el humo con Playwright de US-318 y el PR de esta rama después del Back (AD-403)
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.17.0, con el tag `v0.17.0` en `main`, 8d0f0b0, PR #169, en Production desde el 2026-12-15 12:33), con la spec 024 en el PR #171 de `docs/024-entregables-por-so`.
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 13:45 (Lima) · feat/024-entregables-por-so · La guía y frontend.md con un .zip por SO (T543)
+- Quién: Implementer (Sonnet) por pedido del líder, sin subagentes propios. La prosa se escribió con la skill de redacción IEEE Q1 del autor, en presente y sin dos puntos dentro de una oración, sin negritas y sin guion largo.
+- Qué cambió: `docs/capacitacion/guia_quimica.md` (4.6 pasa a «Descargar el .zip de cada SO del curso», con el botón por SO, el aviso del R-18, el contenido de cada .zip, la subida en la carpeta de su SO y la ayuda nueva de P7 literal en una cita), `tests/spec012/guia_zip.test.ts` (rótulos nuevos y una prueba de la ayuda literal) y `docs/01-arquitectura/frontend.md` (subsección 15.6, con el párrafo «Cambio del 2026-12-15 (spec 024)» sobre P7 y P4).
+- Por qué: T543 de la spec 024, FR-256 y FR-257. La guía decía que el mismo .zip se sube en la carpeta de cada SO, y con un .zip por SO ya no es verdad.
+- Lo que debe hacer, cómo se probó: `npx vitest run tests/spec012/guia_zip.test.ts tests/spec020 tests/spec008 tests/spec013` pasa, salvo las dos pruebas que leen `dist/` cuando falta la construcción; con `npm run build` hecho, `npx vitest run` completo da 114 archivos con 1597 passed y 1 todo. Cada rótulo entre «» de la guía existe en `src/`, por la prueba de cotejo de la spec 008.
+- Lo que no debe hacer, cómo se probó: la guía no trae enlaces, ni la palabra copiar, ni la frase de que la carpeta lleva el nombre del .zip ni la de que el mismo .zip se sube en cada SO, comprobado en `tests/spec012/guia_zip.test.ts`. `MASTER.md` no se tocó.
+- Correcciones: ninguna.
+- Cómo se reporta: informe al líder; el PR a `develop` lo abre el líder.
+- Pendiente y siguiente paso: la sección de P7 y P4 en `MASTER.md`, que escribe el líder, el humo con Playwright y el PR después del Back.
 
 ### 2026-12-15 13:45 (Lima) · feat/024-entregables-por-so · El .zip por SO en P7 y el R-17 por SO en P4 (T540 a T542 y T570)
 - Quién: Implementer (Sonnet) por pedido del líder, sin subagentes propios. Escribió primero las pruebas de `tests/spec024/` y después el código. Verificó el trabajo con mutaciones sobre `src/` (foco, aviso del R-18, espera por botón, `so` en el pedido, ayuda, lista de SO de P4) que hicieron fallar la prueba esperada, y con la suite completa.
