@@ -45,9 +45,9 @@ import type { Categoria, Clasificacion, CodigoCategoria, TipoRegistro } from "..
  * avisa con `alDeclarar`. P12 lo monta con una `key` por periodo y curso, así que los textos de partida se leen una sola vez, y al
  * cambiar de periodo el guardado pendiente sale con el periodo y el curso con que se dibujó la pantalla.
  *
- * Tres modos, por la respuesta de la ruta 29. Con `puede_editar` verdadero, el formulario. Un curso de una sección se lee, porque su
- * análisis es la declaración del R-17 del profesor y las rutas 30 y 31 lo rechazan (J-172). Una cuenta sin permiso ve la ayuda y el
- * aviso de que no escribe, sin campos ni botones (J-170). Sin nombres ni correos de personas (J-174) y sin el plan de acción (AD-352).
+ * Dos modos, por la respuesta de la ruta 29. Con `puede_editar` verdadero, el formulario, también en un curso de una sección (enmienda
+ * de J-172 del 2026-12-14). Una cuenta sin permiso, como la coordinación de una carrera, ve la ayuda y el aviso de que no escribe, sin
+ * campos ni botones (J-170, enmendada por J-191 el 2026-12-15). Sin nombres ni correos de personas (J-174) y sin el plan de acción (AD-352).
  */
 export interface PropsAnalisisDelCursoPorIndicador {
   periodo: string;
@@ -68,7 +68,8 @@ export interface PropsAnalisisDelCursoPorIndicador {
 // se reutilizan de P4 en src/servicios/mejora.ts.
 const TITULO = "Análisis por indicador";
 const MSG_DESACTUALIZADO = "El análisis del curso quedó desactualizado. Revise los textos y declárelo de nuevo.";
-const MSG_SIN_PERMISO = "Solo la coordinación de la asignatura o la de la carrera del curso escribe este análisis.";
+// J-191 (2026-12-15): solo la coordinación del curso escribe; la de la carrera lo ve sin campos ni botones.
+const MSG_SIN_PERMISO = "Solo la coordinación del curso escribe este análisis.";
 const MSG_SIN_RESPUESTA = "El servicio no respondió. Intente de nuevo.";
 const TITULO_AYUDA = "Lo declarado por cada sección";
 const ROTULO_LOGRO = "Logro del curso";

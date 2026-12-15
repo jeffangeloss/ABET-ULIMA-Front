@@ -2,6 +2,13 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.16.1] - 2026-12-15
+
+### Cambiado
+
+- En P12 «R-18 del curso», una cuenta que ve el curso sin poder escribir su análisis lee «Solo la coordinación del curso escribe este análisis.». Antes decía «Solo la coordinación de la asignatura o la de la carrera del curso escribe este análisis.». Con el Back 0.15.1 solo la coordinación del curso escribe su R-18, con el consolidado de todas sus secciones, y la coordinación de la carrera lo ve sin campos ni botones (decisión de Jefferson del 2026-12-15, J-191 de la spec 022 del Back).
+- El humo del R-18 de un curso de una sección (`e2e/humo_r18.spec.ts`) declara con `coordinacion.curso@example.invalid`, que en la siembra del Back 0.15.1 coordina 999001 y 999002, en vez de la coordinación de la carrera.
+
 ## [0.16.0] - 2026-12-14
 
 ### Cambiado

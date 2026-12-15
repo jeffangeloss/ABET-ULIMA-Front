@@ -182,7 +182,6 @@ const PROFESOR_901 = "profesor.901@example.invalid";
 const PROFESOR_902 = "profesor.902@example.invalid";
 const PROFESORA_999002 = "profesor.999002@example.invalid";
 const COORDINACION_CURSO = "coordinacion.curso@example.invalid";
-const DIRECCION_AMB = "direccion.amb@example.invalid";
 const EXPORT_901 = exportInventado("EXPORT_022_999001_901", "humo_022_999001_901.xlsx");
 const EXPORT_902 = exportInventado("EXPORT_022_999001_902", "humo_022_999001_902.xlsx");
 const EXPORT_999002 = exportInventado("EXPORT_022_999002_901", "humo_022_999002_901.xlsx");
@@ -363,7 +362,8 @@ test.describe("US-287 · Humo del R-18 oficial de punta a punta", () => {
       });
     });
 
-    await comoUsuario(browser, baseURL, DIRECCION_AMB, LLEGADA_COORDINACION, async (page) => {
+    // J-191 (2026-12-15): la coordinación del curso escribe el R-18, también en un curso de una sección; la de la carrera solo lo ve.
+    await comoUsuario(browser, baseURL, COORDINACION_CURSO, LLEGADA_COORDINACION, async (page) => {
       await abrirP12DesdeP8(page, "999002");
       const principal = page.getByRole("main");
       await expect(principal.getByText("1 de 1 sección con R-17 listo.")).toBeVisible();
