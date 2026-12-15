@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-15
-- **Rama de trabajo**: `fix/r18-solo-coordinacion-del-curso`, desde `develop` 3ba51bd
-- **Versión publicada**: 0.16.0, con el tag `v0.16.0` en `main` (15d269d, PR #145) y en Production desde el 2026-12-14 15:41
-- **Último cambio**: tres comentarios que la revisión de Codex encontró viejos en P12 (entrada del 2026-12-15 06:48). Antes: la versión 0.16.1, con el aviso de P12 «Solo la coordinación del curso escribe este análisis.» y el humo del R-18 de una sección con la coordinación del curso (J-191, entrada del 2026-12-15 06:42). Antes: registro de la versión 0.16.0 en Production en `MEMORIA.md` (entrada del 2026-12-14 16:05). Antes: P4 sin la línea de ayuda del tope de caracteres, por pedido de Jefferson (entrada del 2026-12-14 14:17). Antes: la versión 0.16.0 con el aviso del 0, la llegada a P2 de quien dicta y el aviso condicional de P7 (entrada del 2026-12-14 13:52).
-- **En curso**: el PR de `fix/r18-solo-coordinacion-del-curso` a `develop`, que va antes que el del Back con la misma rama (la CI del Back clona esta rama del Front), y después la 0.16.1 a `main` y a Production junto con el Back 0.15.1.
+- **Rama de trabajo**: `docs/version-0151-en-production`, desde `develop` b6d3308
+- **Versión publicada**: 0.16.1, con el tag `v0.16.1` en `main` (76a7926, PR #148) y en Production desde el 2026-12-15 07:32. Antes, la 0.16.0 (15d269d, PR #145) desde el 2026-12-14 15:41.
+- **Último cambio**: registro de la versión 0.16.1 en Production (entrada del 2026-12-15 07:34). Antes: tres comentarios que la revisión de Codex encontró viejos en P12 (entrada del 2026-12-15 06:48). Antes: la versión 0.16.1, con el aviso de P12 «Solo la coordinación del curso escribe este análisis.» y el humo del R-18 de una sección con la coordinación del curso (J-191, entrada del 2026-12-15 06:42). Antes: registro de la versión 0.16.0 en Production en `MEMORIA.md` (entrada del 2026-12-14 16:05). Antes: P4 sin la línea de ayuda del tope de caracteres, por pedido de Jefferson (entrada del 2026-12-14 14:17). Antes: la versión 0.16.0 con el aviso del 0, la llegada a P2 de quien dicta y el aviso condicional de P7 (entrada del 2026-12-14 13:52).
+- **En curso**: ninguno.
 - **Siguiente paso**: queda anotada la barra de arriba abajo de la barra al 100 % de P8 y P10 entre 1253 y 1483 px; la siguiente spec o ajuste lo elige Jefferson.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.15.0, con el tag `v0.15.0` en `main`, 770de84, PR #160, en Production desde el 2026-12-14 15:41).
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.15.1, con el tag `v0.15.1` en `main`, 56848ce, PR #163, en Production desde el 2026-12-15 07:32).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 07:34 (Lima) · docs/version-0151-en-production · Versión 0.16.1 en Production
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: `MEMORIA.md` deja en «Punto actual» la 0.16.1 en Production y el Back 0.15.1.
+- Por qué: cierre de la publicación de J-191. `publicar_022.sh` fusionó el PR #148 de `develop` a `main` a las 07:32 (76a7926, tag `v0.16.1`), después de ver el alias del Back en 56848ce (0.15.1).
+- Lo que debe hacer, cómo se probó: `comprobar_produccion_sin_claves.sh "Solo la coordinación del curso escribe este análisis."` sale con 0. El alias sirve 76a7926, el JS publicado trae el texto y las cabeceras Referrer-Policy y frame-ancestors siguen.
+- Lo que no debe hacer, cómo se probó: el JS publicado no trae el texto anterior «…la de la carrera del curso escribe este análisis.» (0 coincidencias). P12 con la sesión de la coordinación de AMB no se abrió, porque pide la contraseña de una cuenta real.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR a `develop`.
+- Pendiente y siguiente paso: los del «Punto actual».
 
 ### 2026-12-15 06:48 (Lima) · fix/r18-solo-coordinacion-del-curso · Comentarios de P12 al día con J-191 y J-172
 - Quién: Claude Code (Opus 5.5). Codex (`codex-review-r18-curso`, gpt-6.2-sol, solo lectura) señaló los tres textos.
