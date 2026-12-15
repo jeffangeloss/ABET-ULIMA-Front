@@ -1344,7 +1344,7 @@ Reglas y por qué existen.
 - **Cabecera.** `Content-Disposition: attachment; filename="R017_5643_2026-1.zip"; filename*=UTF-8''5643%20QU%C3%8DMICA%20GENERAL.zip`. `filename` sigue solo en ASCII y sirve de respaldo, porque Starlette escribe las cabeceras en latin-1. `filename*` lleva el nombre codificado según la RFC 5987 (Request for Comments 5987, la norma de los parámetros de cabecera con caracteres fuera de ASCII).
 - **Entradas.** La raíz del .zip trae una carpeta por sección, nombrada con su número, con su R-17 dentro, por ejemplo `701/R017_5643_701_2026-1_PROVISIONAL.xlsx`. La coordinación entra a la carpeta del curso del periodo y lo sube ahí con «Cargar paquete ZIP», que en Learn 4001.9 es «Cargar» y luego «Cargar y descomprimir» (T080, 2026-12-15).
 - **Lista cerrada del Front (J-193).** El Front lee primero `filename*` con `UTF-8''`, decodifica con `decodeURIComponent` dentro de un `try`, pasa el resultado a NFC y lo acepta solo si cumple `^[0-9]{4}(?:[0-9]{2})? [0-9A-ZÁÉÍÓÚÜÑ().,'-](?:[0-9A-ZÁÉÍÓÚÜÑ ().,'-]*[0-9A-ZÁÉÍÓÚÜÑ(),'-])?\.zip$`, no trae «..» y no pasa de 100 caracteres antes de «.zip», el tope de FR-005. Los parámetros se leen enteros, así que un `filename*` escrito dentro del valor de otro parámetro entre comillas no cuenta. Si no cumple, usa `filename` cuando coincide con el patrón ASCII de siempre y, si no, `R017_{asignatura}_{periodo}.zip`.
-- **Curso con dos SO.** El mismo .zip sirve en la carpeta del curso de cada SO, valor provisional de D-117 hasta que la coordinación diga si necesita un .zip por SO.
+- **Curso con dos SO.** El mismo .zip sirve en la carpeta del curso de cada SO, valor provisional de D-117 hasta que la coordinación diga si necesita un .zip por SO. **Cambio del 2026-12-15 (spec 024).** D-117 se cierra con un .zip por SO, pedido con el parámetro `so` (sección 23.4).
 - **Pendiente.** La prueba en Staging de un .zip sin carpeta raíz subido dentro de una carpeta de curso que ya trae la carpeta de la sección (T080, de Jefferson) sigue abierta.
 
 ## 19. Ruta de la spec 016, el R-18 propuesto de un curso para la coordinación
@@ -1855,3 +1855,90 @@ El 200 trae `R018_{codigo}_{periodo}.xlsx` o `R018_{codigo}_{periodo}_PROVISIONA
 ### 22.6 Lo que esta sección no cubre
 
 La entrada a P12 desde P7 y un registro `declaracion_r18` aparte (C-287) quedan para después (cambio de diseño 13). C-295 queda refutada. La clasificación del análisis del curso, que J-173 dejaba fuera, entra con la enmienda del 2026-12-11 de las secciones 22.2 a 22.5.
+
+## 23. Entregables por SO para el Portafolio de Medición (spec 024)
+
+> **Contrato del 2026-12-15 (spec 024 del Back, propuesta hasta su código).** Esta sección traslada la spec 024 del Back (`specs/024-entregables-por-so/`, US-311 a US-319, con BR-R17-18, BR-R18-37 y BR-AVANCE-07 y los cambios fechados de BR-R17-06, BR-R17-08, BR-R17-09, BR-R17-15, BR-R18-22, BR-R18-29, BR-R18-30, BR-R18-31 y BR-AVANCE-04) antes de su código. Responde al pedido de Claudia León del 2026-12-15: el Portafolio de Medición se guarda como Ciclo / SO / Curso, y un curso que mide dos SO lleva dos versiones del R-17 y del R-18, cada una con solo los PI de su SO. Los ejemplos usan solo datos inventados (450010 con los SO 2 y 5, y 999001 con los SO 4 y 5).
+
+### 23.1 Resumen
+
+| # | Método | Ruta | Cambio | Historia | Reglas |
+|---|---|---|---|---|---|
+| 7 | GET | `/api/cargas/{carga_id}/r17.xlsx?so=2` | Parámetro opcional `so`: el R-17 con solo los PI del SO | US-311 y US-312 | BR-R17-18, BR-R17-06, BR-R17-08 y BR-R17-09 |
+| 19 | GET | `/api/resumen-curso/r17.zip?periodo=2026-2&asignatura=999001&so=4` | Parámetro opcional `so`: el .zip del SO con sus secciones, el R-18 del SO, la rúbrica y las carpetas de la encuesta y del plan de mejora | US-311, US-313, US-315 y US-316 | BR-R17-15 |
+| 22 | GET | `/api/resumen-curso/r18.xlsx?periodo=2026-2&asignatura=999001&so=4` | Parámetro opcional `so`: el R-18 con solo los PI del SO | US-311 y US-314 | BR-R18-37, BR-R18-22, BR-R18-29, BR-R18-30 y BR-R18-31 |
+| 17 | GET | `/api/avance?periodo=2026-2` | Campo aditivo `so` en cada sección | US-317 | BR-AVANCE-07 y BR-AVANCE-04 |
+
+Sin `so`, las rutas 7, 19 y 22 responden con los mismos códigos, cabeceras, nombres y contenidos que la 0.17.0 (FR-230), así que el Front publicado sigue funcionando contra el Back nuevo, y un Back anterior ignora `so` y entrega el archivo completo.
+
+### 23.2 El parámetro `so` y sus errores
+
+`so` llega como texto y se valida a mano con el patrón `[1-9]|1[0-9]|20`, el rango de `ck_so_numero`, porque un `so` entero de FastAPI respondería su 422 genérico antes del 403.
+
+| Código | Ruta | Cuándo | `detail` |
+|---|---|---|---|
+| 422 | 7, 19 y 22 | `so` con otra forma, como `abc`, `0`, `21`, `04` o vacío | «El SO debe ser un número entero de 1 a 20.» (propuesta) |
+| 422 | 19 y 22 | El curso tiene secciones visibles para la cuenta y no mide ese SO en el periodo | «El curso no mide el SO {n} en el periodo.» (propuesta) |
+| 422 | 7 | La carga no tiene filas de ese SO | «La carga no mide el SO {n}.» (propuesta) |
+| 413 | 19 | El .zip del SO supera 4 000 000 bytes, con el R-18, la rúbrica y los avisos dentro | «El .zip del SO {n} supera el tamaño que el servidor puede entregar. Descargue los R-17 de cada sección en Cargas.» (propuesta) |
+
+- En las rutas 19 y 22 el orden es 401, 403, 422 del periodo, 422 de la asignatura y 422 de la forma del SO, sin leer la base. Después, sin secciones visibles, responden el 409 de hoy con cualquier `so`, para no revelar el plan de un curso ajeno, y con secciones visibles y un SO que el curso no mide, el 422 del SO no medido.
+- En la ruta 7 la forma se valida después de comprobar la sección, así que una sección ajena sigue con su 403 con cualquier `so`.
+- Los demás 409 y 422 de la ruta 22, y la disponibilidad de cada R-17 en las rutas 7 y 19, se evalúan sobre la carga o el curso entero, igual que sin `so`.
+
+### 23.3 La ruta 7 con `so`
+
+```text
+// Respuesta 200 para docente.varias@example.invalid, con datos inventados
+Content-Disposition: attachment; filename="R017_450010_410_2026-2_SO2_PROVISIONAL.xlsx"
+```
+
+El libro trae solo los PI del SO en sus bloques, frecuencias, recuadros y matriz, con las mismas cifras que el R-17 sin `so`, y un estudiante sin mediciones del SO no tiene fila. La hoja «Constancia» describe la carga entera y empieza con «Este R-17 muestra solo los PI del SO {n}. La constancia describe la carga completa.» (propuesta). El nombre lleva `_SO{n}` antes de `_PROVISIONAL`, también en una carga de un solo SO.
+
+### 23.4 La ruta 19 con `so`
+
+```text
+// Respuesta 200 para coordinacion.curso@example.invalid, con datos inventados
+Content-Type: application/zip
+Content-Disposition: attachment; filename="R017_999001_2026-2_SO4.zip"; filename*=UTF-8''999001%20CURSO%20DE%20PRUEBA%20R-18%20%28SO%204%29.zip
+X-ABET-R18: INCLUIDO
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+
+// Entradas, en este orden
+901/R017_999001_901_2026-2_SO4.xlsx
+902/R017_999001_902_2026-2_SO4.xlsx
+903/R017_999001_903_2026-2_SO4.xlsx
+Reporte de Nivel de Cumplimiento del SO (R18)/R018_999001_2026-2_SO4.xlsx
+Rúbricas/RUBRICA_999001_2026-2_SO4.xlsx
+Encuesta de Percepción del SO de la Asignatura/LEAME.txt
+Plan de Mejora (si se requiere)/LEAME.txt
+```
+
+- La coordinación sube cada .zip dentro de la carpeta del curso, que está en la carpeta de su SO, con «Cargar paquete ZIP» o, en Learn 4001.9, «Cargar» y luego «Cargar y descomprimir». Blackboard no crea carpetas vacías, por eso la encuesta y el plan de mejora llevan un `LEAME.txt` en UTF-8 con BOM que dice «Esta carpeta es para {uso}. Blackboard no crea carpetas vacías, por eso viene con este archivo. Puede borrarlo.» (propuesta). Los nombres de las cuatro carpetas son provisionales hasta D-118.
+- Una sección cuya carga no trae PI del SO se omite como una sin R-17 listo. Si ninguna queda, la respuesta es el 409 de hoy.
+- `Rúbricas/` trae el libro de la rúbrica general del SO o, si la carrera no tiene rúbrica en el sistema, un `LEAME.txt` con «Las rúbricas de este SO todavía no están en el sistema. Suba aquí la rúbrica general y las específicas del curso.» (propuesta, D-119).
+- `X-ABET-R18` dice `INCLUIDO` cuando el .zip trae el R-18 del SO. Si la ruta 22 no lo entregaría, el .zip sale con los R-17 y sin la carpeta del R-18, sin 409 por esa razón, y la cabecera dice el código del rechazo, que es uno de `R17_PENDIENTES`, `SIN_DECLARAR`, `DESACTUALIZADO`, `VARIAS_CARRERAS`, `REGLAS_DISTINTAS`, `MAS_DE_44` o `MAS_DE_SEIS_PI`. El Front la lee sin `Access-Control-Expose-Headers`, porque la API y el Front comparten origen por el rewrite. Sin `so`, la respuesta no trae la cabecera.
+- `filename` es `R017_{asignatura}_{periodo}_SO{n}.zip`, solo ASCII. `filename*` es el nombre de la carpeta del curso con « (SO N)» antes de «.zip», con la base cortada para que el sufijo quepa en los 100 caracteres. Ese nombre ya cumple la lista cerrada de la sección 18.5, que admite paréntesis y espacios, así que la lista no cambia. Si `filename*` no cumple, el Front usa `filename` si coincide con su patrón ASCII y, si no, `R017_{asignatura}_{periodo}_SO{n}.zip`.
+
+### 23.5 La ruta 22 con `so`
+
+El 200 trae `R018_{asignatura}_{periodo}_SO{n}[_PROVISIONAL].xlsx` con las hojas I a IV, «Resumen por categorías» y la Constancia solo con los PI del SO, con las mismas cifras, causas y acciones que el R-18 sin `so`. La Constancia suma la fila «Student Outcome (SO)» con el número. El análisis del curso es uno por curso, así que un cambio en un PI de otro SO deja desactualizado también el R-18 de este SO. La línea `evento=descarga_r18` suma `so=N`.
+
+### 23.6 El campo `so` de la ruta 17
+
+```jsonc
+// Fragmento de una sección de la respuesta 200, con datos inventados
+{ "seccion_id": 41, "asignatura": { "codigo": "450010", "nombre": "Gestión Sostenible de Residuos" },
+  "numero": "410", "etapa": "PUBLICADA", "carga_id": 51,
+  "r17": { "listo": true, "motivo": null, "provisional": true },
+  "so": [2, 5] }
+```
+
+- `so` es la lista de los SO que mide la asignatura de la sección en el periodo, en orden ascendente, unidos entre las carreras del plan, y `[]` para una asignatura sin plan. Es la misma lista con la que las rutas 19 y 22 aceptan o rechazan un SO.
+- P7 muestra un botón «Descargar el .zip del SO {n}» por cada SO del curso, también en un curso de un SO, y sin el campo, frente a un Back anterior, el botón «Descargar los R-17 del curso (.zip)» de hoy. Junto al botón, cuando `X-ABET-R18` no es `INCLUIDO`, dice «Este .zip no trae el R-18 del SO {n}, porque el R-18 del curso todavía no se puede descargar. Vea el motivo en «Ver el resumen del curso» y luego en «Ver el R-18 del curso».» (propuesta).
+- P4 muestra un enlace «Descargar el R-17 del SO {n}» por SO cuando los indicadores de la ruta 13 traen dos SO o más, y el enlace de hoy con un SO, con el respaldo de nombre `R017_carga_{id}_SO{n}.xlsx`.
+
+### 23.7 Lo que esta sección no cubre
+
+Los botones del R-18 por SO en P12, porque la coordinación recibe el R-18 de cada SO dentro del .zip; un análisis del R-18 por SO, porque el análisis sigue siendo uno por curso; la subida automática a Blackboard; y Learn 4001.7 del Blackboard oficial, que no tiene un entorno de prueba. Hasta que el Back publique la versión con `so`, las pruebas del Front usan la API simulada.
