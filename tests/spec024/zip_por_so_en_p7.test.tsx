@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../../src/App";
 import { Avance } from "../../src/pantallas/Avance";
 import type { Avance as RespuestaAvance, SeccionDeAvance, Usuario } from "../../src/servicios/tipos";
-import { json, simularApi } from "../ayudas";
+import { json, quitarGuardado, simularApi, simularGuardado, type Guardado } from "../ayudas";
 import { cargasDe410, resultados410, seccionPublicada, usuarioCoordinacionCurso } from "../respuestas";
 
 // Escenarios @delegado_a_vitest de US-318 en specs/024-entregables-por-so/aceptacion/pantalla_zip_por_so_en_p7.feature del Back
@@ -102,7 +102,7 @@ function simular(av: RespuestaAvance, respuestaZip: (so: string | null) => Respo
   return { llamadas, zips };
 }
 
-let guardados: { nombre: string; href: string }[] = [];
+let guardados: Guardado[] = [];
 
 beforeEach(() => {
   guardados = [];
@@ -112,19 +112,11 @@ beforeEach(() => {
     if (typeof manejador === "function" && (espera ?? 0) >= 60_000) return 0;
     return verdadero(manejador, espera, ...args);
   }) as typeof setTimeout);
-  URL.createObjectURL = vi.fn(() => "blob:inventado");
-  URL.revokeObjectURL = vi.fn();
-  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
-    guardados.push({ nombre: this.download, href: this.href });
-  });
+  simularGuardado(guardados);
 });
 
 afterEach(() => {
-  vi.restoreAllMocks();
-  // @ts-expect-error jsdom no trae estas funciones y la prueba las agrega.
-  delete URL.createObjectURL;
-  // @ts-expect-error igual que la anterior.
-  delete URL.revokeObjectURL;
+  quitarGuardado();
 });
 
 function p7(periodo: string, usuario: Usuario = usuarioCoordinacionCurso) {

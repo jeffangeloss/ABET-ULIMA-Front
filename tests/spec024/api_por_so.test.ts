@@ -2,6 +2,7 @@
 // esperado está escrito a mano y no sale de la función que se prueba. Solo datos inventados.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { descargarR17, descargarZipDelCurso, ErrorApi, urlR17 } from "../../src/servicios/api";
+import { fetchCon } from "../ayudas";
 
 const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
@@ -20,18 +21,6 @@ function libro(disposicion: string | null): Response {
   const cabeceras: Record<string, string> = { "content-type": XLSX };
   if (disposicion !== null) cabeceras["content-disposition"] = disposicion;
   return new Response("PK-inventado", { status: 200, headers: cabeceras });
-}
-
-function fetchCon(respuesta: () => Response) {
-  const pedidos: { url: string; init: RequestInit | undefined }[] = [];
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async (entrada: RequestInfo | URL, init?: RequestInit) => {
-      pedidos.push({ url: String(entrada), init });
-      return respuesta();
-    }),
-  );
-  return pedidos;
 }
 
 describe("descargarZipDelCurso con so, la ruta 19", () => {

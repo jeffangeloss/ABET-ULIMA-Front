@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ResultadoCarga } from "../../src/pantallas/ResultadoCarga";
 import type { Constancia, IndicadorDeCarga, IndicadoresCarga, Mejora } from "../../src/servicios/tipos";
-import { json, simularApi, type Respuesta } from "../ayudas";
+import { json, quitarGuardado, simularApi, simularGuardado, type Guardado, type Respuesta } from "../ayudas";
 import { constanciaPublicada701 } from "../respuestas";
 import { declaracionDe, indicadores410, mejoraVacia } from "../respuestas_mejora";
 
@@ -70,23 +70,15 @@ function montar({ cargaId, pis, declarada = true, ruta13, libro: respuestaLibro 
   return pedidos;
 }
 
-let guardados: { nombre: string; href: string }[] = [];
+let guardados: Guardado[] = [];
 
 beforeEach(() => {
   guardados = [];
-  URL.createObjectURL = vi.fn(() => "blob:inventado");
-  URL.revokeObjectURL = vi.fn();
-  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
-    guardados.push({ nombre: this.download, href: this.href });
-  });
+  simularGuardado(guardados);
 });
 
 afterEach(() => {
-  vi.restoreAllMocks();
-  // @ts-expect-error jsdom no trae estas funciones y la prueba las agrega.
-  delete URL.createObjectURL;
-  // @ts-expect-error igual que la anterior.
-  delete URL.revokeObjectURL;
+  quitarGuardado();
 });
 
 const enlacesPorSo = () => screen.queryAllByRole("link", { name: /^Descargar el R-17 del SO/ });

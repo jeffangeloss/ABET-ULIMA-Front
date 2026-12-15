@@ -1,7 +1,7 @@
 // Ayudas de las pruebas de la spec 016 (el R-18 en P8 hasta la spec 022, que lo pasó a P12, «Subir export» según puede_subir en P2 y P4 de la coordinación
 // que dicta). Solo datos inventados: cuentas @example.invalid y los cursos inventados de Ambiental del 2026-2.
 import { afterEach, beforeEach, vi } from "vitest";
-import { json, simularApi } from "../ayudas";
+import { json, quitarGuardado, simularApi, simularGuardado, type Guardado } from "../ayudas";
 import { tableroAmbiental } from "../respuestas_tablero";
 
 export { seccion450002, seccion450004, usuarioDirector } from "../respuestas_r18";
@@ -44,22 +44,14 @@ export function simularP8(r18: () => Response | Promise<Response> = () => libro(
 }
 
 /** Lo que el navegador guardó: cada clic en un enlace con download deja su nombre. Se instala en cada prueba del archivo. */
-export const guardados: { nombre: string; href: string }[] = [];
+export const guardados: Guardado[] = [];
 
 export function observarGuardado() {
   beforeEach(() => {
     guardados.length = 0;
-    URL.createObjectURL = vi.fn(() => "blob:inventado");
-    URL.revokeObjectURL = vi.fn();
-    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
-      guardados.push({ nombre: this.download, href: this.href });
-    });
+    simularGuardado(guardados);
   });
   afterEach(() => {
-    vi.restoreAllMocks();
-    // @ts-expect-error jsdom no trae estas funciones y la prueba las agrega.
-    delete URL.createObjectURL;
-    // @ts-expect-error igual que la anterior.
-    delete URL.revokeObjectURL;
+    quitarGuardado();
   });
 }

@@ -7,7 +7,7 @@ import { ResultadoCarga } from "../../src/pantallas/ResultadoCarga";
 import { descargarR17, ErrorApi } from "../../src/servicios/api";
 import { CORREGIR_SIN_FILAS_ACEPTADAS, lineasAntesDeSubir, QUE_CORREGIR, QUE_CORREGIR_FILA, QUE_CORREGIR_AVISO } from "../../src/servicios/ayudas";
 import type { Avance as RespuestaAvance, Rol, SeccionDeAvance } from "../../src/servicios/tipos";
-import { json, simularApi } from "../ayudas";
+import { json, quitarGuardado, simularApi, simularGuardado, type Guardado } from "../ayudas";
 import { constanciaLimpia, usuarioCoordinador } from "../respuestas";
 
 // Arreglos de pantalla de la spec 013 para el profesor de la sección 410 de Ambiental con la versión 0.4.0. Solo datos
@@ -43,23 +43,15 @@ function fetchDelR17(respuesta: () => Response | Promise<Response>) {
   return pedidos;
 }
 
-let guardados: { nombre: string; href: string }[] = [];
+let guardados: Guardado[] = [];
 
 beforeEach(() => {
   guardados = [];
-  URL.createObjectURL = vi.fn(() => "blob:inventado");
-  URL.revokeObjectURL = vi.fn();
-  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
-    guardados.push({ nombre: this.download, href: this.href });
-  });
+  simularGuardado(guardados);
 });
 
 afterEach(() => {
-  vi.restoreAllMocks();
-  // @ts-expect-error jsdom no trae estas funciones y la prueba las agrega.
-  delete URL.createObjectURL;
-  // @ts-expect-error igual que la anterior.
-  delete URL.revokeObjectURL;
+  quitarGuardado();
 });
 
 describe("descargarR17, la ruta 7 pedida con fetch", () => {

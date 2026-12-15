@@ -2,6 +2,17 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.18.0] - 2026-12-15
+
+### Agregado
+
+- P7 muestra un botón «Descargar el .zip del SO N» por cada SO que mide el curso, en lugar de un solo botón por curso, porque el Portafolio de Medición de Blackboard se ordena ahora como Ciclo, SO y Curso (pedido de Claudia León, spec 024, US-318). Cada botón espera solo su propia descarga, avisa en su región de estado y, cuando el .zip no trae el R-18 del SO, dice junto al botón «Este .zip no trae el R-18 del SO N, porque el R-18 del curso todavía no se puede descargar.» y dónde ver el motivo. La ayuda del .zip explica que cada SO tiene su carpeta y su .zip. Con un Back que no manda los SO de la sección, P7 sigue con el botón por curso de la 0.17.1.
+- P4 muestra un enlace «Descargar el R-17 del SO N» por SO cuando la carga mide dos SO o más (US-319), y un solo enlace cuando mide uno.
+
+### Sin cambios
+
+- El Front 0.18.0 se publica después del Back 0.18.0 y, si el Back vuelve a la 0.17.0, el Front vuelve con él, porque P4 no distingue un Back 0.17.0 (AD-406 de la spec 024).
+
 ## [0.17.1] - 2026-12-15
 
 ### Cambiado

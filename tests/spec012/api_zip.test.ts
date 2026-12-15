@@ -2,6 +2,7 @@
 // Content-Disposition y deja pasar el detail de un 409 o de un 413 (contrato, sección 18.2). Solo datos inventados.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { alSesionVencida, descargarZipDelCurso, ErrorApi } from "../../src/servicios/api";
+import { fetchCon } from "../ayudas";
 
 const BASE = "https://front.example";
 const PERIODOS_MALOS = ["../x", "2026-1?x=1", "2026-1#a", "//otro.host", "%2F..%2Fx", "2026-13", "2026", ""];
@@ -19,19 +20,6 @@ function zip(disposicion: string | null = 'attachment; filename="R017_5643_2026-
 
 function json(status: number, cuerpo: unknown): Response {
   return new Response(JSON.stringify(cuerpo), { status, headers: { "content-type": "application/json" } });
-}
-
-/** fetch falso que responde lo dado y deja el registro de lo que recibió. */
-function fetchCon(respuesta: () => Response) {
-  const pedidos: { url: string; init: RequestInit | undefined }[] = [];
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async (entrada: RequestInfo | URL, init?: RequestInit) => {
-      pedidos.push({ url: String(entrada), init });
-      return respuesta();
-    }),
-  );
-  return pedidos;
 }
 
 describe("descargarZipDelCurso, la ruta 19", () => {

@@ -15,9 +15,9 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-15
 - **Rama de trabajo**: `feat/024-entregables-por-so`, desde `develop` eb3cc8a
 - **Versión publicada**: 0.17.1, con el release `v0.17.1` en `main` (3cacf9c, PR #154) y en Production desde el 2026-12-15 13:11, comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Cargar y descomprimir"`. Antes, la 0.17.0 (412a2f7, PR #152) desde el 2026-12-15 12:33
-- **Último cambio**: el humo de Playwright del .zip por SO (entrada del 2026-12-15 14:31). Antes: el foco de P7 con dos descargas a la vez (entrada del 2026-12-15 13:50). Antes: la sección de P7 y P4 de la spec 024 en `design-system/abet-ulima/MASTER.md` (entrada del 2026-12-15 13:46). Antes, la guía de la coordinación y `frontend.md` con un .zip por SO (T543, entrada del 2026-12-15 13:45). Antes, el código de P7 y P4 de la spec 024 con `tests/spec024/` (entrada del 2026-12-15 13:45). Antes, el contrato de la spec 024, sección 23 de `docs/03-api/contrato.md` (entrada del 2026-12-15 13:25). Antes: la ayuda de P7 con «Cargar y descomprimir» (0.17.1, entrada del 2026-12-15 12:45)
-- **En curso**: la spec 024 en esta rama, con el código (T540 a T542 y T570), los documentos (T543) y la sección de `MASTER.md` hechos; la revisión del código por otro modelo y el código del Back. La spec quedó aprobada con la fusión del PR #171 del Back el 2026-12-15 13:40
-- **Siguiente paso**: el PR de esta rama después del Back (AD-403)
+- **Último cambio**: la versión 0.18.0 y las ayudas compartidas de las pruebas que bajan la duplicación de SonarCloud (entrada del 2026-12-15 14:46). Antes: el humo de Playwright del .zip por SO (entrada del 2026-12-15 14:31). Antes: el foco de P7 con dos descargas a la vez (entrada del 2026-12-15 13:50). Antes: la sección de P7 y P4 de la spec 024 en `design-system/abet-ulima/MASTER.md` (entrada del 2026-12-15 13:46)
+- **En curso**: el PR #156 de esta rama hacia `develop`, con la 0.18.0, que entra después del PR #172 del Back (AD-403)
+- **Siguiente paso**: la fusión de los dos PR y los PR de `develop` a `main` con el release `v0.18.0`, el Back antes que el Front en Production (AD-406), comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Descargar el .zip del SO"`
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.17.0, con el tag `v0.17.0` en `main`, 8d0f0b0, PR #169, en Production desde el 2026-12-15 12:33), con la spec 024 en el PR #171 de `docs/024-entregables-por-so`.
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 14:46 (Lima) · feat/024-entregables-por-so · Versión 0.18.0 y ayudas compartidas de las pruebas (duplicación de SonarCloud)
+- Quién: Claude (sesión líder) y un subagente Implementer (Sonnet), que sacó las ayudas y corrió las pruebas. La sesión revisó su diferencia (10 archivos, 61 inserciones y 109 borrados) y que las cifras de las pruebas no cambiaran
+- Qué cambió: `tests/ayudas.ts` suma `Guardado`, `simularGuardado`, `quitarGuardado` y `fetchCon`, y las usan, sin su copia local, `tests/spec024/api_por_so.test.ts`, `enlace_r17_por_so.test.tsx` y `zip_por_so_en_p7.test.tsx`, `tests/spec012/api_zip.test.ts` y `zip_en_p7.test.tsx`, `tests/spec013/arreglos_de_pantalla.test.tsx`, `tests/spec016/api_r18.test.ts` y `comun.tsx`, y `tests/spec022/comun.tsx`. `VERSION` pasa a 0.18.0 y `CHANGELOG.md` suma la versión con P7, P4 y AD-406
+- Por qué: la puerta de calidad de SonarCloud del PR #156 falló con 4,2 % de duplicación en el código nuevo (tope 3 %); `api/duplications/show` marcó tres bloques de `tests/spec024/` repetidos de las pruebas de las specs 012, 013 y 016. Las pruebas viejas también usan las ayudas, porque si no la ayuda nueva quedaría duplicada con ellas. La versión va en este PR como en la 0.17.0, y T592 y T597 de la spec 024
+- Lo que debe hacer, cómo se probó: `npx vitest run tests/spec012 tests/spec013 tests/spec016 tests/spec022 tests/spec024` da 454 passed antes y después; `npx vitest run` da 1598 passed y 1 todo en 114 archivos, la misma cifra de antes; `npx tsc -b` pasa sin errores
+- Lo que no debe hacer, cómo se probó: ninguna prueba cambia lo que comprueba (el mismo número de pruebas por archivo); `src/` no cambia; el espía de `setTimeout` de los dos archivos de P7 y `sueltas` de `tests/spec012/zip_en_p7.test.tsx` siguen en su `beforeEach`
+- Correcciones: la duplicación que marcó SonarCloud. `fetchDelR17` de la spec 013 y el fetch de `enlace_r17_por_so.test.tsx` quedan como estaban, porque filtran por URL y no son iguales a `fetchCon`. ESLint no corre en este repo, que no lo trae
+- Cómo se reporta: PR #156, CHANGELOG 0.18.0 y el análisis de SonarCloud del PR
+- Pendiente y siguiente paso: el análisis de SonarCloud de este commit, la fusión después del PR #172 del Back y la publicación de la 0.18.0
 
 ### 2026-12-15 14:31 (Lima) · feat/024-entregables-por-so · Humo de Playwright del .zip por SO (T560)
 - Quién: Implementer (Sonnet) por encargo del líder. Sin subagentes. El líder revisa los dos humos antes de aceptarlos.
