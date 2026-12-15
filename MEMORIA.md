@@ -13,10 +13,10 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-15
-- **Rama de trabajo**: `docs/version-0151-en-production`, desde `develop` b6d3308
+- **Rama de trabajo**: `fix/humo-r18-d13-coordinacion`, desde `develop` f57e299
 - **Versión publicada**: 0.16.1, con el tag `v0.16.1` en `main` (76a7926, PR #148) y en Production desde el 2026-12-15 07:32. Antes, la 0.16.0 (15d269d, PR #145) desde el 2026-12-14 15:41.
-- **Último cambio**: registro de la versión 0.16.1 en Production (entrada del 2026-12-15 07:34). Antes: tres comentarios que la revisión de Codex encontró viejos en P12 (entrada del 2026-12-15 06:48). Antes: la versión 0.16.1, con el aviso de P12 «Solo la coordinación del curso escribe este análisis.» y el humo del R-18 de una sección con la coordinación del curso (J-191, entrada del 2026-12-15 06:42). Antes: registro de la versión 0.16.0 en Production en `MEMORIA.md` (entrada del 2026-12-14 16:05). Antes: P4 sin la línea de ayuda del tope de caracteres, por pedido de Jefferson (entrada del 2026-12-14 14:17). Antes: la versión 0.16.0 con el aviso del 0, la llegada a P2 de quien dicta y el aviso condicional de P7 (entrada del 2026-12-14 13:52).
-- **En curso**: ninguno.
+- **Último cambio**: el humo del R-18 espera en D13 el nombre de la coordinación del curso en 999002 (entrada del 2026-12-15 08:32). Antes: registro de la versión 0.16.1 en Production (entrada del 2026-12-15 07:34). Antes: tres comentarios que la revisión de Codex encontró viejos en P12 (entrada del 2026-12-15 06:48). Antes: la versión 0.16.1, con el aviso de P12 «Solo la coordinación del curso escribe este análisis.» y el humo del R-18 de una sección con la coordinación del curso (J-191, entrada del 2026-12-15 06:42). Antes: registro de la versión 0.16.0 en Production en `MEMORIA.md` (entrada del 2026-12-14 16:05). Antes: P4 sin la línea de ayuda del tope de caracteres, por pedido de Jefferson (entrada del 2026-12-14 14:17). Antes: la versión 0.16.0 con el aviso del 0, la llegada a P2 de quien dicta y el aviso condicional de P7 (entrada del 2026-12-14 13:52).
+- **En curso**: el PR de `fix/humo-r18-d13-coordinacion` a `develop`. Solo cambia una prueba de Playwright, así que no hace falta publicar.
 - **Siguiente paso**: queda anotada la barra de arriba abajo de la barra al 100 % de P8 y P10 entre 1253 y 1483 px; la siguiente spec o ajuste lo elige Jefferson.
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.15.1, con el tag `v0.15.1` en `main`, 56848ce, PR #163, en Production desde el 2026-12-15 07:32).
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 08:32 (Lima) · fix/humo-r18-d13-coordinacion · El humo del R-18 espera el nombre de la coordinación en D13
+- Quién: Claude Code (Opus 5.5), sin subagentes.
+- Qué cambió: en `e2e/humo_r18.spec.ts`, el escenario «El curso de una sección descarga el R-18 con el análisis que declara la coordinación» espera en D13 de «I_y_II» «Luis Prueba Dos», el nombre de `coordinacion.curso@example.invalid`. Antes esperaba D13 vacía.
+- Por qué: desde J-191 (0.16.1) el R-18 de 999002 lo declara la coordinación del curso, que tiene nombre, y no `direccion.amb`, que no lo tiene. El escenario del Back dice que D13 identifica a quien declara el análisis del curso (`humo_r18_oficial.feature`, «D13 lleva el nombre de la cuenta que declara el análisis del curso, si tiene nombre»). En la 0.16.1 cambié la cuenta y no esta afirmación, y publiqué sin correr el humo.
+- Lo que debe hacer, cómo se probó: con `wt/back-humo` en `develop` 3745f60, `bash scripts/api_local.sh --sin-https --humo-022` y Vite en el 5173, `HUMO_022=1 npx playwright test e2e/humo_r18.spec.ts --grep "US-287"` da 5 pasadas sobre una base recién armada. `npx tsc --noEmit` pasa.
+- Lo que no debe hacer, cómo se probó: con la afirmación anterior, la misma corrida da 3 pasadas, 1 falla («La cuenta que declara el curso carece de nombre», recibido «Luis Prueba Dos») y 1 sin correr. Una prueba temporal fuera de git, con `direccion.amb@example.invalid` en P12 de 999001 ya declarado, ve «Solo la coordinación del curso escribe este análisis.», ningún campo, ninguna casilla y ningún «Guardar declaración» (1 pasada).
+- Correcciones: la afirmación vieja de D13 en el humo de la 0.16.1.
+- Cómo se reporta: este registro y el PR a `develop`.
+- Pendiente y siguiente paso: ninguno de J-191. Solo cambia una prueba de Playwright, así que no hace falta publicar.
 
 ### 2026-12-15 07:34 (Lima) · docs/version-0151-en-production · Versión 0.16.1 en Production
 - Quién: Claude Code (Opus 5.5), sin subagentes.
