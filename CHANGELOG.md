@@ -2,6 +2,21 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.19.0] - 2026-12-15
+
+### Cambiado
+
+- P7 ya no guarda un .zip por SO sin el R-18 del SO (enmienda del 2026-12-15 de J-196 de la spec 024 del Back, decisión de Jefferson «No, es necesario declarar», FR-269 a FR-271). Si la descarga se rechaza, P7 escribe el motivo del Back como error debajo del botón de su SO, que empieza con «El .zip del SO N necesita el R-18 del curso.», y no guarda nada. Cuando el motivo es que falta declarar el análisis del curso o que quedó desactualizado, debajo aparece el botón «Ver el R-18 del curso», que abre la página del R-18 del curso con el periodo de la cabecera.
+- La ayuda de los .zip por SO empieza con «Cada .zip trae el R-18 de su SO, así que el análisis del curso debe estar declarado antes de descargarlo.».
+
+### Quitado
+
+- El aviso «Este .zip no trae el R-18 del SO N…» de la 0.18.0 (FR-255 retirado, AD-412). Si un Back 0.18.x entrega un .zip sin R-18, P7 lo trata como error con «El .zip del SO N llegó sin el R-18 del curso y no se guardó. Revise el R-18 del curso antes de descargarlo de nuevo.» y no lo guarda.
+
+### Sin cambios
+
+- Sin SO, el botón del .zip del curso sigue igual. El Front 0.19.0 se publica después del Back 0.19.0, y una vuelta atrás del Back a la 0.18.x va con la del Front a la 0.18.0 (AD-412).
+
 ## [0.18.0] - 2026-12-15
 
 ### Agregado

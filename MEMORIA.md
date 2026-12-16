@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-15
-- **Rama de trabajo**: `feat/024-entregables-por-so`, desde `develop` eb3cc8a
-- **Versión publicada**: 0.17.1, con el release `v0.17.1` en `main` (3cacf9c, PR #154) y en Production desde el 2026-12-15 13:11, comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Cargar y descomprimir"`. Antes, la 0.17.0 (412a2f7, PR #152) desde el 2026-12-15 12:33
-- **Último cambio**: la versión 0.18.0 y las ayudas compartidas de las pruebas que bajan la duplicación de SonarCloud (entrada del 2026-12-15 14:46). Antes: el humo de Playwright del .zip por SO (entrada del 2026-12-15 14:31). Antes: el foco de P7 con dos descargas a la vez (entrada del 2026-12-15 13:50). Antes: la sección de P7 y P4 de la spec 024 en `design-system/abet-ulima/MASTER.md` (entrada del 2026-12-15 13:46)
-- **En curso**: el PR #156 de esta rama hacia `develop`, con la 0.18.0, que entra después del PR #172 del Back (AD-403)
-- **Siguiente paso**: la fusión de los dos PR y los PR de `develop` a `main` con el release `v0.18.0`, el Back antes que el Front en Production (AD-406), comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Descargar el .zip del SO"`
+- **Rama de trabajo**: `feat/024-zip-exige-r18`, desde `develop` 0ff1990 (el PR #161 del contrato fusionado a las 22:40)
+- **Versión publicada**: 0.18.0, con el Release `v0.18.0` en `main` (05e21a1, PR #157 fusionado a las 15:33) y en Production desde el 2026-12-15 15:34, comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Descargar el .zip del SO"`. Antes, la 0.17.1 (3cacf9c, PR #154) desde el 2026-12-15 13:11
+- **Último cambio**: humos de la 0.19.0 y dos arreglos de la revisión de Codex en P7 (entrada del 2026-12-15 23:07). Antes: P7 no guarda un .zip por SO sin el R-18, versión 0.19.0 (entrada del 2026-12-15 22:43). Antes: contrato de la enmienda de J-196 (entrada del 2026-12-15 22:34). Antes: cierre de D-119 de la spec 024 del Back por decisión de Jefferson (entrada del 2026-12-15 21:58). Antes: cierre de D-118 y D-121 en el contrato y la guía (entrada del 2026-12-15 21:53)
+- **En curso**: enmienda de J-196 de la spec 024 del Back (decisión de Jefferson, «No, es necesario declarar»). El contrato entró con el PR #161, y este PR lleva el código de P7 y la versión 0.19.0, que se fusiona después del PR del Back 0.19.0 (FR-262, AD-403).
+- **Siguiente paso**: la respuesta de Claudia León a D-120 de la spec 024 del Back (los `LEAME.txt` de la encuesta y del plan de mejora)
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.17.0, con el tag `v0.17.0` en `main`, 8d0f0b0, PR #169, en Production desde el 2026-12-15 12:33), con la spec 024 en el PR #171 de `docs/024-entregables-por-so`.
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.18.0, con el tag y el Release `v0.18.0` en `main`, 35870db, PR #173, en Production desde el 2026-12-15 15:33).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,63 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 23:07 (Lima) · feat/024-zip-exige-r18 · Humos de la 0.19.0 y dos arreglos de la revisión de Codex en P7
+- Quién: Claude (sesión lateral de la enmienda de J-196) reescribió el humo de Química, corrió los tres humos y escribió los dos arreglos con sus pruebas. Codex (gpt-6.2-sol, solo lectura) revisó el diff del Back y el commit 34f0ec2 contra la spec y el contrato, sin hallazgos en el Back y con dos casos menores en el Front. Los dos se comprobaron contra FR-269 y FR-270 antes de aceptarlos (su informe quedó copiado en `notas_spec024/revisiones/`).
+- Qué cambió: `e2e/humo_zip.spec.ts` (Química, 5643 en 2026-1) ya no descarga el .zip del SO 6. Con la 703 y la 704 sin carga, comprueba el 409 con `X-ABET-R18: R17_PENDIENTES`, el motivo debajo del botón, ninguna descarga y ningún botón hacia P12, y que la ruta 7 de la 701 y la 702 con `so=6` sigue dando su R-17. `descargarZipDelCurso` lee `X-ABET-R18` antes del cuerpo, así que un 200 sin INCLUIDO con el cuerpo cortado conserva el texto de FR-270 y su código. P7 no ofrece «Ver el R-18 del curso» ante un 413, aunque traiga un código que lo pediría.
+- Por qué: enmienda de J-196 de la spec 024 del Back (T609, FR-268 a FR-270 y SC-155). FR-269 dice «ante un 413, no muestra ese botón».
+- Lo que debe hacer, cómo se probó: `npx vitest run` da 1608 passed y 1 todo en 115 archivos, y `npm run build` pasa. Con la API local del Back de esta rama y `URL_FRONT=http://localhost:5199 … npx playwright test <humo> --project=otros`, `e2e/humo_zip_sin_declarar.spec.ts` con `HUMO_024_SIN_DECLARAR=1 … --humo-024` da 1 passed, con capturas a 1100 y 375 px en `notas_spec024/humo/` (`P7_zip_sin_declarar_1100.png`, `P7_zip_sin_declarar_375.png` y `P12_desde_P7_sin_declarar_1100.png`). `e2e/humo_zip_por_so.spec.ts` con `--humo-024` da 1 passed, con los dos .zip y su R-18. `e2e/humo_zip.spec.ts` con `--quimica` y los exports inventados de `generar_exports_desde_maestra.py` en una carpeta temporal da 5 passed, con la captura `P7_zip_rechazado.png`.
+- Lo que no debe hacer, cómo se probó: las dos pruebas nuevas fallaron antes del arreglo. «Un 413 con X-ABET-R18 en SIN_DECLARAR tampoco ofrece ver el R-18 del curso» mostraba el botón, y «con so, un 200 con SIN_DECLARAR y el cuerpo cortado lanza el error de FR-270 con r18» daba el error genérico. En el humo de Química, la segunda pulsación da el mismo rechazo y tampoco guarda nada.
+- Correcciones: el humo de Química no estaba en la enmienda y habría fallado con la regla nueva, porque esperaba descargar el .zip con R17_PENDIENTES. Se reescribió y se anota en T609 y en `audit.md` del Back.
+- Cómo se reporta: este registro y el PR #162 a `develop`. `audit.md` del Back recibe los humos en su sección de la enmienda.
+
+### 2026-12-15 22:43 (Lima) · feat/024-zip-exige-r18 · P7 no guarda un .zip por SO sin el R-18 (0.19.0)
+- Quién: Claude (sesión lateral de la enmienda de J-196) escribió la guía, `MASTER.md`, la arquitectura, el humo de SC-155 y la versión, y revisó el diff y las pruebas del subagente. El subagente Implementer (Sonnet) escribió `src/servicios/api.ts`, `src/pantallas/Avance.tsx`, `src/App.tsx` y las pruebas de `tests/spec024/`, con las pruebas nuevas vistas fallar antes del código (13 fallos), y se le agregó después la comprobación de que el SO 5 no muestra nada.
+- Qué cambió: `ErrorApi` suma `r18` leído de `x-abet-r18`, y `descargarZipDelCurso` con `so` lanza un error con el texto de FR-270 si el 200 no trae `X-ABET-R18: INCLUIDO`. P7 retira el aviso de FR-255, escribe el rechazo debajo del botón de su SO y, con `SIN_DECLARAR` o `DESACTUALIZADO`, suma «Ver el R-18 del curso» hacia P12 con la prop `alVerR18`, y su ayuda empieza con la frase de FR-271. Se suman `tests/spec024/zip_exige_r18_en_p7.test.tsx` y `e2e/humo_zip_sin_declarar.spec.ts`, la sección 4.6 de la guía de Química, la sección 15.7 de `docs/01-arquitectura/frontend.md`, una sección de `MASTER.md`, `VERSION` 0.19.0 y el CHANGELOG.
+- Por qué: decisión de Jefferson del 2026-12-15 «No, es necesario declarar», enmienda de J-196 de la spec 024 del Back (US-318, FR-269 a FR-272, AD-412 y AD-413).
+- Lo que debe hacer, cómo se probó: `npx vitest run` da 1606 passed y 1 todo en 115 archivos (antes 1599 y 1 todo), `npx vitest run tests/spec024` da 92 passed y `npm run build` pasa. En el Back, `tests/test_frases_retiradas.py` con `ABET_FRONT_RAIZ` en esta copia da 29 passed.
+- Lo que no debe hacer, cómo se probó: con `R17_PENDIENTES`, `MAS_DE_SEIS_PI`, un 413 sin cabecera o un 200 sin cabecera no aparece el botón hacia P12, y ningún rechazo ni 200 sin INCLUIDO guarda un archivo. `grep` de `avisoDelR18` y de «no trae el R-18 del SO» en `src/` y `tests/` da cero usos.
+- Correcciones: la guía no podía citar el prefijo del Back entre comillas latinas, porque el cotejo de citas no lo halla en `src/` ni en el contrato con un número, así que lo describe y cita solo los dos motivos de la ruta 22, que el contrato sí trae.
+- Cómo se reporta: este registro y el PR a `develop`; el humo de SC-155 y la publicación de la 0.19.0 quedan para después del PR del Back.
+
+### 2026-12-15 22:34 (Lima) · feat/024-zip-exige-r18 · Contrato de la enmienda de J-196: el .zip por SO exige el R-18
+- Quién: Claude (sesión lateral de la enmienda) escribió el contrato. Codex (gpt-6.2-sol, solo lectura) auditó antes las candidatas C-22 a C-29 con tres lentes y crítico, y su informe se cotejó con el código del Back `cd326be` y del Front `0ddacdd` antes de aceptarlo.
+- Qué cambió: `docs/03-api/contrato.md` suma la sección 23.8 fechada (los siete rechazos con su estado HTTP, el prefijo «El .zip del SO {n} necesita el R-18 del curso. », la cabecera en el error, el orden, el 422 del R-18 vacío, el registro, la ruta 7 que sigue, y lo que hace P7) y marca con «Cambio del 2026-12-15» las secciones 23.2, 23.4 y 23.6. `docs/specs/api-contracts.md` remite a la 23.8.
+- Por qué: Jefferson respondió el 2026-12-15 «No, es necesario declarar» a la pregunta de si le servía un .zip solo con los R-17. La enmienda está en `specs/024-entregables-por-so/spec.md` del Back (FR-263 a FR-272, AD-407 a AD-413), y la CI del Back lee este contrato desde la rama de igual nombre (AD-403).
+- Lo que debe hacer, cómo se probó: el contrato describe lo que ya responde la rama del Back, cuyas pruebas `tests/test_api_so_024.py` dan 84 passed y los escenarios de la 024 669 passed. El check `pruebas` de este PR corre la suite del Front.
+- Lo que no debe hacer, cómo se probó: ningún archivo de `src/` cambia en este PR, así que P7 sigue con el aviso de FR-255 hasta el PR del código; sin `so` la ruta 19 no cambia.
+- Correcciones: el crítico pidió cambiar AD-412 (guardar solo un 200 con INCLUIDO) y AD-413 (verificar el periodo de P12), y la 23.8 ya lo dice.
+- Cómo se reporta: este registro y el PR a `develop`; la versión 0.19.0 sale con el código de P7.
+
+### 2026-12-15 21:58 (Lima) · docs/d119-rubricas · Cierre de D-119 (decisión de Jefferson)
+- Quién: Jefferson decidió en el chat; Claude (sesión líder) lo registró, sin subagentes.
+- Qué cambió: solo `MEMORIA.md`, que deja como siguiente paso la respuesta de Claudia León a D-120.
+- Por qué: Jefferson decidió el 2026-12-15 que «Rúbricas» lleve la rúbrica general que guarda el sistema (D-119). El cierre está en `specs/024-entregables-por-so/spec.md` del Back, PR #175.
+- Lo que debe hacer, cómo se probó: `docs/03-api/contrato.md` ya describe el libro de la rúbrica general en `Rúbricas/` y el `LEAME.txt` para una carrera sin rúbrica en el sistema, así que no cambia. El check `pruebas` del PR corre la suite.
+- Lo que no debe hacer, cómo se probó: ningún archivo de `src/` ni de `docs/` cambia.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR a `develop`, sin versión nueva.
+- Pendiente y siguiente paso: los del «Punto actual».
+
+### 2026-12-15 21:53 (Lima) · docs/d118-d121-decisiones · Cierre de D-118 y D-121 (decisión de Jefferson)
+- Quién: Jefferson decidió en el chat; Claude (sesión líder) lo registró, sin subagentes.
+- Qué cambió: `docs/03-api/contrato.md` dice que los nombres de las cuatro carpetas del .zip por SO quedan fijos desde el cierre de D-118, y `docs/capacitacion/guia_quimica.md` deja de decir que son provisionales.
+- Por qué: Jefferson cerró el 2026-12-15 D-118 («usar los nombres de la nueva lista») y D-121 (sube el R-17 la coordinación del curso). La sección fechada está en `specs/024-entregables-por-so/spec.md` del Back, PR #175.
+- Lo que debe hacer, cómo se probó: la guía ya decía que la subida la hace la coordinación con su cuenta de Blackboard (sección del .zip por SO), así que D-121 no cambia su texto. El check `pruebas` del PR corre la suite.
+- Lo que no debe hacer, cómo se probó: ningún archivo de `src/` cambia, así que P7 y P4 siguen iguales; P4 sigue ofreciendo al profesor la descarga del R-17 por SO sin pedirle subirlo.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR a `develop`, sin versión nueva.
+- Pendiente y siguiente paso: los del «Punto actual».
+
+### 2026-12-15 15:36 (Lima) · docs/version-0180-en-production · Versión 0.18.0 en Production
+- Quién: Claude (sesión líder), sin subagentes.
+- Qué cambió: `MEMORIA.md` deja en «Punto actual» la 0.18.0 del Front y del Back en Production.
+- Por qué: cierre de la publicación de la spec 024. `herramientas_neon/publicar_0180.sh` fusionó el PR #156 en `develop` (1829c8b, 15:11:28) y, con el Back 0.18.0 ya servido en READY por su alias, el PR #157 de `develop` a `main` (05e21a1, 15:33:13). `release.yml` creó el Release `v0.18.0` a las 15:33:24.
+- Lo que debe hacer, cómo se probó: `bash herramientas_neon/comprobar_produccion_sin_claves.sh "Descargar el .zip del SO"` sale con 0. El alias del Front sirve 05e21a1 en READY y el JS publicado trae «Descargar el .zip del SO».
+- Lo que no debe hacer, cómo se probó: sin sesión, `/api/cargas` responde 401 por el Front y las rutas 7, 19 y 22 responden 401 con `so` y sin `so`; con un token inventado, las rutas de activación dan 410 sin cookies y con no-store; la página trae Referrer-Policy no-referrer y frame-ancestors 'none'.
+- Correcciones: ninguna. P7 y P4 con una cuenta no se abrieron en Production, porque el navegador de la app no tenía sesión y la sesión no escribe contraseñas; quedan probados por los humos locales y por la prueba en Blackboard Staging de la spec 024.
+- Cómo se reporta: este registro y el PR a `develop`.
+- Pendiente y siguiente paso: los del «Punto actual».
 
 ### 2026-12-15 14:46 (Lima) · feat/024-entregables-por-so · Versión 0.18.0 y ayudas compartidas de las pruebas (duplicación de SonarCloud)
 - Quién: Claude (sesión líder) y un subagente Implementer (Sonnet), que sacó las ayudas y corrió las pruebas. La sesión revisó su diferencia (10 archivos, 61 inserciones y 109 borrados) y que las cifras de las pruebas no cambiaran

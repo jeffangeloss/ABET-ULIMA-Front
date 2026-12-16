@@ -85,8 +85,9 @@ test("El humo descarga desde P7 los dos .zip de un curso de dos SO", async ({ pa
     expect(pedido.status()).toBe(200);
     expect(pedido.headers()["x-abet-r18"], "X-ABET-R18").toBe("INCLUIDO");
     expect(archivo.suggestedFilename()).toBe(nombreEsperado);
-    // Con el R-18 incluido no sale el aviso del R-18 junto al botón.
-    await expect(bloque.getByText(/^Este \.zip no trae el R-18/)).toHaveCount(0);
+    // Con el R-18 incluido no sale ningún error junto al botón ni el camino a P12 (enmienda del 2026-12-15 de J-196).
+    await expect(bloque.getByRole("alert")).toHaveCount(0);
+    await expect(bloque.getByRole("button", { name: "Ver el R-18 del curso" })).toHaveCount(0);
 
     const entradas = entradasDelZip(readFileSync(path.join(DESCARGAS, archivo.suggestedFilename())));
     const nombres = entradas.map((e) => e.nombre);

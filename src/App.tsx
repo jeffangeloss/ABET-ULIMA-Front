@@ -647,6 +647,7 @@ export function App() {
               alVerCarga={verCarga}
               alVerResumen={verResumen}
               alVerHistorico={verHistorico}
+              alVerR18={verR18}
             />
           )}
           {usuario && periodoListo && vista.pantalla === "resumen" && usuario.rol === "COORDINADOR" && (
