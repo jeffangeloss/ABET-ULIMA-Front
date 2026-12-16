@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-15
-- **Rama de trabajo**: `docs/version-0180-en-production`, desde `develop` 1829c8b
+- **Rama de trabajo**: `docs/d118-d121-decisiones`, desde `develop` b56ff26
 - **Versión publicada**: 0.18.0, con el Release `v0.18.0` en `main` (05e21a1, PR #157 fusionado a las 15:33) y en Production desde el 2026-12-15 15:34, comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Descargar el .zip del SO"`. Antes, la 0.17.1 (3cacf9c, PR #154) desde el 2026-12-15 13:11
-- **Último cambio**: registro de la versión 0.18.0 en Production (entrada del 2026-12-15 15:36). Antes: la versión 0.18.0 y las ayudas compartidas de las pruebas que bajan la duplicación de SonarCloud (entrada del 2026-12-15 14:46). Antes: el humo de Playwright del .zip por SO (entrada del 2026-12-15 14:31)
+- **Último cambio**: cierre de D-118 y D-121 de la spec 024 del Back por decisión de Jefferson, en el contrato y la guía (entrada del 2026-12-15 21:53). Antes: registro de la versión 0.18.0 en Production (entrada del 2026-12-15 15:36)
 - **En curso**: nada.
-- **Siguiente paso**: las respuestas de Claudia León a D-118 a D-121 de la spec 024 del Back (los nombres exactos de las cuatro carpetas, la carpeta «Rúbricas», los `LEAME.txt` y quién sube el R-17 por SO)
+- **Siguiente paso**: las respuestas de Claudia León a D-119 y D-120 de la spec 024 del Back (si le basta la rúbrica general del sistema en «Rúbricas» y los `LEAME.txt` de la encuesta y del plan de mejora)
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.18.0, con el tag y el Release `v0.18.0` en `main`, 35870db, PR #173, en Production desde el 2026-12-15 15:33).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 21:53 (Lima) · docs/d118-d121-decisiones · Cierre de D-118 y D-121 (decisión de Jefferson)
+- Quién: Jefferson decidió en el chat; Claude (sesión líder) lo registró, sin subagentes.
+- Qué cambió: `docs/03-api/contrato.md` dice que los nombres de las cuatro carpetas del .zip por SO quedan fijos desde el cierre de D-118, y `docs/capacitacion/guia_quimica.md` deja de decir que son provisionales.
+- Por qué: Jefferson cerró el 2026-12-15 D-118 («usar los nombres de la nueva lista») y D-121 (sube el R-17 la coordinación del curso). La sección fechada está en `specs/024-entregables-por-so/spec.md` del Back, PR #175.
+- Lo que debe hacer, cómo se probó: la guía ya decía que la subida la hace la coordinación con su cuenta de Blackboard (sección del .zip por SO), así que D-121 no cambia su texto. El check `pruebas` del PR corre la suite.
+- Lo que no debe hacer, cómo se probó: ningún archivo de `src/` cambia, así que P7 y P4 siguen iguales; P4 sigue ofreciendo al profesor la descarga del R-17 por SO sin pedirle subirlo.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR a `develop`, sin versión nueva.
+- Pendiente y siguiente paso: los del «Punto actual».
 
 ### 2026-12-15 15:36 (Lima) · docs/version-0180-en-production · Versión 0.18.0 en Production
 - Quién: Claude (sesión líder), sin subagentes.
