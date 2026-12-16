@@ -21,6 +21,8 @@ interface Props {
   alVerResumen?: (asignatura: string) => void;
   /** Spec 011, US-101. Abre P9 del curso. Sin esta función, P7 no ofrece el enlace. */
   alVerHistorico?: (asignatura: string) => void;
+  /** Spec 024, FR-269. Abre P12 del curso desde el rechazo del R-18 de un .zip por SO. Sin esta función, P7 no ofrece el botón. */
+  alVerR18?: (asignatura: string) => void;
 }
 
 /** Texto de cada etapa de J-48 (propuestas de US-65 de la spec 007). Una etapa que la API sume después se muestra tal cual. */
@@ -67,20 +69,14 @@ const INSTRUCCIONES_DEL_ZIP =
   "Cada sección queda en su propia carpeta. Si lo sube en otra carpeta, Blackboard crea ahí las carpetas de las " +
   "secciones.";
 /**
- * Spec 024, FR-256 (J-197). La ayuda con un .zip por SO, junto a los botones por SO. Ya no dice que la carpeta del curso lleva el nombre
+ * Spec 024, FR-256 (J-197) y FR-271 (enmienda del 2026-12-15, empieza con la condición del R-18). La ayuda con un .zip por SO, junto a los botones por SO. Ya no dice que la carpeta del curso lleva el nombre
  * del .zip, porque el Portafolio se guarda como Ciclo, SO y curso. Sin el campo so, queda la de arriba.
  */
 const INSTRUCCIONES_DEL_ZIP_POR_SO =
+  "Cada .zip trae el R-18 de su SO, así que el análisis del curso debe estar declarado antes de descargarlo. " +
   "Suba cada .zip en el Portafolio de Medición, dentro de la carpeta del curso en la carpeta de su SO. Entre primero a esa " +
   "carpeta y elija «Cargar paquete ZIP» o, en la versión nueva de Blackboard, «Cargar» y luego «Cargar y descomprimir». " +
   "Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. Cada sección queda en su propia carpeta.";
-/** Spec 024, FR-255. Lo dice junto al botón del SO cuando la cabecera X-ABET-R18 de la ruta 19 no es INCLUIDO. */
-function avisoDelR18(so: number): string {
-  return (
-    `Este .zip no trae el R-18 del SO ${so}, porque el R-18 del curso todavía no se puede descargar. Vea el motivo en ` +
-    "«Ver el resumen del curso» y luego en «Ver el R-18 del curso»."
-  );
-}
 const FRANJA_PROVISIONAL =
   "Estos R-17 son provisionales. Cuando se publique el definitivo, borre en Blackboard el archivo que termina en _PROVISIONAL.";
 
@@ -140,7 +136,7 @@ function porAsignatura(secciones: SeccionDeAvance[]): SeccionDeAvance[][] {
  * coordinación, con un resumen y un filtro que viven solo en el estado de React, sin el almacenamiento del navegador
  * (FR-012 de la spec 007). No muestra los correos del campo profesores, que esperan a D-47 y a D-51.
  */
-export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistorico }: Props) {
+export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistorico, alVerR18 }: Props) {
   // Spec 019, US-192. La ruta 17 sale de la memoria de la pestaña. Si la actualización cambia el conteo, su región de estado lo
   // anuncia otra vez, y se acepta (AD de la spec 019).
   const { datos: avance, error } = useDatosRecordados<RespuestaAvance>(["avance"], periodo, ({ avance }) => avance!);
@@ -151,7 +147,8 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
    */
   const [armando, setArmando] = useState<ReadonlySet<string>>(new Set());
   const [erroresDelZip, setErroresDelZip] = useState<Record<string, string>>({});
-  const [avisosDelR18, setAvisosDelR18] = useState<Record<string, string>>({});
+  /** El código X-ABET-R18 del último rechazo de cada clave (FR-269): solo SIN_DECLARAR o DESACTUALIZADO ofrecen ver el R-18. */
+  const [codigosDelR18, setCodigosDelR18] = useState<Record<string, string | null>>({});
   /** Los botones de descarga por su clave, y la clave a la que debe volver el foco cuando termina su petición. */
   const botones = useRef(new Map<string, HTMLButtonElement | null>());
   const [devolverFoco, setDevolverFoco] = useState<string | null>(null);
@@ -168,14 +165,14 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
     ultimoPulsado.current = clave;
     setArmando((actual) => new Set(actual).add(clave));
     setErroresDelZip((actuales) => sin(actuales, clave));
-    setAvisosDelR18((actuales) => sin(actuales, clave));
+    setCodigosDelR18((actuales) => sin(actuales, clave));
     try {
-      const { blob, nombre, r18 } = await descargarZipDelCurso(periodoAvance, codigo, so);
+      const { blob, nombre } = await descargarZipDelCurso(periodoAvance, codigo, so);
       guardarArchivo(blob, nombre);
-      if (so !== undefined && r18 !== null && r18 !== "INCLUIDO") setAvisosDelR18((actuales) => ({ ...actuales, [clave]: avisoDelR18(so) }));
     } catch (e) {
       const detalle = e instanceof ErrorApi ? e.detail : MSG_NO_RESPONDE;
       setErroresDelZip((actuales) => ({ ...actuales, [clave]: detalle }));
+      setCodigosDelR18((actuales) => ({ ...actuales, [clave]: e instanceof ErrorApi ? e.r18 : null }));
     } finally {
       setArmando((actual) => {
         const resto = new Set(actual);
@@ -288,11 +285,16 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
                                     >
                                       {esperando ? "Preparando el .zip…" : `Descargar el .zip del SO ${so}`}
                                     </button>
-                                    {/* Existe vacía desde el primer dibujo y no mueve el foco. Dice la espera al lector de pantalla, porque el botón deshabilitado pierde el foco, y después el aviso del R-18. */}
+                                    {/* Existe vacía desde el primer dibujo y no mueve el foco. Dice la espera al lector de pantalla, porque el botón deshabilitado pierde el foco. */}
                                     <p role="status" className="max-w-prose text-sm text-tinta-suave">
-                                      {esperando ? <span className="sr-only">Preparando el .zip…</span> : (avisosDelR18[clave] ?? "")}
+                                      {esperando ? <span className="sr-only">Preparando el .zip…</span> : ""}
                                     </p>
                                     {erroresDelZip[clave] && <Mensaje tipo="error">{erroresDelZip[clave]}</Mensaje>}
+                                    {erroresDelZip[clave] && alVerR18 && (codigosDelR18[clave] === "SIN_DECLARAR" || codigosDelR18[clave] === "DESACTUALIZADO") && (
+                                      <button type="button" className={botonSecundario} onClick={() => alVerR18(codigo)}>
+                                        Ver el R-18 del curso
+                                      </button>
+                                    )}
                                   </div>
                                 );
                               })}

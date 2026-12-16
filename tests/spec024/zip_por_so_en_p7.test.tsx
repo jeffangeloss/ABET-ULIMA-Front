@@ -16,6 +16,7 @@ const BOTON_DE_HOY = "Descargar los R-17 del curso (.zip)";
 const PREPARANDO = "Preparando el .zip…";
 const PREFIJO_DEL_BOTON_POR_SO = "Descargar el .zip del SO";
 const AYUDA_POR_SO =
+  "Cada .zip trae el R-18 de su SO, así que el análisis del curso debe estar declarado antes de descargarlo. " +
   "Suba cada .zip en el Portafolio de Medición, dentro de la carpeta del curso en la carpeta de su SO. Entre primero a " +
   "esa carpeta y elija «Cargar paquete ZIP» o, en la versión nueva de Blackboard, «Cargar» y luego «Cargar y " +
   "descomprimir». Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. Cada sección " +
@@ -28,9 +29,6 @@ const AYUDA_DE_HOY =
   "secciones.";
 const FRANJA =
   "Estos R-17 son provisionales. Cuando se publique el definitivo, borre en Blackboard el archivo que termina en _PROVISIONAL.";
-const AVISO_R18 = (so: number) =>
-  `Este .zip no trae el R-18 del SO ${so}, porque el R-18 del curso todavía no se puede descargar. Vea el motivo en ` +
-  "«Ver el resumen del curso» y luego en «Ver el R-18 del curso».";
 const NOMBRE_DEL_SO_2 = "R017_450010_2026-2_SO2.zip";
 const CABECERA_DEL_SO_2 =
   `attachment; filename="${NOMBRE_DEL_SO_2}"; filename*=UTF-8''450010%20GESTI%C3%93N%20SOSTENIBLE%20DE%20RESIDUOS%20%28SO%202%29.zip`;
@@ -73,7 +71,7 @@ function quimica(so?: number[], r17Listo = true): RespuestaAvance {
   ]);
 }
 
-function zip(cabecera = CABECERA_DEL_SO_2, r18: string | null = null): Response {
+function zip(cabecera = CABECERA_DEL_SO_2, r18: string | null = "INCLUIDO"): Response {
   const cabeceras: Record<string, string> = { "content-type": "application/zip", "content-disposition": cabecera };
   if (r18 !== null) cabeceras["x-abet-r18"] = r18;
   return new Response("PK-inventado", { status: 200, headers: cabeceras });
@@ -334,61 +332,6 @@ describe("US-318 · P7 ofrece un .zip por SO y dice dónde subirlo", () => {
   });
 
   it.each([
-    [2, "SIN_DECLARAR"],
-    [2, "R17_PENDIENTES"],
-    [5, "DESACTUALIZADO"],
-  ])("Una cabecera X-ABET-R18 distinta de INCLUIDO muestra el aviso del R-18 junto al botón", async (so, cabecera) => {
-    simular(DOS_SO, () => zip(`attachment; filename="R017_450010_2026-2_SO${so}.zip"`, cabecera));
-    const u = userEvent.setup();
-    p7("2026-2");
-    const curso = await bloque(BLOQUE_DE_RESIDUOS);
-    const boton = porSo(curso, so);
-    const otro = porSo(curso, so === 2 ? 5 : 2);
-    // La región de estado existe vacía desde el primer dibujo, junto a cada botón.
-    const region = within(contenedorDe(boton)).getByRole("status");
-    expect(region).toHaveTextContent("");
-    expect(within(contenedorDe(otro)).getByRole("status")).toHaveTextContent("");
-
-    await u.click(boton);
-    await waitFor(() => expect(guardados).toHaveLength(1));
-    // El aviso llega a la misma región, que no se reemplaza ni recibe el foco.
-    await waitFor(() => expect(region).toHaveTextContent(AVISO_R18(so)));
-    expect(within(contenedorDe(boton)).getByRole("status")).toBe(region);
-    expect(document.activeElement).not.toBe(region);
-    // El otro SO no trae aviso, porque su .zip no se pidió.
-    expect(within(contenedorDe(otro)).getByRole("status")).toHaveTextContent("");
-    expect(curso.getAllByText(/^Este \.zip no trae el R-18/)).toHaveLength(1);
-  });
-
-  it.each([
-    ["INCLUIDO", "INCLUIDO"],
-    ["sin la cabecera", null],
-  ])("Con la cabecera X-ABET-R18 en INCLUIDO P7 no muestra el aviso del R-18", async (_caso, cabecera) => {
-    simular(DOS_SO, () => zip(CABECERA_DEL_SO_2, cabecera));
-    const u = userEvent.setup();
-    p7("2026-2");
-    const curso = await bloque(BLOQUE_DE_RESIDUOS);
-    await u.click(porSo(curso, 2));
-    await waitFor(() => expect(guardados).toHaveLength(1));
-    await curso.findByRole("button", { name: `${PREFIJO_DEL_BOTON_POR_SO} 2` });
-    expect(screen.queryByText(/^Este \.zip no trae el R-18/)).toBeNull();
-    expect(within(contenedorDe(porSo(curso, 2))).getByRole("status")).toHaveTextContent("");
-  });
-
-  it("Un aviso del R-18 se borra al pedir el .zip otra vez, y el siguiente éxito sin aviso lo deja vacío", async () => {
-    const cabeceras = ["R17_PENDIENTES", "INCLUIDO"];
-    simular(DOS_SO, () => zip(CABECERA_DEL_SO_2, cabeceras.shift()!));
-    const u = userEvent.setup();
-    p7("2026-2");
-    const curso = await bloque(BLOQUE_DE_RESIDUOS);
-    await u.click(porSo(curso, 2));
-    expect(await curso.findByText(AVISO_R18(2))).toBeInTheDocument();
-    await u.click(porSo(curso, 2));
-    await waitFor(() => expect(guardados).toHaveLength(2));
-    await waitFor(() => expect(curso.queryByText(AVISO_R18(2))).toBeNull());
-  });
-
-  it.each([
     [409, "Ninguna sección del curso tiene R-17 listo en el periodo."],
     [413, "El .zip del SO 2 supera el tamaño que el servidor puede entregar. Descargue los R-17 de cada sección en Cargas."],
     [422, "El curso no mide el SO 2 en el periodo."],
@@ -405,10 +348,9 @@ describe("US-318 · P7 ofrece un .zip por SO y dice dónde subirlo", () => {
     expect(contenedorDe(porSo(curso, 5)).querySelector("[role=alert]")).toBeNull();
     expect(guardados).toEqual([]);
     expect(URL.createObjectURL).not.toHaveBeenCalled();
-    // El botón vuelve a habilitarse con su texto, y un error no deja aviso del R-18.
+    // El botón vuelve a habilitarse con su texto.
     expect(porSo(curso, 2)).toBeEnabled();
     expect(curso.queryByRole("button", { name: PREPARANDO })).toBeNull();
-    expect(screen.queryByText(/^Este \.zip no trae el R-18/)).toBeNull();
   });
 
   it("P7 dice en qué carpeta se sube cada .zip", async () => {

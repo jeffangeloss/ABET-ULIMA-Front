@@ -49,12 +49,14 @@ export class ErrorApi extends Error {
   readonly borrador: Borrador | null;
   /** Spec 005, AD-27. La carga que reemplaza a la del 409 de las rutas 15 y 16, o null. */
   readonly reemplazadaPor: number | null;
+  /** Spec 024, AD-412. Lo que trae la cabecera X-ABET-R18 de la respuesta de error, recortado, o null si no la trae. */
+  readonly r18: string | null;
   constructor(
     status: number,
     detail: string,
     requiereConfirmacion = false,
     cargaPublicada: number | null = null,
-    extra: { borrador?: Borrador | null; reemplazadaPor?: number | null } = {},
+    extra: { borrador?: Borrador | null; reemplazadaPor?: number | null; r18?: string | null } = {},
   ) {
     super(detail);
     this.name = "ErrorApi";
@@ -64,6 +66,7 @@ export class ErrorApi extends Error {
     this.cargaPublicada = cargaPublicada;
     this.borrador = extra.borrador ?? null;
     this.reemplazadaPor = extra.reemplazadaPor ?? null;
+    this.r18 = extra.r18 ?? null;
   }
 }
 
@@ -245,6 +248,7 @@ function borradorDelError(valor: unknown): Borrador | null {
 
 async function aErrorApi(r: Response): Promise<ErrorApi> {
   const tipo = r.headers.get("content-type") ?? "";
+  const r18 = r.headers.get("x-abet-r18")?.trim() || null;
   if (tipo.includes("json")) {
     try {
       const cuerpo = (await r.json()) as {
@@ -265,6 +269,7 @@ async function aErrorApi(r: Response): Promise<ErrorApi> {
         {
           borrador: borradorDelError(cuerpo?.borrador),
           reemplazadaPor: Number.isSafeInteger(reemplazadaPor) && (reemplazadaPor as number) > 0 ? (reemplazadaPor as number) : null,
+          r18,
         },
       );
     } catch {
@@ -596,12 +601,6 @@ function nombreDelZip(cabecera: string | null, periodo: string, asignatura: stri
 export interface ZipDescargado {
   nombre: string;
   blob: Blob;
-  /**
-   * Spec 024, FR-255. Lo que dice la cabecera X-ABET-R18 de la ruta 19 con so (INCLUIDO o el código del rechazo), o null si no la
-   * trae, como la ruta 19 sin so o un Back anterior. P7 lee la cabecera sin Access-Control-Expose-Headers, porque la API y el Front
-   * comparten origen (AD-399).
-   */
-  r18: string | null;
 }
 
 /**
@@ -620,8 +619,12 @@ export async function descargarZipDelCurso(periodo: string, asignatura: string, 
   } catch {
     throw new ErrorApi(r.status, MSG_NO_RESPONDE);
   }
+  // Spec 024, FR-270 (cambio del 2026-12-15). Con so, un 200 sin X-ABET-R18 en INCLUIDO no se entrega: el .zip llegó sin el R-18.
   const r18 = r.headers.get("x-abet-r18")?.trim() || null;
-  return { nombre: nombreDelZip(r.headers.get("content-disposition"), cerrado.periodo, cerrado.asignatura, so), blob, r18 };
+  if (so !== undefined && r18 !== "INCLUIDO") {
+    throw new ErrorApi(r.status, `El .zip del SO ${so} llegó sin el R-18 del curso y no se guardó. Revise el R-18 del curso antes de descargarlo de nuevo.`, false, null, { r18 });
+  }
+  return { nombre: nombreDelZip(r.headers.get("content-disposition"), cerrado.periodo, cerrado.asignatura, so), blob };
 }
 
 /**

@@ -10,7 +10,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function zip(disposicion: string | null, r18: string | null = null): Response {
+function zip(disposicion: string | null, r18: string | null = "INCLUIDO"): Response {
   const cabeceras: Record<string, string> = { "content-type": "application/zip" };
   if (disposicion !== null) cabeceras["content-disposition"] = disposicion;
   if (r18 !== null) cabeceras["x-abet-r18"] = r18;
@@ -35,18 +35,43 @@ describe("descargarZipDelCurso con so, la ruta 19", () => {
     expect(pedidos[0].init?.credentials).toBe("same-origin");
   });
 
-  it.each([
-    ["INCLUIDO", "INCLUIDO"],
-    ["SIN_DECLARAR", "SIN_DECLARAR"],
-    ["R17_PENDIENTES", "R17_PENDIENTES"],
-  ])("devuelve en r18 lo que trae X-ABET-R18 (%s)", async (cabecera, esperado) => {
-    fetchCon(() => zip('attachment; filename="R017_450010_2026-2_SO2.zip"', cabecera));
-    expect((await descargarZipDelCurso("2026-2", "450010", 2)).r18).toBe(esperado);
+  it("con so y X-ABET-R18 en INCLUIDO devuelve el blob y el nombre", async () => {
+    fetchCon(() => zip('attachment; filename="R017_450010_2026-2_SO2.zip"', "INCLUIDO"));
+    const z = await descargarZipDelCurso("2026-2", "450010", 2);
+    expect(z.nombre).toBe("R017_450010_2026-2_SO2.zip");
+    expect(z.blob.size).toBe(12);
   });
 
-  it("devuelve r18 en null cuando la respuesta no trae X-ABET-R18", async () => {
-    fetchCon(() => zip('attachment; filename="R017_450010_2026-2_SO2.zip"'));
-    expect((await descargarZipDelCurso("2026-2", "450010", 2)).r18).toBeNull();
+  it.each([
+    ["SIN_DECLARAR", "SIN_DECLARAR"],
+    ["R17_PENDIENTES", "R17_PENDIENTES"],
+    ["la cabecera ausente", null],
+  ])("con so y un 200 sin INCLUIDO (%s) lanza ErrorApi con el texto de FR-270 y r18", async (_caso, cabecera) => {
+    fetchCon(() => zip('attachment; filename="R017_450010_2026-2_SO2.zip"', cabecera));
+    const error = (await descargarZipDelCurso("2026-2", "450010", 2).catch((e: unknown) => e)) as ErrorApi;
+    expect(error).toBeInstanceOf(ErrorApi);
+    expect(error.detail).toBe(
+      "El .zip del SO 2 llegó sin el R-18 del curso y no se guardó. Revise el R-18 del curso antes de descargarlo de nuevo.",
+    );
+    expect(error.r18).toBe(cabecera);
+  });
+
+  it("sin so y un 200 sin X-ABET-R18 devuelve el blob", async () => {
+    fetchCon(() => zip('attachment; filename="R017_450010_2026-2.zip"', null));
+    const z = await descargarZipDelCurso("2026-2", "450010");
+    expect(z.nombre).toBe("R017_450010_2026-2.zip");
+    expect(z.blob.size).toBe(12);
+  });
+
+  it("un 409 trae el código de X-ABET-R18 en ErrorApi.r18 y sin la cabecera queda en null", async () => {
+    const cuerpo = JSON.stringify({ detail: "Falta declarar." });
+    fetchCon(() => new Response(cuerpo, { status: 409, headers: { "content-type": "application/json", "x-abet-r18": " SIN_DECLARAR " } }));
+    const con = (await descargarZipDelCurso("2026-2", "450010", 2).catch((e: unknown) => e)) as ErrorApi;
+    expect(con.r18).toBe("SIN_DECLARAR");
+    fetchCon(() => new Response(cuerpo, { status: 409, headers: { "content-type": "application/json" } }));
+    const sin = (await descargarZipDelCurso("2026-2", "450010", 2).catch((e: unknown) => e)) as ErrorApi;
+    expect(sin.r18).toBeNull();
+    expect(new ErrorApi(500, "x").r18).toBeNull();
   });
 
   it.each([

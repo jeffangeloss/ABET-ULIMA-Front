@@ -13,10 +13,10 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-15
-- **Rama de trabajo**: `feat/024-zip-exige-r18`, desde `develop` 0ddacdd
+- **Rama de trabajo**: `feat/024-zip-exige-r18`, desde `develop` 0ff1990 (el PR #161 del contrato fusionado a las 22:40)
 - **Versión publicada**: 0.18.0, con el Release `v0.18.0` en `main` (05e21a1, PR #157 fusionado a las 15:33) y en Production desde el 2026-12-15 15:34, comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Descargar el .zip del SO"`. Antes, la 0.17.1 (3cacf9c, PR #154) desde el 2026-12-15 13:11
-- **Último cambio**: contrato de la enmienda de J-196, el .zip por SO exige el R-18 (entrada del 2026-12-15 22:34). Antes: cierre de D-119 de la spec 024 del Back por decisión de Jefferson (entrada del 2026-12-15 21:58). Antes: cierre de D-118 y D-121 en el contrato y la guía (entrada del 2026-12-15 21:53)
-- **En curso**: enmienda de J-196 de la spec 024 del Back (decisión de Jefferson, «No, es necesario declarar»). Este PR lleva solo el contrato (T605), que entra antes que el Back (FR-262); el código de P7 llega en un PR aparte después del Back 0.19.0.
+- **Último cambio**: P7 no guarda un .zip por SO sin el R-18, versión 0.19.0 (entrada del 2026-12-15 22:43). Antes: contrato de la enmienda de J-196 (entrada del 2026-12-15 22:34). Antes: cierre de D-119 de la spec 024 del Back por decisión de Jefferson (entrada del 2026-12-15 21:58). Antes: cierre de D-118 y D-121 en el contrato y la guía (entrada del 2026-12-15 21:53)
+- **En curso**: enmienda de J-196 de la spec 024 del Back (decisión de Jefferson, «No, es necesario declarar»). El contrato entró con el PR #161, y este PR lleva el código de P7 y la versión 0.19.0, que se fusiona después del PR del Back 0.19.0 (FR-262, AD-403).
 - **Siguiente paso**: la respuesta de Claudia León a D-120 de la spec 024 del Back (los `LEAME.txt` de la encuesta y del plan de mejora)
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.18.0, con el tag y el Release `v0.18.0` en `main`, 35870db, PR #173, en Production desde el 2026-12-15 15:33).
@@ -36,6 +36,15 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 22:43 (Lima) · feat/024-zip-exige-r18 · P7 no guarda un .zip por SO sin el R-18 (0.19.0)
+- Quién: Claude (sesión lateral de la enmienda de J-196) escribió la guía, `MASTER.md`, la arquitectura, el humo de SC-155 y la versión, y revisó el diff y las pruebas del subagente. El subagente Implementer (Sonnet) escribió `src/servicios/api.ts`, `src/pantallas/Avance.tsx`, `src/App.tsx` y las pruebas de `tests/spec024/`, con las pruebas nuevas vistas fallar antes del código (13 fallos), y se le agregó después la comprobación de que el SO 5 no muestra nada.
+- Qué cambió: `ErrorApi` suma `r18` leído de `x-abet-r18`, y `descargarZipDelCurso` con `so` lanza un error con el texto de FR-270 si el 200 no trae `X-ABET-R18: INCLUIDO`. P7 retira el aviso de FR-255, escribe el rechazo debajo del botón de su SO y, con `SIN_DECLARAR` o `DESACTUALIZADO`, suma «Ver el R-18 del curso» hacia P12 con la prop `alVerR18`, y su ayuda empieza con la frase de FR-271. Se suman `tests/spec024/zip_exige_r18_en_p7.test.tsx` y `e2e/humo_zip_sin_declarar.spec.ts`, la sección 4.6 de la guía de Química, la sección 15.7 de `docs/01-arquitectura/frontend.md`, una sección de `MASTER.md`, `VERSION` 0.19.0 y el CHANGELOG.
+- Por qué: decisión de Jefferson del 2026-12-15 «No, es necesario declarar», enmienda de J-196 de la spec 024 del Back (US-318, FR-269 a FR-272, AD-412 y AD-413).
+- Lo que debe hacer, cómo se probó: `npx vitest run` da 1606 passed y 1 todo en 115 archivos (antes 1599 y 1 todo), `npx vitest run tests/spec024` da 92 passed y `npm run build` pasa. En el Back, `tests/test_frases_retiradas.py` con `ABET_FRONT_RAIZ` en esta copia da 29 passed.
+- Lo que no debe hacer, cómo se probó: con `R17_PENDIENTES`, `MAS_DE_SEIS_PI`, un 413 sin cabecera o un 200 sin cabecera no aparece el botón hacia P12, y ningún rechazo ni 200 sin INCLUIDO guarda un archivo. `grep` de `avisoDelR18` y de «no trae el R-18 del SO» en `src/` y `tests/` da cero usos.
+- Correcciones: la guía no podía citar el prefijo del Back entre comillas latinas, porque el cotejo de citas no lo halla en `src/` ni en el contrato con un número, así que lo describe y cita solo los dos motivos de la ruta 22, que el contrato sí trae.
+- Cómo se reporta: este registro y el PR a `develop`; el humo de SC-155 y la publicación de la 0.19.0 quedan para después del PR del Back.
 
 ### 2026-12-15 22:34 (Lima) · feat/024-zip-exige-r18 · Contrato de la enmienda de J-196: el .zip por SO exige el R-18
 - Quién: Claude (sesión lateral de la enmienda) escribió el contrato. Codex (gpt-6.2-sol, solo lectura) auditó antes las candidatas C-22 a C-29 con tres lentes y crítico, y su informe se cotejó con el código del Back `cd326be` y del Front `0ddacdd` antes de aceptarlo.
