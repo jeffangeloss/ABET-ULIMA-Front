@@ -133,6 +133,15 @@ describe("US-318 · P7 no guarda un .zip por SO sin el R-18", () => {
     expect(curso.queryByRole("button", { name: VER_R18 })).toBeNull();
   });
 
+  it("Un 413 con X-ABET-R18 en SIN_DECLARAR tampoco ofrece ver el R-18 del curso", async () => {
+    // FR-269 dice «ante un 413, no muestra ese botón», aunque la cabecera traiga un código que lo pide (revisión de Codex del 2026-12-15).
+    simular(() => respuesta(413, "El .zip del SO 2 supera el tamaño que el servidor puede entregar.", "SIN_DECLARAR"));
+    const { curso, u } = await abrir();
+    await u.click(boton(curso, 2));
+    expect(await curso.findByRole("alert")).toHaveTextContent("El .zip del SO 2 supera el tamaño que el servidor puede entregar.");
+    expect(curso.queryByRole("button", { name: VER_R18 })).toBeNull();
+  });
+
   it("El error y el botón se limpian al pedir el .zip otra vez", async () => {
     const pasos = [() => respuesta(409, SIN_DECLARAR, "SIN_DECLARAR"), () => zip("INCLUIDO")];
     simular(() => pasos.shift()!());

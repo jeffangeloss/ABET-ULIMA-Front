@@ -56,6 +56,28 @@ describe("descargarZipDelCurso con so, la ruta 19", () => {
     expect(error.r18).toBe(cabecera);
   });
 
+  it("con so, un 200 con SIN_DECLARAR y el cuerpo cortado lanza el error de FR-270 con r18, sin leer el cuerpo", async () => {
+    // Revisión de Codex del 2026-12-15. El código se lee de la cabecera antes del cuerpo, así que un corte no lo pierde.
+    const cortado = new ReadableStream({
+      start(control) {
+        control.error(new Error("conexión cortada"));
+      },
+    });
+    fetchCon(
+      () =>
+        new Response(cortado, {
+          status: 200,
+          headers: { "content-type": "application/zip", "x-abet-r18": "SIN_DECLARAR" },
+        }),
+    );
+    const error = (await descargarZipDelCurso("2026-2", "450010", 2).catch((e: unknown) => e)) as ErrorApi;
+    expect(error).toBeInstanceOf(ErrorApi);
+    expect(error.detail).toBe(
+      "El .zip del SO 2 llegó sin el R-18 del curso y no se guardó. Revise el R-18 del curso antes de descargarlo de nuevo.",
+    );
+    expect(error.r18).toBe("SIN_DECLARAR");
+  });
+
   it("sin so y un 200 sin X-ABET-R18 devuelve el blob", async () => {
     fetchCon(() => zip('attachment; filename="R017_450010_2026-2.zip"', null));
     const z = await descargarZipDelCurso("2026-2", "450010");

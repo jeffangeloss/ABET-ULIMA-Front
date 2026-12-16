@@ -613,16 +613,17 @@ export async function descargarZipDelCurso(periodo: string, asignatura: string, 
   // Spec 024. so viaja solo si viene, porque un Back anterior ignora la clave y entrega el .zip completo (AD-403).
   const r = await pedir(conConsulta("/api/resumen-curso/r17.zip", so === undefined ? cerrado : { ...cerrado, so: soCerrado(so) }));
   if (!(r.headers.get("content-type") ?? "").includes("zip")) throw new ErrorApi(r.status, MSG_NO_RESPONDE);
+  // Spec 024, FR-270 (cambio del 2026-12-15). Con so, un 200 sin X-ABET-R18 en INCLUIDO no se entrega: el .zip llegó sin el R-18.
+  // La cabecera se lee antes que el cuerpo, así que un cuerpo cortado no pierde el código ni el botón de FR-269.
+  const r18 = r.headers.get("x-abet-r18")?.trim() || null;
+  if (so !== undefined && r18 !== "INCLUIDO") {
+    throw new ErrorApi(r.status, `El .zip del SO ${so} llegó sin el R-18 del curso y no se guardó. Revise el R-18 del curso antes de descargarlo de nuevo.`, false, null, { r18 });
+  }
   let blob: Blob;
   try {
     blob = await r.blob();
   } catch {
     throw new ErrorApi(r.status, MSG_NO_RESPONDE);
-  }
-  // Spec 024, FR-270 (cambio del 2026-12-15). Con so, un 200 sin X-ABET-R18 en INCLUIDO no se entrega: el .zip llegó sin el R-18.
-  const r18 = r.headers.get("x-abet-r18")?.trim() || null;
-  if (so !== undefined && r18 !== "INCLUIDO") {
-    throw new ErrorApi(r.status, `El .zip del SO ${so} llegó sin el R-18 del curso y no se guardó. Revise el R-18 del curso antes de descargarlo de nuevo.`, false, null, { r18 });
   }
   return { nombre: nombreDelZip(r.headers.get("content-disposition"), cerrado.periodo, cerrado.asignatura, so), blob };
 }

@@ -172,7 +172,8 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
     } catch (e) {
       const detalle = e instanceof ErrorApi ? e.detail : MSG_NO_RESPONDE;
       setErroresDelZip((actuales) => ({ ...actuales, [clave]: detalle }));
-      setCodigosDelR18((actuales) => ({ ...actuales, [clave]: e instanceof ErrorApi ? e.r18 : null }));
+      // FR-269. Un 413 no ofrece ver el R-18, aunque traiga un código que lo pediría.
+      setCodigosDelR18((actuales) => ({ ...actuales, [clave]: e instanceof ErrorApi && e.status !== 413 ? e.r18 : null }));
     } finally {
       setArmando((actual) => {
         const resto = new Set(actual);
