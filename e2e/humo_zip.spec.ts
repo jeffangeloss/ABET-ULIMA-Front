@@ -1,8 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
 import path from "node:path";
-import { ARCHIVO_CLAVES, capturar, dentroDeUnRepositorio, entradasDelZip, celdasDelLibro, clasificarTodo, comprobarPestañasCompletas, elegirPi, ingresar, omitirProteccion, todasLasCeldas } from "./comun";
+import { ARCHIVO_CLAVES, capturar, celdasDelLibro, clasificarTodo, comprobarPestañasCompletas, elegirPi, ingresar, omitirProteccion } from "./comun";
 
 // Humo de P7 «Avance del registro del curso» con la descarga del .zip de los R-17 (spec 012, T050, US-112), con el escenario
 // @playwright «El humo descarga el .zip desde P7» de pantalla_zip_en_p7.feature del Back. Spec 024 (T560). Con el Back nuevo la
@@ -18,6 +17,12 @@ import { ARCHIVO_CLAVES, capturar, dentroDeUnRepositorio, entradasDelZip, celdas
 //
 // El «Dado» del escenario lo arma la prueba por la pantalla, como el humo de Química: docente701 y docente702 suben su export
 // y declaran el análisis de su PI, así que la 701 y la 702 quedan con su R-17 listo y la 703 y la 704 sin carga publicada.
+//
+// Cambio del 2026-12-15 (enmienda de J-196 de la spec 024, FR-263 y FR-268). El .zip por SO ya no sale sin el R-18, y con la 703 y
+// la 704 sin carga el R-18 de 5643 no se puede armar (R17_PENDIENTES). Desde el Back 0.19.0 este humo comprueba en P7 el rechazo
+// con su motivo, sin ningún archivo guardado y sin el botón hacia P12, y que la ruta 7 sigue entregando el R-17 de la 701 y la 702
+// con el SO 6. Ya no descarga el .zip ni usa DIR_DESCARGAS. Las entradas del .zip de 5643 con las cuatro secciones las prueba
+// zip_por_so.feature del Back, y las de un .zip con R-18, e2e/humo_zip_por_so.spec.ts.
 
 const PERIODO = "2026-1";
 const ASIGNATURA = "5643";
@@ -28,40 +33,21 @@ const DOCENTE_702 = "docente702@example.invalid";
 const EXPORTS = process.env.EXPORTS_QUIMICA ?? "";
 // Spec 024. 5643 mide solo el SO 6 (PI 6.1), y el .zip lleva el SO en su nombre (filename* de la cabecera, J-193 y J-194).
 const SO = 6;
-const NOMBRE_ZIP = `5643 QUÍMICA GENERAL (SO ${SO}).zip`;
 const BOTON = `Descargar el .zip del SO ${SO}`;
 const HOJA_R17 = "Cursos de Carrera";
 const R17_DE_SECCIONES = [701, 702].map(
   (n) => `${n}/R017_${ASIGNATURA}_${n}_${PERIODO}_SO${SO}_PROVISIONAL.xlsx`,
 );
-// Las carpetas del Portafolio de abet_carga/r17_zip.py del Back, en su orden. La 703 y la 704 no tienen R-17 listo, así que el
-// R-18 del curso no se puede armar (R17_PENDIENTES) y su carpeta no va. 5643 es de Industrial, que no tiene rúbricas en el
-// sistema, así que «Rúbricas» trae su LEAME.txt, y la encuesta y el plan de mejora traen el suyo.
-const CARPETA_RUBRICAS = "Rúbricas";
-const CARPETA_ENCUESTA = "Encuesta de Percepción del SO de la Asignatura";
-const CARPETA_PLAN = "Plan de Mejora (si se requiere)";
-const ENTRADAS_ESPERADAS = [
-  ...R17_DE_SECCIONES,
-  `${CARPETA_RUBRICAS}/LEAME.txt`,
-  `${CARPETA_ENCUESTA}/LEAME.txt`,
-  `${CARPETA_PLAN}/LEAME.txt`,
-];
-const LEAME_DE_RUBRICAS =
-  "Las rúbricas de este SO todavía no están en el sistema. Suba aquí la rúbrica general y las específicas del curso.";
-const LEAME_DE_ENCUESTA =
-  "Esta carpeta es para la encuesta de percepción del SO de la asignatura. Blackboard no crea carpetas vacías, por eso viene con este archivo. Puede borrarlo.";
-const LEAME_DEL_PLAN =
-  "Esta carpeta es para el plan de mejora, si se requiere. Blackboard no crea carpetas vacías, por eso viene con este archivo. Puede borrarlo.";
+// Enmienda del 2026-12-15 de J-196. El rechazo de la ruta 19 con so=6 es el prefijo de FR-263 y el motivo de la ruta 22 para R17_PENDIENTES.
 const CABECERA_R18 = "R17_PENDIENTES";
-const AVISO_R18 = `Este .zip no trae el R-18 del SO ${SO}, porque el R-18 del curso todavía no se puede descargar. Vea el motivo en «Ver el resumen del curso» y luego en «Ver el R-18 del curso».`;
+const RECHAZO =
+  `El .zip del SO ${SO} necesita el R-18 del curso. Faltan R-17 del curso en el periodo (completos 2 de 4). El R-18 se arma cuando todos están completos.`;
 const AYUDA =
-  "Suba cada .zip en el Portafolio de Medición, dentro de la carpeta del curso en la carpeta de su SO. Entre primero a esa carpeta y elija «Cargar paquete ZIP» o, en la versión nueva de Blackboard, «Cargar» y luego «Cargar y descomprimir». Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. Cada sección queda en su propia carpeta.";
+  "Cada .zip trae el R-18 de su SO, así que el análisis del curso debe estar declarado antes de descargarlo. Suba cada .zip en el Portafolio de Medición, dentro de la carpeta del curso en la carpeta de su SO. Entre primero a esa carpeta y elija «Cargar paquete ZIP» o, en la versión nueva de Blackboard, «Cargar» y luego «Cargar y descomprimir». Después marque la casilla para sobrescribir el archivo existente con el mismo nombre. Cada sección queda en su propia carpeta.";
 const TEXTOS = {
   causa: "La entrega coincidió con la semana de parciales.",
   accion: "Mover la entrega a la semana 10 y revisar el avance en clase.",
 };
-
-const DESCARGAS = process.env.DIR_DESCARGAS ?? mkdtempSync(path.join(tmpdir(), "abet_humo_zip_"));
 
 /** Docente: P2 a P4 hasta la carga PUBLICADA, y la causa y la acción de cada PI declaradas, con el R-17 ya descargable. */
 async function subirYDeclarar(page: Page, correo: string, seccion: string) {
@@ -117,12 +103,6 @@ test.beforeEach(async ({ context }) => {
 test.beforeAll(() => {
   expect(ARCHIVO_CLAVES, "falta ABET_CLAVES_ARCHIVO").not.toBe("");
   expect(EXPORTS, "falta EXPORTS_QUIMICA, la carpeta del generador de US-74").not.toBe("");
-  // La descarga nunca cae dentro de un repositorio, que es público (D-10).
-  expect(dentroDeUnRepositorio(DESCARGAS), `la carpeta de descargas ${DESCARGAS} está dentro de un repositorio`).toBe(false);
-});
-
-test.afterAll(() => {
-  if (!process.env.DIR_DESCARGAS) rmSync(DESCARGAS, { recursive: true, force: true });
 });
 
 test("La 701 y la 702 suben su export y declaran su análisis, y la 703 y la 704 siguen sin carga", async ({ page }) => {
@@ -130,7 +110,9 @@ test("La 701 y la 702 suben su export y declaran su análisis, y la 703 y la 704
   await subirYDeclarar(page, DOCENTE_702, "702");
 });
 
-test("El humo descarga el .zip desde P7", async ({ page }) => {
+test("Con la 703 y la 704 sin carga, el .zip del SO 6 no sale y P7 dice por qué", async ({ page }) => {
+  const descargas: string[] = [];
+  page.on("download", (d) => descargas.push(d.suggestedFilename()));
   await ingresar(page, COORDINACION, "Avance del registro del curso");
   const bloque = page.getByRole("region", { name: new RegExp(`^${ASIGNATURA} `) });
   await expect(bloque).toHaveCount(1);
@@ -140,10 +122,10 @@ test("El humo descarga el .zip desde P7", async ({ page }) => {
   await expect(bloque.getByRole("listitem").filter({ hasText: /^704 · / })).toContainText("Sin carga publicada.");
   await expect(bloque).toContainText(AYUDA);
   await expect(bloque).not.toContainText("que lleva el mismo nombre del .zip");
-  // Con el campo so de la ruta 17 ya no hay botón del curso, solo uno por SO, y el aviso del R-18 espera a que se pida el .zip.
+  // Con el campo so de la ruta 17 ya no hay botón del curso, solo uno por SO, y nada se dice antes de pedir el .zip.
   await expect(bloque.getByRole("button", { name: "Descargar los R-17 del curso (.zip)" })).toHaveCount(0);
   await expect(bloque.getByRole("button", { name: /^Descargar el \.zip del SO/ })).toHaveCount(1);
-  await expect(bloque.getByRole("status").filter({ hasText: /^Este \.zip no trae el R-18/ })).toHaveCount(0);
+  await expect(bloque.getByRole("alert")).toHaveCount(0);
   await expect(bloque).toContainText("Estos R-17 son provisionales. Cuando se publique el definitivo, borre en Blackboard el archivo que termina en _PROVISIONAL.");
   // Sin D-63 cerrada, ningún enlace sale del bloque.
   await expect(bloque.getByRole("link")).toHaveCount(0);
@@ -151,50 +133,23 @@ test("El humo descarga el .zip desde P7", async ({ page }) => {
 
   const boton = bloque.getByRole("button", { name: BOTON });
   await expect(boton).toBeEnabled();
-  const descarga = page.waitForEvent("download");
   const respuestaZip = page.waitForResponse((r) => r.url().includes("/api/resumen-curso/r17.zip"));
   await boton.click();
-  const archivo = await descarga;
   // La cabecera X-ABET-R18 llega sin Access-Control-Expose-Headers, porque la API y el Front comparten origen (AD-399).
   const pedido = await respuestaZip;
   expect(new URL(pedido.url()).searchParams.get("so"), "so de la ruta 19").toBe(String(SO));
+  expect(pedido.status()).toBe(409);
   expect(pedido.headers()["x-abet-r18"], "X-ABET-R18").toBe(CABECERA_R18);
-  expect(archivo.suggestedFilename()).toBe(NOMBRE_ZIP);
-  const destino = path.join(DESCARGAS, archivo.suggestedFilename());
-  await archivo.saveAs(destino);
+  expect(pedido.headers()["content-disposition"], "Content-Disposition").toBeUndefined();
+  expect(pedido.headers()["content-type"] ?? "").not.toContain("zip");
+  // P7 escribe el motivo sin reescribirlo y, como declarar no lo resuelve, no ofrece ir a P12 (FR-269).
+  await expect(bloque.getByRole("alert")).toHaveText(RECHAZO);
   await expect(boton).toBeEnabled();
-  // El R-18 no va en el .zip, y la región de estado junto al botón lo dice.
-  await expect(bloque.getByText(AVISO_R18)).toBeVisible();
+  await expect(bloque.getByRole("button", { name: "Ver el R-18 del curso" })).toHaveCount(0);
+  await capturar(page, "P7_zip_rechazado.png");
+  expect(descargas, "archivos guardados").toEqual([]);
 
-  const zip = readFileSync(destino);
-  expect(zip.subarray(0, 2).toString()).toBe("PK");
-  const entradas = entradasDelZip(zip);
-  console.log(`ENTRADAS DEL ZIP (${entradas.length}):\n${entradas.map((e) => e.nombre).join("\n")}`);
-  // Las de la 701 y la 702 dentro de su carpeta de sección, sin carpeta de periodo ni de curso, y después las carpetas del
-  // Portafolio en su orden, sin la del R-18 y sin ninguna más.
-  expect(entradas.map((e) => e.nombre)).toEqual(ENTRADAS_ESPERADAS);
-  // Los R-17 son ASCII («701/R017_…») y zipfile marca UTF-8 solo un nombre fuera de ASCII, como «Rúbricas».
-  expect(R17_DE_SECCIONES.every((n) => /^[\x20-\x7e]+$/.test(n)), "R-17 en ASCII").toBe(true);
-  expect(entradas.every((e) => e.utf8 || /^[\x20-\x7e]+$/.test(e.nombre)), "un nombre fuera de ASCII va marcado UTF-8").toBe(true);
-  expect(entradas.filter((e) => !/^[\x20-\x7e]+$/.test(e.nombre)).length, "entradas con tilde").toBeGreaterThan(0);
-  for (const e of entradas) {
-    expect(e.nombre.startsWith("/") || e.nombre.includes("\\") || e.nombre.split("/").includes(".."), e.nombre).toBe(false);
-    expect(e.nombre.endsWith("/"), "sin entradas de carpeta").toBe(false);
-  }
-  for (const e of entradas.filter((x) => x.nombre.endsWith(".xlsx"))) {
-    expect(e.datos.subarray(0, 2).toString(), `${e.nombre} es un libro`).toBe("PK");
-  }
-  // Los tres LEAME.txt van en UTF-8 con BOM (AD-401) y dicen para qué es su carpeta.
-  const leame = (carpeta: string) => entradas.find((e) => e.nombre === `${carpeta}/LEAME.txt`)!.datos;
-  for (const [carpeta, texto] of [[CARPETA_RUBRICAS, LEAME_DE_RUBRICAS], [CARPETA_ENCUESTA, LEAME_DE_ENCUESTA], [CARPETA_PLAN, LEAME_DEL_PLAN]]) {
-    expect([...leame(carpeta).subarray(0, 3)], `BOM de ${carpeta}`).toEqual([0xef, 0xbb, 0xbf]);
-    expect(leame(carpeta).subarray(3).toString("utf8"), `LEAME de ${carpeta}`).toBe(texto);
-  }
-  // Ningún nombre trae correos, nombres de personas ni números de ocho cifras (BR-ZIP de la spec).
-  const nombres = entradas.map((e) => e.nombre).join("\n");
-  expect(nombres).not.toMatch(/@|Profesor Inventado|\d{8}/);
-
-  // Cada entrada es el mismo R-17 que da la ruta 7 de su carga con el mismo so, con la misma carrera en B6.
+  // FR-268. El R-17 de cada sección con su R-17 listo sigue en la ruta 7 con el mismo so, con la misma carrera en B6.
   const ruta4 = (await (await page.request.get(`/api/secciones?periodo=${PERIODO}`)).json()) as {
     numero: string;
     carga_id: number | null;
@@ -204,22 +159,23 @@ test("El humo descarga el .zip desde P7", async ({ page }) => {
     expect(cargaId, `carga publicada de la ${numero}`).toBeTruthy();
     const ruta7 = await page.request.get(`/api/cargas/${cargaId}/r17.xlsx?so=${SO}`);
     expect(ruta7.status(), `ruta 7 de la ${numero}`).toBe(200);
-    expect(ruta7.headers()["content-disposition"] ?? "").toContain(`R017_${ASIGNATURA}_${numero}_${PERIODO}_SO${SO}_PROVISIONAL.xlsx`);
-    const delZip = entradas[i].datos;
-    expect(celdasDelLibro(delZip, HOJA_R17, ["B6"]).B6).toBe("Carrera de Ingeniería Industrial");
-    expect(todasLasCeldas(delZip, HOJA_R17)).toEqual(todasLasCeldas(Buffer.from(await ruta7.body()), HOJA_R17));
+    expect(ruta7.headers()["content-disposition"] ?? "").toContain(path.basename(R17_DE_SECCIONES[i]));
+    const libro = Buffer.from(await ruta7.body());
+    expect(libro.subarray(0, 2).toString(), `R-17 de la ${numero} es un libro`).toBe("PK");
+    expect(celdasDelLibro(libro, HOJA_R17, ["B6"]).B6).toBe("Carrera de Ingeniería Industrial");
   }
 });
 
-test("Una segunda descarga trae las mismas entradas en el mismo orden", async ({ page }) => {
+test("Una segunda pulsación da el mismo rechazo y tampoco guarda nada", async ({ page }) => {
+  const descargas: string[] = [];
+  page.on("download", (d) => descargas.push(d.suggestedFilename()));
   await ingresar(page, COORDINACION, "Avance del registro del curso");
   const bloque = page.getByRole("region", { name: new RegExp(`^${ASIGNATURA} `) });
-  const descarga = page.waitForEvent("download");
+  const respuestaZip = page.waitForResponse((r) => r.url().includes("/api/resumen-curso/r17.zip"));
   await bloque.getByRole("button", { name: BOTON }).click();
-  const archivo = await descarga;
-  expect(archivo.suggestedFilename()).toBe(NOMBRE_ZIP);
-  const entradas = entradasDelZip(readFileSync(await archivo.path()));
-  expect(entradas.map((e) => e.nombre)).toEqual(ENTRADAS_ESPERADAS);
+  expect((await respuestaZip).status()).toBe(409);
+  await expect(bloque.getByRole("alert")).toHaveText(RECHAZO);
+  expect(descargas, "archivos guardados").toEqual([]);
 });
 
 test("El profesor no ve el botón ni la ruta 19 le responde, y sin sesión responde 401", async ({ page, request }) => {
