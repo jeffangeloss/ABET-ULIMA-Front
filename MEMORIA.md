@@ -12,14 +12,14 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-15
-- **Rama de trabajo**: `feat/024-zip-exige-r18`, desde `develop` 0ff1990 (el PR #161 del contrato fusionado a las 22:40)
-- **Versión publicada**: 0.18.0, con el Release `v0.18.0` en `main` (05e21a1, PR #157 fusionado a las 15:33) y en Production desde el 2026-12-15 15:34, comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Descargar el .zip del SO"`. Antes, la 0.17.1 (3cacf9c, PR #154) desde el 2026-12-15 13:11
-- **Último cambio**: humos de la 0.19.0 y dos arreglos de la revisión de Codex en P7 (entrada del 2026-12-15 23:07). Antes: P7 no guarda un .zip por SO sin el R-18, versión 0.19.0 (entrada del 2026-12-15 22:43). Antes: contrato de la enmienda de J-196 (entrada del 2026-12-15 22:34). Antes: cierre de D-119 de la spec 024 del Back por decisión de Jefferson (entrada del 2026-12-15 21:58). Antes: cierre de D-118 y D-121 en el contrato y la guía (entrada del 2026-12-15 21:53)
-- **En curso**: enmienda de J-196 de la spec 024 del Back (decisión de Jefferson, «No, es necesario declarar»). El contrato entró con el PR #161, y este PR lleva el código de P7 y la versión 0.19.0, que se fusiona después del PR del Back 0.19.0 (FR-262, AD-403).
+- **Fecha**: 2026-12-16
+- **Rama de trabajo**: `docs/024-cierre-j196`, desde `develop` e4821e7
+- **Versión publicada**: 0.19.0, con el Release `v0.19.0` en `main` (2908d0d, PR #163 fusionado a las 23:58) y en Production desde el 2026-12-15 23:58, comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "debe estar declarado antes de descargarlo"`. Antes, la 0.18.0 (05e21a1, PR #157) desde el 2026-12-15 15:34
+- **Último cambio**: registro de la 0.19.0 en Production (entrada del 2026-12-16 00:03). Antes: humos de la 0.19.0 y dos arreglos de la revisión de Codex en P7 (entrada del 2026-12-15 23:07). Antes: P7 no guarda un .zip por SO sin el R-18, versión 0.19.0 (entrada del 2026-12-15 22:43). Antes: contrato de la enmienda de J-196 (entrada del 2026-12-15 22:34). Antes: cierre de D-119 de la spec 024 del Back por decisión de Jefferson (entrada del 2026-12-15 21:58). Antes: cierre de D-118 y D-121 en el contrato y la guía (entrada del 2026-12-15 21:53)
+- **En curso**: nada de la spec 024 del Back fuera de D-120.
 - **Siguiente paso**: la respuesta de Claudia León a D-120 de la spec 024 del Back (los `LEAME.txt` de la encuesta y del plan de mejora)
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.18.0, con el tag y el Release `v0.18.0` en `main`, 35870db, PR #173, en Production desde el 2026-12-15 15:33).
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.19.0, con el tag y el Release `v0.19.0` en `main`, eee119e, PR #177, en Production desde el 2026-12-15 23:58).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,15 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-16 00:03 (Lima) · docs/024-cierre-j196 · La 0.19.0 en Production
+- Quién: Claude (sesión lateral de la enmienda de J-196) publicó con `herramientas_neon/publicar_0190.sh` y comprobó Production.
+- Qué cambió: solo este registro. El PR #162 entró a `develop` a las 23:39 (e4821e7), y el PR #163 a `main` a las 23:58 (2908d0d, Release `v0.19.0`), después del Back 0.19.0 (eee119e, PR #177 del Back).
+- Por qué: cierre de la enmienda de J-196 de la spec 024 del Back (T615, SC-153).
+- Lo que debe hacer, cómo se probó: `herramientas_neon/comprobar_produccion_sin_claves.sh "debe estar declarado antes de descargarlo"` sale con 0. El alias del Front sirve `main` (2908d0d) y su JS publicado trae la frase de FR-271.
+- Lo que no debe hacer, cómo se probó: sin cookie, `/api/cargas` responde 401 directo y por el Front, las rutas 26 y 27 siguen en 410 sin cookies y con no-store, y las cabeceras Referrer-Policy y frame-ancestors siguen. El rechazo con una sesión real no se probó en Production, porque pide una contraseña que escribe Jefferson; lo cubren los humos de la entrada del 2026-12-15 23:07.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro, el PR a `develop` y `audit.md` de la spec 024 del Back (PR #178 del Back).
 
 ### 2026-12-15 23:07 (Lima) · feat/024-zip-exige-r18 · Humos de la 0.19.0 y dos arreglos de la revisión de Codex en P7
 - Quién: Claude (sesión lateral de la enmienda de J-196) reescribió el humo de Química, corrió los tres humos y escribió los dos arreglos con sus pruebas. Codex (gpt-6.2-sol, solo lectura) revisó el diff del Back y el commit 34f0ec2 contra la spec y el contrato, sin hallazgos en el Back y con dos casos menores en el Front. Los dos se comprobaron contra FR-269 y FR-270 antes de aceptarlos (su informe quedó copiado en `notas_spec024/revisiones/`).
