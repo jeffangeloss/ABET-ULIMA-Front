@@ -13,10 +13,10 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-15
-- **Rama de trabajo**: `docs/d119-rubricas`, desde `develop` 4fbc1d2
+- **Rama de trabajo**: `feat/024-zip-exige-r18`, desde `develop` 0ddacdd
 - **Versión publicada**: 0.18.0, con el Release `v0.18.0` en `main` (05e21a1, PR #157 fusionado a las 15:33) y en Production desde el 2026-12-15 15:34, comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Descargar el .zip del SO"`. Antes, la 0.17.1 (3cacf9c, PR #154) desde el 2026-12-15 13:11
-- **Último cambio**: cierre de D-119 de la spec 024 del Back por decisión de Jefferson (entrada del 2026-12-15 21:58). Antes: cierre de D-118 y D-121 en el contrato y la guía (entrada del 2026-12-15 21:53)
-- **En curso**: nada.
+- **Último cambio**: contrato de la enmienda de J-196, el .zip por SO exige el R-18 (entrada del 2026-12-15 22:34). Antes: cierre de D-119 de la spec 024 del Back por decisión de Jefferson (entrada del 2026-12-15 21:58). Antes: cierre de D-118 y D-121 en el contrato y la guía (entrada del 2026-12-15 21:53)
+- **En curso**: enmienda de J-196 de la spec 024 del Back (decisión de Jefferson, «No, es necesario declarar»). Este PR lleva solo el contrato (T605), que entra antes que el Back (FR-262); el código de P7 llega en un PR aparte después del Back 0.19.0.
 - **Siguiente paso**: la respuesta de Claudia León a D-120 de la spec 024 del Back (los `LEAME.txt` de la encuesta y del plan de mejora)
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.18.0, con el tag y el Release `v0.18.0` en `main`, 35870db, PR #173, en Production desde el 2026-12-15 15:33).
@@ -36,6 +36,15 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 22:34 (Lima) · feat/024-zip-exige-r18 · Contrato de la enmienda de J-196: el .zip por SO exige el R-18
+- Quién: Claude (sesión lateral de la enmienda) escribió el contrato. Codex (gpt-6.2-sol, solo lectura) auditó antes las candidatas C-22 a C-29 con tres lentes y crítico, y su informe se cotejó con el código del Back `cd326be` y del Front `0ddacdd` antes de aceptarlo.
+- Qué cambió: `docs/03-api/contrato.md` suma la sección 23.8 fechada (los siete rechazos con su estado HTTP, el prefijo «El .zip del SO {n} necesita el R-18 del curso. », la cabecera en el error, el orden, el 422 del R-18 vacío, el registro, la ruta 7 que sigue, y lo que hace P7) y marca con «Cambio del 2026-12-15» las secciones 23.2, 23.4 y 23.6. `docs/specs/api-contracts.md` remite a la 23.8.
+- Por qué: Jefferson respondió el 2026-12-15 «No, es necesario declarar» a la pregunta de si le servía un .zip solo con los R-17. La enmienda está en `specs/024-entregables-por-so/spec.md` del Back (FR-263 a FR-272, AD-407 a AD-413), y la CI del Back lee este contrato desde la rama de igual nombre (AD-403).
+- Lo que debe hacer, cómo se probó: el contrato describe lo que ya responde la rama del Back, cuyas pruebas `tests/test_api_so_024.py` dan 84 passed y los escenarios de la 024 669 passed. El check `pruebas` de este PR corre la suite del Front.
+- Lo que no debe hacer, cómo se probó: ningún archivo de `src/` cambia en este PR, así que P7 sigue con el aviso de FR-255 hasta el PR del código; sin `so` la ruta 19 no cambia.
+- Correcciones: el crítico pidió cambiar AD-412 (guardar solo un 200 con INCLUIDO) y AD-413 (verificar el periodo de P12), y la 23.8 ya lo dice.
+- Cómo se reporta: este registro y el PR a `develop`; la versión 0.19.0 sale con el código de P7.
 
 ### 2026-12-15 21:58 (Lima) · docs/d119-rubricas · Cierre de D-119 (decisión de Jefferson)
 - Quién: Jefferson decidió en el chat; Claude (sesión líder) lo registró, sin subagentes.
