@@ -1885,6 +1885,7 @@ Sin `so`, las rutas 7, 19 y 22 responden con los mismos códigos, cabeceras, nom
 - En las rutas 19 y 22 el orden es 401, 403, 422 del periodo, 422 de la asignatura y 422 de la forma del SO, sin leer la base. Después, sin secciones visibles, responden el 409 de hoy con cualquier `so`, para no revelar el plan de un curso ajeno, y con secciones visibles y un SO que el curso no mide, el 422 del SO no medido.
 - En la ruta 7 la forma se valida después de comprobar la sección, así que una sección ajena sigue con su 403 con cualquier `so`.
 - Los demás 409 y 422 de la ruta 22, y la disponibilidad de cada R-17 en las rutas 7 y 19, se evalúan sobre la carga o el curso entero, igual que sin `so`.
+- **Cambio del 2026-12-15 (enmienda de J-196).** La ruta 19 con `so` suma los rechazos del R-18 de la sección 23.8, con el estado HTTP de la ruta 22 y la cabecera `X-ABET-R18`.
 
 ### 23.3 La ruta 7 con `so`
 
@@ -1918,7 +1919,7 @@ Plan de Mejora (si se requiere)/LEAME.txt
 - La coordinación sube cada .zip dentro de la carpeta del curso, que está en la carpeta de su SO, con «Cargar paquete ZIP» o, en Learn 4001.9, «Cargar» y luego «Cargar y descomprimir». Blackboard no crea carpetas vacías, por eso la encuesta y el plan de mejora llevan un `LEAME.txt` en UTF-8 con BOM que dice «Esta carpeta es para {uso}. Blackboard no crea carpetas vacías, por eso viene con este archivo. Puede borrarlo.» (propuesta). Los nombres de las cuatro carpetas quedan fijos desde el cierre de D-118 del 2026-12-15 (decisión de Jefferson).
 - Una sección cuya carga no trae PI del SO se omite como una sin R-17 listo. Si ninguna queda, la respuesta es el 409 de hoy.
 - `Rúbricas/` trae el libro de la rúbrica general del SO o, si la carrera no tiene rúbrica en el sistema, un `LEAME.txt` con «Las rúbricas de este SO todavía no están en el sistema. Suba aquí la rúbrica general y las específicas del curso.» (propuesta, D-119).
-- `X-ABET-R18` dice `INCLUIDO` cuando el .zip trae el R-18 del SO. Si la ruta 22 no lo entregaría, el .zip sale con los R-17 y sin la carpeta del R-18, sin 409 por esa razón, y la cabecera dice el código del rechazo, que es uno de `R17_PENDIENTES`, `SIN_DECLARAR`, `DESACTUALIZADO`, `VARIAS_CARRERAS`, `REGLAS_DISTINTAS`, `MAS_DE_44` o `MAS_DE_SEIS_PI`. El Front la lee sin `Access-Control-Expose-Headers`, porque la API y el Front comparten origen por el rewrite. Sin `so`, la respuesta no trae la cabecera.
+- `X-ABET-R18` dice `INCLUIDO` cuando el .zip trae el R-18 del SO. Si la ruta 22 no lo entregaría, el .zip sale con los R-17 y sin la carpeta del R-18, sin 409 por esa razón, y la cabecera dice el código del rechazo, que es uno de `R17_PENDIENTES`, `SIN_DECLARAR`, `DESACTUALIZADO`, `VARIAS_CARRERAS`, `REGLAS_DISTINTAS`, `MAS_DE_44` o `MAS_DE_SEIS_PI`. El Front la lee sin `Access-Control-Expose-Headers`, porque la API y el Front comparten origen por el rewrite. Sin `so`, la respuesta no trae la cabecera. **Cambio del 2026-12-15 (enmienda de J-196).** Desde el Back 0.19.0 el .zip ya no sale sin el R-18, un 200 trae siempre `X-ABET-R18: INCLUIDO` y el código del rechazo viaja en la respuesta de error de la sección 23.8.
 - `filename` es `R017_{asignatura}_{periodo}_SO{n}.zip`, solo ASCII. `filename*` es el nombre de la carpeta del curso con « (SO N)» antes de «.zip», con la base cortada para que el sufijo quepa en los 100 caracteres. Ese nombre ya cumple la lista cerrada de la sección 18.5, que admite paréntesis y espacios, así que la lista no cambia. Si `filename*` no cumple, el Front usa `filename` si coincide con su patrón ASCII y, si no, `R017_{asignatura}_{periodo}_SO{n}.zip`.
 
 ### 23.5 La ruta 22 con `so`
@@ -1936,8 +1937,38 @@ El 200 trae `R018_{asignatura}_{periodo}_SO{n}[_PROVISIONAL].xlsx` con las hojas
 ```
 
 - `so` es la lista de los SO que mide la asignatura de la sección en el periodo, en orden ascendente, unidos entre las carreras del plan, y `[]` para una asignatura sin plan. Es la misma lista con la que las rutas 19 y 22 aceptan o rechazan un SO.
-- P7 muestra un botón «Descargar el .zip del SO {n}» por cada SO del curso, también en un curso de un SO, y sin el campo, frente a un Back anterior, el botón «Descargar los R-17 del curso (.zip)» de hoy. Junto al botón, cuando `X-ABET-R18` no es `INCLUIDO`, dice «Este .zip no trae el R-18 del SO {n}, porque el R-18 del curso todavía no se puede descargar. Vea el motivo en «Ver el resumen del curso» y luego en «Ver el R-18 del curso».» (propuesta).
+- P7 muestra un botón «Descargar el .zip del SO {n}» por cada SO del curso, también en un curso de un SO, y sin el campo, frente a un Back anterior, el botón «Descargar los R-17 del curso (.zip)» de hoy. Junto al botón, cuando `X-ABET-R18` no es `INCLUIDO`, dice «Este .zip no trae el R-18 del SO {n}, porque el R-18 del curso todavía no se puede descargar. Vea el motivo en «Ver el resumen del curso» y luego en «Ver el R-18 del curso».» (propuesta). **Cambio del 2026-12-15 (enmienda de J-196).** Ese aviso se retira, y P7 sigue la sección 23.8.
 - P4 muestra un enlace «Descargar el R-17 del SO {n}» por SO cuando los indicadores de la ruta 13 traen dos SO o más, y el enlace de hoy con un SO, con el respaldo de nombre `R017_carga_{id}_SO{n}.xlsx`.
+
+### 23.8 El .zip por SO exige el R-18 (enmienda del 2026-12-15 de J-196)
+
+Jefferson decidió el 2026-12-15 que el .zip por SO no sale solo con los R-17 («No, es necesario declarar»). Desde el Back 0.19.0, con `so`, la ruta 19 entrega el .zip solo si la ruta 22 entregaría el R-18 del SO. Si no, responde el estado HTTP de la ruta 22 para ese código, con su motivo sin cambios después del prefijo «El .zip del SO {n} necesita el R-18 del curso. » (propuesta), y el código en `X-ABET-R18`. Sin `so`, la ruta 19 no cambia, aunque el análisis del curso no esté declarado.
+
+```text
+// Respuesta 409 para coordinacion.curso@example.invalid, con datos inventados
+Content-Type: application/json
+X-ABET-R18: SIN_DECLARAR
+
+{"detail": "El .zip del SO 4 necesita el R-18 del curso. Falta declarar el análisis del curso. Declárelo en la página del R-18 antes de descargar."}
+```
+
+| Código | `X-ABET-R18` | Motivo después del prefijo |
+|---|---|---|
+| 409 | `VARIAS_CARRERAS` | «El curso tiene cargas de más de una carrera en el periodo, y el sistema no las mezcla en un R-18.» |
+| 409 | `REGLAS_DISTINTAS` | «Las secciones del curso usan reglas distintas de meta o de nivel esperado. El R-18 espera a que todas usen las mismas.» |
+| 409 | `R17_PENDIENTES` | «Faltan R-17 del curso en el periodo (completos {listos} de {total}). El R-18 se arma cuando todos están completos.» |
+| 422 | `MAS_DE_44` | «El curso tiene {total} secciones y el R-18 admite hasta 44.» |
+| 422 | `MAS_DE_SEIS_PI` | «El curso mide {total} PI y el R-18 admite hasta 6.» |
+| 409 | `SIN_DECLARAR` | «Falta declarar el análisis del curso. Declárelo en la página del R-18 antes de descargar.» |
+| 409 | `DESACTUALIZADO` | «El análisis del curso quedó desactualizado. Declárelo de nuevo antes de descargar el R-18.» |
+
+- El orden es 401, 403, 422 de periodo, asignatura o `so` mal formados, 422 del SO fuera del plan con secciones visibles, 409 de ninguna sección lista sin `X-ABET-R18`, el primer rechazo de la tabla en ese orden y, al final, el 413 del tope. Un rechazo sale antes de armar el .zip y no deja la línea `evento=descarga_r17`.
+- Si el R-18 del SO quedaría sin PI, la respuesta es el 422 «El curso no mide el SO {n} en el periodo.», sin prefijo y sin `X-ABET-R18`.
+- Un 200 con `so` trae siempre `X-ABET-R18: INCLUIDO`, y su línea del registro dice `r18=INCLUIDO`.
+- El rechazo detiene solo el paquete del SO. La ruta 7 sigue entregando el R-17 de cada sección, con `so` y sin él, así que P4 sigue siendo el camino cuando el curso no puede tener R-18.
+- El Front lee `X-ABET-R18` en `aErrorApi()` y la guarda en el campo `r18` de `ErrorApi`, porque `pedir()` lanza antes de devolver la respuesta de error. P7 muestra el `detail` junto al botón del SO, sin reescribirlo, y no guarda ningún archivo. Con `SIN_DECLARAR` o `DESACTUALIZADO` suma el botón secundario «Ver el R-18 del curso», que abre P12 del curso con el periodo de la cabecera.
+- Con `so`, el Front guarda solo un 200 con `X-ABET-R18: INCLUIDO`. Un 200 con otro valor o sin la cabecera, que solo da un Back 0.18.x en una vuelta atrás, se muestra como error con «El .zip del SO {n} llegó sin el R-18 del curso y no se guardó. Revise el R-18 del curso antes de descargarlo de nuevo.» (propuesta), y no guarda nada. Una vuelta atrás del Back a la 0.18.x va con la del Front a la 0.18.0.
+- La ayuda de los .zip por SO empieza con «Cada .zip trae el R-18 de su SO, así que el análisis del curso debe estar declarado antes de descargarlo.» (propuesta).
 
 ### 23.7 Lo que esta sección no cubre
 
