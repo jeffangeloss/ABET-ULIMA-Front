@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-15
-- **Rama de trabajo**: `docs/d118-d121-decisiones`, desde `develop` b56ff26
+- **Rama de trabajo**: `docs/d119-rubricas`, desde `develop` 4fbc1d2
 - **Versión publicada**: 0.18.0, con el Release `v0.18.0` en `main` (05e21a1, PR #157 fusionado a las 15:33) y en Production desde el 2026-12-15 15:34, comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Descargar el .zip del SO"`. Antes, la 0.17.1 (3cacf9c, PR #154) desde el 2026-12-15 13:11
-- **Último cambio**: cierre de D-118 y D-121 de la spec 024 del Back por decisión de Jefferson, en el contrato y la guía (entrada del 2026-12-15 21:53). Antes: registro de la versión 0.18.0 en Production (entrada del 2026-12-15 15:36)
+- **Último cambio**: cierre de D-119 de la spec 024 del Back por decisión de Jefferson (entrada del 2026-12-15 21:58). Antes: cierre de D-118 y D-121 en el contrato y la guía (entrada del 2026-12-15 21:53)
 - **En curso**: nada.
-- **Siguiente paso**: las respuestas de Claudia León a D-119 y D-120 de la spec 024 del Back (si le basta la rúbrica general del sistema en «Rúbricas» y los `LEAME.txt` de la encuesta y del plan de mejora)
+- **Siguiente paso**: la respuesta de Claudia León a D-120 de la spec 024 del Back (los `LEAME.txt` de la encuesta y del plan de mejora)
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.18.0, con el tag y el Release `v0.18.0` en `main`, 35870db, PR #173, en Production desde el 2026-12-15 15:33).
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-15 21:58 (Lima) · docs/d119-rubricas · Cierre de D-119 (decisión de Jefferson)
+- Quién: Jefferson decidió en el chat; Claude (sesión líder) lo registró, sin subagentes.
+- Qué cambió: solo `MEMORIA.md`, que deja como siguiente paso la respuesta de Claudia León a D-120.
+- Por qué: Jefferson decidió el 2026-12-15 que «Rúbricas» lleve la rúbrica general que guarda el sistema (D-119). El cierre está en `specs/024-entregables-por-so/spec.md` del Back, PR #175.
+- Lo que debe hacer, cómo se probó: `docs/03-api/contrato.md` ya describe el libro de la rúbrica general en `Rúbricas/` y el `LEAME.txt` para una carrera sin rúbrica en el sistema, así que no cambia. El check `pruebas` del PR corre la suite.
+- Lo que no debe hacer, cómo se probó: ningún archivo de `src/` ni de `docs/` cambia.
+- Correcciones: ninguna.
+- Cómo se reporta: este registro y el PR a `develop`, sin versión nueva.
+- Pendiente y siguiente paso: los del «Punto actual».
 
 ### 2026-12-15 21:53 (Lima) · docs/d118-d121-decisiones · Cierre de D-118 y D-121 (decisión de Jefferson)
 - Quién: Jefferson decidió en el chat; Claude (sesión líder) lo registró, sin subagentes.
