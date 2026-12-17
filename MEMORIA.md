@@ -12,14 +12,14 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-16
-- **Rama de trabajo**: `docs/024-cierre-j196`, desde `develop` e4821e7
+- **Fecha**: 2026-12-17
+- **Rama de trabajo**: `docs/025-mi-siguiente-paso`, desde `develop` e3dd789
 - **Versión publicada**: 0.19.0, con el Release `v0.19.0` en `main` (2908d0d, PR #163 fusionado a las 23:58) y en Production desde el 2026-12-15 23:58, comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "debe estar declarado antes de descargarlo"`. Antes, la 0.18.0 (05e21a1, PR #157) desde el 2026-12-15 15:34
-- **Último cambio**: registro de la 0.19.0 en Production (entrada del 2026-12-16 00:03). Antes: humos de la 0.19.0 y dos arreglos de la revisión de Codex en P7 (entrada del 2026-12-15 23:07). Antes: P7 no guarda un .zip por SO sin el R-18, versión 0.19.0 (entrada del 2026-12-15 22:43). Antes: contrato de la enmienda de J-196 (entrada del 2026-12-15 22:34). Antes: cierre de D-119 de la spec 024 del Back por decisión de Jefferson (entrada del 2026-12-15 21:58). Antes: cierre de D-118 y D-121 en el contrato y la guía (entrada del 2026-12-15 21:53)
-- **En curso**: nada de la spec 024 del Back fuera de D-120.
-- **Siguiente paso**: la respuesta de Claudia León a D-120 de la spec 024 del Back (los `LEAME.txt` de la encuesta y del plan de mejora)
-- **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Team Settings, Data Preferences (T070 del Back)
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.19.0, con el tag y el Release `v0.19.0` en `main`, eee119e, PR #177, en Production desde el 2026-12-15 23:58).
+- **Último cambio**: contrato y MASTER.md de la spec 025 «Mi siguiente paso» del Back (entrada del 2026-12-17 01:00). Antes: registro de la 0.19.0 en Production (entrada del 2026-12-16 00:03). Antes: humos de la 0.19.0 y dos arreglos de la revisión de Codex en P7 (entrada del 2026-12-15 23:07)
+- **En curso**: la spec 025 del Back, la llegada «Mi siguiente paso» (V7) que Jefferson eligió el 2026-12-16 a las 23:58. Este PR lleva solo documentos y entra antes que el del Back (AD-430).
+- **Siguiente paso**: fusionar el PR de la spec 025 del Back; después el Back de la entrega 1 (rutas 2, 4 y 27) y el código de P13 en `feat/025-mi-siguiente-paso` (T640 a T649 de `specs/025-mi-siguiente-paso/tasks.md` del Back). D-120 de la spec 024 sigue esperando a Claudia León
+- **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Teams
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (versión 0.19.0, con el tag y el Release `v0.19.0` en `main`, eee119e, PR #177, en Production desde el 2026-12-15 23:58; spec 025 en `docs/025-mi-siguiente-paso`).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-17 01:00 (Lima) · docs/025-mi-siguiente-paso · Contrato y MASTER.md de «Mi siguiente paso» (spec 025)
+- Quién: Claude (sesión lateral de la V7) escribió el contrato y el MASTER.md con `ui-con-nombre` y `ui-ux-pro-max`, a partir del veredicto del crítico de arquitectura (API, Opus) sobre la spec 025 del Back.
+- Qué cambió: `docs/03-api/contrato.md` suma la sección 24, con `r17` y `cambios_sin_declarar` de la ruta 4 (nulos donde la cuenta no sube, en `REPEATABLE READ, READ ONLY`) y `coordina_en_periodo_vigente` de las rutas 1, 2 y 27, con sus marcas fechadas en las secciones 4, 5, 15.3 y 21 y en la tabla de rutas; `docs/specs/api-contracts.md` suma las mismas claves en sus filas; `design-system/abet-ulima/MASTER.md` suma la sección «Cambio del 2026-12-17, Mi siguiente paso (spec 025)» con P13, la tarjeta «Ahora», «Después le toca», la espera, el fin, el sombrero, el Camino de cuatro pasos, el paso 4 «Puede descargarlo» sin marca, el conteo del menú de ancho fijo y cifras tabulares, la línea del paso y los avisos de declarar; enmienda tres filas de P2, dos reglas de «Lo que no se hace», suma seis reglas nuevas y la excepción a T10 de AD-419.
+- Por qué: US-320, US-321 y US-322 a US-334 de la spec 025 del Back, y AD-430 y FR-300, que piden el contrato del Front antes que el Back, porque la CI del Back lee el contrato de `develop`.
+- Lo que debe hacer, cómo se probó: `npx vitest run` de `tests/spec020/frases_retiradas.test.ts`, `tests/spec020/documentos.test.ts`, `tests/spec021/documentos.test.ts`, `tests/spec012/guia_zip.test.ts`, `tests/spec008/guia_y_privacidad.test.ts`, `tests/spec017/guias_docentes.test.ts` y `tests/spec013/guia_del_profesor_ambiental.test.ts` da 7 archivos y 47 pruebas aprobadas.
+- Lo que no debe hacer, cómo se probó: ningún archivo de `src/` cambia, así que el Front publicado no cambia de comportamiento; las mismas pruebas de documentos guardan que ninguna frase retirada vuelva en el MASTER.md.
+- Correcciones: el borrador del MASTER.md traía la marca «Disponible», «No le falta nada» y el botón «Ver qué falta en {curso}». El crítico (DA-05) los cambió por «Puede descargarlo» sin marca, el fin sin «No le falta nada» y «Ir a {curso} para ver qué falta». La sección 24 del contrato tomaba los cursos del R-18 de `alcance.asignaturas`, que junta todos los periodos, y pasa a `coordina_en_periodo_vigente` (AD-417), también en la ruta 27, porque activar la cuenta también lleva a P13.
+- Cómo se reporta: este registro y el PR a `develop`, que entra antes que el PR de la spec 025 del Back.
+- Pendiente y siguiente paso: el código de la entrega 1 (T640 a T649) después del Back, y el humo `e2e/humo_025.spec.ts` (T700).
 
 ### 2026-12-16 00:03 (Lima) · docs/024-cierre-j196 · La 0.19.0 en Production
 - Quién: Claude (sesión lateral de la enmienda de J-196) publicó con `herramientas_neon/publicar_0190.sh` y comprobó Production.
