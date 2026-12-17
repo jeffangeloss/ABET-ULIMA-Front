@@ -58,7 +58,10 @@ describe("El estado de fin de la entrega 1", () => {
       rutas: { "GET /api/cargas/501/indicadores": respuestaJson(200, indicadoresDe(501, ["1.1", "2.1"])) },
     });
     expect(await screen.findByRole("link", { name: "Descargar el R-17 del SO 1" })).toHaveAttribute("href", "/api/cargas/501/r17.xlsx?so=1");
-    expect(screen.getByRole("link", { name: "Descargar el R-17 del SO 2" })).toHaveAttribute("href", "/api/cargas/501/r17.xlsx?so=2");
+    // FR-284. La segunda descarga suma «también», así que los dos botones no empiecen con las mismas cuatro palabras.
+    expect(screen.getByRole("link", { name: "Descargar también el R-17 del SO 2" })).toHaveAttribute("href", "/api/cargas/501/r17.xlsx?so=2");
+    const inicios = enlacesDeDescarga().map((a) => (a.textContent ?? "").split(" ").slice(0, 4).join(" "));
+    expect(new Set(inicios).size).toBe(2);
     expect(screen.queryByRole("link", { name: "Descargar el R-17 de la sección 901" })).toBeNull();
   });
 

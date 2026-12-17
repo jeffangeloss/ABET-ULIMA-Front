@@ -216,13 +216,17 @@ function EstadoDeFin({ usuario, declarados, llegada }: { usuario: Usuario; decla
           }
           const sos = llegada.sos.get(seccion.carga_id!) ?? [];
           if (sos.length >= 2) {
-            return sos.map((so) => (
-              <div key={`${seccion.seccion_id}-${so}`}>
-                <EnlaceR17 className={botonSecundarioLegible} cargaId={seccion.carga_id} so={so} rol={usuario.rol}>
-                  {`Descargar el R-17 del SO ${so}`}
-                </EnlaceR17>
-              </div>
-            ));
+            // FR-284. La descarga por SO también suma «también» después de la primera, para que dos botones no empiecen igual.
+            return sos.map((so) => {
+              const textoDelSo = descargaConTambien(`Descargar el R-17 del SO ${so}`, descargas++ > 0);
+              return (
+                <div key={`${seccion.seccion_id}-${so}`}>
+                  <EnlaceR17 className={botonSecundarioLegible} cargaId={seccion.carga_id} so={so} rol={usuario.rol}>
+                    {textoDelSo}
+                  </EnlaceR17>
+                </div>
+              );
+            });
           }
           const texto = descargaConTambien(`Descargar el R-17 de la sección ${nombreDeLaSeccion(seccion, llegada.repetidos)}`, descargas++ > 0);
           return (
