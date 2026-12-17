@@ -1,3 +1,5 @@
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 
 export type Respuesta = { status: number; cuerpo?: unknown; tipo?: string; texto?: string };
@@ -99,4 +101,15 @@ export function fetchCon(respuesta: () => Response) {
     }),
   );
   return pedidos;
+}
+
+/**
+ * Spec 025 (T648, FR-291). La llegada del profesor y de la coordinación que dicta es P13 «Mi siguiente paso». Las pruebas que tratan
+ * de P2 esperan primero esa llegada y abren su lista desde el menú, como lo hace la persona, y devuelven el título de P2 (el rótulo es
+ * «Mis secciones» salvo para la coordinación, que lo tiene por alcance).
+ */
+export async function abrirMisSecciones(rotulo = "Mis secciones") {
+  await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" });
+  await userEvent.click(within(screen.getByRole("navigation", { name: "Menú principal" })).getByRole("button", { name: new RegExp(`^${rotulo}`) }));
+  return screen.findByRole("heading", { level: 1, name: rotulo });
 }

@@ -12,7 +12,7 @@ import {
   ROTULO_RESUMEN, esperaDeLogros, rotuloDeAvance, rotuloDeLogros, rotuloDeSecciones, sinSecciones, tituloDeLogros,
 } from "../../src/servicios/rotulos";
 import { leerTokensDeColor, razonDeContraste } from "../../src/servicios/contraste";
-import { json, simularApi } from "../ayudas";
+import { abrirMisSecciones, json, simularApi } from "../ayudas";
 import indexCss from "../../src/index.css?raw";
 import indexHtml from "../../index.html?raw";
 import logoSvg from "../../public/logo-ulima.svg?raw";
@@ -212,6 +212,7 @@ describe("US-121 · Botones, campos y mensajes con la identidad de la universida
     for (const clases of ['"border-b border-linea last:border-b-0"', '"border-t border-linea pt-4"']) expect(barra.test(clases), clases).toBe(false);
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("Los campos conservan la etiqueta, el orden y el error de hoy", async () => {
     const pdf = new File(["contenido inventado"], "export_701.pdf", { type: "application/pdf" });
     const detail = "Solo se admiten exports de Blackboard en formato .xlsx, .csv o .xls.";
@@ -224,6 +225,7 @@ describe("US-121 · Botones, campos y mensajes con la identidad de la universida
     });
     const u = userEvent.setup({ applyAccept: false });
     render(<App />);
+    await abrirMisSecciones();
     await u.click(await screen.findByRole("button", { name: "Subir export" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Subir export" })).toBeInTheDocument();
     const periodo = screen.getByLabelText("Periodo");
@@ -320,6 +322,7 @@ function faltasDelIcono(texto: string): string[] {
 
 describe("US-120 · Encabezado con el logo oficial de la universidad", () => {
   // Enmienda del 2026-12-10 (US-288). Ingreso ya no lleva el encabezado común, y su logo lo prueba tests/spec014/tarjeta_de_ingreso.test.tsx.
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); el caso de P2 la abre desde el menú antes de mirar el encabezado.
   it.each([
     { pantalla: "P2", sesion: "una sesión de docente701 con rol PROFESOR" },
     { pantalla: "P8", sesion: "una sesión de coordinador.quimica con rol COORDINADOR" },
@@ -342,6 +345,7 @@ describe("US-120 · Encabezado con el logo oficial de la universidad", () => {
     }
     render(<App />);
     const titulo = { P2: "Mis secciones", P8: "Resumen del curso" }[pantalla]!;
+    if (pantalla === "P2") await abrirMisSecciones();
     await screen.findByRole("heading", { level: 1, name: titulo });
     const encabezado = within(screen.getByRole("banner"));
     const logo = encabezado.getByRole("img", { name: "Universidad de Lima" });
@@ -403,6 +407,7 @@ describe("US-120 · Encabezado con el logo oficial de la universidad", () => {
 });
 
 describe("US-123 · Cada pantalla toma la identidad sin cambiar textos ni uso", () => {
+  // Cambio del 2026-12-17 (spec 025, T648/FR-288 y FR-301): la prueba abre P2 desde el menú, y el menú del profesor suma «Mi siguiente paso» primero sin quitar ninguna entrada.
   it("Los rótulos y los textos fijados no cambian con la identidad de la universidad", async () => {
     expect(rotuloDeSecciones(usuarioProfesor)).toBe("Mis secciones");
     expect(rotuloDeSecciones(usuarioCoordinacionCarrera)).toBe("Secciones de la carrera");
@@ -425,9 +430,15 @@ describe("US-123 · Cada pantalla toma la identidad sin cambiar textos ni uso", 
       "GET /api/cargas?periodo=2026-1": json(200, []),
     });
     render(<App />);
-    expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toHaveTextContent(/^Mis secciones$/);
+    expect(await abrirMisSecciones()).toHaveTextContent(/^Mis secciones$/);
     const menu = within(screen.getByRole("navigation", { name: "Menú principal" }));
-    expect(menu.getAllByRole("button").map((b) => b.textContent)).toEqual(["Mis secciones", "Cargas", "Ver mis logros por SO"]);
+    // El menú suma «Mi siguiente paso» primero (FR-288) y su rótulo visible va en un span con aria-hidden junto al nombre para el lector.
+    expect(menu.getAllByRole("button").map((b) => b.querySelector("[data-rotulo]")?.textContent ?? b.textContent)).toEqual([
+      "Mi siguiente paso",
+      "Mis secciones",
+      "Cargas",
+      "Ver mis logros por SO",
+    ]);
     expect(within(screen.getByRole("banner")).getByText("ABET ULIMA")).toHaveTextContent(/^ABET ULIMA$/);
     expect(screen.getByRole("button", { name: "Salir" })).toHaveTextContent(/^Salir$/);
     expect(document.body.innerHTML).not.toMatch(/MIS SECCIONES/);

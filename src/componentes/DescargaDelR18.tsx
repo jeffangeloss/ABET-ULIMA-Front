@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { descargarR18DelCurso, ErrorApi } from "../servicios/api";
 import { guardarArchivo } from "../servicios/archivo";
 import { Mensaje } from "./Mensaje";
-import { botonSecundario } from "./estilos";
+import { botonSecundario, botonSecundarioLegible } from "./estilos";
 
 const MSG_NO_RESPONDE = "El servicio no respondió. Intente de nuevo.";
 
@@ -18,7 +18,18 @@ const PREPARANDO_R18 = "Preparando el R-18…";
  * debajo del botón y lo deja habilitado. P12 la monta con una `key` por periodo y curso, así que otro periodo empieza sin el error
  * del anterior. Al terminar, el foco vuelve al botón solo si quedó en el `body` por haberlo deshabilitado.
  */
-export function DescargaDelR18({ periodo, asignatura, disponible }: { periodo: string; asignatura: string; disponible: boolean }) {
+export function DescargaDelR18({
+  periodo,
+  asignatura,
+  disponible,
+  enAviso = false,
+}: {
+  periodo: string;
+  asignatura: string;
+  disponible: boolean;
+  /** Spec 025, FR-296. Dentro del aviso tras declarar, el botón va sin el filete de arriba y con 16 px. */
+  enAviso?: boolean;
+}) {
   const [armando, setArmando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const boton = useRef<HTMLButtonElement>(null);
@@ -53,8 +64,8 @@ export function DescargaDelR18({ periodo, asignatura, disponible }: { periodo: s
         {armando ? PREPARANDO_R18 : ""}
       </p>
       {disponible && (
-        <div className="mt-8 border-t border-linea pt-6">
-          <button ref={boton} type="button" className={botonSecundario} disabled={armando} onClick={() => void descargar()}>
+        <div className={enAviso ? "" : "mt-8 border-t border-linea pt-6"}>
+          <button ref={boton} type="button" className={enAviso ? botonSecundarioLegible : botonSecundario} disabled={armando} onClick={() => void descargar()}>
             {armando ? PREPARANDO_R18 : BOTON_R18}
           </button>
           {error !== null && <Mensaje tipo="error">{error}</Mensaje>}

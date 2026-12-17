@@ -65,7 +65,7 @@ Si no tiene contraseña o la olvidó, la pantalla dice «Si recibió un enlace p
 
 ### 3.2 Subir el export
 
-1. El sistema abre «Mis secciones», con una tarjeta por sección. Se pulsa «Subir export» en la tarjeta de la sección.
+1. El sistema abre «Mi siguiente paso», con la tarea que toca ahora. Se pulsa «Ver todas mis secciones», que abre «Mis secciones», con una tarjeta por sección, y se pulsa «Subir export» en la tarjeta de la sección.
 2. Se revisa el export con el recuadro «Antes de subir» y las reglas de la sección 1.
 3. Se pulsa «Elegir archivo» y se elige el export completo del Centro de calificaciones en `.csv`, con el nombre que le da Blackboard. En `.xlsx`, la sección que declara la hoja tiene prioridad sobre la del nombre del archivo. Como Excel limita el nombre de la hoja a 31 caracteres, el corte puede dejar un número de sección incompleto y provocar un rechazo.
 4. Se pulsa «Subir» y se espera a que el sistema termine.

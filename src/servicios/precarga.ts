@@ -73,6 +73,34 @@ function vaciar(): void {
 
 alInvalidar(vaciar);
 
+/**
+ * Spec 025, FR-290. Sube con cada olvidarLoPendiente(), para que una ruta 4 que salió antes del primer guardado con cambios tampoco
+ * se guarde.
+ */
+let olvidosDeLaRuta4 = 0;
+const oyentesDeLoPendiente = new Set<() => void>();
+
+/** Registra quien vuelve a contar lo pendiente cuando la ruta 4 se olvida sin subir la época. Devuelve la función que lo quita. */
+export function alOlvidarLoPendiente(oyente: () => void): () => void {
+  oyentesDeLoPendiente.add(oyente);
+  return () => {
+    oyentesDeLoPendiente.delete(oyente);
+  };
+}
+
+/**
+ * Spec 025, FR-290. El primer guardado del borrador que deja una carga o un curso con cambios sin declarar cambia lo que dice la ruta
+ * 4 (`cambios_sin_declarar`) y la 29, pero no sube la época, que vaciaría también lo demás. Olvida solo la ruta 4 recordada y avisa,
+ * para que el conteo del menú las pida de nuevo.
+ */
+export function olvidarLoPendiente(): void {
+  olvidosDeLaRuta4 += 1;
+  for (const mapa of [enCurso, guardadas]) {
+    for (const k of [...mapa.keys()]) if (k.startsWith("secciones|")) mapa.delete(k);
+  }
+  oyentesDeLoPendiente.forEach((o) => o());
+}
+
 /** Vacía los dos mapas y descarta también las lecturas que salieron antes. */
 function olvidarLoRecordado(): void {
   vaciados += 1;
@@ -137,6 +165,7 @@ function lanzar(r: Recurso, periodo: string | undefined, silenciosa: boolean, co
   const k = clave(r, periodo);
   const epoca = epocaDeLosDatos();
   const vaciado = vaciados;
+  const olvido = olvidosDeLaRuta4;
   // Sin periodo se pide el vigente: si ya se conoce, la 12 y la 17 deben traerlo.
   const esperado = periodo ?? vigente;
   const quitar = () => {
@@ -146,7 +175,8 @@ function lanzar(r: Recurso, periodo: string | undefined, silenciosa: boolean, co
     (valor) => {
       quitar();
       // El sello: una respuesta que salió antes de una escritura, de un 401, de otro ingreso o de un vaciado no se recuerda.
-      if (epocaDeLosDatos() === epoca && vaciados === vaciado && cuadra(r, esperado, valor)) {
+      const olvidada = r === "secciones" && olvidosDeLaRuta4 !== olvido;
+      if (epocaDeLosDatos() === epoca && vaciados === vaciado && !olvidada && cuadra(r, esperado, valor)) {
         guardadas.set(k, { epoca, valor, consumida: entrada.consumida, llegada: Date.now() });
       }
       return valor;
@@ -234,6 +264,7 @@ export async function precargar(recursos: readonly Recurso[], periodo: string | 
 /** La pantalla del fragmento con que se abre la aplicación, en un mapa cerrado. Otro fragmento, la raíz incluida, no precarga nada. */
 export function recursosDelFragmento(hash: string): Recurso[] {
   switch (hash) {
+    case "#/siguiente":
     case "#/secciones":
     case "#/cargas":
       return ["secciones", "cargas"];
@@ -246,11 +277,15 @@ export function recursosDelFragmento(hash: string): Recurso[] {
   }
 }
 
-/** J-46 de la spec 007. Destino compartido por la navegación y la precarga. */
-export function pantallaInicial(u: Usuario): "avance" | "secciones" {
-  return u.rol === "COORDINADOR" && u.dicta_en_periodo_vigente !== true ? "avance" : "secciones";
+/**
+ * J-46 de la spec 007, enmendada por J-201 de la spec 025 (FR-291). Destino compartido por la navegación y la precarga: P13 «Mi
+ * siguiente paso» para PROFESOR y para COORDINADOR que dicta en el periodo vigente, y P7 para COORDINADOR que no dicta.
+ */
+export function pantallaInicial(u: Usuario): "avance" | "siguiente" {
+  return u.rol === "COORDINADOR" && u.dicta_en_periodo_vigente !== true ? "avance" : "siguiente";
 }
 
+/** FR-291. P13 lee la ruta 4 y la 8, las mismas que P2 (AD-435). */
 export function recursosDeLlegada(u: Usuario): Recurso[] {
   return pantallaInicial(u) === "avance" ? ["avance"] : ["secciones", "cargas"];
 }

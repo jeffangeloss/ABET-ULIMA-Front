@@ -6,7 +6,7 @@ import { StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { App } from "../../src/App";
 import { leer } from "../../src/servicios/precarga";
-import { json, ponerCookieCompanera, quitarCookieCompanera, simularApi, type Respuesta } from "../ayudas";
+import { abrirMisSecciones, json, ponerCookieCompanera, quitarCookieCompanera, type Respuesta, simularApi } from "../ayudas";
 import { avanceAmbiental, cargaRechazada410, constanciaConError, resultados410, seccionPublicada, usuarioProfesor } from "../respuestas";
 import { indicadores410, mejoraVacia, textos410 } from "../respuestas_mejora";
 import {
@@ -133,6 +133,7 @@ describe("US-190 · Al abrir la aplicación o al ingresar, los datos de la prime
     expect(claves(llamadas)).toEqual([SESION, PERIODOS, ...rutas]);
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-291): la llegada del profesor es P13 «Mi siguiente paso».
   it("El profesor con #/avance llega a P2 sin mensaje del 403", async () => {
     window.history.replaceState(null, "", "#/avance");
     const NO_ES_SUYA = "Esta página es de la Coordinación.";
@@ -143,10 +144,12 @@ describe("US-190 · Al abrir la aplicación o al ingresar, los datos de la prime
       "GET /api/secciones?periodo=2026-2": json(200, [seccionPublicada]),
       "GET /api/cargas?periodo=2026-2": json(200, []),
       "GET /api/resultados?periodo=2026-2": json(200, resultados410),
+      // P13 lee las rutas 13 y 14 de la carga pendiente (FR-290).
+      "GET /api/cargas/7/indicadores": json(200, indicadores410),
+      "GET /api/cargas/7/mejora": json(200, mejoraVacia),
     });
     render(<App />);
-    expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
-    expect(await screen.findByText(P2_410)).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeInTheDocument();
     await unTurno();
     expect(screen.queryByText(NO_ES_SUYA)).toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
@@ -173,6 +176,7 @@ describe("US-190 · Al abrir la aplicación o al ingresar, los datos de la prime
     expect(screen.queryByRole("group", { name: "Camino de la sección" })).toBeNull();
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-291 y FR-277): la llegada del profesor es P13 «Mi siguiente paso», que espera con la Espera y lee la ruta 4 del periodo vigente.
   it("Con la cookie vencida, nada precargado queda en la memoria", async () => {
     window.history.replaceState(null, "", "#/secciones");
     let secciones = 0;
@@ -188,6 +192,9 @@ describe("US-190 · Al abrir la aplicación o al ingresar, los datos de la prime
       [PERIODOS]: () => (++periodos === 1 ? json(401, VENCIDA) : json(200, UN_PERIODO)),
       [SECCIONES]: () => (++secciones === 1 ? json(401, VENCIDA) : despues.ruta()),
       [CARGAS]: () => (++cargas === 1 ? json(401, VENCIDA) : json(200, [])),
+      // P13 lee las rutas 4 y 8 del periodo vigente (FR-277), y la ruta 4 sigue sin responder.
+      "GET /api/secciones?periodo=2026-2": despues.ruta,
+      "GET /api/cargas?periodo=2026-2": json(200, []),
       "POST /api/sesion": ingresoQuePoneLaCookie(usuarioProfesor),
     });
     render(<App />);
@@ -201,8 +208,9 @@ describe("US-190 · Al abrir la aplicación o al ingresar, los datos de la prime
     quitarCookieCompanera();
     const de410 = vigilarTexto(P2_410);
     await ingresar(usuarioProfesor.correo);
-    expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveAttribute("data-componente", "esqueleto");
+    expect(await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeInTheDocument();
+    // P13 espera con la Espera de siempre y no con el esqueleto de P2.
+    expect(screen.getByRole("status")).toHaveAttribute("data-componente", "espera");
     expect(screen.queryByRole("listitem")).toBeNull();
     expect(de410.visto).toBe(false);
     de410.parar();
@@ -271,6 +279,7 @@ describe("US-190 · Al abrir la aplicación o al ingresar, los datos de la prime
     expect(pedidasDe(llamadas, CARGAS)).toBe(1);
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("El profesor que ingresa pide la 4 y la 8 junto con la ruta 18", async () => {
     quitarCookieCompanera();
     const periodos = tardia();
@@ -293,7 +302,7 @@ describe("US-190 · Al abrir la aplicación o al ingresar, los datos de la prime
     secciones.soltar(json(200, [seccionPublicada]));
     cargas.soltar(json(200, []));
     await act(async () => periodos.soltar(json(200, UN_PERIODO)));
-    expect(await screen.findByText(P2_410)).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeInTheDocument();
     await unTurno();
     expect(contar(llamadas, PERIODOS)).toBe(1);
     expect(contar(llamadas, "GET /api/secciones?periodo=2026-2")).toBe(0);
@@ -331,6 +340,7 @@ describe("US-190 · Al abrir la aplicación o al ingresar, los datos de la prime
     expect(contar(llamadas, "GET /api/avance?periodo=2026-2")).toBe(0);
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("La cuenta que se activa pide su llegada junto con la ruta 18", async () => {
     quitarCookieCompanera();
     window.history.replaceState(null, "", "#/activar/T1");
@@ -359,11 +369,12 @@ describe("US-190 · Al abrir la aplicación o al ingresar, los datos de la prime
     secciones.soltar(json(200, [seccionPublicada]));
     cargas.soltar(json(200, []));
     await act(async () => periodos.soltar(json(200, UN_PERIODO)));
-    expect(await screen.findByText(P2_410)).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeInTheDocument();
     expect(contar(llamadas, "GET /api/secciones?periodo=2026-2")).toBe(0);
     expect(within(screen.getByRole("banner")).getByText(usuarioProfesor.correo)).toBeInTheDocument();
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-290): el conteo del menú «Mi siguiente paso» vuelve a leer la ruta 4 tras el ingreso, y la prueba abre P2 desde el menú.
   it("El mismo profesor que recupera P4 no precarga nada", async () => {
     window.history.replaceState(null, "", "#/");
     let veces = 0;
@@ -381,6 +392,7 @@ describe("US-190 · Al abrir la aplicación o al ingresar, los datos de la prime
         ++veces === 1 ? json(401, VENCIDA) : json(200, { version: 1, actualizado_en: "2026-12-10T15:10:00-05:00" }),
     });
     render(<App />);
+    await abrirMisSecciones();
     const fila = within(await screen.findByRole("listitem"));
     await unTurno();
     fireEvent.click(fila.getByRole("button", { name: "Ver resultado" }));
@@ -399,7 +411,8 @@ describe("US-190 · Al abrir la aplicación o al ingresar, los datos de la prime
     // temporizador de la precarga del menú haya podido correr.
     await unTurno();
     await unTurno();
-    // Ninguna ruta de la memoria salió tras el ingreso: ni la llegada ni el menú.
-    expect(deLaMemoria(llamadas)).toEqual(antes);
+    // Ninguna ruta de la memoria salió tras el ingreso: ni la llegada ni el menú. La excepción es la ruta 4 del conteo de «Mi siguiente paso»,
+    // que el menú calcula otra vez con la época nueva del ingreso (spec 025, FR-290).
+    expect(deLaMemoria(llamadas)).toEqual([...antes, "GET /api/secciones?periodo=2026-2"]);
   });
 });

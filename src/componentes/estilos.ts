@@ -15,6 +15,20 @@ export const botonSecundario =
   `text-sm font-bold text-tinta hover:bg-papel ${foco} ` +
   "disabled:cursor-not-allowed disabled:border-linea disabled:text-tinta-suave";
 
+/**
+ * Spec 025. Las mismas acciones en 16 px y con 44 px de alto, para P13 y lo nuevo de P2, P3, P4 y P12 (MASTER.md, «Mi siguiente paso»).
+ * Las pantallas que no cambia la spec 025 siguen con `boton` y `botonSecundario`.
+ */
+export const botonLegible =
+  "inline-flex min-h-11 items-center justify-center rounded bg-institucional px-4 py-2 text-base font-bold " +
+  `text-sobre-institucional hover:bg-institucional-hondo ${foco} ` +
+  "disabled:cursor-not-allowed disabled:bg-pendiente-fondo disabled:text-tinta-suave";
+
+export const botonSecundarioLegible =
+  "inline-flex min-h-11 items-center justify-center rounded border border-tinta bg-superficie px-4 py-2 " +
+  `text-base font-bold text-tinta hover:bg-papel ${foco} ` +
+  "disabled:cursor-not-allowed disabled:border-linea disabled:text-tinta-suave";
+
 export const campo =
   "mt-1 block w-full rounded-sm border border-borde-campo bg-superficie px-3 py-2 text-sm text-tinta " +
   "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foco";

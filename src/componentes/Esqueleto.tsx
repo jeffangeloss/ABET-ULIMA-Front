@@ -78,10 +78,15 @@ function Reserva({ texto, children }: { texto: ReactNode; children: ReactNode })
  */
 const TITULO_DE_MUESTRA = "5643 Química General, sección 701, 2026-1";
 
-/** El camino y lo que falta de una sección publicada en src/pantallas/MisSecciones.tsx, con «Hecho» y «Ahora». */
+/**
+ * Spec 025, FR-293. El Camino de 4 pasos y lo que falta de una sección publicada en src/pantallas/MisSecciones.tsx, en el paso 2,
+ * con las clases de src/componentes/CaminoDePasos.tsx.
+ */
 const PASOS_DE_MUESTRA = [
-  { texto: "1. Subir el export de Blackboard", marca: "Hecho", actual: false },
-  { texto: "2. Revisar el resultado y descargar el R-17", marca: "Ahora", actual: true },
+  { texto: "1. Subir el export", marca: "Hecho", actual: false },
+  { texto: "2. Escribir el análisis", marca: "Ahora", actual: true },
+  { texto: "3. Declarar el R-17", marca: "Pendiente", actual: false },
+  { texto: "4. Descargar el R-17", marca: "Pendiente", actual: false },
 ] as const;
 const FALTA_DE_MUESTRA = "Revise el resultado de la carga para completar lo que falte y descargar el R-17.";
 
@@ -94,8 +99,8 @@ function Paso({ texto, marca, actual, children }: { texto: string; marca: string
     <Reserva
       texto={
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pl-8">
-          <Texto texto={texto} clase={actual ? "font-semibold" : ""} />
-          <Texto texto={marca} clase="rounded-full px-2 py-0.5 text-xs font-semibold" />
+          <Texto texto={texto} clase={actual ? "text-base font-semibold" : "text-base"} />
+          <Texto texto={marca} clase="rounded-full px-2 py-0.5 text-base font-semibold" />
         </div>
       }
     >
@@ -105,7 +110,7 @@ function Paso({ texto, marca, actual, children }: { texto: string; marca: string
 }
 
 /**
- * P2. La tarjeta de una sección, con el camino de dos pasos y lo que falta para el profesor, y simple para la coordinación. El
+ * P2. La tarjeta de una sección, con el Camino de 4 pasos (spec 025) y lo que falta para el profesor, y simple para la coordinación. El
  * título, cada paso y lo que falta toman su alto de su propio texto (`Reserva`), y el PI del plan y el estado son una línea cada
  * uno, como en la tarjeta medida desde 360 px. Medido en e2e/precarga.spec.ts a 375, 400, 480, 560, 639 y 1100 px y en cada
  * ancho de 360 a 640 px.
@@ -121,17 +126,14 @@ function TarjetaDeSeccion({ conCamino }: { conCamino: boolean }) {
       <Linea alto="h-5" ancho="w-1/2" />
       {conCamino && (
         <div data-reserva="camino" className="mt-4 border-t border-linea pt-4">
-          <div className="pb-4">
-            <Paso {...PASOS_DE_MUESTRA[0]}>
-              <Linea alto="h-6" ancho="w-1/2" />
-              <Linea alto="h-6" ancho="w-1/3" />
-            </Paso>
-          </div>
-          <Paso {...PASOS_DE_MUESTRA[1]}>
-            <Linea alto="h-6" ancho="w-3/4" />
-            <Linea alto="h-6" ancho="w-1/2" />
-            <Linea alto="h-6" ancho="w-16" />
-          </Paso>
+          {PASOS_DE_MUESTRA.map((paso, i) => (
+            <div key={paso.texto} className={i === PASOS_DE_MUESTRA.length - 1 ? "" : "pb-4"}>
+              <Paso {...paso}>
+                <Linea alto="h-6" ancho="w-1/2" />
+                <Linea alto="h-6" ancho="w-1/3" />
+              </Paso>
+            </div>
+          ))}
         </div>
       )}
       {conCamino && (

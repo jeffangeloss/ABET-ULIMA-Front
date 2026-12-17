@@ -1,13 +1,26 @@
-import { useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { AnalisisDelCursoPorIndicador } from "../componentes/AnalisisDelCursoPorIndicador";
+import { CaminoDePasos, LineaDelPaso } from "../componentes/CaminoDePasos";
+import { botonSecundarioLegible } from "../componentes/estilos";
 import { DescargaDelR18 } from "../componentes/DescargaDelR18";
 import { Espera } from "../componentes/Espera";
 import { Mensaje } from "../componentes/Mensaje";
 import { Titulo } from "../componentes/Titulo";
 import { ErrorApi } from "../servicios/api";
 import { horaDeLima } from "../servicios/formato";
+import { faltaUnaSeccionPropia } from "../servicios/pendientes";
 import { obtenerR18, type BloqueoR18, type DeclaracionR18, type R18DelCurso } from "../servicios/r18";
-import { conteoR17, MOTIVO } from "./Avance";
+import {
+  avisoTrasDeclararR18,
+  conteoR17,
+  IR_A_MI_SIGUIENTE_PASO,
+  lineaDelPaso,
+  marcasDelCamino,
+  pasoDelCurso,
+  VOLVER_A_DESCARGAR,
+  type NumeroDePaso,
+} from "../servicios/siguiente_paso";
+import { MOTIVO } from "./Avance";
 
 const MSG_NO_RESPONDE = "El servicio no respondió. Intente de nuevo.";
 
@@ -53,9 +66,15 @@ export function AnalisisDelCurso({
   sesion,
   alCambiarPendiente,
   descartaAlSalir,
+  hayOtroPendiente,
+  alIrAMiSiguientePaso,
 }: {
   periodo: string | undefined;
   asignatura: string;
+  /** Spec 025, FR-296. Responde si la cuenta tiene otro pendiente además de este curso, para el aviso tras declarar. */
+  hayOtroPendiente?: (asignatura: string) => Promise<boolean>;
+  /** Spec 025, FR-296. Vuelve a P13 desde el aviso tras declarar. */
+  alIrAMiSiguientePaso?: () => void;
   /** AD-22. Los tres los da App, igual que a P4: el 401 con texto sin guardar deja P12 oculta bajo el ingreso y el guardado se reintenta. */
   sesion?: number;
   alCambiarPendiente?: (pendiente: boolean) => void;
@@ -80,14 +99,54 @@ export function AnalisisDelCurso({
   const sinPeriodo = periodo === undefined;
   const curso = estado?.tipo === "listo" ? estado.curso : null;
 
+  // Spec 025, FR-297. El paso del R-18: el de la ruta 29 al llegar, y el que dice el análisis mientras se escribe. El paso 1 lleva
+  // «Ahora» solo si una de las secciones que faltan es de la cuenta y el curso no tiene bloqueo.
+  const [pasoDelAnalisis, setPasoDelAnalisis] = useState<{ clave: string; paso: 2 | 3 | 4 } | null>(null);
+  const alCambiarPaso = useCallback((paso: 2 | 3 | 4) => setPasoDelAnalisis({ clave, paso }), [clave]);
+  const [propia, setPropia] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<{ clave: string; otro: boolean | null } | null>(null);
+  const paso: NumeroDePaso | null =
+    curso === null ? null : sinBloqueo(curso) && pasoDelAnalisis?.clave === clave ? pasoDelAnalisis.paso : pasoDelCurso(curso).paso;
+  const faltantes = curso === null ? "" : curso.secciones.filter((s) => !s.listo).map((s) => s.numero).join(",");
+  const esperaASuSeccion = curso !== null && periodo !== undefined && paso === 1 && curso.puede_editar && curso.bloqueo === null;
+  useEffect(() => {
+    if (!esperaASuSeccion || periodo === undefined) return;
+    let vigente = true;
+    faltaUnaSeccionPropia(periodo, asignatura, faltantes.split(","))
+      .then((suya) => vigente && suya && setPropia(clave))
+      .catch(() => undefined);
+    return () => {
+      vigente = false;
+    };
+  }, [esperaASuSeccion, periodo, asignatura, faltantes, clave]);
+  const conAhora = curso !== null && curso.puede_editar && (paso !== 1 || (esperaASuSeccion && propia === clave));
+  const conAviso = aviso?.clave === clave && paso === 4;
+
   /** La declaración nueva reemplaza a la anterior y el análisis queda al día, sin pedir otra vez la ruta 29. */
   function alDeclarar(declaracion: DeclaracionR18) {
     setEstado((e) => (e?.clave === clave && e.tipo === "listo" ? { ...e, curso: { ...e.curso, declaracion, desactualizada: false } } : e));
+    // Spec 025, FR-296. El aviso tras declarar, con la vuelta a P13 si queda otro pendiente.
+    setAviso({ clave, otro: hayOtroPendiente ? null : false });
+    hayOtroPendiente?.(asignatura).then(
+      (otro) => setAviso((a) => (a?.clave === clave ? { ...a, otro } : a)),
+      () => setAviso((a) => (a?.clave === clave ? { ...a, otro: false } : a)),
+    );
   }
+
+  // La región de la descarga existe desde el primer dibujo de P12. Tras declarar va dentro del aviso, junto al botón.
+  const descarga = !sinPeriodo && (
+    <DescargaDelR18 key={clave} periodo={periodo} asignatura={asignatura} disponible={curso !== null && descargable(curso)} enAviso={conAviso} />
+  );
 
   return (
     <>
       <Titulo>R-18 del curso</Titulo>
+      {curso !== null && paso !== null && (
+        <>
+          <LineaDelPaso texto={lineaDelPaso("R18", asignatura, paso)} />
+          <CaminoDePasos tipo="R18" marcas={marcasDelCamino(paso, conAhora)} />
+        </>
+      )}
       {sinPeriodo && <Mensaje tipo="error">{MSG_NO_RESPONDE}</Mensaje>}
       {!sinPeriodo && estado === null && <Espera>Cargando el R-18 del curso</Espera>}
       {estado?.tipo === "error" && <Mensaje tipo="error">{estado.detalle}</Mensaje>}
@@ -103,12 +162,29 @@ export function AnalisisDelCurso({
               sesion={sesion}
               alCambiarPendiente={alCambiarPendiente}
               descartaAlSalir={descartaAlSalir}
+              alCambiarPaso={alCambiarPaso}
+              aviso={
+                conAviso && (
+                  <Mensaje tipo="confirmacion">
+                    <p className="text-base">{avisoTrasDeclararR18(asignatura)}</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      {descarga}
+                      {aviso.otro === true && alIrAMiSiguientePaso && (
+                        <button type="button" className={botonSecundarioLegible} onClick={alIrAMiSiguientePaso}>
+                          {IR_A_MI_SIGUIENTE_PASO}
+                        </button>
+                      )}
+                    </div>
+                    {aviso.otro === false && <p className="mt-2 text-base">{VOLVER_A_DESCARGAR}</p>}
+                  </Mensaje>
+                )
+              }
             />
           )}
         </>
       )}
       {/* La región de la descarga existe desde el primer dibujo de P12, también durante la espera y con un error de la ruta 29. */}
-      {!sinPeriodo && <DescargaDelR18 key={clave} periodo={periodo} asignatura={asignatura} disponible={curso !== null && descargable(curso)} />}
+      {!conAviso && descarga}
     </>
   );
 }

@@ -10,8 +10,11 @@ export const PERIODO = "2026-2";
 export const ENTRADA_R18 = "Ver el R-18 del curso";
 export const BOTON_R18 = "Descargar el R-18";
 export const ESPERA = 30_000;
-/** Las pantallas a las que llega cada cuenta: «Mis secciones» las de un profesor y P7 o P2 las de la coordinación. */
-export const LLEGADA_COORDINACION = /^(Avance del registro( del curso)?|Secciones (de la carrera|del curso))$/;
+/**
+ * Las pantallas a las que llega la coordinación, P7 o P2. Cambio del 2026-12-17 (spec 025, FR-291): la coordinación que dicta en el
+ * periodo vigente llega a P13 «Mi siguiente paso», así que también vale ese título.
+ */
+export const LLEGADA_COORDINACION = /^(Avance del registro( del curso)?|Secciones (de la carrera|del curso)|Mi siguiente paso)$/;
 
 /** «dd/mm/yyyy» del día de hoy en hora de Lima, el que escribe P12 en «Declarado el» y el libro en D14. */
 export function hoyEnLima(): string {

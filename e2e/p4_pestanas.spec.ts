@@ -10,7 +10,8 @@ test.use({ baseURL: `http://localhost:${process.env.PUERTO_VISUAL ?? 5199}` });
 async function abrir(page: Page, width = 375, p4: "ambiental" | "industrial" = "ambiental") {
   await page.setViewportSize({ width, height: 900 });
   const api = await simularApi(page, "docente701", { p4 });
-  await page.goto("/");
+  // Cambio del 2026-12-17 (spec 025, T702/FR-301): el profesor llega a P13; estas pruebas parten de P2 y la abren por su fragmento.
+  await page.goto("/#/secciones");
   await page.getByRole("button", { name: "Ver resultado", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Resultado de la carga" })).toBeVisible();
   return api;
@@ -68,7 +69,8 @@ for (const width of [375, 1100]) {
     await page.setViewportSize({ width, height: 900 });
     const clave = `GET /api/cargas/${constancia412.carga_id}/indicadores`;
     const api = await simularApi(page, "docente701", { p4: "ambiental", retener: [clave] });
-    await page.goto("/");
+    // Cambio del 2026-12-17 (spec 025, T702/FR-301): el profesor llega a P13; estas pruebas parten de P2 y la abren por su fragmento.
+    await page.goto("/#/secciones");
     await page.getByRole("button", { name: "Ver resultado", exact: true }).click();
     const esqueleto = page.locator('[data-componente="esqueleto-meta"]');
     await expect(esqueleto).toBeVisible();

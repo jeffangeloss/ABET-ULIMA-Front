@@ -36,6 +36,7 @@ describe("Revisión 017 · una casilla marcada sin foco se guarda al dejar P4", 
 });
 
 describe("Revisión 017 · «Falta clasificar…» vive en una región de estado", () => {
+  // Cambio del 2026-12-17 (spec 025, T648/FR-295): «Guardar declaración» ya no queda sin descripción cuando no falta nada, porque apunta con aria-describedby a la línea «Al declarar, el R-17 queda listo para descargar. Si después cambia un texto, declare de nuevo.».
   it("La región role=status existe vacía desde el primer dibujo, y su texto cambia al desmarcar", async () => {
     const u = userEvent.setup();
     // Desde el 2026-12-11 la región dice también el texto que falta escribir, así que la causa y la acción vienen escritas en el borrador.
@@ -54,7 +55,7 @@ describe("Revisión 017 · «Falta clasificar…» vive en una región de estado
     }
     expect(within(region).getByRole("status")).toBe(estado);
     expect(estado).toBeEmptyDOMElement();
-    expect(boton).not.toHaveAttribute("aria-describedby");
+    expect(boton).toHaveAccessibleDescription("Al declarar, el R-17 queda listo para descargar. Si después cambia un texto, declare de nuevo.");
     // Al desmarcar una, el texto vuelve a la misma región.
     await u.click(within(region).getByRole("tab", { name: /^5\.2 / }));
     await u.click(casilla(grupo(bloque(region, "5.2"), "acción", "5.2"), "Metodología"));

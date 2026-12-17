@@ -11,7 +11,7 @@ import { Cargas } from "../../src/pantallas/Cargas";
 import { MisLogros } from "../../src/pantallas/MisLogros";
 import { MisSecciones } from "../../src/pantallas/MisSecciones";
 import { fijarVigente, leer, obtener, olvidarPrecarga, precargar } from "../../src/servicios/precarga";
-import { json, simularApi, type Respuesta } from "../ayudas";
+import { abrirMisSecciones, json, type Respuesta, simularApi } from "../ayudas";
 import { avanceAmbiental, cargaRechazada410, resultados410, seccionPublicada, usuarioProfesor } from "../respuestas";
 import {
   contar,
@@ -269,6 +269,7 @@ describe("US-192 · Una pantalla ya vista aparece al instante y se actualiza en 
     expect(document.querySelector(ESQUELETO)).toBeNull();
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("Un 401 en la actualización lleva a P1 y vacía la memoria", async () => {
     window.history.replaceState(null, "", "#/secciones");
     let sinPeriodo = 0;
@@ -295,7 +296,7 @@ describe("US-192 · Una pantalla ya vista aparece al instante y se actualiza en 
     expect(leer("secciones", undefined)).toBeUndefined();
     const de410 = vigilarTexto(P2_410);
     await ingresar(docente411.correo);
-    expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
+    expect(await abrirMisSecciones()).toBeInTheDocument();
     await unTurno();
     expect(screen.getByRole("status")).toHaveAttribute("data-componente", "esqueleto");
     expect(de410.visto).toBe(false);

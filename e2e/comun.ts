@@ -52,10 +52,12 @@ export async function capturar(page: Page, nombre: string) {
 }
 
 /**
- * P1. Ingresa con la contraseña del archivo de claves y espera la pantalla de llegada, P2 «Mis secciones» por omisión.
+ * P1. Ingresa con la contraseña del archivo de claves y espera la pantalla de llegada, P13 «Mi siguiente paso» por omisión.
  * Spec 008 (T053). La coordinación del curso llega a P7 o, sin la etapa B, a P2 «Secciones del curso».
+ * Cambio del 2026-12-17 (spec 025, T702/FR-301): la llegada por omisión pasa de P2 «Mis secciones» a P13 «Mi siguiente paso»
+ * (FR-291); quien necesite P2 la abre después con `irAMisSecciones`, y la coordinación que no dicta sigue pasando su llegada.
  */
-export async function ingresar(page: Page, correo: string, llegada: string | RegExp = "Mis secciones") {
+export async function ingresar(page: Page, correo: string, llegada: string | RegExp = "Mi siguiente paso") {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Ingreso" })).toBeVisible();
   if (correo.startsWith("docente410")) await capturar(page, "P1_ingreso.png");
@@ -66,12 +68,23 @@ export async function ingresar(page: Page, correo: string, llegada: string | Reg
 }
 
 /**
+ * Spec 025 (T702). Abre P2 «Mis secciones» desde el menú, para los humos que parten de la lista de secciones del profesor
+ * y ya no la encuentran al llegar, porque la llegada es P13 «Mi siguiente paso».
+ */
+export async function irAMisSecciones(page: Page) {
+  await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Mis secciones", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Mis secciones" })).toBeVisible();
+}
+
+/**
  * Spec 023 (T464). Entra con una cuenta inventada de profesor y abre P3, «Subir export», desde la tarjeta de su sección
  * en P2. Solo acepta cuentas de example.invalid, porque los humos que la usan escriben una carga.
  */
 export async function abrirSubirExport(page: Page, correo: string, seccion: string, periodo: string) {
   expect(correo.toLowerCase().endsWith("@example.invalid"), "La cuenta debe ser de example.invalid").toBe(true);
   await ingresar(page, correo);
+  // Cambio del 2026-12-17 (spec 025, T702/FR-301): la llegada es P13, así que la tarjeta de la sección se busca en P2.
+  await irAMisSecciones(page);
   const tarjeta = page.getByRole("main").getByRole("listitem").filter({ hasText: `sección ${seccion}, ${periodo}` });
   await expect(tarjeta).toHaveCount(1);
   await tarjeta.getByRole("button", { name: "Subir export" }).click();
@@ -282,7 +295,9 @@ export async function clasificarTodo(analisis: Locator) {
  */
 export async function declararSiHaceFalta(page: Page) {
   const analisis = page.getByRole("region", { name: "Análisis por indicador" });
-  const enlace = page.getByRole("link", { name: "Descargar R-17" });
+  // Cambio del 2026-12-17. Desde la spec 024 (US-319) una carga de dos SO o más ofrece «Descargar el R-17 del SO N» por SO, y este
+  // humo ya fallaba en develop con la carga de los SO 4 y 5 de p4_pestanas.spec.ts. Basta el primer enlace del R-17.
+  const enlace = page.getByRole("link", { name: /^Descargar (el )?R-17/ }).first();
   const boton = page.getByRole("button", { name: "Descargar R-17" });
   await expect(enlace.or(boton)).toBeVisible();
   if (await enlace.isVisible()) return;
@@ -396,8 +411,11 @@ export async function activarEnPantalla(page: Page, contrasena: string) {
   await page.getByRole("button", { name: "Activar cuenta" }).click();
 }
 
-/** P1. Ingresa con una contraseña dada, sin leerla del archivo de claves, y espera la pantalla de llegada. */
-export async function ingresarConClave(page: Page, correo: string, contrasena: string, llegada: string | RegExp = "Mis secciones") {
+/**
+ * P1. Ingresa con una contraseña dada, sin leerla del archivo de claves, y espera la pantalla de llegada.
+ * Cambio del 2026-12-17 (spec 025, T702/FR-301): la llegada por omisión es P13 «Mi siguiente paso» (FR-291).
+ */
+export async function ingresarConClave(page: Page, correo: string, contrasena: string, llegada: string | RegExp = "Mi siguiente paso") {
   await page.getByLabel("Correo").fill(correo);
   await page.getByLabel("Contraseña", { exact: true }).fill(contrasena);
   await page.getByRole("button", { name: "Ingresar" }).click();

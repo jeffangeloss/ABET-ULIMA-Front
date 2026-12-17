@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { App } from "../../src/App";
 import { Avance } from "../../src/pantallas/Avance";
-import { json, respuestaAnotada, simularApi } from "../ayudas";
+import { abrirMisSecciones, json, respuestaAnotada, simularApi } from "../ayudas";
 import { avanceAmbiental, seccionPublicada, usuarioCoordinador, usuarioProfesor } from "../respuestas";
 
 // Escenarios @delegado_a_vitest de US-65 en specs/007-experiencia-por-cuenta/aceptacion/avance_del_registro.feature del
@@ -100,13 +100,14 @@ describe("US-65 · La coordinación entra a P7 y ve cuántas secciones faltan", 
     await waitFor(() => expect(filas()).toHaveLength(5));
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-291): el profesor y la coordinación que dicta llegan a P13 «Mi siguiente paso» y la coordinación que dicta abre P2 desde el menú; la que no dicta sigue en P7.
   it.each([
-    { usuario: { ...usuarioProfesor, dicta_en_periodo_vigente: true }, rol: "PROFESOR", pagina: "Mis secciones" },
+    { usuario: { ...usuarioProfesor, dicta_en_periodo_vigente: true }, rol: "PROFESOR", pagina: "Mi siguiente paso" },
     { usuario: { ...usuarioCoordinador, dicta_en_periodo_vigente: false }, rol: "COORDINADOR", pagina: "Avance del registro" },
     { usuario: { ...usuarioCoordinador, correo: "coord.curso@example.invalid", dicta_en_periodo_vigente: true },
-      rol: "COORDINADOR de curso que dicta", pagina: "Secciones de la carrera" },
+      rol: "COORDINADOR de curso que dicta", pagina: "Mi siguiente paso" },
     { usuario: { ...usuarioCoordinador, correo: "coord.carrera.y.curso@example.invalid", dicta_en_periodo_vigente: true },
-      rol: "COORDINADOR de carrera y curso que dicta", pagina: "Secciones de la carrera" },
+      rol: "COORDINADOR de carrera y curso que dicta", pagina: "Mi siguiente paso" },
   ])("Cada cuenta entra a su página ($rol)", async ({ usuario, pagina }) => {
     const avance = respuestaAnotada(json(200, avanceAmbiental));
     const { llamadas } = simularApi({
@@ -131,6 +132,8 @@ describe("US-65 · La coordinación entra a P7 y ve cuántas secciones faltan", 
       expect(botones).not.toContain("Avance del registro");
       expect(pedidas).not.toContain("GET /api/avance");
     } else if (usuario.dicta_en_periodo_vigente) {
+      await u.click(menu.getByRole("button", { name: "Secciones de la carrera" }));
+      expect(await screen.findByRole("heading", { level: 1, name: "Secciones de la carrera" })).toBeInTheDocument();
       expect(await screen.findByRole("button", { name: "Subir export" })).toBeEnabled();
       expect(botones.some((boton) => boton?.startsWith("Avance del registro"))).toBe(true);
       expect(window.location.hash).toBe("#/secciones");
@@ -158,10 +161,12 @@ describe("US-65 · La coordinación entra a P7 y ve cuántas secciones faltan", 
       // Enmienda del 2026-12-10 (revisión de la spec 019). La guarda de verdad: ninguna ruta de P2, P5 ni P6 sale antes de que
       // responda la ruta 17.
       await waitFor(() => expect(avance.antes()).not.toBeNull());
-      expect(avance.antes()!.filter((c) => /^GET \/api\/(secciones|cargas|resultados)(\?|$)/.test(c))).toEqual([]);
+      // La llegada es P13, que lee las rutas 4 y 8, y la ruta 17 va después con la precarga del menú, sin la ruta 28.
+      expect(avance.antes()!.filter((c) => /^GET \/api\/resultados(\?|$)/.test(c))).toEqual([]);
     }
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-291): la coordinación que dicta llega a P13 «Mi siguiente paso» y la prueba abre P2 con el alcance de la sesión desde el menú.
   it("Una sesión vigente de coordinación docente abre P2 con el alcance de la sesión", async () => {
     simularApi({
       "GET /api/sesion": json(200, {
@@ -175,7 +180,7 @@ describe("US-65 · La coordinación entra a P7 y ve cuántas secciones faltan", 
       "GET /api/cargas?periodo=2026-2": json(200, []),
     });
     render(<App />);
-    expect(await screen.findByRole("heading", { level: 1, name: "Secciones del curso" })).toBeInTheDocument();
+    expect(await abrirMisSecciones("Secciones del curso")).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "Subir export" })).toBeEnabled();
     expect(window.location.hash).toBe("#/secciones");
   });

@@ -5,7 +5,7 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { App } from "../../src/App";
-import { json, simularApi, type Respuesta } from "../ayudas";
+import { abrirMisSecciones, json, type Respuesta, simularApi } from "../ayudas";
 import { cargasDe410, constanciaConError, constanciaSinColumna, constanciaVigenteQueReemplaza, seccionPublicada, seccionSinCarga, usuarioCoordinador, usuarioProfesor } from "../respuestas";
 
 const BACK_ANTERIOR = json(404, { detail: "Not Found" });
@@ -26,9 +26,10 @@ function sesion(rutas: Record<string, Respuesta> = {}) {
 }
 
 /** Los antecedentes. App abierta con sesión en P2, con el fragmento #/secciones. */
+// Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
 async function enP2() {
   render(<App />);
-  await screen.findByRole("heading", { level: 1, name: "Mis secciones" });
+  await abrirMisSecciones();
   expect(window.location.hash).toBe("#/secciones");
 }
 
@@ -212,25 +213,26 @@ describe("US-52 · El botón atrás vuelve a la pantalla anterior", () => {
     expect(screen.queryByText(/sección 410/)).toBeNull();
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-291): la pantalla de llegada del profesor es P13 «Mi siguiente paso», con el fragmento #/siguiente.
   it("un fragmento desconocido, una entrada de otro ingreso y P3 recargada llevan a la pantalla de llegada", async () => {
     sesion();
     window.history.replaceState(null, "", "#/secciones/1/subir");
     render(<App />);
     // P3 necesita la sección, que esta sesión todavía no abrió.
-    expect(await titulo("Mis secciones")).toBeInTheDocument();
-    expect(window.location.hash).toBe("#/secciones");
+    expect(await titulo("Mi siguiente paso")).toBeInTheDocument();
+    expect(window.location.hash).toBe("#/siguiente");
     await act(async () => {
       window.location.hash = "#/no-existe";
       await new Promise((r) => setTimeout(r, 30));
     });
-    await waitFor(() => expect(window.location.hash).toBe("#/secciones"));
+    await waitFor(() => expect(window.location.hash).toBe("#/siguiente"));
     await act(async () => {
       window.history.pushState({ ruta: "#/cargas", ingreso: "otro-ingreso" }, "", "#/cargas");
       window.dispatchEvent(new PopStateEvent("popstate", { state: window.history.state }));
       await new Promise((r) => setTimeout(r, 30));
     });
-    expect(await titulo("Mis secciones")).toBeInTheDocument();
-    expect(window.location.hash).toBe("#/secciones");
+    expect(await titulo("Mi siguiente paso")).toBeInTheDocument();
+    expect(window.location.hash).toBe("#/siguiente");
   });
 
   it("recargar en P4 conserva la pantalla por el fragmento", async () => {
