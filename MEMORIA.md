@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-17
-- **Rama de trabajo**: `docs/025-cierre-entrega1`, desde `develop` 891d496
+- **Rama de trabajo**: `docs/025-j207-j208`, desde `develop` e50bc6b
 - **Versión publicada**: 0.20.0, con el Release `v0.20.0` en `main` (e8cdb95, PR #167 fusionado a las 09:27) y en Production desde el 2026-12-17 09:28, después del Back 0.20.0 (b1ff244, 09:27), comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Mi siguiente paso"`. Antes, la 0.19.0 (2908d0d, PR #163) desde el 2026-12-15 23:58
-- **Último cambio**: la 0.20.0 en Production y la espera de una prueba de la spec 005 (entrada del 2026-12-17 09:28). Antes: la revisión de opencode del código de la 025 y la descarga por SO del estado de fin (entrada del 2026-12-17 09:00)
+- **Último cambio**: la prueba de la spec 005 que veía el enlace del R-17 fuera del documento (entrada del 2026-12-17 15:48). Antes: J-207 y J-208 cerradas por Jefferson y el comentario del humo de P3 (entrada del 2026-12-17 15:26). Antes: la 0.20.0 en Production y la espera de una prueba de la spec 005 (entrada del 2026-12-17 09:28). Antes: la revisión de opencode del código de la 025 y la descarga por SO del estado de fin (entrada del 2026-12-17 09:00)
 - **En curso**: la entrega 2 de la spec 025 del Back (T720 a T759): el registro de descargas, la llegada de la coordinación que no dicta, de la carrera y del Director, y la versión 0.21.0
-- **Siguiente paso**: la entrega 2 de la spec 025, con el contrato §24 al día antes que el Back (T724), el paso 4 que pasa a «Hecho» al descargar, el campo del Back para una carga SUPERA_PLANTILLA declarada y la regla de FR-284 con tres descargas o más. J-207 y J-208 esperan a Jefferson. D-120 de la spec 024 sigue esperando a Claudia León
+- **Siguiente paso**: la entrega 2 de la spec 025, con el contrato §24 al día antes que el Back (T724), el paso 4 que pasa a «Hecho» al descargar, el campo del Back para una carga SUPERA_PLANTILLA declarada y la regla de FR-284 con tres descargas o más. J-207 y J-208 quedan cerradas. D-120 de la spec 024 sigue esperando a Claudia León
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Teams
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (0.20.0 en `main` y en Production desde el 2026-12-17 09:27, b1ff244, PR #183; el cierre de la entrega 1 con `audit.md` en `docs/025-cierre-entrega1`).
 
@@ -36,6 +36,28 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-17 15:48 (Lima) · docs/025-j207-j208 · La prueba de la spec 005 que veía el enlace del R-17 fuera del documento
+
+- Quién: Claude Code (Opus), sin subagentes.
+- Qué cambió: `tests/spec005/declaracion.test.tsx:375`, la prueba «una carga con todos sus PI sin calificaciones guarda el arreglo vacío antes de declarar», busca y comprueba el enlace «Descargar R-17» dentro de un mismo `waitFor` de 5 s, en vez de `findByRole` seguido de `toBeInTheDocument`.
+- Por qué: la corrida `pull_request` de la CI del PR #169 falló en esa línea con «could not be found in the document». `findByRole` encontró el enlace y la pantalla lo redibujó antes de la comprobación. El PR #169 solo cambiaba un comentario, así que la falla es de la prueba y no del código. Es la misma línea de la entrada del 2026-12-17 09:28, que solo había subido la espera.
+- Lo que debe hacer, cómo se probó: `npx vitest run tests/spec005/declaracion.test.tsx` ocho veces seguidas, 30 passed en las ocho. `npx vitest run tests/spec005` da 64 passed y `npx tsc --noEmit -p tsconfig.json` sin errores.
+- Lo que no debe hacer, cómo se probó: con el nombre cambiado a «Descargar R-18», como si el enlace no apareciera, la prueba falla a los 5029 ms (1 failed, 29 passed) y se restauró.
+- Correcciones: la de esta entrada.
+- Cómo se reporta: el mismo PR #169.
+- Pendiente y siguiente paso: la entrega 2 de la spec 025.
+
+### 2026-12-17 15:26 (Lima) · docs/025-j207-j208 · J-207 y J-208 cerradas por Jefferson
+
+- Quién: Claude Code (Opus) a pedido de Jefferson, sin subagentes.
+- Qué cambió: el comentario de `e2e/humo_025.spec.ts` sobre P3 a 375 px deja de decir que J-208 está pendiente. El humo sigue igual, con la posición del control anotada y la línea del paso exigida a la vista.
+- Por qué: Jefferson confirma en el chat J-207 y J-208 («Confirmo»). El Back cierra las dos en la spec 025 y enmienda el último paso del escenario del celular en el PR hermano `docs/025-j207-j208`.
+- Lo que debe hacer, cómo se probó: solo cambia un comentario. `npx tsc --noEmit -p tsconfig.json` sin errores, resultado en el PR.
+- Lo que no debe hacer, cómo se probó: ninguna prueba ni título de `test()` cambia, así que el cotejo de la matriz del Back sigue igual.
+- Correcciones: ninguna.
+- Cómo se reporta: PR a `develop` junto con el del Back.
+- Pendiente y siguiente paso: la entrega 2 de la spec 025.
 
 ### 2026-12-17 09:28 (Lima) · docs/025-cierre-entrega1 · La 0.20.0 en Production y la espera de una prueba de la spec 005
 - Quién: Claude (sesión lateral de la V7) publicó la 0.20.0 con `herramientas_neon/publicar_0200.sh main` y escribió este cambio.
