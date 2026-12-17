@@ -45,10 +45,10 @@ En local, `scripts/api_local.sh --sin-https` del Back define `ABET_COOKIE_SIN_SE
 
 | # | Método | Ruta | Sesión | Éxito | Qué hace | Historia | Reglas | Corte |
 |---|---|---|---|---|---|---|---|---|
-| 1 | POST | `/api/sesion` | No | 200 | Valida correo y contraseña y fija la cookie `abet_sesion` y su compañera `abet_hay_sesion` | US-05 | BR-ACCESO-02 a BR-ACCESO-05 | 1 |
-| 2 | GET | `/api/sesion` | Sí | 200 | Devuelve el usuario actual (correo, rol y, desde la spec 008, `alcance`, sección 15.3) | US-05 y US-71 (spec 008) | BR-ACCESO-06 y BR-ACCESO-13 | 1 |
+| 1 | POST | `/api/sesion` | No | 200 | Valida correo y contraseña y fija la cookie `abet_sesion` y su compañera `abet_hay_sesion`; desde la spec 025 suma `coordina_en_periodo_vigente` (sección 24.3) | US-05 | BR-ACCESO-02 a BR-ACCESO-05 | 1 |
+| 2 | GET | `/api/sesion` | Sí | 200 | Devuelve el usuario actual (correo, rol y, desde la spec 008, `alcance`, sección 15.3; desde la spec 025, `coordina_en_periodo_vigente`, sección 24.3) | US-05 y US-71 (spec 008) | BR-ACCESO-06 y BR-ACCESO-13 | 1 |
 | 3 | DELETE | `/api/sesion` | Opcional (propuesta) | 204 | Cierra la sesión y vence las dos cookies | US-05 | BR-ACCESO-06 | 1 |
-| 4 | GET | `/api/secciones?periodo=2026-2` | Sí | 200 | Lista las secciones al alcance del usuario con el estado de su carga y, desde la spec 016, el campo aditivo `puede_subir` (sección 19.3) | US-06 | BR-PERIODO-01, BR-PERIODO-04 y BR-ACCESO-07 | 1 |
+| 4 | GET | `/api/secciones?periodo=2026-2` | Sí | 200 | Lista las secciones al alcance del usuario con el estado de su carga, desde la spec 016 el campo aditivo `puede_subir` (sección 19.3) y desde la spec 025 los campos aditivos `r17` y `cambios_sin_declarar` (sección 24.2) | US-06 y US-320 (spec 025) | BR-PERIODO-01, BR-PERIODO-04, BR-PERIODO-09 y BR-ACCESO-07 | 1 |
 | 5 | POST | `/api/secciones/{seccion_id}/cargas` | Sí | 201 o 200 | Sube el export (.xlsx, .csv o .xls), lo carga en una transacción y devuelve la constancia | US-07 a US-14, US-21, US-27 a US-32 y US-36 (spec 003) | BR-CARGA-01 a BR-CARGA-17, BR-CARGA-18 (corte 2), BR-PERIODO-02 y BR-ACCESO-08 | 1 |
 | 6 | GET | `/api/cargas/{carga_id}` | Sí | 200 | Devuelve la constancia de una carga, con `hoja` nula en un export de texto | US-16, US-19, US-34 (spec 003) | BR-R17-10 y BR-ACCESO-08 | 1 |
 | 7 | GET | `/api/cargas/{carga_id}/r17.xlsx` | Sí | 200 | Entrega el R-17 con la hoja «Constancia», solo de cargas en estado PUBLICADA y, desde la spec 005, solo con la declaración vigente (sección 13.6) | US-15, US-16 | BR-R17-01 a BR-R17-09 y BR-ACCESO-08 | 1 |
@@ -70,7 +70,7 @@ En local, `scripts/api_local.sh --sin-https` del Back define `ABET_COOKIE_SIN_SE
 | 24 | GET | `/api/resumen-carrera/competencias` | Sí | — | Retirada antes de publicarse el 2026-12-09, la ruta 28 la reemplaza (AD-245) | US-102 (spec 011, retirada) | BR-RESULTADOS-16 a BR-RESULTADOS-18 | spec 011, retirada |
 | 25 | GET | `/api/resumen-carrera/competencias/evolucion` | Sí | — | Retirada antes de publicarse el 2026-12-09, la ruta 28 la reemplaza (AD-245) | US-104 (spec 011, retirada) | BR-RESULTADOS-16 a BR-RESULTADOS-18 | spec 011, retirada |
 | 26 | POST | `/api/activacion/consulta` | No | 200 | Dice si un enlace de activación sirve y devuelve el correo de su cuenta, sin escribir nada, sección 21.2 (propuesta hasta su código) | US-158, US-161, US-162 y US-164 (spec 018) | BR-ACCESO-22 y BR-ACCESO-10 | spec 018 |
-| 27 | POST | `/api/activacion` | No | 200 | Fija la contraseña que la persona escribe, gasta el enlace y abre la sesión en una sola transacción, sección 21.3 (propuesta hasta su código) | US-159, US-161, US-163, US-164 y US-165 (spec 018) | BR-ACCESO-22 a BR-ACCESO-24 y BR-ACCESO-10 | spec 018 |
+| 27 | POST | `/api/activacion` | No | 200 | Fija la contraseña que la persona escribe, gasta el enlace y abre la sesión en una sola transacción, sección 21.3 (propuesta hasta su código); desde la spec 025 suma `coordina_en_periodo_vigente` (sección 24.3) | US-159, US-161, US-163, US-164 y US-165 (spec 018) | BR-ACCESO-22 a BR-ACCESO-24 y BR-ACCESO-10 | spec 018 |
 | 28 | GET | `/api/tablero` y `/api/tablero?carrera=AMB` | Sí | 200 | Devuelve a la coordinación las filas por PI de cada carga PUBLICADA de su alcance, con los profesores de cada sección, para P8, P9 y P10, sección 17 (propuesta) | US-187 a US-189 (spec 011) | BR-RESULTADOS-16 a BR-RESULTADOS-18 y BR-ACCESO-13 | spec 011 |
 | 29 | GET | `/api/r18?periodo=2026-2&asignatura=999001` | Sí | 200 | Devuelve a la coordinación del curso el estado del curso y de su análisis para P12, sección 22.2 (propuesta hasta su código) | US-260, US-261, US-266 y US-280 a US-285 (spec 022) | BR-R18-16, BR-R18-17, BR-R18-21 y BR-ACCESO-27 (propuestas) | spec 022 |
 | 30 | PUT | `/api/r18/borrador?periodo=2026-2&asignatura=999001` | Sí | 200 | Guarda el borrador del análisis del curso con una sola versión, sección 22.3 (propuesta hasta su código) | US-263 y US-283 (spec 022) | BR-R18-19 y BR-ACCESO-28 (propuestas) | spec 022 |
@@ -130,7 +130,7 @@ Desde el 2026-12-07 (ADR-004, enmienda del 2026-12-07), la API acompaña `abet_s
 
 #### `POST /api/sesion`: iniciar sesión con contraseña asignada (BR-ACCESO-02 a BR-ACCESO-05)
 
-La respuesta 200 incluye `dicta_en_periodo_vigente` según la sección 15.3.
+La respuesta 200 incluye `dicta_en_periodo_vigente` según la sección 15.3 y, desde la spec 025, `coordina_en_periodo_vigente` según la sección 24.3.
 
 Cuerpo `IngresoEntrada` (propuesta).
 
@@ -199,6 +199,8 @@ Reglas y por qué existen.
 Errores 401 y 422 con «El periodo no tiene la forma AAAA-C.» (propuesta), para un periodo con formato distinto de `AAAA-C`, con C de 0 a 2 como `ck_periodo_ciclo`.
 
 **Cambio del 2026-12-07 (spec 016, propuesta).** Cada elemento suma el booleano `puede_subir`, que dice si la cuenta puede subir un export en esa sección. Para un PROFESOR vale `true` en sus secciones, y para una cuenta COORDINADOR vale `true` solo donde dicta la sección y la sección está en su alcance. Un Back anterior no manda el campo y P2 decide con el rol, como antes. La sección 19.3 lo describe.
+
+**Cambio del 2026-12-17 (spec 025, propuesta).** Cada elemento suma `r17`, con la forma del campo de la ruta 17, y `cambios_sin_declarar`, que dice si la carga publicada tiene un borrador posterior a su declaración vigente. Los dos valen `null` donde la cuenta no sube, y la ruta lee en `REPEATABLE READ, READ ONLY`. La sección 24.2 los describe.
 
 ## 6. Cargas
 
@@ -995,6 +997,8 @@ Errores.
 
 Desde la enmienda de J-46 del 2026-12-14, GET y POST de `/api/sesion` incluyen el booleano `dicta_en_periodo_vigente`. Vale verdadero si la cuenta tiene alguna sección asignada donde puede subir según BR-ACCESO-17 en `PERIODO_VIGENTE`. P2 conserva su comprobación de `puede_subir` por sección.
 
+**Cambio del 2026-12-17 (spec 025, propuesta).** GET y POST de `/api/sesion` suman la lista `coordina_en_periodo_vigente`, descrita en la sección 24.3.
+
 ```jsonc
 // Respuesta 200 para la coordinación del curso, con datos inventados
 { "correo": "coordinador.quimica@example.invalid", "rol": "COORDINADOR",
@@ -1696,7 +1700,7 @@ Cuerpo JSON con dos campos.
 { "detail": "La contraseña debe tener entre 15 y 128 caracteres." }
 ```
 
-`dicta_en_periodo_vigente` es el mismo booleano que devuelven las rutas 1 y 2. Indica si la cuenta tiene asignación docente en alguna sección a su alcance del periodo vigente (J-46).
+`dicta_en_periodo_vigente` es el mismo booleano que devuelven las rutas 1 y 2. Indica si la cuenta tiene asignación docente en alguna sección a su alcance del periodo vigente (J-46). Desde la spec 025 la respuesta suma `coordina_en_periodo_vigente` (sección 24.3, propuesta).
 
 El orden de las comprobaciones es fijo (AD-224).
 
@@ -1973,3 +1977,80 @@ X-ABET-R18: SIN_DECLARAR
 ### 23.7 Lo que esta sección no cubre
 
 Los botones del R-18 por SO en P12, porque la coordinación recibe el R-18 de cada SO dentro del .zip; un análisis del R-18 por SO, porque el análisis sigue siendo uno por curso; la subida automática a Blackboard; y Learn 4001.7 del Blackboard oficial, que no tiene un entorno de prueba. Hasta que el Back publique la versión con `so`, las pruebas del Front usan la API simulada.
+
+## 24. Mi siguiente paso (spec 025)
+
+### 24.1 Resumen
+
+La spec 025 del Back suma la pantalla P13 «Mi siguiente paso» (`#/siguiente`), la llegada del profesor y de la coordinación que dicta, que dice qué toca hacer ahora y en qué paso del R-17 o del R-18 va cada documento. En su entrega 1 ninguna ruta nueva nace y ninguna tabla cambia. La ruta 4 suma dos campos aditivos por sección, `r17` y `cambios_sin_declarar`, para que P13, P2 y el conteo del menú sepan el paso de cada sección sin pedir la ruta 14 de todas (sección 24.2). Las rutas 1, 2 y 27 suman `coordina_en_periodo_vigente`, los cursos cuyo R-18 escribe la cuenta en el periodo vigente, y P13 pide la ruta 29 solo de esos cursos (sección 24.3).
+
+### 24.2 Los campos aditivos `r17` y `cambios_sin_declarar` de la ruta 4 (BR-PERIODO-09)
+
+```jsonc
+// Respuesta 200 para profesor.901@example.invalid en 2026-2, con datos inventados.
+// La 901 de 999001 tiene su R-17 declarado y un borrador guardado después; la 901 de 999002 no tiene carga publicada.
+[
+  { "seccion_id": 41, "asignatura": { "codigo": "999001", "nombre": "Curso de prueba R-18" },
+    "numero": "901", "periodo": "2026-2", "pi": ["1.1", "2.1"], "tiene_plan": true,
+    "estado": "PUBLICADA", "carga_id": 501, "filas_leidas": 20, "filas_aceptadas": 20, "puede_subir": true,
+    "r17": { "listo": true, "motivo": null, "provisional": false },
+    "cambios_sin_declarar": true },
+  { "seccion_id": 44, "asignatura": { "codigo": "999002", "nombre": "Curso de prueba de una sección" },
+    "numero": "901", "periodo": "2026-2", "pi": ["1.1", "2.1"], "tiene_plan": true,
+    "estado": "SIN_CARGA", "carga_id": null, "filas_leidas": null, "filas_aceptadas": null, "puede_subir": true,
+    "r17": { "listo": false, "motivo": "SIN_CARGA_PUBLICADA", "provisional": null },
+    "cambios_sin_declarar": false }
+]
+
+// La misma ruta para una cuenta de la coordinación de la carrera, que ve las secciones y no sube en ellas
+[
+  { "seccion_id": 41, "asignatura": { "codigo": "999001", "nombre": "Curso de prueba R-18" },
+    "numero": "901", "periodo": "2026-2", "pi": ["1.1", "2.1"], "tiene_plan": true,
+    "estado": "PUBLICADA", "carga_id": 501, "filas_leidas": 20, "filas_aceptadas": 20, "puede_subir": false,
+    "r17": null, "cambios_sin_declarar": null }
+]
+```
+
+Reglas y por qué existen.
+
+- Los dos campos llevan valor solo en las secciones con `puede_subir` verdadero y valen `null` en las demás. La ruta 17 responde 403 al profesor, así que la ruta 4 es la única que le dice su R-17, y `cambios_sin_declarar` en una sección ajena delataría un borrador que BR-MEJORA-05 oculta (AD-416).
+- `r17` tiene la forma y el valor del campo `r17` de la ruta 17 (sección 18.3), con `listo`, `motivo` y `provisional`, y sale de las mismas funciones, `avance.disponibilidades()` y `avance.cargas_provisionales()`. Así la ruta 4, la ruta 17 y la ruta 7 dicen lo mismo de cada sección. Una sección sin carga PUBLICADA trae `{"listo": false, "motivo": "SIN_CARGA_PUBLICADA", "provisional": null}`.
+- `cambios_sin_declarar` es verdadero cuando la carga PUBLICADA de la sección tiene una cabecera de borrador sin declaración o con una versión mayor que la de su declaración vigente. Es la regla de `borrador_pendiente` de la ruta 14 (sección 13.3), sobre la misma carga, calculada en una sola consulta para todas las secciones. Sin carga PUBLICADA vale falso.
+- La ruta lee en una transacción `REPEATABLE READ, READ ONLY`, como la 17, para que `estado`, `carga_id`, `r17` y `cambios_sin_declarar` salgan de la misma instantánea.
+- La ruta 4 sigue sin cifras, textos del análisis, nombres, correos ni códigos de estudiante. Los dos campos dicen solo estados.
+- Las demás claves, el orden de las secciones, los errores y la regla de visibilidad no cambian (BR-ACCESO-07).
+- El Front los trata como opcionales. Sin ellos, P13 y P2 piden la ruta 14 de cada sección publicada y deciden con `declaracion` y `borrador_pendiente`, como hace P4.
+
+### 24.3 El campo aditivo `coordina_en_periodo_vigente` de las rutas 1, 2 y 27 (BR-ACCESO-29)
+
+```jsonc
+// Respuesta 200 de POST /api/sesion para la coordinación del curso que también dicta, con datos inventados
+{ "correo": "coordinacion.curso@example.invalid", "rol": "COORDINADOR", "dicta_en_periodo_vigente": true,
+  "coordina_en_periodo_vigente": ["999001"] }
+
+// Respuesta 200 de GET /api/sesion para un profesor
+{ "correo": "profesor.901@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true,
+  "coordina_en_periodo_vigente": [],
+  "alcance": { "tipo": "SECCIONES", "carreras": [], "asignaturas": [] } }
+```
+
+Reglas y por qué existen.
+
+- La lista trae, ordenados y sin repetidos, los códigos de asignatura en los que la cuenta cumple la condición de escritura del curso (`_ESCRIBE_EL_CURSO`) con `PERIODO_VIGENTE`. Una cuenta PROFESOR, o COORDINADOR sin filas de asignatura en ese periodo, recibe una lista vacía, y una fila de carrera o de otro periodo no suma ningún curso.
+- `alcance.asignaturas` de la ruta 2 no sirve para esto, porque junta las filas de todos los periodos, y la respuesta de POST no trae `alcance` (AD-417).
+- La ruta 27 `POST /api/activacion` trae la misma lista, porque la llegada tras activar la cuenta también es P13.
+- Ninguna de las tres rutas escribe en la base para armarla, y sus errores no cambian.
+
+### 24.4 Cómo arma P13 los pasos (sin rutas nuevas)
+
+| Documento | Paso | De dónde sale |
+| --- | --- | --- |
+| R-17 de una sección | 1, subir el export | La ruta 4 con `estado` SIN_CARGA, y la ruta 8 para saber si la última carga se rechazó |
+| R-17 de una sección | 2, escribir el análisis, o 3, declarar el R-17 | La ruta 4 con `r17.motivo` DECLARACION_PENDIENTE o SUPERA_PLANTILLA, o con `cambios_sin_declarar` verdadero, y las rutas 13 y 14 de su carga con la regla de lo completo de P4 |
+| R-17 de una sección | 4, descargar el R-17 | La ruta 4 con `r17.listo` verdadero y `cambios_sin_declarar` falso. En la entrega 1 no es un pendiente, porque ninguna ruta guarda las descargas |
+| R-18 de un curso de `coordina_en_periodo_vigente` | 1 a 4 | La ruta 29 del curso en el periodo vigente (sección 22.2), con `listo`, `faltan`, `secciones[].motivo`, `borrador`, `declaracion`, `desactualizada` y `puede_editar`. Un 409 o un 403 deja el curso fuera de P13 |
+| Conteo del menú | Documentos en paso 1, 2 o 3 | La ruta 4 del periodo vigente de la memoria de la precarga y la ruta 29 de cada curso de `coordina_en_periodo_vigente`, sin las rutas 13 y 14. El primer guardado del borrador con cambios olvida la ruta 4 recordada |
+
+### 24.5 Lo que esta sección no cubre
+
+El registro de las descargas y el campo `descargado`, que llegan con la entrega 2 de la spec 025 y su migración; la llegada de la coordinación que no dicta, de la carrera y del Director, también de la entrega 2; y la lectura y la escritura de la coordinación en una sección que dicta fuera de su alcance, que queda para después (J-200, BR-ACCESO-17 no cambia). Hasta que el Back publique los campos, las pruebas del Front usan la API simulada.
