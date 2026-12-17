@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { App } from "../../src/App";
-import { json, simularApi, type Respuesta } from "../ayudas";
+import { abrirMisSecciones, json, type Respuesta, simularApi } from "../ayudas";
 import {
   avance5643,
   cargaRechazada701,
@@ -31,6 +31,7 @@ function contar(llamadas: { clave: string }[], clave: string): number {
 }
 
 describe("US-73 · Cada cuenta elige el periodo que trabaja", () => {
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("Sin secciones en el periodo vigente, P2 abre en el periodo más reciente con secciones", async () => {
     const { llamadas } = simularApi({
       "GET /api/sesion": json(200, usuarioDocente701),
@@ -39,6 +40,7 @@ describe("US-73 · Cada cuenta elige el periodo que trabaja", () => {
       "GET /api/cargas?periodo=2026-1": json(200, []),
     });
     render(<App />);
+    await abrirMisSecciones();
     const fila = (await screen.findAllByRole("listitem"))[0];
     expect(fila).toHaveTextContent("5643 Química General, sección 701, 2026-1");
     const cabecera = within(screen.getByRole("banner"));
@@ -48,6 +50,7 @@ describe("US-73 · Cada cuenta elige el periodo que trabaja", () => {
     expect(claves(llamadas)).not.toContain("GET /api/secciones");
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("Con dos periodos la cabecera ofrece el selector y abre en el vigente", async () => {
     const { llamadas } = simularApi({
       "GET /api/sesion": json(200, usuarioDocente701),
@@ -56,6 +59,7 @@ describe("US-73 · Cada cuenta elige el periodo que trabaja", () => {
       "GET /api/cargas?periodo=2026-2": json(200, []),
     });
     render(<App />);
+    await abrirMisSecciones();
     await screen.findAllByRole("listitem");
     const selector = within(screen.getByRole("banner")).getByRole("combobox", { name: "Periodo" });
     expect(selector).toHaveValue("2026-2");
@@ -64,6 +68,7 @@ describe("US-73 · Cada cuenta elige el periodo que trabaja", () => {
     expect(claves(llamadas)).not.toContain("GET /api/secciones");
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("Cambiar el periodo vuelve a pedir P2, P5 y P6 con el periodo elegido", async () => {
     let soltarLogros: (r: Respuesta) => void = () => undefined;
     const { llamadas } = simularApi({
@@ -77,6 +82,7 @@ describe("US-73 · Cada cuenta elige el periodo que trabaja", () => {
     });
     const u = userEvent.setup();
     render(<App />);
+    await abrirMisSecciones();
     await screen.findByText("450002 Principios de Ingeniería Sostenible, sección 410, 2026-2");
     const cabecera = within(screen.getByRole("banner"));
     await u.selectOptions(cabecera.getByRole("combobox", { name: "Periodo" }), "2026-1");
@@ -94,9 +100,11 @@ describe("US-73 · Cada cuenta elige el periodo que trabaja", () => {
     expect(claves(llamadas)).toContain("GET /api/resultados?periodo=2026-1");
     soltarLogros(json(200, resultadosQuimica));
     expect(await screen.findByText("No tiene secciones asignadas en este periodo.")).toBeInTheDocument();
-    expect(claves(llamadas).filter((c) => !c.includes("periodo=") && c !== "GET /api/sesion")).toEqual(["GET /api/periodos"]);
+    // P13 lee además las rutas 13 y 14 de la carga pendiente (FR-290), que no llevan periodo y aquí no se simulan.
+    expect(claves(llamadas).filter((c) => !c.includes("periodo=") && c !== "GET /api/sesion" && !/^GET \/api\/cargas\/\d+\/(indicadores|mejora)$/.test(c))).toEqual(["GET /api/periodos"]);
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("La marca de la última carga rechazada de P2 sale del periodo elegido", async () => {
     const { llamadas } = simularApi({
       "GET /api/sesion": json(200, usuarioDocente701),
@@ -105,6 +113,7 @@ describe("US-73 · Cada cuenta elige el periodo que trabaja", () => {
       "GET /api/cargas?periodo=2026-1": json(200, [cargaRechazada701]),
     });
     render(<App />);
+    await abrirMisSecciones();
     expect(
       await screen.findByText("La última carga se rechazó y no se publicó. Falta subir un export corregido."),
     ).toBeInTheDocument();
@@ -112,6 +121,7 @@ describe("US-73 · Cada cuenta elige el periodo que trabaja", () => {
     expect(claves(llamadas)).not.toContain("GET /api/cargas");
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("El periodo elegido se conserva en el recorrido y no se guarda en el navegador", async () => {
     const constancia701 = {
       ...constanciaLimpia,
@@ -130,6 +140,7 @@ describe("US-73 · Cada cuenta elige el periodo que trabaja", () => {
     });
     const u = userEvent.setup();
     render(<App />);
+    await abrirMisSecciones();
     await screen.findByText("450002 Principios de Ingeniería Sostenible, sección 410, 2026-2");
     await u.selectOptions(screen.getByRole("combobox", { name: "Periodo" }), "2026-1");
     const fila = (await screen.findByText("5643 Química General, sección 701, 2026-1")).closest("li") as HTMLElement;
@@ -148,6 +159,7 @@ describe("US-73 · Cada cuenta elige el periodo que trabaja", () => {
     expect(window.sessionStorage.length).toBe(0);
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("Si la ruta 18 falla, P2 usa el periodo vigente como hoy y no muestra error", async () => {
     // La ruta 18 responde 500 solo cuando la prueba la suelta, para comprobar que P2 la pide y espera su respuesta.
     let soltarPeriodos: (r: Respuesta) => void = () => undefined;
@@ -161,6 +173,7 @@ describe("US-73 · Cada cuenta elige el periodo que trabaja", () => {
     await waitFor(() => expect(claves(llamadas)).toContain("GET /api/periodos"));
     expect(claves(llamadas)).not.toContain("GET /api/secciones");
     soltarPeriodos(json(500, { detail: "Ocurrió un error interno. Intente de nuevo." }));
+    await abrirMisSecciones();
     expect(await screen.findByText("450002 Principios de Ingeniería Sostenible, sección 410, 2026-2")).toBeInTheDocument();
     expect(contar(llamadas, "GET /api/periodos")).toBe(1);
     expect(claves(llamadas).indexOf("GET /api/periodos")).toBeLessThan(claves(llamadas).indexOf("GET /api/secciones"));
@@ -171,6 +184,7 @@ describe("US-73 · Cada cuenta elige el periodo que trabaja", () => {
     expect(screen.queryByRole("combobox")).toBeNull();
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("En un periodo sin secciones, P2 remite al selector", async () => {
     simularApi({
       "GET /api/sesion": json(200, usuarioDocente701),
@@ -178,6 +192,7 @@ describe("US-73 · Cada cuenta elige el periodo que trabaja", () => {
       "GET /api/secciones?periodo=2026-2": json(200, []),
     });
     render(<App />);
+    await abrirMisSecciones();
     const vacia = await screen.findByText("No tiene secciones asignadas en este periodo.");
     const remite = screen.getByText("Si dictó una sección con medición ABET en otro periodo, elíjalo en la cabecera.");
     expect(vacia.nextElementSibling).toBe(remite);

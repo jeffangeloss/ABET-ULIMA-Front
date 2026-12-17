@@ -355,14 +355,21 @@ export async function activarCuenta(token: string, contrasena: string): Promise<
     { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, contrasena }) },
     { avisar: false },
   );
-  const cuerpo = await leer<{ correo?: unknown; rol?: unknown; dicta_en_periodo_vigente?: unknown }>(r);
+  const cuerpo = await leer<{ correo?: unknown; rol?: unknown; dicta_en_periodo_vigente?: unknown; coordina_en_periodo_vigente?: unknown }>(r);
   if (typeof cuerpo?.correo !== "string" || (cuerpo.rol !== "PROFESOR" && cuerpo.rol !== "COORDINADOR")) {
     throw new ErrorApi(r.status, MSG_NO_RESPONDE);
   }
   // Spec 019. La sesión nueva no lee nada de lo que recordaba la anterior.
   invalidar();
-  const { correo, rol, dicta_en_periodo_vigente } = cuerpo;
-  return { correo, rol, ...(typeof dicta_en_periodo_vigente === "boolean" && { dicta_en_periodo_vigente }) };
+  const { correo, rol, dicta_en_periodo_vigente, coordina_en_periodo_vigente } = cuerpo;
+  // Spec 025, FR-276. La lista de cursos viaja solo si es una lista de códigos, como la manda la ruta 27.
+  const cursos = Array.isArray(coordina_en_periodo_vigente) && coordina_en_periodo_vigente.every((c) => typeof c === "string");
+  return {
+    correo,
+    rol,
+    ...(typeof dicta_en_periodo_vigente === "boolean" && { dicta_en_periodo_vigente }),
+    ...(cursos && { coordina_en_periodo_vigente: coordina_en_periodo_vigente as string[] }),
+  };
 }
 
 export async function sesionActual(): Promise<Usuario> {

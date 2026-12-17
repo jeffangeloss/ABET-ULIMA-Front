@@ -1,7 +1,7 @@
 // Spec 019, US-195 (C-194), esqueleto_p2.feature. P2 espera con un esqueleto de sus tarjetas en lugar del recuadro «Cargando
 // secciones», con role="status", aria-busy y el texto de espera oculto para el lector de pantalla. P4, P8 y P11 siguen con Espera.
 // El alto reservado y el desborde a 375 y 1100 px los mide e2e/precarga.spec.ts. Solo datos inventados.
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { ActivarCuenta } from "../../src/pantallas/ActivarCuenta";
@@ -12,6 +12,7 @@ import { olvidarPrecarga } from "../../src/servicios/precarga";
 import indexCss from "../../src/index.css?raw";
 import { json, simularApi, type Respuesta } from "../ayudas";
 import { seccionPublicada, usuarioProfesor } from "../respuestas";
+import { indicadores410, mejoraVacia } from "../respuestas_mejora";
 import { cajasQueLaten, clasesDe, coloresFueraDelSistema, coordinacion, P2_410, tardia } from "./comun";
 
 const acciones = () => ({ alSubir: vi.fn(), alVerResultado: vi.fn() });
@@ -106,6 +107,7 @@ describe("US-195 · P2 espera con un esqueleto de sus tarjetas", () => {
   // mide, de eso se encarga e2e/precarga.spec.ts, así que aquí se comprueba que cada reserva copie el texto y la tipografía de
   // la pieza real, que es lo que decide dónde parte, y la CI lo ve aunque no corra Playwright. También se comprueba lo que el
   // humo no ve o la CI no corre: que las barras queden recortadas a su reserva y que bajo cada paso quede el espacio del real.
+  // Cambio del 2026-12-17 (spec 025, T648/FR-293): el camino de P2 es de 4 pasos y sale de las rutas 13 y 14, así que la tarjeta real las pide y el esqueleto reserva los cuatro pasos.
   it("Las reservas del profesor copian el texto y la tipografía de la tarjeta real, sin nodos de texto", async () => {
     const TIPOGRAFIA = /^(font-(titulo|sans|medium|semibold|bold)|text-(xs|sm|base|seccion|titulo)|rounded-full|p[xy]-[\d.]+)$/;
     const FLEXIBLE = /^(flex|flex-wrap|items-center|gap-[xy]-[\d.]+|pl-[\d.]+)$/;
@@ -132,9 +134,16 @@ describe("US-195 · P2 espera con un esqueleto de sus tarjetas", () => {
     olvidarPrecarga();
 
     // La tarjeta real de una sección publicada, con «Hecho» y «Ahora», que es la que copia el esqueleto.
-    simularApi({ "GET /api/secciones": json(200, [seccionPublicada]), "GET /api/cargas": json(200, []) });
+    simularApi({
+      "GET /api/secciones": json(200, [seccionPublicada]),
+      "GET /api/cargas": json(200, []),
+      // El camino de 4 pasos de una sección publicada sale de las rutas 13 y 14 de su carga (FR-293).
+      "GET /api/cargas/7/indicadores": json(200, indicadores410),
+      "GET /api/cargas/7/mejora": json(200, mejoraVacia),
+    });
     render(<MisSecciones usuario={usuarioProfesor} {...acciones()} />);
     const real = (await screen.findByText(P2_410)).closest("li")!;
+    await within(real).findByRole("group", { name: "Camino de la sección" });
     const pasos = [...real.querySelectorAll("[data-paso]")];
     const piezas = [
       real.querySelector("h2")!,

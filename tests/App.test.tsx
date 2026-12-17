@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { App, haySesionMarcada } from "../src/App";
-import { json, ponerCookieCompanera, quitarCookieCompanera, simularApi, type Respuesta } from "./ayudas";
+import { abrirMisSecciones, json, ponerCookieCompanera, quitarCookieCompanera, simularApi, type Respuesta } from "./ayudas";
 import {
   avanceAmbiental,
   cargaRechazada410,
@@ -28,13 +28,14 @@ describe("App", () => {
     expect(await screen.findByRole("heading", { name: "Ingreso" })).toBeInTheDocument();
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("con sesión muestra P2 con el correo y el botón para salir", async () => {
     simularApi({
       "GET /api/sesion": json(200, usuarioProfesor),
       "GET /api/secciones": json(200, [seccionPublicada]),
     });
     render(<App />);
-    expect(await screen.findByRole("heading", { name: "Mis secciones" })).toBeInTheDocument();
+    expect(await abrirMisSecciones()).toBeInTheDocument();
     expect(screen.getByText("docente410@example.invalid")).toBeInTheDocument();
   });
 
@@ -48,6 +49,7 @@ describe("App", () => {
     expect(screen.getByRole("status")).toHaveTextContent("La sesión venció. Ingrese otra vez.");
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("cerrar sesión llama a DELETE y vuelve a P1", async () => {
     const { llamadas } = simularApi({
       "GET /api/sesion": json(200, usuarioProfesor),
@@ -55,7 +57,7 @@ describe("App", () => {
       "DELETE /api/sesion": json(204),
     });
     render(<App />);
-    await screen.findByRole("heading", { name: "Mis secciones" });
+    await abrirMisSecciones();
     await userEvent.click(screen.getByRole("button", { name: "Salir" }));
     expect(await screen.findByRole("heading", { name: "Ingreso" })).toBeInTheDocument();
     expect(llamadas.map((l) => l.clave)).toContain("DELETE /api/sesion");
@@ -79,6 +81,7 @@ describe("App", () => {
     expect(screen.getByRole("heading", { name: "Ingreso" })).toBeInTheDocument();
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("recorre P1, P2, P3 y P4 con el export del rechazo de la fila 3 sin guardar nada en el navegador", async () => {
     simularApi({
       "GET /api/sesion": json(401, { detail: "La sesión venció. Ingrese otra vez." }),
@@ -91,6 +94,7 @@ describe("App", () => {
     await u.type(await screen.findByLabelText("Correo institucional"), "docente410@example.invalid");
     await u.type(screen.getByLabelText("Contraseña"), "clave-de-prueba");
     await u.click(screen.getByRole("button", { name: "Ingresar" }));
+    await abrirMisSecciones();
     const fila = (await screen.findAllByRole("listitem"))[0];
     await u.click(within(fila).getByRole("button", { name: "Subir export" }));
     await u.upload(
@@ -111,6 +115,7 @@ describe("App", () => {
     expect(screen.queryByRole("button", { name: "Cargas" })).toBeNull();
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("con sesión la cabecera lleva de P2 a P5 y de vuelta", async () => {
     const { llamadas } = simularApi({
       "GET /api/sesion": json(200, usuarioProfesor),
@@ -119,7 +124,7 @@ describe("App", () => {
     });
     const u = userEvent.setup();
     render(<App />);
-    await screen.findByRole("heading", { level: 1, name: "Mis secciones" });
+    await abrirMisSecciones();
     const cabecera = screen.getByRole("banner");
     await u.click(within(cabecera).getByRole("button", { name: "Cargas" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Cargas" })).toBeInTheDocument();
@@ -129,6 +134,7 @@ describe("App", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("«Reemplazar carga» de P5 abre P3 en modo reemplazo y la primera subida manda reemplaza", async () => {
     const { llamadas } = simularApi({
       "GET /api/sesion": json(200, usuarioProfesor),
@@ -138,7 +144,7 @@ describe("App", () => {
     });
     const u = userEvent.setup();
     render(<App />);
-    await screen.findByRole("heading", { level: 1, name: "Mis secciones" });
+    await abrirMisSecciones();
     await u.click(screen.getByRole("button", { name: "Cargas" }));
     const li = (await screen.findByText("Carga 11")).closest("li") as HTMLElement;
     await u.click(within(li).getByRole("button", { name: "Reemplazar carga" }));
@@ -156,6 +162,7 @@ describe("App", () => {
     ]);
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("«Subir export» de P2 abre P3 sin modo reemplazo", async () => {
     simularApi({
       "GET /api/sesion": json(200, usuarioProfesor),
@@ -163,6 +170,7 @@ describe("App", () => {
     });
     const u = userEvent.setup();
     render(<App />);
+    await abrirMisSecciones();
     const fila = (await screen.findAllByRole("listitem"))[0];
     await u.click(within(fila).getByRole("button", { name: "Subir export" }));
     await screen.findByRole("heading", { level: 1, name: "Subir export" });
@@ -173,6 +181,7 @@ describe("App", () => {
     );
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("«Ver constancia» de P5 abre P4 con la carga reemplazada y su sucesora", async () => {
     simularApi({
       "GET /api/sesion": json(200, usuarioProfesor),
@@ -182,7 +191,7 @@ describe("App", () => {
     });
     const u = userEvent.setup();
     render(<App />);
-    await screen.findByRole("heading", { level: 1, name: "Mis secciones" });
+    await abrirMisSecciones();
     await u.click(screen.getByRole("button", { name: "Cargas" }));
     const li = (await screen.findByText("Carga 10")).closest("li") as HTMLElement;
     await u.click(within(li).getByRole("button", { name: "Ver resultado" }));
@@ -191,6 +200,7 @@ describe("App", () => {
 
   // Spec 004, la pantalla P6 y sus enlaces (escenarios @delegado_a_vitest de resultados.feature del Back).
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("la cabecera ofrece una sola vez «Ver mis logros por SO», que abre P6, y P6 vuelve a P2 con «Volver»", async () => {
     const { llamadas } = simularApi({
       "GET /api/sesion": json(200, usuarioProfesor),
@@ -199,6 +209,7 @@ describe("App", () => {
     });
     const u = userEvent.setup();
     render(<App />);
+    await abrirMisSecciones();
     const fila = (await screen.findAllByRole("listitem"))[0];
     expect(within(fila).getByRole("button", { name: "Subir export" })).toBeInTheDocument();
     expect(within(fila).getByRole("button", { name: "Ver resultado" })).toBeInTheDocument();
@@ -211,6 +222,7 @@ describe("App", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("P4 de una carga publicada ofrece también el enlace a P6", async () => {
     simularApi({
       "GET /api/sesion": json(200, usuarioProfesor),
@@ -222,6 +234,7 @@ describe("App", () => {
     });
     const u = userEvent.setup();
     render(<App />);
+    await abrirMisSecciones();
     const fila = (await screen.findAllByRole("listitem"))[0];
     // P2 sigue sin porcentajes (invariante 8 de ADR-008, con la enmienda de ADR-009).
     expect(screen.getByRole("main").textContent).not.toContain("%");
@@ -235,6 +248,7 @@ describe("App", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Mis logros por Student Outcome (SO)" })).toBeInTheDocument();
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("P4 de una carga que no está publicada no ofrece el enlace a P6", async () => {
     simularApi({
       "GET /api/sesion": json(200, usuarioProfesor),
@@ -244,6 +258,7 @@ describe("App", () => {
     });
     const u = userEvent.setup();
     render(<App />);
+    await abrirMisSecciones();
     const fila = (await screen.findAllByRole("listitem"))[0];
     expect(within(fila).getByRole("button", { name: "Subir export" })).toBeEnabled();
     await u.click(within(fila).getByRole("button", { name: "Ver por qué se rechazó" }));
@@ -252,6 +267,7 @@ describe("App", () => {
     expect(within(screen.getByRole("main")).queryByRole("button", { name: "Ver mis logros por SO" })).toBeNull();
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("un 401 en P6 vuelve a P1 con el aviso de sesión vencida", async () => {
     simularApi({
       "GET /api/sesion": json(200, usuarioProfesor),
@@ -260,7 +276,7 @@ describe("App", () => {
     });
     const u = userEvent.setup();
     render(<App />);
-    await screen.findByRole("heading", { level: 1, name: "Mis secciones" });
+    await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" });
     await u.click(screen.getByRole("button", { name: "Ver mis logros por SO" }));
     expect(await screen.findByRole("heading", { name: "Ingreso" })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("La sesión venció. Ingrese otra vez.");
@@ -290,10 +306,11 @@ describe("App", () => {
   // US-63, esquema «La cabecera nombra lo que ve cada cuenta» de rotulos_por_cuenta.feature. Cambio del 2026-11-23 (T046 de
   // la spec 008). Desde la etapa B el coordinador llega a P7 y su menú suma «Avance del registro» después de los tres
   // botones del esquema (desde el 2026-12-14, pedido de Jefferson: el menú sigue el orden de llenado) (US-65 de la spec 007) y, desde la spec 009, «Resumen del curso» (y, desde la 011, «Histórico por profesor» y, solo con alcance CARRERA, «Competencias por nivel»), así que la prueba abre P2 desde el menú antes de mirar su título.
+  // Cambio del 2026-12-17 (spec 025, T648/FR-288): el menú del profesor suma «Mi siguiente paso» primero y no quita ninguna entrada; el del coordinador que no dicta no cambia.
   it.each([
-    { usuario: usuarioProfesor, coordinacion: [], secciones: "Mis secciones", logros: "Ver mis logros por SO", otro: "Secciones de la carrera" },
-    { usuario: usuarioCoordinador, coordinacion: ["Avance del registro", "Resumen del curso", "Histórico por profesor", "Competencias por nivel"], secciones: "Secciones de la carrera", logros: "Ver los logros por SO de la carrera", otro: "Mis secciones" },
-  ])("con el rol $usuario.rol la cabecera dice «$secciones», «Cargas» y «$logros», y P2 lleva el título de su botón", async ({ usuario, coordinacion, secciones, logros, otro }) => {
+    { usuario: usuarioProfesor, primera: ["Mi siguiente paso"], coordinacion: [], secciones: "Mis secciones", logros: "Ver mis logros por SO", otro: "Secciones de la carrera" },
+    { usuario: usuarioCoordinador, primera: [], coordinacion: ["Avance del registro", "Resumen del curso", "Histórico por profesor", "Competencias por nivel"], secciones: "Secciones de la carrera", logros: "Ver los logros por SO de la carrera", otro: "Mis secciones" },
+  ])("con el rol $usuario.rol la cabecera dice «$secciones», «Cargas» y «$logros», y P2 lleva el título de su botón", async ({ usuario, primera, coordinacion, secciones, logros, otro }) => {
     simularApi({
       "GET /api/sesion": json(200, usuario),
       "GET /api/secciones": json(200, []),
@@ -302,13 +319,14 @@ describe("App", () => {
     const u = userEvent.setup();
     render(<App />);
     const menu = within(await screen.findByRole("navigation", { name: "Menú principal" }));
-    expect(menu.getAllByRole("button").map((b) => b.textContent)).toEqual([secciones, "Cargas", logros, ...coordinacion]);
+    expect(menu.getAllByRole("button").map((b) => b.querySelector("[data-rotulo]")?.textContent ?? b.textContent)).toEqual([...primera, secciones, "Cargas", logros, ...coordinacion]);
     await u.click(menu.getByRole("button", { name: secciones }));
     expect(await screen.findByRole("heading", { level: 1, name: secciones })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: otro })).toBeNull();
     expect(screen.queryByRole("heading", { name: otro })).toBeNull();
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("US-63 marca solo la pantalla abierta en el menú del profesor, incluso al entrar y salir de P3 y P4", async () => {
     simularApi({
       "GET /api/sesion": json(200, usuarioProfesor),
@@ -319,7 +337,7 @@ describe("App", () => {
     });
     const u = userEvent.setup();
     render(<App />);
-    await screen.findByRole("heading", { name: "Mis secciones" });
+    await abrirMisSecciones();
     const nav = screen.getByRole("navigation", { name: "Menú principal" });
     // Un span solo admite contenido de frase, y nav es contenido de flujo.
     expect(nav.closest("span")).toBeNull();
@@ -404,6 +422,7 @@ describe("App, arranque con la cookie compañera", () => {
     expect(screen.queryByRole("status")).toBeNull();
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("con la cookie, la ruta 2 y la 18 salen juntas y main no muestra nada, solo el aviso para el lector, hasta que llega P2", async () => {
     let soltarSesion: (r: Respuesta) => void = () => undefined;
     let soltarPeriodos: (r: Respuesta) => void = () => undefined;
@@ -421,11 +440,12 @@ describe("App, arranque con la cookie compañera", () => {
     expect(await within(screen.getByRole("banner")).findByText(usuarioProfesor.correo)).toBeInTheDocument();
     esperaInvisible(main);
     soltarPeriodos(json(200, UN_PERIODO));
-    expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
+    expect(await abrirMisSecciones()).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Ingreso" })).toBeNull();
     expect(periodosPedidos(llamadas)).toBe(1);
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("con la cookie y un 401 de la ruta 2, P1 sale sin aviso y el ingreso pide otra vez la ruta 18", async () => {
     let pedidas = 0;
     const { llamadas } = simularApi({
@@ -444,11 +464,12 @@ describe("App, arranque con la cookie compañera", () => {
     await u.type(screen.getByLabelText("Correo institucional"), usuarioProfesor.correo);
     await u.type(screen.getByLabelText("Contraseña"), "clave-de-prueba");
     await u.click(screen.getByRole("button", { name: "Ingresar" }));
-    expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
+    expect(await abrirMisSecciones()).toBeInTheDocument();
     expect(within(screen.getByRole("banner")).getByText("Periodo 2026-2")).toBeInTheDocument();
     expect(periodosPedidos(llamadas)).toBe(2);
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("tras ingresar, main no muestra nada mientras llega la ruta 18", async () => {
     quitarCookieCompanera();
     let soltarPeriodos: (r: Respuesta) => void = () => undefined;
@@ -467,8 +488,9 @@ describe("App, arranque con la cookie compañera", () => {
     expect(within(screen.getByRole("banner")).getByText(usuarioProfesor.correo)).toBeInTheDocument();
     esperaInvisible(screen.getByRole("main"));
     soltarPeriodos(json(200, UN_PERIODO));
-    expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
+    expect(await abrirMisSecciones()).toBeInTheDocument();
   });
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("un 401 tardío de la ruta 18 del arranque no cierra el ingreso que llegó antes", async () => {
     let soltarArranque: (r: Respuesta) => void = () => undefined;
     let pedidas = 0;
@@ -485,7 +507,7 @@ describe("App, arranque con la cookie compañera", () => {
     await u.type(screen.getByLabelText("Correo institucional"), usuarioProfesor.correo);
     await u.type(screen.getByLabelText("Contraseña"), "clave-de-prueba");
     await u.click(screen.getByRole("button", { name: "Ingresar" }));
-    expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
+    expect(await abrirMisSecciones()).toBeInTheDocument();
     soltarArranque(json(401, SIN_SESION));
     await new Promise((r) => setTimeout(r, 0));
     expect(screen.getByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();

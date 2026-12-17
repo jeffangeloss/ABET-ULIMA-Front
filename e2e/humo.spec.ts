@@ -13,6 +13,7 @@ import {
   exportInventado,
   guardaDeLocalhost,
   ingresar,
+  irAMisSecciones,
   omitirProteccion,
   porcentajeDeP6,
   todasLasCeldas,
@@ -59,6 +60,8 @@ test.beforeAll(() => {
 
 test("docente410 recorre P1, P2, P3 y P4", async ({ page }) => {
   await ingresar(page, "docente410@example.invalid");
+  // Cambio del 2026-12-17 (spec 025, T702/FR-301): la llegada es P13 «Mi siguiente paso»; se abre P2 «Mis secciones» antes de buscar la tarjeta.
+  await irAMisSecciones(page);
 
   // P2. La 410 de 450002, sin carga todavía.
   const tarjeta = page.getByRole("listitem").filter({ hasText: "450002" });
@@ -103,6 +106,8 @@ test("docente410 recorre P1, P2, P3 y P4", async ({ page }) => {
 
 test(`${AJENO.correo} ve solo sus secciones y recibe 403 en la 410`, async ({ page }) => {
   await ingresar(page, AJENO.correo);
+  // Cambio del 2026-12-17 (spec 025, T702/FR-301): la llegada es P13 «Mi siguiente paso»; se abre P2 «Mis secciones» antes de buscar la tarjeta.
+  await irAMisSecciones(page);
   await expect(page.getByRole("listitem").filter({ hasText: "Subir export" })).toHaveCount(AJENO.secciones);
   await capturar(page, AJENO.captura);
 
@@ -309,6 +314,8 @@ test.describe("US-156 · Del borrador clasificado al R-18 con síntesis", () => 
 
   test("docente410 sube el export correcto y abre P4 con la carga PUBLICADA", async ({ page }) => {
     await ingresar(page, "docente410@example.invalid");
+    // Cambio del 2026-12-17 (spec 025, T702/FR-301): la llegada es P13 «Mi siguiente paso»; se abre P2 «Mis secciones» antes de buscar la tarjeta.
+    await irAMisSecciones(page);
     const tarjeta = page.getByRole("listitem").filter({ hasText: "450002" });
     await expect(tarjeta).toHaveCount(1);
     await tarjeta.getByRole("button", { name: "Subir export" }).click();

@@ -11,6 +11,7 @@ import {
   clave,
   declararSiHaceFalta,
   ingresar,
+  irAMisSecciones,
   omitirProteccion,
   todasLasCeldas,
 } from "./comun";
@@ -176,6 +177,8 @@ test("El profesor sube su export y descarga su R-17 en la vista previa", async (
   expect(export701.nombre).toBe("gc_SINTETICO_20261_5643_701_fullgc_2026-07-15-00-00-00.xlsx");
 
   await ingresar(page, DOCENTE_701);
+  // Cambio del 2026-12-17 (spec 025, T702/FR-301): la llegada es P13 «Mi siguiente paso»; se abre P2 «Mis secciones» antes de buscar la tarjeta.
+  await irAMisSecciones(page);
   await expect(page.getByRole("banner")).toContainText(`Periodo ${PERIODO}`);
   const tarjetas = page.getByRole("main").getByRole("listitem");
   await expect(tarjetas).toHaveCount(1);
@@ -219,6 +222,8 @@ test("El profesor sigue la guía de su rol de punta a punta en la vista previa",
 
   // Ingresar y «Mis secciones».
   await ingresar(page, tarjeta.correo);
+  // Cambio del 2026-12-17 (spec 025, T702/FR-301): la llegada es P13 «Mi siguiente paso»; se abre P2 «Mis secciones» antes de buscar la tarjeta.
+  await irAMisSecciones(page);
   const p2 = page.getByRole("main").getByRole("listitem").filter({ hasText: `sección ${tarjeta.seccion}, ${PERIODO}` });
   await expect(p2).toHaveCount(1);
   // «Subir export» y «Antes de subir» en P3.
@@ -256,6 +261,8 @@ test("Una vista previa ya usada se detiene antes de subir", async ({ page }) => 
 test("El profesor no alcanza otra sección del curso", async ({ page }) => {
   const export702 = exportDe(EXPORTS, "702");
   await ingresar(page, DOCENTE_702);
+  // Cambio del 2026-12-17 (spec 025, T702/FR-301): la llegada es P13 «Mi siguiente paso»; se abre P2 «Mis secciones» antes de buscar la tarjeta.
+  await irAMisSecciones(page);
   await subirEnP2(page, "702", export702);
   const propias = await secciones(page);
   expect(propias.map((s) => s.numero)).toEqual(["702"]);
@@ -280,6 +287,8 @@ test("El ejercicio de error usa un export inventado y enseña a leer «Qué corr
   await ingresar(page, DOCENTE_703);
   const antes = (await secciones(page)).find((s) => s.numero === "703")!;
   expect(antes.estado).toBe("SIN_CARGA");
+  // Cambio del 2026-12-17 (spec 025, T702/FR-301): la llegada es P13 «Mi siguiente paso»; se abre P2 «Mis secciones» antes de buscar la tarjeta.
+  await irAMisSecciones(page);
 
   const tarjeta = page.getByRole("main").getByRole("listitem").filter({ hasText: `sección 703, ${PERIODO}` });
   await tarjeta.getByRole("button", { name: "Subir export" }).click();

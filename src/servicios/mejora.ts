@@ -1,7 +1,7 @@
 // Spec 005. Textos y reglas de P4 que no calculan nada de la API. El semáforo, el hallazgo y el tipo de cada PI llegan
 // decididos de la ruta 13, y aquí solo se eligen sus palabras (contrato, sección 13, y frontend.md, sección 10.2).
 import { alumnos, fraccion, meta } from "./formato";
-import type { Categoria, Clasificacion, CodigoCategoria, IndicadorDeCarga, Mejora, Semaforo, TipoRegistro } from "./tipos";
+import type { Categoria, CodigoCategoria, IndicadorDeCarga, Mejora, Semaforo, TipoRegistro } from "./tipos";
 
 /** J-39. Tope de cada causa y de cada acción, en puntos de código, el mismo que cuenta el Back. Solo respalda al tope de la respuesta. */
 export const TOPE_DE_CARACTERES = 800;
@@ -90,20 +90,6 @@ export function leyendaDelSemaforo(metaPct: number | null, corteRojoPct: number 
   return `Verde: desde la meta de ${laMeta}. Ámbar: desde ${corte} hasta debajo de la meta. Rojo: debajo de ${corte}.`;
 }
 
-
-export function estadoDelPi(
-  tipo: TipoRegistro | null,
-  texto: ({ causa: string; accion: string } & Clasificacion) | undefined,
-  tope: number,
-  clasifica: boolean,
-): "Sin dato" | "Muy largo" | "Pendiente" | "Completo" {
-  if (tipo === null) return "Sin dato";
-  if (!texto) return "Pendiente";
-  if (contarCaracteres(texto.causa) > tope || contarCaracteres(texto.accion) > tope) return "Muy largo";
-  if (!texto.causa.trim() || !texto.accion.trim()) return "Pendiente";
-  if (clasifica && (!texto.categorias_causa?.length || !texto.categorias_accion?.length)) return "Pendiente";
-  return "Completo";
-}
 
 export const ROTULOS_DE_CIFRAS = [
   "Nivel 1",

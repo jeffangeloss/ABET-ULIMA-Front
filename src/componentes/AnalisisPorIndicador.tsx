@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Mensaje } from "./Mensaje";
 import { boton, botonSecundario, tarjeta } from "./estilos";
 import { Campo } from "./analisis/Campo";
@@ -9,11 +9,13 @@ import { useGuardadoConVersion } from "./analisis/useGuardadoConVersion";
 import { declarar, ErrorApi, guardarBorrador } from "../servicios/api";
 import { alumnosSinEvidencia, fraseDeAlumnos } from "../servicios/meta";
 import { franjaProvisional, horaDeLima } from "../servicios/formato";
+import { conRegistro, estadoDelPi, hayCatalogo, textosDelBorrador, textosIniciales, type Textos } from "../servicios/lo_completo";
+import { olvidarLoPendiente } from "../servicios/precarga";
+import { ANTES_DE_DECLARAR_R17 } from "../servicios/siguiente_paso";
 import {
   cifrasDeLaFila,
   contarCaracteres,
   enOrdenDelCatalogo,
-  estadoDelPi,
   MSG_GUARDANDO,
   MSG_NO_GUARDO,
   MSG_SIN_CLASIFICACION,
@@ -30,7 +32,6 @@ import {
 import type {
   Borrador,
   Categoria,
-  Clasificacion,
   CodigoCategoria,
   CuerpoBorrador,
   Declaracion,
@@ -39,11 +40,7 @@ import type {
   Mejora,
 } from "../servicios/tipos";
 
-/**
- * La causa y la acción que el profesor escribe en cada PI que lleva registro, por código de PI, y con la ruta 14 de la
- * spec 017 también sus categorías. Las listas son opcionales porque un Back anterior no las manda (contrato, sección 20).
- */
-export type Textos = Record<string, { causa: string; accion: string } & Clasificacion>;
+export type { Textos };
 
 type CampoDeCategorias = "categorias_causa" | "categorias_accion";
 
@@ -63,32 +60,19 @@ interface Props {
   descartaAlSalir?: () => boolean;
   alDeclarar: (declaracion: Declaracion) => void;
   alVerCarga?: (cargaId: number, textos: Textos) => void;
+  /** Spec 025, FR-283. El paso que pidió el botón de P13: el 2 enfoca el panel del primer PI que falta y el 3 «Guardar declaración». */
+  pasoPedido?: 2 | 3;
+  /** Spec 025, FR-294. Avisa el paso del R-17 de la carga cada vez que cambia, para la línea del paso de P4. */
+  alCambiarPaso?: (paso: 2 | 3 | 4) => void;
+  /** Spec 025, FR-296. El aviso tras declarar, que va junto a «Guardar declaración». */
+  aviso?: ReactNode;
 }
 
-const conRegistro = (datos: IndicadoresCarga) => datos.indicadores.filter((i) => i.tipo_registro !== null);
-
-/** Los textos de partida, del texto traído, del borrador o de la declaración, en ese orden, y vacíos si no hay ninguno. */
-function textosIniciales(datos: IndicadoresCarga, mejora: Mejora, traidos?: Textos): Textos {
-  const textos: Textos = {};
-  for (const i of conRegistro(datos)) {
-    const deBorrador = mejora.borrador?.indicadores.find((r) => r.pi === i.pi);
-    const deDeclaracion = mejora.declaracion?.indicadores.find((r) => r.pi === i.pi);
-    const fuente = traidos?.[i.pi] ?? (mejora.borrador ? deBorrador : deDeclaracion);
-    textos[i.pi] = { causa: fuente?.causa ?? "", accion: fuente?.accion ?? "" };
-    // Spec 017. Con el catálogo, cada PI lleva sus dos listas, vacías si la fuente no las trae. Sin él, el texto queda como antes.
-    if (hayCatalogo(mejora)) {
-      textos[i.pi].categorias_causa = enOrdenDelCatalogo(fuente?.categorias_causa ?? [], mejora.categorias!);
-      textos[i.pi].categorias_accion = enOrdenDelCatalogo(fuente?.categorias_accion ?? [], mejora.categorias!);
-    }
-  }
-  return textos;
-}
-
-/** Spec 017, FR-045. La clave `categorias` de la ruta 14 decide si P4 clasifica, y sin ella queda como en la spec 016. */
-const hayCatalogo = (mejora: Mejora) => (mejora.categorias?.length ?? 0) > 0;
-
-function textosDelBorrador(datos: IndicadoresCarga, borrador: Borrador, categorias?: Categoria[]): Textos {
-  return textosIniciales(datos, { declaracion: null, borrador, borrador_pendiente: false, heredado_de: null, puede_editar: true, categorias });
+/** Spec 025, FR-283. Con el paso 2 pedido, el primer PI con registro que no está completo, para abrir su pestaña. */
+function primerPiQueFalta(datos: IndicadoresCarga, mejora: Mejora, pasoPedido?: 2 | 3): string | undefined {
+  if (pasoPedido !== 2) return undefined;
+  const textos = textosIniciales(datos, mejora);
+  return conRegistro(datos).find((i) => estadoDelPi(i.tipo_registro, textos[i.pi], topeDe(mejora), hayCatalogo(mejora)) !== "Completo")?.pi;
 }
 
 const excede = (textos: Textos, tope: number) =>
@@ -197,9 +181,9 @@ export function AnalisisPorIndicador(props: Props) {
   return <Edicion {...props} />;
 }
 
-function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendiente, descartaAlSalir, alDeclarar, alVerCarga }: Props) {
+function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendiente, descartaAlSalir, alDeclarar, alVerCarga, pasoPedido, alCambiarPaso, aviso }: Props) {
   const base = useId();
-  const [piElegido, setPiElegido] = useState(datos.indicadores[0]?.pi);
+  const [piElegido, setPiElegido] = useState(() => primerPiQueFalta(datos, mejora, pasoPedido) ?? datos.indicadores[0]?.pi);
   const pestañas = datos.indicadores.length > 1;
   const [declaracion, setDeclaracion] = useState<Declaracion | null>(mejora.declaracion);
   const [declarando, setDeclarando] = useState(false);
@@ -240,8 +224,17 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
       sesion,
       alCambiarPendiente,
       descartaAlSalir,
-      alGuardar: () => setSinDeclarar(true),
+      alGuardar: () => {
+        // Spec 025, FR-290. El primer guardado que deja una declaración con cambios cambia el conteo del menú sin subir la época.
+        if (declaracionRef.current !== null && !sinDeclararRef.current) olvidarLoPendiente();
+        sinDeclararRef.current = true;
+        setSinDeclarar(true);
+      },
     });
+  const declaracionRef = useRef(declaracion);
+  declaracionRef.current = declaracion;
+  const sinDeclararRef = useRef(sinDeclarar);
+  sinDeclararRef.current = sinDeclarar;
 
   function escribir(pi: string, que: "causa" | "accion", valor: string) {
     cambiar((actuales) => ({ ...actuales, [pi]: { ...actuales[pi], [que]: valor } }));
@@ -299,6 +292,32 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
       ])
     : [];
   const declarados = new Set(declaracion?.indicadores.map((r) => r.pi) ?? []);
+  const paso = declaracion !== null && !sinDeclarar ? 4 : completo ? 3 : 2;
+  useEffect(() => {
+    alCambiarPaso?.(paso);
+  }, [paso, alCambiarPaso]);
+
+  // Spec 025, FR-283. Desde el botón de P13, el panel del primer PI que falta o «Guardar declaración» quedan con el foco, después del
+  // título que P4 enfoca al montarse.
+  const botonDeDeclarar = useRef<HTMLButtonElement>(null);
+  const panelPedido = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (pasoPedido === 3) botonDeDeclarar.current?.focus();
+    else if (pasoPedido === 2) {
+      const panel = panelPedido.current;
+      (panel?.tabIndex === 0 ? panel : panel?.querySelector("textarea"))?.focus();
+    }
+    // Solo al montarse: escribir después no mueve el foco.
+  }, []);
+
+  // Spec 025, FR-296. El botón deshabilitado pierde el foco en el navegador; al terminar la ruta 16 vuelve a él si nadie lo llevó a
+  // otro lugar, como en P12, y el aviso tras declarar no lo mueve.
+  const estabaDeclarando = useRef(false);
+  useEffect(() => {
+    const termino = estabaDeclarando.current && !declarando;
+    estabaDeclarando.current = declarando;
+    if (termino && (document.activeElement === document.body || document.activeElement === null)) botonDeDeclarar.current?.focus();
+  }, [declarando]);
   const declaracionSinClasificar = clasifica && (declaracion?.indicadores.some(estaSinClasificar) ?? false);
 
   return (
@@ -359,6 +378,7 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
           <div
             key={i.pi}
             data-pi={i.pi}
+            ref={i.pi === piElegido ? panelPedido : undefined}
             id={pestañas ? idDePanel(base, i.pi) : undefined}
             role={pestañas ? "tabpanel" : undefined}
             aria-labelledby={pestañas ? `${base}-pi-${i.pi}` : undefined}
@@ -418,15 +438,22 @@ function Edicion({ cargaId, datos, mejora, sesion, textosTraidos, alCambiarPendi
         {faltan.length > 0 && porClasificar.length > 0 && " "}
         {porClasificar.length > 0 && textoDeLoQueFalta(porClasificar)}
       </div>
+      {/* Spec 025, FR-295. Lo que pasa al declarar, antes del botón. El botón lo nombra cuando se puede declarar, y mientras falta algo
+          nombra lo que falta. */}
+      <p id={`${base}-antes`} className="my-2 max-w-prose text-base text-tinta-suave">
+        {ANTES_DE_DECLARAR_R17}
+      </p>
       <button
+        ref={botonDeDeclarar}
         type="button"
         className={boton}
         disabled={!completo || declarando}
-        aria-describedby={faltan.length > 0 || porClasificar.length > 0 ? `${base}-falta` : undefined}
+        aria-describedby={faltan.length > 0 || porClasificar.length > 0 ? `${base}-falta` : `${base}-antes`}
         onClick={() => void guardarDeclaracion()}
       >
         Guardar declaración
       </button>
+      {aviso}
     </section>
   );
 }

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { existsSync, readFileSync } from "node:fs";
-import { ARCHIVO_CLAVES, capturar, clasificarTodo, comprobarPestañasCompletas, elegirPi, ingresar, omitirProteccion } from "./comun";
+import { ARCHIVO_CLAVES, capturar, clasificarTodo, comprobarPestañasCompletas, elegirPi, ingresar, irAMisSecciones, omitirProteccion } from "./comun";
 
 // Humo de la guía del profesor de Ambiental (spec 013, T041, US-118 y SC-004). Con un export inventado de un curso de
 // Ambiental, el profesor sube en P2, declara el análisis en P4 y descarga un R-17 PROVISIONAL, que es lo que la guía
@@ -30,6 +30,8 @@ test("El profesor de Ambiental sube su export, declara y descarga un R-17 PROVIS
   expect(CORREO.toLowerCase().endsWith("@example.invalid"), "CORREO_AMBIENTAL debe ser de example.invalid").toBe(true);
 
   await ingresar(page, CORREO);
+  // Cambio del 2026-12-17 (spec 025, T702/FR-301): la llegada es P13 «Mi siguiente paso»; se abre P2 «Mis secciones» antes de buscar la tarjeta.
+  await irAMisSecciones(page);
   const tarjeta = page.getByRole("main").getByRole("listitem").filter({ hasText: `sección ${SECCION}, ${PERIODO}` });
   await expect(tarjeta).toHaveCount(1);
   await tarjeta.getByRole("button", { name: "Subir export" }).click();

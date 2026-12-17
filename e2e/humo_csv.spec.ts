@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { ARCHIVO_CLAVES, capturar, declararSiHaceFalta, exportInventado, hayClave, ingresar, omitirProteccion } from "./comun";
+import { ARCHIVO_CLAVES, capturar, declararSiHaceFalta, exportInventado, hayClave, ingresar, irAMisSecciones, omitirProteccion } from "./comun";
 
 // Prueba de humo de los exports de texto de Blackboard (spec 003, T042 y T076, US-27, US-28, US-33 y US-34) con la
 // API real sobre un clúster desechable o contra la vista previa de develop. docente410 sube el .csv de la 410 y
@@ -23,6 +23,8 @@ test.beforeAll(() => {
 
 async function subirExportDeTexto(page: Page, correo: string, archivo: string, nombre: string) {
   await ingresar(page, correo);
+  // Cambio del 2026-12-17 (spec 025, T702/FR-301): la llegada es P13 «Mi siguiente paso»; se abre P2 «Mis secciones» antes de buscar la tarjeta.
+  await irAMisSecciones(page);
 
   const tarjeta = page.getByRole("listitem").filter({ hasText: "450002" });
   await expect(tarjeta).toHaveCount(1);

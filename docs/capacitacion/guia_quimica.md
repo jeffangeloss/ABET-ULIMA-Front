@@ -44,9 +44,9 @@ Si la sesión vence durante la capacitación, la pantalla de ingreso muestra «L
 
 ### 2.2 Revisar la sección en P2
 
-Al ingresar, el sistema abre «Mis secciones». La cabecera muestra «Periodo 2026-1». Si el profesor tiene secciones en más de un periodo, la cabecera muestra en su lugar el selector «Periodo», y el profesor elige 2026-1.
+Al ingresar, el sistema abre «Mi siguiente paso», con la tarea que le toca ahora marcada «Ahora» y un solo botón para hacerla. Para una sección sin carga, ese botón lleva a subir el export de la sección. Al pie, «Ver todas mis secciones» abre «Mis secciones». La cabecera muestra «Periodo 2026-1». Si el profesor tiene secciones en más de un periodo, la cabecera muestra en su lugar el selector «Periodo», y el profesor elige 2026-1.
 
-Cada sección aparece en una tarjeta con su asignatura, su número y su periodo, junto con el estado de su carga. Una sección sin carga muestra «Sin carga» y el camino de dos pasos, con «Subir el export» marcado «Ahora».
+Cada sección aparece en una tarjeta con su asignatura, su número y su periodo, junto con el estado de su carga. Una sección sin carga muestra «Sin carga» y el camino de cuatro pasos, con «Subir el export» marcado «Ahora».
 
 ### 2.3 Subir el archivo en P3
 
@@ -101,7 +101,7 @@ Pulse «Salir» al terminar, sobre todo en una computadora compartida de la sala
 
 El ejercicio enseña a leer un rechazo antes de que ocurra con el archivo verdadero. La Oficina de Calidad entrega a cada profesor un archivo de ejercicio inventado de la sección ficticia 799 de 5643 en 2026-1, distinto del archivo de su sección. Ese archivo no tiene datos de ningún estudiante.
 
-1. En «Mis secciones», pulse «Subir export» en la tarjeta de su sección, por ejemplo la 701.
+1. En «Mi siguiente paso», pulse «Ver todas mis secciones». En «Mis secciones», pulse «Subir export» en la tarjeta de su sección, por ejemplo la 701.
 2. Pulse «Elegir archivo», elija el archivo de ejercicio y pulse «Subir».
 3. La pantalla «Resultado de la carga» muestra «Estado de la carga: Rechazada» y el mensaje «El archivo corresponde a la sección 799 y usted eligió la 701. No se publicó.».
 4. Debajo aparece «Qué corregir.» con el consejo «Exporte el Centro de calificaciones de 5643, sección 701, o suba este archivo en la sección que le corresponde.».

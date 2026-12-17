@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { App } from "../../src/App";
 import { Ingreso } from "../../src/pantallas/Ingreso";
-import { json, quitarCookieCompanera, simularApi } from "../ayudas";
+import { abrirMisSecciones, json, quitarCookieCompanera, simularApi } from "../ayudas";
 import { seccion701, usuarioDocente701 } from "../respuestas";
 
 const PARRAFO =
@@ -48,6 +48,7 @@ describe("US-288 · P1 en una tarjeta centrada, como el ingreso de IQBF", () => 
     expect(logo).not.toHaveAttribute("tabindex");
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("P1 no muestra el encabezado común ni el borde de la página", async () => {
     quitarCookieCompanera();
     simularApi({
@@ -71,7 +72,7 @@ describe("US-288 · P1 en una tarjeta centrada, como el ingreso de IQBF", () => 
     await u.type(screen.getByLabelText("Correo institucional"), usuarioDocente701.correo);
     await u.type(screen.getByLabelText("Contraseña"), CLAVE);
     await u.click(screen.getByRole("button", { name: "Ingresar" }));
-    await screen.findByRole("heading", { level: 1, name: "Mis secciones" });
+    await abrirMisSecciones();
     const encabezado = within(screen.getByRole("banner"));
     expect(encabezado.getByRole("img", { name: "Universidad de Lima" })).toBeInTheDocument();
     expect(encabezado.getByText("ABET ULIMA")).toBeInTheDocument();

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../../src/App";
 import { Avance } from "../../src/pantallas/Avance";
 import type { Avance as RespuestaAvance, SeccionDeAvance, Usuario } from "../../src/servicios/tipos";
-import { json, quitarGuardado, simularApi, simularGuardado, type Guardado } from "../ayudas";
+import { abrirMisSecciones, type Guardado, json, quitarGuardado, simularApi, simularGuardado } from "../ayudas";
 import {
   cargasDe410,
   resultados410,
@@ -338,6 +338,7 @@ describe("US-112 · P7 ofrece el .zip y dice dónde subirlo", () => {
     expect(curso.getAllByText("Sin carga publicada.")).toHaveLength(3);
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("El profesor no ve el botón", async () => {
     const { llamadas } = simularApi({
       "GET /api/sesion": json(200, usuarioDocente701),
@@ -357,8 +358,8 @@ describe("US-112 · P7 ofrece el .zip y dice dónde subirlo", () => {
       expect(screen.queryByText(FRANJA)).toBeNull();
       expect(screen.queryByText(/secciones? con R-17 listo/)).toBeNull();
     };
-    // Cada pantalla que el menú del profesor abre (P2, Cargas y P6), y la dirección de P7, que lo devuelve a P2.
-    await screen.findByRole("heading", { name: /Mis secciones/ });
+    // Cada pantalla que el menú del profesor abre (P2, Cargas y P6), y la dirección de P7, que lo devuelve a su llegada, P13.
+    await abrirMisSecciones();
     sinZip();
     await u.click(menu.getByRole("button", { name: "Cargas" }));
     await waitFor(() => expect(llamadas.map((l) => l.clave)).toContain("GET /api/cargas?periodo=2026-1"));
@@ -368,7 +369,7 @@ describe("US-112 · P7 ofrece el .zip y dice dónde subirlo", () => {
     sinZip();
     window.location.hash = "#/avance";
     window.dispatchEvent(new HashChangeEvent("hashchange"));
-    await screen.findByRole("heading", { name: /Mis secciones/ });
+    await screen.findByRole("heading", { name: /Mi siguiente paso/ });
     sinZip();
     expect(llamadas.map((l) => l.clave).filter((c) => c.includes("avance") || c.includes("r17.zip"))).toEqual([]);
     window.location.hash = "";

@@ -12,7 +12,7 @@ import { MisSecciones } from "../../src/pantallas/MisSecciones";
 import { ResultadoCarga } from "../../src/pantallas/ResultadoCarga";
 import { ResumenCurso } from "../../src/pantallas/ResumenCurso";
 import type { Avance as RespuestaAvance, SeccionDeAvance } from "../../src/servicios/tipos";
-import { json, simularApi } from "../ayudas";
+import { abrirMisSecciones, json, simularApi } from "../ayudas";
 import { abrirP12, cursoDescargable, errorJson, guardados, observarGuardado } from "../spec022/comun";
 import { abrirEnlace, ENLACE_NO_SIRVE } from "../spec018/comun";
 import {
@@ -55,12 +55,14 @@ function abrirP7(respuesta: RespuestaAvance, periodo = "2026-1") {
 afterEach(() => vi.restoreAllMocks());
 
 describe("US-226 · El export lleva «de Blackboard» en su primera aparición y un solo nombre después", () => {
+  // Cambio del 2026-12-17 (spec 025, T648/FR-293): el primer paso del camino de P2 se llama «Subir el export», sin «de Blackboard»; el nombre del origen queda en la línea de lo que falta (conflicto con US-226, señalado en el informe).
   it("El primer paso de P2 nombra el export de Blackboard", async () => {
     simularApi({ "GET /api/secciones": json(200, [{ ...seccionSinCarga, seccion_id: 1, asignatura: seccionPublicada.asignatura, numero: "410", pi: seccionPublicada.pi }]) });
     render(<MisSecciones usuario={usuarioProfesor} alSubir={vi.fn()} alVerResultado={vi.fn()} />);
     const tarjeta = (await screen.findAllByRole("listitem"))[0];
-    expect(within(tarjeta).getByText("1. Subir el export de Blackboard")).toBeInTheDocument();
-    expect(tarjeta.textContent).not.toMatch(/Subir el export(?! de Blackboard)/);
+    // El paso se llama «Subir el export» (FR-293), así que el nombre de Blackboard queda en la línea de lo que falta de la misma tarjeta.
+    expect(within(tarjeta).getByText("1. Subir el export")).toBeInTheDocument();
+    expect(within(tarjeta).getByText("Falta subir el export de Blackboard de esta sección.")).toBeInTheDocument();
   });
 
   it.each([
@@ -141,6 +143,7 @@ describe("US-229 · Los avisos del enlace vencido, del periodo y del .zip dicen 
     expect(screen.getByRole("button", { name: "Ir a ingresar" })).toBeInTheDocument();
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("La lista vacía de P2 dice primero la condición y después la acción", async () => {
     simularApi({
       "GET /api/sesion": json(200, usuarioDocente701),
@@ -148,6 +151,7 @@ describe("US-229 · Los avisos del enlace vencido, del periodo y del .zip dicen 
       "GET /api/secciones?periodo=2026-2": json(200, []),
     });
     render(<App />);
+    await abrirMisSecciones();
     const condicion = await screen.findByText("Si dictó una sección con medición ABET en otro periodo, elíjalo en la cabecera.");
     expect(condicion.nextElementSibling).toHaveTextContent(
       "Si dicta una sección con medición ABET en este periodo, escriba a la Coordinación de la carrera.",

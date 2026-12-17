@@ -2,6 +2,25 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.20.0] - 2026-12-17
+
+### Agregado
+
+- P13 «Mi siguiente paso» es la llegada del profesor y de la coordinación que dicta en el periodo vigente (spec 025 del Back, US-322 a US-329, FR-276 a FR-291). La pantalla muestra una sola tarea en la tarjeta marcada «Ahora», con un solo botón principal que lleva a P3, a P4 en el paso que falta o a P12, y la razón de por qué toca. Debajo, «Después le toca» lista hasta dos pendientes más, y cada tarea lleva el papel con que se hace, «Profesor» o «Coordinación del curso». Cuando lo que sigue le toca a otra persona, P13 dice «Por ahora no le toca nada.» y qué falta, por ejemplo los R-17 que espera el R-18 del curso y cuántas secciones tienen su R-17 listo, sin nombrar a nadie. Con todo declarado, ofrece descargar cada R-17, y sin secciones dice «No tiene secciones asignadas en el periodo 2026-1.». Al pie, «Ver todas mis secciones» abre P2.
+- El menú del profesor y de la coordinación que dicta empieza con «Mi siguiente paso», con el número de pendientes dentro del botón, de ancho fijo para que el menú no se mueva cuando cambia la cifra. El lector de pantalla oye «Mi siguiente paso, 2 pendientes». La coordinación que no dicta sigue llegando a «Avance del registro» y no tiene esa entrada (J-201).
+- P2 muestra en cada sección el camino de cuatro pasos del R-17 («Subir el export», «Escribir el análisis», «Declarar el R-17» y «Descargar el R-17»), con la marca «Ahora» solo en la sección del primer pendiente y «Puede descargarlo» en el paso 4 de un R-17 declarado. P3, P4 y P12 llevan bajo el título la línea del paso, por ejemplo «R-17 de la sección 901 · Paso 1 de 4, subir el export», y P12 el camino del R-18. El botón de P13 abre P4 con el foco en el primer PI que falta o en «Guardar declaración» (`#/cargas/{id}?paso=2` o `?paso=3`).
+- Antes de declarar, P4 y P12 dicen que al declarar el documento queda listo para descargar y que un cambio posterior pide declarar de nuevo. Después de declarar, dicen «Declaró el R-17 de la sección N. Ya puede descargarlo.» o lo mismo del R-18, con la descarga y, si queda otro pendiente, el botón «Ir a Mi siguiente paso» (FR-295 y FR-296).
+
+### Cambiado
+
+- El conteo de secciones con su R-17 listo es uno solo para P7, P12 y la espera de P13, y con una sola sección dice «0 de 1 sección con R-17 listo.» (J-206, decisión de Jefferson del 2026-12-17). Con una sola sección, la razón del paso 2 del R-18 dice «La sección 901 tiene su R-17 listo.» (J-207, provisional).
+- Las guías de capacitación de Química y de Ambiental dicen que el profesor llega a «Mi siguiente paso» y que «Ver todas mis secciones» abre «Mis secciones», y la de Química nombra el camino de cuatro pasos.
+
+### Sin cambios
+
+- P3 conserva «Antes de subir» antes del control del archivo, que exige US-60 de la spec 007, aunque en un celular de 375 px el control queda bajo el primer alto de pantalla (J-208, pendiente de Jefferson).
+- El Front lee `coordina_en_periodo_vigente` de la sesión y `r17` y `cambios_sin_declarar` de la ruta 4 del Back 0.20.0 como opcionales. Se publica después del Back 0.20.0, y una vuelta atrás del Back a la 0.19.0 va con la del Front a la 0.19.0.
+
 ## [0.19.0] - 2026-12-15
 
 ### Cambiado

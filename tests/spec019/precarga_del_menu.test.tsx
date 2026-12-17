@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { App } from "../../src/App";
 import { declarar } from "../../src/servicios/api";
 import { rotuloDeSecciones } from "../../src/servicios/rotulos";
-import { json, quitarCookieCompanera, simularApi, type Respuesta } from "../ayudas";
+import { abrirMisSecciones, json, quitarCookieCompanera, type Respuesta, simularApi } from "../ayudas";
 import { avanceAmbiental, constanciaConError, resultados410, seccionPublicada, usuarioProfesor } from "../respuestas";
 import { indicadores410, mejoraVacia, textos410 } from "../respuestas_mejora";
 import { claves, contar, coordinacion, ingresar, ingresoQuePoneLaCookie, P2_410, tardia, UN_PERIODO, unTurno, VENCIDA } from "./comun";
@@ -47,10 +47,11 @@ const delProfesor = (extra: Record<string, Ruta> = {}) =>
   });
 
 describe("US-194 · Tras la llegada, las otras pantallas de lista del menú se precargan", () => {
+  // Cambio del 2026-12-17 (spec 025, T648/FR-291): la llegada del profesor es P13 «Mi siguiente paso», que lee las rutas 4 y 8 de la memoria.
   it("El profesor abre P6 sin espera tras la llegada", async () => {
     let ruta12: Ruta = json(200, resultados410);
     const { llamadas } = await delProfesor({ [RESULTADOS]: (init) => (typeof ruta12 === "function" ? ruta12(init) : ruta12) });
-    expect(await screen.findByText(P2_410)).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeInTheDocument();
     await waitFor(() => expect(contar(llamadas, RESULTADOS)).toBe(1));
     await unTurno();
     expect(contar(llamadas, RESULTADOS)).toBe(1);
@@ -94,10 +95,11 @@ describe("US-194 · Tras la llegada, las otras pantallas de lista del menú se p
     expect(document.querySelector(ESQUELETO)).toBeNull();
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("La precarga del menú espera a que responda la llegada", async () => {
     const secciones = tardia();
     const { llamadas } = await delProfesor({ "GET /api/secciones": secciones.ruta });
-    expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
+    expect(await abrirMisSecciones()).toBeInTheDocument();
     await dosTurnos();
     // La ruta 12 no sale mientras la ruta 4 de la llegada no responde.
     expect(contar(llamadas, RESULTADOS)).toBe(0);
@@ -105,6 +107,7 @@ describe("US-194 · Tras la llegada, las otras pantallas de lista del menú se p
     await waitFor(() => expect(contar(llamadas, RESULTADOS)).toBe(1));
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("Una escritura durante la llegada no pierde la precarga del menú", async () => {
     const secciones = tardia();
     let pedidasSecciones = 0;
@@ -112,7 +115,7 @@ describe("US-194 · Tras la llegada, las otras pantallas de lista del menú se p
       "GET /api/secciones": () => (++pedidasSecciones === 1 ? secciones.ruta() : json(200, [seccionPublicada])),
       "POST /api/cargas/7/mejora/declaracion": json(201, { declarada_en: "2026-12-10T15:10:00-05:00", indicadores: [] }),
     });
-    expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
+    expect(await abrirMisSecciones()).toBeInTheDocument();
     await waitFor(() => expect(secciones.pedidas).toBe(1));
     // Una escritura de la misma sesión sube la época mientras la llegada espera.
     await act(async () => {
@@ -150,6 +153,7 @@ describe("US-194 · Tras la llegada, las otras pantallas de lista del menú se p
     expect(claves(llamadas).filter((c) => /tablero|resumen-curso|historico|competencias|r18/.test(c))).toEqual([]);
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("La precarga del menú sale una vez por periodo", async () => {
     const { llamadas } = await delProfesor({
       "GET /api/periodos": json(200, { vigente: "2026-2", periodos: ["2026-2", "2026-1"] }),
@@ -157,6 +161,7 @@ describe("US-194 · Tras la llegada, las otras pantallas de lista del menú se p
       "GET /api/cargas?periodo=2026-1": json(200, []),
       "GET /api/resultados?periodo=2026-1": json(200, { ...resultados410, periodo: "2026-1" }),
     });
+    await abrirMisSecciones();
     expect(await screen.findByText(P2_410)).toBeInTheDocument();
     await waitFor(() => expect(contar(llamadas, RESULTADOS)).toBe(1));
     await userEvent.setup().selectOptions(screen.getByRole("combobox", { name: "Periodo" }), "2026-1");
@@ -167,8 +172,10 @@ describe("US-194 · Tras la llegada, las otras pantallas de lista del menú se p
     expect(contar(llamadas, RESULTADOS)).toBe(1);
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("Una falla de la precarga del menú no muestra mensaje", async () => {
     const { llamadas } = await delProfesor({ [RESULTADOS]: json(500, { detail: "Ocurrió un error interno. Intente de nuevo." }) });
+    await abrirMisSecciones();
     expect(await screen.findByText(P2_410)).toBeInTheDocument();
     await waitFor(() => expect(contar(llamadas, RESULTADOS)).toBe(1));
     await dosTurnos();
@@ -223,6 +230,7 @@ describe("US-194 · Casos del diseño de la precarga del menú", () => {
     expect(contar(llamadas, RESULTADOS)).toBe(0);
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("La precarga del menú de la sesión anterior no sale tras salir e ingresar con la misma cuenta", async () => {
     quitarCookieCompanera();
     const primera = tardia();
@@ -241,12 +249,12 @@ describe("US-194 · Casos del diseño de la precarga del menú", () => {
     });
     render(<App />);
     await ingresar(usuarioProfesor.correo);
-    expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
+    expect(await abrirMisSecciones()).toBeInTheDocument();
     await waitFor(() => expect(primera.pedidas).toBe(1));
     await userEvent.setup().click(screen.getByRole("button", { name: "Salir" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Ingreso" })).toBeInTheDocument();
     await ingresar(usuarioProfesor.correo);
-    expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeInTheDocument();
     await waitFor(() => expect(segunda.pedidas).toBe(1));
     // Vuelve tarde la llegada de la primera sesión: su precarga del menú no sale en la segunda.
     await act(async () => primera.soltar(json(200, [seccionPublicada])));

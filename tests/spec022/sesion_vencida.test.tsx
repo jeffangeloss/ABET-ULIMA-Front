@@ -2,6 +2,7 @@
 // el mismo usuario recupera lo escrito: el PUT de la ruta 30 sale otra vez con el mismo cuerpo y el periodo de origen. Con otro usuario
 // o después de «Salir» el texto se descarta. Solo datos inventados.
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { abrirMisSecciones } from "../ayudas";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { r18Curso999001 } from "../../e2e/api_simulada";
@@ -86,12 +87,13 @@ describe("AD-22 · Un 401 durante el guardado del análisis del curso (revisión
     expect(puts(api)).toHaveLength(2);
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("con otro usuario el texto del 401 se descarta y no sale ningún guardado más", async () => {
     const api = abrirP12ConSesionVencida(usuarioProfesor901);
     const u = userEvent.setup();
     await escribirYPerderLaSesion();
     await ingresar(u, usuarioProfesor901.correo);
-    expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
+    expect(await abrirMisSecciones()).toBeInTheDocument();
     expect(screen.queryByDisplayValue(TEXTO)).toBeNull();
     expect(screen.queryByRole("heading", { name: "R-18 del curso" })).toBeNull();
     expect(puts(api)).toHaveLength(1);

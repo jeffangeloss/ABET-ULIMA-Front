@@ -36,7 +36,12 @@ async function abrir(page: Page, pantalla: Pantalla) {
   const cuenta: Cuenta = pantalla === "Ingreso" ? "ninguna" : pantalla === "P7" || pantalla === "P8" ? "coordinacion_curso" : "docente701";
   const api = await simularApi(page, cuenta);
   await page.goto("/");
-  await expect(titulo(page, pantalla === "Ingreso" || pantalla === "P2" || pantalla === "P7" ? TITULOS[pantalla] : cuenta === "docente701" ? "Mis secciones" : TITULOS.P7)).toBeVisible();
+  // Cambio del 2026-12-17 (spec 025, T702/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291) y P2 se abre desde el menú.
+  await expect(titulo(page, pantalla === "Ingreso" || pantalla === "P7" ? TITULOS[pantalla] : cuenta === "docente701" ? "Mi siguiente paso" : TITULOS.P7)).toBeVisible();
+  if (pantalla === "P2" || pantalla === "P3" || pantalla === "P4") {
+    await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Mis secciones", exact: true }).click();
+    await expect(titulo(page, TITULOS.P2)).toBeVisible();
+  }
   if (pantalla === "Ingreso" || pantalla === "P2" || pantalla === "P7") return api;
   const menu = page.getByRole("navigation", { name: "Menú principal" });
   if (pantalla === "P8") await menu.getByRole("button", { name: "Resumen del curso", exact: true }).click();
@@ -180,12 +185,14 @@ test.describe("US-120 · Encabezado", () => {
     const activo = () =>
       page.evaluate(() => {
         const el = document.activeElement as HTMLElement | null;
-        return el ? `${el.tagName.toLowerCase()}: ${el.textContent?.trim()}` : "";
+        // Cambio del 2026-12-17 (spec 025, FR-289): de «Mi siguiente paso» se toma el rótulo visible, sin el nombre para el lector.
+        return el ? `${el.tagName.toLowerCase()}: ${(el.querySelector("[data-rotulo]") ?? el).textContent?.trim()}` : "";
       });
     await page.keyboard.press("Tab");
     expect(await activo()).toBe("button: Salir");
     await page.keyboard.press("Tab");
-    expect(await activo()).toBe("button: Mis secciones");
+    // Cambio del 2026-12-17 (spec 025, FR-288): «Mi siguiente paso» va primera en el menú del profesor.
+    expect(await activo()).toBe("button: Mi siguiente paso");
     // Ni el logo ni la franja son enfocables.
     const enfocables = await page.evaluate(() => ({
       logo: document.querySelector("header img")!.matches("a, button, [tabindex]") || document.querySelector("header img")!.closest("a") !== null,

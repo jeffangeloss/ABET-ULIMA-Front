@@ -32,7 +32,8 @@ test("Elegir otra vez el archivo guardado con el mismo nombre lo sube sin decir 
   await new Promise<void>((listo) => servidor.listen(0, "127.0.0.1", listo));
   const puerto = (servidor.address() as AddressInfo).port;
   await page.route(/\/api\/secciones\/\d+\/cargas$/, (ruta) => ruta.continue({ url: `http://127.0.0.1:${puerto}/cargas` }));
-  await page.goto("/");
+  // Cambio del 2026-12-17 (spec 025, T702/FR-301): el profesor llega a P13; estas pruebas parten de P2 y la abren por su fragmento.
+  await page.goto("/#/secciones");
   await page.getByRole("listitem").filter({ hasText: "sección 701" }).getByRole("button", { name: "Subir export" }).click();
 
   async function elegir() {

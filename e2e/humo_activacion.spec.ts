@@ -49,7 +49,7 @@ test.describe("US-174 · Un humo recorre el enlace de punta a punta en local", (
     await expect(page.getByText(PROFESOR)).toBeVisible();
     await capturar(page, "P11_vigente.png");
     await activarEnPantalla(page, CONTRASENA);
-    await expect(titulo(page, "Mis secciones")).toBeVisible({ timeout: ESPERA });
+    await expect(titulo(page, "Mi siguiente paso")).toBeVisible({ timeout: ESPERA });
     await page.getByRole("button", { name: "Salir" }).click();
     await expect(titulo(page, "Ingreso")).toBeVisible();
     await ingresarConClave(page, PROFESOR, CONTRASENA);
@@ -59,7 +59,7 @@ test.describe("US-174 · Un humo recorre el enlace de punta a punta en local", (
     const { [PROFESOR]: fragmento } = generarEnlaces([PROFESOR]);
     await abrir(page, fragmento);
     await activarEnPantalla(page, CONTRASENA);
-    await expect(titulo(page, "Mis secciones")).toBeVisible({ timeout: ESPERA });
+    await expect(titulo(page, "Mi siguiente paso")).toBeVisible({ timeout: ESPERA });
     await page.goto(`/${fragmento}`);
     await expect(page.getByRole("alert")).toHaveText(MSG_NO_SIRVE);
     await expect(page.getByLabel("Contraseña nueva", { exact: true })).toHaveCount(0);
@@ -72,7 +72,7 @@ test.describe("US-174 · Un humo recorre el enlace de punta a punta en local", (
     await abrir(page, fragmento);
     await activarEnPantalla(page, CONTRASENA);
     await expect(titulo(page, /^Avance/)).toBeVisible({ timeout: ESPERA });
-    await expect(titulo(page, "Mis secciones")).toHaveCount(0);
+    await expect(titulo(page, "Mi siguiente paso")).toHaveCount(0);
   });
 
   test("Quien ya tenía contraseña la reemplaza y la vieja deja de servir", async ({ page, browser, baseURL }) => {
@@ -80,11 +80,11 @@ test.describe("US-174 · Un humo recorre el enlace de punta a punta en local", (
     await activarPorApi(page, generarEnlaces([PROFESOR])[PROFESOR], ANTERIOR);
     const cookiesViejas = await page.context().cookies();
     await page.goto("/");
-    await expect(titulo(page, "Mis secciones")).toBeVisible({ timeout: ESPERA });
+    await expect(titulo(page, "Mi siguiente paso")).toBeVisible({ timeout: ESPERA });
     const { [PROFESOR]: fragmento } = generarEnlaces([PROFESOR]);
     await abrir(page, fragmento);
     await activarEnPantalla(page, CONTRASENA);
-    await expect(titulo(page, "Mis secciones")).toBeVisible({ timeout: ESPERA });
+    await expect(titulo(page, "Mi siguiente paso")).toBeVisible({ timeout: ESPERA });
     await expect(page.getByText(PROFESOR)).toBeVisible();
     // La sesión anterior ya no sirve.
     const anterior = await browser.newContext({ baseURL });
@@ -100,7 +100,7 @@ test.describe("US-174 · Un humo recorre el enlace de punta a punta en local", (
     await expect(page.getByRole("alert")).toHaveText("Correo o contraseña incorrectos.");
     await page.getByLabel("Contraseña", { exact: true }).fill(CONTRASENA);
     await page.getByRole("button", { name: "Ingresar" }).click();
-    await expect(titulo(page, "Mis secciones")).toBeVisible({ timeout: ESPERA });
+    await expect(titulo(page, "Mi siguiente paso")).toBeVisible({ timeout: ESPERA });
   });
 
   test("Con la sesión de otra cuenta abierta el enlace activa la cuenta que corresponde", async ({ page, browser, baseURL }) => {
@@ -114,7 +114,7 @@ test.describe("US-174 · Un humo recorre el enlace de punta a punta en local", (
     await expect(page.getByText(COORDINACION)).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Salir" })).toHaveCount(0);
     await activarEnPantalla(page, CONTRASENA);
-    await expect(titulo(page, "Mis secciones")).toBeVisible({ timeout: ESPERA });
+    await expect(titulo(page, "Mi siguiente paso")).toBeVisible({ timeout: ESPERA });
     await expect(page.getByText(PROFESOR)).toBeVisible();
     const anterior = await browser.newContext({ baseURL });
     await anterior.addCookies(cookiesDeCoordinacion);
@@ -136,7 +136,7 @@ test.describe("US-174 · Un humo recorre el enlace de punta a punta en local", (
     await page.goto(`/${fragmento}`);
     await expect(page.getByText(PROFESOR)).toBeVisible();
     await activarEnPantalla(page, CONTRASENA);
-    await expect(titulo(page, "Mis secciones")).toBeVisible({ timeout: ESPERA });
+    await expect(titulo(page, "Mi siguiente paso")).toBeVisible({ timeout: ESPERA });
     for (const p of peticiones) {
       expect(p.url.includes(token), `la dirección de ${p.metodo} ${new URL(p.url).pathname} no lleva el token`).toBe(false);
       expect((p.referer ?? "").includes(token), `el Referer de ${p.metodo} ${new URL(p.url).pathname} no lleva el token`).toBe(false);

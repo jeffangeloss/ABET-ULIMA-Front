@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../../src/App";
 import { Avance } from "../../src/pantallas/Avance";
 import type { Avance as RespuestaAvance, SeccionDeAvance, Usuario } from "../../src/servicios/tipos";
-import { json, quitarGuardado, simularApi, simularGuardado, type Guardado } from "../ayudas";
+import { abrirMisSecciones, type Guardado, json, quitarGuardado, simularApi, simularGuardado } from "../ayudas";
 import { cargasDe410, resultados410, seccionPublicada, usuarioCoordinacionCurso } from "../respuestas";
 
 // Escenarios @delegado_a_vitest de US-318 en specs/024-entregables-por-so/aceptacion/pantalla_zip_por_so_en_p7.feature del Back
@@ -406,6 +406,7 @@ describe("US-318 · P7 ofrece un .zip por SO y dice dónde subirlo", () => {
     expect(botonesPorSo(residuos).map((b) => b.textContent)).toEqual(["Descargar el .zip del SO 2", "Descargar el .zip del SO 5"]);
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("El profesor no ve los botones por SO", async () => {
     const docente = { correo: "docente.varias@example.invalid", rol: "PROFESOR" as const, alcance: { tipo: "SECCIONES" as const, carreras: [], asignaturas: [] } };
     const { llamadas } = simularApi({
@@ -423,7 +424,7 @@ describe("US-318 · P7 ofrece un .zip por SO y dice dónde subirlo", () => {
       expect(screen.queryAllByRole("button", { name: new RegExp(PREFIJO_DEL_BOTON_POR_SO) })).toEqual([]);
       expect(screen.queryByText(AYUDA_POR_SO)).toBeNull();
     };
-    await screen.findByRole("heading", { name: /Mis secciones/ });
+    await abrirMisSecciones();
     sinBotones();
     await u.click(menu.getByRole("button", { name: "Cargas" }));
     await waitFor(() => expect(llamadas.map((l) => l.clave)).toContain("GET /api/cargas?periodo=2026-1"));
@@ -431,10 +432,10 @@ describe("US-318 · P7 ofrece un .zip por SO y dice dónde subirlo", () => {
     await u.click(menu.getByRole("button", { name: /logros/i }));
     await waitFor(() => expect(llamadas.map((l) => l.clave)).toContain("GET /api/resultados?periodo=2026-1"));
     sinBotones();
-    // La dirección de P7 lo devuelve a P2 sin pedir la ruta 17 ni la 19.
+    // La dirección de P7 lo devuelve a su llegada, P13, sin pedir la ruta 17 ni la 19.
     window.location.hash = "#/avance";
     window.dispatchEvent(new HashChangeEvent("hashchange"));
-    await screen.findByRole("heading", { name: /Mis secciones/ });
+    await screen.findByRole("heading", { name: /Mi siguiente paso/ });
     sinBotones();
     expect(llamadas.map((l) => l.clave).filter((c) => c.includes("avance") || c.includes("r17.zip"))).toEqual([]);
     window.location.hash = "";

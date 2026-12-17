@@ -1,6 +1,8 @@
 import { useRef, useState, type FormEvent } from "react";
 import { Mensaje } from "../componentes/Mensaje";
 import { Titulo } from "../componentes/Titulo";
+import { CaminoDePasos, LineaDelPaso } from "../componentes/CaminoDePasos";
+import { lineaDelPaso, marcasDelCamino } from "../servicios/siguiente_paso";
 import { boton, botonSecundario, tarjeta } from "../componentes/estilos";
 import { ErrorApi, subirExport, type OpcionesSubida } from "../servicios/api";
 import { TITULO_ANTES_DE_SUBIR, lineasAntesDeSubir } from "../servicios/ayudas";
@@ -76,6 +78,9 @@ export function SubirExport({ seccion, alResultado, alVerResultado, alVolver, re
   return (
     <>
       <Titulo>Subir export</Titulo>
+      {/* Spec 025, FR-294. P3 es el paso 1 del R-17 de la sección, también en modo reemplazo. */}
+      <LineaDelPaso texto={lineaDelPaso("R17", seccion.numero, 1)} />
+      <CaminoDePasos tipo="R17" marcas={marcasDelCamino(1, true)} />
       <p className="mb-5 font-titulo text-seccion font-semibold text-tinta">{etiquetaSeccion(seccion)}</p>
       {reemplaza !== undefined && (
         <>

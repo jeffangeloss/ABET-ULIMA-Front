@@ -13,13 +13,18 @@ const montajes: PropsAnalisisDelCursoPorIndicador[] = [];
 vi.mock("../../src/componentes/AnalisisDelCursoPorIndicador", () => ({
   AnalisisDelCursoPorIndicador: (props: PropsAnalisisDelCursoPorIndicador) => {
     montajes.push(props);
+    // Cambio del 2026-12-17 (spec 025, T648/FR-296): tras declarar, P12 pasa el aviso con la descarga del R-18 dentro por la propiedad
+    // `aviso`, y el componente la dibuja junto a «Guardar declaración». El reemplazo de prueba la dibuja igual, para que la descarga siga a la vista.
     return (
-      <button
-        type="button"
-        onClick={() => props.alDeclarar({ ...DECLARACION_AL_DIA, declarada_en: "2026-12-10T21:45:00Z" })}
-      >
-        Declaración de prueba
-      </button>
+      <>
+        <button
+          type="button"
+          onClick={() => props.alDeclarar({ ...DECLARACION_AL_DIA, declarada_en: "2026-12-10T21:45:00Z" })}
+        >
+          Declaración de prueba
+        </button>
+        {props.aviso}
+      </>
     );
   },
 }));
@@ -44,6 +49,7 @@ describe("T353 · P12 y el punto de montaje del análisis por PI", () => {
     expect(screen.queryByRole("button", { name: "Declaración de prueba" })).toBeNull();
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-296): la descarga del R-18 va dentro del aviso «Declaró el R-18 del curso … Ya puede descargarlo.», que el reemplazo de prueba dibuja con `props.aviso`.
   it("una declaración nueva cambia la línea de lo declarado y deja la descarga a la vista sin pedir otra vez la ruta 29", async () => {
     const api = abrirP12(cursoCon([listaLa("901"), listaLa("902"), listaLa("903")], { declaracion: DECLARACION_AL_DIA, desactualizada: true }), {
       r22: () => new Response("PK", { status: 200 }),
@@ -59,6 +65,7 @@ describe("T353 · P12 y el punto de montaje del análisis por PI", () => {
     expect(api.r29()).toHaveLength(1);
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-296): la descarga del R-18 va dentro del aviso «Declaró el R-18 del curso … Ya puede descargarlo.», que el reemplazo de prueba dibuja con `props.aviso`.
   it("sin declaración la línea de lo declarado existe vacía y la primera declaración la llena", async () => {
     abrirP12(cursoCon([listaLa("901"), listaLa("902"), listaLa("903")], { declaracion: null }));
     await screen.findByText("3 de 3 secciones con R-17 listo.");

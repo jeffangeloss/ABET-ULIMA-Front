@@ -4,7 +4,7 @@
 import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { json } from "../ayudas";
+import { abrirMisSecciones, json } from "../ayudas";
 import { avanceAmbiental, seccionPublicada, usuarioProfesor } from "../respuestas";
 import {
   abrirEnlace,
@@ -105,6 +105,7 @@ describe("US-163 · El profesor escribe su contraseña, activa la cuenta y entra
     { respuesta: "un error de red", ruta: () => { throw new TypeError("sin red"); } },
     { respuesta: "500", ruta: () => json(500, { detail: "Ocurrió un error interno. Intente de nuevo." }) },
   ])("Un fallo de red o un 500 al activar permite reintentar", ({ respuesta, ruta }) => {
+    // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
     it(`Un fallo de red o un 500 al activar permite reintentar (${respuesta})`, async () => {
       let vez = 0;
       const { llamadas } = await conEnlaceVigente({
@@ -118,7 +119,7 @@ describe("US-163 · El profesor escribe su contraseña, activa la cuenta y entra
       expect(screen.getByRole("button", { name: "Activar cuenta" })).toBeEnabled();
       // El enlace no se gastó y el token sigue en memoria: el mismo botón reintenta con el mismo cuerpo.
       await userEvent.click(screen.getByRole("button", { name: "Activar cuenta" }));
-      expect(await screen.findByRole("heading", { name: "Mis secciones" })).toBeInTheDocument();
+      expect(await abrirMisSecciones()).toBeInTheDocument();
       const activaciones = llamadas.filter((l) => l.clave === "POST /api/activacion");
       expect(activaciones).toHaveLength(2);
       expect(cuerpoDe(activaciones[1].init)).toEqual({ token: "T1", contrasena: CONTRASENA });
@@ -126,8 +127,9 @@ describe("US-163 · El profesor escribe su contraseña, activa la cuenta y entra
     });
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-291): al activar, el profesor llega a P13 «Mi siguiente paso» (#/siguiente) y la coordinación que no dicta sigue en P7.
   describe.each([
-    { correo: CORREO, rol: "PROFESOR", pantalla: "Mis secciones", hash: "#/secciones", usuario: usuarioProfesor },
+    { correo: CORREO, rol: "PROFESOR", pantalla: "Mi siguiente paso", hash: "#/siguiente", usuario: usuarioProfesor },
     { correo: CORREO_COORDINACION, rol: "COORDINADOR", pantalla: "Avance", hash: "#/avance", usuario: { correo: CORREO_COORDINACION, rol: "COORDINADOR" as const } },
   ])("Al activar el Front pide la ruta 2 como P1 y navega a la pantalla de llegada del rol", ({ correo, rol, pantalla, hash, usuario }) => {
     it(`Al activar el Front pide la ruta 2 como P1 y navega a la pantalla de llegada del rol (${rol})`, async () => {
@@ -159,6 +161,7 @@ describe("US-163 · El profesor escribe su contraseña, activa la cuenta y entra
     });
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("Si la ruta 2 falla después de activar, el Front usa el usuario de la ruta 27", async () => {
     const { llamadas } = await conEnlaceVigente({
       "POST /api/activacion": json(200, { correo: CORREO, rol: "PROFESOR" }),
@@ -169,12 +172,13 @@ describe("US-163 · El profesor escribe su contraseña, activa la cuenta y entra
       "GET /api/secciones?periodo=2026-2": json(200, [seccionPublicada]),
     });
     await escribirYActivar(CONTRASENA, CONTRASENA);
-    expect(await screen.findByRole("heading", { name: "Mis secciones" })).toBeInTheDocument();
+    expect(await abrirMisSecciones()).toBeInTheDocument();
     expect(screen.getByText(CORREO)).toBeInTheDocument();
     expect(screen.queryByRole("alert")).toBeNull();
     expect(claves(llamadas)).toContain("GET /api/sesion");
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-291): la coordinación que dicta llega a P13 «Mi siguiente paso» (#/siguiente), no a P2.
   it("Si la ruta 2 falla, la coordinación que dicta llega a P2 con los datos de la ruta 27", async () => {
     const { montar } = await abrirEnlace("#/activar/T1", {
       "POST /api/activacion/consulta": json(200, { correo: CORREO_COORDINACION }),
@@ -189,8 +193,8 @@ describe("US-163 · El profesor escribe su contraseña, activa la cuenta y entra
     montar();
     await screen.findByText(CORREO_COORDINACION);
     await escribirYActivar(CONTRASENA, CONTRASENA);
-    expect(await screen.findByRole("heading", { level: 1, name: "Secciones de la carrera" })).toBeInTheDocument();
-    expect(window.location.hash).toBe("#/secciones");
+    expect(await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeInTheDocument();
+    expect(window.location.hash).toBe("#/siguiente");
   });
 });
 

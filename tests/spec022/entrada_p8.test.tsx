@@ -108,12 +108,13 @@ describe("US-279 · La entrada a P12 desde P8", () => {
     expect(screen.queryByRole("group", { name: "Tablero de Resumen Curso" })).toBeNull();
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-291): la pantalla de llegada del profesor es P13 «Mi siguiente paso», con el fragmento #/siguiente.
   it("Un profesor que escribe la dirección de P12 llega a su pantalla de llegada", async () => {
     const api = abrirApp({ usuario: usuarioProfesor901, fragmento: "#/r18?asignatura=999001", r29: respuestaJson(200, cursoDescargable) });
-    expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "R-18 del curso" })).toBeNull();
     // Ni siquiera con espera: la ruta 29 no sale.
-    await waitFor(() => expect(window.location.hash).toBe("#/secciones"));
+    await waitFor(() => expect(window.location.hash).toBe("#/siguiente"));
     expect(api.r29()).toEqual([]);
     expect(api.r22()).toEqual([]);
   });

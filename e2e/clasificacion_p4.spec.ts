@@ -20,7 +20,8 @@ test.use({ baseURL: `http://localhost:${process.env.PUERTO_VISUAL ?? 5199}` });
 async function abrirP4(page: Page, clasificacion: Clasificacion, ancho: number, opciones: { declarar422?: boolean } = {}) {
   await page.setViewportSize({ width: ancho, height: 900 });
   const api = await simularApi(page, "docente701", { clasificacion, ...opciones });
-  await page.goto("/");
+  // Cambio del 2026-12-17 (spec 025, T702/FR-301): el profesor llega a P13; estas pruebas parten de P2 y la abren por su fragmento.
+  await page.goto("/#/secciones");
   await page.getByRole("listitem").filter({ hasText: SECCION_701 }).getByRole("button", { name: "Ver resultado" }).click();
   const region = page.getByRole("region", { name: "Análisis por indicador" });
   await expect(region).toBeVisible();
@@ -265,7 +266,8 @@ test.describe("US-148 · La ayuda en un disclosure mantiene corto a P4 con seis 
     test(`A ${ancho} px la región con seis PI no supera ${TOPE[ancho]} px, con la ayuda cerrada`, async ({ page }) => {
       await page.setViewportSize({ width: ancho, height: 900 });
       await simularApi(page, "docente701", { p4: "ambiental" });
-      await page.goto("/");
+      // Cambio del 2026-12-17 (spec 025, T702/FR-301): el profesor llega a P13; estas pruebas parten de P2 y la abren por su fragmento.
+      await page.goto("/#/secciones");
       await page.getByRole("button", { name: "Ver resultado", exact: true }).click();
       const region = page.getByRole("region", { name: "Análisis por indicador" });
       await expect(region.locator("[data-pi]")).toHaveCount(6);

@@ -9,10 +9,12 @@ import { idDeCodigo, idDePanel, Pestanas } from "./analisis/Pestanas";
 import { useGuardadoConVersion } from "./analisis/useGuardadoConVersion";
 import { ErrorApi } from "../servicios/api";
 import { porcentaje } from "../servicios/formato";
+import { olvidarLoPendiente } from "../servicios/precarga";
+import { ANTES_DE_DECLARAR_R18 } from "../servicios/siguiente_paso";
+import { conCalificados, conCambiosSinDeclarar, estadoDelPi, textosDelBorradorR18, type Textos } from "../servicios/lo_completo";
 import {
   contarCaracteres,
   enOrdenDelCatalogo,
-  estadoDelPi,
   MSG_GUARDANDO,
   MSG_NO_GUARDO,
   MSG_SIN_DECLARAR_R18,
@@ -34,7 +36,7 @@ import {
   type IndicadorDelCursoR18,
   type R18DelCurso,
 } from "../servicios/r18";
-import type { Categoria, Clasificacion, CodigoCategoria, TipoRegistro } from "../servicios/tipos";
+import type { Categoria, CodigoCategoria, TipoRegistro } from "../servicios/tipos";
 
 /**
  * Spec 022, T354, US-282 a US-285. El análisis por PI de P12 «R-18 del curso»: las pestañas por PI de la spec 021, la ayuda con lo que
@@ -56,6 +58,10 @@ export interface PropsAnalisisDelCursoPorIndicador {
   curso: R18DelCurso;
   /** Avisa la declaración nueva (el 201 de la ruta 31) para que P12 cambie su línea de lo declarado y muestre la descarga. */
   alDeclarar: (declaracion: DeclaracionR18) => void;
+  /** Spec 025, FR-297. Avisa el paso 2, 3 o 4 del R-18 cada vez que cambia, para la línea del paso de P12. */
+  alCambiarPaso?: (paso: 2 | 3 | 4) => void;
+  /** Spec 025, FR-296. El aviso tras declarar, que va junto a «Guardar declaración». */
+  aviso?: ReactNode;
   /** AD-22, como en P4. Sube cada vez que App vuelve a tener sesión, para reintentar el guardado que recibió un 401. */
   sesion?: number;
   /** AD-22. Avisa a App si hay texto sin guardar, para que un 401 deje P12 oculta bajo el ingreso en vez de desmontarla. */
@@ -80,7 +86,6 @@ const TIPOS: readonly TipoRegistro[] = ["BUENA_PRACTICA", "OPORTUNIDAD_MEJORA"];
 const nombreDe = (codigo: CodigoCategoria, catalogo: readonly Categoria[]) => catalogo.find((c) => c.codigo === codigo)?.nombre ?? codigo;
 
 /** Solo los PI con calificados en el curso llevan bloque (BR-MEJORA-04). */
-const conCalificados = (curso: R18DelCurso) => curso.indicadores.filter((i) => i.calificados > 0);
 
 // --- Piezas de lectura ---------------------------------------------------------------------------------------------------------------
 
@@ -322,48 +327,11 @@ function Lectura({ curso }: { curso: R18DelCurso }) {
   );
 }
 
-/** La causa y la acción de cada PI del curso, con sus dos listas de categorías si el Back las clasifica (K2 y K4). */
-type Textos = Record<string, { causa: string; accion: string } & Clasificacion>;
+
 type CampoDeCategorias = "categorias_causa" | "categorias_accion";
+const textosDelBorrador = textosDelBorradorR18;
 
-/** Con el catálogo de la ruta 29 cada PI lleva sus dos listas, en el orden del catálogo y vacías si el borrador no las trae. */
-function textosDelBorrador(indicadores: readonly IndicadorDelCursoR18[], borrador: BorradorR18 | null, catalogo: readonly Categoria[]): Textos {
-  const textos: Textos = {};
-  for (const i of indicadores) {
-    const r = borrador?.indicadores.find((x) => x.pi === i.pi);
-    textos[i.pi] = { causa: r?.causa ?? "", accion: r?.accion ?? "" };
-    if (catalogo.length > 0) {
-      textos[i.pi].categorias_causa = enOrdenDelCatalogo(r?.categorias_causa ?? [], catalogo);
-      textos[i.pi].categorias_accion = enOrdenDelCatalogo(r?.categorias_accion ?? [], catalogo);
-    }
-  }
-  return textos;
-}
-
-const normalizado = (t: string | null) => (t ?? "").normalize("NFC").replace(/\r\n/g, "\n");
-
-const mismasCategorias = (a: readonly CodigoCategoria[] | undefined, b: readonly CodigoCategoria[] | undefined) =>
-  (a ?? []).join(",") === (b ?? []).join(",");
-
-/**
- * Verdadero si el borrador que trae la ruta 29 ya difiere de la declaración vigente: el curso tiene cambios sin declarar. Las listas
- * de categorías cuentan solo si la declaración las trae, porque un Back anterior no las manda.
- */
-function conCambiosSinDeclarar(borrador: BorradorR18 | null, declaracion: DeclaracionR18 | null): boolean {
-  if (borrador === null || declaracion === null) return false;
-  return borrador.indicadores.some((r) => {
-    const d = declaracion.indicadores.find((x) => x.pi === r.pi);
-    if (d === undefined) {
-      return normalizado(r.causa) !== "" || normalizado(r.accion) !== "" || (r.categorias_causa ?? []).length > 0 || (r.categorias_accion ?? []).length > 0;
-    }
-    const categorias =
-      d.categorias_causa !== undefined &&
-      (!mismasCategorias(r.categorias_causa, d.categorias_causa) || !mismasCategorias(r.categorias_accion, d.categorias_accion));
-    return normalizado(r.causa) !== normalizado(d.causa) || normalizado(r.accion) !== normalizado(d.accion) || categorias;
-  });
-}
-
-function Edicion({ periodo, asignatura, curso, alDeclarar, sesion, alCambiarPendiente, descartaAlSalir }: PropsAnalisisDelCursoPorIndicador) {
+function Edicion({ periodo, asignatura, curso, alDeclarar, sesion, alCambiarPendiente, descartaAlSalir, alCambiarPaso, aviso }: PropsAnalisisDelCursoPorIndicador) {
   const base = useId();
   const indicadores = conCalificados(curso);
   const catalogo = curso.categorias ?? [];
@@ -402,11 +370,20 @@ function Edicion({ periodo, asignatura, curso, alDeclarar, sesion, alCambiarPend
       // Cada campo dice su tope bajo su contador, como en P4 desde la spec 021.
       avisarTope: false,
       borradorDelConflicto: borradorDelConflictoR18,
-      alGuardar: () => setSinDeclarar(true),
+      alGuardar: () => {
+        // Spec 025, FR-290. El primer guardado que deja la declaración con cambios cambia el conteo del menú sin subir la época.
+        if (declaradoRef.current && !sinDeclararRef.current) olvidarLoPendiente();
+        sinDeclararRef.current = true;
+        setSinDeclarar(true);
+      },
       sesion,
       alCambiarPendiente,
       descartaAlSalir,
     });
+  const declaradoRef = useRef(curso.declaracion !== null);
+  declaradoRef.current = curso.declaracion !== null;
+  const sinDeclararRef = useRef(sinDeclarar);
+  sinDeclararRef.current = sinDeclarar;
 
   function escribir(pi: string, que: "causa" | "accion", valor: string) {
     cambiar((actuales) => ({ ...actuales, [pi]: { ...actuales[pi], [que]: valor } }));
@@ -469,6 +446,10 @@ function Edicion({ periodo, asignatura, curso, alDeclarar, sesion, alCambiarPend
     : [];
   const hayQueDecir = faltan.length > 0 || porClasificar.length > 0;
   const idFalta = `${base}-falta`;
+  const paso = curso.declaracion !== null && !sinDeclarar && !curso.desactualizada ? 4 : completo ? 3 : 2;
+  useEffect(() => {
+    alCambiarPaso?.(paso);
+  }, [paso, alCambiarPaso]);
 
   return (
     <section aria-labelledby={`${base}-titulo`} className="my-5">
@@ -561,16 +542,21 @@ function Edicion({ periodo, asignatura, curso, alDeclarar, sesion, alCambiarPend
         {faltan.length > 0 && porClasificar.length > 0 && " "}
         {porClasificar.length > 0 && textoDeLoQueFalta(porClasificar)}
       </div>
+      {/* Spec 025, FR-295. Lo que pasa al declarar, antes del botón, que lo nombra cuando nada falta. */}
+      <p id={`${base}-antes`} className="my-2 max-w-prose text-base text-tinta-suave">
+        {ANTES_DE_DECLARAR_R18}
+      </p>
       <button
         ref={botonDeDeclarar}
         type="button"
         className={boton}
         disabled={!completo || declarando}
-        aria-describedby={hayQueDecir ? idFalta : undefined}
+        aria-describedby={hayQueDecir ? idFalta : `${base}-antes`}
         onClick={() => void guardarDeclaracion()}
       >
         Guardar declaración
       </button>
+      {aviso}
     </section>
   );
 }

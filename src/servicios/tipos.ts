@@ -23,6 +23,11 @@ export interface Usuario {
   alcance?: Alcance;
   /** J-46 de la spec 007. Opcional para conservar la llegada por rol con un Back anterior. */
   dicta_en_periodo_vigente?: boolean;
+  /**
+   * Spec 025, FR-276. Los cursos cuyo R-18 escribe la cuenta en el periodo vigente (contrato, sección 24.3). Opcional, porque un Back
+   * anterior no lo manda, y sin él P13 no arma pasos del R-18 (FR-279).
+   */
+  coordina_en_periodo_vigente?: string[];
 }
 
 /** Spec 008. Cuerpo de GET /api/periodos, la ruta 18 (contrato, sección 15.2). */
@@ -51,6 +56,13 @@ export interface Seccion {
    * un Back anterior no rompa P2, que sin el campo decide con el rol, como hasta la spec 015.
    */
   puede_subir?: boolean;
+  /**
+   * Spec 025, FR-273. El R-17 de la sección con la forma de la ruta 17, solo donde la cuenta sube y null en las demás (contrato,
+   * sección 24.2). Opcional, porque un Back anterior no lo manda, y sin él P13 pide la ruta 14 de cada sección publicada (FR-278).
+   */
+  r17?: R17DeSeccion | null;
+  /** Spec 025, FR-274. La regla de `borrador_pendiente` de la ruta 14 sobre la carga PUBLICADA, null donde la cuenta no sube. */
+  cambios_sin_declarar?: boolean | null;
 }
 
 export type EstadoCarga = "EN_CURSO" | "PUBLICADA" | "RECHAZADA" | "REEMPLAZADA";
