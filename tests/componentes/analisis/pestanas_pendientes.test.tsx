@@ -65,6 +65,7 @@ it("En P4 la insignia cambia de ámbar a verde al completar el PI y vuelve a ám
   expect(insignia("4.1")).toHaveClass("bg-ahora-fondo");
 });
 
+// Cambio del 2026-12-17 (spec 025, T648/FR-295): «Guardar declaración» ya no queda sin descripción cuando no falta nada, porque apunta con aria-describedby a la línea «Al declarar, el R-17 queda listo para descargar. Si después cambia un texto, declare de nuevo.».
 it("Sin catálogo, P4 dice qué texto falta escribir y nada cuando todo está escrito", async () => {
   await abrir(seisPI, sinCatalogo);
   expect(boton()).toBeDisabled();
@@ -73,7 +74,7 @@ it("Sin catálogo, P4 dice qué texto falta escribir y nada cuando todo está es
   expect(loQueFalta()).toHaveTextContent(/^Falta escribir la acción de 5\.3\.$/);
   escribir("5.3", "Causa de 5.3.", "Acción de 5.3.");
   expect(boton()).toBeEnabled();
-  expect(boton()).not.toHaveAttribute("aria-describedby");
+  expect(boton()).toHaveAccessibleDescription("Al declarar, el R-17 queda listo para descargar. Si después cambia un texto, declare de nuevo.");
   expect(document.querySelector('[id$="-falta"]')).toHaveTextContent(/^$/);
 });
 

@@ -44,6 +44,7 @@ describe("US-284 · Declarar el análisis del curso", () => {
     ["vacía", "«Agregar dos talleres de práctica.»", "", ACCION, "Falta escribir la causa de 5.1."],
     ["«   » con solo espacios", "«Agregar dos talleres de práctica.»", "   ", ACCION, "Falta escribir la causa de 5.1."],
   ] as const;
+  // Cambio del 2026-12-17 (spec 025, T648/FR-295): «Guardar declaración» ya no queda sin descripción cuando no falta nada, porque apunta con aria-describedby a la línea «Al declarar, el R-18 queda listo para descargar. Si después cambia un texto, declare de nuevo.».
   it.each(casos)("Sin causa o sin acción el botón de declarar no se habilita (%s, %s)", async (_c, _a, textoCausa, textoAccion, falta) => {
     const api = abrirAnalisis(TRES_LISTAS, { put: guardaVersion(), post: declaraEl("2026-12-10T20:30:00Z") });
     await esperarFormulario();
@@ -65,7 +66,7 @@ describe("US-284 · Declarar el análisis del curso", () => {
     escribir(accion(), ACCION);
     expect(botonDeclarar()).toBeEnabled();
     expect(dicho.textContent).toBe("");
-    expect(botonDeclarar()).not.toHaveAttribute("aria-describedby");
+    expect(botonDeclarar()).toHaveAccessibleDescription("Al declarar, el R-18 queda listo para descargar. Si después cambia un texto, declare de nuevo.");
   });
 
   it("Con un campo por encima del tope el botón de declarar no se habilita", async () => {

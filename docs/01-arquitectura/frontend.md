@@ -906,6 +906,35 @@ En P2 a P7 y P11 el `main` lleva `mx-auto max-w-3xl`, y la tarjeta `max-w-sm` de
 - Una cuenta sin permiso con el análisis desactualizado no ve la descarga ni un aviso propio, porque la spec no fija ese texto.
 - Sin periodo en la cabecera, P12 no pide la ruta 29 y dice «El servicio no respondió. Intente de nuevo.». Ningún escenario fija ese caso.
 
+## 22. Spec 025, P13 «Mi siguiente paso»
+
+> **Cambio del 2026-12-17 (spec 025 del Back, T649, enmienda de J-46 por J-201).** La cuenta que sube exports y declara R-17 llega ahora a una pantalla que le dice qué documento sigue y qué paso le toca. P2 «Mis secciones» y las demás entradas del menú se conservan, y ninguna se quita.
+
+### 22.1 Qué cambia en `src/`
+
+- `servicios/siguiente_paso.ts` es puro, sin React ni fetch. Fija los cuatro pasos de cada documento (subir el export, escribir el análisis, declarar y descargar para el R-17, y los equivalentes del R-18), decide en qué paso está cada sección y cada curso, ordena los documentos, trae los textos de P13 y cuenta lo pendiente para el menú.
+- `servicios/lo_completo.ts` guarda la regla de lo completo de P4 y de P12, sacada de sus componentes para que P13 decida el paso 2 o el 3 con la misma regla y nunca discrepe de la pantalla a la que lleva.
+- `servicios/pendientes.ts` pide las rutas que P13 lee, siempre con el periodo vigente. Las rutas 4, 8 y 17 pasan por la memoria de la pestaña de la spec 019, y las rutas 13, 14 y 29 salen directo. Un 409 o un 403 de la ruta 29 deja el curso fuera, sin mensaje.
+- `componentes/CaminoDePasos.tsx` dibuja los cuatro pasos de un documento con su marca escrita («Hecho», «Ahora», «Corregir» o «Pendiente»). El punto de color acompaña a la palabra y nunca la reemplaza.
+- `componentes/useConteoDelMenu.ts` calcula el conteo del menú y lo vuelve a calcular cuando sube la época de los datos.
+- `pantallas/MiSiguientePaso.tsx` dibuja P13. `App.tsx` suma la vista «siguiente» con el fragmento `#/siguiente`, y `servicios/precarga.ts` cambia `pantallaInicial`, `recursosDeLlegada` y `recursosDelMenu`.
+
+### 22.2 La llegada (FR-291)
+
+- PROFESOR, y COORDINADOR con `dicta_en_periodo_vigente` verdadero, llegan a P13 al ingresar, al activar la cuenta y ante un fragmento vacío o desconocido.
+- COORDINADOR sin ese campo verdadero sigue llegando a P7 en la entrega 1, y el fragmento `#/siguiente` no le sirve.
+- `recursosDeLlegada` precarga las rutas 4 y 8 para P13, las mismas que lee P2.
+
+### 22.3 El menú y su conteo (FR-288 a FR-290)
+
+- «Mi siguiente paso» es la primera entrada del menú de quien llega a P13, con `aria-current="page"` en P13. Las demás entradas, sus rótulos y su orden no cambian para ningún perfil.
+- El conteo es el número de documentos con un paso 1, 2 o 3 pendiente, sin los pasos 4 ni la espera. Se dibuja dentro del botón como un número con `aria-hidden`, de ancho fijo y con cifras tabulares, y el nombre accesible del botón dice «Mi siguiente paso, 1 pendiente» o «Mi siguiente paso, {n} pendientes». Con 0 no hay número y el nombre es «Mi siguiente paso». No es una región viva.
+- El conteo sale de la ruta 4 del periodo vigente y de la ruta 29 de cada curso de `coordina_en_periodo_vigente`, sin las rutas 13 y 14, porque el paso 2 o 3 no lo cambia.
+
+### 22.4 Pruebas
+
+`tests/spec025/` cubre los escenarios `@delegado_a_vitest` de la spec 025, con las ayudas de `tests/spec025/comun.tsx`, y `e2e/humo_025.spec.ts` recorre la pantalla con la API local. Las pruebas que fijaban la llegada y el menú anteriores cambian a propósito (FR-301) y cada una lleva encima su comentario de cambio. `ingresar` de `e2e/comun.ts` espera ahora P13, y `irAMisSecciones` abre P2 en los humos que parten de la lista de secciones.
+
 ## Arreglos de pantalla de la spec 013 (2026-12-06)
 
 Para el profesor de la sección 410 de Ambiental con la versión 0.4.0, sin pantallas nuevas.

@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";
 import { describe, expect, it } from "vitest";
 import { App } from "../../src/App";
-import { json, simularApi, type Respuesta } from "../ayudas";
+import { abrirMisSecciones, json, type Respuesta, simularApi } from "../ayudas";
 import { seccionPublicada, usuarioProfesor } from "../respuestas";
 
 // Revisión de la spec 011, segunda vuelta. La generación de sesión solo avanza con ingresos reales, y un cierre tardío no toca la
@@ -41,6 +41,7 @@ describe("revisión · sesión y StrictMode", () => {
     expect(screen.getByRole("status")).toHaveTextContent(VENCIDA.detail);
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("un cierre pendiente termina antes del POST del ingreso nuevo y no devuelve a P1 la sesión nueva", async () => {
     let soltarCierre: (r: Respuesta) => void = () => undefined;
     let secciones = 0;
@@ -64,7 +65,7 @@ describe("revisión · sesión y StrictMode", () => {
     expect(screen.getByRole("button", { name: "Ingresando" })).toBeDisabled();
     expect(llamadas.map((l) => l.clave)).not.toContain("POST /api/sesion");
     soltarCierre(json(204));
-    expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
+    expect(await abrirMisSecciones()).toBeInTheDocument();
     await new Promise((r) => setTimeout(r, 50));
     expect(screen.getByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Salir" })).toBeInTheDocument();
@@ -72,6 +73,7 @@ describe("revisión · sesión y StrictMode", () => {
     expect(claves.indexOf("POST /api/sesion")).toBeGreaterThan(claves.indexOf("DELETE /api/sesion"));
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("con el GET de arranque en curso, «Ingresar» muestra «Ingresando» y espera antes de enviar el POST", async () => {
     let soltarArranque: (r: Respuesta) => void = () => undefined;
     let arranques = 0;
@@ -94,7 +96,7 @@ describe("revisión · sesión y StrictMode", () => {
     expect(boton).toBeDisabled();
     expect(llamadas.map((l) => l.clave)).not.toContain("POST /api/sesion");
     soltarArranque(json(401, VENCIDA));
-    expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
+    expect(await abrirMisSecciones()).toBeInTheDocument();
     expect(llamadas.map((l) => l.clave)).toContain("POST /api/sesion");
   });
 });

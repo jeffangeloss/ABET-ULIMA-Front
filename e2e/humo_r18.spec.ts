@@ -15,6 +15,7 @@ import {
   guardaDeLocalhost,
   hojasDelLibro,
   omitirProteccion,
+  irAMisSecciones,
 } from "./comun";
 import {
   LLEGADA_COORDINACION,
@@ -233,16 +234,20 @@ test.describe("US-287 · Humo del R-18 oficial de punta a punta", () => {
     hoy = fechasDeHoy(hoyEnLima());
 
     await test.step("Las dos secciones publican su carga, la 901 con 10 calificados y 8 en los niveles 3 y 4 y la 902 con 10 y 6", async () => {
-      await comoUsuario(browser, baseURL, PROFESOR_901, "Mis secciones", async (page) => {
+      await comoUsuario(browser, baseURL, PROFESOR_901, "Mi siguiente paso", async (page) => {
+        // Cambio del 2026-12-17 (spec 025, T702/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la tarjeta de la sección está en P2.
+        await irAMisSecciones(page);
         cargas["901"] = await subirCarga(page, "999001", EXPORT_901);
       });
-      await comoUsuario(browser, baseURL, PROFESOR_902, "Mis secciones", async (page) => {
+      await comoUsuario(browser, baseURL, PROFESOR_902, "Mi siguiente paso", async (page) => {
+        // Cambio del 2026-12-17 (spec 025, T702/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la tarjeta de la sección está en P2.
+        await irAMisSecciones(page);
         cargas["902"] = await subirCarga(page, "999001", EXPORT_902);
       });
     });
 
     await test.step("profesor.901 declara el R-17 de la 901 con su causa, su acción y sus categorías", async () => {
-      await comoUsuario(browser, baseURL, PROFESOR_901, "Mis secciones", async (page) => {
+      await comoUsuario(browser, baseURL, PROFESOR_901, "Mi siguiente paso", async (page) => {
         await page.goto(`/#/cargas/${cargas["901"]}`);
         await declararR17(page, R17_901);
       });
@@ -263,7 +268,7 @@ test.describe("US-287 · Humo del R-18 oficial de punta a punta", () => {
     });
 
     await test.step("profesor.902 declara el R-17 de la 902", async () => {
-      await comoUsuario(browser, baseURL, PROFESOR_902, "Mis secciones", async (page) => {
+      await comoUsuario(browser, baseURL, PROFESOR_902, "Mi siguiente paso", async (page) => {
         await page.goto(`/#/cargas/${cargas["902"]}`);
         await declararR17(page, R17_902);
       });
@@ -356,7 +361,9 @@ test.describe("US-287 · Humo del R-18 oficial de punta a punta", () => {
   test("El curso de una sección descarga el R-18 con el análisis que declara la coordinación", async ({ browser, baseURL }) => {
     const dias = fechasDeHoy(hoyEnLima());
     await test.step("La profesora de 999002 publica 12 calificados con 10 en los niveles 3 y 4 y declara el R-17 de la 901", async () => {
-      await comoUsuario(browser, baseURL, PROFESORA_999002, "Mis secciones", async (page) => {
+      await comoUsuario(browser, baseURL, PROFESORA_999002, "Mi siguiente paso", async (page) => {
+        // Cambio del 2026-12-17 (spec 025, T702/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la tarjeta de la sección está en P2.
+        await irAMisSecciones(page);
         await subirCarga(page, "999002", EXPORT_999002);
         await declararR17(page, R17_999002);
       });

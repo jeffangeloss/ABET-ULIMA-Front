@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { App } from "../../src/App";
 import { MisSecciones } from "../../src/pantallas/MisSecciones";
-import { json, simularApi } from "../ayudas";
+import { abrirMisSecciones, json, simularApi } from "../ayudas";
 import {
   cargaRechazada410,
   cargaVigente410,
@@ -211,6 +211,7 @@ describe("US-59, siguiente paso de cada sección", () => {
     expect(llamadas.map((l) => l.clave)).toEqual(["GET /api/secciones", "GET /api/cargas"]);
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("abre P4 de la primera rechazada de esa sección en el orden de la ruta 8", async () => {
     const otra410 = { ...seccionSinCarga, numero: "410" };
     const { llamadas } = simularApi({
@@ -224,6 +225,7 @@ describe("US-59, siguiente paso de cada sección", () => {
       "GET /api/cargas/9": json(200, constanciaOtraSeccion),
     });
     render(<App />);
+    await abrirMisSecciones();
     const [primera] = await screen.findAllByRole("listitem");
     expect(within(primera).getByRole("button", { name: "Subir export" })).toBeEnabled();
     await userEvent.click(within(primera).getByRole("button", { name: "Ver por qué se rechazó" }));
@@ -233,7 +235,16 @@ describe("US-59, siguiente paso de cada sección", () => {
     // Spec 019, 2026-12-10: tras la llegada, la ruta 12 de P6 sale en segundo plano (US-194) en un momento que la prueba no fija,
     // así que la lista se compara sin ella.
     const sinPrecargaDelMenu = llamadas.map((l) => l.clave).filter((c) => c !== "GET /api/resultados");
-    expect(sinPrecargaDelMenu).toEqual(["GET /api/sesion", "GET /api/periodos", "GET /api/secciones", "GET /api/cargas", "GET /api/cargas/9"]);
+    // P13 lee las rutas 4 y 8 en la llegada y P2, al abrirla desde el menú, las actualiza (spec 025, FR-291 y FR-301).
+    expect(sinPrecargaDelMenu).toEqual([
+      "GET /api/sesion",
+      "GET /api/periodos",
+      "GET /api/secciones",
+      "GET /api/cargas",
+      "GET /api/secciones",
+      "GET /api/cargas",
+      "GET /api/cargas/9",
+    ]);
   });
 
   it("conserva las secciones y permite subir si la ruta 8 da 500", async () => {

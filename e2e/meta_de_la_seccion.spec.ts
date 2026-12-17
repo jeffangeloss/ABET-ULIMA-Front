@@ -9,6 +9,9 @@ const SECCION_701 = "5643 Química General, sección 701, 2026-1";
 /** Abre «Resultado de la carga» de la 701 desde «Mis secciones» y espera «Cómo va su sección». */
 async function irAlResultado(page: Page) {
   await page.goto("/");
+  // Cambio del 2026-12-17 (spec 025, T702/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); P2 se abre desde el menú.
+  await expect(page.getByRole("heading", { level: 1, name: "Mi siguiente paso", exact: true })).toBeVisible();
+  await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Mis secciones", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Mis secciones", exact: true })).toBeVisible();
   await page.getByRole("listitem").filter({ hasText: SECCION_701 }).getByRole("button", { name: "Ver resultado" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Resultado de la carga", exact: true })).toBeVisible();

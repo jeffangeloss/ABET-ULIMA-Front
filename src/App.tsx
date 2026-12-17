@@ -8,19 +8,25 @@ import { CompetenciasPorNivel } from "./pantallas/CompetenciasPorNivel";
 import { HistoricoPorProfesor } from "./pantallas/HistoricoPorProfesor";
 import { Ingreso } from "./pantallas/Ingreso";
 import { MisLogros } from "./pantallas/MisLogros";
+import { MiSiguientePaso } from "./pantallas/MiSiguientePaso";
 import { MisSecciones } from "./pantallas/MisSecciones";
 import { ResultadoCarga } from "./pantallas/ResultadoCarga";
 import { ResumenCurso } from "./pantallas/ResumenCurso";
 import { SubirExport } from "./pantallas/SubirExport";
 import { botonSecundario } from "./componentes/estilos";
+import { useConteoDelMenu } from "./componentes/useConteoDelMenu";
 import { haySesionMarcada } from "./servicios/cookie_companera";
 import { memoriaVacia, olvidarParaUnCurso, olvidarTodo } from "./servicios/memoria_tablero";
 import { alSesionVencida, cerrarSesion, epocaDeLosDatos, generacionDeLaSesion, listarPeriodos, sesionActual } from "./servicios/api";
+import { contarLoPendiente } from "./servicios/pendientes";
 import { fijarVigente, olvidarPrecarga, pantallaInicial, precargar, recursosDeLlegada, recursosDelFragmento, recursosDelMenu } from "./servicios/precarga";
 import { puedeVerCompetencias, ROTULO_COMPETENCIAS, ROTULO_HISTORICO, ROTULO_RESUMEN, rotuloDeAvance, rotuloDeLogros, rotuloDeSecciones } from "./servicios/rotulos";
+import { MI_SIGUIENTE_PASO, nombreDelMenu, type Documento } from "./servicios/siguiente_paso";
 import type { Constancia, Periodos, Seccion, Usuario } from "./servicios/tipos";
 
 type Vista =
+  /** Spec 025, US-322. P13 «Mi siguiente paso», la llegada del profesor y de la coordinación que dicta. */
+  | { pantalla: "siguiente" }
   | { pantalla: "avance" }
   | { pantalla: "secciones" }
   | { pantalla: "cargas" }
@@ -35,6 +41,8 @@ type Vista =
       seccion?: Seccion;
       /** La carga que la subida rechazada pedía reemplazar, para que «Subir otro archivo» siga siendo un reemplazo. */
       reemplaza?: number;
+      /** Spec 025, FR-283. El paso que pidió el botón de P13, que deja a la vista y con el foco lo que falta o «Guardar declaración». */
+      paso?: 2 | 3;
     }
   | { pantalla: "logros" }
   /** Spec 009, US-92. P8, solo de la coordinación. La asignatura viene del enlace de P7 y va en el fragmento. */
@@ -58,12 +66,13 @@ interface EstadoDelHistorial {
 }
 
 const ID = "([1-9][0-9]{0,14})";
-const RUTA_CARGA = new RegExp(`^#/cargas/${ID}$`);
+const RUTA_CARGA = new RegExp(`^#/cargas/${ID}(?:\\?paso=([23]))?$`);
 const RUTA_SUBIR = new RegExp(`^#/secciones/${ID}/subir(?:\\?reemplaza=${ID})?$`);
 const RUTA_RESUMEN = /^#\/resumen(?:\?asignatura=([0-9]{1,12}))?$/;
 const RUTA_HISTORICO = /^#\/historico(?:\?asignatura=([0-9]{1,12}))?$/;
 const RUTA_R18 = /^#\/r18\?asignatura=([0-9]{1,12})$/;
 const RUTAS_FIJAS: Record<string, Vista> = {
+  "#/siguiente": { pantalla: "siguiente" },
   "#/avance": { pantalla: "avance" },
   "#/secciones": { pantalla: "secciones" },
   "#/cargas": { pantalla: "cargas" },
@@ -77,7 +86,7 @@ export function fragmentoDe(v: Vista): string {
     case "subir":
       return `#/secciones/${v.seccion.seccion_id}/subir${v.reemplaza === undefined ? "" : `?reemplaza=${v.reemplaza}`}`;
     case "resultado":
-      return `#/cargas/${v.cargaId}`;
+      return `#/cargas/${v.cargaId}${v.paso === undefined ? "" : `?paso=${v.paso}`}`;
     case "resumen":
       return v.asignatura === undefined ? "#/resumen" : `#/resumen?asignatura=${v.asignatura}`;
     case "historico":
@@ -95,6 +104,8 @@ export function fragmentoDe(v: Vista): string {
  */
 function vistaDe(fragmento: string, usuario: Usuario, secciones: Map<number, Seccion>): Vista | null {
   const fija = RUTAS_FIJAS[fragmento];
+  // Spec 025, FR-288. P13 es de quien la tiene en el menú: la coordinación que no dicta sigue en P7 en la entrega 1.
+  if (fija?.pantalla === "siguiente") return conSiguientePaso(usuario) ? fija : null;
   if (fija) return (fija.pantalla === "avance" || fija.pantalla === "competencias") && usuario.rol !== "COORDINADOR" ? null : fija;
   const resumen = RUTA_RESUMEN.exec(fragmento);
   if (resumen) return usuario.rol === "COORDINADOR" ? { pantalla: "resumen", asignatura: resumen[1] } : null;
@@ -103,7 +114,7 @@ function vistaDe(fragmento: string, usuario: Usuario, secciones: Map<number, Sec
   const r18 = RUTA_R18.exec(fragmento);
   if (r18) return usuario.rol === "COORDINADOR" ? { pantalla: "r18", asignatura: r18[1] } : null;
   const carga = RUTA_CARGA.exec(fragmento);
-  if (carga) return { pantalla: "resultado", cargaId: Number(carga[1]) };
+  if (carga) return { pantalla: "resultado", cargaId: Number(carga[1]), paso: carga[2] === undefined ? undefined : (Number(carga[2]) as 2 | 3) };
   const subir = RUTA_SUBIR.exec(fragmento);
   const seccion = subir ? secciones.get(Number(subir[1])) : undefined;
   if (subir && seccion) return { pantalla: "subir", seccion, reemplaza: subir[2] === undefined ? undefined : Number(subir[2]) };
@@ -139,7 +150,12 @@ function nuevaMarca(): string {
   return `${Date.now().toString(36)}-${marcas}`;
 }
 
-/** J-46 de la spec 007. Destino al ingresar o al resolver un fragmento vacío o desconocido (US-52). */
+/** Spec 025, FR-288. «Mi siguiente paso» está en el menú de quien llega a P13. */
+function conSiguientePaso(usuario: Usuario): boolean {
+  return pantallaInicial(usuario) === "siguiente";
+}
+
+/** J-46 de la spec 007, enmendada por J-201 de la spec 025. Destino al ingresar o al resolver un fragmento vacío o desconocido (US-52). */
 export function pantallaDeLlegada(usuario: Usuario): Vista {
   return { pantalla: pantallaInicial(usuario) };
 }
@@ -168,6 +184,8 @@ interface EstadoPeriodo {
   periodos: string[];
   /** Ninguno cuando la ruta 18 falla o no trae periodos, y las rutas 4, 8 y 12 siguen sin periodo, como antes. */
   elegido: string | undefined;
+  /** Spec 025, FR-277. El vigente de la ruta 18, con el que P13 y el conteo del menú piden sus rutas aunque la cabecera muestre otro. */
+  vigente: string | undefined;
 }
 
 /** Abre en el vigente si tiene secciones y, si no, en el más reciente con secciones (contrato, sección 15.2). */
@@ -357,9 +375,9 @@ export function App() {
       .then((p): EstadoPeriodo => {
         // Spec 019. El vigente se registra antes de montar la pantalla, que así encuentra lo pedido sin periodo.
         fijarVigente(p.vigente);
-        return { correo, periodos: p.periodos, elegido: periodoInicial(p) };
+        return { correo, periodos: p.periodos, elegido: periodoInicial(p), vigente: p.vigente };
       })
-      .catch((): EstadoPeriodo => ({ correo, periodos: [], elegido: undefined }))
+      .catch((): EstadoPeriodo => ({ correo, periodos: [], elegido: undefined, vigente: undefined }))
       .then((e) => vigente && setEstadoPeriodo(e));
     return () => {
       vigente = false;
@@ -441,6 +459,12 @@ export function App() {
   const verCompetencias = () => ir({ pantalla: "competencias" });
   const verR18 = (asignatura: string) => ir({ pantalla: "r18", asignatura });
   const verCarga = (cargaId: number) => ir({ pantalla: "resultado", cargaId });
+  /** Spec 025, FR-283. El botón de P13 lleva a P3 en el paso 1, a P4 con el paso en los pasos 2 y 3, y a P12 en los del R-18. */
+  const irAlPaso = (d: Documento) => {
+    if (d.tipo === "R18") verR18(d.curso.asignatura);
+    else if (d.paso === 1 || d.seccion.carga_id === null) subir(d.seccion);
+    else ir({ pantalla: "resultado", cargaId: d.seccion.carga_id, paso: d.paso === 2 ? 2 : 3 });
+  };
   const subir = (seccion: Seccion, reemplaza?: number) => {
     seccionesRef.current.set(seccion.seccion_id, seccion);
     ir({ pantalla: "subir", seccion, reemplaza });
@@ -455,6 +479,12 @@ export function App() {
   const periodoListo = usuario ? estadoPeriodo?.correo === usuario.correo : false;
   const periodos = periodoListo ? estadoPeriodo!.periodos : [];
   const periodo = periodoListo ? estadoPeriodo!.elegido : undefined;
+  const vigente = periodoListo ? estadoPeriodo!.vigente : undefined;
+  const conEntrada = usuario ? conSiguientePaso(usuario) : false;
+  const conteo = useConteoDelMenu(usuario, vigente, conEntrada && periodoListo);
+  /** FR-296. Si a la cuenta le queda otro pendiente después de declarar el R-17 de una sección, con la ruta 4 nueva. */
+  const hayOtroPendiente = (excluir: number | string) =>
+    usuario && conEntrada ? contarLoPendiente(usuario, vigente, excluir).then((n) => (n ?? 0) > 0) : Promise.resolve(false);
   const conSelector = periodos.length >= 2;
   // Spec 011, AD-243, enmienda del 2026-12-10 (ancho estable). La cabecera y el contenedor miden lo mismo en todas las
   // pantallas; solo P8, P9 y P10 usan todo el ancho y las demás van en una columna de max-w-3xl centrada.
@@ -545,9 +575,33 @@ export function App() {
             <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
               {/* Pedido de Jefferson del 2026-12-14: los botones siguen el orden en que se llena el registro. Primero lo del
                   profesor (subir el export de cada sección, revisar las cargas y ver los logros por SO) y después lo de la
-                  coordinación (seguir el avance, el resumen del curso con su R-18, el histórico y las competencias). La pantalla
-                  de llegada no cambia: P7 para la coordinación y P2 para el profesor (J-46). */}
+                  coordinación (seguir el avance, el resumen del curso con su R-18, el histórico y las competencias). Desde la spec 025
+                  la llegada es P13 para el profesor y la coordinación que dicta, y P7 para la que no dicta (J-201). */}
               <nav aria-label="Menú principal" className="flex flex-wrap items-center gap-1">
+                {/* Spec 025, FR-288 y FR-289. «Mi siguiente paso» va primera, con el conteo dentro del botón: un número de ancho fijo y
+                    cifras tabulares que el lector no oye suelto, porque el nombre del botón ya lo dice. Sin región viva propia. */}
+                {conEntrada && (
+                  <button
+                    type="button"
+                    className={`${botonDelMenu} gap-2`}
+                    aria-current={actual(vista.pantalla, "siguiente")}
+                    onClick={() => ir({ pantalla: "siguiente" })}
+                  >
+                    <span data-rotulo aria-hidden="true">
+                      {MI_SIGUIENTE_PASO}
+                    </span>
+                    <span className="sr-only">{nombreDelMenu(conteo ?? 0)}</span>
+                    {conteo !== null && conteo > 0 && (
+                      <span
+                        aria-hidden="true"
+                        data-conteo
+                        className="inline-flex w-7 shrink-0 items-center justify-center rounded-full border border-tinta tabular-nums"
+                      >
+                        {conteo}
+                      </span>
+                    )}
+                  </button>
+                )}
                 <button type="button" className={botonDelMenu} aria-current={actual(vista.pantalla, "secciones")} onClick={volver}>
                   {rotuloDeSecciones(usuario)}
                 </button>
@@ -639,6 +693,9 @@ export function App() {
           {usuario === null && (
             <Ingreso aviso={aviso} alIngresar={alIngresar} />
           )}
+          {usuario && periodoListo && vista.pantalla === "siguiente" && (
+            <MiSiguientePaso key={usuario.correo} usuario={usuario} vigente={vigente} alIrAlPaso={irAlPaso} alVerR18={verR18} />
+          )}
           {usuario && periodoListo && vista.pantalla === "avance" && (
             <Avance
               key={llave}
@@ -674,6 +731,8 @@ export function App() {
                 }}
                 // «Salir» deja usuarioRef en null y otro usuario lo deja con otro correo: en los dos P12 descarta sin enviar.
                 descartaAlSalir={() => usuarioRef.current?.correo !== quien.correo}
+                hayOtroPendiente={hayOtroPendiente}
+                alIrAMiSiguientePaso={() => ir({ pantalla: "siguiente" })}
               />
             </div>
           )}
@@ -713,6 +772,9 @@ export function App() {
                 key={vista.cargaId}
                 cargaId={vista.cargaId}
                 rol={quien.rol}
+                pasoPedido={vista.paso}
+                hayOtroPendiente={hayOtroPendiente}
+                alIrAMiSiguientePaso={() => ir({ pantalla: "siguiente" })}
                 constanciaInicial={vista.constancia}
                 textosTraidos={vista.textos}
                 sesion={sesion}

@@ -1,12 +1,24 @@
-import { useId } from "react";
+import { useEffect, useId, useState } from "react";
 import { Esqueleto } from "../componentes/Esqueleto";
 import { Mensaje } from "../componentes/Mensaje";
 import { Titulo } from "../componentes/Titulo";
+import { CaminoDePasos } from "../componentes/CaminoDePasos";
 import { boton, botonSecundario, tarjeta } from "../componentes/estilos";
 import { useDatosRecordados } from "../componentes/useDatosRecordados";
 import { etiquetaSeccion } from "../servicios/formato";
 import { rotuloDeSecciones, sinSecciones } from "../servicios/rotulos";
+import { obtenerIndicadores, obtenerMejora } from "../servicios/api";
 import { rechazadasDe } from "../servicios/secciones_del_profesor";
+import {
+  marcasDelCamino,
+  necesitaAnalisis,
+  ordenar,
+  pasoDeLaSeccion,
+  subeEn,
+  type AnalisisDeLaCarga,
+  type DocumentoR17,
+  type Marca,
+} from "../servicios/siguiente_paso";
 import type { Seccion, Usuario } from "../servicios/tipos";
 
 interface Props {
@@ -41,72 +53,19 @@ function loQueFalta(s: Seccion, conRechazo: boolean): string {
   return "Falta subir el export de Blackboard de esta sección.";
 }
 
-/** Spec 008, US-81. Marca escrita de cada paso del camino, para que el estado no dependa solo del color. */
-type Marca = "Ahora" | "Hecho" | "Corregir" | "Pendiente";
-
-const PASOS = ["Subir el export de Blackboard", "Revisar el resultado y descargar el R-17"] as const;
-
 /**
- * Spec 008, US-81. El camino de la sección del profesor, en dos pasos (propuesta). Una sección sin plan no tiene
- * camino, porque no hay nada que hacer todavía, y la coordinación no lo recibe.
+ * Spec 025, FR-293. Las marcas del Camino de 4 pasos de cada sección con plan donde sube la cuenta, o null mientras sus rutas 13 y 14
+ * no llegan (o fallaron). «Ahora» va solo en la sección del primer pendiente de la cuenta, en el orden de la llegada (FR-280), y los
+ * demás pasos por hacer quedan «Pendiente». El R-18 va siempre después de las secciones en ese orden, así que P2 no lo necesita.
  */
-function caminoDe(s: Seccion, conRechazo: boolean): readonly [Marca, Marca] | null {
-  if (!s.tiene_plan) return null;
-  if (s.estado === "PUBLICADA") return ["Hecho", "Ahora"];
-  return [conRechazo ? "Corregir" : "Ahora", "Pendiente"];
-}
-
-const esActual = (m: Marca) => m === "Ahora" || m === "Corregir";
-
-const punto: Record<Marca, string> = {
-  Ahora: "border-ocre bg-ocre shadow-[inset_0_0_0_3px_var(--color-superficie)]",
-  Hecho: "border-hecho-texto bg-hecho-texto",
-  Corregir: "border-error-borde bg-corregir-fondo",
-  Pendiente: "border-borde-campo bg-superficie",
-};
-
-const etiqueta: Record<Marca, string> = {
-  Ahora: "bg-ahora-fondo text-ahora-texto",
-  Hecho: "bg-hecho-fondo text-hecho-texto",
-  Corregir: "bg-corregir-fondo text-corregir-texto",
-  Pendiente: "bg-pendiente-fondo text-pendiente-texto",
-};
-
-/**
- * Los pasos no son elementos de lista, para que cada tarjeta siga siendo el único listitem de su sección (las pruebas
- * de la spec 007 cuentan las filas por ese rol). El lector de pantalla oye «Paso 1 de 2, ahora. Subir el export de Blackboard» una
- * sola vez, porque el número, el punto y la marca visibles quedan ocultos para él.
- */
-function Camino({ marcas }: { marcas: readonly [Marca, Marca] }) {
-  return (
-    <div role="group" aria-label="Camino de la sección" className="mt-4 border-t border-linea pt-4">
-      {PASOS.map((nombre, i) => {
-        const marca = marcas[i];
-        const actual = esActual(marca);
-        const ultimo = i === PASOS.length - 1;
-        return (
-          <div
-            key={nombre}
-            data-paso
-            aria-current={actual ? "step" : undefined}
-            className={
-              "relative flex flex-wrap items-center gap-x-3 gap-y-1 pl-8 " +
-              (ultimo ? "" : "pb-4 before:absolute before:top-6 before:bottom-1 before:left-[9px] before:w-0.5 before:bg-linea")
-            }
-          >
-            <span className="sr-only">{`Paso ${i + 1} de ${PASOS.length}, ${marca.toLowerCase()}. ${nombre}`}</span>
-            <span aria-hidden="true" className={`absolute top-0.5 left-0 size-5 rounded-full border-2 ${punto[marca]}`} />
-            <span aria-hidden="true" className={actual ? "font-semibold text-tinta" : "text-tinta-suave"}>
-              {`${i + 1}. ${nombre}`}
-            </span>
-            <span aria-hidden="true" data-marca className={`rounded-full px-2 py-0.5 text-xs font-semibold ${etiqueta[marca]}`}>
-              {marca}
-            </span>
-          </div>
-        );
-      })}
-    </div>
-  );
+function caminosDe(documentos: ReadonlyMap<number, DocumentoR17>, listos: boolean): Map<number, (Marca | null)[]> {
+  const primero = listos ? ordenar([...documentos.values()])[0] : undefined;
+  const caminos = new Map<number, (Marca | null)[]>();
+  for (const [id, d] of documentos) {
+    const ahora = primero?.tipo === "R17" && primero.seccion.seccion_id === id;
+    caminos.set(id, marcasDelCamino(d.paso, ahora, d.corregir));
+  }
+  return caminos;
 }
 
 interface Datos {
@@ -132,6 +91,35 @@ export function MisSecciones({ usuario, periodo, conSelector = false, alSubir, a
 
   const secciones = datos?.secciones ?? null;
 
+  // Spec 025, FR-293. Las rutas 13 y 14 de las secciones publicadas cuyo paso la ruta 4 no dice. Cada una que falla deja su sección sin
+  // camino, y las demás siguen.
+  const [analisis, setAnalisis] = useState<{ de: Seccion[]; mapa: ReadonlyMap<number, AnalisisDeLaCarga | null> } | null>(null);
+  useEffect(() => {
+    if (secciones === null) return;
+    let vigente = true;
+    const pedir = secciones.filter((s) => subeEn(s, usuario) && necesitaAnalisis(s)).map((s) => s.carga_id!);
+    void Promise.all(
+      pedir.map((id) =>
+        Promise.all([obtenerIndicadores(id), obtenerMejora(id)]).then(
+          ([datos, mejora]) => [id, { datos, mejora }] as const,
+          () => [id, null] as const,
+        ),
+      ),
+    ).then((pares) => vigente && setAnalisis({ de: secciones, mapa: new Map(pares) }));
+    return () => {
+      vigente = false;
+    };
+  }, [secciones, usuario]);
+  const listos = analisis !== null && analisis.de === secciones;
+  const documentos = new Map<number, DocumentoR17>();
+  for (const s of secciones ?? []) {
+    if (!subeEn(s, usuario)) continue;
+    const a = s.carga_id === null || !listos ? undefined : (analisis.mapa.get(s.carga_id) ?? undefined);
+    const d = pasoDeLaSeccion(s, datos?.rechazadas.has(s.seccion_id) ?? false, a);
+    if (d !== null) documentos.set(s.seccion_id, d);
+  }
+  const caminos = caminosDe(documentos, listos);
+
   return (
     <>
       <Titulo>{rotuloDeSecciones(usuario)}</Titulo>
@@ -152,12 +140,12 @@ export function MisSecciones({ usuario, periodo, conSelector = false, alSubir, a
             const idSinPlan = `${prefijo}-sin-plan-${s.seccion_id}`;
             const idFalta = `${prefijo}-falta-${s.seccion_id}`;
             const rechazada = s.tiene_plan && s.estado === "SIN_CARGA" ? datos.rechazadas.get(s.seccion_id) : undefined;
-            const camino = esProfesor ? caminoDe(s, rechazada !== undefined) : null;
+            const camino = caminos.get(s.seccion_id) ?? null;
             // Spec 016, US-135. La ruta 4 dice dónde puede subir la cuenta, y sin el campo (un Back anterior) decide el rol.
             const puedeSubir = s.puede_subir ?? esProfesor;
-            // El botón principal es el del paso actual. En el paso 2 lo es «Ver resultado» y «Subir export» queda al lado. La
-            // coordinación que dicta la sección no tiene camino, y con su carga publicada «Ver resultado» también es el principal.
-            const verPrimero = s.carga_id !== null && (camino !== null ? esActual(camino[1]) : puedeSubir);
+            // El botón principal es el del paso actual. Con la carga publicada lo es «Ver resultado» y «Subir export» queda al lado.
+            // La coordinación que dicta la sección, con su carga publicada, también tiene «Ver resultado» como principal.
+            const verPrimero = s.carga_id !== null && (esProfesor && s.tiene_plan ? s.estado === "PUBLICADA" : puedeSubir);
             const subir = puedeSubir && (
               <button
                 key="subir"
@@ -190,7 +178,7 @@ export function MisSecciones({ usuario, periodo, conSelector = false, alSubir, a
                   <p id={idSinPlan} className="mt-1 text-sm text-tinta-suave">{SIN_PLAN}</p>
                 )}
                 <p className="text-sm text-tinta-suave">{estadoDeCarga(s)}</p>
-                {camino && <Camino marcas={camino} />}
+                {camino && <CaminoDePasos tipo="R17" marcas={camino} />}
                 {esProfesor && (
                   <p id={idFalta} className="mt-4 text-sm font-medium text-tinta">
                     {loQueFalta(s, rechazada !== undefined)}

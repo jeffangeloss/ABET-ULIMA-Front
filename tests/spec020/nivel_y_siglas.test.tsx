@@ -6,7 +6,7 @@ import { App } from "../../src/App";
 import { constancia31, indicadores31 } from "../../e2e/api_simulada";
 import { MisLogros } from "../../src/pantallas/MisLogros";
 import { SubirExport } from "../../src/pantallas/SubirExport";
-import { json, simularApi } from "../ayudas";
+import { abrirMisSecciones, json, simularApi } from "../ayudas";
 import {
   resultados410,
   resultadosDeVarias,
@@ -104,6 +104,7 @@ describe("US-225 · PI y SO llevan su nombre completo una vez por pantalla", () 
     );
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("El menú, el botón de P4 y las tarjetas de P2 siguen sin glosa", async () => {
     simularApi({
       "GET /api/sesion": json(200, usuarioProfesor),
@@ -111,6 +112,7 @@ describe("US-225 · PI y SO llevan su nombre completo una vez por pantalla", () 
       "GET /api/resultados": json(200, resultadosDeVarias),
     });
     render(<App />);
+    await abrirMisSecciones();
     const fila = (await screen.findAllByRole("listitem"))[0];
     expect(fila).toHaveTextContent("PI del plan: 5.1, 5.2, 5.3");
     expect(fila.textContent).not.toMatch(/Indicador de Desempeño/);

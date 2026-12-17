@@ -17,7 +17,7 @@ import {
 } from "../../src/servicios/api";
 import { leer, obtener, precargar } from "../../src/servicios/precarga";
 import { rotuloDeLogros, rotuloDeSecciones } from "../../src/servicios/rotulos";
-import { json, ponerCookieCompanera, quitarCookieCompanera, simularApi, type Respuesta } from "../ayudas";
+import { abrirMisSecciones, json, ponerCookieCompanera, quitarCookieCompanera, type Respuesta, simularApi } from "../ayudas";
 import {
   avanceAmbiental,
   cargaRechazada410,
@@ -80,6 +80,7 @@ async function p2DeDocente410(extra: Record<string, Respuesta | ((init: RequestI
 }
 
 describe("US-193 · La memoria de la pestaña se vacía cuando algo la contradice", () => {
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("Otra cuenta no ve lo que vio la anterior", async () => {
     let veces = 0;
     const deDocente411 = tardia();
@@ -98,7 +99,7 @@ describe("US-193 · La memoria de la pestaña se vacía cuando algo la contradic
     expect(await screen.findByRole("heading", { level: 1, name: "Ingreso" })).toBeInTheDocument();
     const de410 = vigilarTexto(P2_410);
     await ingresar(docente411.correo);
-    expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
+    expect(await abrirMisSecciones()).toBeInTheDocument();
     // El primer render de P2 de docente411 no tiene la 410 y espera con el esqueleto hasta que vuelve la ruta 4.
     expect(screen.getByRole("status")).toHaveAttribute("data-componente", "esqueleto");
     await act(async () => deDocente411.soltar(json(200, [])));
@@ -107,6 +108,7 @@ describe("US-193 · La memoria de la pestaña se vacía cuando algo la contradic
     de410.parar();
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("La activación de otra cuenta vacía la memoria", async () => {
     let sesiones = 0;
     let secciones = 0;
@@ -123,7 +125,7 @@ describe("US-193 · La memoria de la pestaña se vacía cuando algo la contradic
     await screen.findByText(docente411.correo);
     const de410 = vigilarTexto(P2_410);
     await activar();
-    expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
+    expect(await abrirMisSecciones()).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveAttribute("data-componente", "esqueleto");
     await act(async () => deDocente411.soltar(json(200, [])));
     expect(await screen.findByText("No tiene secciones asignadas en este periodo.")).toBeInTheDocument();
@@ -131,6 +133,7 @@ describe("US-193 · La memoria de la pestaña se vacía cuando algo la contradic
     de410.parar();
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("Una respuesta tardía de la cuenta anterior no entra a la memoria", async () => {
     let sesiones = 0;
     let secciones = 0;
@@ -148,7 +151,7 @@ describe("US-193 · La memoria de la pestaña se vacía cuando algo la contradic
     await screen.findByText(docente411.correo);
     const de410 = vigilarTexto(P2_410);
     await activar();
-    expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
+    expect(await abrirMisSecciones()).toBeInTheDocument();
     await waitFor(() => expect(secciones).toBe(2));
     // Vuelve la lectura de docente410 con la 410: no entra a la memoria ni se dibuja.
     await act(async () => anterior.soltar(json(200, [seccionPublicada])));

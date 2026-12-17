@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { ARCHIVO_CLAVES, capturar, celdasDelLibro, clasificarTodo, comprobarPestañasCompletas, elegirPi, ingresar, omitirProteccion } from "./comun";
+import { ARCHIVO_CLAVES, capturar, celdasDelLibro, clasificarTodo, comprobarPestañasCompletas, elegirPi, ingresar, irAMisSecciones, omitirProteccion } from "./comun";
 
 // Humo de P7 «Avance del registro del curso» con la descarga del .zip de los R-17 (spec 012, T050, US-112), con el escenario
 // @playwright «El humo descarga el .zip desde P7» de pantalla_zip_en_p7.feature del Back. Spec 024 (T560). Con el Back nuevo la
@@ -62,6 +62,8 @@ async function subirYDeclarar(page: Page, correo: string, seccion: string) {
   if (!exp) throw new Error(`El manifiesto no trae la sección ${seccion}`);
 
   await ingresar(page, correo);
+  // Cambio del 2026-12-17 (spec 025, T702/FR-301): la llegada es P13 «Mi siguiente paso»; se abre P2 «Mis secciones» antes de buscar la tarjeta.
+  await irAMisSecciones(page);
   const tarjeta = page.getByRole("main").getByRole("listitem").filter({ hasText: `sección ${seccion}, ${PERIODO}` });
   await tarjeta.getByRole("button", { name: "Subir export" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Subir export" })).toBeVisible();

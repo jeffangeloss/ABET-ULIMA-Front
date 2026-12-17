@@ -4,7 +4,7 @@
 import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { json } from "../ayudas";
+import { abrirMisSecciones, json } from "../ayudas";
 import { usuarioProfesor } from "../respuestas";
 import {
   abrirEnlace,
@@ -251,6 +251,7 @@ describe("US-164 · Un enlace que no sirve se dice igual", () => {
     expect(screen.queryByRole("heading", { name: "Activar cuenta" })).toBeNull();
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("Con una sesión abierta, Ir a ingresar sigue en esa sesión y pide la ruta 2 recién entonces", async () => {
     const { montar, llamadas } = await abrirEnlace("#/activar/T1", {
       "POST /api/activacion/consulta": ENLACE_NO_SIRVE,
@@ -262,7 +263,7 @@ describe("US-164 · Un enlace que no sirve se dice igual", () => {
     await screen.findByRole("alert");
     expect(claves(llamadas)).not.toContain("GET /api/sesion");
     await userEvent.click(screen.getByRole("button", { name: "Ir a ingresar" }));
-    expect(await screen.findByRole("heading", { name: "Mis secciones" })).toBeInTheDocument();
+    expect(await abrirMisSecciones()).toBeInTheDocument();
     expect(claves(llamadas).filter((c) => c === "GET /api/sesion")).toHaveLength(1);
   });
 

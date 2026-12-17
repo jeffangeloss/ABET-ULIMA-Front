@@ -12,7 +12,8 @@ import { MisSecciones } from "../../src/pantallas/MisSecciones";
 import { ResultadoCarga } from "../../src/pantallas/ResultadoCarga";
 import { leerTokensDeColor, razonDeContraste } from "../../src/servicios/contraste";
 import type { Seccion } from "../../src/servicios/tipos";
-import { json, simularApi } from "../ayudas";
+import { abrirMisSecciones, json, simularApi } from "../ayudas";
+import { indicadoresConPi, mejoraVacia } from "../respuestas_mejora";
 import indexHtml from "../../index.html?raw";
 import indexCss from "../../src/index.css?raw";
 import paqueteTexto from "../../package.json?raw";
@@ -186,6 +187,7 @@ describe("US-81 · Sistema visual común, claro y accesible AA", () => {
     expect(screen.queryAllByRole(rol === "status" ? "alert" : "status")).toHaveLength(0);
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
   it("Los rótulos fijados no cambian con el rediseño", async () => {
     simularApi({
       "GET /api/sesion": json(401, { detail: "La sesión venció. Ingrese otra vez." }),
@@ -206,7 +208,7 @@ describe("US-81 · Sistema visual común, claro y accesible AA", () => {
     await u.type(screen.getByLabelText("Contraseña"), "clave-de-prueba");
     await u.click(screen.getByRole("button", { name: "Ingresar" }));
 
-    expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
+    expect(await abrirMisSecciones()).toBeInTheDocument();
     const [publicada, sinCarga] = await screen.findAllByRole("listitem");
     expect(within(sinCarga).getByText("Sin carga", { selector: "p" })).toBeInTheDocument();
 
@@ -231,6 +233,7 @@ describe("US-81 · Sistema visual común, claro y accesible AA", () => {
   const conPlan = (cambios: Partial<Seccion>): Seccion => ({ ...seccion701, ...cambios });
   const publicada701 = conPlan({ estado: "PUBLICADA", carga_id: 30, filas_aceptadas: 34, filas_leidas: 34 });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-293): el camino de P2 pasa de 2 a 4 pasos («Subir el export», «Escribir el análisis», «Declarar el R-17» y «Descargar el R-17»), y el de una sección publicada sale de las rutas 13 y 14 de su carga.
   it.each([
     {
       estado: "SIN_CARGA", seccion: seccion701, cargas: [], paso1: "Ahora", paso2: "Pendiente", actual: 1,
@@ -248,13 +251,24 @@ describe("US-81 · Sistema visual común, claro y accesible AA", () => {
   ])(
     "La tarjeta de P2 muestra el camino de la sección y su paso actual ($estado, $paso1, $paso2)",
     async ({ seccion, cargas, paso1, paso2, actual, textoActual, loQueFalta }) => {
-      simularApi({ [SECCIONES_2026_1]: json(200, [seccion]), [CARGAS_2026_1]: json(200, cargas) });
+      simularApi({
+        [SECCIONES_2026_1]: json(200, [seccion]),
+        [CARGAS_2026_1]: json(200, cargas),
+        "GET /api/cargas/30/indicadores": json(200, indicadoresConPi(["6.1"], 30)),
+        "GET /api/cargas/30/mejora": json(200, mejoraVacia),
+      });
       render(<MisSecciones usuario={usuarioDocente701} periodo="2026-1" {...acciones()} />);
       const tarjeta = await screen.findByRole("listitem");
       await within(tarjeta).findByText(loQueFalta, { selector: "p" });
-      const pasos = [paso(tarjeta, "1. Subir el export de Blackboard"), paso(tarjeta, "2. Revisar el resultado y descargar el R-17")];
-      expect(pasos.map(marcaDe)).toEqual([paso1, paso2]);
-      expect(pasos.map((p) => p.getAttribute("aria-current"))).toEqual(actual === 1 ? ["step", null] : [null, "step"]);
+      await within(tarjeta).findByRole("group", { name: CAMINO });
+      const pasos = [
+        paso(tarjeta, "1. Subir el export"),
+        paso(tarjeta, "2. Escribir el análisis"),
+        paso(tarjeta, "3. Declarar el R-17"),
+        paso(tarjeta, "4. Descargar el R-17"),
+      ];
+      expect(pasos.map(marcaDe)).toEqual([paso1, paso2, "Pendiente", "Pendiente"]);
+      expect(pasos.map((p) => p.getAttribute("aria-current"))).toEqual(actual === 1 ? ["step", null, null, null] : [null, "step", null, null]);
       expect(within(tarjeta).getByText(textoActual, { selector: "p" })).toBeInTheDocument();
       // Los pasos no son elementos de lista, así que cada tarjeta sigue siendo el único listitem de su sección.
       expect(screen.getAllByRole("listitem")).toHaveLength(1);
@@ -291,15 +305,16 @@ describe("US-81 · Sistema visual común, claro y accesible AA", () => {
     expect(subir).toHaveAccessibleDescription(sinPlan);
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-293): el camino de P2 es de 4 pasos y su lectura dice «Paso i de 4».
   it("La marca del paso no depende solo del color", async () => {
     simularApi({ [SECCIONES_2026_1]: json(200, [seccion701]), [CARGAS_2026_1]: json(200, []) });
     render(<MisSecciones usuario={usuarioDocente701} periodo="2026-1" {...acciones()} />);
     const tarjeta = await screen.findByRole("listitem");
     await within(tarjeta).findByRole("group", { name: CAMINO });
-    const pasos = [paso(tarjeta, "1. Subir el export de Blackboard"), paso(tarjeta, "2. Revisar el resultado y descargar el R-17")];
+    const pasos = [paso(tarjeta, "1. Subir el export"), paso(tarjeta, "2. Escribir el análisis")];
     for (const p of pasos) expect(["Ahora", "Hecho", "Corregir", "Pendiente"]).toContain(marcaDe(p));
-    expect(lectorDe(pasos[0])).toBe("Paso 1 de 2, ahora. Subir el export de Blackboard");
-    expect(lectorDe(pasos[1])).toBe("Paso 2 de 2, pendiente. Revisar el resultado y descargar el R-17");
+    expect(lectorDe(pasos[0])).toBe("Paso 1 de 4, ahora. Subir el export");
+    expect(lectorDe(pasos[1])).toBe("Paso 2 de 4, pendiente. Escribir el análisis");
     // El lector de pantalla no oye dos veces el número ni la marca, que se ven pero quedan ocultos para él.
     for (const p of pasos) {
       for (const hijo of Array.from(p.children).filter((h) => !h.classList.contains("sr-only"))) {

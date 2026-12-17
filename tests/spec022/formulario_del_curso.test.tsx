@@ -334,6 +334,7 @@ describe("US-283 · El borrador que se guarda solo", () => {
     // Con permiso el aviso no sale.
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-297): bajo el título P12 trae la línea «R-18 del curso {curso} · Paso {i} de 4», que nombra la clave del curso; el nombre del curso sigue sin aparecer.
   it("Una cuenta sin permiso no ve el análisis declarado del curso, ni la línea del nombre del curso ni el plan de acción (decisión 5 del líder)", async () => {
     const declarado = { declarada_en: "2026-12-10T20:30:00Z", indicadores: [{ pi: "5.1", tipo: "OPORTUNIDAD_MEJORA" as const, causa: "Causa declarada del curso entero.", accion: "Acción declarada del curso entero." }] };
     abrirAnalisis({ ...TRES_LISTAS, puede_editar: false, declaracion: declarado, borrador: borradorDe(2, "Causa del borrador del curso.", "Acción del borrador del curso.") });
@@ -344,10 +345,10 @@ describe("US-283 · El borrador que se guarda solo", () => {
       expect(screen.queryByText(texto)).toBeNull();
     }
     expect(screen.queryByText(/plan de acción/i)).toBeNull();
-    // Bajo el h1 no hay línea con el nombre del curso: ni la clave ni un nombre, solo el estado.
+    // Bajo el h1 no hay línea con el nombre del curso, solo el estado. Desde la spec 025 (FR-297) la línea del paso nombra la clave del curso.
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.queryByText(/Curso de prueba/)).toBeNull();
-    expect(document.querySelector("h1")?.nextElementSibling?.textContent ?? "").not.toMatch(/999001/);
+    expect(document.querySelector("h1")?.nextElementSibling?.textContent ?? "").toMatch(/^R-18 del curso 999001 · Paso \d de 4, /);
   });
 
   it("Con permiso de escritura no sale el aviso de que no puede escribir", async () => {

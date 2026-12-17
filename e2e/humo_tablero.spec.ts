@@ -160,7 +160,8 @@ test.describe("P8 · API local con la siembra de Química", () => {
     await page.getByLabel("Correo").fill(DOCENTE_701);
     await page.getByLabel("Contraseña", { exact: true }).fill(clave(DOCENTE_701));
     await page.getByRole("button", { name: "Ingresar" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Mis secciones" })).toBeVisible();
+    // Cambio del 2026-12-17 (spec 025, T702/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291).
+    await expect(page.getByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Resumen del curso" })).toHaveCount(0);
     const prohibida = await page.request.get(`/api/resumen-curso?periodo=${PERIODO}&asignatura=${ASIGNATURA}`);
     expect(prohibida.status()).toBe(403);
@@ -231,7 +232,8 @@ test.describe("P9 · API local con los datos de la demostración", () => {
     expect(await prohibida.json()).toMatchObject({ detail: "Esta página es de la Coordinación." });
     // Un profesor que abre #/historico cae en su pantalla de llegada.
     await page.goto("/#/historico");
-    await expect(page.getByRole("heading", { level: 1, name: "Mis secciones" })).toBeVisible();
+    // Cambio del 2026-12-17 (spec 025, T702/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291).
+    await expect(page.getByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeVisible();
   });
 });
 
@@ -305,7 +307,8 @@ test.describe("P10 · API local con los datos de la demostración", () => {
     expect(prohibida.status()).toBe(403);
     expect(await prohibida.json()).toMatchObject({ detail: "Esta página es de la Coordinación." });
     await page.goto("/#/competencias");
-    await expect(page.getByRole("heading", { level: 1, name: "Mis secciones" })).toBeVisible();
+    // Cambio del 2026-12-17 (spec 025, T702/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291).
+    await expect(page.getByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeVisible();
   });
 });
 

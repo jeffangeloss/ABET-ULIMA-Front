@@ -1,0 +1,411 @@
+// Spec 025, T642. El módulo puro de los pasos, con una prueba por cada fila de la tabla «Textos de P13» de plan.md (R25-001 a
+// R25-053). Las filas de la entrega 2 comprueban que la entrega 1 no las produce. Solo datos inventados.
+import { describe, expect, it } from "vitest";
+import {
+  AHORA,
+  ANTES_DE_DECLARAR_R17,
+  ANTES_DE_DECLARAR_R18,
+  avisoTrasDeclararR17,
+  avisoTrasDeclararR18,
+  botonesDe,
+  conteoR17,
+  conteoDePendientes,
+  DESPUES_LE_TOCA,
+  descargaConTambien,
+  esperaDelCurso,
+  esperaDelPlan,
+  estadoDeLaLlegada,
+  IR_A_MI_SIGUIENTE_PASO,
+  lecturaDelPaso,
+  lineaDelDocumento,
+  lineaDelPaso,
+  marcasDelCamino,
+  MI_SIGUIENTE_PASO,
+  NADA_POR_AHORA,
+  nombreDelMenu,
+  numerosRepetidos,
+  ordenar,
+  PASOS_R17,
+  PASOS_R18,
+  pasoDeLaSeccion,
+  pasoDelCurso,
+  PUEDE_DESCARGARLO,
+  razonDelPaso,
+  rotuloDeIr,
+  sinSeccionesEnElPeriodo,
+  SOMBRERO_CURSO,
+  SOMBRERO_PROFESOR,
+  sombreroDe,
+  textosDelFin,
+  tituloDelPaso,
+  VER_TODAS,
+  verQueFalta,
+  VOLVER_A_DESCARGAR,
+  type Documento,
+} from "../../src/servicios/siguiente_paso";
+import { analisisDe, avanceCon, conCambios, cursoCon, curso999002, declarada, listaLa, pendiente, profesor901, publicada, sinExport } from "./comun";
+
+const r17 = (s = sinExport("999002/901"), rechazada = false, a?: Parameters<typeof pasoDeLaSeccion>[2]) => pasoDeLaSeccion(s, rechazada, a)!;
+const conTodo = (seccion: string) => analisisDe(seccion, ["1.1", "2.1"]);
+const r18 = (c = cursoCon([listaLa("901"), listaLa("902"), listaLa("903")])) => pasoDelCurso(c);
+const TODOS_LISTOS = [listaLa("901"), listaLa("902"), listaLa("903")];
+const borradorCompleto = { version: 2, actualizado_en: null, indicadores: [{ pi: "5.1", tipo: "OPORTUNIDAD_MEJORA" as const, causa: "C.", accion: "A.", categorias_causa: ["ALUMNOS" as const], categorias_accion: ["CONTENIDO" as const] }] };
+
+describe("Textos de P13 (plan.md, R25-001 a R25-053)", () => {
+  it("R25-001 título de P13 y entrada del menú", () => {
+    expect(MI_SIGUIENTE_PASO).toBe("Mi siguiente paso");
+  });
+
+  it("R25-002 sombrero de una sección propia", () => {
+    expect(SOMBRERO_PROFESOR).toBe("Profesor");
+    expect(sombreroDe(r17())).toBe("Profesor");
+  });
+
+  it("R25-003 sombrero de un R-18 del curso", () => {
+    expect(SOMBRERO_CURSO).toBe("Coordinación del curso");
+    expect(sombreroDe(r18())).toBe("Coordinación del curso");
+  });
+
+  it("R25-004 la entrega 1 no usa el sombrero de la carrera", () => {
+    expect([sombreroDe(r17()), sombreroDe(r18())]).not.toContain("Coordinación de la carrera");
+  });
+
+  it("R25-005 marca de la tarjeta", () => {
+    expect(AHORA).toBe("Ahora");
+  });
+
+  it("R25-006 línea del documento del R-17", () => {
+    expect(lineaDelDocumento(r17())).toBe("R-17 de la sección 901 · Paso 1 de 4");
+  });
+
+  it("R25-007 línea del documento del R-18", () => {
+    expect(lineaDelDocumento({ ...r18(), paso: 2 })).toBe("R-18 del curso 999001 · Paso 2 de 4");
+  });
+
+  it("R25-008 dos secciones del mismo número suman el curso, y una sola no", () => {
+    const repetidos = numerosRepetidos([sinExport("999001/901"), sinExport("999002/901")]);
+    expect(lineaDelDocumento(r17(), repetidos)).toBe("R-17 de la sección 901 del curso 999002 · Paso 1 de 4");
+    expect(rotuloDeIr(tituloDelPaso(r17(), repetidos))).toBe("Ir a subir el export de la sección 901 del curso 999002");
+    expect(numerosRepetidos([sinExport("999001/901"), sinExport("999001/903")]).size).toBe(0);
+  });
+
+  it("R25-009 título del paso 1", () => {
+    expect(tituloDelPaso(r17())).toBe("Subir el export de la sección 901");
+  });
+
+  it("R25-010 título del paso 1 con la última carga rechazada", () => {
+    expect(tituloDelPaso(r17(sinExport("999002/901"), true))).toBe("Subir el export corregido de la sección 901");
+  });
+
+  it("R25-011 título del paso 2", () => {
+    const d = r17(publicada("999002/901"), false, analisisDe("999002/901", ["2.1"]));
+    expect(d.paso).toBe(2);
+    expect(tituloDelPaso(d)).toBe("Escribir el análisis de la sección 901");
+  });
+
+  it("R25-012 título del paso 3", () => {
+    const d = r17(publicada("999002/901"), false, conTodo("999002/901"));
+    expect(d.paso).toBe(3);
+    expect(tituloDelPaso(d)).toBe("Declarar el R-17 de la sección 901");
+  });
+
+  it("R25-013 título del paso 2 del R-18", () => {
+    const d = r18();
+    expect(d.paso).toBe(2);
+    expect(tituloDelPaso(d)).toBe("Escribir el análisis del curso 999001");
+  });
+
+  it("R25-014 título del paso 3 del R-18", () => {
+    const d = r18(cursoCon(TODOS_LISTOS, { borrador: borradorCompleto }));
+    expect(d.paso).toBe(3);
+    expect(tituloDelPaso(d)).toBe("Declarar el R-18 del curso 999001");
+  });
+
+  it("R25-015 el botón dice «Ir a» y el título con la primera letra en minúscula", () => {
+    expect(rotuloDeIr("Subir el export de la sección 901")).toBe("Ir a subir el export de la sección 901");
+    expect(rotuloDeIr("Declarar el R-17 de la sección 901")).toBe("Ir a declarar el R-17 de la sección 901");
+  });
+
+  it("R25-016 el segundo botón con el mismo verbo suma «también» y uno de otro verbo no", () => {
+    const docs = [r17(sinExport("999001/901")), r17(sinExport("999001/903")), r18()];
+    expect(botonesDe(docs)).toEqual([
+      "Ir a subir el export de la sección 901",
+      "Ir a subir también el export de la sección 903",
+      "Ir a escribir el análisis del curso 999001",
+    ]);
+  });
+
+  it("R25-017 razón del paso 1", () => {
+    expect(razonDelPaso(r17())).toBe("Sin el export de Blackboard no hay resultados que analizar.");
+  });
+
+  it("R25-018 razón del paso 1 con la carga rechazada", () => {
+    expect(razonDelPaso(r17(sinExport("999002/901"), true))).toBe(
+      "La última carga se rechazó y no se publicó. Sin un export corregido no hay resultados que analizar.",
+    );
+  });
+
+  it("R25-019 razón del paso 2 con cuántos PI faltan", () => {
+    const d = r17(publicada("999002/901"), false, analisisDe("999002/901", ["2.1"]));
+    expect(razonDelPaso(d)).toBe("El export ya está publicado. Falta escribir el análisis de 1 de 2 PI.");
+  });
+
+  it("R25-020 razón del paso 3, con el R-18 solo si la cuenta coordina el curso", () => {
+    const d = r17(publicada("999001/902"), false, conTodo("999001/902"));
+    expect(razonDelPaso(d)).toBe("El análisis está escrito. Al declararlo, la sección queda lista para descargar.");
+    expect(razonDelPaso(d, ["999001"])).toBe(
+      "El análisis está escrito. Al declararlo, la sección queda lista para descargar y suma al R-18 del curso 999001.",
+    );
+  });
+
+  it("R25-021 razón del paso 3 con cambios sin declarar", () => {
+    const d = r17(conCambios("999002/901"), false, analisisDe("999002/901", ["1.1", "2.1"], { declarada: true, cambios: true }));
+    expect(d).toMatchObject({ paso: 3, cambios: true });
+    expect(razonDelPaso(d)).toBe("Tiene cambios sin declarar. El R-17 sale con la declaración anterior hasta que pulse Guardar declaración.");
+  });
+
+  it("R25-022 razón del paso 2 del R-18", () => {
+    expect(razonDelPaso(r18())).toBe("Las 3 secciones tienen su R-17 listo. Ya puede escribir el análisis del curso.");
+  });
+
+  it("R25-022 con una sola sección nombra su número en singular", () => {
+    expect(razonDelPaso(r18(cursoCon([listaLa("901")], { asignatura: "999002" })))).toBe(
+      "La sección 901 tiene su R-17 listo. Ya puede escribir el análisis del curso.",
+    );
+    expect(razonDelPaso(r18(cursoCon([listaLa("905")], { asignatura: "999002" })))).toContain("La sección 905 ");
+    expect(razonDelPaso(r18(cursoCon([listaLa("901"), listaLa("902")])))).toBe("Las 2 secciones tienen su R-17 listo. Ya puede escribir el análisis del curso.");
+  });
+
+  it("conteoR17 usa «sección» solo con un total de 1", () => {
+    expect(conteoR17(0, 1)).toBe("0 de 1 sección con R-17 listo.");
+    expect(conteoR17(1, 1)).toBe("1 de 1 sección con R-17 listo.");
+    expect(conteoR17(2, 4)).toBe("2 de 4 secciones con R-17 listo.");
+    expect(conteoR17(0, 2)).toBe("0 de 2 secciones con R-17 listo.");
+  });
+
+  it("R25-028 con un total de 1 la espera dice «0 de 1 sección con R-17 listo.»", () => {
+    const curso = cursoCon([pendiente("901", "SIN_CARGA_PUBLICADA")], { asignatura: "999002" });
+    expect(esperaDelCurso(curso, avanceCon({ "999002/901": "SIN_CARGA" }))).toBe(
+      "El R-18 de 999002 espera el R-17 de la sección 901, que sube su profesor. 0 de 1 sección con R-17 listo.",
+    );
+  });
+
+  it("R25-023 razón del paso 3 del R-18", () => {
+    expect(razonDelPaso(r18(cursoCon(TODOS_LISTOS, { borrador: borradorCompleto })))).toBe("El análisis del curso está escrito. Falta declararlo.");
+  });
+
+  it("R25-024 razón del paso 3 del R-18 desactualizado", () => {
+    const declaracion = { declarada_en: "2026-12-05T15:15:00Z", indicadores: borradorCompleto.indicadores };
+    const d = r18(cursoCon(TODOS_LISTOS, { borrador: borradorCompleto, declaracion, desactualizada: true }));
+    expect(d.paso).toBe(3);
+    expect(razonDelPaso(d)).toBe("El análisis del curso quedó desactualizado. Revise los textos y declárelo de nuevo.");
+  });
+
+  it("R25-025 razón del paso 3 del R-18 con cambios sin declarar", () => {
+    const declaracion = { declarada_en: "2026-12-05T15:15:00Z", indicadores: [{ ...borradorCompleto.indicadores[0], causa: "Otra." }] };
+    const d = r18(cursoCon(TODOS_LISTOS, { borrador: borradorCompleto, declaracion }));
+    expect(d).toMatchObject({ paso: 3, cambios: true });
+    expect(razonDelPaso(d)).toBe("Tiene cambios sin declarar. El R-18 sale con la declaración anterior hasta que pulse Guardar declaración.");
+  });
+
+  it("R25-026 título de la sección que sigue", () => {
+    expect(DESPUES_LE_TOCA).toBe("Después le toca");
+  });
+
+  it("R25-027 título del estado de espera", () => {
+    expect(NADA_POR_AHORA).toBe("Por ahora no le toca nada.");
+  });
+
+  it("R25-028 espera de un R-18 por un R-17, con el verbo de cada etapa", () => {
+    const curso = cursoCon([pendiente("901", "SIN_CARGA_PUBLICADA"), listaLa("902"), listaLa("903")]);
+    const frase = (etapa: "SIN_CARGA" | "CON_RECHAZO" | "PUBLICADA") => esperaDelCurso(curso, avanceCon({ "999001/901": etapa }));
+    expect(frase("SIN_CARGA")).toBe("El R-18 de 999001 espera el R-17 de la sección 901, que sube su profesor. 2 de 3 secciones con R-17 listo.");
+    expect(frase("CON_RECHAZO")).toContain("que corrige su profesor.");
+    expect(frase("PUBLICADA")).toContain("que termina su profesor.");
+  });
+
+  it("R25-029 espera con varias secciones, con el verbo común o «terminan»", () => {
+    const curso = cursoCon([pendiente("901", "SIN_CARGA_PUBLICADA"), pendiente("903", "SIN_CARGA_PUBLICADA"), listaLa("902")]);
+    expect(esperaDelCurso(curso, avanceCon({ "999001/901": "SIN_CARGA", "999001/903": "SIN_CARGA" }))).toBe(
+      "El R-18 de 999001 espera los R-17 de las secciones 901 y 903, que suben sus profesores. 1 de 3 secciones con R-17 listo.",
+    );
+    expect(esperaDelCurso(curso, avanceCon({ "999001/901": "CON_RECHAZO", "999001/903": "CON_RECHAZO" }))).toContain("que corrigen sus profesores.");
+    expect(esperaDelCurso(curso, avanceCon({ "999001/901": "SIN_CARGA", "999001/903": "CON_RECHAZO" }))).toContain("que terminan sus profesores.");
+  });
+
+  it("R25-030 espera por una sección sin profesor", () => {
+    const curso = cursoCon([pendiente("901", "SIN_CARGA_PUBLICADA"), listaLa("902"), listaLa("903")]);
+    expect(esperaDelCurso(curso, avanceCon({ "999001/901": "SIN_PROFESOR" }))).toBe(
+      "El R-18 de 999001 espera el R-17 de la sección 901, que todavía no tiene profesor asignado. 2 de 3 secciones con R-17 listo.",
+    );
+  });
+
+  it("R25-031 espera por una sección sin plan", () => {
+    expect(esperaDelPlan(sinExport("999002/901", { tiene_plan: false }))).toBe(
+      "La sección 901 espera el plan de medición, que registra la Coordinación de la carrera.",
+    );
+  });
+
+  it("R25-032 botón de la espera", () => {
+    expect(verQueFalta("999001")).toBe("Ir a 999001 para ver qué falta");
+  });
+
+  it("R25-033 fin con varias secciones", () => {
+    expect(textosDelFin(2)).toEqual({ titulo: "Ya declaró el R-17 de sus 2 secciones.", parrafo: "Puede descargarlos aquí o en Mis secciones." });
+  });
+
+  it("R25-034 fin con una sección", () => {
+    expect(textosDelFin(1)).toEqual({ titulo: "Ya declaró el R-17 de su sección.", parrafo: "Puede descargarlo aquí o en Mis secciones." });
+  });
+
+  it("R25-035 la segunda descarga del fin suma «también»", () => {
+    expect(descargaConTambien("Descargar el R-17 de la sección 901", false)).toBe("Descargar el R-17 de la sección 901");
+    expect(descargaConTambien("Descargar el R-17 de la sección 903", true)).toBe("Descargar también el R-17 de la sección 903");
+  });
+
+  it("R25-036 pie de P13", () => {
+    expect(VER_TODAS).toBe("Ver todas mis secciones");
+  });
+
+  it("R25-037 P13 sin secciones ni cursos", () => {
+    expect(sinSeccionesEnElPeriodo("2026-2")).toBe("No tiene secciones asignadas en el periodo 2026-2.");
+  });
+
+  it("R25-038 nombre accesible del menú en singular, en plural y sin conteo", () => {
+    expect(nombreDelMenu(1)).toBe("Mi siguiente paso, 1 pendiente");
+    expect(nombreDelMenu(12)).toBe("Mi siguiente paso, 12 pendientes");
+    expect(nombreDelMenu(0)).toBe("Mi siguiente paso");
+  });
+
+  it("R25-039 Camino de 4 pasos del R-17", () => {
+    expect(PASOS_R17).toEqual(["Subir el export", "Escribir el análisis", "Declarar el R-17", "Descargar el R-17"]);
+  });
+
+  it("R25-040 Camino de 4 pasos del R-18", () => {
+    expect(PASOS_R18).toEqual(["Reunir los R-17", "Escribir el análisis del curso", "Declarar el R-18", "Descargar el R-18"]);
+  });
+
+  it("R25-041 marcas del Camino, con «Ahora» solo en el primer pendiente", () => {
+    expect(marcasDelCamino(2, true)).toEqual(["Hecho", "Ahora", "Pendiente", "Pendiente"]);
+    expect(marcasDelCamino(1, false)).toEqual(["Pendiente", "Pendiente", "Pendiente", "Pendiente"]);
+    expect(marcasDelCamino(1, true, true)).toEqual(["Corregir", "Pendiente", "Pendiente", "Pendiente"]);
+  });
+
+  it("R25-042 paso 4 de un documento declarado, sin marca", () => {
+    expect(PUEDE_DESCARGARLO).toBe("Puede descargarlo");
+    expect(marcasDelCamino(4, true)).toEqual(["Hecho", "Hecho", "Hecho", null]);
+    expect(r17(declarada("999002/901")).paso).toBe(4);
+  });
+
+  it("R25-043 lo que oye el lector en cada paso", () => {
+    expect(lecturaDelPaso(2, "Ahora", "Escribir el análisis")).toBe("Paso 2 de 4, ahora. Escribir el análisis");
+    expect(lecturaDelPaso(4, null, "Descargar el R-17")).toBe("Paso 4 de 4, puede descargarlo. Descargar el R-17");
+  });
+
+  it("R25-044 línea del paso en P3 y P4", () => {
+    expect(lineaDelPaso("R17", "901", 1)).toBe("R-17 de la sección 901 · Paso 1 de 4, subir el export");
+    expect(lineaDelPaso("R17", "901", 4)).toBe("R-17 de la sección 901 · Paso 4 de 4, descargar el R-17");
+  });
+
+  it("R25-045 línea del paso en P12", () => {
+    expect(lineaDelPaso("R18", "999001", 1)).toBe("R-18 del curso 999001 · Paso 1 de 4, reunir los R-17");
+    expect(lineaDelPaso("R18", "999001", 2)).toBe("R-18 del curso 999001 · Paso 2 de 4, escribir el análisis del curso");
+  });
+
+  it("R25-046 sobre «Guardar declaración» de P4", () => {
+    expect(ANTES_DE_DECLARAR_R17).toBe("Al declarar, el R-17 queda listo para descargar. Si después cambia un texto, declare de nuevo.");
+  });
+
+  it("R25-047 sobre «Guardar declaración» de P12", () => {
+    expect(ANTES_DE_DECLARAR_R18).toBe("Al declarar, el R-18 queda listo para descargar. Si después cambia un texto, declare de nuevo.");
+  });
+
+  it("R25-048 aviso tras declarar el R-17", () => {
+    expect(avisoTrasDeclararR17("901")).toBe("Declaró el R-17 de la sección 901. Ya puede descargarlo.");
+    expect(VOLVER_A_DESCARGAR).toBe("Puede volver a descargarlo desde Mis secciones.");
+  });
+
+  it("R25-049 aviso tras declarar el R-18", () => {
+    expect(avisoTrasDeclararR18("999001")).toBe("Declaró el R-18 del curso 999001. Ya puede descargarlo.");
+  });
+
+  it("R25-050 botón del aviso con otro pendiente", () => {
+    expect(IR_A_MI_SIGUIENTE_PASO).toBe("Ir a Mi siguiente paso");
+  });
+
+  it("R25-051 en la entrega 1 un R-17 declarado no es un pendiente ni dice «Falta descargarlo»", () => {
+    const d = r17(declarada("999002/901"));
+    expect(ordenar([d])).toEqual([]);
+    expect(razonDelPaso(d)).not.toContain("Falta descargarlo");
+  });
+
+  it("R25-052 la entrega 1 no arma motivos de la carrera", () => {
+    const estado = estadoDeLaLlegada([r18(cursoCon([pendiente("901", "SIN_CARGA_PUBLICADA"), listaLa("902"), listaLa("903")]))], []);
+    expect(JSON.stringify(estado)).not.toContain("no puede cerrar su R-18");
+  });
+
+  it("R25-053 la entrega 1 no usa la marca «Ver y descargar»", () => {
+    expect(marcasDelCamino(4, true)).not.toContain("Ver y descargar");
+  });
+});
+
+describe("Pasos, orden y conteo (FR-278 a FR-290)", () => {
+  it("una sección sin plan no tiene pasos y una publicada sin las rutas 13 y 14 todavía no se decide", () => {
+    expect(pasoDeLaSeccion(sinExport("999002/901", { tiene_plan: false }), false)).toBeNull();
+    expect(pasoDeLaSeccion(publicada("999002/901"), false)).toBeNull();
+  });
+
+  it("SUPERA_PLANTILLA declarada es el paso 4 sin descarga, y sin declarar sigue en el paso 2 o 3", () => {
+    const supera = publicada("999002/901", { r17: { listo: false, motivo: "SUPERA_PLANTILLA", provisional: false } });
+    expect(r17(supera, false, analisisDe("999002/901", ["1.1", "2.1"], { declarada: true }))).toMatchObject({ paso: 4, superaPlantilla: true });
+    expect(r17(supera, false, conTodo("999002/901"))).toMatchObject({ paso: 3, superaPlantilla: false });
+  });
+
+  it("sin el campo r17 decide con la declaración y borrador_pendiente de la ruta 14", () => {
+    const { r17: _r17, cambios_sin_declarar: _c, ...sinCampos } = publicada("999002/901");
+    void _r17;
+    void _c;
+    expect(r17(sinCampos, false, analisisDe("999002/901", ["1.1", "2.1"], { declarada: true })).paso).toBe(4);
+    expect(r17(sinCampos, false, analisisDe("999002/901", ["1.1"])).paso).toBe(2);
+  });
+
+  it("el R-18 sin todos los R-17 o con bloqueo es el paso 1 y nunca un pendiente", () => {
+    const espera = r18(cursoCon([pendiente("901", "SIN_CARGA_PUBLICADA"), listaLa("902")]));
+    const bloqueado = r18(cursoCon(TODOS_LISTOS, { bloqueo: "REGLAS_DISTINTAS" }));
+    expect([espera.paso, bloqueado.paso]).toEqual([1, 1]);
+    expect(ordenar([espera, bloqueado])).toEqual([]);
+  });
+
+  it("el orden pone primero las secciones con cambios, después las demás, después los R-18 con cambios y al final los demás", () => {
+    const sinExport901 = r17(sinExport("999001/901"));
+    const cambios = r17(conCambios("999002/901"), false, analisisDe("999002/901", ["1.1", "2.1"], { declarada: true, cambios: true }));
+    const porEscribir = r18();
+    const declaracion = { declarada_en: "2026-12-05T15:15:00Z", indicadores: [{ ...borradorCompleto.indicadores[0], causa: "Otra." }] };
+    const r18Cambios = r18({ ...curso999002({ borrador: borradorCompleto, declaracion }) });
+    const orden = ordenar([sinExport901, porEscribir, cambios, r18Cambios]);
+    expect(orden).toEqual([cambios, sinExport901, r18Cambios, porEscribir]);
+  });
+
+  it("el conteo cuenta documentos en paso 1, 2 o 3 y no cuenta lo declarado, lo ajeno ni el R-18 que espera", () => {
+    const secciones = [sinExport("999001/901"), publicada("999002/901"), declarada("999001/902"), { ...sinExport("999001/903"), puede_subir: false }];
+    const espera = cursoCon([pendiente("901", "SIN_CARGA_PUBLICADA"), listaLa("902"), listaLa("903")]);
+    expect(conteoDePendientes(secciones, profesor901, [espera])).toBe(2);
+    expect(conteoDePendientes([declarada("999001/902")], profesor901, [espera])).toBe(0);
+    expect(conteoDePendientes([declarada("999001/902")], profesor901, [cursoCon(TODOS_LISTOS)])).toBe(1);
+  });
+
+  it("sin el campo r17 en una sección publicada no hay conteo", () => {
+    const { r17: _r17, ...sinCampo } = publicada("999002/901");
+    void _r17;
+    expect(conteoDePendientes([sinCampo], profesor901, [])).toBeNull();
+  });
+
+  it("la llegada da la espera, el fin o el vacío cuando no hay pendientes", () => {
+    const espera: Documento = r18(cursoCon([pendiente("901", "SIN_CARGA_PUBLICADA"), listaLa("902"), listaLa("903")]));
+    const fin = r17(declarada("999002/901"));
+    expect(estadoDeLaLlegada([fin, espera], []).tipo).toBe("espera");
+    expect(estadoDeLaLlegada([fin], []).tipo).toBe("fin");
+    expect(estadoDeLaLlegada([fin], [sinExport("999001/901", { tiene_plan: false })]).tipo).toBe("espera");
+    expect(estadoDeLaLlegada([], []).tipo).toBe("vacio");
+  });
+});

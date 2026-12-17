@@ -6,6 +6,7 @@ import { botonSecundario, tarjeta } from "../componentes/estilos";
 import { useDatosRecordados } from "../componentes/useDatosRecordados";
 import { descargarZipDelCurso, ErrorApi } from "../servicios/api";
 import { guardarArchivo } from "../servicios/archivo";
+import { conteoR17 } from "../servicios/siguiente_paso";
 import { rotuloDeAvance, sinSecciones } from "../servicios/rotulos";
 import type { Avance as RespuestaAvance, Etapa, SeccionDeAvance, Usuario } from "../servicios/tipos";
 
@@ -101,11 +102,6 @@ function r17DelCurso(secciones: SeccionDeAvance[]): { listas: number; total: num
 function sosDelCurso(secciones: SeccionDeAvance[]): number[] {
   const sos = secciones.flatMap(({ so }) => so ?? []).filter((n) => Number.isInteger(n) && n >= 1 && n <= 20);
   return [...new Set(sos)].sort((a, b) => a - b);
-}
-
-/** «2 de 4 secciones con R-17 listo.» El singular del escenario «1 de 1» sigue el de resumen(). */
-export function conteoR17(listas: number, total: number): string {
-  return `${listas} de ${total} ${total === 1 ? "sección" : "secciones"} con R-17 listo.`;
 }
 
 /** «1 de 5 secciones con carga publicada.», con las cifras del conteo de la API (FR-009 de la spec 007). */

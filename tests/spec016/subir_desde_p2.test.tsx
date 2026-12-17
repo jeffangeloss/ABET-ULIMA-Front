@@ -84,11 +84,12 @@ describe("US-135 · lo que P2 no debe hacer", () => {
     expect(within(fila("Publicada")).getByRole("button", SUBIR)).toBeInTheDocument();
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-293): el Camino de 4 pasos va en toda sección con plan donde la cuenta sube, así que la coordinación que dicta sí lo recibe; las líneas del profesor y «lo que falta» siguen fuera.
   it("la coordinación que dicta no recibe las líneas del profesor, el camino ni «lo que falta»", async () => {
     simularApi({ "GET /api/secciones": json(200, [seccion450004]) });
     render(<MisSecciones usuario={usuarioDirector} {...acciones()} />);
     await screen.findAllByRole("listitem");
-    expect(screen.queryByRole("group", { name: "Camino de la sección" })).toBeNull();
+    expect(await screen.findByRole("group", { name: "Camino de la sección" })).toBeInTheDocument();
     expect(screen.queryByText(/Falta subir el export/)).toBeNull();
   });
 

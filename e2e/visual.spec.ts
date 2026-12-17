@@ -102,6 +102,9 @@ async function abrir(page: Page, pantalla: Pantalla) {
     await expect(page.getByRole("figure")).toHaveCount(4);
     return api;
   }
+  // Cambio del 2026-12-17 (spec 025, T702/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); P2 se abre desde el menú.
+  await expect(titulo("Mi siguiente paso")).toBeVisible();
+  await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Mis secciones" }).click();
   await expect(titulo("Mis secciones")).toBeVisible();
   const tarjeta = page.getByRole("listitem").filter({ hasText: SECCION_701 });
   await expect(tarjeta).toHaveCount(1);
@@ -203,7 +206,10 @@ test.describe("US-82 · Uso a 375 px y con teclado", () => {
       const el = document.activeElement as HTMLElement | null;
       if (!el || el === document.body) return null;
       const etiqueta = (el as HTMLInputElement).labels?.[0];
-      const nombre = (etiqueta ? etiqueta.childNodes[0]?.textContent : el.textContent)?.trim() ?? "";
+      // Cambio del 2026-12-17 (spec 025, FR-289): «Mi siguiente paso» lleva su rótulo visible y, aparte, el nombre con el conteo
+      // para el lector, así que se toma el rótulo visible.
+      const rotulo = el.querySelector("[data-rotulo]");
+      const nombre = (etiqueta ? etiqueta.childNodes[0]?.textContent : (rotulo ?? el).textContent)?.trim() ?? "";
       const conAnillo = el.classList.contains("sr-only") ? (el.nextElementSibling as HTMLElement | null) : el;
       const estilo = conAnillo ? getComputedStyle(conAnillo) : null;
       const anillo = estilo !== null && estilo.outlineStyle !== "none" && parseFloat(estilo.outlineWidth) >= 2;
@@ -244,8 +250,10 @@ test.describe("US-82 · Uso a 375 px y con teclado", () => {
       }
       // «Salir» va antes del menú porque la cuenta encabeza la página. «Antes de subir» se lee entre el periodo y el
       // archivo y no toma el foco, porque no es un control.
+      // Cambio del 2026-12-17 (spec 025, FR-288): «Mi siguiente paso» va primera en el menú del profesor.
       expect(recorrido).toEqual([
         "button: Salir",
+        "button: Mi siguiente paso",
         "button: Mis secciones",
         "button: Cargas",
         "button: Ver mis logros por SO",
@@ -323,14 +331,17 @@ test.describe("US-82 · Uso a 375 px y con teclado", () => {
       expect(actual.anillo, `anillo de foco en ${actual.control}`).toBe(true);
       recorrido.push(actual.control);
     }
+    // Cambio del 2026-12-17. El menú sigue desde el 2026-12-14 el orden en que se llena el registro, pedido de Jefferson
+    // (comentario del menú en src/App.tsx), y este humo ya fallaba en develop con el orden anterior. La coordinación que no dicta
+    // no tiene «Mi siguiente paso» (spec 025, FR-288).
     expect(recorrido.slice(0, 8)).toEqual([
       "button: Salir",
-      "button: Avance del registro del curso",
-      "button: Resumen del curso",
-      "button: Histórico por profesor",
       "button: Secciones del curso",
       "button: Cargas",
       "button: Ver los logros por SO del curso",
+      "button: Avance del registro del curso",
+      "button: Resumen del curso",
+      "button: Histórico por profesor",
       "select: Periodo",
     ]);
     expect(api.sinRespuesta).toEqual([]);

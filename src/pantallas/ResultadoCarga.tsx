@@ -1,17 +1,26 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AnalisisPorIndicador, type Textos } from "../componentes/AnalisisPorIndicador";
 import { AvisosCarga } from "../componentes/AvisosCarga";
+import { CaminoDePasos, LineaDelPaso } from "../componentes/CaminoDePasos";
 import { ComoVaSuSeccion } from "../componentes/ComoVaSuSeccion";
 import { EnlaceR17 } from "../componentes/EnlaceR17";
 import { Espera } from "../componentes/Espera";
 import { Mensaje } from "../componentes/Mensaje";
 import { TablaRechazos } from "../componentes/TablaRechazos";
 import { Titulo } from "../componentes/Titulo";
-import { boton, botonSecundario, tarjeta, tarjetaConBorde } from "../componentes/estilos";
+import { boton, botonSecundario, botonSecundarioLegible, tarjeta, tarjetaConBorde } from "../componentes/estilos";
 import { ErrorApi, obtenerCarga, obtenerIndicadores, obtenerMejora } from "../servicios/api";
 import { consejosDeAvisos, queCorregir, REMISION_AL_REEMPLAZO } from "../servicios/ayudas";
 import { horaDeLima, resumenFilas } from "../servicios/formato";
-import { R17_COORDINADOR, R17_PROFESOR } from "../servicios/mejora";
+import { loQueFaltaDeLaCarga } from "../servicios/lo_completo";
+import { R17_COORDINADOR, R17_PROFESOR, topeDe } from "../servicios/mejora";
+import {
+  avisoTrasDeclararR17,
+  IR_A_MI_SIGUIENTE_PASO,
+  lineaDelPaso,
+  marcasDelCamino,
+  VOLVER_A_DESCARGAR,
+} from "../servicios/siguiente_paso";
 import type { Constancia, EstadoCarga, IndicadoresCarga, Mejora, Rol } from "../servicios/tipos";
 
 interface Props {
@@ -37,6 +46,39 @@ interface Props {
   descartaAlSalir?: () => boolean;
   /** Spec 005, US-52. Tras una subida RECHAZADA, vuelve a P3 de la misma sección, porque P4 reemplazó su entrada. */
   alSubirOtro?: () => void;
+  /** Spec 025, FR-283. El paso que pidió el botón de P13 con `?paso=2` o `?paso=3`, para dejar el foco donde se trabaja. */
+  pasoPedido?: 2 | 3;
+  /** Spec 025, FR-296. Responde si la cuenta tiene otro pendiente además de esta sección, para el aviso tras declarar. */
+  hayOtroPendiente?: (seccionId: number) => Promise<boolean>;
+  /** Spec 025, FR-296. Vuelve a P13 desde el aviso tras declarar. */
+  alIrAMiSiguientePaso?: () => void;
+}
+
+/** Spec 025, FR-294. El paso de una carga PUBLICADA según la ruta 14 al llegar, antes de que el análisis lo cambie. */
+function pasoAlLlegar(datos: IndicadoresCarga, mejora: Mejora): 2 | 3 | 4 {
+  if (mejora.declaracion !== null && !mejora.borrador_pendiente) return 4;
+  return loQueFaltaDeLaCarga(datos, mejora, topeDe(mejora)).faltan === 0 ? 3 : 2;
+}
+
+/** Spec 025, FR-296. El enlace del R-17, o uno por SO con dos SO o más (spec 024, FR-257). */
+function DescargasDelR17({ cargaId, sos, rol, clase }: { cargaId: number; sos: number[]; rol: Rol; clase: string }) {
+  if (sos.length < 2)
+    return (
+      <EnlaceR17 className={clase} cargaId={cargaId} rol={rol}>
+        Descargar R-17
+      </EnlaceR17>
+    );
+  return (
+    <div className="flex flex-wrap items-start gap-2">
+      {sos.map((so) => (
+        <div key={so}>
+          <EnlaceR17 className={clase} cargaId={cargaId} so={so} rol={rol}>
+            {`Descargar el R-17 del SO ${so}`}
+          </EnlaceR17>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 const MSG_SIN_RESPUESTA = "El servicio no respondió. Intente de nuevo.";
@@ -121,12 +163,20 @@ export function ResultadoCarga({
   alCambiarPendiente,
   descartaAlSalir,
   alSubirOtro,
+  pasoPedido,
+  hayOtroPendiente,
+  alIrAMiSiguientePaso,
 }: Props) {
   const [constancia, setConstancia] = useState<Constancia | null>(constanciaInicial ?? null);
   const [error, setError] = useState<string | null>(null);
   const [indicadores, setIndicadores] = useState<Indicadores>({ tipo: "cargando" });
   const [analisis, setAnalisis] = useState<Analisis>({ tipo: "cargando" });
   const [declarada, setDeclarada] = useState(false);
+  // Spec 025, FR-294. El paso del R-17 que dice la línea bajo el título, y FR-296, si se declaró en esta visita y hay otro pendiente.
+  const [paso, setPaso] = useState<2 | 3 | 4 | null>(null);
+  const [declaroAqui, setDeclaroAqui] = useState(false);
+  const [otroPendiente, setOtroPendiente] = useState<boolean | null>(null);
+  const alCambiarPaso = useCallback((p: 2 | 3 | 4) => setPaso(p), []);
   const idPublicada = constancia?.estado === "PUBLICADA" ? constancia.carga_id : null;
   // Spec 024. Los SO de los indicadores de la ruta 13, sin repetir y de menor a mayor. Sin la ruta 13, la lista queda vacía.
   const sosDeLaCarga =
@@ -147,6 +197,7 @@ export function ResultadoCarga({
           .then((mejora) => {
             if (!vigente) return;
             setDeclarada(mejora.declaracion !== null);
+            setPaso(pasoAlLlegar(datos, mejora));
             setAnalisis({ tipo: "lista", mejora });
           })
           .catch((e) => vigente && setAnalisis({ tipo: "error", detalle: detalle(e) }));
@@ -177,10 +228,28 @@ export function ResultadoCarga({
   const consejosArriba = constancia ? consejosDeAvisos(constancia) : [];
   // J-53. Una carga PUBLICADA con algo que corregir remite al reemplazo de P5, sin botón en P4.
   const remitirAlReemplazo = constancia?.estado === "PUBLICADA" && (consejo !== null || consejosArriba.length > 0);
+  // Spec 025, FR-294. Solo la carga PUBLICADA, que es la vigente de su sección, dice su paso. Las demás no tienen R-17.
+  const conPaso = constancia?.estado === "PUBLICADA" && analisis.tipo === "lista" && paso !== null;
+  // Spec 025, FR-296. El aviso tras declarar va junto a «Guardar declaración» mientras lo declarado sigue vigente.
+  const conAviso = constancia !== null && declaroAqui && paso === 4;
+
+  function alDeclarar(seccionId: number) {
+    setDeclarada(true);
+    setDeclaroAqui(true);
+    setOtroPendiente(null);
+    if (!hayOtroPendiente) return setOtroPendiente(false);
+    hayOtroPendiente(seccionId).then(setOtroPendiente, () => setOtroPendiente(false));
+  }
 
   return (
     <>
       <Titulo>Resultado de la carga</Titulo>
+      {conPaso && constancia && analisis.tipo === "lista" && paso !== null && (
+        <>
+          <LineaDelPaso texto={lineaDelPaso("R17", constancia.seccion.numero, paso)} />
+          <CaminoDePasos tipo="R17" marcas={marcasDelCamino(paso, analisis.mejora.puede_editar)} />
+        </>
+      )}
       {error && <Mensaje tipo="error">{error}</Mensaje>}
       {!error && !constancia && <Espera>Cargando la constancia</Espera>}
       {constancia && (
@@ -247,29 +316,34 @@ export function ResultadoCarga({
               textosTraidos={textosTraidos}
               alCambiarPendiente={alCambiarPendiente}
               descartaAlSalir={descartaAlSalir}
-              alDeclarar={() => setDeclarada(true)}
+              alDeclarar={() => alDeclarar(constancia.seccion.seccion_id)}
               alVerCarga={alVerCarga}
+              pasoPedido={pasoPedido}
+              alCambiarPaso={alCambiarPaso}
+              aviso={
+                conAviso && (
+                  <Mensaje tipo="confirmacion">
+                    <p className="text-base">{avisoTrasDeclararR17(constancia.seccion.numero)}</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <DescargasDelR17 cargaId={constancia.carga_id} sos={sosDeLaCarga} rol={rol} clase={botonSecundarioLegible} />
+                      {otroPendiente === true && alIrAMiSiguientePaso && (
+                        <button type="button" className={botonSecundarioLegible} onClick={alIrAMiSiguientePaso}>
+                          {IR_A_MI_SIGUIENTE_PASO}
+                        </button>
+                      )}
+                    </div>
+                    {otroPendiente === false && <p className="mt-2 text-base">{VOLVER_A_DESCARGAR}</p>}
+                  </Mensaje>
+                )
+              }
             />
           )}
           {constancia.estado === "PUBLICADA" ? (
             // J-32. P4 es el único lugar del R-17, y lo ofrece solo con la declaración vigente o ante un Back anterior.
-            indicadores.tipo === "anterior" || (indicadores.tipo === "lista" && analisis.tipo === "lista" && declarada) ? (
-              sosDeLaCarga.length >= 2 ? (
-                // Spec 024, FR-257. Dos SO o más en la ruta 13, un enlace por SO. Con uno o sin indicadores queda el de hoy.
-                <div className="flex flex-wrap items-start gap-2">
-                  {sosDeLaCarga.map((so) => (
-                    <div key={so}>
-                      <EnlaceR17 className={boton} cargaId={constancia.carga_id} so={so} rol={rol}>
-                        {`Descargar el R-17 del SO ${so}`}
-                      </EnlaceR17>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <EnlaceR17 className={boton} cargaId={constancia.carga_id} rol={rol}>
-                  Descargar R-17
-                </EnlaceR17>
-              )
+            // Spec 024, FR-257. Dos SO o más en la ruta 13, un enlace por SO. Con uno o sin indicadores queda el de hoy. Spec 025,
+            // FR-296. Mientras el aviso tras declarar trae la descarga, el pie no la repite.
+            conAviso ? null : indicadores.tipo === "anterior" || (indicadores.tipo === "lista" && analisis.tipo === "lista" && declarada) ? (
+              <DescargasDelR17 cargaId={constancia.carga_id} sos={sosDeLaCarga} rol={rol} clase={boton} />
             ) : indicadores.tipo === "cargando" || (indicadores.tipo === "lista" && analisis.tipo === "cargando") ? null : (
               <div>
                 <button type="button" className={boton} disabled>

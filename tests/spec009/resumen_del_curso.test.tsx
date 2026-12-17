@@ -72,6 +72,7 @@ describe("US-92 · El menú y P7 llevan a P8 solo para la coordinación", () => 
     expect(avance.antes()!.filter((c) => /^GET \/api\/(secciones|cargas|resultados)(\?|$)/.test(c))).toEqual([]);
   });
 
+  // Cambio del 2026-12-17 (spec 025, T648/FR-291): la pantalla de llegada del profesor es P13 «Mi siguiente paso».
   it("El fragmento #/resumen abre P8 de la coordinación y cae a la llegada con la cuenta del profesor", async () => {
     window.history.replaceState(null, "", "#/resumen");
     simularApi({
@@ -91,7 +92,7 @@ describe("US-92 · El menú y P7 llevan a P8 solo para la coordinación", () => 
       "GET /api/secciones?periodo=2026-1": json(200, []),
     });
     render(<App />);
-    expect(await screen.findByRole("heading", { level: 1, name: "Mis secciones" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeInTheDocument();
     expect(llamadas.map((l) => l.clave).filter((c) => c.includes("tablero"))).toEqual([]);
   });
 });
