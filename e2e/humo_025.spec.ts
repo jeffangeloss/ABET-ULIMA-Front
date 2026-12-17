@@ -219,9 +219,9 @@ test.describe("SC-158 · Humo de «Mi siguiente paso» de la entrega 1", () => {
         await expect(page).toHaveURL(/#\/secciones\/\d+\/subir$/);
         await expect(principal).toContainText("999002");
         await expect(principal.getByText("R-17 de la sección 901 · Paso 1 de 4, subir el export", { exact: true })).toBeVisible();
-        // Cambio del 2026-12-17, J-208 pendiente de Jefferson. «Antes de subir» de US-60 (spec 007) va antes del control y mide unos 554 px a
-        // 375 px, así que el control queda cerca de y=1290 y no se ve sin desplazar, como pide la spec 025 (spec.md:229). Valor provisional,
-        // manda US-60. El humo deja la posición anotada y exige a la vista la línea del paso; cuando Jefferson decida, vuelve aLaVista del control.
+        // Cambio del 2026-12-17, J-208 cerrada por Jefferson («Confirmo»). Manda US-60 (spec 007), cuya lista «Antes de subir» va antes del
+        // control y mide unos 554 px a 375 px, así que el control queda cerca de y=1290 y no se exige a la vista. El humo deja su posición
+        // anotada y exige a la vista la línea del paso, como pide el escenario enmendado de tarjeta_ahora.feature.
         const control = await principal.getByText("Elegir archivo", { exact: true }).boundingBox();
         expect(control, "el control para elegir el archivo existe en P3").not.toBeNull();
         test.info().annotations.push({ type: "J-208", description: `control del archivo de P3 a y=${Math.round(control!.y)} px en 375x812` });
