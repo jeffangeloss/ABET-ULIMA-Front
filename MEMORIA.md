@@ -13,13 +13,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-17
-- **Rama de trabajo**: `feat/025-mi-siguiente-paso`, desde `develop` dad2dbb
-- **Versión publicada**: 0.19.0, con el Release `v0.19.0` en `main` (2908d0d, PR #163 fusionado a las 23:58) y en Production desde el 2026-12-15 23:58, comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "debe estar declarado antes de descargarlo"`. Antes, la 0.18.0 (05e21a1, PR #157) desde el 2026-12-15 15:34
-- **Último cambio**: la revisión de opencode del código de la 025 y la descarga por SO del estado de fin (entrada del 2026-12-17 09:00). Antes: P13 «Mi siguiente paso» y la versión 0.20.0 (entrada del 2026-12-17 08:55)
-- **En curso**: la entrega 1 de la spec 025 del Back, «Mi siguiente paso» (V7), que Jefferson eligió el 2026-12-16 a las 23:58. Este PR lleva el código y la versión 0.20.0, y el Back 0.20.0 ya está en `develop` (PR #180, #181 y #182 del Back).
-- **Siguiente paso**: fusionar este PR, publicar la 0.20.0 con `herramientas_neon/publicar_0200.sh main` (Back primero) y comprobar Production; después `audit.md` (T710) en el Back y la entrega 2 (T720 a T750, con V1_22). J-207 y J-208 esperan a Jefferson. D-120 de la spec 024 sigue esperando a Claudia León
+- **Rama de trabajo**: `docs/025-cierre-entrega1`, desde `develop` 891d496
+- **Versión publicada**: 0.20.0, con el Release `v0.20.0` en `main` (e8cdb95, PR #167 fusionado a las 09:27) y en Production desde el 2026-12-17 09:28, después del Back 0.20.0 (b1ff244, 09:27), comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Mi siguiente paso"`. Antes, la 0.19.0 (2908d0d, PR #163) desde el 2026-12-15 23:58
+- **Último cambio**: la 0.20.0 en Production y la espera de una prueba de la spec 005 (entrada del 2026-12-17 09:28). Antes: la revisión de opencode del código de la 025 y la descarga por SO del estado de fin (entrada del 2026-12-17 09:00)
+- **En curso**: la entrega 2 de la spec 025 del Back (T720 a T759): el registro de descargas, la llegada de la coordinación que no dicta, de la carrera y del Director, y la versión 0.21.0
+- **Siguiente paso**: la entrega 2 de la spec 025, con el contrato §24 al día antes que el Back (T724), el paso 4 que pasa a «Hecho» al descargar, el campo del Back para una carga SUPERA_PLANTILLA declarada y la regla de FR-284 con tres descargas o más. J-207 y J-208 esperan a Jefferson. D-120 de la spec 024 sigue esperando a Claudia León
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Teams
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (0.19.0 en `main` y en Production desde el 2026-12-15 23:58, eee119e, PR #177; 0.20.0 en `develop`, 9308132, con los PR #180, #181 y #182 de la spec 025).
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (0.20.0 en `main` y en Production desde el 2026-12-17 09:27, b1ff244, PR #183; el cierre de la entrega 1 con `audit.md` en `docs/025-cierre-entrega1`).
 
 ## Plantilla de una entrada
 
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-17 09:28 (Lima) · docs/025-cierre-entrega1 · La 0.20.0 en Production y la espera de una prueba de la spec 005
+- Quién: Claude (sesión lateral de la V7) publicó la 0.20.0 con `herramientas_neon/publicar_0200.sh main` y escribió este cambio.
+- Qué cambió: `tests/spec005/declaracion.test.tsx`, la prueba «una carga con todos sus PI sin calificaciones guarda el arreglo vacío antes de declarar» espera hasta 5 s el enlace «Descargar R-17», como `tests/spec005/app.test.tsx:135`. «Punto actual» dice que la 0.20.0 está en Production.
+- Por qué: en el PR #167 de develop a main, la corrida `pull_request` de `pruebas` falló en esa línea porque el enlace no apareció en el segundo de espera de `findByRole`, mientras la corrida `push` del mismo commit (891d496) y la del PR #166 pasaron. Declarar hace un PUT del borrador y un POST de la declaración y, desde la spec 025, dibuja el aviso de FR-296.
+- Lo que debe hacer, cómo se probó: `npx vitest run tests/spec005/declaracion.test.tsx` da 30 aprobadas. Production con `comprobar_produccion_sin_claves.sh "Mi siguiente paso"`: el alias sirve main e8cdb95, el JS publicado trae «Mi siguiente paso», `/api/cargas` sin cookie da 401 directo y por el Front, las rutas 26 y 27 dan 410 con `no-store` y siguen Referrer-Policy y frame-ancestors. Los Release `v0.20.0` del Back (b1ff244, 09:27:07) y del Front (e8cdb95, 09:27:56) existen.
+- Lo que no debe hacer, cómo se probó: la espera más larga no cambia lo que la prueba exige, el enlace, el PUT con el arreglo vacío y el POST con la versión 1. La corrida relanzada del PR #167 pasó sin este cambio, así que no tapa una falla del producto.
+- Correcciones: ninguna en `src/`.
+- Cómo se reporta: este PR, el Release `v0.20.0` y `notas_spec025/ESTADO.md`.
+- Pendiente y siguiente paso: la entrega 2 de la spec 025.
 
 ### 2026-12-17 09:00 (Lima) · feat/025-mi-siguiente-paso · Revisión de opencode del código de la 025 y la descarga por SO del estado de fin
 - Quién: opencode (DeepSeek, solo lectura) revisó el `src/` de la 025 contra FR-276 a FR-301 y entregó cuatro hallazgos a las 08:56, después de abrir el PR (la entrada del 2026-12-17 08:55, «P13 «Mi siguiente paso» y la versión 0.20.0», decía que no había llegado). Claude verificó cada uno en el código y en la spec, arregló el real que cabe en esta entrega y anotó la razón de los otros tres. El informe queda en `notas_spec025/revisiones/opencode_front_entrega1_2026-12-17.md`, fuera de git.

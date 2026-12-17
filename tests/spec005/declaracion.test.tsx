@@ -368,7 +368,9 @@ describe("US-49 · El R-17 solo con la declaración vigente completa", () => {
     const declarar = screen.getByRole("button", { name: "Guardar declaración" });
     expect(declarar).toBeEnabled();
     await u.click(declarar);
-    expect(await screen.findByRole("link", { name: "Descargar R-17" })).toBeInTheDocument();
+    // Cambio del 2026-12-17. El PUT del borrador, el POST de la declaración y el aviso de la spec 025 pasaron del segundo de espera
+    // de findBy en una corrida de la CI del PR #167 (la de push del mismo commit pasó), así que la espera sube a 5 s, como en app.test.tsx.
+    expect(await screen.findByRole("link", { name: "Descargar R-17" }, { timeout: 5000 })).toBeInTheDocument();
     expect(puts(llamadas)).toEqual([{ version: 0, indicadores: [] }]);
     expect(JSON.parse(String(llamadas.find((l) => l.clave.startsWith("POST "))!.init!.body))).toEqual({ version: 1 });
   });
