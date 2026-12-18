@@ -8,33 +8,19 @@ import {
   faltanParaLaMeta,
   metaDeFilas,
   porcentajeDeFilas,
-  porcentajeDeSecciones,
-  promedioDeFilas,
-  promedioDeNiveles,
   seccionAprobada,
-  textoPorcentajeCentesimas,
   textoPorcentajeDecimas,
-  textoPromedio,
 } from "../../src/servicios/tablero";
 import { fila } from "../respuestas_tablero";
 
 afterEach(() => vi.unstubAllGlobals());
 
 describe("vectores de redondeo compartidos con el Back", () => {
-  it.each(vectores.promedio)("promedio de $estudiantes_por_nivel da $esperado", (v) => {
-    const centesimas = promedioDeNiveles(v.estudiantes_por_nivel);
-    expect(centesimas === null ? null : aTextoConPunto(centesimas, 2)).toBe(v.esperado);
-  });
-
+  // Spec 026, AD-443. Los vectores de promedio y de porcentaje de secciones salieron con sus funciones.
   it.each(vectores.porcentaje)("porcentaje de $logrados de $calificados da $esperado", (v) => {
     const f = { ...fila(0, [0, 0, 0, 0]), logrados: v.logrados, calificados: v.calificados };
     const decimas = porcentajeDeFilas([f]);
     expect(decimas === null ? null : aTextoConPunto(decimas, 1)).toBe(v.esperado);
-  });
-
-  it.each(vectores.porcentaje_de_secciones)("$aprobadas de $con_veredicto secciones da $esperado", (v) => {
-    const centesimas = porcentajeDeSecciones(v.aprobadas, v.con_veredicto);
-    expect(centesimas === null ? null : aTextoConPunto(centesimas, 2)).toBe(v.esperado);
   });
 
   it.each(vectores.en_meta)("porcentaje $porcentaje contra meta $meta da $esperado", (v) => {
@@ -50,9 +36,8 @@ describe("vectores de redondeo compartidos con el Back", () => {
 });
 
 describe("medidas sobre filas", () => {
-  it("suma los conteos de varias filas antes de promediar y de dividir", () => {
+  it("suma los conteos de varias filas antes de dividir", () => {
     const filas = [fila(0, [0, 0, 3, 2]), fila(1, [0, 1, 2, 2]), fila(2, [1, 1, 2, 1])];
-    expect(promedioDeFilas(filas)).toBe(307);
     expect(porcentajeDeFilas(filas)).toBe(800);
   });
 
@@ -97,15 +82,10 @@ describe("medidas sobre filas", () => {
 });
 
 describe("formato en español", () => {
-  it("escribe coma decimal, dos decimales en el promedio y un decimal con el signo de porcentaje separado", () => {
-    expect(textoPromedio(307)).toBe("3,07");
-    expect(textoPromedio(100)).toBe("1,00");
-    expect(textoPromedio(null)).toBe("Sin dato");
+  it("escribe coma decimal y un decimal con el signo de porcentaje separado", () => {
     expect(textoPorcentajeDecimas(800)).toBe("80,0 %");
     expect(textoPorcentajeDecimas(1000)).toBe("100,0 %");
     expect(textoPorcentajeDecimas(null)).toBe("Sin dato");
-    expect(textoPorcentajeCentesimas(6667)).toBe("66,67 %");
-    expect(textoPorcentajeCentesimas(10000)).toBe("100,00 %");
   });
 });
 

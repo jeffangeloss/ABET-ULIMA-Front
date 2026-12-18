@@ -17,7 +17,9 @@ export type Accion =
   | { tipo: "periodos"; periodos: readonly string[]; marcar: boolean }
   /** El periodo de la cabecera de la página reemplaza lo elegido en «AÑO, CICLO» (P8); sin periodo, vuelve a todos. */
   | { tipo: "cabecera"; periodo: string | undefined }
-  | { tipo: "texto"; texto: string };
+  | { tipo: "texto"; texto: string }
+  /** Spec 026, US-353. Vuelve a «todos» en los segmentadores dados, como los de profesor y sección al quitar el curso elegido. */
+  | { tipo: "limpiar"; segmentadores: readonly Segmentador[] };
 
 export function estadoInicial(elegidos: Partial<Record<Segmentador, string[]>> = {}): Estado {
   return {
@@ -52,6 +54,8 @@ export function transicion(estado: Estado, accion: Accion): Estado {
       return { ...estado, elegidos: { ...estado.elegidos, periodo: accion.periodo === undefined ? [] : [accion.periodo] } };
     case "texto":
       return { ...estado, texto: accion.texto.trim() };
+    case "limpiar":
+      return { ...estado, elegidos: { ...estado.elegidos, ...Object.fromEntries(accion.segmentadores.map((c) => [c, []])) } };
   }
 }
 

@@ -2,6 +2,31 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.21.0] - 2026-12-18
+
+### Agregado
+
+- El profesor abre P8 y P9 de sus propias secciones, «Resumen de mis secciones» e «Histórico de mis secciones», sin el nombre de ningún otro profesor, y P10 le dice «Las competencias son de la coordinación de la carrera.» (spec 026 del Back, US-343 a US-361, AD-436 y AD-454).
+- P8, P9 y P10 cambian según la vista, la del profesor, la de la coordinación de un curso con un profesor o con varios y la de la carrera, y cada gráfico se titula con su conclusión, por ejemplo «Los 3 cursos llegaron a la meta» (AD-441 a AD-445 y AD-453). Las piezas son de SVG propio, con la tarjeta con la meta en Bullet chart, barras horizontales con la línea de la meta, la lista anidada de SO y PI, la línea con la cifra en cada punto, un gráfico pequeño por profesor o por curso y un globo propio que se abre con el foco y se cierra con Escape. El estado «En la meta» o «Debajo de la meta» lleva su ícono, y la leyenda va una sola vez bajo la línea de contexto.
+- La tarjeta dice cuántos alumnos o calificaciones con nivel 3 o 4 faltan para la meta, con la regla del vector `faltan_para_la_meta` que comparte con el Back (FR-312 y AD-442).
+- Cada gráfico se nombra por su título y trae una tabla oculta con las mismas cifras para el lector de pantalla, y la página no se desplaza de lado a 1366, 768 ni 375 px.
+
+### Cambiado
+
+- El Front toma la descripción de cada SO y de cada PI de `indicadores` de la ruta 28 y deja de leer `filas[].so_descripcion`, que el Back 0.21.0 retira (AD-447).
+
+### Retirado
+
+- Promedio Nota, % Profesores Aprobados, Alumnos Aprobados y Desaprobados y la tabla visible del tablero (AD-443), y el mosaico «Competencia» de P9, que ninguna vista de la spec 026 trae (J-209).
+
+### Corregido
+
+- Sin ningún periodo con datos, P9 trae solo el título «No hay periodos con datos». Antes sumaba la frase «Solo hay resultados de un periodo…», que lo contradecía (revisión T831 de la spec 026).
+
+### Sin cambios
+
+- Se publica después del Back 0.21.0, que abre la ruta 28 al profesor y suma `indicadores`, y una vuelta atrás del Front a la 0.20.0 va con la del Back a la 0.20.0. J-209 y J-210 siguen con su valor provisional.
+
 ## [0.20.0] - 2026-12-17
 
 ### Agregado

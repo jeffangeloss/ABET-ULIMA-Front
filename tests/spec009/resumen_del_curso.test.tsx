@@ -62,8 +62,10 @@ describe("US-92 · El menú y P7 llevan a P8 solo para la coordinación", () => 
     const menu = within(screen.getByRole("navigation", { name: "Menú principal" }));
     expect(menu.getByRole("button", { name: "Resumen del curso", current: "page" })).toBeInTheDocument();
     expect(window.location.hash).toBe("#/resumen?asignatura=5643");
-    // El curso del enlace llega elegido en el segmentador CURSO, y el tablero se lee con una sola petición.
-    expect(within(document.querySelector('[data-segmentador="CURSO"]') as HTMLElement).getByRole("button", { name: /Química General/ })).toHaveAttribute("aria-pressed", "true");
+    // Cambio del 2026-12-18 (spec 026, T795): la coordinación del curso no tiene el mosaico CURSO en su riel (R26-023 y la tabla «Qué ve cada cuenta»),
+    // así que el curso del enlace llega elegido sin mosaico, y lo prueba la línea de contexto, que nombra el curso. El tablero se lee con una sola petición.
+    expect(document.querySelector('[data-segmentador="CURSO"]')).toBeNull();
+    expect(document.querySelector('[data-componente="linea-de-contexto"]')).toHaveTextContent(/^Química General, /);
     // Spec 019, 2026-12-10: tras la llegada, las rutas 4, 8 y 12 salen en segundo plano para el menú (US-194), así que la lista se
     // compara sin ellas. La ruta 28 sigue saliendo una sola vez.
     const sinPrecargaDelMenu = llamadas.map((l) => l.clave).filter((c) => !/^GET \/api\/(secciones|cargas|resultados)\?/.test(c));
@@ -73,7 +75,8 @@ describe("US-92 · El menú y P7 llevan a P8 solo para la coordinación", () => 
   });
 
   // Cambio del 2026-12-17 (spec 025, T648/FR-291): la pantalla de llegada del profesor es P13 «Mi siguiente paso».
-  it("El fragmento #/resumen abre P8 de la coordinación y cae a la llegada con la cuenta del profesor", async () => {
+  // Cambio del 2026-12-18 (spec 026, AD-436 y FR-313): el fragmento #/resumen ya no cae a la llegada con la cuenta del profesor, que abre P8 con sus secciones.
+  it("El fragmento #/resumen abre P8 de la coordinación y también el del profesor, sin caer a la llegada", async () => {
     window.history.replaceState(null, "", "#/resumen");
     simularApi({
       [SESION]: json(200, usuarioCoordinacionCurso),
@@ -90,9 +93,12 @@ describe("US-92 · El menú y P7 llevan a P8 solo para la coordinación", () => 
       [SESION]: json(200, usuarioDocente701),
       [PERIODOS]: json(200, UN_PERIODO),
       "GET /api/secciones?periodo=2026-1": json(200, []),
+      [TABLERO]: json(200, tableroQuimica),
     });
     render(<App />);
-    expect(await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeInTheDocument();
-    expect(llamadas.map((l) => l.clave).filter((c) => c.includes("tablero"))).toEqual([]);
+    // R26-001 y AD-453: el profesor lee el título de sus secciones, no «Resumen del curso».
+    expect(await screen.findByRole("heading", { level: 1, name: "Resumen de mis secciones" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeNull();
+    expect(llamadas.map((l) => l.clave).filter((c) => c.includes("tablero"))).not.toEqual([]);
   });
 });

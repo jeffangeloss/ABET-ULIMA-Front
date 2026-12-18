@@ -198,17 +198,12 @@ describe("US-121 · Botones, campos y mensajes con la identidad de la universida
     // Ninguna clase de src/componentes ni de src/pantallas pone un borde de color en un solo lado a izquierda o derecha.
     // Tampoco arriba ni abajo: un ancho de un solo lado distinto de 0, o un color de un solo lado que no sea la línea gris.
     const barra = /(^|[^\w-])(?:[a-z-]+:)*border-(?:[tblrxyse]-[1-9]\d*|[tblrse]-(?!linea(?![\w-]))[a-z][a-z-]*)(?![\w-])/;
-    // Única excepción: la tabla del tablero (P8 y P10) marca con un borde izquierdo de 3 px en tinta las celdas debajo de la meta y del
-    // tramo bajo, para que el significado no dependa solo del color (WCAG 1.4.1; design-system/abet-ulima/pages/tableros.md, sección 6).
-    // No es una barra de estado de un mensaje, y aquí se comprueba que ese sea el único borde de un lado que escribe.
-    const TABLA_DEL_TABLERO = "/src/componentes/tablero/TablaDelTablero.tsx";
+    // Cambio del 2026-12-18 (spec 026, T799): la tabla del tablero, con su borde izquierdo de 3 px en la celda debajo de la meta, se retiró. Ya no hay
+    // excepción: ningún archivo escribe un borde de color en un solo lado, y el estado del tablero por rol lleva un borde completo (EstadoDeLaMeta).
     const conBarra = deLasPantallas()
-      .filter(([ruta, fuente]) => !ruta.endsWith(TABLA_DEL_TABLERO) && barra.test(fuente))
+      .filter(([, fuente]) => barra.test(fuente))
       .map(([ruta]) => ruta);
     expect(conBarra, "archivos con una barra en un solo lado").toEqual([]);
-    const tabla = deLasPantallas().find(([ruta]) => ruta.endsWith(TABLA_DEL_TABLERO))![1];
-    const lados = tabla.match(/border-(?:[tblrxyse]-[1-9]\d*|[tblrse]-(?!linea(?![\w-]))[a-z][a-z-]*)(?![\w-])/g) ?? [];
-    expect([...new Set(lados)], "bordes de un lado de la tabla del tablero").toEqual(["border-l-tablero-tinta"]);
     for (const clases of ['"border-l-4 border-l-hecho-texto"', '"border-t-4 border-t-institucional"', '"border-b-2"']) expect(barra.test(clases), clases).toBe(true);
     for (const clases of ['"border-b border-linea last:border-b-0"', '"border-t border-linea pt-4"']) expect(barra.test(clases), clases).toBe(false);
   });
@@ -439,6 +434,8 @@ describe("US-123 · Cada pantalla toma la identidad sin cambiar textos ni uso", 
       "Mis secciones",
       "Cargas",
       "Ver mis logros por SO",
+      "Resumen de mis secciones",
+      "Histórico de mis secciones",
     ]);
     expect(within(screen.getByRole("banner")).getByText("ABET ULIMA")).toHaveTextContent(/^ABET ULIMA$/);
     expect(screen.getByRole("button", { name: "Salir" })).toHaveTextContent(/^Salir$/);
