@@ -1,5 +1,7 @@
 # Contrato de la API
 
+> **Cambio del 2026-12-18 (spec 027 del Back, propuesta hasta su código).** Nacen la ruta 32 `GET /api/secciones/{seccion_id}/trabajos`, que entrega al profesor los evaluados de su sección con su nivel por PI y la plantilla del curso, y la ruta 33 `POST /api/secciones/{seccion_id}/trabajos/revision`, que guarda el avance de los trabajos como cuentas. La ruta 17 suma el campo aditivo `trabajos` por sección. La ruta 32 es la única que trae códigos de estudiante, con la excepción de la sección 25.5 a las reglas de las secciones 3.1 y 13.1. Todo está en la sección 25, y ninguna otra ruta, clave ni código de estado cambia.
+
 > **Cambio del 2026-12-11 (enmienda de J-173 de la spec 022 del Back, pedido de Jefferson del mismo día, propuesta).** J-173 decía que el análisis del curso no se clasifica, y Jefferson pide el 2026-12-11 que la coordinación comente el análisis del curso «con la misma especificación que lo hizo el profesor». La sección 22 suma entonces las categorías de la causa y de la acción de cada indicador del análisis del curso, con el catálogo, las reglas y los mensajes de la sección 20. La ruta 30 admite las claves opcionales `categorias_causa` y `categorias_accion` por indicador, con los dos 422 de la ruta 15, la ruta 31 suma el 422 de la clasificación de la ruta 16 y copia las dos listas, la ruta 29 las devuelve en `borrador.indicadores[]` y `declaracion.indicadores[]`, y el libro de la ruta 22 suma las filas «Curso» a «Resumen por categorías» (secciones 22.2 a 22.5). Las claves son aditivas, y ninguna otra ruta, camino ni código de estado cambia.
 
 > **Cambio del 2026-12-11 (spec 022 del Back, revisión del PR #129 del Back).** La ruta 31 suma un 422 cuando el renglón de un PI en los cuadros A y B del R-18 pasa de 409 puntos, como el 422 NO_CABE de la ruta 16, y las rutas 30 y 31 repiten dentro de la transacción que escribe el 403 «El curso no está a su cargo.» (secciones 22.3 y 22.4). Ninguna ruta, clave ni camino cambia, y P12 muestra el `detail` tal como llega.
@@ -60,7 +62,7 @@ En local, `scripts/api_local.sh --sin-https` del Back define `ABET_COOKIE_SIN_SE
 | 14 | GET | `/api/cargas/{carga_id}/mejora` | Sí | 200 | Devuelve la declaración vigente y el borrador por PI, con el estado PROPUESTA derivado y `puede_editar`, sección 13.3 y, desde la spec 017, `categorias` y las listas por indicador (sección 20.3) | US-47, US-48 y US-54 (spec 005) | BR-MEJORA-NN (propuesta) y BR-ACCESO-07 | spec 005 |
 | 15 | PUT | `/api/cargas/{carga_id}/mejora/borrador` | Sí | 200 | Guarda el borrador de la causa y la acción de cada PI, con una sola versión por carga, sección 13.4 y, desde la spec 017, las listas de categorías por indicador (sección 20.4) | US-47, US-48 y US-53 (spec 005) | BR-MEJORA-NN (propuesta) y BR-ACCESO-08 | spec 005 |
 | 16 | POST | `/api/cargas/{carga_id}/mejora/declaracion` | Sí | 201 | Declara una versión exacta y completa del borrador, que habilita el R-17, sección 13.5 y, desde la spec 017, las categorías y el 422 de clasificar (sección 20.5) | US-47 y US-49 a US-53 (spec 005) | BR-MEJORA-NN (propuesta) y BR-ACCESO-08 | spec 005 |
-| 17 | GET | `/api/avance?periodo=2026-2` | Sí | 200 | Devuelve a la coordinación la etapa de cada sección de su carrera o de su curso en el periodo y el conteo por etapa, secciones 14 y 15.5, y, desde la spec 012, el campo aditivo `r17` de cada sección, sección 18.3 | US-64 a US-66 (spec 007), US-79 (spec 008) y US-111 (spec 012) | Las reglas BR-AVANCE de la spec 007, BR-AVANCE-06 (propuesta), BR-R17-16 (propuesta), BR-ACCESO-07, BR-ACCESO-12 y BR-ACCESO-13 | specs 007, 008 y 012 |
+| 17 | GET | `/api/avance?periodo=2026-2` | Sí | 200 | Devuelve a la coordinación la etapa de cada sección de su carrera o de su curso en el periodo y el conteo por etapa, secciones 14 y 15.5, y, desde la spec 012, el campo aditivo `r17` de cada sección, sección 18.3, y desde la spec 027 el campo aditivo `trabajos`, sección 25.4 | US-64 a US-66 (spec 007), US-79 (spec 008) y US-111 (spec 012) | Las reglas BR-AVANCE de la spec 007, BR-AVANCE-06 (propuesta), BR-R17-16 (propuesta), BR-ACCESO-07, BR-ACCESO-12 y BR-ACCESO-13 | specs 007, 008 y 012 |
 | 18 | GET | `/api/periodos` | Sí | 200 | Periodo vigente y periodos con secciones al alcance, sección 15.2 | US-73 (spec 008) | BR-PERIODO-05 | spec 008 |
 | 19 | GET | `/api/resumen-curso/r17.zip?periodo=2026-1&asignatura=5643` | Sí | 200 | Entrega a la coordinación, en un solo .zip, el R-17 de cada sección del curso con su R-17 listo, sección 18 (propuesta hasta su código) | US-109 y US-110 (spec 012) | BR-R17-15 y BR-R17-16 (propuestas) | spec 012 |
 | 20 | GET | `/api/resumen-curso?periodo=2026-1&asignatura=5643` | Sí | 200 | Devuelve a la coordinación las cifras del curso y de cada sección por PI, sección 16 (propuesta hasta su código) | US-91 (spec 009) | BR-RESULTADOS-12 a BR-RESULTADOS-14 y BR-ACCESO-13 | spec 009 |
@@ -75,6 +77,8 @@ En local, `scripts/api_local.sh --sin-https` del Back define `ABET_COOKIE_SIN_SE
 | 29 | GET | `/api/r18?periodo=2026-2&asignatura=999001` | Sí | 200 | Devuelve a la coordinación del curso el estado del curso y de su análisis para P12, sección 22.2 (propuesta hasta su código) | US-260, US-261, US-266 y US-280 a US-285 (spec 022) | BR-R18-16, BR-R18-17, BR-R18-21 y BR-ACCESO-27 (propuestas) | spec 022 |
 | 30 | PUT | `/api/r18/borrador?periodo=2026-2&asignatura=999001` | Sí | 200 | Guarda el borrador del análisis del curso con una sola versión, sección 22.3 (propuesta hasta su código) | US-263 y US-283 (spec 022) | BR-R18-19 y BR-ACCESO-28 (propuestas) | spec 022 |
 | 31 | POST | `/api/r18/declaracion?periodo=2026-2&asignatura=999001` | Sí | 201 | Declara la versión del borrador del análisis del curso, sección 22.4 (propuesta hasta su código) | US-264 y US-284 (spec 022) | BR-R18-20 y BR-ACCESO-28 (propuestas) | spec 022 |
+| 32 | GET | `/api/secciones/{seccion_id}/trabajos` | Sí | 200 | Entrega al profesor de la sección, o a la coordinación que la dicta, los evaluados de la carga PUBLICADA con su nivel por PI, la plantilla del curso y la última revisión, sección 25.2 (propuesta hasta su código) | US-362 a US-364 (spec 027) | BR-TRABAJOS-01 a BR-TRABAJOS-04 y BR-TRABAJOS-08 (propuestas) | spec 027 |
+| 33 | POST | `/api/secciones/{seccion_id}/trabajos/revision` | Sí | 201 | Guarda el avance de los trabajos de la sección como cuentas, sin códigos, sección 25.3 (propuesta hasta su código) | US-365 (spec 027) | BR-TRABAJOS-05 a BR-TRABAJOS-08 (propuestas) | spec 027 |
 
 ## 3. Convenciones
 
@@ -88,7 +92,7 @@ Todo error de la API es un objeto JavaScript Object Notation (JSON) con el campo
 
 Dos errores del corte 2 suman un segundo campo, que la pantalla usa para ofrecer el paso siguiente sin leer el texto del `detail` (propuesta). El 422 de un archivo que no declara su sección trae `"requiere_confirmacion": true`, y el 409 de una sección con otra carga publicada trae `"carga_publicada"` con el `carga_id` de esa carga, que el profesor ya ve en su sección (sección 6).
 
-Ningún `detail` lleva el valor leído de una celda, un código de estudiante, un nombre ni la ruta local del archivo. Los mensajes de interfaz pueden ir en pretérito («No se guardó nada.»), porque son textos para la pantalla y los escenarios los comparan tal cual.
+Ningún `detail` lleva el valor leído de una celda, un código de estudiante, un nombre ni la ruta local del archivo. Desde el cambio del 2026-12-18 (spec 027), el cuerpo 200 de la ruta 32 trae los códigos de los evaluados de la sección, solo para la cuenta que la dicta, con la excepción de la sección 25.5, y sus errores siguen sin códigos. Los mensajes de interfaz pueden ir en pretérito («No se guardó nada.»), porque son textos para la pantalla y los escenarios los comparan tal cual.
 
 FastAPI responde por omisión un cuerpo mal formado con una lista en `detail`, así que el Back reemplaza ese manejador para que el 422 de validación también traiga un texto, «La petición no tiene la forma esperada.» (propuesta).
 
@@ -458,10 +462,12 @@ Cuando exista el Back, cada ruta de la tabla 2 debe aparecer en el esquema OpenA
 # La spec 017 no suma caminos, porque solo cambia las rutas 14 a 16.
 # La spec 018 suma /api/activacion/consulta y /api/activacion con su código del Back, sin sesión.
 # La spec 022 suma /api/r18, /api/r18/borrador y /api/r18/declaracion con su código del Back, con sesión.
+# La spec 027 suma /api/secciones/{seccion_id}/trabajos y /api/secciones/{seccion_id}/trabajos/revision con su
+# código del Back, con sesión.
 curl -s "$URL_FRONT/api/openapi.json" | python -c "import json,sys; print('\n'.join(sorted(json.load(sys.stdin)['paths'])))"
 ```
 
-Los mensajes literales de este contrato y los de los escenarios de las specs 001, 003, 004, 005, 008, 012, 016, 017 y 022 coinciden en los dos sentidos. La comprobación corre desde la carpeta que contiene los dos repositorios, y las variables `BACK` y `FRONT` cambian sus rutas si viven en otro lugar.
+Los mensajes literales de este contrato y los de los escenarios de las specs 001, 003, 004, 005, 008, 012, 016, 017, 022 y 027 coinciden en los dos sentidos. La comprobación corre desde la carpeta que contiene los dos repositorios, y las variables `BACK` y `FRONT` cambian sus rutas si viven en otro lugar.
 
 ```bash
 # Esperado: «0 mensajes del contrato sin escenario» y «0 mensajes de los escenarios sin contrato».
@@ -480,7 +486,8 @@ contrato = pathlib.Path(os.environ["FRONT"], "docs/03-api/contrato.md").read_tex
 carpetas = [pathlib.Path(os.environ["BACK"], "specs", c, "aceptacion")
             for c in ("001-mvp-carga-r17", "003-exports-blackboard", "004-reportes-docente",
                       "005-oportunidades-de-mejora", "008-ciclo-quimica-industrial", "012-zip-r17-coordinacion",
-                      "016-r18-y-doble-rol", "017-clasificacion-y-sintesis", "022-r18-oficial")]
+                      "016-r18-y-doble-rol", "017-clasificacion-y-sintesis", "022-r18-oficial",
+                      "027-trabajos-de-los-alumnos")]
 escenarios = "\n".join(p.read_text(encoding="utf-8") for c in carpetas for p in sorted(c.glob("*.feature")))
 
 del_contrato = {
@@ -615,7 +622,7 @@ Los caminos, los campos y los códigos de esta sección son definitivos desde T0
 
 Reglas comunes a las cuatro rutas.
 
-- Cada ruta exige la sesión y responde con `Cache-Control: no-store`, como toda `/api`. Ninguna respuesta trae códigos, nombres ni correos de estudiantes (US-53).
+- Cada ruta exige la sesión y responde con `Cache-Control: no-store`, como toda `/api`. Ninguna respuesta trae códigos, nombres ni correos de estudiantes (US-53). La regla vale para las rutas 13 a 16, y la única ruta que trae códigos es la 32 de la spec 027, con la excepción fechada del 2026-12-18 de la sección 25.5.
 - El alcance de la lectura sale de `puede_leer()`, así que el profesor lo recibe de sus secciones y el coordinador de cualquiera. La escritura (rutas 15 y 16) sale de una función propia, `puede_declarar()` de `app/permisos.py`, que admite solo al profesor asignado a la sección (J-33).
 - Las rutas con cuerpo (15 y 16) responden en el orden 401, 403, 422 y 409. El Back lee el cuerpo a mano después de comprobar el alcance y exige JSON, de modo que un usuario sin permiso recibe 403 aunque su cuerpo no sea JSON (AD-23). Un cuerpo que no es JSON recibe 422 con «La petición no tiene la forma esperada.» (propuesta).
 - Un PI se nombra en todas las rutas por su código, como `"5.2"`, el mismo de la ruta 12. Los PI de una carga son los de `abet.carga_columna`, y los indicadores van siempre por número de SO y número de PI.
@@ -2122,3 +2129,127 @@ Reglas y por qué existen.
 ### 24.5 Lo que esta sección no cubre
 
 El registro de las descargas y el campo `descargado`, que llegan con la entrega 2 de la spec 025 y su migración; la llegada de la coordinación que no dicta, de la carrera y del Director, también de la entrega 2; y la lectura y la escritura de la coordinación en una sección que dicta fuera de su alcance, que queda para después (J-200, BR-ACCESO-17 no cambia). Hasta que el Back publique los campos, las pruebas del Front usan la API simulada.
+
+## 25. Trabajos de los alumnos (spec 027, propuesta hasta su código)
+
+### 25.1 Resumen
+
+La spec 027 del Back suma la pantalla P14 «Trabajos de los alumnos» (`#/secciones/{seccion_id}/trabajos`), donde el profesor junta en su navegador los trabajos de sus alumnos evaluados, dice de quién es cada archivo y descarga un paquete ordenado con su índice. Los archivos no viajan al servidor. La ruta 32 entrega a la pantalla los evaluados de la carga PUBLICADA con su nivel por PI y la plantilla del curso, la ruta 33 guarda el avance como cuentas, sin códigos, y la ruta 17 suma el campo `trabajos` para el avance de la coordinación (sección 25.4). La decisión de armar el paquete en el navegador está en ADR-016.
+
+| # | Método | Ruta | Quién | Éxito | Reglas |
+| --- | --- | --- | --- | --- | --- |
+| 32 | GET | `/api/secciones/{seccion_id}/trabajos` | El profesor asignado y la coordinación que dicta la sección | 200 | BR-TRABAJOS-01 a BR-TRABAJOS-04 y BR-TRABAJOS-08 |
+| 33 | POST | `/api/secciones/{seccion_id}/trabajos/revision` | Las mismas cuentas | 201 | BR-TRABAJOS-01, BR-TRABAJOS-02 y BR-TRABAJOS-05 a BR-TRABAJOS-08 |
+
+Un evaluado es un alumno aceptado en la carga PUBLICADA de la sección con al menos una medición CALIFICADO en sus PI (AD-456 del Back). Las dos rutas exigen la sesión, responden con `Cache-Control: no-store` y anotan una línea de registro con `usuario_id`, `seccion_id`, `carga_id` y cuentas, sin ningún código.
+
+### 25.2 `GET /api/secciones/{seccion_id}/trabajos`, los evaluados y la plantilla de una sección (BR-TRABAJOS-01 a BR-TRABAJOS-04)
+
+```jsonc
+// Respuesta 200 para docente410@example.invalid, con datos inventados.
+// La 410 de 450002 en 2026-2 tiene 13 filas, 2 rechazadas y 11 evaluados; aquí van tres de ellos.
+// Sin plantilla propia del curso, la sección usa la general, versión 1. La revisión es la última de esta carga.
+{
+  "seccion_id": 11, "periodo": "2026-2",
+  "asignatura": { "codigo": "450002", "nombre": "Principios de Ingeniería Sostenible" },
+  "numero": "410", "carga_id": 31,
+  "pi": [ { "so": 5, "pi": "5.1" }, { "so": 5, "pi": "5.2" }, { "so": 5, "pi": "5.3" } ],
+  "evaluados": [
+    { "codigo": "99000001", "niveles": [3, 4, 3] },
+    { "codigo": "99000002", "niveles": [2, 3, 3] },
+    { "codigo": "99000011", "niveles": [4, 4, null] }
+  ],
+  "plantilla": { "plantilla_id": 1, "version": 1,
+    "piezas": [
+      { "orden": 1, "pieza": "Trabajo", "rotulo": "Trabajo", "tipos": ["pdf", "doc", "docx"],
+        "obligatoria": true, "modo": "LIBRE", "tope_bytes": null },
+      { "orden": 2, "pieza": "Rubrica", "rotulo": "Rúbrica", "tipos": ["pdf", "doc", "docx", "xlsx"],
+        "obligatoria": false, "modo": "LIBRE", "tope_bytes": null }
+    ] },
+  "revision": { "revision_id": 5, "carga_id": 31, "plantilla_id": 1, "evaluados": 11, "ligados": 11,
+    "trabajos": 3, "completa": true, "guardada_en": "2026-12-18T10:15:00-05:00",
+    "piezas": [ { "orden": 1, "cuenta": 11 }, { "orden": 2, "cuenta": 4 } ] }
+}
+```
+
+Errores.
+
+| Código | Cuándo | `detail` | Otro campo |
+| --- | --- | --- | --- |
+| 401 | Sin sesión o con la sesión vencida | El de la sección 4 | Ninguno |
+| 403 | La cuenta no es el profesor asignado ni una coordinación con fila en `acceso.docente_seccion` para esa sección, o la sección no existe | «La sección no está a su cargo.» | Ninguno |
+| 409 | La sección no tiene carga PUBLICADA | «La sección todavía no tiene un export publicado.» | `"codigo": "SIN_CARGA_PUBLICADA"` |
+
+Reglas y por qué existen.
+
+- El guardián es `puede_ver_evaluados()` de `app/permisos.py`, con la semántica de `puede_subir()`. La coordinación de la carrera o del curso sin fila en la sección recibe 403, aunque la ruta 17 le muestre la sección, porque su avance trae solo cuentas (AD-455).
+- `pi` va en el orden de las columnas del R-17 de la carga, y `niveles` de cada evaluado trae un nivel por cada elemento de `pi`, en el mismo orden. Un PI sin medición CALIFICADO del alumno vale `null`, como el tercero de 99000011, que en una carga anterior a la regla 3 puede ser SIN_EVIDENCIA, y nunca 0 (AD-456).
+- `evaluados` va en el orden de las filas del R-17 de la carga, sin los rechazados y sin quien no tiene ningún CALIFICADO, y sus niveles son los del R-17 de la misma carga. Una sección con dos SO lleva los PI de los dos en la misma lista.
+- La plantilla vigente es, por orden, la del curso en el periodo, la del curso sin periodo y la general, y dentro de cada una la de versión más alta. `pieza` va en ASCII y da el nombre del archivo, y `rotulo` es el texto de la pantalla. `tipos` sale de una lista cerrada de diez extensiones, `modo` vale ALUMNO, GRUPO o LIBRE y `tope_bytes` en `null` deja el tope general de 100 MB del Front (J-212) (AD-457).
+- `revision` es la última revisión guardada sobre esta carga, o `null`. Una revisión de una carga anterior no se devuelve, porque sus cuentas no valen para el export de hoy (AD-458).
+- La lista de claves es cerrada. La respuesta no trae nombres, correos, `filas_leidas`, la ruta local de ningún archivo ni `guardada_por`.
+- La ruta lee en una transacción `REPEATABLE READ, READ ONLY`, como la 17, para que la carga, los evaluados y la revisión salgan de la misma instantánea.
+
+### 25.3 `POST /api/secciones/{seccion_id}/trabajos/revision`, guardar el avance como cuentas (BR-TRABAJOS-05 a BR-TRABAJOS-07)
+
+```jsonc
+// Cuerpo de la petición de P14 con 11 de 11 evaluados ligados en 3 trabajos de grupo, con datos inventados.
+// Cada entero va de 0 a 5000, así que en el cuerpo no cabe un código de ocho cifras.
+{ "carga_id": 31, "plantilla_id": 1, "ligados": 11, "trabajos": 3,
+  "piezas": [ { "orden": 1, "cuenta": 11 }, { "orden": 2, "cuenta": 4 } ] }
+```
+
+```jsonc
+// Respuesta 201, con la revisión que guardó el servidor
+{ "revision_id": 6, "carga_id": 31, "plantilla_id": 1, "evaluados": 11, "ligados": 11,
+  "trabajos": 3, "completa": true, "guardada_en": "2026-12-18T10:40:00-05:00",
+  "piezas": [ { "orden": 1, "cuenta": 11 }, { "orden": 2, "cuenta": 4 } ] }
+```
+
+Errores, en el orden 401, 403, 422 y 409.
+
+| Código | Cuándo | `detail` | Otro campo |
+| --- | --- | --- | --- |
+| 401 | Sin sesión o con la sesión vencida | El de la sección 4 | Ninguno |
+| 403 | La cuenta no pasa `puede_ver_evaluados()` | «La sección no está a su cargo.» | Ninguno |
+| 422 | El cuerpo no es JSON, le falta una clave o trae una de más, un entero sale de 0 a 5000, `ligados` pasa de los evaluados que cuenta el servidor, `trabajos` pasa de `ligados` o vale más de 0 con `ligados` en 0, una cuenta pasa de `ligados`, o `piezas` no trae una sola cuenta por cada pieza de la plantilla | «La petición no tiene la forma esperada.» | Ninguno |
+| 409 | `carga_id` ya no es la carga PUBLICADA de la sección, también tras repetir una vez un conflicto de serialización | «El export de la sección cambió. Vuelva a abrir la pantalla.» | `"codigo": "CARGA_REEMPLAZADA"` y `"reemplazada_por"` con el `carga_id` publicado, o `null` si la sección quedó sin carga publicada |
+| 409 | `plantilla_id` ya no es la plantilla vigente de la sección | «La plantilla del curso cambió. Vuelva a abrir la pantalla.» | `"codigo": "PLANTILLA_CAMBIADA"` |
+| 409 | La carga PUBLICADA no tiene ningún evaluado | «La sección no tiene alumnos evaluados.» | `"codigo": "SIN_EVALUADOS"` |
+
+Reglas y por qué existen.
+
+- El servidor no recibe los evaluados. Los cuenta con la misma consulta de la ruta 32 y guarda esa cifra en `evaluados`, así que el Front no puede declarar más alumnos de los que tiene la carga (AD-459).
+- La cuenta de una pieza es cuántos evaluados cubre un archivo de esa pieza. `completa` es verdadera cuando cada pieza obligatoria cubre a todos los evaluados, y el Front la calcula con la misma regla y la misma prueba antes de enviar (AD-459).
+- Cada guardado es una fila nueva de `abet.revision_trabajos` con sus filas de `abet.revision_trabajos_pieza`. Nada se actualiza ni se borra, y la última revisión de la carga es la que vale (AD-458).
+- La transacción va en `REPEATABLE READ` y bloquea la carga con `SELECT estado FROM abet.carga WHERE carga_id = %s FOR SHARE` antes de insertar, para que una revisión no quede atada a una carga reemplazada en el mismo instante (AD-460).
+- La respuesta y la línea `evento=revision_trabajos` traen solo cuentas. El 409 de `CARGA_REEMPLAZADA` trae `reemplazada_por` para que P14 vuelva a pedir la ruta 32 sin leer el `detail`.
+
+### 25.4 El campo aditivo `trabajos` de la ruta 17 (BR-AVANCE-04, cambio del 2026-12-18)
+
+```jsonc
+// Campo `trabajos` de cuatro secciones de la respuesta 200, con las demás claves de cada sección omitidas
+// y datos inventados. La 412 reemplazó su carga después de revisar, y la 413 no tiene carga publicada.
+[
+  { "seccion_id": 11, "numero": "410", "trabajos": { "estado": "COMPLETO", "evaluados": 11, "ligados": 11 } },
+  { "seccion_id": 12, "numero": "411", "trabajos": { "estado": "SIN_REVISAR", "evaluados": 9, "ligados": null } },
+  { "seccion_id": 13, "numero": "412", "trabajos": { "estado": "REVISAR_DE_NUEVO", "evaluados": 10, "ligados": null } },
+  { "seccion_id": 14, "numero": "413", "trabajos": null }
+]
+```
+
+- Sin carga PUBLICADA, `trabajos` vale `null`.
+- Con carga PUBLICADA y sin ninguna revisión de ninguna carga de la sección, el estado es SIN_REVISAR y `ligados` vale `null`.
+- Con la última revisión sobre la carga PUBLICADA y la plantilla vigente, el estado es COMPLETO o INCOMPLETO según su `completa`, y `ligados` es el de esa revisión.
+- Con revisiones solo de cargas anteriores o de otra plantilla, el estado es REVISAR_DE_NUEVO y `ligados` vale `null`, porque el índice que descargó el profesor ya no corresponde al export de hoy (AD-458).
+- `evaluados` es siempre la cuenta de evaluados de la carga PUBLICADA.
+- El campo trae solo cuentas y estados, y la ruta 17 sigue sin códigos de estudiante (BR-AVANCE-04).
+- P7 escribe una línea de texto por sección dentro de su lista, sin columna, con «Trabajos de los alumnos, {l} de {e} evaluados, completo.» (propuesta), «Trabajos de los alumnos, {l} de {e} evaluados.» (propuesta), «Trabajos de los alumnos sin revisar.» (propuesta) o «Trabajos de los alumnos por revisar de nuevo, el export o la plantilla cambió.» (propuesta), según el estado, y la omite cuando el campo vale `null` o no llega (R27-018 a R27-021 de `specs/020-textos-sin-ia/textos.md` del Back).
+
+### 25.5 La excepción a la regla de los códigos
+
+Las secciones 3.1 y 13.1 dicen que ningún `detail` y ninguna respuesta traen códigos de estudiante. La ruta 32 es la excepción, y solo para la cuenta que pasa `puede_ver_evaluados()`, porque el profesor necesita los códigos de sus evaluados para decir de quién es cada archivo y escribir el índice. La excepción vale solo para el cuerpo 200 de la ruta 32. Sus errores, la ruta 33, la ruta 17 y las prohibiciones de cada ruta (BR-AVANCE-04, BR-CARGA-07, BR-CARGA-08, BR-RESULTADOS-18, BR-MEJORA-10 y BR-MEJORA-26) no cambian (AD-467).
+
+### 25.6 Lo que esta sección no cubre
+
+Las plantillas de cada curso, que entran como datos desde el Windows cuando la coordinación las defina; la marca de que un paquete llegó al Portafolio de Medición y el paquete por SO, que esperan a D-126; y quién llena la rúbrica, que depende de la respuesta de la coordinación. Hasta que el Back publique las rutas, las pruebas del Front usan la API simulada.
