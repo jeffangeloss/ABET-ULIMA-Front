@@ -1,7 +1,9 @@
 // Spec 025, T642. El módulo puro de los pasos, con una prueba por cada fila de la tabla «Textos de P13» de plan.md (R25-001 a
 // R25-053). Las filas de la entrega 2 comprueban que la entrega 1 no las produce. Solo datos inventados.
 import { describe, expect, it } from "vitest";
+import fuenteDeP13 from "../../src/pantallas/MiSiguientePaso.tsx?raw";
 import {
+  A_LA_VISTA,
   AHORA,
   ANTES_DE_DECLARAR_R17,
   ANTES_DE_DECLARAR_R18,
@@ -10,6 +12,7 @@ import {
   botonesDe,
   conteoR17,
   conteoDePendientes,
+  cursosSinControl,
   DESPUES_LE_TOCA,
   descargaConTambien,
   esperaDelCurso,
@@ -39,9 +42,14 @@ import {
   textosDelFin,
   tituloDelPaso,
   VER_TODAS,
+  verElR18,
+  verTambienElR18,
   verQueFalta,
   VOLVER_A_DESCARGAR,
   type Documento,
+  type DocumentoR17,
+  type DocumentoR18,
+  type EstadoDeLaLlegada,
 } from "../../src/servicios/siguiente_paso";
 import { analisisDe, avanceCon, conCambios, cursoCon, curso999002, declarada, listaLa, pendiente, profesor901, publicada, sinExport } from "./comun";
 
@@ -407,5 +415,118 @@ describe("Pasos, orden y conteo (FR-278 a FR-290)", () => {
     expect(estadoDeLaLlegada([fin], []).tipo).toBe("fin");
     expect(estadoDeLaLlegada([fin], [sinExport("999001/901", { tiene_plan: false })]).tipo).toBe("espera");
     expect(estadoDeLaLlegada([], []).tipo).toBe("vacio");
+  });
+});
+
+// Enmienda del 2026-12-18 (US-381, FR-346, AD-475 y AD-482). cursosSinControl dice qué R-18 no tiene ya un control en P13. Cada caso
+// arma el estado a mano y escribe el resultado a mano, con un curso distinto por fila (999001 a 999007).
+describe("FR-346 · Los R-18 sin control en P13 (cursosSinControl)", () => {
+  const curso = (asignatura: string, cambios: Parameters<typeof cursoCon>[1] = {}) => cursoCon(TODOS_LISTOS, { asignatura, ...cambios });
+  const doc18 = (asignatura: string, paso: 1 | 2 | 3 | 4, cambios: Parameters<typeof cursoCon>[1] = {}): DocumentoR18 => ({
+    tipo: "R18",
+    curso: curso(asignatura, cambios),
+    paso,
+    cambios: false,
+  });
+  const doc17 = (seccion: string, paso: 1 | 2 | 3 | 4): DocumentoR17 => ({
+    tipo: "R17",
+    seccion: paso === 1 ? sinExport(seccion) : declarada(seccion),
+    paso,
+    corregir: false,
+    cambios: false,
+    faltan: 0,
+    total: 0,
+    superaPlantilla: false,
+  });
+
+  it("A_LA_VISTA es 3: la tarjeta y dos ítems de «Después le toca»", () => {
+    expect(A_LA_VISTA).toBe(3);
+  });
+
+  it("AD-475 el corte de P13 usa A_LA_VISTA y no un 3 escrito aparte", () => {
+    expect(fuenteDeP13).toContain("slice(0, A_LA_VISTA)");
+    expect(fuenteDeP13).not.toMatch(/slice\(0, 3\)/);
+  });
+
+  it("el fin con un R-18 en el paso 4 da su curso", () => {
+    const r17Fin = doc17("999002/901", 4);
+    const estado: EstadoDeLaLlegada = { tipo: "fin", declarados: [r17Fin] };
+    expect(cursosSinControl([r17Fin, doc18("999001", 4)], estado)).toEqual(["999001"]);
+  });
+
+  it("el vacío con un R-18 en el paso 4 y sin R-17 da su curso (AD-482, defensa)", () => {
+    expect(cursosSinControl([doc18("999003", 4)], { tipo: "vacio" })).toEqual(["999003"]);
+  });
+
+  it("un R-18 en la tarjeta no da botón", () => {
+    const enTarjeta = doc18("999001", 3);
+    expect(cursosSinControl([enTarjeta], { tipo: "pasos", pendientes: [enTarjeta] })).toEqual([]);
+  });
+
+  it("un R-18 en «Después le toca» no da botón", () => {
+    const propio = doc17("999002/901", 1);
+    const despues = doc18("999002", 2);
+    expect(cursosSinControl([propio, despues], { tipo: "pasos", pendientes: [propio, despues] })).toEqual([]);
+  });
+
+  it("un R-18 en el cuarto pendiente da su curso", () => {
+    const a = doc17("999001/901", 1);
+    const b = doc17("999001/902", 1);
+    const c = doc17("999001/903", 1);
+    const cuarto = doc18("999004", 2);
+    expect(cursosSinControl([a, b, c, cuarto], { tipo: "pasos", pendientes: [a, b, c, cuarto] })).toEqual(["999004"]);
+  });
+
+  it("la espera con la frase del curso no da botón, porque ya tiene «Ir a … para ver qué falta»", () => {
+    const espera = doc18("999001", 1);
+    const estado: EstadoDeLaLlegada = { tipo: "espera", frases: [{ texto: "Frase inventada de la espera.", curso: "999001" }] };
+    expect(cursosSinControl([espera], estado)).toEqual([]);
+  });
+
+  it("un R-18 en el paso 1 tapado por un R-17 propio da su curso", () => {
+    const propio = doc17("999001/902", 1);
+    expect(cursosSinControl([propio, doc18("999005", 1)], { tipo: "pasos", pendientes: [propio] })).toEqual(["999005"]);
+  });
+
+  it("un R-18 en el paso 1 por bloqueo, sin frase en la espera, da su curso", () => {
+    const bloqueado = doc18("999006", 1, { bloqueo: "REGLAS_DISTINTAS" });
+    const estado: EstadoDeLaLlegada = { tipo: "espera", frases: [{ texto: "Frase inventada del plan.", curso: null }] };
+    expect(cursosSinControl([bloqueado], estado)).toEqual(["999006"]);
+  });
+
+  it("conserva el orden de los documentos, sin ordenar por código ni repetir un curso", () => {
+    // cursosSinControl no ordena: devuelve los cursos en el orden en que llegan los documentos, que pendientes.ts arma con el orden de
+    // coordina_en_periodo_vigente. Ese orden de punta a punta lo mide r18_desde_p13.test.tsx («Con dos cursos sin control…»).
+    const estado: EstadoDeLaLlegada = { tipo: "fin", declarados: [] };
+    expect(cursosSinControl([doc18("999007", 4), doc18("999002", 4), doc18("999007", 4)], estado)).toEqual(["999007", "999002"]);
+    expect(cursosSinControl([doc18("999002", 4), doc18("999007", 4)], estado)).toEqual(["999002", "999007"]);
+  });
+
+  it("un R-18 en la tarjeta y otro declarado dan solo el declarado", () => {
+    const enTarjeta = doc18("999001", 2);
+    expect(cursosSinControl([enTarjeta, doc18("999003", 4)], { tipo: "pasos", pendientes: [enTarjeta] })).toEqual(["999003"]);
+  });
+
+  it("sin R-18, como el profesor, no da ningún curso", () => {
+    const propio = doc17("999002/901", 4);
+    expect(cursosSinControl([propio], { tipo: "fin", declarados: [propio] })).toEqual([]);
+  });
+});
+
+describe("R25-054 y R25-055 · El botón al R-18 de P13 y su «también» (FR-284)", () => {
+  it("R25-054 el primer botón nombra el documento y el curso", () => {
+    expect(verElR18("999001")).toBe("Ver el R-18 del curso 999001");
+  });
+
+  it("R25-055 el segundo suma «también» después del verbo", () => {
+    expect(verTambienElR18("999002")).toBe("Ver también el R-18 del curso 999002");
+    expect(verTambienElR18("999003")).not.toBe(verElR18("999003"));
+  });
+
+  it("los dos botones no empiezan con las mismas cuatro palabras", () => {
+    const primero = verElR18("999004");
+    const segundo = verTambienElR18("999005");
+    expect(primero.split(" ").slice(0, 4).join(" ")).toBe("Ver el R-18 del");
+    expect(segundo.split(" ").slice(0, 4).join(" ")).toBe("Ver también el R-18");
   });
 });

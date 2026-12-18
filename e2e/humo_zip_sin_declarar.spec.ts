@@ -44,11 +44,15 @@ test("El humo con el análisis sin declarar muestra el rechazo y lleva a P12", a
   expect(pedido.headers()["x-abet-r18"], "X-ABET-R18").toBe("SIN_DECLARAR");
   expect(pedido.headers()["content-disposition"], "Content-Disposition").toBeUndefined();
 
-  // P7 escribe el detail sin reescribirlo, el botón del SO vuelve a estar disponible y no se guarda ningún archivo.
+  // P7 escribe el detail sin reescribirlo, el botón del SO vuelve a estar disponible y no se guarda ningún archivo. Cambio del
+  // 2026-12-18 (spec 025, AD-476 y J-215): ya no sale un botón bajo el error. La salida es el «Ver el R-18 del curso» fijo de la
+  // cabecera de la tarjeta (FR-347), y la tarjeta trae uno solo.
   await expect(bloque.getByRole("alert")).toHaveText(MOTIVO);
   await expect(boton).toBeEnabled();
   const ir = bloque.getByRole("button", { name: "Ver el R-18 del curso" });
+  await expect(ir).toHaveCount(1);
   await expect(ir).toBeVisible();
+  await expect(ir).toHaveAccessibleDescription(new RegExp(`^${ASIGNATURA} `));
   for (const ancho of [1100, 375]) {
     await page.setViewportSize({ width: ancho, height: 900 });
     await expect(ir).toBeVisible();
