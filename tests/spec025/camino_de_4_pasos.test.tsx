@@ -69,6 +69,8 @@ describe("El camino de 4 pasos en «Mis secciones»", () => {
       "999001",
       "902",
     );
+    // El camino aparece con el paso 1 «Pendiente» y pasa a «Ahora» cuando P2 sabe qué sección va primero (FR-280).
+    await waitFor(() => expect(marcasAhora()).toHaveLength(1));
     expect(marcasDe(caminoDe("999001", "902")!)).toEqual(["Ahora", "Pendiente", "Pendiente", "Pendiente"]);
     expect(caminoDe("999001", "901")).toBeNull();
     expect(caminoDe("999001", "903")).toBeNull();
@@ -84,7 +86,8 @@ describe("El camino de 4 pasos en «Mis secciones»", () => {
 
   it("P2 tiene como mucho una marca «Ahora»", async () => {
     await abrirP2({ usuario: profesor901, secciones: [sinExport("999001/901"), sinExport("999002/901")] }, "999002", "901");
-    expect(marcasAhora()).toHaveLength(1);
+    // El «Ahora» llega un momento después del camino, cuando P2 sabe qué sección va primero (FR-280).
+    await waitFor(() => expect(marcasAhora()).toHaveLength(1));
     expect(marcasDe(caminoDe("999001", "901")!)[0]).toBe("Ahora");
     expect(marcasDe(caminoDe("999002", "901")!)).toEqual(["Pendiente", "Pendiente", "Pendiente", "Pendiente"]);
   });
