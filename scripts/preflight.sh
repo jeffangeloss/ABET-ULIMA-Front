@@ -301,11 +301,14 @@ $(git grep -nIE ${GREP_ORIGEN[@]+"${GREP_ORIGEN[@]}"} -e "$patron" -- src/ "$@" 
 EOF2
 }
 revisar_src 'localStorage|sessionStorage|indexedDB' 'usa el almacenamiento del navegador'
-revisar_src 'https?://|wss?://' 'llama o nombra una URL absoluta'
+# src/servicios/ooxml.ts es la única excepción de las reglas de URL absoluta y de ruta literal: trae los espacios de nombres y las partes
+# de un libro .xlsx (identificadores y rutas dentro del archivo, no destinos de red), ADR-016 y AD-470 de la spec 027. Las demás reglas
+# (fetch, XMLHttpRequest y almacenamiento) se le siguen aplicando.
+revisar_src 'https?://|wss?://' 'llama o nombra una URL absoluta' ':!src/servicios/ooxml.ts'
 revisar_src 'XMLHttpRequest|sendBeacon|EventSource|WebSocket|axios' 'usa una puerta HTTP distinta de api.ts'
 revisar_src '(^|[^A-Za-z_.])fetch[[:space:]]*\(' 'llama a fetch fuera de src/servicios/api.ts' ':!src/servicios/api.ts'
 # Ruta literal entre comillas que no empieza con /api (cualquier carácter tras la barra salvo «a», o «a» sin «pi»).
-revisar_src "[\"'\`]/([^a]|a([^p]|p[^i]))" 'tiene una ruta literal que no es /api' ':!src/**/*.css'
+revisar_src "[\"'\`]/([^a]|a([^p]|p[^i]))" 'tiene una ruta literal que no es /api' ':!src/**/*.css' ':!src/servicios/ooxml.ts'
 
 # 5 y 6. MEMORIA.md en cada cambio y aviso de CHANGELOG.md.
 revisar_memoria() {

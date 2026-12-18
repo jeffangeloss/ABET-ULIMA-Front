@@ -83,6 +83,9 @@ caso "ruta que no es /api en servicios/api.ts falla" 1 bash -c 'mkdir -p src/ser
 caso "fetch de una ruta /api en servicios/api.ts pasa" 0 bash -c 'mkdir -p src/servicios; echo "await fetch(\"/api/sesion\");" > src/servicios/api.ts; echo e >> MEMORIA.md; git add -A; bash scripts/preflight.sh --staged'
 caso "localStorage en las pruebas de tests/ pasa" 0 bash -c 'mkdir -p tests src; echo "window.localStorage.clear();" > tests/x.test.ts; echo "export const a = 1;" > src/x.ts; echo e >> MEMORIA.md; git add -A; bash scripts/preflight.sh --staged'
 caso "src sin almacenamiento ni URLs pasa y no muestra el contenido" 0 bash -c 'mkdir -p src; echo "export const a = \"/api/x\";" > src/x.ts; echo e >> MEMORIA.md; git add -A; bash scripts/preflight.sh --staged'
+caso "ooxml.ts con un espacio de nombres y una parte con ruta pasa" 0 bash -c 'mkdir -p src/servicios; printf "export const NS = \"http://schemas.openxmlformats.org/spreadsheetml/2006/main\";\nexport const P = \"<Override PartName=\\\"/xl/workbook.xml\\\"/>\";\n" > src/servicios/ooxml.ts; echo e >> MEMORIA.md; git add -A; bash scripts/preflight.sh --staged'
+caso "ooxml.ts con fetch falla" 1 bash -c 'mkdir -p src/servicios; printf "export const NS = \"http://schemas.openxmlformats.org/spreadsheetml/2006/main\";\nfetch(\"/api/sesion\");\n" > src/servicios/ooxml.ts; echo e >> MEMORIA.md; git add -A; bash scripts/preflight.sh --staged'
+caso "otro archivo de src con el mismo espacio de nombres falla" 1 bash -c 'mkdir -p src/servicios; printf "export const NS = \"http://schemas.openxmlformats.org/spreadsheetml/2006/main\";\n" > src/servicios/otro.ts; echo e >> MEMORIA.md; git add -A; bash scripts/preflight.sh --staged'
 
 caso_por() { # nombre, regla que debe nombrar la salida (por ejemplo «regla de ocho cifras»), comando que debe fallar
   local nombre="$1" regla="$2" salida rc

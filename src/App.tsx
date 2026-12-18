@@ -13,6 +13,7 @@ import { MisSecciones } from "./pantallas/MisSecciones";
 import { ResultadoCarga } from "./pantallas/ResultadoCarga";
 import { ResumenCurso } from "./pantallas/ResumenCurso";
 import { SubirExport } from "./pantallas/SubirExport";
+import { TrabajosDeLosAlumnos } from "./pantallas/TrabajosDeLosAlumnos";
 import { botonSecundario } from "./componentes/estilos";
 import { useConteoDelMenu } from "./componentes/useConteoDelMenu";
 import { haySesionMarcada } from "./servicios/cookie_companera";
@@ -52,7 +53,9 @@ type Vista =
   /** Spec 011, US-183. P10, de la coordinación: la de la carrera ve el tablero y la del curso, que no es suya. */
   | { pantalla: "competencias" }
   /** Spec 022, US-279. P12 «R-18 del curso», solo de la coordinación. La asignatura es obligatoria y va en el fragmento. */
-  | { pantalla: "r18"; asignatura: string };
+  | { pantalla: "r18"; asignatura: string }
+  /** Spec 027, US-368. P14 «Trabajos de los alumnos», del profesor y de la coordinación que dicta la sección. Pide sus datos con el id del fragmento. */
+  | { pantalla: "trabajos"; seccionId: number };
 
 type Pantalla = Vista["pantalla"];
 
@@ -68,6 +71,7 @@ interface EstadoDelHistorial {
 const ID = "([1-9][0-9]{0,14})";
 const RUTA_CARGA = new RegExp(`^#/cargas/${ID}(?:\\?paso=([23]))?$`);
 const RUTA_SUBIR = new RegExp(`^#/secciones/${ID}/subir(?:\\?reemplaza=${ID})?$`);
+const RUTA_TRABAJOS = new RegExp(`^#/secciones/${ID}/trabajos$`);
 const RUTA_RESUMEN = /^#\/resumen(?:\?asignatura=([0-9]{1,12}))?$/;
 const RUTA_HISTORICO = /^#\/historico(?:\?asignatura=([0-9]{1,12}))?$/;
 const RUTA_R18 = /^#\/r18\?asignatura=([0-9]{1,12})$/;
@@ -93,6 +97,8 @@ export function fragmentoDe(v: Vista): string {
       return v.asignatura === undefined ? "#/historico" : `#/historico?asignatura=${v.asignatura}`;
     case "r18":
       return `#/r18?asignatura=${v.asignatura}`;
+    case "trabajos":
+      return `#/secciones/${v.seccionId}/trabajos`;
     default:
       return `#/${v.pantalla}`;
   }
@@ -115,6 +121,9 @@ function vistaDe(fragmento: string, usuario: Usuario, secciones: Map<number, Sec
   if (r18) return usuario.rol === "COORDINADOR" ? { pantalla: "r18", asignatura: r18[1] } : null;
   const carga = RUTA_CARGA.exec(fragmento);
   if (carga) return { pantalla: "resultado", cargaId: Number(carga[1]), paso: carga[2] === undefined ? undefined : (Number(carga[2]) as 2 | 3) };
+  // Spec 027. P14 no necesita la sección de P2: la ruta 32 trae el curso, la sección y el periodo, y responde 403 si no es de la cuenta.
+  const trabajos = RUTA_TRABAJOS.exec(fragmento);
+  if (trabajos) return { pantalla: "trabajos", seccionId: Number(trabajos[1]) };
   const subir = RUTA_SUBIR.exec(fragmento);
   const seccion = subir ? secciones.get(Number(subir[1])) : undefined;
   if (subir && seccion) return { pantalla: "subir", seccion, reemplaza: subir[2] === undefined ? undefined : Number(subir[2]) };
@@ -459,6 +468,7 @@ export function App() {
   const verCompetencias = () => ir({ pantalla: "competencias" });
   const verR18 = (asignatura: string) => ir({ pantalla: "r18", asignatura });
   const verCarga = (cargaId: number) => ir({ pantalla: "resultado", cargaId });
+  const verTrabajos = (seccionId: number) => ir({ pantalla: "trabajos", seccionId });
   /** Spec 025, FR-283. El botón de P13 lleva a P3 en el paso 1, a P4 con el paso en los pasos 2 y 3, y a P12 en los del R-18. */
   const irAlPaso = (d: Documento) => {
     if (d.tipo === "R18") verR18(d.curso.asignatura);
@@ -744,7 +754,11 @@ export function App() {
               conSelector={conSelector}
               alSubir={(seccion) => subir(seccion)}
               alVerResultado={verCarga}
+              alVerTrabajos={verTrabajos}
             />
+          )}
+          {usuario && periodoListo && vista.pantalla === "trabajos" && (
+            <TrabajosDeLosAlumnos key={vista.seccionId} seccionId={vista.seccionId} alIrASecciones={volver} />
           )}
           {usuario && periodoListo && vista.pantalla === "cargas" && (
             <Cargas

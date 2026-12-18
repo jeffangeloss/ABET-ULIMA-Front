@@ -397,7 +397,8 @@ describe("US-81 · Sistema visual común, claro y accesible AA", () => {
       expect(texto).not.toMatch(new RegExp(`url\\(["']?${deOtroDominio.source}`, "i"));
     }
     const paquete = JSON.parse(paqueteTexto);
-    expect(Object.keys(paquete.dependencies).sort()).toEqual(["react", "react-dom"]);
+    // Spec 027, AD-461. La única dependencia de ejecución nueva es @zip.js/zip.js, que P14 carga solo cuando se abre.
+    expect(Object.keys(paquete.dependencies).sort()).toEqual(["@zip.js/zip.js", "react", "react-dom"]);
     expect(Object.keys(paquete.devDependencies).sort()).toEqual([
       "@playwright/test", "@tailwindcss/vite", "@testing-library/jest-dom", "@testing-library/react",
       "@testing-library/user-event", "@types/react", "@types/react-dom", "@vitejs/plugin-react", "jsdom", "tailwindcss",
