@@ -70,7 +70,7 @@ describe("US-368 · La entrada a P14 desde Mis secciones", () => {
   it("Un error de red se anuncia como alerta", async () => {
     abrir(mundo(4101, true, { fragmento: "#/secciones/410/trabajos", rutas: { "GET /api/secciones/410/trabajos": () => Promise.reject(new TypeError("red inventada")) } }));
     const alerta = await screen.findByRole("alert");
-    expect(alerta).toHaveTextContent(/./);
+    expect(alerta).toHaveTextContent("El servicio no respondió. Intente de nuevo.");
     expect(screen.getByRole("heading", { level: 1, name: BOTON })).toBeInTheDocument();
   });
 

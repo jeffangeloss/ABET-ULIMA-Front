@@ -65,5 +65,9 @@ describe("US-374 · Avisos de coherencia", () => {
     expect(screen.getByRole("button", { name: DESCARGAR })).toBeEnabled();
     const { entradas } = await descargar(a);
     expect(entradas.some((e) => e.nombre === "indice.csv")).toBe(true);
+    // AD-462: {1,2,3} y {1,2,4} comparten el menor código y el tamaño, y el primero va antes por sus códigos; el de un alumno lleva su código.
+    expect(entradas.map((e) => e.nombre).filter((n) => /801_(G\d|\d{8})_/.test(n) && !n.includes("_Rubrica_")).sort()).toEqual([
+      "801/801_99000003_Informe.pdf", "801/801_G1_Informe.mp4", "801/801_G2_Bitacora.pdf",
+    ]);
   });
 });

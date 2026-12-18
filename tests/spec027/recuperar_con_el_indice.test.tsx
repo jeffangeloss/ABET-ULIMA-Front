@@ -3,7 +3,7 @@
 import { cleanup, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
-  abrirP14, archivo, asignar, casilla, CODIGOS, codigo, cuenta, csvDe, descargar, docx, elegir, entradaDelIndice, esperarArchivos,
+  abrirP14, archivo, asignar, casilla, CODIGOS, codigo, cuenta, csvDe, descargar, filasDelCsv, docx, elegir, entradaDelIndice, esperarArchivos,
   observarGuardado, pdf, tarjetaDe, tarjetas, textoDeCuenta, textoDe,
 } from "./comun";
 
@@ -105,11 +105,14 @@ describe("US-377 · Recuperar la asignación con el índice", () => {
     const { archivos, csv } = await paqueteDeTresArchivos();
     const fila = csv.split("\r\n").find((l) => l.includes(`;${codigo(1)};`))!.split(";");
     fila[2] = codigo(12);
-    await recuperarCon(archivos, `${csv}${fila.join(";")}\r\n`);
+    const a = await recuperarCon(archivos, `${csv}${fila.join(";")}\r\n`);
     expect(await screen.findByText("Se recuperaron 3 archivos.")).toBeInTheDocument();
     expect(marcados()).toEqual([CODIGOS.slice(0, 3), CODIGOS.slice(3, 6), CODIGOS.slice(6)]);
     expect(screen.queryByRole("checkbox", { name: /^99000012/ })).toBeNull();
     expect(within(cuenta()).getByText("11 de 11 evaluados con su trabajo")).toBeInTheDocument();
+    const { entradas } = await descargar(a);
+    expect(csvDe(entradas).texto).not.toContain(codigo(12));
+    expect(filasDelCsv(csvDe(entradas).texto).filas.some((f) => f.includes(codigo(12)))).toBe(false);
   });
 
   it("Un código que Excel dejó en siete cifras se completa con ceros", async () => {

@@ -48,6 +48,7 @@ describe("US-370 · El zip de Blackboard", () => {
     const a = await abrirP14();
     await elegir(a, [zipArchivo("grande.zip", zip)]);
     await esperarArchivos(2);
+    expect(nombres().sort()).toEqual(["dos….pdf", "uno….pdf"]);
   });
 
   it.each([
