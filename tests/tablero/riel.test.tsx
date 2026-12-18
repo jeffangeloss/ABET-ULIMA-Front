@@ -75,6 +75,38 @@ describe("La leyenda del estado se escribe una sola vez por pantalla (AD-448)", 
   });
 });
 
+describe("T830 · La leyenda del estado va bajo la línea de contexto", () => {
+  it("La leyenda va una sola vez bajo la línea de contexto", () => {
+    // profesor.701 con la 999101/701 publicada en 2026-1 abre el resumen.
+    render(<TableroDeResumen vista="PROFESOR" datos={tableroDelProfesor} periodo="2026-1" />);
+    const lienzo = lienzoDelTablero();
+    const leyendas = lienzo.querySelectorAll("[data-leyenda-del-estado]");
+    expect(leyendas).toHaveLength(1);
+    const leyenda = leyendas[0];
+    const linea = lienzo.querySelector('[data-componente="linea-de-contexto"]');
+    expect(linea).not.toBeNull();
+    // Bajo la línea de contexto: es su hermana de abajo, y va antes del riel y de la primera pieza.
+    expect(linea!.nextElementSibling).toBe(leyenda);
+    expect(linea!.parentElement).toBe(leyenda.parentElement);
+    const despues = (a: Element, b: Element) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    expect(despues(leyenda, lienzo.querySelector('[data-componente="riel"]')!)).toBe(true);
+    expect(despues(leyenda, piezasDelLienzo()[0])).toBe(true);
+    // Los dos textos de la leyenda, cada uno con su marca dibujada y distinta («✓» y «✕»), y el color no va solo.
+    const items = [...leyenda.querySelectorAll("li")];
+    expect(items.map((li) => li.textContent)).toEqual(["En la meta, 80 % o más", "Debajo de la meta"]);
+    const trazos = items.map((li) => li.querySelectorAll('svg[aria-hidden="true"] path'));
+    expect(trazos.map((t) => t.length)).toEqual([1, 1]);
+    expect(trazos[0][0].getAttribute("d")).not.toBe(trazos[1][0].getAttribute("d"));
+    // Ninguna pieza repite esa leyenda: ni la lista, ni la frase «80 % o más».
+    for (const pieza of piezasDelLienzo()) {
+      expect(pieza.querySelector("[data-leyenda-del-estado]")).toBeNull();
+      expect(textoVisible(pieza)).not.toMatch(/80 % o más/);
+    }
+    // Las piezas dicen el estado de cada fila con su rótulo corto, y eso no es la leyenda.
+    expect(textoVisible(lienzo).match(/Debajo de la meta/g)!.length).toBeGreaterThan(1);
+  });
+});
+
 describe("La leyenda «Competencias y Student Outcomes» solo va en la carrera con el mosaico «Competencia» (J-209)", () => {
   const titulo = () => screen.queryByRole("heading", { level: 2, name: "Competencias y Student Outcomes" });
 

@@ -2,6 +2,7 @@
 // coordinación del curso con varios profesores y con uno, y la de la coordinación de la carrera sin y con un curso elegido. Los esperados salen de los
 // comentarios de las semillas de tests/respuestas_tablero.ts, hechos a mano, y no de las funciones que se prueban.
 import { render, screen } from "@testing-library/react";
+import type { RespuestaTablero } from "../../src/servicios/tablero";
 import { describe, expect, it } from "vitest";
 import { TableroDeCompetencias } from "../../src/pantallas/CompetenciasPorNivel";
 import { TableroHistorico } from "../../src/pantallas/HistoricoPorProfesor";
@@ -11,6 +12,7 @@ import {
   conIndicadores,
   fila,
   PROF,
+  QUIMICA_999,
   seccion,
   tableroAmbientalConSo,
   tableroCarrera,
@@ -205,6 +207,21 @@ describe("P9 por vista (US-343 a US-345)", () => {
     expect(lienzoDelTablero().querySelector("polyline, path[data-serie='linea']")).toBeNull();
   });
 
+  it("del profesor sin ningún periodo con datos trae solo el título, sin la frase de un periodo ni la línea", () => {
+    // Revisión T831 del 2026-12-18. Dos periodos con filas y ninguna calificación: el título dice que no hay periodos con datos, y la frase de un
+    // solo periodo, que antes salía igual, lo contradecía.
+    const sinDatos = conIndicadores({
+      carrera: { codigo: "IND", nombre: "Ingeniería Industrial" },
+      carreras: [{ codigo: "IND", nombre: "Ingeniería Industrial" }],
+      secciones: [seccion("2025-1", "999101", "Química General", "301", []), seccion("2026-1", "999101", "Química General", "302", [])],
+      filas: [fila(0, [0, 0, 0, 0], { carrera: "IND", so: 4, pi: "4.1" }), fila(1, [0, 0, 0, 0], { carrera: "IND", so: 4, pi: "4.1" })],
+    });
+    render(<TableroHistorico vista="PROFESOR" datos={sinDatos} estadoInicial={estadoInicial({})} />);
+    const vacia = figura(/No hay periodos con datos/);
+    expect(textoVisible(vacia)).not.toMatch(/Solo hay resultados de un periodo|Hacen falta dos/);
+    expect(vacia.querySelector("svg, [data-estado]")).toBeNull();
+  });
+
   it("del profesor con un solo periodo marca el estado del valor con el punto de la leyenda y su texto", () => {
     // 2026-1: 76, 74 y 78 de 100 son 228 de 300, o sea 76,0 %, debajo de la meta de 80 %.
     const { unmount } = render(<TableroHistorico vista="PROFESOR" datos={tableroProfesorConUnPeriodo} estadoInicial={estadoInicial({ periodo: ["2026-1"] })} />);
@@ -253,5 +270,43 @@ describe("P10 por vista (US-346, R26-028)", () => {
       ["Logrado, G2 Solución de problemas", "77,8 %", "Debajo de la meta"],
       ["Inicial, G3", "80,0 %", "En la meta"],
     ]);
+  });
+});
+
+describe("T830 · La tarjeta redondea a la décima, con la mitad hacia arriba", () => {
+  /** profesor.701 con la 999101/701 en 2026-1 y un solo PI, el 4.1, con `logrados` de 2000 alumnos con nivel 3 o 4. */
+  const unPi = (logrados: number): RespuestaTablero =>
+    conIndicadores({
+      carrera: { codigo: null, nombre: null },
+      carreras: [{ codigo: "IND", nombre: "Ingeniería Industrial" }],
+      secciones: [seccion("2026-1", "999101", QUIMICA_999, "701", [])],
+      filas: [fila(0, [0, 2000 - logrados, logrados, 0], { carrera: "IND", so: 4, pi: "4.1" })],
+    });
+
+  it("Un 79,95 % se escribe 80,0 % y llega a la meta", () => {
+    // 1599 de 2000 es (2000 · 1599 + 2000) / 4000 = 800, o sea 80,0 %, justo la meta: 79,95 % redondea hacia arriba.
+    render(<TableroDeResumen vista="PROFESOR" datos={unPi(1599)} />);
+    const tarjeta = figura(TARJETA_UN_PI);
+    expect(textoVisible(tarjeta)).toContain("80,0 %");
+    expect(textoVisible(tarjeta)).toContain("Llega justo a la meta.");
+    expect(textoVisible(tarjeta)).toContain("1599 de 2000 alumnos");
+    expect(textoVisible(tarjeta)).toContain("En la meta");
+    // La barra llega al 80 %, que es donde cae la marca de la meta, y la cifra dibujada es la misma.
+    expect(tarjeta.querySelector("text[data-cifra]")?.textContent).toBe("80,0 %");
+    expect(Number(tarjeta.querySelector("[data-barra]")!.getAttribute("width"))).toBeCloseTo(Number(tarjeta.querySelector("[data-pista]")!.getAttribute("width")) * 0.8, 1);
+    // Con un solo PI no hay pieza por indicador ni fila del PI 4.1: nada en la pantalla dice cuántos alumnos faltan, y la tarjeta no queda debajo de la meta.
+    expect(piezasDelLienzo().map((f) => f.getAttribute("data-visual"))).toEqual(["meta"]);
+    expect(lienzoDelTablero().textContent).not.toMatch(/falta/i);
+    expect(tarjeta.textContent).not.toMatch(/Debajo de la meta|Supera la meta/);
+    expect(lienzoDelTablero().textContent).not.toMatch(/79,9|79,95/);
+  });
+
+  it("un alumno menos, 1598 de 2000, se escribe 79,9 % y queda debajo de la meta (lo que no debe pasar)", () => {
+    // (2000 · 1598 + 2000) / 4000 = 799,5, y la décima entera es 799: 79,9 %, que no llega a 80,0.
+    render(<TableroDeResumen vista="PROFESOR" datos={unPi(1598)} />);
+    const tarjeta = figura(TARJETA_UN_PI);
+    expect(textoVisible(tarjeta)).toContain("79,9 %");
+    expect(textoVisible(tarjeta)).toContain("Debajo de la meta");
+    expect(textoVisible(tarjeta)).not.toContain("Llega justo a la meta.");
   });
 });

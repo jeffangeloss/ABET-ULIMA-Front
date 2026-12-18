@@ -2,7 +2,7 @@
 // Dos pruebas distintas. La primera lee el modelo de cada vista, sin DOM. La segunda mira lo que dibuja cada pantalla y exige que no vuelva ninguna
 // pieza de hoy: Promedio Nota, % Profesores Aprobados, Alumnos Aprobados y Desaprobados, columnas, torta, tabla con fila Total, barra al 100 %,
 // área, líneas de aprobados y barras apiladas. Los esperados de las piezas por vista salen de la tabla «Qué ve cada cuenta» de pages/tableros.md.
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { TableroDeCompetencias } from "../../src/pantallas/CompetenciasPorNivel";
 import { TableroHistorico } from "../../src/pantallas/HistoricoPorProfesor";
@@ -12,6 +12,11 @@ import type { VistaDelTablero } from "../../src/servicios/rotulos";
 import { estadoInicial } from "../../src/servicios/segmentadores";
 import type { RespuestaTablero } from "../../src/servicios/tablero";
 import {
+  conIndicadores,
+  fila,
+  PROF,
+  QUIMICA_999,
+  seccion,
   tableroAmbientalConSo,
   tableroCarrera,
   tableroCarreraConUnCurso,
@@ -147,5 +152,42 @@ describe("T799 · Ninguna pieza de hoy vuelve en ninguna vista", () => {
       const porcentajes = (visible.match(/\d+,\d %/g) ?? []).filter((p) => p !== "80,0 %");
       expect(porcentajes).toHaveLength(1);
     }
+  });
+});
+
+describe("T830 · La tarjeta de la meta nombra la medida y los niveles una sola vez", () => {
+  const TARJETA = "Calificaciones con nivel 3 (Satisfactorio) o 4 (Sobresaliente)";
+
+  /**
+   * 999101 en 2026-1, con la 701 del Uno y la 702 del Dos, cada una con tres PI de 51 calificados: 306 calificaciones. Los logrados de las seis filas
+   * son 44, 44, 44, 43, 43 y 43, o sea 261, y floor((2000 · 261 + 306) / 612) = 853 décimas.
+   */
+  const curso261de306: RespuestaTablero = conIndicadores({
+    carrera: { codigo: "IND", nombre: "Ingeniería Industrial" },
+    carreras: [{ codigo: "IND", nombre: "Ingeniería Industrial" }],
+    secciones: [seccion("2026-1", "999101", QUIMICA_999, "701", [PROF.uno]), seccion("2026-1", "999101", QUIMICA_999, "702", [PROF.dos])],
+    filas: [
+      ...["4.1", "4.2", "4.3"].map((pi, i) => fila(0, [0, 51 - [44, 44, 44][i], [44, 44, 44][i], 0], { carrera: "IND", so: 4, pi })),
+      ...["4.1", "4.2", "4.3"].map((pi, i) => fila(1, [0, 51 - [43, 43, 43][i], [43, 43, 43][i], 0], { carrera: "IND", so: 4, pi })),
+    ],
+  });
+
+  it("La tarjeta nombra la medida y los niveles una sola vez", () => {
+    render(<TableroDeResumen vista="CURSO" datos={curso261de306} />);
+    const tarjetas = screen.getAllByRole("figure", { name: TARJETA });
+    expect(tarjetas).toHaveLength(1);
+    expect(textoVisible(tarjetas[0])).toContain("85,3 %");
+    expect(textoVisible(tarjetas[0])).toContain("261 de 306 calificaciones, cada alumno cuenta una vez por indicador");
+    // Lo que se ve dice la frase de los niveles una sola vez en todo el lienzo (la tabla del lector de pantalla repite el título de la tarjeta como su
+    // título, y solo ahí).
+    const lienzo = lienzoDelTablero();
+    expect(textoVisible(lienzo).match(/con nivel 3 \(Satisfactorio\) o 4 \(Sobresaliente\)/gi) ?? []).toHaveLength(1);
+    expect(tarjetas[0].querySelectorAll("caption")).toHaveLength(1);
+    expect(piezasDelLienzo().length).toBeGreaterThan(1);
+    // Ninguna otra pieza la repite, ni con «Alumnos» ni con «Calificaciones», y ninguna dice «Satisfactorio» ni «Sobresaliente».
+    for (const pieza of piezasDelLienzo().filter((p) => p !== tarjetas[0])) {
+      expect(pieza.textContent ?? "").not.toMatch(/Satisfactorio|Sobresaliente|con nivel 3 \(/i);
+    }
+    expect(textoVisible(lienzoDelTablero().querySelector('[data-componente="linea-de-contexto"]')!)).not.toMatch(/Satisfactorio|Sobresaliente/);
   });
 });

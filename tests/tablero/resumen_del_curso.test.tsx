@@ -223,3 +223,30 @@ describe("P8, estado y datos", () => {
     expect(api.llamadas.map((l) => l.clave)).toEqual(["GET /api/tablero"]);
   });
 });
+
+describe("T830 · P8 de la carrera, volver a «sin curso»", () => {
+  it("Volver a «sin curso» limpia los filtros de profesor y de sección", async () => {
+    const usuario = userEvent.setup();
+    await abrirP8(tableroCarrera, { vista: "CARRERA" });
+    // La 999103 es Física I; su profesor Uno dicta la 301 en 2026-1. Se eligen el curso, el profesor y la sección.
+    await usuario.click(mosaico("CURSO", "Física I"));
+    await usuario.click(mosaico("PROFESOR", PROF.uno));
+    await usuario.click(mosaico("SECCIÓN", "301"));
+    expect(mosaico("PROFESOR", PROF.uno)).toHaveAttribute("aria-pressed", "true");
+    expect(mosaico("SECCIÓN", "301")).toHaveAttribute("aria-pressed", "true");
+    // Vuelve a «sin curso» quitando el mosaico del curso: el riel ya no ofrece profesor ni sección.
+    await usuario.click(mosaico("CURSO", "Física I"));
+    expect(document.querySelector('[data-segmentador="PROFESOR"]')).toBeNull();
+    expect(document.querySelector('[data-segmentador="SECCIÓN"]')).toBeNull();
+    expect(mosaico("CURSO", "Física I")).toHaveAttribute("aria-pressed", "false");
+    expect(lineaDeContexto()).toMatch(/^Ingeniería Industrial, todos los periodos\. Cubre los 3 cursos/);
+    // Al elegir otra vez la 999103 no queda elegido ningún profesor ni ninguna sección: los cinco mosaicos de profesor y los cinco de sección salen sin elegir.
+    await usuario.click(mosaico("CURSO", "Física I"));
+    expect(mosaicos("SECCIÓN")).toEqual(["301", "302", "303", "304", "305"]);
+    for (const grupo of ["PROFESOR", "SECCIÓN"]) {
+      for (const boton of within(segmentador(grupo)).getAllByRole("button")) expect(boton, `${grupo} ${boton.textContent}`).toHaveAttribute("aria-pressed", "false");
+    }
+    expect(lineaDeContexto()).toBe("Ingeniería Industrial, Física I, todos los periodos, con 5 secciones y 5 profesores.");
+    expect(tarjeta()).toContain("1230 de 1500 calificaciones");
+  });
+});
