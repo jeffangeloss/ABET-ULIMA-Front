@@ -13,10 +13,10 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-18
-- **Rama de trabajo**: `docs/026-tablero-por-rol`, desde `develop` a3da527
+- **Rama de trabajo**: `feat/026-tablero-por-rol`, desde `develop` 2aaf79d
 - **Versión publicada**: 0.20.0, con el Release `v0.20.0` en `main` (e8cdb95, PR #167 fusionado a las 09:27) y en Production desde el 2026-12-17 09:28, después del Back 0.20.0 (b1ff244, 09:27), comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Mi siguiente paso"`. Antes, la 0.19.0 (2908d0d, PR #163) desde el 2026-12-15 23:58
-- **Último cambio**: el contrato, ADR-015 y el diseño del tablero por rol de la spec 026 (entrada del 2026-12-18 00:34). Antes: la prueba de la spec 005 que veía el enlace del R-17 fuera del documento (entrada del 2026-12-17 15:48). Antes: J-207 y J-208 cerradas por Jefferson y el comentario del humo de P3 (entrada del 2026-12-17 15:26). Antes: la 0.20.0 en Production y la espera de una prueba de la spec 005 (entrada del 2026-12-17 09:28). Antes: la revisión de opencode del código de la 025 y la descarga por SO del estado de fin (entrada del 2026-12-17 09:00)
-- **En curso**: la aprobación de la spec 026 del Back (P8, P9 y P10 por rol), con J-209 y J-210 provisionales, y la entrega 2 de la spec 025 del Back (T720 a T759): el registro de descargas, la llegada de la coordinación que no dicta, de la carrera y del Director, y la versión 0.21.0
+- **Último cambio**: el vector de los alumnos que faltan para la meta de la spec 026, T780 (entrada del 2026-12-18 05:58). Antes: el contrato, ADR-015 y el diseño del tablero por rol de la spec 026 (entrada del 2026-12-18 00:34). Antes: la prueba de la spec 005 que veía el enlace del R-17 fuera del documento (entrada del 2026-12-17 15:48). Antes: J-207 y J-208 cerradas por Jefferson y el comentario del humo de P3 (entrada del 2026-12-17 15:26). Antes: la 0.20.0 en Production y la espera de una prueba de la spec 005 (entrada del 2026-12-17 09:28). Antes: la revisión de opencode del código de la 025 y la descarga por SO del estado de fin (entrada del 2026-12-17 09:00)
+- **En curso**: la construcción de la spec 026 «Tablero por rol» en los cuatro PR de AD-447, desde T780, con J-209 y J-210 provisionales, y la entrega 2 de la spec 025 del Back (T720 a T759) como otra línea de trabajo
 - **Siguiente paso**: la entrega 2 de la spec 025, con el contrato §24 al día antes que el Back (T724), el paso 4 que pasa a «Hecho» al descargar, el campo del Back para una carga SUPERA_PLANTILLA declarada y la regla de FR-284 con tres descargas o más. J-207 y J-208 quedan cerradas. D-120 de la spec 024 sigue esperando a Claudia León
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Teams
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (0.20.0 en `main` y en Production desde el 2026-12-17 09:27, b1ff244, PR #183; el cierre de la entrega 1 con `audit.md` en `docs/025-cierre-entrega1`).
@@ -36,6 +36,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-18 05:58 (Lima) · feat/026-tablero-por-rol · Vector de los alumnos que faltan para la meta (spec 026, T780)
+- Quién: Claude Code (Opus) a pedido de Jefferson («empieza a construir el tablero por rol»), sin subagentes. Es el primer PR de los cuatro de AD-447.
+- Qué cambió: `tests/tablero/vectores_redondeo.json` suma la clave `faltan_para_la_meta` con los seis casos de la sección 17.5 del contrato y una frase en su descripción, sin quitar ningún vector. `src/servicios/tablero.ts` suma la función pura `faltanParaLaMeta(logrados, calificados, metaEnDecimas)`, el menor n entre 0 y C cuyo porcentaje en décimas llega a la meta, menos L, despejado como `ceil(C (2 M - 1) / 2000)`. `tests/tablero/medidas.test.ts` corre el vector y suma una prueba de la suma por PI frente a la suma por sección.
+- Por qué: T780, FR-312 y AD-442 de la spec 026 del Back. El Back lee este vector con `ABET_FRONT_RAIZ` en su segundo PR, así que este va primero.
+- Lo que debe hacer, cómo se probó: `npm run build` y `npx vitest run` dan 129 archivos y 1775 pruebas en verde, con 1 pendiente, 7 más que las 1768 de `develop` 2aaf79d. Los seis casos del vector coinciden con `alumnos_para_la_meta()` del Back, recalculados al escribir el contrato.
+- Lo que no debe hacer, cómo se probó: sin calificados, sin meta o con un logrado nulo no hay faltantes, y 6 de 10 más 9 de 10 dan 1 y no 2. Cuatro mutantes de la función fallan, `floor` en lugar de `ceil` con 3 pruebas, la meta sin el medio décimo con 2, sin el nulo por calificados en cero con 1 y sin el mínimo de 0 con 1. El paso del Back de `test_tablero_de_la_coordinacion_feature.py:310` exige las cuatro claves viejas como subconjunto, así que la clave nueva no lo rompe.
+- Correcciones: ninguna.
+- Cómo se reporta: PR `feat/026-tablero-por-rol` a `develop` del Front.
+- Pendiente y siguiente paso: el segundo PR de AD-447 en el Back (T781 a T787), con `puede_ver_tablero()`, `profesores` vacía para el PROFESOR, `indicadores`, el tope de 4,0 MB y el paso de vectores que corre `faltan_para_la_meta`. Después, las pantallas por rol en el Front (T790 a T802).
 
 ### 2026-12-18 00:34 (Lima) · docs/026-tablero-por-rol · Contrato, ADR-015 y diseño del tablero por rol (spec 026)
 
@@ -639,7 +649,6 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Cómo se reporta: este registro y el PR de P12.
 - Pendiente y siguiente paso: el PR de P12 a `develop` después del PR #137 del Back.
 
-
 ### 2026-12-11 11:05 (Lima) · fix/icono-abet-pestana · El ícono de la pestaña de barras con la meta, versión 0.12.3 (J-184)
 - Quién: Claude Code (Opus 5.5), en la sesión de Jefferson del 2026-12-11, sin subagentes.
 - Qué cambió: `public/icono-abet.svg` (381 bytes, cuadrícula de 16) es un cuadrado `institucional` con tres barras blancas que suben y la línea de la meta en `tinta`, que la tercera barra cruza y a la que la segunda no llega; `index.html` lo enlaza con `<link rel="icon" type="image/svg+xml" href="/icono-abet.svg" />`. `tests/spec014/identidad_visual.test.tsx` suma la prueba del escenario «La pestaña muestra el ícono de barras con la meta servido desde el mismo origen» y la función `faltasDelIcono`, que lee los colores de los tokens. `design-system/abet-ulima/MASTER.md` suma la sección «Cambio del 2026-12-11, el ícono de la pestaña» y una regla a «Lo que no se hace»; `VERSION` pasa a 0.12.3 y el CHANGELOG suma [0.12.3].
@@ -690,7 +699,6 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Cómo se reporta: este registro y el PR de P12.
 - Pendiente y siguiente paso: el humo de P12 contra la API local con el Back de K1 a K5, y el PR de P12 a `develop`.
 
-
 ### 2026-12-11 10:32 (Lima) · chore/main-0.12.1-a-develop · La versión 0.12.1 de main en develop, con la 0.12.0 y la 0.12.1 en Production
 - Quién: Claude Code (Opus 5.5), sesión de la spec 021, sin subagentes.
 - Qué cambió: `git merge origin/main` (b9f240f, PR #115) trae a `develop` la 0.12.1, que es el subtítulo «Qué mide el PI» y el motivo de lo provisional en el bloque de cifras de P4 (J-182 y AD-327), con `VERSION`, el CHANGELOG, las pruebas y los documentos. Solo chocó este archivo: «Punto actual» da la 0.12.1 en Production, y el registro guarda las entradas de las dos ramas por hora, la de las 10:22 de `main` y la de las 09:51 de `develop` (PR #114).
@@ -721,7 +729,6 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Cómo se reporta: commit en `feat/022-r18-oficial`, sin push.
 - Pendiente y siguiente paso: `docs/specs/api-contracts.md:69` de develop todavía dice «sin categorías» en la ruta 30 y va en el PR de solo contrato (K6); el humo contra la API local lo corre el líder. No hay aviso «Su declaración no tiene clasificación» en P12: una declaración sin listas lee «Sin clasificar» en sus insignias.
 
-
 ### 2026-12-11 09:51 (Lima) · feat/022-r18-oficial · develop con la spec 021 y la 0.12.0 fusionado en la rama de la 022
 - Quién: Claude (Sonnet 5.5) como implementador del líder, solo en `wt/front-022`.
 - Qué cambió: `git merge origin/develop` (28fbae7). Chocaron `MEMORIA.md`, `design-system/abet-ulima/MASTER.md`, `docs/03-api/contrato.md` y `docs/specs/api-contracts.md`. En el contrato y en el índice queda la versión de develop, cuya sección 22 ya trae los PR #109 y #111 (la rama no tenía nada propio fuera de ella: `git diff HEAD origin/develop` solo mostraba líneas de develop). En `MEMORIA.md` y en `MASTER.md` se conservan las dos ramas; en la lista de lo que no se hace de `MASTER.md` el esqueleto de P4 queda como lo dice la 021 y P12 sigue entre las pantallas que usan `Espera`. `tests/spec022/sesion_vencida.test.tsx` busca «Correo institucional», el rótulo de la P1 nueva de develop (spec 014).
@@ -731,7 +738,6 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Correcciones: el rótulo de la P1 en `sesion_vencida.test.tsx`.
 - Cómo se reporta: el commit del merge en `feat/022-r18-oficial`, sin push.
 - Pendiente y siguiente paso: las casillas de categoría de P12 (enmienda de J-173).
-
 
 ### 2026-12-11 09:51 (Lima) · docs/022-categorias-contrato · Contrato 22: categorías del análisis del curso (enmienda de J-173)
 - Quién: Claude Code (Sonnet 5.5), sin subagentes, con `notas_spec022/categorias_del_curso.md` (K2 a K5) como fuente.

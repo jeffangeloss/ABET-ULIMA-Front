@@ -155,6 +155,18 @@ export function enMeta(porcentajeEnDecimas: number | null, metaEnDecimas: number
   return porcentajeEnDecimas >= metaEnDecimas;
 }
 
+/**
+ * Los alumnos que faltan para la meta con L logrados y C calificados ya sumados de un PI (spec 026, AD-442). Es el menor n entre 0 y C
+ * con `floor((2000 n + C) / (2 C))` en décimas igual o mayor que la meta, menos L, y 0 si L ya llega, como `alumnos_para_la_meta()` de
+ * `abet_carga/resultados.py`. Despejando, n = ceil(C (2 M - 1) / 2000). Nulo sin calificados, sin logrados o sin meta, y nunca la suma
+ * de los faltantes de cada sección.
+ */
+export function faltanParaLaMeta(logrados: number | null, calificados: number, metaEnDecimas: number | null): number | null {
+  if (logrados === null || metaEnDecimas === null || calificados <= 0) return null;
+  const pide = Math.max(0, Math.ceil((calificados * (2 * metaEnDecimas - 1)) / 2000));
+  return Math.max(0, pide - logrados);
+}
+
 /** El veredicto de una sección con sus filas visibles. Nulo si no tiene porcentaje o meta, y entonces no cuenta. */
 export function seccionAprobada(filasDeLaSeccion: readonly FilaDelTablero[]): boolean | null {
   return enMeta(porcentajeDeFilas(filasDeLaSeccion), metaDeFilas(filasDeLaSeccion));

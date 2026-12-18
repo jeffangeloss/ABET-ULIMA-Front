@@ -1,5 +1,5 @@
 {
-  "descripcion": "Vectores de redondeo de P8, P9 y P10 (spec 011, US-188, AD-241). El Front los corre en Vitest con src/servicios/tablero.ts y el Back los corre contra PostgreSQL con ROUND(numeric) y con en_meta() de abet_carga/resultados.py, leyendo este archivo con ABET_FRONT_RAIZ. Cada esperado es texto con punto decimal y escala fija, o null.",
+  "descripcion": "Vectores de redondeo de P8, P9 y P10 (spec 011, US-188, AD-241). El Front los corre en Vitest con src/servicios/tablero.ts y el Back los corre contra PostgreSQL con ROUND(numeric) y con en_meta() de abet_carga/resultados.py, leyendo este archivo con ABET_FRONT_RAIZ. Cada esperado es texto con punto decimal y escala fija, o null. Desde la spec 026 (FR-312 y AD-442), faltan_para_la_meta da los alumnos que faltan para la meta con logrados y calificados sumados de un PI, como entero o null, y el Back lo corre contra alumnos_para_la_meta().",
   "promedio": [
     { "estudiantes_por_nivel": [199, 1, 0, 0], "esperado": "1.01" },
     { "estudiantes_por_nivel": [0, 0, 3, 2], "esperado": "3.40" },
@@ -42,5 +42,13 @@
     { "porcentaje": "80.6", "meta": "80.0", "esperado": true },
     { "porcentaje": null, "meta": "80.0", "esperado": null },
     { "porcentaje": "80.0", "meta": null, "esperado": null }
+  ],
+  "faltan_para_la_meta": [
+    { "logrados": 18, "calificados": 25, "meta": "80.0", "esperado": 2 },
+    { "logrados": 15, "calificados": 20, "meta": "80.0", "esperado": 1 },
+    { "logrados": 1599, "calificados": 2000, "meta": "80.0", "esperado": 0 },
+    { "logrados": 12, "calificados": 16, "meta": "81.3", "esperado": 1 },
+    { "logrados": 0, "calificados": 0, "meta": "80.0", "esperado": null },
+    { "logrados": 4, "calificados": 5, "meta": null, "esperado": null }
   ]
 }

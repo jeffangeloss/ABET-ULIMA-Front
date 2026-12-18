@@ -5,6 +5,7 @@ import vectores from "./vectores_redondeo.json";
 import {
   aTextoConPunto,
   enMeta,
+  faltanParaLaMeta,
   metaDeFilas,
   porcentajeDeFilas,
   porcentajeDeSecciones,
@@ -40,6 +41,12 @@ describe("vectores de redondeo compartidos con el Back", () => {
     const aDecimas = (t: string | null) => (t === null ? null : Math.round(Number(t) * 10));
     expect(enMeta(aDecimas(v.porcentaje), aDecimas(v.meta))).toBe(v.esperado);
   });
+
+  // Spec 026, FR-312 y AD-442. Los esperados salen a mano de la tabla de la sección 17.5 del contrato.
+  it.each(vectores.faltan_para_la_meta)("con $logrados de $calificados y meta $meta faltan $esperado", (v) => {
+    const meta = v.meta === null ? null : Math.round(Number(v.meta) * 10);
+    expect(faltanParaLaMeta(v.logrados, v.calificados, meta)).toBe(v.esperado);
+  });
 });
 
 describe("medidas sobre filas", () => {
@@ -68,6 +75,18 @@ describe("medidas sobre filas", () => {
     expect(seccionAprobada([fila(0, [1, 1, 2, 1])])).toBe(false); // 3 de 5 = 60,0
     expect(seccionAprobada([fila(0, [0, 1, 2, 2], { meta: null })])).toBeNull();
     expect(seccionAprobada([fila(0, [0, 0, 0, 0])])).toBeNull();
+  });
+
+  it("cuenta los faltantes sobre las filas sumadas y no suma los de cada sección (AD-442)", () => {
+    // 6 de 10 y 9 de 10: cada sección por sí sola pediría 2 y 0, y sumadas dan 15 de 20, que piden 16.
+    expect(faltanParaLaMeta(15, 20, 800)).toBe(1);
+    expect(faltanParaLaMeta(9, 10, 800)).toBe(0);
+    expect(faltanParaLaMeta(6, 10, 800)).toBe(2);
+    // Con la meta en 100,0 hacen falta todos, y con 0,0 ninguno.
+    expect(faltanParaLaMeta(3, 7, 1000)).toBe(4);
+    expect(faltanParaLaMeta(0, 7, 0)).toBe(0);
+    // Un logrado nulo no tiene faltantes.
+    expect(faltanParaLaMeta(null, 7, 800)).toBeNull();
   });
 
   it("compara décimas: 79,9 no llega a 80,0 aunque el redondeo a entero lo dejaría pasar", () => {
