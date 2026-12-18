@@ -716,6 +716,9 @@ describe("US-347 · el histórico de una sola línea", () => {
     const vacia = lineaDe(P9(sinDatos));
     expect(vacia.titulo).toBe("No hay periodos con datos");
     expect(vacia.valores).toEqual([null, null]);
+    // Revisión T831 del 2026-12-18. Sin ningún periodo con datos no hay frase de un solo periodo, que contradecía el título.
+    expect(vacia.frase).toBeNull();
+    expect(lineaDe(P9(profesorConPeriodos([["2026-1", 78]]))).frase).toBe("Solo hay resultados de un periodo. Hacen falta dos para ver la evolución.");
     // Con un periodo con datos el título es otro, y con dos tampoco es ese.
     expect(lineaDe(P9(profesorConPeriodos([["2026-1", 78]]))).titulo).toBe("Su resultado llega a 78,0 % en 2026-1");
     expect(lineaDe(P9(profesorConPeriodos([["2025-1", 70], ["2026-1", 78]]))).titulo).not.toBe("No hay periodos con datos");
@@ -1995,5 +1998,112 @@ describe("P9 con un solo periodo marca el estado de su valor con el punto de la 
     expect(lineaDe(armar("PROFESOR", "P9", dos)).enMeta).toBeNull();
     const sinCalificados = resp([seccion("2026-1", "999101", QUIMICA_999, "701", [])], [fila(0, [0, 0, 0, 0], { ...IND, pi: "4.1" })]);
     expect(lineaDe(armar("PROFESOR", "P9", sinCalificados)).enMeta).toBeNull();
+  });
+});
+
+// T830. Escenarios de spec 026 cuya prueba cubría solo una parte: aquí van con el dato y el texto del escenario, escritos a mano.
+describe("T830 · escenarios que la cobertura dejó en parcial, en el modelo", () => {
+  const CARRERA_IND = { codigo: "IND", nombre: "Ingeniería Industrial" };
+  const MECANICA = "Mecánica Inventada";
+  const TERMODINAMICA = "Termodinámica Inventada";
+  const CALIFICACIONES = "Calificaciones con nivel 3 (Satisfactorio) o 4 (Sobresaliente)";
+
+  it("Con un PI sin datos el empate de los otros PI dice «con datos»", () => {
+    // Los PI 4.1, 4.2 y 4.3 con 84 de 100: (168000 + 100) / 200 = 840,5, o sea 84,0 %, los tres sobre la meta. El PI 4.4 no tiene ninguna calificación.
+    const con4_4 = resp(
+      [seccion("2026-1", "999101", QUIMICA_999, "701", [])],
+      [fila(0, de100(84), { ...IND, pi: "4.1" }), fila(0, de100(84), { ...IND, pi: "4.2" }), fila(0, de100(84), { ...IND, pi: "4.3" }), fila(0, [0, 0, 0, 0], { ...IND, pi: "4.4" })],
+      CARRERA_IND,
+    );
+    const p = pieza(armar("PROFESOR", "P8", con4_4), "por-pi", "barras");
+    expect(p.titulo).toBe("Los 3 PI con datos empatan");
+    // Lo que no debe pasar: contar el PI vacío, callar «con datos» o decir que llegaron, que es lo que dice una pieza sin fila vacía.
+    expect(p.titulo).not.toMatch(/Los 4 PI|llegaron|más bajo/);
+    expect(p.filas.filter((f) => f.decimas !== null).map((f) => f.cifra)).toEqual(["84,0 %", "84,0 %", "84,0 %"]);
+    expect(p.filas.find((f) => f.etiqueta === "PI 4.4")?.decimas).toBeNull();
+    // La misma respuesta sin el PI 4.4 dibuja solo tres filas y el título no dice «con datos».
+    const sin4_4 = resp(
+      [seccion("2026-1", "999101", QUIMICA_999, "701", [])],
+      [fila(0, de100(84), { ...IND, pi: "4.1" }), fila(0, de100(84), { ...IND, pi: "4.2" }), fila(0, de100(84), { ...IND, pi: "4.3" })],
+      CARRERA_IND,
+    );
+    expect(pieza(armar("PROFESOR", "P8", sin4_4), "por-pi", "barras").titulo).toBe("Los 3 PI empatan");
+  });
+
+  it("Cuando ningún curso llega la pantalla lo dice", () => {
+    // Una sección por curso en 2026-1: 999103 con 74 de 100 (74,0 %), 999104 con 66 de 100 (66,0 %) y 999105 con 70 de 100 (70,0 %), todos debajo de la meta.
+    const r = resp(
+      [seccion("2026-1", "999103", FISICA_999, "301", [PROF.uno]), seccion("2026-1", "999104", MECANICA, "401", [PROF.dos]), seccion("2026-1", "999105", TERMODINAMICA, "501", [PROF.tres])],
+      [fila(0, de100(74), { ...IND, pi: "4.1" }), fila(1, de100(66), { ...IND, pi: "4.1" }), fila(2, de100(70), { ...IND, pi: "4.1" })],
+      CARRERA_IND,
+    );
+    const m = armar("CARRERA", "P8", r, en({ periodo: ["2026-1"] }));
+    expect(meta(m).lineas).toEqual(["Ninguno de los 3 cursos llegó a la meta."]);
+    const p = pieza(m, "por-curso", "barras");
+    expect(p.titulo).toBe("Mecánica Inventada es el curso más lejano de la meta");
+    expect(p.filas.map((f) => [f.etiqueta, f.cifra, f.estado])).toEqual([
+      [MECANICA, "66,0 %", "Debajo de la meta"],
+      [TERMODINAMICA, "70,0 %", "Debajo de la meta"],
+      [FISICA_999, "74,0 %", "Debajo de la meta"],
+    ]);
+    // Lo que no debe pasar: que el título diga que llegaron, repita la cuenta de la tarjeta o traiga la cifra de la fila.
+    expect(p.titulo).not.toMatch(/llegaron|empatan|66/);
+    expect(meta(m).lineas.join(" ")).not.toMatch(/secciones/);
+  });
+
+  it("Los títulos de cuenta de las competencias usan el sustantivo corto y concuerdan en femenino", () => {
+    // Cuatro combinaciones de 2026-1, Inicial y Refuerzo con G3 y G4, todas con datos y todas con 90 de 100 (90,0 %): ninguna fila vacía.
+    const filaDe = (estadio: string, codigo: string, pi: string) => fila(0, de100(90), { ...IND, pi, competencias: [{ codigo, estadio }] });
+    const cuatro = resp(
+      [seccion("2026-1", "999101", QUIMICA_999, "701", [])],
+      [filaDe("INICIAL", "G3", "4.1"), filaDe("INICIAL", "G4", "4.2"), filaDe("REFUERZO", "G3", "4.3"), filaDe("REFUERZO", "G4", "4.4")],
+      CARRERA_IND,
+    );
+    const p = pieza(armar("CARRERA", "P10", cuatro, en({ periodo: ["2026-1"] })), "competencias", "barras");
+    expect(p.filas.map((f) => f.etiqueta)).toEqual(["Inicial, G3", "Inicial, G4", "Refuerzo, G3", "Refuerzo, G4"]);
+    expect(p.titulo).toBe("Las 4 combinaciones llegaron a la meta");
+    expect(p.titulo).not.toMatch(/con datos|nivel del curso|Los 4/);
+    // Un nivel y una competencia sin ningún dato: Logrado con G4 existe en la respuesta, pero con cero calificados. Elegidos los dos, la pieza dibuja esa
+    // única fila vacía y la forma larga del nombre queda solo en este título.
+    const conVacia = resp(
+      [seccion("2026-1", "999101", QUIMICA_999, "701", [])],
+      [filaDe("INICIAL", "G3", "4.1"), filaDe("INICIAL", "G4", "4.2"), filaDe("REFUERZO", "G3", "4.3"), filaDe("REFUERZO", "G4", "4.4"), fila(0, [0, 0, 0, 0], { ...IND, pi: "4.5", competencias: [{ codigo: "G4", estadio: "LOGRADO" }] })],
+      CARRERA_IND,
+    );
+    const sinDatos = pieza(armar("CARRERA", "P10", conVacia, en({ periodo: ["2026-1"], nivel: ["Logrado"], competencia: ["G4"] })), "competencias", "barras");
+    expect(sinDatos.filas.map((f) => [f.etiqueta, f.decimas])).toEqual([["Logrado, G4", null]]);
+    expect(sinDatos.titulo).toBe("Ninguna combinación de nivel del curso en el plan y competencia tiene datos con estos filtros");
+    expect(sinDatos.titulo).not.toMatch(/Ningún combinación|Ninguna curso/);
+  });
+
+  it("Un solo curso con más de un periodo se nombra como el único", () => {
+    // 999103 en 2024-1 con 80 de 100 (80,0 %) y en 2026-1 con 76 de 100 (76,0 %); 999104 solo en 2026-1 con 70 de 100.
+    const r = resp(
+      [seccion("2024-1", "999103", FISICA_999, "301", []), seccion("2026-1", "999103", FISICA_999, "301", []), seccion("2026-1", "999104", MECANICA, "401", [])],
+      [fila(0, de100(80), { ...IND, pi: "4.1" }), fila(1, de100(76), { ...IND, pi: "4.1" }), fila(2, de100(70), { ...IND, pi: "4.1" })],
+      CARRERA_IND,
+    );
+    const p = pieza(armar("CARRERA", "P9", r), "pequenos", "pequenos");
+    expect(p.titulo).toBe("El único curso con más de un periodo bajó entre su primer y su último periodo");
+    expect(p.graficos.map((g) => [g.nombre, g.valores])).toEqual([[FISICA_999, [800, 760]]]);
+    // Lo que no debe pasar: contarlo como «1 de 1», decir que subió o que se mantuvo, o meter al curso de un solo periodo en el título.
+    expect(p.titulo).not.toMatch(/1 de 1|subió|se mantuvo|2 cursos/);
+    expect(p.compactas.map((c) => c.nombre)).toEqual([MECANICA]);
+  });
+
+  it("Sin ninguna fila con calificaciones la unidad sale de todas las filas", () => {
+    // Dos cursos, 999103 y 999104, con una fila de cero calificados cada uno: sin filas con datos se miran todas, y son dos cursos.
+    const r = resp(
+      [seccion("2026-1", "999103", FISICA_999, "301", [PROF.uno]), seccion("2026-1", "999104", MECANICA, "401", [PROF.dos])],
+      [fila(0, [0, 0, 0, 0], { ...IND, pi: "4.1" }), fila(1, [0, 0, 0, 0], { ...IND, pi: "4.1" })],
+      CARRERA_IND,
+    );
+    const t = meta(armar("CARRERA", "P8", r));
+    expect(t.titulo).toBe(CALIFICACIONES);
+    // Lo que no debe pasar: «Alumnos» como con un solo curso, ni una cifra ni un denominador inventados.
+    expect(t.titulo).not.toMatch(/^Alumnos/);
+    expect(t.denominador).toBeNull();
+    expect(t.decimas).toBeNull();
+    expect(t.cifra).toBe("Sin datos");
   });
 });

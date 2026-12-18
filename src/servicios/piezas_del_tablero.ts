@@ -793,7 +793,7 @@ function piezaDeLinea(enVista: readonly Registro[], sujeto: "Su resultado" | "El
     etiquetas: etiquetasDe(valores),
     metaDecimas: d.meta,
     ymin,
-    frase: n < 2 ? (quitarElFiltroDaMasPeriodos ? UN_SOLO_PERIODO_CON_FILTRO : UN_SOLO_PERIODO) : null,
+    frase: n === 1 ? (quitarElFiltroDaMasPeriodos ? UN_SOLO_PERIODO_CON_FILTRO : UN_SOLO_PERIODO) : null, // Sin ningún periodo con datos solo habla el título (R26-043).
     enMeta: n === 1 ? enMeta(valores[a] as number, d.meta) : null,
   };
 }

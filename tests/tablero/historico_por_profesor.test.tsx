@@ -6,7 +6,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { HistoricoPorProfesor } from "../../src/pantallas/HistoricoPorProfesor";
-import { PROF, PROFESOR_DOS, PROFESOR_UNO, PROFESOR_VARIAS, tableroConVarias, tableroHistoricoDelCurso, tableroQuimica, tableroUnoYTresProfesores } from "../respuestas_tablero";
+import { conIndicadores, fila, PROF, PROFESOR_DOS, PROFESOR_UNO, PROFESOR_VARIAS, QUIMICA_999, seccion, tableroConVarias, tableroHistoricoDelCurso, tableroQuimica, tableroUnoYTresProfesores } from "../respuestas_tablero";
 import { abrir, lienzoDelTablero, lineaDeContexto, mosaico, mosaicos, mosaicosDelRiel, piezasDelLienzo, segmentador, tablaDeLaPieza, textoVisible } from "./ayuda_pantallas";
 
 const LIENZO = /Tablero de Histórico por Profesor/;
@@ -157,5 +157,43 @@ describe("US-182 · La franja de cifras provisionales en P9", () => {
     expect(screen.queryByText(/Cifras provisionales/)).toBeNull();
     expect(document.querySelector('[data-componente="barra-del-lienzo"]')).toBe(barra);
     expect(barra!.nextElementSibling).toBe(lienzo.parentElement);
+  });
+});
+
+describe("T830 · P9, el profesor sin ninguna calificación", () => {
+  it("Un profesor sin datos va en una fila compacta con «Sin datos» y sin estado", async () => {
+    // Profesor Inventado Uno en 2024-1, 2025-1 y 2026-1 con 70, 76 y 76 de 100; Profesor Inventado Cuatro con una sección de 2026-1 sin ninguna calificación.
+    const respuesta = conIndicadores({
+      carrera: { codigo: "IND", nombre: "Ingeniería Industrial" },
+      carreras: [{ codigo: "IND", nombre: "Ingeniería Industrial" }],
+      secciones: [
+        seccion("2024-1", "999101", QUIMICA_999, "301", [PROF.uno]),
+        seccion("2025-1", "999101", QUIMICA_999, "301", [PROF.uno]),
+        seccion("2026-1", "999101", QUIMICA_999, "301", [PROF.uno]),
+        seccion("2026-1", "999101", QUIMICA_999, "302", [PROF.cuatro]),
+      ],
+      filas: [
+        fila(0, [0, 30, 70, 0], { carrera: "IND", so: 4, pi: "4.1" }),
+        fila(1, [0, 24, 76, 0], { carrera: "IND", so: 4, pi: "4.1" }),
+        fila(2, [0, 24, 76, 0], { carrera: "IND", so: 4, pi: "4.1" }),
+        fila(3, [0, 0, 0, 0], { carrera: "IND", so: 4, pi: "4.1" }),
+      ],
+    });
+    await abrir(<HistoricoPorProfesor vista="CURSO" />, respuesta, LIENZO);
+    const grilla = document.querySelector("[data-graficos-pequenos]")!;
+    const lista = document.querySelector("[data-filas-compactas]")!;
+    // La grilla trae un solo gráfico, el del Uno; el Cuatro no tiene caja en la grilla y va debajo de ella, en la lista de filas compactas.
+    expect(grilla.querySelectorAll("[data-grafico-pequeno]")).toHaveLength(1);
+    expect(grilla).toHaveTextContent(PROF.uno);
+    expect(grilla).not.toHaveTextContent(PROF.cuatro);
+    expect(grilla.nextElementSibling).toBe(lista);
+    const filas = [...lista.querySelectorAll("[data-fila-compacta]")];
+    expect(filas.map((f) => f.textContent)).toEqual([`${PROF.cuatro} · Sin datos`]);
+    // Sin estado: ni el punto de la leyenda, ni el Status badge, ni un dibujo, ni el texto de «En la meta» o «Debajo de la meta».
+    const sinEstado = filas[0];
+    expect(sinEstado.querySelector("[data-estado], [data-punto-de-estado], [data-punto-de-leyenda], svg")).toBeNull();
+    expect(sinEstado.textContent).not.toMatch(/En la meta|Debajo de la meta/);
+    expect(sinEstado.children).toHaveLength(1);
+    expect(textoVisible(piezasDelLienzo()[0])).toContain("El único profesor con más de un periodo subió entre su primer y su último periodo");
   });
 });

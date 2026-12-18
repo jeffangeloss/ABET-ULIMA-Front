@@ -97,3 +97,50 @@ describe("US-183 · La franja de cifras provisionales en P10", () => {
     expect(screen.queryByText(/Cifras provisionales/)).toBeNull();
   });
 });
+
+describe("T830 · P10 dibuja una sola pieza de barras con la meta", () => {
+  const num = (e: Element, atributo: string) => Number(e.getAttribute(atributo));
+
+  it("P10 trae una sola pieza de barras con cifra y marca y ninguna tabla visible", async () => {
+    await abrirP10();
+    const figuras = piezasDelLienzo();
+    expect(figuras).toHaveLength(1);
+    expect(figuras[0].getAttribute("data-visual")).toBe("competencias");
+    const dibujos = [...figuras[0].querySelectorAll("svg[data-pieza]")];
+    expect(dibujos.map((d) => d.getAttribute("data-pieza"))).toEqual(["barras-con-meta"]);
+    const filas = [...dibujos[0].querySelectorAll("[data-fila]")];
+    // 3 niveles por 4 competencias son 12 filas. Con datos hay cuatro: de lejos a cerca de la meta, cada una con la cifra de sus calificaciones.
+    // Inicial G8 7 de 10 (70,0 %), Refuerzo G4 33 de 45 (73,3 %), Logrado G2 7 de 9 (77,8 %) e Inicial G3 4 de 5 (80,0 %).
+    expect(filas).toHaveLength(12);
+    const conDatos = filas.filter((f) => f.querySelector("[data-barra]") !== null);
+    expect(conDatos.map((f) => f.querySelector("text[data-cifra]")?.textContent)).toEqual(["70,0 %", "73,3 %", "77,8 %", "80,0 %"]);
+    // Cada barra mide su porcentaje de su pista (nunca la pista entera) y lleva una sola barra por fila: ni apiladas ni al 100 %.
+    for (const f of conDatos) {
+      expect(f.querySelectorAll("[data-barra]")).toHaveLength(1);
+      const pista = f.querySelector("[data-pista]")!;
+      const barra = f.querySelector("[data-barra]")!;
+      expect(num(barra, "width")).toBeCloseTo((num(pista, "width") * num(barra, "data-decimas")) / 1000, 1);
+      expect(num(barra, "width")).toBeLessThan(num(pista, "width"));
+    }
+    // Las ocho filas sin datos no dibujan barra ni cifra: dicen su texto.
+    for (const f of filas.filter((x) => !conDatos.includes(x))) {
+      expect(f.querySelector("[data-barra], [data-pista], text[data-cifra]")).toBeNull();
+    }
+    // La marca de la meta cae al 80 % de la pista y cruza a cada fila con datos.
+    const marcas = [...dibujos[0].querySelectorAll("line[data-marca-meta]")];
+    expect(marcas.length).toBeGreaterThan(0);
+    for (const f of conDatos) {
+      const pista = f.querySelector("[data-pista]")!;
+      const x80 = num(pista, "x") + num(pista, "width") * 0.8;
+      const cruza = marcas.some((m) => Math.abs(num(m, "x1") - x80) < 0.1 && num(m, "y1") <= num(pista, "y") && num(m, "y2") >= num(pista, "y") + num(pista, "height"));
+      expect(cruza, `la marca de la meta cruza la fila ${f.getAttribute("data-fila")}`).toBe(true);
+    }
+    expect(dibujos[0]).toHaveTextContent("Meta 80 %");
+    // Ninguna tabla visible, ni área, ni columnas, ni torta: la única tabla es la del lector de pantalla, escondida.
+    const lienzo = lienzoDelTablero();
+    const tablas = [...lienzo.querySelectorAll("table")];
+    expect(tablas.length).toBeGreaterThan(0);
+    for (const t of tablas) expect(t.closest(".sr-only"), "tabla visible").not.toBeNull();
+    expect(lienzo.querySelector("polygon, polyline, tfoot, rect[data-serie], path[d*='A']")).toBeNull();
+  });
+});
