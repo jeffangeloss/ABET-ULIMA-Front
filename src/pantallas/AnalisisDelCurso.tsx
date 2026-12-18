@@ -17,7 +17,6 @@ import {
   lineaDelPaso,
   marcasDelCamino,
   pasoDelCurso,
-  VOLVER_A_DESCARGAR,
   type NumeroDePaso,
 } from "../servicios/siguiente_paso";
 import { MOTIVO } from "./Avance";
@@ -133,7 +132,7 @@ export function AnalisisDelCurso({
     );
   }
 
-  // La región de la descarga existe desde el primer dibujo de P12. Tras declarar va dentro del aviso, junto al botón.
+  // La región de la descarga existe desde el primer dibujo de P12. Tras declarar va dentro del aviso, junto al botón (FR-296).
   const descarga = !sinPeriodo && (
     <DescargaDelR18 key={clave} periodo={periodo} asignatura={asignatura} disponible={curso !== null && descargable(curso)} enAviso={conAviso} />
   );
@@ -150,41 +149,41 @@ export function AnalisisDelCurso({
       {sinPeriodo && <Mensaje tipo="error">{MSG_NO_RESPONDE}</Mensaje>}
       {!sinPeriodo && estado === null && <Espera>Cargando el R-18 del curso</Espera>}
       {estado?.tipo === "error" && <Mensaje tipo="error">{estado.detalle}</Mensaje>}
-      {curso !== null && periodo !== undefined && (
-        <>
-          <EstadoDelCurso curso={curso} />
-          {sinBloqueo(curso) && (
-            <AnalisisDelCursoPorIndicador
-              periodo={periodo}
-              asignatura={asignatura}
-              curso={curso}
-              alDeclarar={alDeclarar}
-              sesion={sesion}
-              alCambiarPendiente={alCambiarPendiente}
-              descartaAlSalir={descartaAlSalir}
-              alCambiarPaso={alCambiarPaso}
-              aviso={
-                conAviso && (
-                  <Mensaje tipo="confirmacion">
-                    <p className="text-base">{avisoTrasDeclararR18(asignatura)}</p>
-                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                      {descarga}
-                      {aviso.otro === true && alIrAMiSiguientePaso && (
-                        <button type="button" className={botonSecundarioLegible} onClick={alIrAMiSiguientePaso}>
-                          {IR_A_MI_SIGUIENTE_PASO}
-                        </button>
-                      )}
-                    </div>
-                    {aviso.otro === false && <p className="mt-2 text-base">{VOLVER_A_DESCARGAR}</p>}
-                  </Mensaje>
-                )
-              }
-            />
-          )}
-        </>
-      )}
-      {/* La región de la descarga existe desde el primer dibujo de P12, también durante la espera y con un error de la ruta 29. */}
+      {curso !== null && periodo !== undefined && <EstadoDelCurso curso={curso} />}
+      {/*
+        Spec 025, FR-348 (enmienda del 2026-12-18, AD-478). La región de la descarga va después del estado del curso y antes del
+        análisis por indicador, en este mismo lugar del árbol desde el primer dibujo, también durante la espera y con un error de la
+        ruta 29, así que no se remonta al llegar la respuesta.
+      */}
       {!conAviso && descarga}
+      {curso !== null && periodo !== undefined && sinBloqueo(curso) && (
+        <AnalisisDelCursoPorIndicador
+          periodo={periodo}
+          asignatura={asignatura}
+          curso={curso}
+          alDeclarar={alDeclarar}
+          sesion={sesion}
+          alCambiarPendiente={alCambiarPendiente}
+          descartaAlSalir={descartaAlSalir}
+          alCambiarPaso={alCambiarPaso}
+          aviso={
+            conAviso && (
+              // FR-349 y AD-479. Sin otro pendiente el aviso no trae frase de vuelta, porque P2 no tiene el R-18.
+              <Mensaje tipo="confirmacion">
+                <p className="text-base">{avisoTrasDeclararR18(asignatura)}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  {descarga}
+                  {aviso.otro === true && alIrAMiSiguientePaso && (
+                    <button type="button" className={botonSecundarioLegible} onClick={alIrAMiSiguientePaso}>
+                      {IR_A_MI_SIGUIENTE_PASO}
+                    </button>
+                  )}
+                </div>
+              </Mensaje>
+            )
+          }
+        />
+      )}
     </>
   );
 }

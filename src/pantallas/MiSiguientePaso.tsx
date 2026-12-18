@@ -9,6 +9,7 @@ import { R17_SUPERA_PLANTILLA, R17_SUPERA_PLANTILLA_PROFESOR } from "../servicio
 import { cargarLaLlegada, type LaLlegada } from "../servicios/pendientes";
 import { sinSecciones } from "../servicios/rotulos";
 import {
+  A_LA_VISTA,
   AHORA,
   botonesDe,
   descargaConTambien,
@@ -23,6 +24,8 @@ import {
   textosDelFin,
   tituloDelPaso,
   VER_TODAS,
+  verElR18,
+  verTambienElR18,
   verQueFalta,
   type Documento,
   type DocumentoR17,
@@ -85,6 +88,7 @@ export function MiSiguientePaso({ usuario, vigente, alIrAlPaso, alVerR18 }: Prop
         </Mensaje>
       )}
       {vista.tipo === "lista" && <Llegada usuario={usuario} llegada={vista.llegada} alIrAlPaso={alIrAlPaso} alVerR18={alVerR18} />}
+      {vista.tipo === "lista" && vista.llegada.r18SinControl.length > 0 && <R18SinControl cursos={vista.llegada.r18SinControl} alVerR18={alVerR18} />}
       <p className="mt-8">
         <a href="#/secciones" className="text-base text-institucional underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco">
           {VER_TODAS}
@@ -98,7 +102,7 @@ function Llegada({ usuario, llegada, alIrAlPaso, alVerR18 }: { usuario: Usuario;
   const { estado, repetidos } = llegada;
   switch (estado.tipo) {
     case "pasos": {
-      const pendientes = estado.pendientes.slice(0, 3);
+      const pendientes = estado.pendientes.slice(0, A_LA_VISTA);
       const botones = botonesDe(pendientes, repetidos);
       const coordina = usuario.coordina_en_periodo_vigente ?? [];
       return (
@@ -117,6 +121,25 @@ function Llegada({ usuario, llegada, alIrAlPaso, alVerR18 }: { usuario: Usuario;
         <p className="text-base text-tinta">{llegada.periodo === undefined ? sinSecciones(usuario) : sinSeccionesEnElPeriodo(llegada.periodo)}</p>
       );
   }
+}
+
+/**
+ * FR-346, AD-475 y AD-480. Un Secondary button por cada curso cuyo R-18 no tiene otro control en pantalla, debajo del estado y encima
+ * de «Ver todas mis secciones». Sin título, región, sombrero, marca «Ahora» ni texto de estado: el botón nombra el documento y el curso,
+ * y P12 dice el paso. Desde el segundo suma «también» (FR-284). Límite escrito en MASTER.md («Botón al R-18 (P13)»): con tres cursos o
+ * más, el segundo y el tercero empiezan con las mismas cuatro palabras, como en `botonesDe` y `descargaConTambien`, porque J-214 aprueba
+ * solo dos textos.
+ */
+function R18SinControl({ cursos, alVerR18 }: { cursos: string[]; alVerR18: (asignatura: string) => void }) {
+  return (
+    <div className="mt-8 flex flex-wrap gap-2">
+      {cursos.map((c, i) => (
+        <button key={c} type="button" className={botonSecundarioLegible} onClick={() => alVerR18(c)}>
+          {i > 0 ? verTambienElR18(c) : verElR18(c)}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 /** FR-281. El sombrero y la marca, la línea del documento, el título, la razón y el único Primary button de P13. */

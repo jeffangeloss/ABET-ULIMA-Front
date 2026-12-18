@@ -6,7 +6,8 @@ import type { Avance as RespuestaAvance, SeccionDeAvance } from "../../src/servi
 import { json, quitarGuardado, simularApi, simularGuardado, type Guardado } from "../ayudas";
 import { usuarioCoordinacionCurso } from "../respuestas";
 
-// Escenarios @delegado_a_vitest de US-318 enmendados el 2026-12-15 (FR-269 a FR-271, AD-412 y AD-413) en
+// Escenarios @delegado_a_vitest de US-318 enmendados el 2026-12-15 (FR-269 a FR-271, AD-412 y AD-413) y el 2026-12-18 (spec 025,
+// AD-476 y J-215: se retira el botón bajo el error y la salida es el botón fijo de la cabecera de la tarjeta, FR-347) en
 // specs/024-entregables-por-so/aceptacion/pantalla_zip_por_so_en_p7.feature del Back: el .zip por SO no se guarda sin el R-18 del
 // curso. Cada «it» lleva el título del escenario. Datos inventados; los textos esperados están escritos a mano.
 
@@ -73,6 +74,14 @@ async function abrir(alVerR18 = vi.fn()) {
 }
 
 const boton = (curso: ReturnType<typeof within>, so: number) => curso.getByRole("button", { name: `Descargar el .zip del SO ${so}` });
+/** Cambio del 2026-12-18 (AD-476): la tarjeta trae exactamente un «Ver el R-18 del curso», el de su cabecera (FR-347). */
+const unoEnLaCabecera = (curso: ReturnType<typeof within>) => {
+  const ver = curso.getAllByRole("button", { name: VER_R18 });
+  expect(ver).toHaveLength(1);
+  // Es el de la cabecera: su descripción es el h2 del curso, como sus vecinos (FR-347).
+  expect(ver[0]).toHaveAccessibleDescription(BLOQUE);
+  return ver[0];
+};
 
 const SIN_DECLARAR = "El .zip del SO 2 necesita el R-18 del curso. Falta declarar el análisis del curso. Declárelo en la página del R-18 antes de descargar.";
 const DESACTUALIZADO = "El .zip del SO 5 necesita el R-18 del curso. El análisis del curso quedó desactualizado. Declárelo de nuevo antes de descargar el R-18.";
@@ -81,109 +90,91 @@ const PENDIENTES =
 const MAS_DE_SEIS = "El .zip del SO 2 necesita el R-18 del curso. El curso mide 7 PI y el R-18 admite hasta 6.";
 
 describe("US-318 · P7 no guarda un .zip por SO sin el R-18", () => {
+  // Cambio del 2026-12-18 (spec 025, AD-476 y J-215). Antes el título era «Un rechazo del R-18 muestra su motivo y, si falta declarar,
+  // ofrece ver el R-18 del curso», con un botón bajo el error. Ahora ningún código suma ese botón y la tarjeta conserva el de su cabecera.
   it.each([
-    [2, 409, "SIN_DECLARAR", SIN_DECLARAR, true],
-    [5, 409, "DESACTUALIZADO", DESACTUALIZADO, true],
-    [2, 409, "R17_PENDIENTES", PENDIENTES, false],
-    [2, 422, "MAS_DE_SEIS_PI", MAS_DE_SEIS, false],
-  ])(
-    "Un rechazo del R-18 muestra su motivo y, si falta declarar, ofrece ver el R-18 del curso",
-    async (so, estado, codigo, detalle, aparece) => {
-      simular(() => respuesta(estado, detalle, codigo));
-      const { curso, u, alVerR18 } = await abrir();
-      await u.click(boton(curso, so));
-      const alerta = await curso.findByRole("alert");
-      expect(alerta).toHaveTextContent(detalle);
-      expect(guardados).toEqual([]);
-      const contenedor = boton(curso, so).parentElement!;
-      expect(contenedor).toContainElement(alerta);
-      if (aparece) {
-        const ver = within(contenedor).getByRole("button", { name: VER_R18 });
-        await u.click(ver);
-        expect(alVerR18).toHaveBeenCalledExactlyOnceWith("450010");
-      } else {
-        expect(curso.queryByRole("button", { name: VER_R18 })).toBeNull();
-      }
-    },
-  );
+    [2, 409, "SIN_DECLARAR", SIN_DECLARAR],
+    [5, 409, "DESACTUALIZADO", DESACTUALIZADO],
+    [2, 409, "R17_PENDIENTES", PENDIENTES],
+    [2, 422, "MAS_DE_SEIS_PI", MAS_DE_SEIS],
+  ])("Con so el rechazo del R-18 muestra su motivo y la tarjeta conserva un solo botón al R-18 del curso", async (so, estado, codigo, detalle) => {
+    simular(() => respuesta(estado, detalle, codigo));
+    const { curso, u } = await abrir();
+    unoEnLaCabecera(curso);
+    await u.click(boton(curso, so));
+    const alerta = await curso.findByRole("alert");
+    expect(alerta).toHaveTextContent(detalle);
+    expect(guardados).toEqual([]);
+    const contenedor = boton(curso, so).parentElement!;
+    expect(contenedor).toContainElement(alerta);
+    expect(within(contenedor).queryByRole("button", { name: VER_R18 })).toBeNull();
+    unoEnLaCabecera(curso);
+  });
 
-  it("«Ver el R-18 del curso» abre P12 del curso con el periodo de P7 y se usa con el teclado", async () => {
+  // Cambio del 2026-12-18 (AD-476). Antes «"Ver el R-18 del curso" abre P12 del curso con el periodo de P7 y se usa con el teclado», con
+  // el botón bajo el error. Ahora la salida del error es el botón de la cabecera de la misma tarjeta.
+  it("Tras un rechazo sin declarar la salida al R-18 es el botón de la cabecera de la tarjeta y se usa con el teclado", async () => {
     simular(() => respuesta(409, SIN_DECLARAR, "SIN_DECLARAR"));
     const { curso, u, alVerR18 } = await abrir();
     await u.click(boton(curso, 2));
-    const ver = await curso.findByRole("button", { name: VER_R18 });
-    // El error y el botón son del SO 2, y el SO 5 no muestra nada.
-    expect(boton(curso, 2).parentElement!).toContainElement(ver);
-    const delSo5 = within(boton(curso, 5).parentElement!);
-    expect(delSo5.queryByRole("alert")).toBeNull();
-    expect(delSo5.queryByRole("button", { name: VER_R18 })).toBeNull();
-    // El foco vuelve al botón del SO y el siguiente Tab llega al botón nuevo.
-    await waitFor(() => expect(boton(curso, 2)).toHaveFocus());
-    await u.tab();
-    expect(ver).toHaveFocus();
+    expect(await curso.findByRole("alert")).toHaveTextContent(SIN_DECLARAR);
+    // El error es del SO 2, y el SO 5 no muestra nada.
+    expect(within(boton(curso, 5).parentElement!).queryByRole("alert")).toBeNull();
+    const ver = unoEnLaCabecera(curso);
+    expect(boton(curso, 2).parentElement!).not.toContainElement(ver);
+    ver.focus();
     await u.keyboard("{Enter}");
     expect(alVerR18).toHaveBeenCalledExactlyOnceWith("450010");
   });
 
-  it("Un 413 sin cabecera X-ABET-R18 no ofrece ver el R-18 del curso", async () => {
-    simular(() => respuesta(413, "El .zip del SO 2 supera el tamaño que el servidor puede entregar.", null));
-    const { curso, u } = await abrir();
-    await u.click(boton(curso, 2));
-    expect(await curso.findByRole("alert")).toBeInTheDocument();
-    expect(curso.queryByRole("button", { name: VER_R18 })).toBeNull();
-  });
-
-  it("Un 413 con X-ABET-R18 en SIN_DECLARAR tampoco ofrece ver el R-18 del curso", async () => {
-    // FR-269 dice «ante un 413, no muestra ese botón», aunque la cabecera traiga un código que lo pide (revisión de Codex del 2026-12-15).
-    simular(() => respuesta(413, "El .zip del SO 2 supera el tamaño que el servidor puede entregar.", "SIN_DECLARAR"));
+  // Cambio del 2026-12-18 (AD-476). Antes «Un 413 sin cabecera X-ABET-R18 no ofrece ver el R-18 del curso» y «Un 413 con X-ABET-R18 en
+  // SIN_DECLARAR tampoco ofrece…». Ahora ningún código suma el botón bajo el error, y el de la cabecera sigue en su lugar.
+  it.each([
+    ["sin cabecera", null],
+    ["con SIN_DECLARAR", "SIN_DECLARAR"],
+  ])("Un 413 o un .zip con INCLUIDO conservan el botón fijo de la cabecera sin duplicarlo (413 %s)", async (_caso, cabecera) => {
+    simular(() => respuesta(413, "El .zip del SO 2 supera el tamaño que el servidor puede entregar.", cabecera));
     const { curso, u } = await abrir();
     await u.click(boton(curso, 2));
     expect(await curso.findByRole("alert")).toHaveTextContent("El .zip del SO 2 supera el tamaño que el servidor puede entregar.");
-    expect(curso.queryByRole("button", { name: VER_R18 })).toBeNull();
+    expect(within(boton(curso, 2).parentElement!).queryByRole("button", { name: VER_R18 })).toBeNull();
+    unoEnLaCabecera(curso);
   });
 
-  it("El error y el botón se limpian al pedir el .zip otra vez", async () => {
+  it("El error se limpia al pedir el .zip otra vez y el botón de la cabecera sigue", async () => {
     const pasos = [() => respuesta(409, SIN_DECLARAR, "SIN_DECLARAR"), () => zip("INCLUIDO")];
     simular(() => pasos.shift()!());
     const { curso, u } = await abrir();
     await u.click(boton(curso, 2));
-    await curso.findByRole("button", { name: VER_R18 });
+    await curso.findByRole("alert");
     await u.click(boton(curso, 2));
     await waitFor(() => expect(guardados).toHaveLength(1));
     expect(curso.queryByRole("alert")).toBeNull();
-    expect(curso.queryByRole("button", { name: VER_R18 })).toBeNull();
+    unoEnLaCabecera(curso);
   });
 
-  it.each([
-    ["SIN_DECLARAR", "SIN_DECLARAR", true],
-    ["(ausente)", null, false],
-  ])("Con so P7 guarda solo un 200 con la cabecera X-ABET-R18 en INCLUIDO (%s)", async (_caso, cabecera, aparece) => {
-    simular(() => zip(cabecera));
-    const { curso, u } = await abrir();
-    await u.click(boton(curso, 2));
-    expect(await curso.findByRole("alert")).toHaveTextContent(SIN_R18(2));
-    expect(guardados).toEqual([]);
-    expect(URL.createObjectURL).not.toHaveBeenCalled();
-    if (aparece) expect(curso.getByRole("button", { name: VER_R18 })).toBeInTheDocument();
-    else expect(curso.queryByRole("button", { name: VER_R18 })).toBeNull();
-  });
+  // Cambio del 2026-12-18 (AD-476). Antes «Con so P7 guarda solo un 200 con la cabecera X-ABET-R18 en INCLUIDO», con la fila
+  // SIN_DECLARAR que ofrecía el botón bajo el error. Ahora ninguna fila suma un segundo botón al R-18.
+  it.each([["SIN_DECLARAR"], [null], ["R17_PENDIENTES"]])(
+    "Con so P7 guarda solo un 200 con INCLUIDO y no suma un segundo botón al R-18 del curso (%s)",
+    async (cabecera) => {
+      simular(() => zip(cabecera));
+      const { curso, u } = await abrir();
+      await u.click(boton(curso, 2));
+      expect(await curso.findByRole("alert")).toHaveTextContent(SIN_R18(2));
+      expect(guardados).toEqual([]);
+      expect(URL.createObjectURL).not.toHaveBeenCalled();
+      unoEnLaCabecera(curso);
+    },
+  );
 
-  it("Un 200 con otro valor de X-ABET-R18 tampoco se guarda", async () => {
-    simular(() => zip("R17_PENDIENTES"));
-    const { curso, u } = await abrir();
-    await u.click(boton(curso, 2));
-    expect(await curso.findByRole("alert")).toHaveTextContent(SIN_R18(2));
-    expect(guardados).toEqual([]);
-    expect(curso.queryByRole("button", { name: VER_R18 })).toBeNull();
-  });
-
-  it("Un 200 con X-ABET-R18 en INCLUIDO se guarda sin error ni botón", async () => {
+  it("Un 413 o un .zip con INCLUIDO conservan el botón fijo de la cabecera sin duplicarlo (INCLUIDO)", async () => {
     simular(() => zip("INCLUIDO"));
     const { curso, u } = await abrir();
     await u.click(boton(curso, 2));
     await waitFor(() => expect(guardados).toEqual([{ nombre: "R017_450010_2026-2_SO2.zip", href: "blob:inventado" }]));
     expect(curso.queryByRole("alert")).toBeNull();
-    expect(curso.queryByRole("button", { name: VER_R18 })).toBeNull();
+    unoEnLaCabecera(curso);
   });
 
   it("La ayuda empieza con la condición del R-18", async () => {

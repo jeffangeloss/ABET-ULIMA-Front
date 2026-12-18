@@ -27,7 +27,7 @@ export function DescargaDelR18({
   periodo: string;
   asignatura: string;
   disponible: boolean;
-  /** Spec 025, FR-296. Dentro del aviso tras declarar, el botón va sin el filete de arriba y con 16 px. */
+  /** Spec 025, FR-296. Dentro del aviso tras declarar, el botón va con 16 px. */
   enAviso?: boolean;
 }) {
   const [armando, setArmando] = useState(false);
@@ -64,7 +64,8 @@ export function DescargaDelR18({
         {armando ? PREPARANDO_R18 : ""}
       </p>
       {disponible && (
-        <div className={enAviso ? "" : "mt-8 border-t border-linea pt-6"}>
+        // Spec 025, FR-348. Fuera del aviso va antes del análisis por indicador, con el mismo aire que deja el estado del curso.
+        <div className={enAviso ? "" : "mb-6"}>
           <button ref={boton} type="button" className={enAviso ? botonSecundarioLegible : botonSecundario} disabled={armando} onClick={() => void descargar()}>
             {armando ? PREPARANDO_R18 : BOTON_R18}
           </button>
