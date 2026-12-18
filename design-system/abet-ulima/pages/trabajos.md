@@ -64,5 +64,6 @@ Cada estado se revisa a 375 y a 1100 px con la API simulada y con archivos inven
 - Un segundo Primary button. «Guardar el avance» es secundario, porque lo que se entrega es el paquete.
 - Deshabilitar «Descargar los trabajos ordenados» como pista de que falta un trabajo. La cuenta y quién falta se escriben, y el paquete con evaluados sin trabajo es válido.
 - Un estado que se distinga solo por su color, o la palabra «Revisado», porque el sistema no revisa el contenido de los trabajos.
+- Un control para la rúbrica de medición. Desde la enmienda del 2026-12-18 la arma el sistema al descargar (US-380), así que P14 no suma botón, casilla ni pieza para ella, «Qué pide su curso» no la nombra con la plantilla general y un archivo con el nombre de una rúbrica del sistema se rechaza como cualquier otro rechazo, con «La arma el sistema al descargar.» (R27-031).
 - Una fecha, un plazo o un «vence», porque el sistema no guarda fechas de entrega.
 - Un quinto paso del Camino de P2, un badge o una marca «Ahora» para los trabajos (AD-466).

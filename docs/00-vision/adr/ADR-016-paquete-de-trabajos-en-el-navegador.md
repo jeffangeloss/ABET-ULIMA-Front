@@ -19,6 +19,8 @@ El paquete usa `@zip.js/zip.js` 2.25.1 exacta, sin dependencias y con licencia B
 
 Las decisiones de la spec 027 que esta decisión recoge son AD-459 (cuentas en lugar de códigos), AD-461 (zip.js), AD-462 (nombres del paquete), AD-463 (forma del índice), AD-464 (huella y tope) y AD-467 (la única ruta con códigos), con J-212 (tope de 100 MB por archivo) y J-213 (separador del índice).
 
+Enmienda del 2026-12-18. Claudia León eligió como valor provisional de D-123 que el sistema arme la rúbrica de medición (US-380 de la spec 027). P14 la escribe en el navegador, al descargar, como un libro .xlsx por trabajo con el código y el nivel por PI de sus evaluados, y suma una sola rúbrica general por paquete con los descriptores de `abet.rubrica_nivel`, las dos con zip.js y sin otra dependencia (AD-469 a AD-472). Los datos llegan en la ruta 32, así que el armado no hace ninguna petición nueva.
+
 ## Invariantes
 
 1. Ningún archivo de un alumno sale del navegador. P14 no hace ninguna petición con un archivo, una huella, un nombre de archivo ni un código, salvo la lectura de la ruta 32.
@@ -28,6 +30,7 @@ Las decisiones de la spec 027 que esta decisión recoge son AD-459 (cuentas en l
 5. El nombre de cada archivo del paquete sale del número de sección, del código o del número de grupo y de la pieza en ASCII, nunca del nombre original, que puede traer el nombre del alumno. El número de grupo sale del menor código de sus integrantes, así que no cambia entre sesiones.
 6. Un archivo de más de 100 MB, cifrado, con un método distinto de STORE o DEFLATE o con una ruta que sale de la carpeta se rechaza con su motivo antes de leerlo entero, y la pantalla nunca muestra entero el nombre original.
 7. Ningún trabajo, paquete ni índice real entra al repositorio. Las pruebas usan archivos inventados que crean en memoria.
+8. Las rúbricas del sistema son derivadas. Sus nombres terminan en `_Rubrica_de_medicion.xlsx` o `_Rubrica_general.xlsx`, ninguna pieza de una plantilla empieza con «Rubrica», no cuentan en la ruta 33 ni en «completa», el índice las nombra sin huella y la lectura rechaza un archivo con su nombre (enmienda del 2026-12-18).
 
 ## Alternativas consideradas
 
@@ -49,3 +52,4 @@ Las decisiones de la spec 027 que esta decisión recoge son AD-459 (cuentas en l
 - La huella usa `crypto.subtle.digest`, que necesita el archivo entero en memoria, así que con 100 MB de entrada la prueba midió de 340 a 514 MB de memoria del navegador. Por eso el tope de J-212 se aplica antes de leer el archivo.
 - Si el profesor cierra la pestaña sin descargar, pierde lo asignado. La ruta 33 guarda solo las cuentas, y el paquete descargado sirve para recuperar.
 - Las plantillas de cada curso, el paquete por SO y la marca de que el paquete llegó al Portafolio quedan para después (D-126 de la spec 027).
+- Desde la enmienda del 2026-12-18, cada libro .xlsx se escribe a mano con sus cinco partes y relaciones, así que su apertura sin aviso de reparación se comprueba en LibreOffice Calc y en Microsoft Excel con datos inventados (SC-174). Los criterios con peso, el tipo del instrumento y la unión del nivel con un descriptor esperan a D-128, D-129 y D-130.

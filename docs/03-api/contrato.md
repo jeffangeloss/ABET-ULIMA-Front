@@ -2149,11 +2149,23 @@ Un evaluado es un alumno aceptado en la carga PUBLICADA de la sección con al me
 // Respuesta 200 para docente410@example.invalid, con datos inventados.
 // La 410 de 450002 en 2026-2 tiene 13 filas, 2 rechazadas y 11 evaluados; aquí van tres de ellos.
 // Sin plantilla propia del curso, la sección usa la general, versión 1. La revisión es la última de esta carga.
+// Los textos de los PI, del instrumento y de los descriptores son inventados.
 {
   "seccion_id": 11, "periodo": "2026-2",
   "asignatura": { "codigo": "450002", "nombre": "Principios de Ingeniería Sostenible" },
   "numero": "410", "carga_id": 31,
-  "pi": [ { "so": 5, "pi": "5.1" }, { "so": 5, "pi": "5.2" }, { "so": 5, "pi": "5.3" } ],
+  "pi": [
+    { "so": 5, "pi": "5.1", "descripcion": "Texto inventado del PI 5.1", "instrumento": "Proyecto",
+      "descripcion_instrumento": "Texto inventado del instrumento",
+      "descriptores": [ { "nivel": 1, "descriptor": "Descriptor inventado del nivel 1" },
+                        { "nivel": 2, "descriptor": "Descriptor inventado del nivel 2" },
+                        { "nivel": 3, "descriptor": "Descriptor inventado del nivel 3" },
+                        { "nivel": 4, "descriptor": "Descriptor inventado del nivel 4" } ] },
+    { "so": 5, "pi": "5.2", "descripcion": "Texto inventado del PI 5.2", "instrumento": "Proyecto",
+      "descripcion_instrumento": "Texto inventado del instrumento", "descriptores": [] },
+    { "so": 5, "pi": "5.3", "descripcion": "Texto inventado del PI 5.3", "instrumento": "Proyecto",
+      "descripcion_instrumento": null, "descriptores": [] }
+  ],
   "evaluados": [
     { "codigo": "99000001", "niveles": [3, 4, 3] },
     { "codigo": "99000002", "niveles": [2, 3, 3] },
@@ -2162,13 +2174,11 @@ Un evaluado es un alumno aceptado en la carga PUBLICADA de la sección con al me
   "plantilla": { "plantilla_id": 1, "version": 1,
     "piezas": [
       { "orden": 1, "pieza": "Trabajo", "rotulo": "Trabajo", "tipos": ["pdf", "doc", "docx"],
-        "obligatoria": true, "modo": "LIBRE", "tope_bytes": null },
-      { "orden": 2, "pieza": "Rubrica", "rotulo": "Rúbrica", "tipos": ["pdf", "doc", "docx", "xlsx"],
-        "obligatoria": false, "modo": "LIBRE", "tope_bytes": null }
+        "obligatoria": true, "modo": "LIBRE", "tope_bytes": null }
     ] },
   "revision": { "revision_id": 5, "carga_id": 31, "plantilla_id": 1, "evaluados": 11, "ligados": 11,
     "trabajos": 3, "completa": true, "guardada_en": "2026-12-18T10:15:00-05:00",
-    "piezas": [ { "orden": 1, "cuenta": 11 }, { "orden": 2, "cuenta": 4 } ] }
+    "piezas": [ { "orden": 1, "cuenta": 11 } ] }
 }
 ```
 
@@ -2183,9 +2193,9 @@ Errores.
 Reglas y por qué existen.
 
 - El guardián es `puede_ver_evaluados()` de `app/permisos.py`, con la semántica de `puede_subir()`. La coordinación de la carrera o del curso sin fila en la sección recibe 403, aunque la ruta 17 le muestre la sección, porque su avance trae solo cuentas (AD-455).
-- `pi` va en el orden de las columnas del R-17 de la carga, y `niveles` de cada evaluado trae un nivel por cada elemento de `pi`, en el mismo orden. Un PI sin medición CALIFICADO del alumno vale `null`, como el tercero de 99000011, que en una carga anterior a la regla 3 puede ser SIN_EVIDENCIA, y nunca 0 (AD-456).
+- `pi` va en el orden de las columnas del R-17 de la carga, y `niveles` de cada evaluado trae un nivel por cada elemento de `pi`, en el mismo orden. Desde la enmienda del 2026-12-18, cada elemento de `pi` trae además `descripcion`, `instrumento` y `descripcion_instrumento`, los mismos del R-17 de la carga y en `null` si el plan no los tiene, y `descriptores`, la lista de `{nivel, descriptor}` de la rúbrica general de ese PI del catálogo de la carga, en orden de nivel, vacía si el PI no tiene filas. Un PI de otra carrera con el mismo código no aporta descriptores. P14 arma con estos datos la rúbrica de medición de cada trabajo (sección 25.7), y ninguno de ellos trae códigos (AD-469). Un PI sin medición CALIFICADO del alumno vale `null`, como el tercero de 99000011, que en una carga anterior a la regla 3 puede ser SIN_EVIDENCIA, y nunca 0 (AD-456).
 - `evaluados` va en el orden de las filas del R-17 de la carga, sin los rechazados y sin quien no tiene ningún CALIFICADO, y sus niveles son los del R-17 de la misma carga. Una sección con dos SO lleva los PI de los dos en la misma lista.
-- La plantilla vigente es, por orden, la del curso en el periodo, la del curso sin periodo y la general, y dentro de cada una la de versión más alta. `pieza` va en ASCII y da el nombre del archivo, y `rotulo` es el texto de la pantalla. `tipos` sale de una lista cerrada de diez extensiones, `modo` vale ALUMNO, GRUPO o LIBRE y `tope_bytes` en `null` deja el tope general de 100 MB del Front (J-212) (AD-457).
+- La plantilla vigente es, por orden, la del curso en el periodo, la del curso sin periodo y la general, y dentro de cada una la de versión más alta. `pieza` va en ASCII y da el nombre del archivo, y `rotulo` es el texto de la pantalla. `tipos` sale de una lista cerrada de diez extensiones, `modo` vale ALUMNO, GRUPO o LIBRE y `tope_bytes` en `null` deja el tope general de 100 MB del Front (J-212) (AD-457). La plantilla general trae una sola pieza, «Trabajo», y ninguna `pieza` empieza con «Rubrica», nombre que reservan las rúbricas que arma P14 (AD-471 y AD-472).
 - `revision` es la última revisión guardada sobre esta carga, o `null`. Una revisión de una carga anterior no se devuelve, porque sus cuentas no valen para el export de hoy (AD-458).
 - La lista de claves es cerrada. La respuesta no trae nombres, correos, `filas_leidas`, la ruta local de ningún archivo ni `guardada_por`.
 - La ruta lee en una transacción `REPEATABLE READ, READ ONLY`, como la 17, para que la carga, los evaluados y la revisión salgan de la misma instantánea.
@@ -2196,14 +2206,14 @@ Reglas y por qué existen.
 // Cuerpo de la petición de P14 con 11 de 11 evaluados ligados en 3 trabajos de grupo, con datos inventados.
 // Cada entero va de 0 a 5000, así que en el cuerpo no cabe un código de ocho cifras.
 { "carga_id": 31, "plantilla_id": 1, "ligados": 11, "trabajos": 3,
-  "piezas": [ { "orden": 1, "cuenta": 11 }, { "orden": 2, "cuenta": 4 } ] }
+  "piezas": [ { "orden": 1, "cuenta": 11 } ] }
 ```
 
 ```jsonc
 // Respuesta 201, con la revisión que guardó el servidor
 { "revision_id": 6, "carga_id": 31, "plantilla_id": 1, "evaluados": 11, "ligados": 11,
   "trabajos": 3, "completa": true, "guardada_en": "2026-12-18T10:40:00-05:00",
-  "piezas": [ { "orden": 1, "cuenta": 11 }, { "orden": 2, "cuenta": 4 } ] }
+  "piezas": [ { "orden": 1, "cuenta": 11 } ] }
 ```
 
 Errores, en el orden 401, 403, 422 y 409.
@@ -2252,4 +2262,13 @@ Las secciones 3.1 y 13.1 dicen que ningún `detail` y ninguna respuesta traen c�
 
 ### 25.6 Lo que esta sección no cubre
 
-Las plantillas de cada curso, que entran como datos desde el Windows cuando la coordinación las defina; la marca de que un paquete llegó al Portafolio de Medición y el paquete por SO, que esperan a D-126; y quién llena la rúbrica, que depende de la respuesta de la coordinación. Hasta que el Back publique las rutas, las pruebas del Front usan la API simulada.
+Las plantillas de cada curso, que entran como datos desde el Windows cuando la coordinación las defina; la marca de que un paquete llegó al Portafolio de Medición y el paquete por SO, que esperan a D-126; y los criterios con peso, el tipo del instrumento y la equivalencia entre el nivel 1 a 4 y los niveles de la rúbrica general, que esperan a D-128, D-129 y D-130. Hasta que el Back publique las rutas, las pruebas del Front usan la API simulada.
+
+### 25.7 Las rúbricas que arma P14 (enmienda del 2026-12-18)
+
+La coordinación de Ambiental se inclinó el 2026-12-18 por que el sistema arme la rúbrica de medición (D-123, provisional). P14 la arma en el navegador con los datos de la ruta 32, sin ninguna ruta nueva, y la suma al paquete.
+
+- Una rúbrica de medición por trabajo, `NNN/<sección>_G<n>_Rubrica_de_medicion.xlsx` para un grupo y `NNN/<sección>_<código>_Rubrica_de_medicion.xlsx` para un alumno, con la hoja «Rúbrica de medición»: la asignatura, el semestre y la sección; una tabla de PI con SO, PI, descripción, instrumento y descripción del instrumento; y una tabla de alumnos con el código y un nivel por PI del export publicado. No lleva nombres, tipo del instrumento ni descriptores (AD-470).
+- Una sola rúbrica general por paquete, `NNN/<sección>_Rubrica_general.xlsx`, con la hoja «Rúbrica general» y las columnas de `abet_carga/rubrica.py` del Back: SO, PI, Descripción del PI, Nivel y Descriptor. Un PI sin descriptores lleva una fila con el nivel vacío y «Sin rúbrica en el sistema». El nivel del alumno no se une con un descriptor hasta D-130.
+- Cada libro es un .xlsx mínimo escrito con zip.js, con `[Content_Types].xml`, `_rels/.rels`, `xl/workbook.xml`, `xl/_rels/workbook.xml.rels` y su hoja, y los códigos como texto.
+- `indice.csv` suma la columna `rubricas` con la rúbrica de medición de cada trabajo del evaluado, sin huella, porque se vuelve a armar en cada descarga. Las rúbricas no cuentan en la ruta 33 ni en «completa», y un archivo con su nombre se rechaza al leerlo con «La arma el sistema al descargar.» (AD-471).
