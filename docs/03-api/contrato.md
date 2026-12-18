@@ -2204,7 +2204,7 @@ Reglas y por qué existen.
 
 ```jsonc
 // Cuerpo de la petición de P14 con 11 de 11 evaluados ligados en 3 trabajos de grupo, con datos inventados.
-// Cada entero va de 0 a 5000, así que en el cuerpo no cabe un código de ocho cifras.
+// Cada cuenta va de 0 a 5000, así que en ellas no cabe un código de ocho cifras; carga_id y plantilla_id deben ser los vigentes.
 { "carga_id": 31, "plantilla_id": 1, "ligados": 11, "trabajos": 3,
   "piezas": [ { "orden": 1, "cuenta": 11 } ] }
 ```
@@ -2222,15 +2222,15 @@ Errores, en el orden 401, 403, 422 y 409.
 | --- | --- | --- | --- |
 | 401 | Sin sesión o con la sesión vencida | El de la sección 4 | Ninguno |
 | 403 | La cuenta no pasa `puede_ver_evaluados()` | «La sección no está a su cargo.» | Ninguno |
-| 422 | El cuerpo no es JSON, le falta una clave o trae una de más, un entero sale de 0 a 5000, `ligados` pasa de los evaluados que cuenta el servidor, `trabajos` pasa de `ligados` o vale más de 0 con `ligados` en 0, una cuenta pasa de `ligados`, o `piezas` no trae una sola cuenta por cada pieza de la plantilla | «La petición no tiene la forma esperada.» | Ninguno |
-| 409 | `carga_id` ya no es la carga PUBLICADA de la sección, también tras repetir una vez un conflicto de serialización | «El export de la sección cambió. Vuelva a abrir la pantalla.» | `"codigo": "CARGA_REEMPLAZADA"` y `"reemplazada_por"` con el `carga_id` publicado, o `null` si la sección quedó sin carga publicada |
-| 409 | `plantilla_id` ya no es la plantilla vigente de la sección | «La plantilla del curso cambió. Vuelva a abrir la pantalla.» | `"codigo": "PLANTILLA_CAMBIADA"` |
+| 422 | El cuerpo no es JSON, le falta una clave o trae una de más, una cuenta (`ligados`, `trabajos` o la de una pieza) sale de 0 a 5000, `carga_id` o `plantilla_id` no es un entero positivo, `ligados` pasa de los evaluados que cuenta el servidor, `trabajos` pasa de `ligados` o vale más de 0 con `ligados` en 0, una cuenta pasa de `ligados`, o `piezas` no trae una sola cuenta por cada pieza de la plantilla | «La petición no tiene la forma esperada.» | Ninguno |
+| 409 | `carga_id` no es la carga PUBLICADA de la sección, también cuando la repetición de un conflicto de serialización ve el reemplazo (un segundo conflicto seguido responde 500, como en BR-CARGA-03) | «El export de la sección cambió. Vuelva a abrir la pantalla.» | `"codigo": "CARGA_REEMPLAZADA"` y `"reemplazada_por"` con el `carga_id` publicado, o `null` si la sección quedó sin carga publicada |
+| 409 | `plantilla_id` no es la plantilla vigente de la sección | «La plantilla del curso cambió. Vuelva a abrir la pantalla.» | `"codigo": "PLANTILLA_CAMBIADA"` |
 | 409 | La carga PUBLICADA no tiene ningún evaluado | «La sección no tiene alumnos evaluados.» | `"codigo": "SIN_EVALUADOS"` |
 
 Reglas y por qué existen.
 
 - El servidor no recibe los evaluados. Los cuenta con la misma consulta de la ruta 32 y guarda esa cifra en `evaluados`, así que el Front no puede declarar más alumnos de los que tiene la carga (AD-459).
-- La cuenta de una pieza es cuántos evaluados cubre un archivo de esa pieza. `completa` es verdadera cuando cada pieza obligatoria cubre a todos los evaluados, y el Front la calcula con la misma regla y la misma prueba antes de enviar (AD-459).
+- La cuenta de una pieza es cuántos evaluados cubre un archivo de esa pieza. `completa` es verdadera cuando todos los evaluados están ligados y cada pieza obligatoria los cubre a todos, y el Front la calcula con la misma regla y la misma prueba antes de enviar (AD-459).
 - Cada guardado es una fila nueva de `abet.revision_trabajos` con sus filas de `abet.revision_trabajos_pieza`. Nada se actualiza ni se borra, y la última revisión de la carga es la que vale (AD-458).
 - La transacción va en `REPEATABLE READ` y bloquea la carga con `SELECT estado FROM abet.carga WHERE carga_id = %s FOR SHARE` antes de insertar, para que una revisión no quede atada a una carga reemplazada en el mismo instante (AD-460).
 - La respuesta y la línea `evento=revision_trabajos` traen solo cuentas. El 409 de `CARGA_REEMPLAZADA` trae `reemplazada_por` para que P14 vuelva a pedir la ruta 32 sin leer el `detail`.
@@ -2262,7 +2262,7 @@ Las secciones 3.1 y 13.1 dicen que ningún `detail` y ninguna respuesta traen c�
 
 ### 25.6 Lo que esta sección no cubre
 
-Las plantillas de cada curso, que entran como datos desde el Windows cuando la coordinación las defina; la marca de que un paquete llegó al Portafolio de Medición y el paquete por SO, que esperan a D-126; y el tipo del instrumento, que espera a D-129. Los criterios con peso no van: Claudia León cerró D-128 el 2026-12-18 con las rúbricas de cada SO según el estadío. Hasta que el Back publique las rutas, las pruebas del Front usan la API simulada.
+Las plantillas de cada curso, que entran como datos desde el Windows cuando la coordinación las defina; la marca de que un paquete llegó al Portafolio de Medición y el paquete por SO, que esperan a D-126; el tipo del instrumento, que espera a D-129; y el tope propio de una pieza (`tope_bytes`), que ninguna plantilla trae, así que P14 aplica a todo archivo el de J-212. Los criterios con peso no van: Claudia León cerró D-128 el 2026-12-18 con las rúbricas de cada SO según el estadío. Hasta que el Back publique las rutas, las pruebas del Front usan la API simulada.
 
 ### 25.7 Las rúbricas que arma P14 (enmienda del 2026-12-18)
 
