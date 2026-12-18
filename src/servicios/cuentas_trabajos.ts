@@ -73,7 +73,7 @@ export function calcularCuentas(evaluados: readonly EvaluadoDeTrabajos[], piezas
     piezas: cuentas,
     sinTrabajo: evaluados.filter((e) => !ligados.has(e.codigo)).map((e) => e.codigo),
     piezasQueFaltan,
-    completa: piezasQueFaltan.length === 0,
+    completa: piezasQueFaltan.length === 0 && ligados.size === total,
     conNivelParcial: evaluados.filter((e) => e.niveles.some((n) => n === null) && e.niveles.some((n) => n !== null)).length,
   };
 }
@@ -120,7 +120,7 @@ export function textoDeNivelParcial(n: number): string | null {
 /**
  * Los grupos de la asignación, numerados por el menor código de sus integrantes (G1 para el menor), sin importar el orden en que se
  * marcaron ni en qué pieza están. Un grupo es el conjunto de dos o más códigos de un archivo, y el mismo conjunto en otra pieza es el
- * mismo grupo. Con el mismo menor código, el conjunto más chico va primero.
+ * mismo grupo. Con el mismo menor código, el conjunto más chico va primero y, a igual tamaño, el de códigos menores.
  */
 export function numerarGrupos(archivos: readonly Asignacion[], evaluados: readonly EvaluadoDeTrabajos[]): Map<string, number> {
   const ordenDe = new Map(evaluados.map((e, i) => [e.codigo, i]));
@@ -129,8 +129,19 @@ export function numerarGrupos(archivos: readonly Asignacion[], evaluados: readon
     const codigos = codigosDeEvaluados(a, ordenDe);
     if (codigos.length >= 2) conjuntos.set(claveDeCodigos(codigos), codigos);
   }
-  const ordenados = [...conjuntos].sort(([, x], [, y]) => comparar(minimo(x), minimo(y)) || x.length - y.length);
+  const ordenados = [...conjuntos].sort(([, x], [, y]) => comparar(minimo(x), minimo(y)) || x.length - y.length || compararListas(x, y));
   return new Map(ordenados.map(([clave], i) => [clave, i + 1]));
+}
+
+/** El desempate de dos conjuntos del mismo menor código y tamaño: sus códigos ordenados, de uno en uno. */
+function compararListas(x: readonly string[], y: readonly string[]): number {
+  const a = [...x].sort(comparar);
+  const b = [...y].sort(comparar);
+  for (let i = 0; i < a.length; i++) {
+    const c = comparar(a[i], b[i]);
+    if (c !== 0) return c;
+  }
+  return 0;
 }
 
 function minimo(codigos: readonly string[]): string {

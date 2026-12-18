@@ -113,7 +113,7 @@ export function filasDeMedicion(d: DatosDeRubrica, evaluados: readonly EvaluadoD
 
 /**
  * Las filas de «Rúbrica general» (AD-474): un PI con estadío y descriptores trae sus cuatro niveles del 1 al 4 con el descriptor de la hoja
- * de su estadío; uno sin estadío trae los niveles de la Base en orden y el estadío vacío; uno sin descriptores, una fila con el nivel vacío.
+ * de su estadío; uno sin estadío trae siempre los seis niveles de la Base (-1, 1 a 5) en orden, con el descriptor vacío donde falte, y el estadío vacío; uno sin descriptores, una fila con el nivel vacío.
  */
 export function filasGenerales(pi: readonly PiDeTrabajos[]): Celda[][] {
   return [
@@ -124,7 +124,7 @@ export function filasGenerales(pi: readonly PiDeTrabajos[]): Celda[][] {
       const descriptores = [...(p.descriptores ?? [])].sort((a, b) => a.nivel - b.nivel);
       if (descriptores.length === 0) return [[...cabeza, estadio, null, SIN_RUBRICA]];
       if (p.estadio) return [1, 2, 3, 4].map((n): Celda[] => [...cabeza, estadio, n, descriptorDelNivel(p, n)]);
-      return descriptores.map((d): Celda[] => [...cabeza, estadio, d.nivel, d.descriptor]);
+      return [-1, 1, 2, 3, 4, 5].map((n): Celda[] => [...cabeza, estadio, n, descriptores.find((d) => d.nivel === n)?.descriptor ?? null]);
     }),
   ];
 }

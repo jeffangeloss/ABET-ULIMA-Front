@@ -49,6 +49,24 @@ describe("T893 · Las cuentas puras", () => {
     expect(grupos.size).toBe(2);
   });
 
+  it("dos grupos con el mismo menor código y el mismo tamaño se numeran igual en cualquier orden de marcado", () => {
+    const x = archivoDe("x", 1, [codigo(1), codigo(3)]);
+    const y = archivoDe("y", 1, [codigo(2), codigo(1)]);
+    for (const entrada of [[x, y], [y, x]]) {
+      const grupos = numerarGrupos(entrada, ev);
+      expect(grupos.get(`${codigo(1)},${codigo(2)}`)).toBe(1);
+      expect(grupos.get(`${codigo(1)},${codigo(3)}`)).toBe(2);
+    }
+  });
+
+  it("con una plantilla sin piezas obligatorias, completa exige que todos los evaluados tengan archivo", () => {
+    const piezas = [{ ...plantillaGeneral().piezas[0], obligatoria: false }];
+    const unSoloEvaluado = calcularCuentas(ev, piezas, [archivoDe("a", 1, [codigo(1)])]);
+    expect(unSoloEvaluado.piezasQueFaltan).toEqual([]);
+    expect(unSoloEvaluado.completa).toBe(false);
+    expect(calcularCuentas(ev, piezas, [archivoDe("a", 1, CODIGOS)]).completa).toBe(true);
+  });
+
   it("el cuerpo de la ruta 33 trae solo los cinco enteros pedidos", () => {
     const c = calcularCuentas(ev, plantillaGeneral().piezas, [archivoDe("a", 1, CODIGOS.slice(0, 4))]);
     const cuerpo = cuerpoDeLaRevision(4101, 1, c);

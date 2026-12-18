@@ -179,6 +179,18 @@ describe("US-380 · La rúbrica de medición de cada trabajo la arma el sistema"
     expect(libro.texto).not.toMatch(/null|undefined/);
   });
 
+  it("Un PI sin estadío con descriptores solo en algunos niveles trae las seis filas de la Base", async () => {
+    const pi = pisDe410();
+    pi[1] = conBase(pi[1], null, [1, 3]);
+    const a = await abrirP14(datos410({ pi }));
+    await asignar(a, tresGrupos);
+    const { entradas } = await descargar(a);
+    const filas = (await libroDe(entradas, "410/410_Rubrica_general.xlsx")).filas.slice(1).filter((f) => f[1] === "5.2");
+    expect(filas.map((f) => [f[4], f[5]])).toEqual([
+      ["-1", ""], ["1", "Descriptor base 1"], ["2", ""], ["3", "Descriptor base 3"], ["4", ""], ["5", ""],
+    ]);
+  });
+
   it("Un curso sin rúbrica general lo dice en todos sus PI", async () => {
     const a = await abrirP14(datos801({ pi: pisDe410().map((p) => ({ ...p, descriptores: [] })) }));
     await asignar(a, [{ archivo: pdf("informe.pdf"), codigos: [codigo(1)], pieza: "Informe" }]);
