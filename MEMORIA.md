@@ -12,11 +12,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-17
-- **Rama de trabajo**: `docs/025-j207-j208`, desde `develop` e50bc6b
+- **Fecha**: 2026-12-18
+- **Rama de trabajo**: `docs/026-tablero-por-rol`, desde `develop` a3da527
 - **Versión publicada**: 0.20.0, con el Release `v0.20.0` en `main` (e8cdb95, PR #167 fusionado a las 09:27) y en Production desde el 2026-12-17 09:28, después del Back 0.20.0 (b1ff244, 09:27), comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Mi siguiente paso"`. Antes, la 0.19.0 (2908d0d, PR #163) desde el 2026-12-15 23:58
-- **Último cambio**: la prueba de la spec 005 que veía el enlace del R-17 fuera del documento (entrada del 2026-12-17 15:48). Antes: J-207 y J-208 cerradas por Jefferson y el comentario del humo de P3 (entrada del 2026-12-17 15:26). Antes: la 0.20.0 en Production y la espera de una prueba de la spec 005 (entrada del 2026-12-17 09:28). Antes: la revisión de opencode del código de la 025 y la descarga por SO del estado de fin (entrada del 2026-12-17 09:00)
-- **En curso**: la entrega 2 de la spec 025 del Back (T720 a T759): el registro de descargas, la llegada de la coordinación que no dicta, de la carrera y del Director, y la versión 0.21.0
+- **Último cambio**: el contrato, ADR-015 y el diseño del tablero por rol de la spec 026 (entrada del 2026-12-18 00:34). Antes: la prueba de la spec 005 que veía el enlace del R-17 fuera del documento (entrada del 2026-12-17 15:48). Antes: J-207 y J-208 cerradas por Jefferson y el comentario del humo de P3 (entrada del 2026-12-17 15:26). Antes: la 0.20.0 en Production y la espera de una prueba de la spec 005 (entrada del 2026-12-17 09:28). Antes: la revisión de opencode del código de la 025 y la descarga por SO del estado de fin (entrada del 2026-12-17 09:00)
+- **En curso**: la aprobación de la spec 026 del Back (P8, P9 y P10 por rol), con J-209 y J-210 provisionales, y la entrega 2 de la spec 025 del Back (T720 a T759): el registro de descargas, la llegada de la coordinación que no dicta, de la carrera y del Director, y la versión 0.21.0
 - **Siguiente paso**: la entrega 2 de la spec 025, con el contrato §24 al día antes que el Back (T724), el paso 4 que pasa a «Hecho» al descargar, el campo del Back para una carga SUPERA_PLANTILLA declarada y la regla de FR-284 con tres descargas o más. J-207 y J-208 quedan cerradas. D-120 de la spec 024 sigue esperando a Claudia León
 - **Bloqueos**: US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Teams
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (0.20.0 en `main` y en Production desde el 2026-12-17 09:27, b1ff244, PR #183; el cierre de la entrega 1 con `audit.md` en `docs/025-cierre-entrega1`).
@@ -36,6 +36,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-18 00:34 (Lima) · docs/026-tablero-por-rol · Contrato, ADR-015 y diseño del tablero por rol (spec 026)
+
+- Quién: Claude Code (Opus) a pedido de Jefferson («escribe la especificación del tablero»), con agentes de orchestra. api-1 (Claude Sonnet por la API) hizo la lente de necesidad y de solapamiento y tamaño. opencode-2 (DeepSeek) se cortó sin informe por el cupo gratis agotado, y copilot-1 rehízo la lente de verificabilidad. api-2 (Claude Opus por la API) hizo la crítica de arquitectura de DA-01 a DA-12. api-3 (Claude Sonnet por la API) escribió los 19 `.feature` del Back y codex-5 los revisó. codex-6, que revisaba los documentos del Front, se trabó sin proceso y sin informe, y se detuvo. copilot-2 no pudo leer fuera de la copia del Back, y copilot-3, lanzado desde la carpeta raíz, cotejó `tableros.md` con el prototipo y la spec. El líder leyó cada informe contra el código y el prototipo antes de aceptarlo, y los informes quedan en `notas_spec026/revisiones/`, fuera de los repos.
+- Qué cambió: `docs/03-api/contrato.md` suma un aviso al comienzo de la sección 17 y la sección 17.5, con el guardián `puede_ver_tablero()`, `profesores` vacía para el PROFESOR, `indicadores` y `filas[].indicador`, el tope de 4,0 MB y el vector `faltan_para_la_meta` con seis casos. `docs/specs/api-contracts.md` suma una nota de estado y amplía la fila de la ruta 28. Nace `docs/00-vision/adr/ADR-015-tablero-por-rol.md`, que reemplaza en parte a ADR-011, con su fila en el índice. `design-system/abet-ulima/pages/tableros.md` suma la sección «Cambio del 2026-12-17, el tablero por rol (spec 026)» con la disposición, la tabla «Qué ve cada cuenta», las piezas por su nombre y lo que no se hace, y `MASTER.md` un aviso.
+- Por qué: la spec 026 del Back (US-343 a US-361, AD-447) pide el contrato y el diseño en el Front antes del código, por las tres decisiones de Jefferson del 2026-12-17.
+- Lo que debe hacer, cómo se probó: `npm run build` y `npx vitest run` dan 129 archivos y 1768 pruebas en verde, con 1 pendiente. Desde el Back, `scripts/matriz_cumplimiento.py --front ../front-026-docs --comprobar` no da huecos.
+- Lo que no debe hacer, cómo se probó: no cambia código, pruebas ni el vector de `tests/tablero/vectores_redondeo.json`, que entra con T780. Las pruebas que leen documentos (`tests/spec020`, `tests/spec021/documentos.test.ts`, `tests/spec008/guia_y_privacidad.test.ts`) siguen en verde.
+- Correcciones: el ADR atribuía al juez a ciegas una lectura de la réplica que su informe no respalda, y se cambió por el pedido de Jefferson. copilot-3 halló cuatro diferencias del prototipo frente a AD-441, AD-445, AD-451 y AD-453, en las que `tableros.md` ya seguía la spec, y la sección lo dice ahora en su párrafo inicial. Los seis casos del vector se recalcularon con `alumnos_para_la_meta()` del Back y coinciden.
+- Cómo se reporta: PR `docs/026-tablero-por-rol` a `develop`, antes del PR hermano del Back con la spec.
+- Pendiente y siguiente paso: J-209 y J-210 esperan a Jefferson. El vector `faltan_para_la_meta` y el código empiezan con T780 después de la aprobación.
 
 ### 2026-12-17 15:48 (Lima) · docs/025-j207-j208 · La prueba de la spec 005 que veía el enlace del R-17 fuera del documento
 

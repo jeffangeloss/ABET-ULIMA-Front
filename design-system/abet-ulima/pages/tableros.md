@@ -1,5 +1,7 @@
 # P8, P9 y P10, el tablero de Stefanny dentro del sistema
 
+> **Cambio del 2026-12-17 (spec 026, el tablero por rol).** Jefferson decide que el profesor vea solo sus secciones, que un curso con un solo profesor se vea como curso y que solo la coordinación de la carrera vea cursos, SO y competencias, y pide que ningún gráfico diga lo mismo que otro. Las tres pantallas dejan de replicar el `.pbix` y arman las piezas de la vista de cada cuenta. La sección «Cambio del 2026-12-17, el tablero por rol (spec 026)» manda sobre las secciones 3 a 5 (ADR-015).
+
 > **Cambio del 2026-12-10 (enmienda de la spec 011, P8).** Jefferson pide «Especificar a los coordinadores tanto de los G4 y de los outcomes». El lienzo de P8 no cambia: la caja «Competencia» sigue en 193 por 101 y no cabe más. Debajo del lienzo, fuera de él, se agrega la leyenda de la sección «Cambio del 2026-12-10, la leyenda de competencias y SO». No se agrega ningún token, ningún color ni ninguna clase nueva de `estilos.ts`.
 
 > **Cambio del 2026-12-11 (enmienda de la spec 011, P9 y P10, la caja del PI).** Jefferson, con una captura de P9: «PI está muy comprimido». Es lo mismo que se corrigió en P8 el día anterior. La caja del PI de P9 (76 de alto) y la de P10 (86) pasan a 180. En P9, PROFESOR cede ese alto y sigue terminando en 798. En P10, Nivel Asignatura y Competencia bajan 94 con su alto de siempre. Detalle en «Cambio del 2026-12-11, la caja del PI de P9 y P10».
@@ -200,3 +202,57 @@ La caja del PI de P9 medía 76 de los 1080 del lienzo y la de P10, 86. Ninguna d
 En P9, PROFESOR cede ese alto: empieza en 447, 16 por debajo del PI, como en el `.pbix`, y mide 351, que todavía da 3 filas de profesores a la vista. Competencia sigue en 813. En P10 la columna de segmentadores tenía 227 libres debajo de Competencia, así que Nivel Asignatura y Competencia bajan 94 con su alto y su separación de siempre, y Competencia termina en 947. Los gráficos y la tabla no se mueven.
 
 La prueba de navegador `e2e/p9_p10_cajas_pi.spec.ts` lo comprueba a 1240, 1366 y 1920 px con 6 y con 9 PI en las dos pantallas: cada mosaico del PI cabe entero en su caja y ninguna fila queda escondida. En P9, PI, PROFESOR y Competencia no se pisan y Competencia no se mueve; en P10, PI, Nivel Asignatura y Competencia no se pisan, las dos de abajo conservan su alto y Competencia termina dentro del lienzo. Con las medidas anteriores fallan sus 12 pruebas de mosaicos y las 3 de PROFESOR.
+
+## Cambio del 2026-12-17, el tablero por rol (spec 026)
+
+Esta sección manda sobre las secciones 3, 4 y 5 (AD-449 de la spec 026 y ADR-015). Las secciones 2, 6 y 7 siguen, con los tokens `tablero-` que se usan, y lo de las cajas del 2026-12-10 y del 2026-12-11 queda como historia. Las piezas salen del prototipo aprobado el 2026-12-17 (`prototipos_tablero/por_rol/`, fuera de los repos), con el marco ULIMA y el aspecto del tablero de Stefanny. Donde la spec decide distinto del prototipo, manda la spec, como en las metas distintas (AD-445), el globo de SO y PI (AD-451) y el título que cambia con las filas filtradas (AD-441 y AD-453). Fuera del lienzo sigue rigiendo `MASTER.md`.
+
+### Disposición
+
+- **Riel de mosaicos a la izquierda.** Los segmentadores son Tile slicers apilados en un riel. En un contenedor de menos de 1180 px se reparten en columnas de 240 px, y en uno de menos de 768 px se pliegan tras un botón que resume lo elegido. La página nunca se desplaza de lado.
+- **Lienzo en grilla de 12 columnas.** Bajo el título van la línea de contexto y la leyenda del estado, una sola vez. La tarjeta de la meta ocupa 5 columnas y la primera pieza 7, con el mismo alto en su fila, y las demás piezas ocupan las 12. En un contenedor de menos de 900 px todas ocupan las 12.
+- **Sin el lienzo fijo de 16:9.** Las cajas con alto fijo del `.pbix` y sus medidas de las secciones 3 y de los cambios del 2026-12-10 y del 2026-12-11 dejan de regir, porque las piezas crecen con sus filas.
+
+### Qué ve cada cuenta
+
+| Cuenta | Pantalla y título | Piezas, en orden | Mosaicos del riel |
+| --- | --- | --- | --- |
+| Profesor | P8 «Resumen de mis secciones», o «Resumen de mi sección» con una sola | Bullet chart de la meta, con «N de M secciones llegaron a la meta.» si hay más de una. Horizontal bar chart with target line por sección, solo con más de una. Horizontal bar chart with target line por PI con sus faltantes, solo con más de un PI | AÑO, CICLO y PI |
+| Profesor | P9 «Histórico de mis secciones», o «Histórico de mi sección» | Line chart with data labels de su resultado con la meta, o una frase con un solo periodo | AÑO, CICLO y PI |
+| Coordinación del curso con varios profesores | P8 «Resumen del curso» | Bullet chart de la meta con la línea de secciones. Horizontal bar chart with target line por PI con sus faltantes, solo con más de un PI. Nested bar list «Por profesor y sección», con las secciones de cada profesor debajo y con sangría | AÑO, CICLO, PI, PROFESOR y SECCIÓN |
+| Coordinación del curso con varios profesores | P9 «Histórico por profesor» | Small multiples, un gráfico pequeño por profesor con la misma escala y la meta, en dos columnas, y el último a todo el ancho si son impares | AÑO, CICLO, PI y PROFESOR |
+| Coordinación de un curso con un solo profesor | P8 «Resumen del curso» | Como el profesor, con la línea de contexto que nombra al profesor una vez | AÑO, CICLO, PI y SECCIÓN |
+| Coordinación de un curso con un solo profesor | P9 «Histórico del curso» | Line chart with data labels del curso, con «El curso…» en el título | AÑO, CICLO y PI |
+| Coordinación de la carrera sin curso elegido | P8 «Resumen de la carrera» | Bullet chart de la meta con las líneas de cursos y de secciones. Horizontal bar chart with target line por curso. Nested bar list «SO y sus indicadores», con los PI de cada SO debajo, solo con más de un PI | CURSO, AÑO, CICLO, PI, Nivel del curso en el plan y Competencia, sin PROFESOR ni SECCIÓN |
+| Coordinación de la carrera sin curso elegido | P9 «Histórico por curso» | Small multiples, uno por curso | CURSO, AÑO, CICLO y PI |
+| Coordinación de la carrera con un curso elegido | P8 y P9 del curso | Las piezas de la coordinación del curso, con varios profesores o con uno, y «SO y sus indicadores» en lugar de las barras por PI | Los de la carrera más PROFESOR, y SECCIÓN en P8 |
+| Coordinación de la carrera | P10 «Competencias por nivel del curso en el plan» | Un solo Horizontal bar chart with target line por nivel del curso en el plan y competencia, sin tabla. Una combinación sin datos queda como fila con «Ningún curso de ese nivel midió esta competencia» | AÑO, CICLO, Nivel del curso en el plan y Competencia |
+
+El profesor y la coordinación del curso que abren P10 leen «Las competencias son de la coordinación de la carrera.». Un curso es de un solo profesor cuando las secciones del curso y del periodo que dejan los filtros tienen un solo nombre, y una sección sin profesor forma «Sin profesor asignado» y cuenta como uno más (AD-441). Con un solo PI no hay pieza por indicador ni por SO, porque la tarjeta ya es ese indicador y dice cuántos alumnos faltan.
+
+### Piezas por su nombre
+
+| Pieza | Nombre | Cómo se ve | Cómo se usa |
+| --- | --- | --- | --- |
+| Tarjeta de la meta | Bullet chart | Título que nombra la medida («Alumnos con nivel 3 o 4» con un PI, «Calificaciones con nivel 3 o 4» con varios), la cifra una vez, el denominador, una barra con la marca de la meta, el estado y la distancia en puntos | Solo lectura. Con metas distintas dice «Los resultados elegidos tienen metas distintas. Elija un curso o un periodo.» y no dibuja marca ni estado |
+| Barras por sección, por PI, por curso o por combinación | Horizontal bar chart with target line | Una fila por elemento, de más lejos a más cerca de la meta, con la barra en `tablero-serie-1` sobre una pista de `tablero-marco`, la cifra a la derecha, el estado con ícono y texto, y una línea vertical en la meta. En las filas de PI bajo la meta, «faltan N alumnos» al final | Solo lectura. Un clic no filtra las demás piezas |
+| Barras con filas hijas | Nested bar list | La fila del profesor o del SO con barra gruesa y sus secciones o PI debajo, con sangría y barra fina. Un profesor con una sola sección o un SO con un solo PI es una sola fila, como «SO 4 (PI 4.1)» | Solo lectura |
+| Histórico de una línea | Line chart with data labels | Una línea con marcadores, la cifra sobre cada punto y la meta como línea discontinua de 2 px en `tablero-tinta`. Un periodo sin resultados no aparece en el eje | Solo lectura |
+| Históricos comparados | Small multiples | Un gráfico pequeño por profesor o por curso con su nombre como título, la misma escala de {ymin} % a 100 % en todos y la meta | Solo lectura. Uno con un solo periodo trae una frase en su lugar |
+| Segmentador | Tile slicer | El de la sección 4, en el riel. El mosaico del PI lleva su descripción en un Tooltip | Las reglas de la sección 4 |
+| Descripción de SO y PI | Tooltip | Globo propio con la descripción oficial de `indicadores`, sin cifras, que aparece con el puntero y con el foco y se cierra con Escape, como pide WCAG 1.4.13. Sin descripción, la etiqueta queda sola | Nunca es el único lugar de una cifra (sección 7) |
+| Estado de cada fila | Status badge | Ícono y texto, «✓ En la meta» o «✕ Debajo de la meta», con `tablero-en-meta` y `tablero-bajo-meta`, más el contorno de la sección 6 | Solo lectura |
+| Leyenda del estado | Legend | «✓ En la meta, 80 % o más» y «✕ Debajo de la meta», una vez bajo la línea de contexto. En el histórico usa los puntos de las líneas | Solo lectura |
+
+Los títulos dicen la conclusión sin la cifra de su pieza, como «El PI 4.1 es el más bajo», y cambian con los filtros. Una cifra va en el título solo si no aparece en la pieza, como el cambio en puntos del histórico. Los textos exactos son R26-001 a R26-037 de `specs/020-textos-sin-ia/textos.md` del Back.
+
+### Lo que no se hace en el tablero por rol
+
+- Repetir una medida en dos piezas de una pantalla. Solo la meta del 80 % aparece en la tarjeta y en la marca de cada barra.
+- Las tarjetas «% Profesores Aprobados» y «Promedio Nota», el gráfico de columnas, la torta, la tabla con fila Total, la barra al 100 %, el área, las líneas de aprobados y las barras apiladas.
+- Mostrar SO o competencias fuera de la vista de la carrera, o un nombre de docente en la vista del profesor.
+- Escribir «faltan N alumnos» fuera de las filas de un PI, o sumar los faltantes de cada sección.
+- Escribir «No hay datos para lo elegido.» en cada pieza. Va una sola vez en el lienzo, y una cuenta sin resultados lee su frase sin piezas vacías.
+- Un estado que dependa solo del color, o un gráfico sin su tabla `sr-only`.
+- Animar las barras o las líneas. El cambio de un mosaico redibuja al instante.
+- La leyenda «Competencias y Student Outcomes» fuera de las pantallas de la carrera con el mosaico «Competencia» (J-209, valor provisional).
