@@ -149,8 +149,8 @@ describe("US-65 · La coordinación entra a P7 y ve cuántas secciones faltan", 
         "Cargas",
         "Ver los logros por SO de la carrera",
         "Avance del registro",
-        "Resumen del curso",
-        "Histórico por profesor",
+        "Resumen de la carrera",
+        "Histórico por curso",
         "Competencias por nivel del curso en el plan",
       ]);
       // La llegada es P7, así que P2 no se pide para dibujarla. Spec 019, 2026-12-10: la ruta 17 sale con la llegada (US-190) y la

@@ -79,6 +79,7 @@ export function ResumenCurso({ periodo, asignaturaInicial, alVerR18, memoria, vi
   return (
     <PantallaDelTablero
       titulo={rotuloDeResumenDe(vista)}
+      tituloConCurso={rotuloDeResumenDe(vista, true)}
       espera="Cargando el tablero del curso…"
       pantalla="resumen"
       vista={vista}

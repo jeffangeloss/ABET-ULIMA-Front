@@ -43,7 +43,7 @@ describe("US-346 · P10 de la carrera, una sola pieza de barras", () => {
     await abrirP10();
     await usuario.click(mosaico("Competencia", "G4"));
     // G4 es Refuerzo: 33 de 45 calificaciones (73,3 %), en 4 secciones y 3 profesores de Ambiental.
-    expect(lineaDeContexto()).toBe("Ingeniería Ambiental, todos los periodos. Cubre los 3 cursos con resultados en este periodo, con 4 secciones y 3 profesores.");
+    expect(lineaDeContexto()).toBe("Ingeniería Ambiental, todos los periodos. Cubre los 3 cursos con resultados, con 4 secciones y 3 profesores.");
     expect(tablaDeLaPieza(piezasDelLienzo()[0]).filas).toEqual([["Refuerzo, G4 Trabajo colaborativo", "73,3 %", "Debajo de la meta"]]);
     expect(textoVisible(piezasDelLienzo()[0])).toContain("Refuerzo, G4 Trabajo colaborativo está debajo de la meta");
   });

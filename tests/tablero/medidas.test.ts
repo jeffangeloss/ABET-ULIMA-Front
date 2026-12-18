@@ -16,8 +16,7 @@ import { fila } from "../respuestas_tablero";
 afterEach(() => vi.unstubAllGlobals());
 
 describe("vectores de redondeo compartidos con el Back", () => {
-  // Spec 026, AD-443. «promedio» y «porcentaje_de_secciones» siguen en el JSON porque el paso de vectores del Back los lee hasta que deje de
-  // exigirlos; aquí ya no se corren, porque sus funciones se retiraron con Promedio Nota y % Profesores Aprobados.
+  // Spec 026, AD-443. Los vectores de promedio y de porcentaje de secciones salieron con sus funciones.
   it.each(vectores.porcentaje)("porcentaje de $logrados de $calificados da $esperado", (v) => {
     const f = { ...fila(0, [0, 0, 0, 0]), logrados: v.logrados, calificados: v.calificados };
     const decimas = porcentajeDeFilas([f]);

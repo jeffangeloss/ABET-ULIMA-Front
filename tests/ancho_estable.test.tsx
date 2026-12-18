@@ -24,8 +24,8 @@ it("Mantiene el ancho de la cabecera al abrir P8 y deja la columna centrada solo
   const clasesDeMainEnAvance = screen.getByRole("main").className;
 
   const menu = screen.getByRole("navigation", { name: "Menú principal" });
-  await userEvent.click(within(menu).getByRole("button", { name: "Resumen del curso" }));
-  // Cambio del 2026-12-18 (spec 026, R26-004 y AD-453): la carrera sin curso elegido titula P8 «Resumen de la carrera»; el botón del menú no cambia.
+  await userEvent.click(within(menu).getByRole("button", { name: "Resumen de la carrera" }));
+  // Cambio del 2026-12-18 (spec 026, R26-004 y AD-453): la carrera sin curso elegido titula P8 «Resumen de la carrera»; desde la revisión del 2026-12-18 el botón del menú dice lo mismo (R26-060).
   await screen.findByRole("heading", { level: 1, name: "Resumen de la carrera" });
 
   expect(marcoDeLaCabecera()).toHaveClass("max-w-[1920px]");

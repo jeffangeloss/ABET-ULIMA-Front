@@ -24,7 +24,7 @@ export function TarjetaDeLaMeta({ idTitulo, nombre, decimas, cifra, denominador,
   const filasOcultas: string[][] = [["Con nivel 3 o 4", cifra], ["Cantidad", denominador]];
   if (meta !== null) filasOcultas.push(["Meta", meta.texto]);
   if (estado !== null) filasOcultas.push(["Estado", textoDeEstado(estado)]);
-  if (distancia !== null) filasOcultas.push(["Distancia con la meta", distancia]);
+  if (distancia !== null) filasOcultas.push(["Distancia a la meta", distancia]);
   return (
     <div data-pieza-html="tarjeta-de-la-meta" className="flex flex-col gap-1">
       <p className="text-[13px] leading-[1.4] text-tablero-tinta-suave">{denominador}</p>

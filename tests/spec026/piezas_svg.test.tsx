@@ -11,6 +11,7 @@ import { LineaConRotulos } from "../../src/componentes/tablero/piezas/LineaConRo
 import { ListaDeBarrasAnidada } from "../../src/componentes/tablero/piezas/ListaDeBarrasAnidada";
 import { TarjetaDeLaMeta } from "../../src/componentes/tablero/piezas/TarjetaDeLaMeta";
 import type {
+  FilaCompacta,
   FilaDeBarra,
   GraficoPequeno,
   MarcaDeEje,
@@ -646,18 +647,19 @@ const pequenos = (n: number): GraficoPequeno[] =>
         { periodo: "2026-1", decimas: 850, cifra: "85,0 %", estado: "en-meta" as const },
       ],
     },
-    {
-      clave: "tres",
-      nombre: "Profesor Inventado Tres",
-      puntos: [{ periodo: "2026-1", decimas: 780, cifra: "78,0 %", estado: "bajo-meta" as const }],
-      frase: "Solo tiene datos en 2026-1, con 78,0 %. Hace falta más de un periodo para ver su evolución.",
-    },
   ].slice(0, n);
 
-function multiples(graficos: readonly GraficoPequeno[]) {
+/** Los elementos con un solo periodo, que van en filas compactas debajo de la grilla y no en una caja de ella. */
+const DE_UN_PERIODO: FilaCompacta[] = [
+  { clave: "tres", texto: "Profesor Inventado Tres solo tiene datos en 2026-1, con 78,0 %.", estado: "bajo-meta" },
+  { clave: "cuatro", texto: "Profesor Inventado Cuatro solo tiene datos en 2026-1, con 82,0 %.", estado: "en-meta" },
+  { clave: "cinco", texto: "Profesor Inventado Cinco · Sin datos", estado: null },
+];
+
+function multiples(graficos: readonly GraficoPequeno[], compactas: readonly FilaCompacta[] = []) {
   return (
     <Marco titulo="Cuatro de cinco subieron">
-      {() => <GraficosPequenos nombre="Alumnos con nivel 3 o 4 por periodo" periodos={periodos} graficos={graficos} meta={META} marcasDeY={marcasDeY} />}
+      {() => <GraficosPequenos nombre="Alumnos con nivel 3 o 4 por periodo" periodos={periodos} graficos={graficos} compactas={compactas} meta={META} marcasDeY={marcasDeY} />}
     </Marco>
   );
 }
@@ -693,11 +695,13 @@ describe("Gráficos pequeños (Small multiples) · uno por elemento, con la mism
     expect(num(unico(uno, "svg line[data-marca-meta]"), "y1")).toBeCloseTo(num(unico(dos, "svg line[data-marca-meta]"), "y1"), 6);
   });
 
-  it("Con un número impar de gráficos el último ocupa todo el ancho, y con uno par ninguno", () => {
+  it("Con un número par o impar de gráficos todos tienen el mismo ancho", () => {
     simularAncho(900);
-    const impares = render(multiples(pequenos(3).map((g, i) => (i === 2 ? { ...g, frase: null, puntos: pequenos(1)[0].puntos } : g))));
+    const impares = render(multiples([...pequenos(2), { ...pequenos(1)[0], clave: "tres", nombre: "Profesor Inventado Tres" }]));
     const tarjetas = Array.from(impares.container.querySelectorAll("[data-grafico-pequeno]"));
-    expect(tarjetas.map((t) => t.className.includes("col-span-full"))).toEqual([false, false, true]);
+    // Ningún gráfico pequeño ocupa todo el ancho: el último de un número impar mide una columna, como los demás, y todas las filas miden lo mismo.
+    expect(tarjetas.map((t) => t.className.includes("col-span-full"))).toEqual([false, false, false]);
+    expect(impares.container.querySelector("[data-graficos-pequenos]")?.className).toContain("auto-rows-fr");
     cleanup();
     const pares = render(multiples(pequenos(2)));
     expect(Array.from(pares.container.querySelectorAll("[data-grafico-pequeno]")).map((t) => t.className.includes("col-span-full"))).toEqual([false, false]);
@@ -705,15 +709,76 @@ describe("Gráficos pequeños (Small multiples) · uno por elemento, con la mism
     expect(pares.container.querySelector("[data-graficos-pequenos]")?.className).toContain("@min-[900px]:grid-cols-2");
   });
 
-  it("Un elemento con un solo periodo muestra la frase que recibe y no dibuja ninguna línea", () => {
+  it("Los elementos con un solo periodo van debajo de la grilla, en filas compactas de una línea, y no en una caja de la grilla", () => {
     simularAncho(900);
-    const { container } = render(multiples(pequenos(3)));
-    const tarjeta = container.querySelectorAll("[data-grafico-pequeno]")[2] as HTMLElement;
-    expect(within(tarjeta).getByRole("heading", { name: "Profesor Inventado Tres" })).toBeInTheDocument();
-    expect(tarjeta).toHaveTextContent("Solo tiene datos en 2026-1, con 78,0 %. Hace falta más de un periodo para ver su evolución.");
-    expect(tarjeta.querySelector("svg")).toBeNull();
-    expect(tarjeta.querySelector("path, polyline, [data-punto]")).toBeNull();
-    expect(container.querySelectorAll("svg")).toHaveLength(2);
+    const { container } = render(multiples(pequenos(2), DE_UN_PERIODO));
+    const grilla = unico(container, "[data-graficos-pequenos]");
+    const filas = Array.from(container.querySelectorAll("[data-fila-compacta]"));
+    expect(filas).toHaveLength(3);
+    // El texto exacto de cada fila, en el orden recibido, y el estado con su texto solo si hay estado.
+    expect(filas.map((f) => unico(f, "[data-texto-compacto]").textContent)).toEqual(DE_UN_PERIODO.map((d) => d.texto));
+    expect(filas.map((f) => f.querySelector("[data-estado]")?.getAttribute("data-estado") ?? null)).toEqual(["bajo-meta", "en-meta", null]);
+    expect(filas.map((f) => f.querySelector("[data-estado]")?.textContent ?? null)).toEqual(["Debajo de la meta", "En la meta", null]);
+    // Van después de la grilla y fuera de ella, y la grilla conserva solo los dos gráficos.
+    for (const f of filas) {
+      expect(grilla.contains(f)).toBe(false);
+      expect(grilla.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+    expect(grilla.querySelectorAll("[data-grafico-pequeno]")).toHaveLength(2);
+    // Lo que no debe pasar: una caja de la grilla con la frase, un dibujo en las filas o la frase vieja.
+    for (const caja of Array.from(grilla.children)) expect(caja).not.toHaveTextContent(/solo tiene datos/i);
+    for (const f of filas) expect(f.querySelector("svg:not([aria-hidden])")).toBeNull();
+    expect(container).not.toHaveTextContent("Hace falta más de un periodo");
+    expect(container.querySelectorAll("svg[role=img]")).toHaveLength(2);
+  });
+
+  it("Las filas compactas marcan su estado con el punto de la leyenda de P9 y su texto, no con el Status badge cuadrado de las barras", () => {
+    simularAncho(900);
+    const { container } = render(
+      <>
+        <LeyendaDelEstado enMeta="En la meta, 80 % o más" bajoMeta="Debajo de la meta" conPuntos />
+        {multiples(pequenos(2), DE_UN_PERIODO)}
+      </>,
+    );
+    const claseDeLeyenda = (estado: string) => unico(container, `[data-leyenda-del-estado] [data-punto-de-leyenda="${estado}"]`).className;
+    const filas = Array.from(container.querySelectorAll("[data-fila-compacta]"));
+    // La fila de 78,0 % va debajo de la meta, la de 82,0 % en la meta y la sin datos no lleva marcador.
+    const marcadores = filas.map((f) => f.querySelector("[data-punto-de-estado]"));
+    expect(marcadores.map((m) => m?.getAttribute("data-punto-de-estado") ?? null)).toEqual(["bajo-meta", "en-meta", null]);
+    expect(marcadores[0]?.className).toBe(claseDeLeyenda("bajo-meta"));
+    expect(marcadores[1]?.className).toBe(claseDeLeyenda("en-meta"));
+    expect(marcadores[0]?.className).not.toBe(marcadores[1]?.className);
+    for (const m of marcadores.filter((x) => x !== null)) expect(m?.getAttribute("aria-hidden")).toBe("true");
+    // El texto del estado acompaña al punto, y la fila no usa el contorno ni el ícono del Status badge.
+    expect(filas.map((f) => f.querySelector("[data-estado]")?.textContent ?? null)).toEqual(["Debajo de la meta", "En la meta", null]);
+    for (const f of filas) {
+      expect(f.querySelector("[data-estado] svg")).toBeNull();
+      const estado = f.querySelector("[data-estado]");
+      if (estado) expect(estado.className).not.toMatch(/border|bg-tablero-(en|bajo)-meta|px-2/);
+    }
+    // Un punto por fila con estado, y ninguna fila usa la marca de las barras.
+    expect(container.querySelectorAll("[data-fila-compacta] [data-punto-de-estado]")).toHaveLength(2);
+  });
+
+  it("Cada fila compacta mide una línea de texto: sin título ni altura de gráfico", () => {
+    simularAncho(900);
+    const { container } = render(multiples(pequenos(2), DE_UN_PERIODO));
+    for (const f of Array.from(container.querySelectorAll("[data-fila-compacta]"))) {
+      expect(f.querySelector("h3")).toBeNull();
+      expect(f.className).not.toMatch(/auto-rows-fr|min-h-|h-\[?\d{3}/);
+    }
+  });
+
+  it("Sin ningún gráfico la pieza queda solo con las filas compactas, y sin filas compactas no dibuja ninguna", () => {
+    simularAncho(900);
+    const solo = render(multiples([], DE_UN_PERIODO));
+    expect(solo.container.querySelector("[data-graficos-pequenos]")).toBeNull();
+    expect(solo.container.querySelectorAll("[data-fila-compacta]")).toHaveLength(3);
+    expect(solo.container.querySelectorAll("svg[role=img]")).toHaveLength(0);
+    cleanup();
+    const sin = render(multiples(pequenos(2)));
+    expect(sin.container.querySelector("[data-fila-compacta]")).toBeNull();
+    expect(sin.container.querySelectorAll("[data-grafico-pequeno]")).toHaveLength(2);
   });
 
   it("Cada gráfico trae su tabla oculta con las mismas cifras y el estado, y su nombre en el título de la tabla", () => {

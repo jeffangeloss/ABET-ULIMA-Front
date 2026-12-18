@@ -57,8 +57,6 @@ export interface FilaDelTablero {
   nivel_esperado: number | null;
   meta_pct: number | null;
   provisional: boolean;
-  /** Enmienda del 2026-12-10. La descripción del SO de la fila, opcional como `nombre` y `so` de sus competencias. */
-  so_descripcion?: string;
   competencias: CompetenciaDeFila[];
 }
 

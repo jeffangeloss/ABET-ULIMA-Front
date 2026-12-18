@@ -5,6 +5,7 @@ import { meta as textoMeta } from "../../servicios/formato";
 import type { FilaDePieza, Pieza, PiezaDeLinea, PiezaDePequenos } from "../../servicios/piezas_del_tablero";
 import { enMeta } from "../../servicios/tablero";
 import { BarrasConMeta } from "./piezas/BarrasConMeta";
+import { EstadoConPunto } from "./piezas/EstadoDeLaMeta";
 import { GraficosPequenos } from "./piezas/GraficosPequenos";
 import { LineaConRotulos } from "./piezas/LineaConRotulos";
 import { ListaDeBarrasAnidada } from "./piezas/ListaDeBarrasAnidada";
@@ -58,11 +59,15 @@ const puntosDe = (periodos: readonly string[], valores: readonly (number | null)
   periodos.map((periodo, i) => ({ periodo, decimas: valores[i], cifra: etiquetas[i], estado: estadoDe(enMeta(valores[i], metaDecimas)) }));
 
 function Linea({ p }: { p: PiezaDeLinea }) {
+  const estado = estadoDe(p.enMeta);
   return (
     <Visual titulo={p.titulo} subtitulo={p.subtitulo} tipo="linea">
       {(id) =>
         p.frase !== null ? (
-          <p className="text-[13px] leading-[1.4]">{p.frase}</p>
+          <div className="flex flex-col items-start gap-2 text-[13px] leading-[1.4]">
+            {estado !== null && <EstadoConPunto estado={estado} />}
+            <p>{p.frase}</p>
+          </div>
         ) : (
           <LineaConRotulos idTitulo={id} nombre={p.titulo} puntos={puntosDe(p.periodos, p.valores, p.etiquetas, p.metaDecimas)} meta={metaDe(p.metaDecimas)} marcasDeY={marcasDeY(p.ymin)} />
         )
@@ -78,7 +83,8 @@ function Pequenos({ p }: { p: PiezaDePequenos }) {
         <GraficosPequenos
           nombre={p.titulo}
           periodos={p.periodos}
-          graficos={p.graficos.map((g) => ({ clave: g.nombre, nombre: g.nombre, puntos: puntosDe(p.periodos, g.valores, g.etiquetas, p.metaDecimas), frase: g.frase }))}
+          graficos={p.graficos.map((g) => ({ clave: g.nombre, nombre: g.nombre, puntos: puntosDe(p.periodos, g.valores, g.etiquetas, p.metaDecimas) }))}
+          compactas={p.compactas.map((c) => ({ clave: c.nombre, texto: c.texto, estado: estadoDe(c.enMeta) }))}
           meta={metaDe(p.metaDecimas)}
           marcasDeY={marcasDeY(p.ymin)}
         />

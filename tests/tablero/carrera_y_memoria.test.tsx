@@ -1,7 +1,7 @@
 // Spec 011, enmienda del 2026-12-09. La carrera de P8, P9 y P10 (AD-240) y lo elegido en cada pantalla (AD-242): el selector de carrera
 // no se pierde al cargar ni al fallar, un curso de P7 busca su carrera, y la carrera y los segmentadores viven en memoria en App
 // (nunca en localStorage ni sessionStorage) y se reponen al volver a la pantalla.
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { App } from "../../src/App";
@@ -11,6 +11,8 @@ import { json, simularApi, type Respuesta } from "../ayudas";
 import { avance5643, avanceAmbiental, usuarioCoordinacionCurso } from "../respuestas";
 import { usuarioDirector } from "../respuestas_r18";
 import { PROFESOR_UNO, tableroConDosCarreras, tableroConVarias, tableroQuimicaDeIndustrial } from "../respuestas_tablero";
+import { memoriaVacia } from "../../src/servicios/memoria_tablero";
+import { estadoInicial } from "../../src/servicios/segmentadores";
 import { mosaico, segmentador } from "./ayuda_pantallas";
 
 const TABLERO = "GET /api/tablero";
@@ -177,7 +179,7 @@ describe("AD-242 · La carrera y lo elegido viven en memoria en App", () => {
     await screen.findByRole("group", { name: LIENZO_P8 });
     await usuario.selectOptions(carrera(), "IND");
     await waitFor(() => expect(carrera().value).toBe("IND"));
-    await usuario.click(menu("Histórico por profesor"));
+    await usuario.click(menu("Histórico por curso"));
     await screen.findByRole("group", { name: /Tablero de Histórico por Profesor/ });
     expect(carrera().value).toBe("IND");
     await usuario.click(menu("Competencias por nivel del curso en el plan"));
@@ -195,14 +197,14 @@ describe("AD-242 · La carrera y lo elegido viven en memoria en App", () => {
     // Cambio del 2026-12-18 (spec 026, AD-449): el periodo se elige en el segmentador jerárquico «AÑO, CICLO», con casillas.
     await usuario.click(within(segmentador("AÑO, CICLO")).getByRole("checkbox", { name: "2024-2" }));
     await usuario.click(mosaico("Competencia", "G4"));
-    await usuario.click(menu("Histórico por profesor"));
+    await usuario.click(menu("Histórico por curso"));
     await screen.findByRole("group", { name: /Tablero de Histórico por Profesor/ });
     await usuario.click(mosaico("CURSO", "Química Ambiental"));
     await usuario.click(menu("Competencias por nivel del curso en el plan"));
     await screen.findByRole("group", { name: /Tablero de Resumen Competencias - Nivel/ });
     expect(within(segmentador("AÑO, CICLO")).getByRole("checkbox", { name: "2024-2" })).toHaveAttribute("aria-checked", "true");
     expect(mosaico("Competencia", "G4")).toHaveAttribute("aria-pressed", "true");
-    await usuario.click(menu("Histórico por profesor"));
+    await usuario.click(menu("Histórico por curso"));
     await screen.findByRole("group", { name: /Tablero de Histórico por Profesor/ });
     expect(mosaico("CURSO", "Química Ambiental")).toHaveAttribute("aria-pressed", "true");
     // Nada de esto va al almacenamiento del navegador.
@@ -266,5 +268,62 @@ describe("AD-242 · La carrera y lo elegido viven en memoria en App", () => {
     expect(document.querySelector('[data-segmentador="CURSO"]')).toBeNull();
     expect(document.querySelector('[data-componente="linea-de-contexto"]')).toHaveTextContent(/^Química General, /);
     expect(pedidasDelTablero(llamadas)).toEqual([TABLERO, TABLERO]);
+  });
+});
+
+describe("El título de P8 y P9 mientras cargan o fallan", () => {
+  const sinRespuesta = () => new Promise<Respuesta>(() => {});
+  const titulo = () => screen.getByRole("heading", { level: 1 }).textContent;
+  const esperando = () => simularApi({ [TABLERO]: sinRespuesta, [TABLERO_IND]: sinRespuesta });
+  /** Una memoria que repone `estado` en la pantalla con la carrera IND. */
+  const recordando = (pantalla: "resumen" | "historico", estado: ReturnType<typeof estadoInicial>) => {
+    const m = memoriaVacia();
+    m.carrera = "IND";
+    m.pantallas[pantalla] = { carrera: "IND", estado };
+    return m;
+  };
+
+  it("la coordinación de la carrera que entra sin curso ve «Resumen de la carrera» e «Histórico por curso»", () => {
+    esperando();
+    render(<ResumenCurso periodo="2026-1" vista="CARRERA" />);
+    expect(titulo()).toBe("Resumen de la carrera");
+    cleanup();
+    render(<HistoricoPorProfesor vista="CARRERA" />);
+    expect(titulo()).toBe("Histórico por curso");
+  });
+
+  it("la coordinación de la carrera que entra con un curso elegido ve «Resumen del curso» e «Histórico por profesor», y no los de la carrera", () => {
+    esperando();
+    render(<ResumenCurso periodo="2026-1" asignaturaInicial="5643" vista="CARRERA" />);
+    expect(titulo()).toBe("Resumen del curso");
+    cleanup();
+    render(<HistoricoPorProfesor asignaturaInicial="5643" vista="CARRERA" />);
+    expect(titulo()).toBe("Histórico por profesor");
+    expect(titulo()).not.toBe("Histórico por curso");
+  });
+
+  it("con un curso elegido y un error de la API, el título sigue siendo el del curso", async () => {
+    simularApi({ [TABLERO]: json(500, { detail: "Falló el servicio." }) });
+    render(<ResumenCurso periodo="2026-1" asignaturaInicial="5643" vista="CARRERA" />);
+    await screen.findByText("Falló el servicio.");
+    expect(titulo()).toBe("Resumen del curso");
+  });
+
+  it("lo que repone la memoria manda: con un curso recordado sale el del curso, y sin curso recordado sale el de la carrera aunque venga un curso de P2", () => {
+    esperando();
+    render(<ResumenCurso periodo="2026-1" vista="CARRERA" memoria={recordando("resumen", estadoInicial({ curso: ["5643"] }))} />);
+    expect(titulo()).toBe("Resumen del curso");
+    cleanup();
+    render(<HistoricoPorProfesor vista="CARRERA" memoria={recordando("historico", estadoInicial())} asignaturaInicial="5643" />);
+    expect(titulo()).toBe("Histórico por curso");
+  });
+
+  it("la coordinación de un curso y el profesor no cambian con el curso elegido", () => {
+    esperando();
+    render(<ResumenCurso periodo="2026-1" asignaturaInicial="5643" vista="CURSO" />);
+    expect(titulo()).toBe("Resumen del curso");
+    cleanup();
+    render(<HistoricoPorProfesor asignaturaInicial="5643" vista="PROFESOR" />);
+    expect(titulo()).toBe("Histórico de mis secciones");
   });
 });

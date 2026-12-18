@@ -65,14 +65,14 @@ describe("Cada pieza tiene su tabla para el lector de pantalla, con el estado y 
     const { columnas, filas } = tablaDeLaPieza(porPi);
     expect(columnas).toEqual(["PI", "Con nivel 3 o 4", "Estado", "Faltan para la meta", "Descripción"]);
     // El PI 4.2 lleva 37 de 50 y necesita 40: faltan 3. El PI 4.3, con 24 de 25, está en la meta y no falta ninguno.
-    expect(filas.find((f) => f[0] === "PI 4.2")?.[3]).toBe("faltan 3 alumnos");
+    expect(filas.find((f) => f[0] === "PI 4.2")?.[3]).toBe("faltan 3 alumnos con nivel 3 o 4");
     expect(filas.find((f) => f[0] === "PI 4.3")?.slice(2, 4)).toEqual(["En la meta", "Ninguno"]);
   });
 
   it("la tarjeta con la meta lleva la meta, el estado y la distancia como filas de su tabla", () => {
     render(<TableroDeResumen vista="PROFESOR" datos={tableroDelProfesor} />);
     const { filas } = tablaDeLaPieza(piezasDelLienzo()[0]);
-    expect(filas.map((f) => f[0])).toEqual(["Con nivel 3 o 4", "Cantidad", "Meta", "Estado", "Distancia con la meta"]);
+    expect(filas.map((f) => f[0])).toEqual(["Con nivel 3 o 4", "Cantidad", "Meta", "Estado", "Distancia a la meta"]);
     expect(filas.find((f) => f[0] === "Estado")?.[1]).toBe("Debajo de la meta");
   });
 });

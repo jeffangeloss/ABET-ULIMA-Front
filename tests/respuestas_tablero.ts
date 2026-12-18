@@ -172,12 +172,11 @@ export const DESCRIPCION_SO_4 = "Habilidad para reconocer responsabilidades éti
 const G4_CON_SO = { codigo: "G4", estadio: "REFUERZO", nombre: "Trabajo colaborativo", so: [5] };
 const G8_CON_SO = { codigo: "G8", estadio: "INICIAL", nombre: "Comportamiento ético", so: [4] };
 const G2_SIN_SO = { codigo: "G2", estadio: "LOGRADO", nombre: "Solución de problemas", so: [] as number[] };
-export const tableroAmbientalConSo: RespuestaTablero = conExtras(
+const conSoSinPi = conExtras(
   {
     ...tableroAmbiental,
     filas: tableroAmbiental.filas.map((f) => ({
       ...f,
-      so_descripcion: f.so === 5 ? DESCRIPCION_SO_5 : undefined,
       competencias: f.competencias.map((c) => (c.codigo === "G4" ? G4_CON_SO : c)),
     })),
   },
@@ -185,12 +184,19 @@ export const tableroAmbientalConSo: RespuestaTablero = conExtras(
     {
       seccion: seccion("2026-2", "6511", "Sistemas Ambientales", "402", ["Profesor Inventado Seiscientos Dos"]),
       filas: [
-        { ...fila(0, [1, 2, 3, 4], { carrera: "AMB", so: 4, pi: "4.1", competencias: [G8_CON_SO] }), so_descripcion: DESCRIPCION_SO_4 },
-        { ...fila(0, [0, 2, 3, 4], { carrera: "AMB", so: 4, pi: "4.2", competencias: [G2_SIN_SO] }), so_descripcion: DESCRIPCION_SO_4 },
+        fila(0, [1, 2, 3, 4], { carrera: "AMB", so: 4, pi: "4.1", competencias: [G8_CON_SO] }),
+        fila(0, [0, 2, 3, 4], { carrera: "AMB", so: 4, pi: "4.2", competencias: [G2_SIN_SO] }),
       ],
     },
   ].map((e) => ({ ...e, filas: e.filas.map(({ seccion: _s, ...f }) => f) })),
 );
+/** Spec 026, 17.5. La descripción del SO viaja solo en `indicadores[]`: la del SO 5 y la del SO 4, y ninguna para el SO 3. Los PI no traen descripción. */
+const DESCRIPCIONES_DE_SO: Record<number, string> = { 5: DESCRIPCION_SO_5, 4: DESCRIPCION_SO_4 };
+const ambientalConIndicadores = conIndicadores(conSoSinPi, [...new Set(conSoSinPi.filas.map((f) => f.pi))]);
+export const tableroAmbientalConSo: RespuestaTablero = {
+  ...ambientalConIndicadores,
+  indicadores: (ambientalConIndicadores.indicadores ?? []).map((i) => ({ ...i, so_descripcion: DESCRIPCIONES_DE_SO[i.so] ?? null })),
+};
 
 /** US-187. La respuesta de una coordinación sin ninguna fila. */
 export const tableroVacio: RespuestaTablero = { carrera: { codigo: null, nombre: null }, carreras: IND, secciones: [], filas: [] };

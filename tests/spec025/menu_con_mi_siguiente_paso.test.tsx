@@ -19,8 +19,8 @@ const DE_HOY_CARRERA = [
   "Cargas",
   "Ver los logros por SO de la carrera",
   "Avance del registro",
-  "Resumen del curso",
-  "Histórico por profesor",
+  "Resumen de la carrera",
+  "Histórico por curso",
   "Competencias por nivel del curso en el plan",
 ];
 const directorDoble: Usuario = {

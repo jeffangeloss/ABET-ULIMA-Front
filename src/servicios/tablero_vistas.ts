@@ -25,16 +25,11 @@ export interface EntradaDeLeyenda {
 export function leyendaDeCompetencias(registros: readonly Registro[], ofrecidas: readonly string[], indicadores: readonly IndicadorDelTablero[] = []): EntradaDeLeyenda[] | null {
   const competencias = registros.flatMap((r) => r.fila.competencias.map((c) => ({ carrera: r.fila.carrera, c })));
   if (!competencias.some(({ c }) => c.nombre !== undefined || c.so !== undefined)) return null;
-  // La descripción del SO sale de `indicadores` (spec 026, 17.5) y, a falta de la lista, de la que traía cada fila antes.
+  // La descripción del SO sale solo de `indicadores` (spec 026, 17.5), porque `filas[].so_descripcion` se retiró.
   const descripciones = new Map<string, string>();
   for (const i of indicadores) {
     const d = i.so_descripcion?.trim();
     const clave = `${i.carrera}|${i.so}`;
-    if (d && !descripciones.has(clave)) descripciones.set(clave, d);
-  }
-  for (const r of registros) {
-    const d = r.fila.so_descripcion?.trim();
-    const clave = `${r.fila.carrera}|${r.fila.so}`;
     if (d && !descripciones.has(clave)) descripciones.set(clave, d);
   }
   const carreras = [...new Set(registros.map((r) => r.fila.carrera))].sort((a, b) => a.localeCompare(b, "es"));

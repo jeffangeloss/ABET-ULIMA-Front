@@ -8,7 +8,9 @@ import {
   FRASE_COMPETENCIAS_DE_LA_CARRERA,
   ROTULO_COMPETENCIAS_EN_EL_PLAN,
   ROTULO_HISTORICO,
+  ROTULO_HISTORICO_DE_LA_CARRERA,
   ROTULO_RESUMEN,
+  ROTULO_RESUMEN_DE_LA_CARRERA,
   type VistaDelTablero,
 } from "./rotulos";
 import { registrosDe, visibles, type Estado, type Registro, type Segmentador } from "./segmentadores";
@@ -51,13 +53,15 @@ const METAS_DISTINTAS = "Los resultados elegidos tienen metas distintas. Elija u
 const SIN_COMPETENCIAS = "Esta carrera todavía no tiene competencias asociadas a sus cursos.";
 /** R26-035. */
 const NIVEL_SIN_DATOS = "Ningún curso de ese nivel midió esta competencia";
-/** R26-016. */
-const UN_SOLO_PERIODO = "Hace falta más de un periodo para dibujar la evolución. Elija otro periodo o quite el filtro de año y ciclo.";
+/** R26-016, en sus dos formas. El consejo de quitar el filtro solo se escribe si el filtro de año y ciclo está activo y quitarlo deja más de un periodo. */
+const UN_SOLO_PERIODO = "Solo hay resultados de un periodo. Hacen falta dos para ver la evolución.";
+const UN_SOLO_PERIODO_CON_FILTRO = "Solo hay resultados de un periodo con el filtro de año y ciclo. Quítelo para ver la evolución.";
 /** La cifra de una fila sin calificaciones, del prototipo. */
 const SIN_DATOS = "Sin datos";
 /** El nivel se define una sola vez por pantalla, en el título de la tarjeta o en el subtítulo de la primera pieza (US-358). */
 const NIVELES = "con nivel 3 (Satisfactorio) o 4 (Sobresaliente)";
-const BASE_DE_BARRAS = "De más lejos a más cerca de la meta";
+/** AD-444. Las filas van del porcentaje más bajo al más alto, y el subtítulo lo dice así. */
+const BASE_DE_BARRAS = "De menor a mayor porcentaje";
 
 const ORDEN = new Intl.Collator("es", { numeric: true });
 
@@ -139,14 +143,25 @@ export interface PiezaDeLinea {
   ymin: number;
   /** R26-016. Con un solo periodo reemplaza al gráfico. */
   frase: string | null;
+  /** Con un solo periodo, si su valor llega a la meta, para marcarlo con el punto de la leyenda. Nulo con dos o más, sin datos o sin meta común. */
+  enMeta: boolean | null;
 }
 
+/** Un elemento con más de un periodo: un gráfico de la grilla. */
 export interface GraficoPequeno {
   nombre: string;
   valores: (number | null)[];
   etiquetas: string[];
-  /** R26-018. Con un solo periodo reemplaza a la línea. */
-  frase: string | null;
+}
+
+/**
+ * R26-018, de la revisión del 2026-12-18. Un elemento con un solo periodo o sin datos no ocupa una caja de la grilla: va en una fila compacta
+ * de una línea debajo de ella. `texto` es «{nombre} solo tiene datos en {p}, con {x}.» o «{nombre} · Sin datos», y `enMeta` es nulo sin cifra.
+ */
+export interface FilaCompactaDelModelo {
+  nombre: string;
+  texto: string;
+  enMeta: boolean | null;
 }
 
 export interface PiezaDePequenos {
@@ -158,8 +173,7 @@ export interface PiezaDePequenos {
   metaDecimas: number | null;
   ymin: number;
   graficos: GraficoPequeno[];
-  /** Con un número impar de gráficos, el último ocupa todo el ancho. */
-  ultimoCompleto: boolean;
+  compactas: FilaCompactaDelModelo[];
 }
 
 export type Pieza = PiezaMeta | PiezaDeBarras | PiezaAnidada | PiezaDeLinea | PiezaDePequenos;
@@ -250,8 +264,8 @@ function datosDeMeta(filas: readonly FilaDelTablero[]): DatosDeMeta {
 // --- Descripciones de SO y PI ---
 
 /**
- * La descripción de SO y de PI que comparten las filas, de `indicadores` por la posición de la fila o por carrera, SO y PI, y a falta de la
- * lista, la del SO que traía cada fila antes de la spec 026. Si las filas traen dos descripciones distintas, no se escribe ninguna.
+ * La descripción de SO y de PI que comparten las filas, de `indicadores` por la posición de la fila o por carrera, SO y PI. Si las filas traen
+ * dos descripciones distintas, no se escribe ninguna.
  */
 function descripcionesDe(respuesta: RespuestaTablero, filas: readonly FilaDelTablero[]): { so: string | null; pi: string | null } {
   const sos = new Set<string>();
@@ -260,7 +274,7 @@ function descripcionesDe(respuesta: RespuestaTablero, filas: readonly FilaDelTab
   for (const f of filas) {
     const porPosicion = f.indicador === undefined ? undefined : lista[f.indicador];
     const ind = porPosicion && porPosicion.so === f.so && porPosicion.pi === f.pi ? porPosicion : lista.find((i) => i.carrera === f.carrera && i.so === f.so && i.pi === f.pi);
-    const so = (ind?.so_descripcion ?? f.so_descripcion ?? "").trim();
+    const so = (ind?.so_descripcion ?? "").trim();
     const pi = (ind?.pi_descripcion ?? "").trim();
     if (so) sos.add(so);
     if (pi) pis.add(pi);
@@ -288,8 +302,11 @@ export function descripcionesDePi(respuesta: RespuestaTablero): Map<string, stri
 
 interface OpcionesDeFila {
   nivel?: 0 | 1;
-  /** Solo la pieza por PI dice cuántos alumnos faltan (FR-317). */
-  faltan?: boolean;
+  /**
+   * Solo la pieza por PI dice cuántos faltan (FR-317). Con las filas de un curso son alumnos, y con las de varios cursos son calificaciones, porque un
+   * mismo alumno cuenta una vez por curso.
+   */
+  faltan?: "alumnos" | "calificaciones";
   descripcion?: string[];
   nota?: string;
 }
@@ -298,11 +315,14 @@ function filaDePieza(clave: string, etiqueta: string, filas: readonly FilaDelTab
   const decimas = porcentajeDeFilas(filas);
   const llega = enMeta(decimas, meta);
   let faltan: string | null = null;
-  if (o.faltan && llega === false) {
+  if (o.faltan !== undefined && llega === false) {
     const logrados = filas.reduce((s, f) => s + (f.logrados ?? 0), 0);
     const calificados = filas.reduce((s, f) => s + f.calificados, 0);
     const n = faltanParaLaMeta(logrados, calificados, meta);
-    if (n !== null && n > 0) faltan = n === 1 ? "falta 1 alumno" : `faltan ${n} alumnos`;
+    if (n !== null && n > 0) {
+      const unidad = o.faltan === "alumnos" ? ["alumno", "alumnos"] : ["calificación", "calificaciones"];
+      faltan = n === 1 ? `falta 1 ${unidad[0]} con nivel 3 o 4` : `faltan ${n} ${unidad[1]} con nivel 3 o 4`;
+    }
   }
   const nota = decimas === null ? (o.nota ?? null) : null;
   return {
@@ -337,6 +357,15 @@ interface Elemento {
 }
 
 const alMenos = (e: Elemento[]): Elemento[] => e.filter((x) => x.decimas !== null);
+
+/**
+ * Cuántos elementos con datos hay y si el título dice «todos llegaron». Con un solo elemento el título nombra su estado y no lo dice. De aquí salen
+ * el título de la pieza y la regla que calla la línea de cuenta de la tarjeta, para que las dos lean el mismo dato.
+ */
+function cuentaDeElementos(items: Elemento[]): { total: number; todos: boolean } {
+  const con = alMenos(items);
+  return { total: con.length, todos: con.length > 1 && con.every((x) => x.enMeta === true) };
+}
 const losMasBajos = (con: Elemento[]): Elemento[] => {
   const min = Math.min(...con.map((x) => x.decimas as number));
   return con.filter((x) => x.decimas === min);
@@ -351,10 +380,12 @@ function tituloDeIndicadores(items: Elemento[], rotulo: "PI" | "SO"): string {
     return `El ${rotulo} ${nombre} ${e === null ? "es el único con datos" : e ? "está en la meta" : "está debajo de la meta"}`;
   }
   const bajos = losMasBajos(con);
-  if (bajos.length === con.length) return `Los ${con.length} ${rotulo} empatan`;
+  // Con alguna fila sin datos, «todos» y «empatan» hablan de las que tienen datos y lo dicen, porque la pieza dibuja más filas que las contadas.
+  const conDatos = con.length < items.length ? " con datos" : "";
+  if (bajos.length === con.length) return `Los ${con.length} ${rotulo}${conDatos} empatan`;
   const nombres = unir(bajos.map((x) => x.nombre));
   if (con.every((x) => x.enMeta === true)) {
-    return `Todos los ${rotulo} están en la meta y ${bajos.length === 1 ? `el más bajo es el ${rotulo} ${nombres}` : `los más bajos son los ${rotulo} ${nombres}`}`;
+    return `Todos los ${rotulo}${conDatos} llegaron a la meta y ${bajos.length === 1 ? `el más bajo es el ${rotulo} ${nombres}` : `los más bajos son los ${rotulo} ${nombres}`}`;
   }
   return bajos.length === 1 ? `El ${rotulo} ${nombres} es el más bajo` : `Los ${rotulo} ${nombres} son los más bajos`;
 }
@@ -367,9 +398,10 @@ function tituloDeSecciones(items: Elemento[]): string {
     const { nombre, enMeta: e } = con[0];
     return `La sección ${nombre} ${e === null ? "es la única con datos" : e ? "está en la meta" : "está debajo de la meta"}`;
   }
-  if (con.every((x) => x.enMeta === true)) return `Las ${con.length} secciones llegaron a la meta`;
+  const conDatos = con.length < items.length ? " con datos" : "";
+  if (cuentaDeElementos(items).todos) return `Las ${con.length} secciones${conDatos} llegaron a la meta`;
   const bajas = losMasBajos(con);
-  if (bajas.length === con.length) return `Las ${con.length} secciones empatan`;
+  if (bajas.length === con.length) return `Las ${con.length} secciones${conDatos} empatan`;
   const nombres = unir(bajas.map((x) => x.nombre));
   return bajas.length === 1 ? `La sección ${nombres} es la más lejana de la meta` : `Las secciones ${nombres} son las más lejanas de la meta`;
 }
@@ -380,31 +412,36 @@ interface TipoDeEntidad {
   fem: boolean;
   /** Sin el sustantivo en el singular: «Profesor Inventado Uno es el más lejano de la meta». */
   corto?: boolean;
+  /** El sustantivo del singular en «{a} es la {breve} más lejana de la meta», si es más corto que `sing`. */
+  breve?: string;
 }
 
 const CURSOS: TipoDeEntidad = { sing: "curso", pl: "cursos", fem: false };
 const PROFESORES_Y_SECCIONES: TipoDeEntidad = { sing: "profesor", pl: "profesores", fem: false, corto: true };
 const COMBINACIONES: TipoDeEntidad = {
   sing: "combinación de nivel del curso en el plan y competencia",
-  pl: "combinaciones de nivel del curso en el plan y competencia",
+  pl: "combinaciones",
   fem: true,
+  breve: "combinación",
 };
 
 /** El título de la pieza por curso, por profesor y sección, o por nivel y competencia, del prototipo. */
 function tituloDeEntidades(items: Elemento[], t: TipoDeEntidad): string {
   const con = alMenos(items);
-  if (con.length === 0) return `Ningún ${t.sing} tiene datos con estos filtros`;
+  if (con.length === 0) return `${t.fem ? "Ninguna" : "Ningún"} ${t.sing} tiene datos con estos filtros`;
   if (con.length === 1) {
     const { nombre, enMeta: e } = con[0];
     return `${nombre} ${e === null ? `es ${t.fem ? "la única" : "el único"} con datos` : e ? "está en la meta" : "está debajo de la meta"}`;
   }
-  if (con.every((x) => x.enMeta === true)) return `${t.fem ? "Las" : "Los"} ${con.length} ${t.pl} están en la meta`;
+  // Con alguna fila sin datos, «todos» y «empatan» hablan de las que tienen datos y lo dicen, porque la pieza dibuja más filas que las contadas.
+  const sujeto = `${t.fem ? "Las" : "Los"} ${con.length} ${t.pl}${con.length < items.length ? " con datos" : ""}`;
+  if (cuentaDeElementos(items).todos) return `${sujeto} llegaron a la meta`;
   const bajos = losMasBajos(con);
-  if (bajos.length === con.length) return `${t.fem ? "Las" : "Los"} ${con.length} ${t.pl} empatan`;
+  if (bajos.length === con.length) return `${sujeto} empatan`;
   let nombres = unir(bajos.map((x) => x.nombre));
   // «Profesor Inventado Cinco, sección 305, es el más lejano de la meta»: la coma cierra el inciso de la sección.
   if (t.corto && /, sección [^ ,]+(?:, \d{4}-\d)?$/.test(nombres)) nombres += ",";
-  if (bajos.length === 1) return `${nombres} es ${t.fem ? "la " : "el "}${t.corto ? "" : `${t.sing} `}${t.fem ? "más lejana" : "más lejano"} de la meta`;
+  if (bajos.length === 1) return `${nombres} es ${t.fem ? "la " : "el "}${t.corto ? "" : `${t.breve ?? t.sing} `}${t.fem ? "más lejana" : "más lejano"} de la meta`;
   return `${nombres} son ${t.fem ? "las " : "los "}${t.pl} ${t.fem ? "más lejanas" : "más lejanos"} de la meta`;
 }
 
@@ -412,15 +449,29 @@ const elementoDe = (f: FilaDePieza, nombre: string = f.etiqueta): Elemento => ({
 
 // --- Cuentas (R26-010 y R26-011) ---
 
+/** Una línea de cuenta de la tarjeta con su dato: cuántas unidades cuenta y si todas llegaron. */
+interface CuentaDeLinea {
+  texto: string;
+  total: number;
+  /** Cuántas de las `total` unidades llegan a la meta. */
+  cumplen: number;
+  todos: boolean;
+}
+
+function cuentaDeLinea(total: number, cumplen: number, unidad: { pl: string; fem: boolean }): CuentaDeLinea | null {
+  if (total <= 1) return null;
+  const todos = cumplen === total;
+  if (cumplen === 0) return { total, cumplen, todos, texto: `${unidad.fem ? "Ninguna" : "Ninguno"} de ${unidad.fem ? "las" : "los"} ${total} ${unidad.pl} llegó a la meta.` };
+  if (todos) return { total, cumplen, todos, texto: `${unidad.fem ? "Las" : "Los"} ${total} ${unidad.pl} llegaron a la meta.` };
+  return { total, cumplen, todos, texto: `${cumplen} de ${total} ${unidad.pl} ${cumplen === 1 ? "llegó" : "llegaron"} a la meta.` };
+}
+
 /**
  * «3 de 8 secciones llegaron a la meta.» y sus formas, con «llegó» cuando llega una sola. Nula con uno o ningún elemento, porque no hay cuenta que
  * decir.
  */
 export function lineaDeCuenta(total: number, cumplen: number, unidad: { pl: string; fem: boolean }): string | null {
-  if (total <= 1) return null;
-  if (cumplen === 0) return `${unidad.fem ? "Ninguna" : "Ninguno"} de ${unidad.fem ? "las" : "los"} ${total} ${unidad.pl} llegó a la meta.`;
-  if (cumplen === total) return `${unidad.fem ? "Las" : "Los"} ${total} ${unidad.pl} llegaron a la meta.`;
-  return `${cumplen} de ${total} ${unidad.pl} ${cumplen === 1 ? "llegó" : "llegaron"} a la meta.`;
+  return cuentaDeLinea(total, cumplen, unidad)?.texto ?? null;
 }
 
 /** Cuántos grupos de filas tienen veredicto y cuántos llegan a su meta. Los que no tienen porcentaje o meta no cuentan. */
@@ -439,23 +490,46 @@ function contar(grupos: Iterable<readonly FilaDelTablero[]>): { total: number; c
 const SECCIONES = { pl: "secciones", fem: true };
 const CURSOS_UNIDAD = { pl: "cursos", fem: false };
 
-function lineasDeCuenta(enVista: readonly Registro[], conCursos: boolean, d: DatosDeMeta): string[] {
+function cuentasDeLaTarjeta(enVista: readonly Registro[], conCursos: boolean, d: DatosDeMeta): CuentaDeLinea[] {
   if (d.distintas) return [];
-  const lineas: (string | null)[] = [];
+  const cuentas: (CuentaDeLinea | null)[] = [];
   if (conCursos) {
     const c = contar([...agrupar(enVista, (r) => r.seccion.asignatura).values()].map(filasDe));
-    lineas.push(lineaDeCuenta(c.total, c.cumplen, CURSOS_UNIDAD));
+    cuentas.push(cuentaDeLinea(c.total, c.cumplen, CURSOS_UNIDAD));
   }
   const s = contar([...agrupar(enVista, (r) => r.fila.seccion).values()].map(filasDe));
-  lineas.push(lineaDeCuenta(s.total, s.cumplen, SECCIONES));
-  return lineas.filter((l): l is string => l !== null);
+  cuentas.push(cuentaDeLinea(s.total, s.cumplen, SECCIONES));
+  return cuentas.filter((c): c is CuentaDeLinea => c !== null);
 }
 
 // --- La tarjeta de la meta ---
 
-function piezaMeta(enVista: readonly Registro[], d: DatosDeMeta, lineas: string[]): PiezaMeta {
+/**
+ * Qué se repite entre las filas de la vista. Con un PI y un curso (asignatura) cada alumno cuenta una sola vez, y las cifras son de alumnos. Con
+ * varios PI o varios cursos un mismo alumno cuenta una vez por cada uno, y las cifras son de calificaciones.
+ */
+function repeticion(enVista: readonly Registro[]): { unPI: boolean; unCurso: boolean; deAlumnos: boolean } {
+  // Una fila sin calificados no aporta a la cifra, así que no cuenta como otro curso ni como otro PI. Sin ninguna con datos se miran todas.
+  const conDatos = enVista.filter((r) => r.fila.calificados > 0);
+  const aporta = conDatos.length > 0 ? conDatos : enVista;
+  const unPI = new Set(aporta.map((r) => r.fila.pi)).size === 1;
+  const unCurso = new Set(aporta.map((r) => r.seccion.asignatura)).size === 1;
+  return { unPI, unCurso, deAlumnos: unPI && unCurso };
+}
+
+/** «Alumnos» o «Calificaciones» con el nivel, para el título de la tarjeta y el subtítulo de las piezas con la misma unidad. */
+const unidadDeLaVista = (enVista: readonly Registro[]): string => `${repeticion(enVista).deAlumnos ? "Alumnos" : "Calificaciones"} ${NIVELES}`;
+
+/** Lo que dice el denominador de la tarjeta cuando cuenta calificaciones: qué se repite. */
+function cuentaDeCalificaciones(unPI: boolean, unCurso: boolean): string {
+  if (!unPI && unCurso) return "cada alumno cuenta una vez por indicador";
+  if (unPI && !unCurso) return "cada alumno cuenta una vez por curso";
+  return "cada alumno cuenta una vez por curso e indicador";
+}
+
+function piezaMeta(enVista: readonly Registro[], d: DatosDeMeta): PiezaMeta {
   const filas = filasDe(enVista);
-  const unPI = new Set(filas.map((f) => f.pi)).size === 1;
+  const { unPI, unCurso, deAlumnos } = repeticion(enVista);
   const decimas = porcentajeDeFilas(filas);
   const logrados = filas.reduce((s, f) => s + (f.logrados ?? 0), 0);
   const calificados = filas.reduce((s, f) => s + f.calificados, 0);
@@ -466,20 +540,20 @@ function piezaMeta(enVista: readonly Registro[], d: DatosDeMeta, lineas: string[
     else if (decimas === d.meta) distancia = "Llega justo a la meta.";
     else {
       const n = faltanParaLaMeta(logrados, calificados, d.meta);
-      const mas = unPI && n !== null && n > 0 ? `, ${cant(n, "alumno más", "alumnos más")} con nivel 3 o 4` : "";
+      const mas = deAlumnos && n !== null && n > 0 ? `, ${cant(n, "alumno más", "alumnos más")} con nivel 3 o 4` : "";
       distancia = `Faltan ${coma(d.meta - decimas)} puntos para la meta${mas}.`;
     }
   }
   let denominador: string | null = null;
   if (decimas !== null) {
-    denominador = unPI
+    denominador = deAlumnos
       ? `${logrados} de ${cant(calificados, "alumno", "alumnos")}`
-      : `${logrados} de ${cant(calificados, "calificación", "calificaciones")}, cada alumno cuenta una vez por indicador`;
+      : `${logrados} de ${cant(calificados, "calificación", "calificaciones")}, ${cuentaDeCalificaciones(unPI, unCurso)}`;
   }
   return {
     tipo: "meta",
     id: "meta",
-    titulo: `${unPI ? "Alumnos" : "Calificaciones"} ${NIVELES}`,
+    titulo: unidadDeLaVista(enVista),
     decimas,
     cifra: decimas === null ? SIN_DATOS : textoPorcentajeDecimas(decimas),
     denominador,
@@ -487,7 +561,8 @@ function piezaMeta(enVista: readonly Registro[], d: DatosDeMeta, lineas: string[
     enMeta: llega,
     estado: estadoTexto(llega),
     distancia,
-    lineas: d.distintas ? [] : lineas,
+    // Las líneas de cuenta las escribe `conLasCuentas`, que sabe qué dicen las demás piezas de la pantalla.
+    lineas: [],
     metasDistintas: d.distintas ? METAS_DISTINTAS : null,
   };
 }
@@ -522,7 +597,7 @@ function piezaPorPi(enVista: readonly Registro[], respuesta: RespuestaTablero, d
   const filas = [...agrupar(enVista, (r) => r.fila.pi)]
     .map(([pi, rs]) => {
       const desc = descripcionesDe(respuesta, filasDe(rs)).pi;
-      return filaDePieza(pi, `PI ${pi}`, filasDe(rs), d.meta, { faltan: true, descripcion: desc ? [`PI ${pi}. ${desc}`] : [] });
+      return filaDePieza(pi, `PI ${pi}`, filasDe(rs), d.meta, { faltan: repeticion(rs).unCurso ? "alumnos" : "calificaciones", descripcion: desc ? [`PI ${pi}. ${desc}`] : [] });
     })
     .sort(porLejania);
   return {
@@ -530,11 +605,8 @@ function piezaPorPi(enVista: readonly Registro[], respuesta: RespuestaTablero, d
     id: "por-pi",
     nombre: null,
     titulo: tituloDeIndicadores(filas.map((f) => elementoDe(f, f.clave)), "PI"),
-    // R26-013. Con metas distintas no hay meta que nombrar y queda la base de R26-012.
-    subtitulo:
-      d.meta === null
-        ? BASE_DE_BARRAS
-        : `${BASE_DE_BARRAS}. Donde no llega, dice cuántos alumnos más debían tener nivel 3 o 4 para alcanzar el ${textoMeta(d.meta / 10)}.`,
+    // R26-013, de la revisión del 2026-12-18. El «con nivel 3 o 4» va en cada fila que dice cuántos faltan, y el subtítulo ya no lo explica.
+    subtitulo: BASE_DE_BARRAS,
     metaDecimas: d.meta,
     filas,
   };
@@ -659,7 +731,7 @@ function piezaDeCompetencias(enVista: readonly Registro[], estado: Estado, d: Da
     id: "competencias",
     nombre: null,
     titulo: tituloDeEntidades(filas.map((f) => elementoDe(f)), COMBINACIONES),
-    subtitulo: `${new Set(filasDe(enVista).map((f) => f.pi)).size === 1 ? "Alumnos" : "Calificaciones"} ${NIVELES}. Inicial, Refuerzo y Logrado son el nivel del curso en el plan de estudios, no el del alumno.`,
+    subtitulo: `${unidadDeLaVista(enVista)}. Inicial, Refuerzo y Logrado son el nivel del curso en el plan de estudios, no el del alumno.`,
     metaDecimas: d.meta,
     filas,
   };
@@ -696,11 +768,10 @@ function extremos(valores: readonly (number | null)[]): { a: number; b: number; 
   return { a, b, n };
 }
 
-const subtituloDeLinea = (unPI: boolean, ymin: number): string =>
-  `${unPI ? "Alumnos" : "Calificaciones"} ${NIVELES} por periodo${ymin > 0 ? `, escala de ${ymin} % a 100 %` : ""}`;
+const subtituloDeLinea = (unidad: string, ymin: number): string => `${unidad} por periodo${ymin > 0 ? `, escala de ${ymin} % a 100 %` : ""}`;
 
 /** US-347. Una sola línea con su cifra en cada punto y la meta, o una frase con un solo periodo. */
-function piezaDeLinea(enVista: readonly Registro[], sujeto: "Su resultado" | "El curso", d: DatosDeMeta): PiezaDeLinea {
+function piezaDeLinea(enVista: readonly Registro[], sujeto: "Su resultado" | "El curso", d: DatosDeMeta, quitarElFiltroDaMasPeriodos: boolean): PiezaDeLinea {
   const periodos = periodosDe(enVista);
   const valores = valoresPorPeriodo(enVista, periodos);
   const { a, b, n } = extremos(valores);
@@ -716,13 +787,14 @@ function piezaDeLinea(enVista: readonly Registro[], sujeto: "Su resultado" | "El
     tipo: "linea",
     id: "linea",
     titulo,
-    subtitulo: subtituloDeLinea(new Set(filasDe(enVista).map((f) => f.pi)).size === 1, n >= 2 ? ymin : 0),
+    subtitulo: subtituloDeLinea(unidadDeLaVista(enVista), n >= 2 ? ymin : 0),
     periodos,
     valores,
     etiquetas: etiquetasDe(valores),
     metaDecimas: d.meta,
     ymin,
-    frase: n < 2 ? UN_SOLO_PERIODO : null,
+    frase: n < 2 ? (quitarElFiltroDaMasPeriodos ? UN_SOLO_PERIODO_CON_FILTRO : UN_SOLO_PERIODO) : null,
+    enMeta: n === 1 ? enMeta(valores[a] as number, d.meta) : null,
   };
 }
 
@@ -730,32 +802,52 @@ function piezaDeLinea(enVista: readonly Registro[], sujeto: "Su resultado" | "El
 function piezaDePequenos(enVista: readonly Registro[], entidades: { nombre: string; registros: Registro[] }[], t: { sing: string; pl: string }, d: DatosDeMeta): PiezaDePequenos {
   const periodos = periodosDe(enVista);
   const series = entidades.map((e) => valoresPorPeriodo(e.registros, periodos));
-  const ymin = pisoDeLaEscala(series.flat());
   let conVarios = 0;
   let subieron = 0;
-  const graficos = entidades.map((e, i): GraficoPequeno => {
+  // El cambio del único elemento con más de un periodo, para decir si subió, bajó o se mantuvo.
+  let cambioDelUnico = 0;
+  const graficos: GraficoPequeno[] = [];
+  const compactas: FilaCompactaDelModelo[] = [];
+  entidades.forEach((e, i) => {
     const { a, b, n } = extremos(series[i]);
     if (n >= 2) {
       conVarios += 1;
-      if ((series[i][b] as number) > (series[i][a] as number)) subieron += 1;
-    }
-    const frase = n >= 2 ? null : n === 1 ? `Solo tiene datos en ${periodos[a]}, con ${textoPorcentajeDecimas(series[i][a] as number)}. Hace falta más de un periodo para ver su evolución.` : SIN_DATOS;
-    return { nombre: e.nombre, valores: series[i], etiquetas: etiquetasDe(series[i]), frase };
+      cambioDelUnico = (series[i][b] as number) - (series[i][a] as number);
+      if (cambioDelUnico > 0) subieron += 1;
+      graficos.push({ nombre: e.nombre, valores: series[i], etiquetas: etiquetasDe(series[i]) });
+    } else if (n === 1) {
+      const decimas = series[i][a] as number;
+      compactas.push({ nombre: e.nombre, texto: `${e.nombre} solo tiene datos en ${periodos[a]}, con ${textoPorcentajeDecimas(decimas)}.`, enMeta: enMeta(decimas, d.meta) });
+    } else compactas.push({ nombre: e.nombre, texto: `${e.nombre} · ${SIN_DATOS}`, enMeta: null });
   });
+  // La escala es la de los gráficos que se dibujan: una fila compacta no tiene eje y no la baja.
+  const ymin = graficos.length > 0 ? pisoDeLaEscala(series.filter((v) => extremos(v).n >= 2).flat()) : 0;
+  // Con la escala desde cero no hay rango que decir (como en la línea de P9): con dos gráficos o más queda «todos con la misma escala» y con uno, nada.
+  const escala =
+    graficos.length >= 2
+      ? `, todos con la misma escala${ymin > 0 ? ` de ${ymin} % a 100 %` : ""}`
+      : graficos.length === 1 && ymin > 0
+        ? `, con la escala de ${ymin} % a 100 %`
+        : "";
+  // Cada gráfico es de un solo curso o de un solo profesor, así que la unidad se decide por gráfico y no por toda la vista.
+  const conDatos = entidades.filter((e) => e.registros.some((r) => r.fila.calificados > 0));
+  const deAlumnos = (conDatos.length > 0 ? conDatos : entidades).every((e) => repeticion(e.registros).deAlumnos);
   const titulo =
     conVarios === 0
       ? `Ningún ${t.sing} tiene más de un periodo con estos filtros`
-      : `${subieron} de ${conVarios} ${conVarios === 1 ? t.sing : t.pl} con más de un periodo ${conVarios === 1 ? "subió" : "subieron"} entre su primer y su último periodo`;
+      : conVarios === 1
+        ? `El único ${t.sing} con más de un periodo ${cambioDelUnico > 0 ? "subió" : cambioDelUnico < 0 ? "bajó" : "se mantuvo"} entre su primer y su último periodo`
+        : `${subieron} de ${conVarios} ${t.pl} con más de un periodo subieron entre su primer y su último periodo`;
   return {
     tipo: "pequenos",
     id: "pequenos",
     titulo,
-    subtitulo: `${subtituloDeLinea(new Set(filasDe(enVista).map((f) => f.pi)).size === 1, 0)}, todos con la misma escala${ymin > 0 ? ` de ${ymin} % a 100 %` : ""}`,
+    subtitulo: `${subtituloDeLinea(`${deAlumnos ? "Alumnos" : "Calificaciones"} ${NIVELES}`, 0)}${escala}`,
     periodos,
     metaDecimas: d.meta,
     ymin,
     graficos,
-    ultimoCompleto: graficos.length % 2 === 1,
+    compactas,
   };
 }
 
@@ -772,8 +864,11 @@ function lineaDeContexto(vista: VistaDelTablero, conCurso: boolean, enVista: rea
   const periodo = textoDePeriodos(estado.elegidos.periodo);
   const cursos = sinDuplicados(enVista.map(nombreDelCurso));
   const curso = unir(cursos);
-  const nSecciones = new Set(enVista.map((r) => r.fila.seccion)).size;
-  const reales = profesoresDe(enVista).filter((n) => n !== SIN_PROFESOR);
+  // Solo la carrera sin curso elegido dice «con resultados», así que solo ahí una fila sin calificados no cuenta su curso, su sección ni su profesor, como en la tarjeta. Las demás cuentan todas las filas, como la pieza por sección, que muestra la vacía con «Sin datos». Sin ninguna con datos se miran todas.
+  const conDatos = enVista.filter((r) => r.fila.calificados > 0);
+  const conCifra = vista === "CARRERA" && !conCurso && conDatos.length > 0 ? conDatos : enVista;
+  const nSecciones = new Set(conCifra.map((r) => r.fila.seccion)).size;
+  const reales = profesoresDe(conCifra).filter((n) => n !== SIN_PROFESOR);
   if (vista === "PROFESOR") {
     const numeros = sinDuplicados(enVista.map((r) => r.seccion.numero)).sort(ORDEN.compare);
     return `${curso}, ${periodo}, ${numeros.length === 1 ? "sección" : "secciones"} ${unir(numeros)}.`;
@@ -781,8 +876,8 @@ function lineaDeContexto(vista: VistaDelTablero, conCurso: boolean, enVista: rea
   const carrera = respuesta.carrera.nombre ?? respuesta.carreras[0]?.nombre ?? "La carrera";
   const conteo = `con ${cant(nSecciones, "sección", "secciones")} y ${cant(reales.length, "profesor", "profesores")}`;
   if (vista === "CARRERA" && !conCurso) {
-    const nCursos = new Set(enVista.map((r) => r.seccion.asignatura)).size;
-    return `${carrera}, ${periodo}. Cubre ${nCursos === 1 ? "el único curso" : `los ${nCursos} cursos`} con resultados en este periodo, ${conteo}.`;
+    const nCursos = new Set(conCifra.map((r) => r.seccion.asignatura)).size;
+    return `${carrera}, ${periodo}. Cubre ${nCursos === 1 ? "el único curso" : `los ${nCursos} cursos`} con resultados, ${conteo}.`;
   }
   if (vista === "CARRERA") return `${carrera}, ${curso}, ${periodo}, ${conteo}.`;
   if (esUnSoloProfesor(enVista) && reales.length === 1) {
@@ -800,7 +895,7 @@ function tituloDeLaPantalla(vista: VistaDelTablero, pantalla: PantallaDelModelo,
     if (pantalla === "P8") return unaSeccion ? "Resumen de mi sección" : "Resumen de mis secciones";
     return unaSeccion ? "Histórico de mi sección" : "Histórico de mis secciones";
   }
-  if (vista === "CARRERA" && !conCurso) return pantalla === "P8" ? "Resumen de la carrera" : "Histórico por curso";
+  if (vista === "CARRERA" && !conCurso) return pantalla === "P8" ? ROTULO_RESUMEN_DE_LA_CARRERA : ROTULO_HISTORICO_DE_LA_CARRERA;
   if (pantalla === "P8") return ROTULO_RESUMEN;
   return unProfesor ? "Histórico del curso" : ROTULO_HISTORICO;
 }
@@ -890,24 +985,60 @@ function armarPiezas(c: ContextoDePiezas): Pieza[] {
   const porSecciones = vista === "PROFESOR" || unProfesor;
   const indicadores = (): Pieza => (vista === "CARRERA" ? piezaSoYPi(enVista, respuesta, d) : piezaPorPi(enVista, respuesta, d));
   if (vista === "CARRERA" && !conCurso) {
-    return [piezaMeta(enVista, d, lineasDeCuenta(enVista, true, d)), piezaPorCurso(enVista, d), ...(unPI ? [] : [indicadores()])];
+    return conLasCuentas([piezaMeta(enVista, d), piezaPorCurso(enVista, d), ...(unPI ? [] : [indicadores()])], cuentasDeLaTarjeta(enVista, true, d));
   }
-  const tarjeta = piezaMeta(enVista, d, lineasDeCuenta(enVista, false, d));
+  const tarjeta = piezaMeta(enVista, d);
+  const cuentas = cuentasDeLaTarjeta(enVista, false, d);
   const variasSecciones = new Set(enVista.map((r) => r.fila.seccion)).size > 1;
-  if (porSecciones) return [tarjeta, ...(variasSecciones ? [piezaPorSeccion(enVista, d)] : []), ...(unPI ? [] : [indicadores()])];
-  return [tarjeta, ...(unPI ? [] : [indicadores()]), piezaPorProfesorYSeccion(enVista, d)];
+  if (porSecciones) return conLasCuentas([tarjeta, ...(variasSecciones ? [piezaPorSeccion(enVista, d)] : []), ...(unPI ? [] : [indicadores()])], cuentas);
+  return conLasCuentas([tarjeta, ...(unPI ? [] : [indicadores()]), piezaPorProfesorYSeccion(enVista, d)], cuentas);
+}
+
+/**
+ * Cuántos elementos tiene una pieza de la pantalla cuyo título dice «todos llegaron» (secciones, cursos, o profesores con sus secciones), o nulo si
+ * no lo dice. Las piezas por indicador no cuentan: sus elementos son PI y SO, que no son unidades de la tarjeta.
+ */
+function todosLlegaronEn(p: Pieza): number | null {
+  if (p.tipo !== "barras" && p.tipo !== "anidada") return null;
+  if (p.id !== "por-seccion" && p.id !== "por-curso" && p.id !== "por-profesor-y-seccion") return null;
+  const c = cuentaDeElementos(p.filas.filter((f) => f.nivel === 0).map((f) => elementoDe(f)));
+  return c.todos ? c.total : null;
+}
+
+/**
+ * Pone en la tarjeta sus líneas de cuenta. La línea «todos llegaron» de N unidades no se escribe cuando otra pieza de la pantalla dice «todos
+ * llegaron» de M elementos y M >= N: esa pieza cubre unidades iguales o más finas y dice lo mismo. Con M < N la línea dice algo que ninguna pieza
+ * dice, y se queda. Tampoco repite una cuenta que dice lo mismo que la anterior, con el mismo total y el mismo número que llega.
+ */
+function conLasCuentas(piezas: Pieza[], cuentas: CuentaDeLinea[]): Pieza[] {
+  const cubiertos = piezas.flatMap((p) => todosLlegaronEn(p) ?? []);
+  const lineas = cuentas
+    .filter((c) => !(c.todos && cubiertos.some((m) => m >= c.total)))
+    // Una sección por curso: la cuenta de secciones tiene el mismo total y el mismo número que llega que la de cursos, y diría lo mismo. Se queda la primera.
+    .filter((c, i, resto) => !resto.slice(0, i).some((antes) => antes.total === c.total && antes.cumplen === c.cumplen))
+    .map((c) => c.texto);
+  return piezas.map((p) => (p.tipo === "meta" ? { ...p, lineas } : p));
+}
+
+/** El filtro de año y ciclo está activo y, sin él, las filas de la vista tienen más de un periodo. Solo entonces el consejo de quitarlo es verdad. */
+function quitarElFiltroDaMasPeriodos(c: ContextoDePiezas): boolean {
+  const { periodo, ...resto } = c.estado.elegidos;
+  if (periodo.length === 0) return false;
+  const sinElFiltro = visibles(registrosDe(c.respuesta), { ...c.estado, elegidos: { ...resto, periodo: [] } });
+  return periodosDe(sinElFiltro).length > 1;
 }
 
 function piezasDelHistorico(c: ContextoDePiezas): Pieza[] {
   const { vista, conCurso, enVista, d, unProfesor } = c;
-  if (vista === "PROFESOR") return [piezaDeLinea(enVista, "Su resultado", d)];
+  const quitar = quitarElFiltroDaMasPeriodos(c);
+  if (vista === "PROFESOR") return [piezaDeLinea(enVista, "Su resultado", d, quitar)];
   if (vista === "CARRERA" && !conCurso) {
     const porCurso = [...agrupar(enVista, (r) => r.seccion.asignatura).values()]
       .map((registros) => ({ nombre: nombreDelCurso(registros[0]), registros }))
       .sort((a, b) => ORDEN.compare(a.nombre, b.nombre));
     return [piezaDePequenos(enVista, porCurso, { sing: "curso", pl: "cursos" }, d)];
   }
-  if (unProfesor) return [piezaDeLinea(enVista, "El curso", d)];
+  if (unProfesor) return [piezaDeLinea(enVista, "El curso", d, quitar)];
   const porProfesor = profesoresDe(enVista).map((nombre) => ({ nombre, registros: enVista.filter((r) => nombresDe(r).includes(nombre)) }));
   return [piezaDePequenos(enVista, porProfesor, { sing: "profesor", pl: "profesores" }, d)];
 }

@@ -27,11 +27,12 @@ const tablero999001: RespuestaTablero = {
   filas: [0, 1, 2].map((i) => fila(i, [1, 2, 3, 4], { carrera: "AMB", so: 5, pi: "5.1" })),
 };
 
-/** El Director de Ambiental, que es COORDINADOR de la carrera y ve el periodo 2026-2, abre «Resumen del curso» (P8). */
+/** El Director de Ambiental, que es COORDINADOR de la carrera y ve el periodo 2026-2, abre «Resumen de la carrera» (P8), el rótulo fijo de su menú. */
 async function abrirP8(page: Page) {
   await page.goto("/");
-  await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Resumen del curso" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Resumen del curso", exact: true })).toBeVisible();
+  await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Resumen de la carrera", exact: true }).click();
+  // R26-004 y AD-453. Sin un curso elegido, la coordinación de la carrera lee «Resumen de la carrera» en el título.
+  await expect(page.getByRole("heading", { level: 1, name: "Resumen de la carrera", exact: true })).toBeVisible();
   await expect(page.getByRole("group", { name: "Tablero de Resumen Curso" })).toBeVisible();
   await expect(page.getByRole("button", { name: ENTRADA })).toBeVisible();
 }

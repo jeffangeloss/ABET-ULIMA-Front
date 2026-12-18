@@ -28,6 +28,30 @@ export function EstadoDeLaMeta({ estado }: PropsDeEstadoDeLaMeta) {
   );
 }
 
+const CLASES_DEL_PUNTO: Record<EstadoDeMeta, string> = {
+  "en-meta": "inline-block size-3 shrink-0 rounded-full bg-tablero-serie-1",
+  "bajo-meta": "inline-block size-3 shrink-0 rounded-full border-[1.5px] border-tablero-tinta bg-tablero-bajo-meta",
+};
+
+/**
+ * El marcador de estado del histórico, el mismo de la leyenda y de los puntos de las líneas: un punto lleno en la meta y uno con borde debajo. Lo usan
+ * la leyenda y las filas compactas de los gráficos pequeños, para que P9 tenga una sola codificación.
+ */
+export function PuntoDeEstado({ estado, enLeyenda = false }: PropsDeEstadoDeLaMeta & { enLeyenda?: boolean }) {
+  const marca = enLeyenda ? { "data-punto-de-leyenda": estado } : { "data-punto-de-estado": estado };
+  return <span {...marca} aria-hidden="true" className={CLASES_DEL_PUNTO[estado]} />;
+}
+
+/** El estado de una fila del histórico: el punto de la leyenda y el texto del estado, sin el contorno del Status badge de las barras. */
+export function EstadoConPunto({ estado }: PropsDeEstadoDeLaMeta) {
+  return (
+    <span data-estado={estado} className="inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] leading-[1.4] text-tablero-tinta">
+      <PuntoDeEstado estado={estado} />
+      {TEXTO_DE_ESTADO[estado]}
+    </span>
+  );
+}
+
 const MUESTRA = "inline-flex h-4 w-[18px] shrink-0 items-center justify-center rounded-sm";
 
 /**
@@ -39,7 +63,7 @@ export function LeyendaDelEstado({ enMeta, bajoMeta, conPuntos = false }: PropsD
     <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] leading-[1.4] text-tablero-tinta-suave" data-leyenda-del-estado="">
       <li className="inline-flex items-center gap-1.5">
         {conPuntos ? (
-          <span data-punto-de-leyenda="en-meta" aria-hidden="true" className="inline-block size-3 shrink-0 rounded-full bg-tablero-serie-1" />
+          <PuntoDeEstado estado="en-meta" enLeyenda />
         ) : (
           <span aria-hidden="true" className={`${MUESTRA} ${CLASES_DE_ESTADO["en-meta"]}`}>
             <IconoDeEstado estado="en-meta" lado={12} />
@@ -49,11 +73,7 @@ export function LeyendaDelEstado({ enMeta, bajoMeta, conPuntos = false }: PropsD
       </li>
       <li className="inline-flex items-center gap-1.5">
         {conPuntos ? (
-          <span
-            data-punto-de-leyenda="bajo-meta"
-            aria-hidden="true"
-            className="inline-block size-3 shrink-0 rounded-full border-[1.5px] border-tablero-tinta bg-tablero-bajo-meta"
-          />
+          <PuntoDeEstado estado="bajo-meta" enLeyenda />
         ) : (
           <span aria-hidden="true" className={`${MUESTRA} ${CLASES_DE_ESTADO["bajo-meta"]}`}>
             <IconoDeEstado estado="bajo-meta" lado={12} />

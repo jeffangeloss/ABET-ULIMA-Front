@@ -168,3 +168,21 @@ describe("El mosaico del PI lleva su descripción en un globo propio (AD-451)", 
     expect(screen.queryByRole("tooltip")).toBeNull();
   });
 });
+
+describe("los rótulos largos del riel se parten en hasta dos líneas y no se cortan", () => {
+  it("el mosaico de PROFESOR y la casilla de CURSO llevan «line-clamp-2», no «truncate», y su nombre accesible es el rótulo entero", () => {
+    simularAncho(1366);
+    render(<TableroDeResumen vista="CARRERA" datos={tableroCarrera} asignaturaInicial="999103" />);
+    const profesores = segmentador("PROFESOR");
+    const mosaico = within(profesores).getAllByRole("button")[0];
+    expect(mosaico.className).toMatch(/\bline-clamp-2\b/);
+    expect(mosaico.className).not.toMatch(/\btruncate\b/);
+    // El nombre accesible es el texto completo: el recorte es solo visual.
+    expect(within(profesores).getByRole("button", { name: mosaico.textContent! })).toBe(mosaico);
+    const casilla = within(segmentador("CURSO")).getAllByRole("button")[0];
+    const texto = casilla.querySelector("span")!;
+    expect(texto.className).toMatch(/\bline-clamp-2\b/);
+    expect(texto.className).not.toMatch(/\btruncate\b/);
+    expect(within(segmentador("CURSO")).getByRole("button", { name: texto.textContent! })).toBe(casilla);
+  });
+});

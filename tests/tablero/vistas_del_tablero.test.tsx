@@ -8,7 +8,10 @@ import { TableroHistorico } from "../../src/pantallas/HistoricoPorProfesor";
 import { TableroDeResumen } from "../../src/pantallas/ResumenCurso";
 import { estadoInicial } from "../../src/servicios/segmentadores";
 import {
+  conIndicadores,
+  fila,
   PROF,
+  seccion,
   tableroAmbientalConSo,
   tableroCarrera,
   tableroCarreraConUnCurso,
@@ -48,8 +51,8 @@ describe("P8 del profesor (R26-001, US-340)", () => {
     // 4.2: 37 de 50, 4.1: 53 de 70, 4.3: 24 de 25. Al 4.2 y al 4.1 les faltan 3 alumnos.
     const indicadores = figura(/El PI 4.2 es el más bajo/);
     expect(tablaDeLaPieza(indicadores).filas.map((f) => f.slice(0, 4))).toEqual([
-      ["PI 4.2", "74,0 %", "Debajo de la meta", "faltan 3 alumnos"],
-      ["PI 4.1", "75,7 %", "Debajo de la meta", "faltan 3 alumnos"],
+      ["PI 4.2", "74,0 %", "Debajo de la meta", "faltan 3 alumnos con nivel 3 o 4"],
+      ["PI 4.1", "75,7 %", "Debajo de la meta", "faltan 3 alumnos con nivel 3 o 4"],
       ["PI 4.3", "96,0 %", "En la meta", "Ninguno"],
     ]);
   });
@@ -81,7 +84,7 @@ describe("P8 de la coordinación del curso con varios profesores (US-341)", () =
     expect(textoVisible(tarjeta)).toContain("3 de 8 secciones llegaron a la meta.");
     // El PI 4.1 lleva 644 de 800 y el 4.2 580 de 800; al 4.2 le faltan 60 alumnos para 640.
     expect(tablaDeLaPieza(figura(/El PI 4.2 es el más bajo/)).filas.map((f) => f.slice(0, 4))).toEqual([
-      ["PI 4.2", "72,5 %", "Debajo de la meta", "faltan 60 alumnos"],
+      ["PI 4.2", "72,5 %", "Debajo de la meta", "faltan 60 alumnos con nivel 3 o 4"],
       ["PI 4.1", "80,5 %", "En la meta", "Ninguno"],
     ]);
     // El Uno dicta la 301 y la 302 (136 y 144 de 200): 280 de 400 (70,0 %), con sus dos secciones debajo.
@@ -116,7 +119,7 @@ describe("P8 de la coordinación del curso con un solo profesor (US-341, AD-441)
 describe("P8 de la coordinación de la carrera (US-342)", () => {
   it("sin curso elegido dibuja la tarjeta, los cursos y los SO con sus PI, y no ofrece profesor ni sección", () => {
     render(<TableroDeResumen vista="CARRERA" datos={tableroCarrera} />);
-    expect(lineaDeContexto()).toBe("Ingeniería Industrial, todos los periodos. Cubre los 3 cursos con resultados en este periodo, con 15 secciones y 11 profesores.");
+    expect(lineaDeContexto()).toBe("Ingeniería Industrial, todos los periodos. Cubre los 3 cursos con resultados, con 15 secciones y 11 profesores.");
     expect(mosaicosDelRiel()).toEqual(["CURSO", "AÑO, CICLO", "PI", "Nivel del curso en el plan", "Competencia"]);
     expect(piezasDelLienzo()).toHaveLength(3);
     // 1230 + 1110 + 1050 = 3390 de 4500; un curso de tres (999103) y 7 de 15 secciones llegan a la meta.
@@ -180,19 +183,57 @@ describe("P9 por vista (US-343 a US-345)", () => {
     for (const nombre of [PROF.uno, PROF.dos, PROF.tres]) expect(pequenos).toHaveTextContent(nombre);
   });
 
-  it("de la carrera dibuja un gráfico pequeño por curso y dice, con un solo periodo, que hace falta más de uno", () => {
+  it("de la carrera con un solo periodo por curso dibuja una fila compacta por curso con su estado y ninguna caja de gráfico", () => {
     render(<TableroHistorico vista="CARRERA" datos={tableroCarrera} estadoInicial={estadoInicial({})} />);
     expect(mosaicosDelRiel()).toEqual(["CURSO", "AÑO, CICLO", "PI"]);
     const pequenos = figura(/Ningún curso tiene más de un periodo con estos filtros/);
-    expect(textoVisible(pequenos)).toContain("Solo tiene datos en 2026-1, con 82,0 %. Hace falta más de un periodo para ver su evolución.");
-    expect(textoVisible(pequenos)).toContain("Solo tiene datos en 2026-1, con 74,0 %.");
-    expect(textoVisible(pequenos)).toContain("Solo tiene datos en 2026-1, con 70,0 %.");
+    // Sin ningún curso con más de un periodo, la pieza son solo las filas compactas, una por curso y con su estado.
+    const filas = Array.from(pequenos.querySelectorAll("[data-fila-compacta]")).map((f) => f.textContent);
+    expect(filas).toEqual([
+      "Física I solo tiene datos en 2026-1, con 82,0 %.En la meta",
+      "Mecánica Inventada solo tiene datos en 2026-1, con 74,0 %.Debajo de la meta",
+      "Termodinámica Inventada solo tiene datos en 2026-1, con 70,0 %.Debajo de la meta",
+    ]);
+    // Lo que no debe pasar: la frase vieja ni una caja de gráfico por curso.
+    expect(textoVisible(pequenos)).not.toContain("Hace falta más de un periodo");
+    expect(pequenos.querySelectorAll("[data-grafico-pequeno]")).toHaveLength(0);
   });
 
   it("del profesor con un solo periodo escribe R26-016 y no dibuja la línea", () => {
     render(<TableroHistorico vista="PROFESOR" datos={tableroProfesorConUnPeriodo} estadoInicial={estadoInicial({ periodo: ["2026-1"] })} />);
-    expect(document.body).toHaveTextContent("Hace falta más de un periodo para dibujar la evolución. Elija otro periodo o quite el filtro de año y ciclo.");
+    expect(document.body).toHaveTextContent("Solo hay resultados de un periodo con el filtro de año y ciclo. Quítelo para ver la evolución.");
     expect(lienzoDelTablero().querySelector("polyline, path[data-serie='linea']")).toBeNull();
+  });
+
+  it("del profesor con un solo periodo marca el estado del valor con el punto de la leyenda y su texto", () => {
+    // 2026-1: 76, 74 y 78 de 100 son 228 de 300, o sea 76,0 %, debajo de la meta de 80 %.
+    const { unmount } = render(<TableroHistorico vista="PROFESOR" datos={tableroProfesorConUnPeriodo} estadoInicial={estadoInicial({ periodo: ["2026-1"] })} />);
+    const bajo = figura(/Su resultado llega a 76,0 % en 2026-1/);
+    const estadoBajo = bajo.querySelector("[data-estado]");
+    expect(estadoBajo).toHaveAttribute("data-estado", "bajo-meta");
+    expect(estadoBajo).toHaveTextContent("Debajo de la meta");
+    expect(estadoBajo?.querySelector('[data-punto-de-estado="bajo-meta"]')).not.toBeNull();
+    // La leyenda de puntos usa el mismo punto, y el estado no lleva el contorno de un Status badge.
+    expect(document.querySelector('[data-punto-de-leyenda="bajo-meta"]')).not.toBeNull();
+    expect(estadoBajo?.className).not.toMatch(/border|rounded/);
+    unmount();
+    // 90 de 100 llega a la meta.
+    const llega = conIndicadores({
+      carrera: { codigo: "IND", nombre: "Ingeniería Industrial" },
+      carreras: [{ codigo: "IND", nombre: "Ingeniería Industrial" }],
+      secciones: [seccion("2026-1", "999101", "Química General", "301", [])],
+      filas: [fila(0, [0, 10, 90, 0], { carrera: "IND", so: 4, pi: "4.1" })],
+    });
+    render(<TableroHistorico vista="PROFESOR" datos={llega} estadoInicial={estadoInicial({})} />);
+    const alto = figura(/Su resultado llega a 90,0 % en 2026-1/);
+    expect(alto.querySelector("[data-estado]")).toHaveAttribute("data-estado", "en-meta");
+    expect(alto.querySelector("[data-estado]")).toHaveTextContent("En la meta");
+    expect(alto.querySelector('[data-punto-de-estado="en-meta"]')).not.toBeNull();
+  });
+
+  it("del profesor con dos periodos no repite el estado fuera de la línea", () => {
+    render(<TableroHistorico vista="PROFESOR" datos={tableroDelProfesor} estadoInicial={estadoInicial({})} />);
+    expect(figura(/Su resultado subió 4,2 puntos entre 2025-1 y 2026-1/).querySelector("[data-estado]")).toBeNull();
   });
 });
 
@@ -202,7 +243,7 @@ describe("P10 por vista (US-346, R26-028)", () => {
     expect(screen.getByRole("group", { name: "Tablero de Resumen Competencias - Nivel" })).toBeInTheDocument();
     expect(mosaicosDelRiel()).toEqual(["AÑO, CICLO", "Nivel del curso en el plan", "Competencia"]);
     expect(piezasDelLienzo()).toHaveLength(1);
-    const barras = figura(/es la combinación de nivel del curso en el plan y competencia más lejana de la meta/);
+    const barras = figura(/es la combinación más lejana de la meta/);
     expect(textoVisible(barras)).toContain("Inicial, Refuerzo y Logrado son el nivel del curso en el plan de estudios, no el del alumno.");
     // Inicial G8: 7 de 10, Refuerzo G4: 33 de 45, Logrado G2: 7 de 9 e Inicial G3: 4 de 5 (nivel esperado 2).
     const filas = tablaDeLaPieza(barras).filas.filter((f) => f[1] !== "" && /\d/.test(f[1]));

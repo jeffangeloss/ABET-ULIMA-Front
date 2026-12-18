@@ -6,7 +6,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { HistoricoPorProfesor } from "../../src/pantallas/HistoricoPorProfesor";
-import { PROF, PROFESOR_VARIAS, tableroConVarias, tableroHistoricoDelCurso, tableroQuimica, tableroUnoYTresProfesores } from "../respuestas_tablero";
+import { PROF, PROFESOR_DOS, PROFESOR_UNO, PROFESOR_VARIAS, tableroConVarias, tableroHistoricoDelCurso, tableroQuimica, tableroUnoYTresProfesores } from "../respuestas_tablero";
 import { abrir, lienzoDelTablero, lineaDeContexto, mosaico, mosaicos, mosaicosDelRiel, piezasDelLienzo, segmentador, tablaDeLaPieza, textoVisible } from "./ayuda_pantallas";
 
 const LIENZO = /Tablero de Histórico por Profesor/;
@@ -35,8 +35,15 @@ describe("US-343 · P9 sigue al profesor elegido", () => {
   it("con un solo profesor en el periodo, la misma pantalla no dibuja los gráficos pequeños de los otros (AD-441)", async () => {
     await abrir(<HistoricoPorProfesor vista="CURSO" />, tableroUnoYTresProfesores, LIENZO);
     // Uno baja de 74 a 70; el Dos y el Tres solo tienen 2026-1. De los tres solo uno tiene más de un periodo y no sube.
-    expect(textoVisible(piezasDelLienzo()[0])).toContain("0 de 1 profesor con más de un periodo subió entre su primer y su último periodo");
-    expect(document.body.textContent).toContain("Solo tiene datos en 2026-1, con 80,0 %. Hace falta más de un periodo para ver su evolución.");
+    expect(textoVisible(piezasDelLienzo()[0])).toContain("El único profesor con más de un periodo bajó entre su primer y su último periodo");
+    // El Dos (80 de 100) y el Tres (90 de 100) solo tienen 2026-1 y van en filas compactas debajo del gráfico del Uno, no en cajas de la grilla.
+    const filas = Array.from(document.querySelectorAll("[data-fila-compacta]")).map((f) => f.textContent);
+    expect(filas).toEqual([
+      `${PROF.dos} solo tiene datos en 2026-1, con 80,0 %.En la meta`,
+      `${PROF.tres} solo tiene datos en 2026-1, con 90,0 %.En la meta`,
+    ]);
+    expect(document.body.textContent).not.toContain("Hace falta más de un periodo");
+    expect(document.querySelectorAll("[data-grafico-pequeno]")).toHaveLength(1);
   });
 
   it("en la carrera con un curso elegido suma el mosaico de profesor y dibuja un gráfico pequeño por profesor", async () => {
@@ -101,10 +108,13 @@ describe("US-185 · Segmentador jerárquico de año y ciclo", () => {
     expect(grupo.getByRole("checkbox", { name: "2025-1" })).toHaveAttribute("aria-checked", "true");
     expect(grupo.getByRole("checkbox", { name: "2025-2" })).toHaveAttribute("aria-checked", "false");
     expect(grupo.getByRole("checkbox", { name: "2025" })).toHaveAttribute("aria-checked", "mixed");
-    // Con un solo periodo elegido (2025-1), R26-018 en lugar de una línea de un punto: la 701 tiene 4 de 5 (80,0 %) y la 702 2 de 5 (40,0 %).
+    // Con un solo periodo elegido (2025-1), R26-018 en lugar de una línea de un punto: la 701 tiene 4 de 5 (80,0 %) y la 702 2 de 5 (40,0 %), en orden alfabético.
     expect(document.body).toHaveTextContent("Ningún profesor tiene más de un periodo con estos filtros");
-    expect(document.body).toHaveTextContent("Solo tiene datos en 2025-1, con 80,0 %. Hace falta más de un periodo para ver su evolución.");
-    expect(document.body).toHaveTextContent("Solo tiene datos en 2025-1, con 40,0 %. Hace falta más de un periodo para ver su evolución.");
+    expect(Array.from(document.querySelectorAll("[data-fila-compacta]")).map((f) => f.textContent)).toEqual([
+      `${PROFESOR_DOS} solo tiene datos en 2025-1, con 40,0 %.Debajo de la meta`,
+      `${PROFESOR_UNO} solo tiene datos en 2025-1, con 80,0 %.En la meta`,
+    ]);
+    expect(document.body.textContent).not.toContain("Hace falta más de un periodo");
   });
 
   it("el chevron cierra y abre los ciclos de un año, y todos nacen abiertos", async () => {

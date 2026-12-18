@@ -56,7 +56,7 @@ export interface PropsDeTarjetaDeLaMeta extends PropsDePieza {
   decimas: number;
   /** La cifra, escrita una sola vez, como «78,4 %». */
   cifra: string;
-  /** «{l} de {c} alumnos» o «{c} calificaciones, cada alumno cuenta una vez por indicador». */
+  /** «{l} de {c} alumnos», o «{l} de {c} calificaciones, cada alumno cuenta una vez por indicador» (o «por curso», o «por curso e indicador»). */
   denominador: string;
   /** Sin meta (metas distintas) no hay marca ni estado. */
   meta: MetaDeLaPieza | null;
@@ -84,7 +84,7 @@ export interface FilaDeBarra {
   estado: EstadoDeMeta | null;
   /** El texto de una fila sin datos, como «Ningún curso de ese nivel midió esta competencia». */
   nota?: string;
-  /** El texto al final de la fila, como «faltan 3 alumnos». */
+  /** El texto al final de la fila, como «faltan 3 alumnos con nivel 3 o 4». */
   derecha?: string;
   /** La descripción oficial del SO o del PI, para el globo y la columna «Descripción» de la tabla oculta. */
   descripcion?: string | null;
@@ -145,15 +145,27 @@ export interface GraficoPequeno {
   nombre: string;
   /** Un punto por periodo del eje común, o menos: el que falta es un periodo sin resultados de este elemento. */
   puntos: readonly PuntoDeLinea[];
-  /** Con una frase no hay gráfico: la tarjeta la escribe, como «Solo tiene datos en 2026-1, con 78,0 %. …». */
-  frase?: string | null;
+}
+
+/**
+ * Un elemento que no tiene más de un periodo: no ocupa una caja de la grilla, va en una fila compacta de una línea debajo de ella. El texto
+ * llega escrito, como «Física I solo tiene datos en 2026-1, con 78,0 %.» o «Física I · Sin datos».
+ */
+export interface FilaCompacta {
+  clave: string;
+  texto: string;
+  /** El estado frente a la meta con su ícono y su texto, o nulo si no hay cifra o no hay meta. */
+  estado: EstadoDeMeta | null;
 }
 
 export interface PropsDeGraficosPequenos {
   nombre: string;
   /** El eje común a todos los gráficos, en orden. */
   periodos: readonly string[];
+  /** Solo los elementos con más de un periodo: cada uno es un gráfico de la grilla. */
   graficos: readonly GraficoPequeno[];
+  /** Los elementos con un solo periodo o sin datos, debajo de la grilla. Sin gráficos, la pieza son solo estas filas. */
+  compactas?: readonly FilaCompacta[];
   /** Nula con metas distintas (AD-445): los gráficos se dibujan sin marca de meta. */
   meta: MetaDeLaPieza | null;
   /** La misma escala para todos. */

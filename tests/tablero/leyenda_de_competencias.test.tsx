@@ -71,7 +71,8 @@ describe("P8 · La leyenda de competencias y Student Outcomes", () => {
   it("escribe solo «SO 5» si la descripción del SO no llega, y solo el código si falta el nombre", async () => {
     const sinTextos: RespuestaTablero = {
       ...tableroAmbientalConSo,
-      filas: tableroAmbientalConSo.filas.map(({ so_descripcion: _quitada, ...f }) => ({
+      indicadores: tableroAmbientalConSo.indicadores?.map((i) => ({ ...i, so_descripcion: null })),
+      filas: tableroAmbientalConSo.filas.map((f) => ({
         ...f,
         competencias: f.competencias.map(({ nombre: _nombre, ...c }) => c),
       })),
@@ -120,11 +121,16 @@ describe("P8 · La leyenda de competencias y Student Outcomes", () => {
     const mezcla: RespuestaTablero = {
       ...tableroAmbientalConSo,
       filas: [
-        { ...base, carrera: "IND", so: 6, so_descripcion: "SO 6 de Industrial (texto inventado).", competencias: [{ codigo: "G4", estadio: "INICIAL", nombre: "Trabajo en equipo", so: [6] }] },
-        { ...base, carrera: "AMB", so: 6, so_descripcion: "SO 6 de Ambiental (texto inventado).", competencias: [{ codigo: "G4", estadio: "REFUERZO", nombre: "Trabajo colaborativo", so: [6] }] },
+        { ...base, carrera: "IND", so: 6, competencias: [{ codigo: "G4", estadio: "INICIAL", nombre: "Trabajo en equipo", so: [6] }] },
+        { ...base, carrera: "AMB", so: 6, competencias: [{ codigo: "G4", estadio: "REFUERZO", nombre: "Trabajo colaborativo", so: [6] }] },
       ],
     };
-    expect(leyendaDeCompetencias(registrosDe(mezcla), ["G4"])).toEqual([
+    // La descripción del SO viaja solo en `indicadores[]` (spec 026, 17.5), una entrada por carrera.
+    const indicadores = [
+      { carrera: "IND", so: 6, pi: base.pi, so_descripcion: "SO 6 de Industrial (texto inventado).", pi_descripcion: null },
+      { carrera: "AMB", so: 6, pi: base.pi, so_descripcion: "SO 6 de Ambiental (texto inventado).", pi_descripcion: null },
+    ];
+    expect(leyendaDeCompetencias(registrosDe(mezcla), ["G4"], indicadores)).toEqual([
       { clave: "AMB|G4", codigo: "G4", rotulo: "G4 · Trabajo colaborativo (AMB)", so: [{ numero: 6, texto: "SO 6. SO 6 de Ambiental (texto inventado)." }] },
       { clave: "IND|G4", codigo: "G4", rotulo: "G4 · Trabajo en equipo (IND)", so: [{ numero: 6, texto: "SO 6. SO 6 de Industrial (texto inventado)." }] },
     ]);

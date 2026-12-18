@@ -51,6 +51,7 @@ export function HistoricoPorProfesor({
   return (
     <PantallaDelTablero
       titulo={rotuloDeHistoricoDe(vista)}
+      tituloConCurso={rotuloDeHistoricoDe(vista, true)}
       espera="Cargando el histórico por profesor…"
       pantalla="historico"
       vista={vista}

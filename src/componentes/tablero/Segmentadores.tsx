@@ -172,7 +172,7 @@ export function SegmentadorDeMosaicos({
                 aria-pressed={o.elegida}
                 aria-describedby={idAyuda}
                 {...gestos(o.clave, alElegir, foco.activar)}
-                className={`tablero-mosaico min-h-11 w-full min-w-0 truncate rounded-sm border border-tablero-borde px-2 text-center text-[13px] font-normal @min-[1180px]:min-h-6 ${FOCO} ${
+                className={`tablero-mosaico min-h-11 w-full min-w-0 line-clamp-2 break-words rounded-sm border border-tablero-borde px-2 py-1 text-center text-[13px] font-normal leading-[1.25] @min-[1180px]:min-h-6 ${FOCO} ${
                   o.elegida ? "bg-tablero-elegido text-superficie" : "bg-tablero-mosaico text-tablero-tinta"
                 }`}
               >
@@ -207,10 +207,10 @@ export function SegmentadorDeLista({ titulo, opciones, alElegir }: PropsDeSegmen
                 aria-pressed={o.elegida}
                 aria-describedby={idAyuda}
                 {...gestos(o.clave, alElegir, foco.activar)}
-                className={`flex min-h-11 w-full items-center gap-2 text-left text-[13px] font-normal @min-[1180px]:min-h-6 ${FOCO}`}
+                className={`flex min-h-11 w-full items-center gap-2 py-1 text-left text-[13px] font-normal @min-[1180px]:min-h-6 ${FOCO}`}
               >
                 <Cuadrito marcado={o.elegida} />
-                <span className="min-w-0 truncate">{o.etiqueta}</span>
+                <span className="min-w-0 line-clamp-2 break-words leading-[1.25]">{o.etiqueta}</span>
               </button>
             </li>
           ))}

@@ -67,10 +67,12 @@ describe("descripcionesDePi (AD-451)", () => {
 describe("leyendaDeCompetencias con `indicadores` (J-209)", () => {
   const registros = registrosDe(tableroAmbientalConSo);
 
-  it("la descripción del SO sale primero de `indicadores` y, a falta de ella, de la que traía la fila", () => {
+  it("la descripción del SO sale solo de `indicadores`, y sin ella queda «SO 5»", () => {
     const conLista = [{ carrera: "AMB", so: 5, pi: "5.1", so_descripcion: "Descripción de la lista, inventada.", pi_descripcion: null }];
     expect(leyendaDeCompetencias(registros, ["G4"], conLista)?.[0].so).toEqual([{ numero: 5, texto: "SO 5. Descripción de la lista, inventada." }]);
-    expect(leyendaDeCompetencias(registros, ["G4"])?.[0].so[0].texto).toMatch(/^SO 5\. Habilidad para trabajar efectivamente/);
+    // Spec 026, cuarto PR de AD-447: `filas[].so_descripcion` se retiró, así que la lista de la respuesta es la única fuente y sin ella queda «SO 5».
+    expect(leyendaDeCompetencias(registros, ["G4"], tableroAmbientalConSo.indicadores)?.[0].so[0].texto).toMatch(/^SO 5\. Habilidad para trabajar efectivamente/);
+    expect(leyendaDeCompetencias(registros, ["G4"])?.[0].so).toEqual([{ numero: 5, texto: "SO 5" }]);
   });
 
   it("una competencia ofrecida sin filas no entra, y «(En blanco)» no es una competencia", () => {

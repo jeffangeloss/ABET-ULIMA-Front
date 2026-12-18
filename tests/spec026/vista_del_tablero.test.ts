@@ -49,10 +49,21 @@ describe("US-345 · R26-001 y R26-002, los rótulos del menú de cada vista", ()
     expect(rotuloDeResumen(profesorSinAlcance)).toBe("Resumen de mis secciones");
   });
 
-  it("La coordinación conserva «Resumen del curso» e «Histórico por profesor», y no lee los del profesor", () => {
-    for (const u of [cursoUsuario, carreraUsuario, coordinadorSinAlcance, coordinadorQueDicta]) {
+  it("La coordinación del curso conserva «Resumen del curso» e «Histórico por profesor», y la de la carrera lee «Resumen de la carrera» e «Histórico por curso»", () => {
+    // R26-060 y AD-453. La coordinación de un curso conserva sus rótulos de siempre; la de la carrera lee los del título que lleva sin curso elegido.
+    for (const u of [cursoUsuario, coordinadorQueDicta]) {
       expect(rotuloDeResumen(u)).toBe("Resumen del curso");
       expect(rotuloDeHistorico(u)).toBe("Histórico por profesor");
+    }
+    for (const u of [carreraUsuario, coordinadorSinAlcance]) {
+      expect(rotuloDeResumen(u)).toBe("Resumen de la carrera");
+      expect(rotuloDeHistorico(u)).toBe("Histórico por curso");
+      expect(rotuloDeResumen(u)).not.toBe("Resumen del curso");
+      expect(rotuloDeHistorico(u)).not.toBe("Histórico por profesor");
+    }
+    for (const u of [cursoUsuario, carreraUsuario]) {
+      expect(rotuloDeResumen(u)).not.toMatch(/mis secciones/);
+      expect(rotuloDeHistorico(u)).not.toMatch(/mis secciones/);
     }
   });
 });

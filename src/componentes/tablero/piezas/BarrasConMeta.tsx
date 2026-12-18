@@ -1,7 +1,7 @@
 // Spec 026, T794 (US-348, US-349, US-351 a US-354 y US-361). Horizontal bar chart with target line: una fila por elemento, con la barra en
 // `tablero-serie-1` sobre una pista de `tablero-marco`, la cifra a la derecha, el estado con ícono y texto, y una línea vertical en la
 // meta que cruza todas las filas. Una fila puede ser hija de la de arriba (nivel 1: sangría y barra fina) y puede traer un texto final,
-// como «faltan 3 alumnos». Las etiquetas son HTML sobre el dibujo, para que lleven su globo (AD-451) y se enfoquen con el teclado.
+// como «faltan 3 alumnos con nivel 3 o 4». Las etiquetas son HTML sobre el dibujo, para que lleven su globo (AD-451) y se enfoquen con el teclado.
 // El dibujo no sabe qué es una sección o un PI: recibe filas con sus textos y su estado, y solo calcula dónde caen.
 import type { ReactNode } from "react";
 import { EtiquetaConGlobo } from "./EtiquetaConGlobo";
