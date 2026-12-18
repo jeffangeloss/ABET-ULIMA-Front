@@ -30,6 +30,7 @@ export function useSegmentadores(registros: readonly Registro[], inicial: Estado
     marcarPeriodos: (periodos: readonly string[], marcar: boolean) =>
       setEstado((e) => transicion(e, { tipo: "periodos", periodos, marcar })),
     reponerPeriodo: (periodo: string | undefined) => setEstado((e) => transicion(e, { tipo: "cabecera", periodo })),
+    limpiar: (segmentadores: readonly Segmentador[]) => setEstado((e) => transicion(e, { tipo: "limpiar", segmentadores })),
     aplicarTexto: (texto: string) => setEstado((e) => transicion(e, { tipo: "texto", texto })),
   };
 }

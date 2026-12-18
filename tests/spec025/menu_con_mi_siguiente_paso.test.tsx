@@ -12,16 +12,16 @@ const visibles = () =>
     .getAllByRole("button")
     .map((b) => (b.querySelector("[data-rotulo]")?.textContent ?? b.textContent ?? "").trim());
 
-const DE_HOY_PROFESOR = ["Mis secciones", "Cargas", "Ver mis logros por SO"];
+const DE_HOY_PROFESOR = ["Mis secciones", "Cargas", "Ver mis logros por SO", "Resumen de mis secciones", "Histórico de mis secciones"];
 const DE_HOY_CURSO = ["Secciones del curso", "Cargas", "Ver los logros por SO del curso", "Avance del registro del curso", "Resumen del curso", "Histórico por profesor"];
 const DE_HOY_CARRERA = [
   "Secciones de la carrera",
   "Cargas",
   "Ver los logros por SO de la carrera",
   "Avance del registro",
-  "Resumen del curso",
-  "Histórico por profesor",
-  "Competencias por nivel",
+  "Resumen de la carrera",
+  "Histórico por curso",
+  "Competencias por nivel del curso en el plan",
 ];
 const directorDoble: Usuario = {
   correo: "director.doble@example.invalid",

@@ -85,26 +85,31 @@ async function abrir(page: Page, pantalla: Pantalla) {
     await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Resumen del curso" }).click();
     await expect(titulo("Resumen del curso")).toBeVisible();
     await expect(page.getByRole("group", { name: "Tablero de Resumen Curso" })).toBeVisible();
-    await expect(page.getByRole("figure")).toHaveCount(6);
+    // Cambio del 2026-12-18 (spec 026, T822). Antes eran seis visuales (tarjetas, columnas, torta y tabla). Ahora son la tarjeta de la meta y
+    // las piezas de la vista de la cuenta, que con la ruta 28 simulada de varios profesores son «Por profesor y sección» y la barra por PI.
+    await expect(page.locator("figure[data-visual]").first()).toBeVisible();
+    await expect(page.locator('figure[data-visual="meta"]')).toHaveCount(1);
     return api;
   }
   if (pantalla === "P9") {
     await expect(titulo("Avance del registro del curso")).toBeVisible();
     await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Histórico por profesor" }).click();
     await expect(titulo("Histórico por profesor")).toBeVisible();
-    await expect(page.getByRole("figure")).toHaveCount(2);
+    // Cambio del 2026-12-18 (spec 026, T822). Antes eran dos gráficos (el área y las líneas de aprobados); ahora es una pieza de historia.
+    await expect(page.locator("figure[data-visual]").first()).toBeVisible();
     return api;
   }
   if (pantalla === "P10") {
     // El Director de Ambiental abre P10 desde el menú.
-    await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Competencias por nivel" }).click();
-    await expect(titulo("Competencias por nivel")).toBeVisible();
-    await expect(page.getByRole("figure")).toHaveCount(4);
+    await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Competencias por nivel del curso en el plan", exact: true }).click();
+    await expect(titulo("Competencias por nivel del curso en el plan")).toBeVisible();
+    // Cambio del 2026-12-18 (spec 026, T822). Antes eran cuatro visuales; ahora es una sola pieza, la de nivel del curso y competencia.
+    await expect(page.locator("figure[data-visual]")).toHaveCount(1);
     return api;
   }
   // Cambio del 2026-12-17 (spec 025, T702/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); P2 se abre desde el menú.
   await expect(titulo("Mi siguiente paso")).toBeVisible();
-  await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Mis secciones" }).click();
+  await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Mis secciones", exact: true }).click();
   await expect(titulo("Mis secciones")).toBeVisible();
   const tarjeta = page.getByRole("listitem").filter({ hasText: SECCION_701 });
   await expect(tarjeta).toHaveCount(1);
@@ -251,12 +256,15 @@ test.describe("US-82 · Uso a 375 px y con teclado", () => {
       // «Salir» va antes del menú porque la cuenta encabeza la página. «Antes de subir» se lee entre el periodo y el
       // archivo y no toma el foco, porque no es un control.
       // Cambio del 2026-12-17 (spec 025, FR-288): «Mi siguiente paso» va primera en el menú del profesor.
+      // Cambio del 2026-12-18 (spec 026, FR-313): el profesor tiene además «Resumen de mis secciones» e «Histórico de mis secciones».
       expect(recorrido).toEqual([
         "button: Salir",
         "button: Mi siguiente paso",
         "button: Mis secciones",
         "button: Cargas",
         "button: Ver mis logros por SO",
+        "button: Resumen de mis secciones",
+        "button: Histórico de mis secciones",
         "select: Periodo",
         "input: Export de Blackboard (.xlsx, .csv o .xls, hasta 1 MB)",
         "button: Subir",
@@ -279,39 +287,40 @@ test.describe("US-82 · Uso a 375 px y con teclado", () => {
   });
 
   // Escenario @playwright de US-180 en pantallas_del_tablero.feature de la spec 011 (enmienda del 2026-12-09).
+  // Cambio del 2026-12-18 (spec 026, T805 y T822). Antes comprobaba las cajas del lienzo fijo y la tabla y el gráfico de columnas que se
+  // desplazaban por dentro de su región; esas piezas salieron de P8. Ahora comprueba lo que dice el escenario del .feature: las piezas del
+  // lienzo en una columna, los mosaicos del riel detrás del botón «Filtros» y la página sin desplazarse de lado.
   test("P8 apila sus visuales a 375 px sin desplazar la página de lado", async ({ page }) => {
     for (const ancho of ANCHOS) {
       await page.setViewportSize({ width: ancho, height: ALTO });
       const api = await abrir(page, "P8");
       await sinDesplazamientoLateral(page);
       await controlesDe24(page);
-      const cajas = await page.evaluate(() =>
-        [...document.querySelectorAll<HTMLElement>(".tablero-caja")].map((c) => {
-          const r = c.getBoundingClientRect();
+      const piezas = await page.locator("main figure[data-visual]").evaluateAll((figuras) =>
+        figuras.map((f) => {
+          const r = f.getBoundingClientRect();
           return { izquierda: r.left, derecha: r.right, arriba: r.top, abajo: r.bottom };
         }),
       );
-      expect(cajas.length).toBeGreaterThan(5);
+      expect(piezas.length).toBeGreaterThanOrEqual(2);
+      const filtros = page.getByRole("button", { name: /^Filtros \(\d+\)$/ });
       if (ancho === 375) {
-        // En una columna: todas las cajas empiezan en el mismo borde izquierdo, caben en la ventana y no se montan unas sobre otras.
-        for (const c of cajas) {
-          expect(c.izquierda).toBeCloseTo(cajas[0].izquierda, 0);
+        // En una columna: todas las piezas empiezan en el mismo borde izquierdo, caben en la ventana y no se montan unas sobre otras.
+        for (const c of piezas) {
+          expect(c.izquierda).toBeCloseTo(piezas[0].izquierda, 0);
           expect(c.derecha).toBeLessThanOrEqual(ancho);
         }
-        for (let i = 1; i < cajas.length; i++) expect(cajas[i].arriba).toBeGreaterThanOrEqual(cajas[i - 1].abajo - 1);
-      }
-      // La tabla de secciones se desplaza dentro de su región, con foco de teclado, y no la página.
-      const region = page.getByRole("region", { name: "Secciones", exact: true });
-      await expect(region).toHaveAttribute("tabindex", "0");
-      if (ancho === 375) {
-        // A 375 px la tabla y el gráfico de columnas son más anchos que su región: se desplazan dentro de ella, con foco de teclado, y la
-        // página no (sinDesplazamientoLateral ya lo comprobó). Sin su ancho mínimo las columnas se aplastarían y esto no se cumpliría.
-        const columnas = page.getByRole("region", { name: "Promedio de CALIFICACIÓN por PROFESOR y PI, desplazable", exact: true });
-        for (const desplazable of [region, columnas]) {
-          await expect(desplazable).toHaveAttribute("tabindex", "0");
-          const { contenido, visible } = await desplazable.evaluate((el) => ({ contenido: el.scrollWidth, visible: el.clientWidth }));
-          expect(contenido, "ancho del contenido de la región").toBeGreaterThan(visible);
-        }
+        for (let i = 1; i < piezas.length; i++) expect(piezas[i].arriba).toBeGreaterThanOrEqual(piezas[i - 1].abajo - 1);
+        // Los mosaicos esperan detrás del botón «Filtros», cerrado, y al abrirlo aparecen sin desplazar la página.
+        await expect(filtros).toHaveAttribute("aria-expanded", "false");
+        await expect(page.locator("main [data-segmentador]")).toHaveCount(0);
+        await filtros.click();
+        await expect(page.locator("main [data-segmentador]").first()).toBeVisible();
+        await sinDesplazamientoLateral(page);
+      } else {
+        // A 1100 px el riel está a la vista y no hay botón.
+        await expect(filtros).toHaveCount(0);
+        await expect(page.locator("main [data-segmentador]").first()).toBeVisible();
       }
       expect(api.sinRespuesta).toEqual([]);
       await page.unrouteAll({ behavior: "ignoreErrors" });
@@ -348,7 +357,7 @@ test.describe("US-82 · Uso a 375 px y con teclado", () => {
   });
 
   // T078 de la spec 011 para US-182, sin escenario propio: pantallas_del_tablero.feature delega a Vitest los de P9.
-  test("P9 a 375 px apila sus segmentadores y sus dos gráficos sin desplazar la página", async ({ page }) => {
+  test("P9 a 375 px apila su riel y sus piezas sin desplazar la página", async ({ page }) => {
     for (const ancho of ANCHOS) {
       await page.setViewportSize({ width: ancho, height: ALTO });
       const api = await abrir(page, "P9");
@@ -361,13 +370,14 @@ test.describe("US-82 · Uso a 375 px y con teclado", () => {
   });
 
   // T078 de la spec 011 para US-183, sin escenario propio: pantallas_del_tablero.feature delega a Vitest los de P10.
-  test("P10 a 375 px apila sus visuales y la tabla se desplaza dentro de su región", async ({ page }) => {
+  test("P10 a 375 px apila su pieza y su riel sin desplazar la página", async ({ page }) => {
     for (const ancho of ANCHOS) {
       await page.setViewportSize({ width: ancho, height: ALTO });
       const api = await abrir(page, "P10");
       await sinDesplazamientoLateral(page);
       await controlesDe24(page);
-      await expect(page.getByRole("region", { name: "Secciones", exact: true })).toHaveAttribute("tabindex", "0");
+      // Cambio del 2026-12-18 (spec 026, T822). La tabla con su región desplazable salió de P10: queda una sola pieza, y la página no se desplaza.
+      await expect(page.locator("figure[data-visual]")).toHaveCount(1);
       expect(api.sinRespuesta).toEqual([]);
       await page.unrouteAll({ behavior: "ignoreErrors" });
     }
@@ -378,7 +388,7 @@ test.describe("US-82 · Uso a 375 px y con teclado", () => {
       await page.setViewportSize({ width: ancho, height: ALTO });
       const api = await abrir(page, "P2");
       const menu = page.getByRole("navigation", { name: "Menú principal" });
-      await expect(menu.getByRole("button", { name: "Mis secciones" })).toHaveAttribute("aria-current", "page");
+      await expect(menu.getByRole("button", { name: "Mis secciones", exact: true })).toHaveAttribute("aria-current", "page");
       await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
       const cargas = menu.getByRole("button", { name: "Cargas" });
       for (let i = 0; i < 10 && !(await cargas.evaluate((el) => el === document.activeElement)); i++) {
@@ -389,7 +399,7 @@ test.describe("US-82 · Uso a 375 px y con teclado", () => {
       await expect(page.getByRole("heading", { level: 1, name: "Cargas", exact: true })).toBeVisible();
       await expect(page.getByRole("heading", { level: 2, name: SECCION_701 })).toBeVisible();
       await expect(cargas).toHaveAttribute("aria-current", "page");
-      await expect(menu.getByRole("button", { name: "Mis secciones" })).not.toHaveAttribute("aria-current", /.*/);
+      await expect(menu.getByRole("button", { name: "Mis secciones", exact: true })).not.toHaveAttribute("aria-current", /.*/);
       await expect(menu.locator("[aria-current]")).toHaveCount(1);
       expect(api.sinRespuesta).toEqual([]);
       await page.unrouteAll({ behavior: "ignoreErrors" });
@@ -401,129 +411,23 @@ test.describe("US-82 · Uso a 375 px y con teclado", () => {
 test.describe("Spec 011 · Dibujo del tablero", () => {
   const ANCHOS_DE_PORTATIL = [1280, 1440] as const;
 
-  test("P10 a 1280 y 1440 px dibuja la barra de aprobados con alto mayor que 0 dentro de su SVG y a la vista", async ({ page }) => {
-    for (const ancho of ANCHOS_DE_PORTATIL) {
-      await page.setViewportSize({ width: ancho, height: 900 });
-      const api = await abrir(page, "P10");
-      const barra = page.getByRole("figure", { name: /^Alumnos Aprobados y Alumnos Desaprobados/ });
-      const medidas = await barra.evaluate((figura) => {
-        const rect = figura.querySelector<SVGRectElement>('rect[data-serie="aprobados"]')!;
-        const svg = rect.ownerSVGElement!;
-        // La caja de P10 mide unos 9 px de región a 1280 px: la barra se alcanza desplazando la región, que es lo que hace el teclado y la rueda.
-        rect.scrollIntoView({ block: "nearest" });
-        const region = svg.closest<HTMLElement>('[role="region"]')!.getBoundingClientRect();
-        const caja = rect.getBoundingClientRect();
-        return {
-          y: rect.y.baseVal.value,
-          alto: rect.height.baseVal.value,
-          altoDelSvg: svg.height.baseVal.value,
-          visible: Math.min(caja.bottom, region.bottom) - Math.max(caja.top, region.top),
-        };
-      });
-      expect(medidas.alto, `alto de la barra a ${ancho} px`).toBeGreaterThan(0);
-      expect(medidas.y, `y de la barra a ${ancho} px`).toBeGreaterThanOrEqual(0);
-      expect(medidas.y + medidas.alto, `fin de la barra a ${ancho} px`).toBeLessThanOrEqual(medidas.altoDelSvg);
-      // Y, al desplazar la región hasta ella, se ven al menos 6 de sus 8 px (a 1280 px la región mide unos 8 px).
-      expect(medidas.visible, `px visibles de la barra a ${ancho} px`).toBeGreaterThanOrEqual(6);
-      await sinDesplazamientoLateral(page);
-      expect(api.sinRespuesta).toEqual([]);
-      await page.unrouteAll({ behavior: "ignoreErrors" });
-    }
-  });
-
-  test("P8 dibuja cada rótulo de la torta entero a 375, 1280 y 1440 px", async ({ page }) => {
-    for (const ancho of [375, ...ANCHOS_DE_PORTATIL, 1920]) {
-      await page.setViewportSize({ width: ancho, height: ancho === 1920 ? 1080 : ALTO });
-      const api = await abrir(page, "P8");
-      const torta = page.getByRole("figure", { name: /^Secciones Aprobadas y Secciones No Aprobadas/ });
-      const { rotulos, region, tajadas } = await torta.evaluate((figura) => {
-        const svg = figura.querySelector<SVGSVGElement>("svg[role=img]")!;
-        const ancho = svg.width.baseVal.value;
-        const caja = svg.closest<HTMLElement>('[role="region"]')!.getBoundingClientRect();
-        return {
-          rotulos: [...svg.querySelectorAll("text")].map((t) => {
-            const c = t.getBBox();
-            return { texto: t.textContent, izquierda: c.x, derecha: c.x + c.width, ancho };
-          }),
-          region: { arriba: caja.top, abajo: caja.bottom, izquierda: caja.left, derecha: caja.right },
-          tajadas: [...svg.querySelectorAll("[data-serie]")].map((el) => {
-            const r = el.getBoundingClientRect();
-            return { serie: el.getAttribute("data-serie"), arriba: r.top, abajo: r.bottom, izquierda: r.left, derecha: r.right };
-          }),
-        };
-      });
-      expect(rotulos.length, `rótulos de la torta a ${ancho} px`).toBeGreaterThan(0);
-      for (const r of rotulos) {
-        expect(r.izquierda, `«${r.texto}» a ${ancho} px`).toBeGreaterThanOrEqual(0);
-        expect(r.derecha, `«${r.texto}» a ${ancho} px`).toBeLessThanOrEqual(r.ancho);
-      }
-      // La torta se ve: su región tiene alto y cada tajada cae entera dentro de ella. Con la leyenda al lado, un contenedor que centraba
-      // a sus hijos dejaba la región en 0 px y la torta recortada, aunque sus rótulos midieran bien dentro del SVG.
-      expect(region.abajo - region.arriba, `alto de la región de la torta a ${ancho} px`).toBeGreaterThan(100);
-      expect(tajadas.length, `tajadas a ${ancho} px`).toBeGreaterThan(0);
-      for (const t of tajadas) {
-        expect(t.abajo - t.arriba, `alto de «${t.serie}» a ${ancho} px`).toBeGreaterThan(10);
-        expect(t.arriba, `«${t.serie}» a ${ancho} px`).toBeGreaterThanOrEqual(region.arriba - 1);
-        expect(t.abajo, `«${t.serie}» a ${ancho} px`).toBeLessThanOrEqual(region.abajo + 1);
-        expect(t.izquierda, `«${t.serie}» a ${ancho} px`).toBeGreaterThanOrEqual(region.izquierda - 1);
-        expect(t.derecha, `«${t.serie}» a ${ancho} px`).toBeLessThanOrEqual(region.derecha + 1);
-      }
-      expect(api.sinRespuesta).toEqual([]);
-      await page.unrouteAll({ behavior: "ignoreErrors" });
-    }
-  });
-
-  test("En el lienzo fijo ningún segmentador pisa a otro y los mosaicos siguen la rejilla del segmentador de botones", async ({ page }) => {
-    await page.setViewportSize({ width: 1920, height: 1080 });
-    for (const pantalla of ["P8", "P9", "P10"] as const) {
-      const api = await abrir(page, pantalla);
-      const { cajas, rejillas } = await page.evaluate(() => ({
-        cajas: [...document.querySelectorAll<HTMLElement>('.tablero-caja[data-tipo="segmentador"]')].map((el) => {
-          const r = el.getBoundingClientRect();
-          return { nombre: el.querySelector("[data-segmentador]")?.getAttribute("data-segmentador") ?? "", r: { x: r.left, y: r.top, w: r.width, h: r.height } };
-        }),
-        rejillas: [...document.querySelectorAll<HTMLElement>(".tablero-mosaicos")].map((el) => {
-          const botones = [...el.querySelectorAll("button")].map((b) => b.getBoundingClientRect());
-          const primeraFila = botones.filter((b) => Math.abs(b.top - botones[0].top) < 1);
-          return {
-            nombre: el.closest("[data-segmentador]")?.getAttribute("data-segmentador") ?? "",
-            valores: botones.length,
-            columnas: Number(el.dataset.columnas),
-            enLaPrimeraFila: primeraFila.length,
-            alto: botones[0]?.height ?? 0,
-          };
-        }),
-      }));
-      expect(cajas.length, `segmentadores de ${pantalla}`).toBeGreaterThan(2);
-      // Dos cajas se pisan si comparten más de 1 px de alto y de ancho: el .pbix trae dos que se pisaban (CURSO sobre PI en P8 y
-      // AÑO, CICLO sobre CURSO en P9), y con más valores que en las capturas una tapaba el título de la otra.
-      for (const [i, a] of cajas.entries()) {
-        for (const b of cajas.slice(i + 1)) {
-          const ancho = Math.min(a.r.x + a.r.w, b.r.x + b.r.w) - Math.max(a.r.x, b.r.x);
-          const alto = Math.min(a.r.y + a.r.h, b.r.y + b.r.h) - Math.max(a.r.y, b.r.y);
-          expect(ancho > 1 && alto > 1, `${pantalla}: «${a.nombre}» pisa a «${b.nombre}»`).toBe(false);
-        }
-      }
-      // Tantas columnas como valores, hasta 3, y cada mosaico con 24 px de alto o más.
-      for (const r of rejillas.filter((x) => x.valores > 0)) {
-        expect(r.columnas, `${pantalla}: columnas de «${r.nombre}»`).toBe(Math.min(r.valores, 3));
-        expect(r.enLaPrimeraFila, `${pantalla}: mosaicos en la primera fila de «${r.nombre}»`).toBe(r.columnas);
-        expect(r.alto, `${pantalla}: alto de un mosaico de «${r.nombre}»`).toBeGreaterThanOrEqual(24);
-      }
-      expect(api.sinRespuesta).toEqual([]);
-      await page.unrouteAll({ behavior: "ignoreErrors" });
-    }
-  });
-
+  // Spec 026, T822. Retirados: «P10 a 1280 y 1440 px dibuja la barra de aprobados…» y «P8 dibuja cada rótulo de la torta…» medían la barra de
+  // aprobados y la torta, que salieron de P8 y P10 (AD-443 y FR-315), y «En el lienzo fijo ningún segmentador pisa a otro…» medía las cajas
+  // `.tablero-caja` del lienzo fijo de 16:9, que ya no existe: el riel es una columna de mosaicos (T798). Lo que cubren ahora es que ninguna pieza
+  // prohibida aparezca y que la página no se desplace de lado (e2e/humo_026.spec.ts), y que los mosaicos del riel quepan (e2e/tablero_segmentadores.spec.ts).
   test("Con colores forzados el tramo de la serie uno de P10 se dibuja con un contorno de 1 px, y sin ellos no", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const api = await abrir(page, "P10");
-    const tramo = page.getByRole("figure", { name: /^Secciones Aprobadas y Secciones No Aprobadas/ }).locator('rect[data-serie="a"]').first();
+    // Cambio del 2026-12-18 (spec 026, T822). El tramo de la serie uno es ahora la barra de la pieza de competencias (`data-barra`), que lleva
+    // `forced-colors:stroke-[CanvasText]` (COLORES_FORZADOS).
+    // El ancho del trazo computado vale 1 px aun sin trazo, así que se mide el color: «none» sin colores forzados y el del sistema con ellos.
+    const tramo = page.locator('figure[data-visual="competencias"] rect[data-barra]').first();
     await expect(tramo).toBeVisible();
-    const anchoDelTrazo = () => tramo.evaluate((el) => getComputedStyle(el).strokeWidth);
-    expect(await anchoDelTrazo()).toBe("0px");
+    const trazo = () => tramo.evaluate((el) => getComputedStyle(el).stroke);
+    expect(await trazo()).toBe("none");
     await page.emulateMedia({ forcedColors: "active" });
-    await expect.poll(anchoDelTrazo).toBe("1px");
+    await expect.poll(trazo).not.toBe("none");
+    expect(await tramo.evaluate((el) => getComputedStyle(el).strokeWidth)).toBe("1px");
     expect(api.sinRespuesta).toEqual([]);
   });
 });

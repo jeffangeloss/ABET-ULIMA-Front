@@ -2,6 +2,7 @@
 // de carrera cuando el alcance trae más de una y el mensaje de un tablero sin filas. El título queda fuera del lienzo. La carrera
 // y lo elegido en cada pantalla se guardan en la memoria de App (AD-242) y se reponen al volver.
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import type { VistaDelTablero } from "../../servicios/rotulos";
 import { ErrorApi } from "../../servicios/api";
 import { memoriaVacia, type Guardado, type MemoriaDelTablero, type PantallaDelTablero as Pantalla } from "../../servicios/memoria_tablero";
 import type { Estado } from "../../servicios/segmentadores";
@@ -15,8 +16,6 @@ const MSG_NO_RESPONDE = "El servicio no respondió. Intente de nuevo.";
 
 type Carga = { tipo: "cargando" } | { tipo: "error"; mensaje: string } | { tipo: "listo"; datos: RespuestaTablero; contexto: ContextoDelTablero };
 
-export const SIN_FILAS = "Todavía no hay cargas publicadas con cifras para mostrar en el tablero.";
-
 /** Lo que el tablero de una carrera recibe de la envoltura para empezar y para recordar. */
 export interface ContextoDelTablero {
   /** El curso de P7, solo en la primera carga: tras un cambio de carrera a mano, los segmentadores empiezan de nuevo. */
@@ -25,19 +24,28 @@ export interface ContextoDelTablero {
   repuesto?: Guardado;
   /** Anota lo elegido en la memoria de App. */
   guardar: (estado: Estado, periodoDeCabecera?: string) => void;
+  /** Spec 026, AD-453. El tablero dice el título de la pantalla con las filas que dejan sus filtros, y la envoltura lo escribe. */
+  titular: (titulo: string) => void;
 }
 
 export function PantallaDelTablero({
   titulo,
+  tituloConCurso,
   espera,
   pantalla,
+  vista = "CARRERA",
   memoria,
   asignaturaInicial,
   children,
 }: {
+  /** El título mientras carga o falla. Con la respuesta en pantalla, el del tablero (AD-453). */
   titulo: string;
+  /** El título mientras carga o falla cuando la pantalla ya sabe al montarse que viene un curso elegido (el de P2 o el que se recuerda). Sin él, vale `titulo`. */
+  tituloConCurso?: string;
   espera: string;
   pantalla: Pantalla;
+  /** Spec 026. El profesor no tiene carreras que probar: un curso que no es suyo en la dirección se lee como una cuenta sin resultados. */
+  vista?: VistaDelTablero;
   /** La memoria de App. Sin ella (una pantalla suelta en una prueba), la pantalla recuerda solo mientras está montada. */
   memoria?: MemoriaDelTablero;
   asignaturaInicial?: string;
@@ -50,8 +58,14 @@ export function PantallaDelTablero({
   const [manual, setManual] = useState(false);
   const [intento, setIntento] = useState(0);
   const [carga, setCarga] = useState<Carga>({ tipo: "cargando" });
+  const [tituloVivo, setTituloVivo] = useState<string | undefined>(undefined);
   /** Las carreras de la última respuesta, que el selector conserva mientras carga y tras un error. */
   const [ultima, setUltima] = useState<{ carreras: RespuestaTablero["carreras"]; codigo: string | null } | null>(null);
+  // La pantalla sabe al montarse si el tablero nace con un curso elegido: lo que repone la memoria manda sobre el curso de P2, como al armar el estado.
+  const guardado = recuerdo.pantallas[pantalla];
+  const repone = !manual && guardado !== undefined && guardado.carrera === (carrera ?? null);
+  const conCursoElegido = !manual && (repone ? guardado.estado.elegidos.curso.length > 0 : asignaturaInicial !== undefined);
+  const tituloDeCarga = conCursoElegido && tituloConCurso !== undefined ? tituloConCurso : titulo;
   const idCarrera = useId();
   const selector = useRef<HTMLSelectElement>(null);
   /** Si el selector tenía el foco al cambiar de carrera: mientras carga queda deshabilitado y el navegador puede soltarlo, así que se repone. */
@@ -60,7 +74,8 @@ export function PantallaDelTablero({
   useEffect(() => {
     let vigente = true;
     setCarga({ tipo: "cargando" });
-    const delCurso = asignaturaInicial !== undefined && !manual && carrera === undefined;
+    setTituloVivo(undefined);
+    const delCurso = vista !== "PROFESOR" && asignaturaInicial !== undefined && !manual && carrera === undefined;
     (delCurso ? obtenerTableroDelCurso(asignaturaInicial) : obtenerTablero(carrera))
       .then((datos) => {
         if (!vigente) return;
@@ -77,6 +92,7 @@ export function PantallaDelTablero({
             guardar: (estado, periodoDeCabecera) => {
               recuerdo.pantallas[pantalla] = { carrera: datos.carrera.codigo, estado, periodoDeCabecera };
             },
+            titular: setTituloVivo,
           },
         });
       })
@@ -104,7 +120,7 @@ export function PantallaDelTablero({
   const cargando = carga.tipo === "cargando";
   return (
     <>
-      <Titulo>{titulo}</Titulo>
+      <Titulo>{carga.tipo === "listo" && tituloVivo !== undefined ? tituloVivo : tituloDeCarga}</Titulo>
       {carga.tipo === "error" && <Mensaje tipo="error">{carga.mensaje}</Mensaje>}
       {carga.tipo === "error" && (
         <button type="button" className={`${botonSecundario} mb-4`} onClick={() => setIntento((n) => n + 1)}>
@@ -140,10 +156,7 @@ export function PantallaDelTablero({
           </select>
         </div>
       )}
-      {datos !== null && datos.filas.length === 0 && (
-        <p className="rounded-tarjeta border border-dashed border-borde-campo bg-superficie p-tarjeta font-medium">{SIN_FILAS}</p>
-      )}
-      {carga.tipo === "listo" && datos!.filas.length > 0 && <div key={datos!.carrera.codigo ?? "todas"}>{children(datos!, carga.contexto)}</div>}
+      {carga.tipo === "listo" && <div key={datos!.carrera.codigo ?? "todas"}>{children(datos!, carga.contexto)}</div>}
     </>
   );
 }

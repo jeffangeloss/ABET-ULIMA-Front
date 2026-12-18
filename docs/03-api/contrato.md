@@ -1151,6 +1151,8 @@ La lista sale de `secciones_visibles()` con plan de medición en el periodo, en 
 
 > **Contrato del 2026-12-09 (enmienda de la spec 011 del Back por el pedido de Jefferson del mismo día, «necesito que aparezca IDENTICO PARA AYUDAR AL PROFESOR»).** Reemplaza las rutas 23 a 25 del contrato del 2026-12-07, que se retiran antes de publicarse (AD-245). P8, P9 y P10 leen la ruta 28 una sola vez y filtran y suman en el navegador (AD-240 y AD-241), así que ningún segmentador pide otra respuesta. Las rutas 20 y 21 siguen publicadas sin cambios, aunque P8 ya no las consume. ADR-011 registra la decisión y `design-system/abet-ulima/pages/tableros.md` el diseño.
 
+> **Cambio del 2026-12-17 (spec 026 del Back, propuesta).** Jefferson decide ese día que el profesor vea el tablero solo de sus secciones, que la coordinación del curso compare a sus profesores y que solo la coordinación de la carrera vea los SO y las competencias. La ruta 28 admite al PROFESOR con sus secciones y sin nombres, trae cada SO y cada PI una sola vez en `indicadores` y cambia su tope a 4,0 MB del cuerpo. La sección 17.5 lo detalla y manda sobre 17.2 y 17.3 donde difieren, ADR-015 registra la decisión y `pages/tableros.md` el diseño por cuenta.
+
 ### 17.1 Resumen
 
 | # | Método | Ruta | Sesión | Éxito | Qué hace | Historia | Reglas | Cambio |
@@ -1208,9 +1210,9 @@ La ruta atiende solo a la cuenta COORDINADOR, con el guardián de la ruta 17. El
 | `filas[].provisional` | booleano | Si su conjunto de reglas es provisional |
 | `filas[].competencias` | lista | `codigo` y `estadio` (INICIAL, REFUERZO o LOGRADO) de cada competencia de la carrera de la carga cuyo SO incluye el de la fila, con el estadío de la asignatura en `abet.asignatura_competencia` del catálogo vigente. Vacía si la carrera no tiene ese mapeo, como IND-2026 (D-60) |
 | `filas[].competencias[].nombre` y `filas[].competencias[].so` | texto y lista de enteros | Cambio del 2026-12-10 (propuesta). El nombre de la competencia, como «Trabajo colaborativo», y los números de los SO de la carrera a los que contribuye, en orden. Opcionales: un Back anterior no los manda, una competencia sin SO trae `so` vacío y P8 la escribe como «Sin Student Outcome asociado.» |
-| `filas[].so_descripcion` | texto | Cambio del 2026-12-10 (propuesta). La descripción del SO de la fila, la misma de la ruta 12. Opcional: sin ella, P8 escribe solo «SO 5» |
+| `filas[].so_descripcion` | texto | Cambio del 2026-12-10 (propuesta). La descripción del SO de la fila, la misma de la ruta 12. Opcional: sin ella, P8 escribe solo «SO 5». Retirada el 2026-12-18 (spec 026, cuarto PR de AD-447). La descripción del SO viaja solo en `indicadores[].so_descripcion`. |
 
-Cambio del 2026-12-10 (enmienda de la spec 011, propuesta). P8 escribe, debajo del lienzo, la leyenda «Competencias y Student Outcomes» con una definición por cada competencia que ofrece el segmentador «Competencia» en ese momento, con `nombre`, `so` y `so_descripcion`. Si ninguna competencia de la respuesta trae `nombre` ni `so`, P8 no escribe la leyenda.
+Cambio del 2026-12-10 (enmienda de la spec 011, propuesta). P8 escribe, debajo del lienzo, la leyenda «Competencias y Student Outcomes» con una definición por cada competencia que ofrece el segmentador «Competencia» en ese momento, con `nombre` y `so` de cada competencia y la descripción del SO que toma de `indicadores`. Si ninguna competencia de la respuesta trae `nombre` ni `so`, P8 no escribe la leyenda.
 
 La lista de claves es cerrada, con las tres de la enmienda del 2026-12-10. La respuesta no trae correos, identificadores de cuenta, códigos ni nombres de estudiantes, `seccion_id`, `carga_id`, `subida_por`, `nombre_archivo` ni `sha256` (BR-RESULTADOS-18).
 
@@ -1233,6 +1235,71 @@ P8, P9 y P10 calculan cada medida sobre las filas que dejan los segmentadores co
 1. **Las rutas 23 a 25.** Se retiran antes de publicarse, con sus pruebas, y sus números quedan sin uso para no confundirlas con la 28.
 2. **El clic en un visual.** Un clic en una columna, una tajada o una fila no filtra los demás visuales (AD-252). Los segmentadores son la única forma de filtrar.
 3. **Las rutas 20 y 21**, que conservan su contrato de la sección 16.
+
+### 17.5 Cambio del 2026-12-17, el tablero por rol (spec 026, propuesta)
+
+La spec 026 del Back (`specs/026-tablero-por-rol/`, US-343 y US-344, FR-308 a FR-312, AD-436 a AD-439 y AD-442) abre la ruta 28 al profesor y cambia su forma sin quitar ninguna clave hasta el cuarto PR de AD-447. Las reglas son los cambios fechados del 2026-12-17 de BR-RESULTADOS-16, BR-RESULTADOS-18, BR-RESULTADOS-19 y BR-RESULTADOS-22, y BR-RESULTADOS-24. Esta sección manda sobre 17.2 y 17.3 donde difieren.
+
+| # | Método | Ruta | Sesión | Éxito | Qué hace | Historia | Reglas | Cambio |
+|---|---|---|---|---|---|---|---|---|
+| 28 | GET | `/api/tablero` y `/api/tablero?carrera=AMB` | Sí | 200 | Devuelve al PROFESOR las filas de sus secciones y a la coordinación las de su alcance, con cada SO y cada PI una sola vez en `indicadores` | US-343 y US-344 (spec 026) | BR-RESULTADOS-16, BR-RESULTADOS-18, BR-RESULTADOS-22 y BR-RESULTADOS-24 | cambia (propuesta) |
+
+- **Guardián.** La ruta usa `permisos.puede_ver_tablero()`, que deja pasar a una cuenta activa PROFESOR o COORDINADOR (AD-436). La cuenta inactiva sigue en 403 `SOLO_COORDINACION` con «Esta página es de la Coordinación.», y la petición sin sesión en 401. Cambio del 2026-12-18 (T787): por HTTP, la capa de sesión responde 401 a una cuenta dada de baja antes de llegar al guardián, porque la sesión vigente exige la cuenta activa, así que el 403 del guardián solo alcanza a la petición cuya sesión pasó un instante antes de la baja. `puede_ver_avance()` no cambia, así que el PROFESOR sigue en 403 en las rutas 17, 19 a 22 y 29.
+- **Secciones del profesor.** Para el PROFESOR, `secciones` trae las de `acceso.docente_seccion` con carga PUBLICADA en todos sus periodos, como ya filtra `_ALCANCE` de `app/permisos.py`. `carrera` vale `null` en sus dos claves, `carreras` trae las carreras de sus cargas y el parámetro `carrera` solo filtra la carrera de la carga, como con el alcance CURSO.
+- **Profesores vacía.** Para el PROFESOR, cada `secciones[].profesores` va vacía, también en la sección que comparte con otro docente, porque su vista no nombra profesores (AD-437). La coordinación sigue recibiendo los nombres de su alcance.
+- **Indicadores.** La respuesta suma `indicadores`, una entrada por combinación de carrera de la carga, versión de catálogo, SO y PI presente en `filas`, y cada fila suma `indicador`, la posición de su entrada desde 0 (AD-438). El mismo código de PI en AMB y en IND da dos entradas, cada una con la descripción de su catálogo. `filas[].so_descripcion` se retiró el 2026-12-18 con el cuarto PR, cuando el Front ya lee `indicadores`.
+- **Tope.** Un cuerpo serializado de más de 4,0 MB (4 000 000 bytes) responde 413 con «El tablero supera el tamaño que el servidor puede entregar.», en lugar del tope de 10 000 filas, porque con las descripciones reales 10 000 filas pesan unos 5,8 MB, por encima de los 4,5 MB de Vercel (AD-439). Las pruebas bajan el tope.
+- **Lo que no cambia.** El alcance de la coordinación, la forma compacta, la transacción READ ONLY con REPEATABLE READ, el 422 de la carrera mal formada, `Cache-Control: no-store` y la línea `evento=consulta_tablero`, que suma la del PROFESOR sin nombres ni correos.
+
+```jsonc
+// Respuesta 200 para profesor.701@example.invalid, con datos inventados. Dicta la 701 de 2026-1, que comparte con otro docente.
+// Se recorta a una fila; la respuesta real trae una por PI de cada carga PUBLICADA de sus secciones en todos sus periodos.
+{
+  "carrera": { "codigo": null, "nombre": null },
+  "carreras": [ { "codigo": "IND", "nombre": "Ingeniería Industrial" } ],
+  "secciones": [
+    { "periodo": "2026-1", "asignatura": "5643", "asignatura_nombre": "Química General", "numero": "701", "profesores": [] }
+  ],
+  "indicadores": [
+    { "carrera": "IND", "so": 6, "pi": "6.1", "so_descripcion": "Descripción inventada del SO 6.",
+      "pi_descripcion": "Descripción inventada del PI 6.1." }
+  ],
+  "filas": [
+    { "seccion": 0, "indicador": 0, "carrera": "IND", "so": 6, "pi": "6.1", "estudiantes_por_nivel": [0, 0, 3, 2], "logrados": 5,
+      "calificados": 5, "sin_evidencia": 0, "nivel_esperado": 3, "meta_pct": 80.0, "provisional": true, "competencias": [] }
+  ]
+}
+```
+
+| Clave | Tipo | Qué es |
+| --- | --- | --- |
+| `indicadores[]` | lista | Una entrada por combinación de carrera de la carga, versión de catálogo, SO y PI presente en `filas`, en orden estable de carrera, SO y PI. Lista cerrada de cinco claves |
+| `indicadores[].carrera`, `indicadores[].so` y `indicadores[].pi` | texto, entero y texto | La carrera de la carga, el número del SO y el código del PI, como «6.1» |
+| `indicadores[].so_descripcion` y `indicadores[].pi_descripcion` | texto o `null` | Las descripciones de `abet.so` y `abet.pi` del catálogo de esa carrera y versión. Un Front que no las recibe escribe solo «SO 6» o «PI 6.1», sin globo vacío (FR-320) |
+| `filas[].indicador` | entero | Posición de la entrada de la fila en `indicadores`, desde 0 |
+| `secciones[].profesores` | lista | Vacía para el PROFESOR. Para la coordinación, la de 17.2 |
+
+**Cómo suma el Front desde la spec 026.** Las medidas de 17.3 siguen para el porcentaje con nivel 3 o 4, la meta, el estado y las secciones aprobadas. Promedio Nota, % Profesores Aprobados y Alumnos Aprobados y Desaprobados salen del Front en el tercer PR de AD-447, con sus vectores `promedio` y `porcentaje_de_secciones`, y el paso del Back deja de exigirlos en el segundo PR, antes de que el Front los quite (FR-312 y AD-443). La spec 026 suma estas medidas, con los mismos enteros y la misma mitad hacia arriba.
+
+| Medida | Cálculo sobre las filas R | Redondeo |
+| --- | --- | --- |
+| Distancia a la meta | La meta menos el porcentaje de R, los dos ya en décimos | Ninguno nuevo. Nula si falta el porcentaje o la meta |
+| Faltan para la meta | Con L y C sumados de las filas de un PI, el menor n entre 0 y C cuyo porcentaje redondeado llega a la meta, menos L, y 0 si L ya llega | La regla de BR-RESULTADOS-20 y de `alumnos_para_la_meta()` del Back. Nulo con C = 0 o sin meta, y nunca la suma de los faltantes de cada sección (AD-442) |
+| Cursos en la meta | Cada curso suma sus filas visibles y llega si su porcentaje alcanza la meta | Como las secciones aprobadas |
+| SO | Cada SO suma las filas visibles de sus PI | Como el porcentaje |
+
+**El vector `faltan_para_la_meta`.** `tests/tablero/vectores_redondeo.json` del Front suma la clave `faltan_para_la_meta`, una lista de casos con `logrados` y `calificados` enteros, `meta` como texto con punto, igual que en `en_meta`, y `esperado` entero o `null`. Vitest lo corre contra el Front, y el Back con `ABET_FRONT_RAIZ` contra el mayor entre 0 y `alumnos_para_la_meta(calificados, meta)` menos `logrados`, con `null` cuando no hay calificados o meta (FR-312). Entra en el primer PR de AD-447 sin quitar ningún vector.
+
+| `logrados` | `calificados` | `meta` | `esperado` | Por qué |
+| --- | --- | --- | --- | --- |
+| 18 | 25 | «80.0» | 2 | 72,0 % pide 20 alumnos |
+| 15 | 20 | «80.0» | 1 | 6 de 10 y 9 de 10 sumados dan 75,0 %, y no 2 como la suma de cada sección |
+| 1599 | 2000 | «80.0» | 0 | 79,95 % se redondea a 80,0 % y llega |
+| 12 | 16 | «81.3» | 1 | 13 de 16 da 81,25 %, que se redondea a 81,3 % y llega |
+| 0 | 0 | «80.0» | `null` | Sin calificados no hay faltantes |
+| 4 | 5 | `null` | `null` | Sin meta no hay faltantes |
+
+**Lo que esta sección no cubre.** El clic en una barra sigue sin filtrar las demás piezas (AD-252). Las rutas 20 y 21 conservan su contrato de la sección 16, y P6 sigue sin nombres ni orden por resultado (BR-RESULTADOS-10).
 
 ## 18. Ruta de la spec 012, los R-17 del curso en un .zip para la coordinación
 

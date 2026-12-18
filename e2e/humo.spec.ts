@@ -392,8 +392,9 @@ test.describe("US-156 · Del borrador clasificado al R-18 con síntesis", () => 
 
   test("La coordinación descarga el R-18 y «Resumen por categorías» cuenta las categorías declaradas", async ({ page }) => {
     await ingresar(page, COORDINACION, LLEGADA_COORDINACION);
-    await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Resumen del curso" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Resumen del curso", exact: true })).toBeVisible();
+    await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: /^Resumen (del curso|de la carrera)$/ }).click();
+    // Cambio del 2026-12-18 (spec 026, T822, AD-453). Sin un curso elegido, la coordinación de la carrera lee «Resumen de la carrera»; con uno, «Resumen del curso».
+    await expect(page.getByRole("heading", { level: 1, name: /^Resumen (del curso|de la carrera)$/ })).toBeVisible();
     // P8 nuevo: el periodo es el de la cabecera, que debe ser 2026-2, y el curso se elige en el segmentador «CURSO» con su clave
     // (data-clave es el código de la asignatura; el rótulo es su nombre). Escribir el hash tras abrir P8 desde el menú no vale: la
     // memoria del tablero repone lo que P8 tenía y no el curso del enlace. Con un solo curso y un solo periodo a la vista, P8 ofrece
