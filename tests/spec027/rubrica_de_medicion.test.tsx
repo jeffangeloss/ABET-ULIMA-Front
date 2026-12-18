@@ -139,11 +139,44 @@ describe("US-380 · La rúbrica de medición de cada trabajo la arma el sistema"
     expect(entradas.filter((e) => e.nombre.endsWith("_Rubrica_general.xlsx")).map((e) => e.nombre)).toEqual(["410/410_Rubrica_general.xlsx"]);
     const libro = await libroDe(entradas, "410/410_Rubrica_general.xlsx");
     expect(libro.nombreDeHoja).toBe("Rúbrica general");
-    expect(libro.filas[0]).toEqual(["SO", "PI", "Descripción del PI", "Nivel", "Descriptor"]);
+    expect(libro.filas[0]).toEqual(["SO", "PI", "Descripción del PI", "Estadío", "Nivel", "Descriptor"]);
     const filas = libro.filas.slice(1);
-    expect(filas.filter((f) => f[1] === "5.1").map((f) => [f[3], f[4]])).toEqual([1, 2, 3, 4].map((n) => [String(n), `Descriptor inventado del nivel ${n}`]));
-    expect(filas.filter((f) => f[1] === "5.2")).toEqual([["5", "5.2", "Texto inventado del PI 5.2", "", "Sin rúbrica en el sistema"]]);
-    expect(filas.filter((f) => f[1] === "5.3").map((f) => [f[3], f[4]])).toEqual([["", "Sin rúbrica en el sistema"]]);
+    expect(filas.filter((f) => f[1] === "5.1").map((f) => [f[3], f[4], f[5]])).toEqual(
+      [1, 2, 3, 4].map((n) => ["Refuerzo", String(n), `Descriptor inventado del nivel ${n}`]),
+    );
+    expect(filas.filter((f) => f[1] === "5.2")).toEqual([["5", "5.2", "Texto inventado del PI 5.2", "Refuerzo", "", "Sin rúbrica en el sistema"]]);
+    expect(filas.filter((f) => f[1] === "5.3").map((f) => [f[4], f[5]])).toEqual([["", "Sin rúbrica en el sistema"]]);
+  });
+
+  // El esperado de cada fila se escribe a mano, sin la función de equivalencia del código.
+  it.each([
+    ["INICIAL", "Inicial", ["Descriptor base -1", "Descriptor base 1", "Descriptor base 2", "Descriptor base 3"]],
+    ["REFUERZO", "Refuerzo", ["Descriptor base 1", "Descriptor base 2", "Descriptor base 3", "Descriptor base 4"]],
+    ["LOGRADO", "Logrado", ["Descriptor base 2", "Descriptor base 3", "Descriptor base 4", "Descriptor base 5"]],
+  ] as const)("La rúbrica general trae los cuatro niveles del estadío de cada PI (%s)", async (estadio, texto, descriptores) => {
+    const pi = pisDe410();
+    pi[0] = conBase(pi[0], estadio, [-1, 1, 2, 3, 4, 5]);
+    const a = await abrirP14(datos410({ pi }));
+    await asignar(a, tresGrupos);
+    const { entradas } = await descargar(a);
+    const filas = (await libroDe(entradas, "410/410_Rubrica_general.xlsx")).filas.slice(1).filter((f) => f[1] === "5.1");
+    expect(filas.map((f) => [f[4], f[5]])).toEqual([["1", descriptores[0]], ["2", descriptores[1]], ["3", descriptores[2]], ["4", descriptores[3]]]);
+    expect(filas.map((f) => f[3])).toEqual([texto, texto, texto, texto]);
+  });
+
+  it("Un PI sin estadío trae en la rúbrica general los niveles de la Base", async () => {
+    const pi = pisDe410();
+    pi[1] = conBase(pi[1], null, [-1, 1, 2, 3, 4, 5]);
+    const a = await abrirP14(datos410({ pi }));
+    await asignar(a, tresGrupos);
+    const { entradas } = await descargar(a);
+    const libro = await libroDe(entradas, "410/410_Rubrica_general.xlsx");
+    const filas = libro.filas.slice(1).filter((f) => f[1] === "5.2");
+    expect(filas.map((f) => [f[4], f[5]])).toEqual([
+      ["-1", "Descriptor base -1"], ["1", "Descriptor base 1"], ["2", "Descriptor base 2"], ["3", "Descriptor base 3"], ["4", "Descriptor base 4"], ["5", "Descriptor base 5"],
+    ]);
+    expect(filas.map((f) => f[3])).toEqual(["", "", "", "", "", ""]);
+    expect(libro.texto).not.toMatch(/null|undefined/);
   });
 
   it("Un curso sin rúbrica general lo dice en todos sus PI", async () => {
@@ -151,7 +184,7 @@ describe("US-380 · La rúbrica de medición de cada trabajo la arma el sistema"
     await asignar(a, [{ archivo: pdf("informe.pdf"), codigos: [codigo(1)], pieza: "Informe" }]);
     const { entradas } = await descargar(a);
     const filas = (await libroDe(entradas, "801/801_Rubrica_general.xlsx")).filas.slice(1);
-    expect(filas.map((f) => [f[1], f[3], f[4]])).toEqual([["5.1", "", "Sin rúbrica en el sistema"], ["5.2", "", "Sin rúbrica en el sistema"], ["5.3", "", "Sin rúbrica en el sistema"]]);
+    expect(filas.map((f) => [f[1], f[4], f[5]])).toEqual([["5.1", "", "Sin rúbrica en el sistema"], ["5.2", "", "Sin rúbrica en el sistema"], ["5.3", "", "Sin rúbrica en el sistema"]]);
   });
 
   it("Un dato del plan que falta deja su celda vacía", async () => {

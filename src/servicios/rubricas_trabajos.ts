@@ -111,15 +111,20 @@ export function filasDeMedicion(d: DatosDeRubrica, evaluados: readonly EvaluadoD
   ];
 }
 
-/** Las filas de «Rúbrica general»: una por descriptor en orden de nivel, y una con el nivel vacío para un PI sin descriptores. */
+/**
+ * Las filas de «Rúbrica general» (AD-474): un PI con estadío y descriptores trae sus cuatro niveles del 1 al 4 con el descriptor de la hoja
+ * de su estadío; uno sin estadío trae los niveles de la Base en orden y el estadío vacío; uno sin descriptores, una fila con el nivel vacío.
+ */
 export function filasGenerales(pi: readonly PiDeTrabajos[]): Celda[][] {
   return [
-    ["SO", "PI", "Descripción del PI", "Nivel", "Descriptor"],
+    ["SO", "PI", "Descripción del PI", "Estadío", "Nivel", "Descriptor"],
     ...pi.flatMap((p): Celda[][] => {
+      const cabeza: Celda[] = [p.so, p.pi, p.descripcion ?? null];
+      const estadio: Celda = p.estadio ? TEXTO_DE_ESTADIO[p.estadio] : null;
       const descriptores = [...(p.descriptores ?? [])].sort((a, b) => a.nivel - b.nivel);
-      return descriptores.length === 0
-        ? [[p.so, p.pi, p.descripcion ?? null, null, SIN_RUBRICA]]
-        : descriptores.map((d): Celda[] => [p.so, p.pi, p.descripcion ?? null, d.nivel, d.descriptor]);
+      if (descriptores.length === 0) return [[...cabeza, estadio, null, SIN_RUBRICA]];
+      if (p.estadio) return [1, 2, 3, 4].map((n): Celda[] => [...cabeza, estadio, n, descriptorDelNivel(p, n)]);
+      return descriptores.map((d): Celda[] => [...cabeza, estadio, d.nivel, d.descriptor]);
     }),
   ];
 }
