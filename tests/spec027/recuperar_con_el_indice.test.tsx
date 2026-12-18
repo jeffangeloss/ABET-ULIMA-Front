@@ -62,7 +62,7 @@ describe("US-377 · Recuperar la asignación con el índice", () => {
 
   it("Un índice de otra sección se rechaza", async () => {
     const { archivos, csv } = await paqueteDeTresArchivos();
-    await recuperarCon(archivos, csv.replace(/^410,/gm, "411,"));
+    await recuperarCon(archivos, csv.replace(/^410;/gm, "411;"));
     expect(await screen.findByText("El índice es de otra sección.")).toBeInTheDocument();
     expect(marcados()).toEqual([[], [], []]);
     expect(textoDeCuenta()).toContain("0 de 11 evaluados con su trabajo");
@@ -70,7 +70,7 @@ describe("US-377 · Recuperar la asignación con el índice", () => {
 
   it("Un índice de una carga anterior avisa y no recupera", async () => {
     const { archivos, csv } = await paqueteDeTresArchivos();
-    await recuperarCon(archivos, csv.replace(/^410,4101,/gm, "410,4090,"));
+    await recuperarCon(archivos, csv.replace(/^410;4101;/gm, "410;4090;"));
     expect(await screen.findByText("El índice es de un export anterior. Asigne los archivos de nuevo.")).toBeInTheDocument();
     expect(marcados()).toEqual([[], [], []]);
     expect(textoDeCuenta()).toContain("0 de 11 evaluados con su trabajo");
@@ -82,18 +82,30 @@ describe("US-377 · Recuperar la asignación con el índice", () => {
     const deExcel = csv
       .split("\r\n")
       .filter((l) => l !== "")
-      .map((l) => l.split(",").map((c) => `"${c}"`).join(";"))
+      .map((l) => l.split(";").map((c) => `"${c}"`).join(";"))
       .join("\r\n");
     await recuperarCon(archivos, `﻿${deExcel}\r\n`);
     expect(await screen.findByText("Se recuperaron 3 archivos.")).toBeInTheDocument();
     expect(within(cuenta()).getByText("11 de 11 evaluados con su trabajo")).toBeInTheDocument();
   });
 
+  it("Un índice con coma también se recupera", async () => {
+    const { archivos, csv } = await paqueteDeTresArchivos();
+    const conComa = csv
+      .split("\r\n")
+      .filter((l) => l !== "")
+      .map((l) => l.split(";").map((c) => (c.includes(",") || c.includes(" ") ? `"${c}"` : c)).join(","))
+      .join("\r\n");
+    await recuperarCon(archivos, `\uFEFF${conComa}\r\n`);
+    expect(await screen.findByText("Se recuperaron 3 archivos.")).toBeInTheDocument();
+    expect(within(cuenta()).getByText("11 de 11 evaluados con su trabajo")).toBeInTheDocument();
+  });
+
   it("Un código que ya no es evaluado no vuelve", async () => {
     const { archivos, csv } = await paqueteDeTresArchivos();
-    const fila = csv.split("\r\n").find((l) => l.includes(`,${codigo(1)},`))!.split(",");
+    const fila = csv.split("\r\n").find((l) => l.includes(`;${codigo(1)};`))!.split(";");
     fila[2] = codigo(12);
-    await recuperarCon(archivos, `${csv}${fila.join(",")}\r\n`);
+    await recuperarCon(archivos, `${csv}${fila.join(";")}\r\n`);
     expect(await screen.findByText("Se recuperaron 3 archivos.")).toBeInTheDocument();
     expect(marcados()).toEqual([CODIGOS.slice(0, 3), CODIGOS.slice(3, 6), CODIGOS.slice(6)]);
     expect(screen.queryByRole("checkbox", { name: /^99000012/ })).toBeNull();
@@ -102,10 +114,10 @@ describe("US-377 · Recuperar la asignación con el índice", () => {
 
   it("Un código que Excel dejó en siete cifras se completa con ceros", async () => {
     const { archivos, csv } = await paqueteDeTresArchivos();
-    const fila = csv.split("\r\n").find((l) => l.includes(`,${codigo(1)},`))!.split(",");
+    const fila = csv.split("\r\n").find((l) => l.includes(`;${codigo(1)};`))!.split(";");
     // Siete cifras, sin el cero a la izquierda que Excel quitó: completado con ceros no es de ningún evaluado.
     fila[2] = "9900012";
-    await recuperarCon(archivos, `${csv}${fila.join(",")}\r\n`);
+    await recuperarCon(archivos, `${csv}${fila.join(";")}\r\n`);
     expect(await screen.findByText("Se recuperaron 3 archivos.")).toBeInTheDocument();
     expect(marcados()).toEqual([CODIGOS.slice(0, 3), CODIGOS.slice(3, 6), CODIGOS.slice(6)]);
     expect(within(cuenta()).getByText("11 de 11 evaluados con su trabajo")).toBeInTheDocument();

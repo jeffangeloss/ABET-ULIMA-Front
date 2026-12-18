@@ -305,7 +305,7 @@ export function celdaCsv(valor: unknown, separador: string): string {
   return texto.includes(separador) || /["\r\n]|^\s|\s$/.test(texto) ? `"${texto.replaceAll('"', '""')}"` : texto;
 }
 
-export function construirCsv(pi: readonly string[], filas: readonly FilaDelIndice[], separador = ","): string {
+export function construirCsv(pi: readonly string[], filas: readonly FilaDelIndice[], separador = ";"): string {
   const lineas = [
     encabezadoDelIndice(pi),
     ...filas.map((f) => [
@@ -397,7 +397,7 @@ export interface DatosDelPaquete {
   evaluados: EvaluadoDeTrabajos[];
   piezas: PiezaDePlantilla[];
   archivos: ArchivoAsignado[];
-  /** J-213. Coma hasta que se pruebe en Excel para Mac con la región de Perú. */
+  /** J-213. Punto y coma desde la prueba del 2026-12-18 en Excel para Mac con la región es_PE, donde la coma deja cada línea en la columna A. Jefferson lo confirma en T940. */
   separador?: "," | ";";
 }
 
@@ -486,7 +486,7 @@ export async function armarPaquete(d: DatosDelPaquete): Promise<Paquete> {
       rubricas: [...rubricaDe].filter(([token]) => trabajos.get(token)!.includes(ev.codigo)).map(([, ruta]) => ruta),
     };
   });
-  const csv = construirCsv(d.pi.map((p) => p.pi), filas, d.separador ?? ",");
+  const csv = construirCsv(d.pi.map((p) => p.pi), filas, d.separador ?? ";");
   await escritor.add("indice.csv", new Uint8ArrayReader(csvABytes(csv)), { level: 0 });
   const blob = await escritor.close();
   return { blob, nombres: [...entradas.map((x) => x.ruta), ...rubricaDe.values(), rutaGeneral, "indice.csv"], filas, csv };

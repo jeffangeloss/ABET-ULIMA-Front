@@ -287,7 +287,7 @@ export const csvDe = (entradas: Awaited<ReturnType<typeof leerPaquete>>) => {
 /** Las filas del índice como arreglo de columnas, con su encabezado aparte. */
 export function filasDelCsv(texto: string): { encabezado: string[]; filas: string[][] } {
   const lineas = texto.split("\r\n").filter((l) => l !== "");
-  const [encabezado, ...resto] = lineas.map((l) => l.split(","));
+  const [encabezado, ...resto] = lineas.map((l) => l.split(";"));
   return { encabezado, filas: resto };
 }
 

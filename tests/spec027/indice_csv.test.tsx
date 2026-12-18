@@ -31,6 +31,7 @@ describe("US-375 · El índice con el nivel del export publicado", () => {
     const { bytes, texto } = csvDe(entradas);
     expect(Array.from(bytes.slice(0, 3))).toEqual([0xef, 0xbb, 0xbf]);
     expect(texto.split("\r\n").some((l) => l.startsWith("sep="))).toBe(false);
+    expect(new TextDecoder("utf-8", { ignoreBOM: true }).decode(bytes).startsWith("\uFEFFseccion;carga;codigo;grupo;archivos;")).toBe(true);
   });
 
   it("Trae una fila por evaluado con sus columnas en orden", async () => {
