@@ -34,6 +34,9 @@
 #                     traiga «CÓDIGO DEL ESTUDIANTE» y «CALIFICACIÓN», con cualquier nombre y en cualquier carpeta.
 #   tarjetas          Ninguna tarjeta de profesor (un archivo tarjeta_*, tarjetas.* o dentro de tarjetas/), que
 #                     vive fuera de los repositorios.
+#   documentos        Ningún .pdf, .doc, .docx, .zip, .jpg, .png, .mp4 ni .mov fuera de tests/ y de e2e/ (spec 027,
+#                     FR-329), porque los trabajos de los alumnos son archivos de personas y no entran a git. El Back
+#                     suma la excepción de su logotipo del R-17, que el Front no tiene.
 #
 # Los mensajes nombran el archivo y la regla, nunca el contenido encontrado, para no copiar un
 # secreto ni un dato personal en los registros de la CI.
@@ -224,6 +227,18 @@ while IFS= read -r f; do
 done <<EOF
 $(printf '%s\n' "$ARCHIVOS" | grep -Ei '(^|/)tarjetas?([_ .-][^/]*)?$|(^|/)tarjetas/' \
   | grep -Evi '\.(ts|tsx|js|jsx|mjs|cjs|py|sh|css|sql|feature)$' || true)
+EOF
+
+# Documentos de la spec 027 (FR-329). Fuera de tests/ y e2e/, ningún documento, video ni imagen. La extensión se reconoce
+# con cualquier mayúscula, y el mensaje nombra el archivo y la regla, nunca su contenido.
+while IFS= read -r f; do
+  [ -z "$f" ] && continue
+  case "$f" in
+    tests/* | e2e/*) ;;
+    *) falla "$f: documento fuera de tests/ y e2e/ (regla de los documentos)" ;;
+  esac
+done <<EOF
+$(printf '%s\n' "$ARCHIVOS" | grep -Ei '\.(pdf|doc|docx|zip|jpg|png|mp4|mov)$' || true)
 EOF
 
 # 1. Planillas, exports y respaldos fuera de la carpeta de datos inventados.

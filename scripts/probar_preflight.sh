@@ -151,6 +151,16 @@ caso "un texto que nombra las columnas después de la línea 20 pasa" 0 bash -c 
 caso_por "tarjeta de profesor falla" "regla de las tarjetas" bash -c "mkdir -p docs/capacitacion; echo 'docente701@example.invalid' > docs/capacitacion/tarjeta_701.md; $RS"
 caso_por "carpeta de tarjetas falla" "regla de las tarjetas" bash -c "mkdir -p docs/tarjetas; echo x > docs/tarjetas/701.pdf; $RS"
 caso "componente con tarjeta en el nombre pasa" 0 bash -c "mkdir -p src/componentes; echo 'export {}' > src/componentes/TarjetaSeccion.tsx; echo 'export {}' > src/componentes/tarjeta_seccion.ts; $RS"
+# Spec 027 (T869, FR-329). Un documento de cada extensión pasa dentro de tests/ y falla fuera, con su ruta, la regla y sin su
+# contenido; la extensión se reconoce con cualquier mayúscula.
+for ext in pdf doc docx zip jpg png mp4 mov; do
+  caso "documento .$ext en tests pasa" 0 bash -c "mkdir -p tests/documentos; printf 'x' > tests/documentos/d.$ext; $RS"
+  caso_por "documento .$ext en docs falla" "regla de los documentos" bash -c "mkdir -p docs; printf 'contenidoQueNoSeRepite' > docs/d.$ext; s=\$($RS 2>&1); r=\$?; printf '%s' \"\$s\" | grep -q contenidoQueNoSeRepite && exit 0; printf '%s' \"\$s\" | grep -qF 'docs/d.$ext: documento fuera de tests/ y e2e/' || exit 0; printf '%s\n' \"\$s\"; exit \$r"
+done
+for ext in PDF Docx ZIP PnG; do
+  caso_por "documento .$ext con mayúsculas en src falla" "regla de los documentos" bash -c "mkdir -p src; printf 'x' > src/d.$ext; $RS"
+done
+caso "documento en e2e fuera de las capturas pasa" 0 bash -c "mkdir -p e2e/datos; printf 'x' > e2e/datos/d.pdf; $RS"
 
 echo "Prueba de la revisión previa y del hook de memoria: $bien bien, $mal mal."
 [ "$mal" -eq 0 ]
