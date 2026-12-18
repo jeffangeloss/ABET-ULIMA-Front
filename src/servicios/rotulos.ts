@@ -38,8 +38,52 @@ export const ROTULO_RESUMEN = "Resumen del curso";
 /** Botón del menú y título de P9, solo de la coordinación (spec 011, enmienda del 2026-12-09, US-182). */
 export const ROTULO_HISTORICO = "Histórico por profesor";
 
-/** Botón del menú y título de P10, solo de la coordinación de la carrera (spec 011, enmienda del 2026-12-09, US-183). */
-export const ROTULO_COMPETENCIAS = "Competencias por nivel";
+/** AD-453. Los títulos de P8 y de P9 de la coordinación de la carrera sin curso elegido, que también son los rótulos fijos de su menú. */
+export const ROTULO_RESUMEN_DE_LA_CARRERA = "Resumen de la carrera";
+export const ROTULO_HISTORICO_DE_LA_CARRERA = "Histórico por curso";
+
+/**
+ * Spec 026, AD-440 y FR-313. Qué tablero ve la cuenta: el del PROFESOR con sus secciones, el de la coordinación del CURSO y el de la
+ * CARRERA. Sale de la sesión y no de un campo nuevo de la ruta 28, y el rol manda sobre el alcance.
+ */
+export type VistaDelTablero = Cuenta;
+
+export function vistaDelTablero(usuario: Usuario): VistaDelTablero {
+  return cuentaDe(usuario);
+}
+
+/**
+ * R26-001 y AD-453. Rótulo de P8 de una vista, el del botón del menú y el del título mientras carga: el del profesor habla de sus secciones, el de la
+ * coordinación de la carrera es «Resumen de la carrera», el título que lleva sin curso elegido, y el de la coordinación de un curso sigue con
+ * ROTULO_RESUMEN. Con un curso elegido (`conCursoElegido`), la carrera cambia su título a «Resumen del curso» y el botón conserva su rótulo fijo.
+ */
+export function rotuloDeResumenDe(vista: VistaDelTablero, conCursoElegido = false): string {
+  return ({ PROFESOR: "Resumen de mis secciones", CARRERA: conCursoElegido ? ROTULO_RESUMEN : ROTULO_RESUMEN_DE_LA_CARRERA, CURSO: ROTULO_RESUMEN })[vista];
+}
+
+/**
+ * R26-002 y AD-453. Rótulo de P9 de una vista, con la misma regla: la carrera lee «Histórico por curso» y el curso sigue con ROTULO_HISTORICO. Con un
+ * curso elegido, la carrera lee «Histórico por profesor».
+ */
+export function rotuloDeHistoricoDe(vista: VistaDelTablero, conCursoElegido = false): string {
+  return ({ PROFESOR: "Histórico de mis secciones", CARRERA: conCursoElegido ? ROTULO_HISTORICO : ROTULO_HISTORICO_DE_LA_CARRERA, CURSO: ROTULO_HISTORICO })[vista];
+}
+
+/** R26-001. Botón del menú de P8. */
+export function rotuloDeResumen(usuario: Usuario): string {
+  return rotuloDeResumenDe(vistaDelTablero(usuario));
+}
+
+/** R26-002. Botón del menú de P9. */
+export function rotuloDeHistorico(usuario: Usuario): string {
+  return rotuloDeHistoricoDe(vistaDelTablero(usuario));
+}
+
+/** R26-003. El botón del menú y el título de P10 en la spec 026. */
+export const ROTULO_COMPETENCIAS_EN_EL_PLAN = "Competencias por nivel del curso en el plan";
+
+/** R26-028. Lo que leen el profesor y la coordinación del curso en la dirección de las competencias. */
+export const FRASE_COMPETENCIAS_DE_LA_CARRERA = "Las competencias son de la coordinación de la carrera.";
 
 /** P10 es de la coordinación de la carrera: la del curso y el profesor no la ven en el menú. */
 export function puedeVerCompetencias(usuario: Usuario): boolean {

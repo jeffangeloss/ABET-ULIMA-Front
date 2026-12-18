@@ -1,99 +1,74 @@
-// Spec 011, enmienda del 2026-12-09. P9 replica «Histórico por Profesor» del tablero: US-182, US-184, US-185 y US-186.
+// Spec 011 (US-184, US-185 y la franja provisional) y spec 026 (T796, T798 y T802). P9 con la API simulada: el título de la línea que sigue al profesor
+// elegido, el segmentador de año y ciclo, lo elegido que deja de encajar y la barra sobre el lienzo. Qué dibuja cada vista está en
+// vistas_del_tablero.test.tsx. Cambio del 2026-12-18 (T802): se retiraron las pruebas del área del promedio, de las líneas de alumnos aprobados y
+// desaprobados, del segmentador de texto de competencia (US-186, que el riel de P9 ya no lleva, AD-449) y de «Sin dato» en las líneas de aprobados.
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { HistoricoPorProfesor } from "../../src/pantallas/HistoricoPorProfesor";
-import { fila, PROFESOR_TRES, PROFESOR_UNO, PROFESOR_VARIAS, seccion, tableroAmbiental, tableroConVarias, tableroQuimica } from "../respuestas_tablero";
-import type { RespuestaTablero } from "../../src/servicios/tablero";
-import { abrir, filasDeGrafico, mosaico, mosaicos, segmentador, visual } from "./ayuda_pantallas";
+import { PROF, PROFESOR_DOS, PROFESOR_UNO, PROFESOR_VARIAS, tableroConVarias, tableroHistoricoDelCurso, tableroQuimica, tableroUnoYTresProfesores } from "../respuestas_tablero";
+import { abrir, lienzoDelTablero, lineaDeContexto, mosaico, mosaicos, mosaicosDelRiel, piezasDelLienzo, segmentador, tablaDeLaPieza, textoVisible } from "./ayuda_pantallas";
 
 const LIENZO = /Tablero de Histórico por Profesor/;
-const AREA = "Promedio de CALIFICACIÓN por Periodo";
-const LINEAS = "Alumnos Aprobados y Alumnos Desaprobados por Periodo";
 
-describe("US-182 · P9 replica «Histórico por Profesor»", () => {
-  it("El área del promedio y las líneas de aprobados recorren los periodos", async () => {
-    await abrir(<HistoricoPorProfesor />, tableroQuimica, LIENZO);
-    const area = visual(AREA);
-    expect(within(area).getByText("por Periodo")).toBeInTheDocument();
-    expect(filasDeGrafico(area)).toEqual([
-      ["2026-1", "3,07"],
-      ["2025-2", "2,75"],
-      ["2025-1", "2,70"],
-    ]);
-    expect(filasDeGrafico(visual(LINEAS))).toEqual([
-      ["2026-1", "12", "3"],
-      ["2025-2", "8", "4"],
-      ["2025-1", "6", "4"],
-    ]);
-    expect(area.querySelector("polygon")).not.toBeNull();
-    expect(area.querySelectorAll("circle[data-periodo]")).toHaveLength(3);
-  });
-
-  it("El área ordena los periodos por promedio y las líneas por alumnos aprobados, de mayor a menor", async () => {
+describe("US-343 · P9 sigue al profesor elegido", () => {
+  it("con un profesor elegido la pieza pasa de los gráficos pequeños a una línea del curso con su título", async () => {
     const usuario = userEvent.setup();
-    await abrir(<HistoricoPorProfesor />, tableroQuimica, LIENZO);
-    // Con el profesor 701 el orden por medida (2026-1, 2025-1, 2025-2) no es el cronológico descendente (2026-1, 2025-2, 2025-1).
-    await usuario.click(mosaico("PROFESOR", PROFESOR_UNO));
-    expect(filasDeGrafico(visual(AREA))).toEqual([
-      ["2026-1", "3,40"],
-      ["2025-1", "3,20"],
-      ["2025-2", "3,00"],
+    await abrir(<HistoricoPorProfesor vista="CURSO" />, tableroHistoricoDelCurso, LIENZO);
+    expect(piezasDelLienzo()).toHaveLength(1);
+    expect(textoVisible(piezasDelLienzo()[0])).toContain("2 de 3 profesores con más de un periodo subieron entre su primer y su último periodo");
+    // El Tres baja de 82 a 80: «El curso bajó 2,0 puntos entre 2024-1 y 2026-1». Con una línea, los dos periodos están en la meta.
+    await usuario.click(mosaico("PROFESOR", PROF.tres));
+    expect(lineaDeContexto()).toBe("Química General, todos los periodos, 2 secciones, las dos de Profesor Inventado Tres.");
+    const linea = piezasDelLienzo()[0];
+    expect(textoVisible(linea)).toContain("El curso bajó 2,0 puntos entre 2024-1 y 2026-1");
+    expect(tablaDeLaPieza(linea).filas).toEqual([
+      ["2024-1", "82,0 %", "En la meta"],
+      ["2026-1", "80,0 %", "En la meta"],
     ]);
-    expect(filasDeGrafico(visual(LINEAS))).toEqual([
-      ["2026-1", "5", "0"],
-      ["2025-1", "4", "1"],
-      ["2025-2", "3", "1"],
+    // El Uno sube de 70 a 76 y se mantiene en 76: sube 6,0 puntos entre su primer y su último periodo.
+    await usuario.click(mosaico("PROFESOR", PROF.tres));
+    await usuario.click(mosaico("PROFESOR", PROF.uno));
+    expect(textoVisible(piezasDelLienzo()[0])).toContain("El curso subió 6,0 puntos entre 2024-1 y 2026-1");
+  });
+
+  it("con un solo profesor en el periodo, la misma pantalla no dibuja los gráficos pequeños de los otros (AD-441)", async () => {
+    await abrir(<HistoricoPorProfesor vista="CURSO" />, tableroUnoYTresProfesores, LIENZO);
+    // Uno baja de 74 a 70; el Dos y el Tres solo tienen 2026-1. De los tres solo uno tiene más de un periodo y no sube.
+    expect(textoVisible(piezasDelLienzo()[0])).toContain("El único profesor con más de un periodo bajó entre su primer y su último periodo");
+    // El Dos (80 de 100) y el Tres (90 de 100) solo tienen 2026-1 y van en filas compactas debajo del gráfico del Uno, no en cajas de la grilla.
+    const filas = Array.from(document.querySelectorAll("[data-fila-compacta]")).map((f) => f.textContent);
+    expect(filas).toEqual([
+      `${PROF.dos} solo tiene datos en 2026-1, con 80,0 %.En la meta`,
+      `${PROF.tres} solo tiene datos en 2026-1, con 90,0 %.En la meta`,
     ]);
+    expect(document.body.textContent).not.toContain("Hace falta más de un periodo");
+    expect(document.querySelectorAll("[data-grafico-pequeno]")).toHaveLength(1);
   });
 
-  it("Elegir un profesor deja solo sus secciones en los dos gráficos", async () => {
-    const usuario = userEvent.setup();
-    await abrir(<HistoricoPorProfesor />, tableroQuimica, LIENZO);
-    await usuario.click(mosaico("PROFESOR", PROFESOR_TRES));
-    expect(mosaico("PROFESOR", PROFESOR_TRES)).toHaveAttribute("aria-pressed", "true");
-    expect(filasDeGrafico(visual(AREA))).toEqual([["2026-1", "2,60"]]);
-    expect(filasDeGrafico(visual(LINEAS))).toEqual([["2026-1", "3", "2"]]);
-  });
-
-  it("con un solo periodo dibuja solo los marcadores, sin línea ni área", async () => {
-    const usuario = userEvent.setup();
-    await abrir(<HistoricoPorProfesor />, tableroQuimica, LIENZO);
-    await usuario.click(mosaico("PROFESOR", PROFESOR_TRES));
-    const area = visual(AREA);
-    expect(area.querySelectorAll("circle[data-periodo]")).toHaveLength(1);
-    expect(area.querySelector("polygon")).toBeNull();
-    expect(area.querySelector("polyline")).toBeNull();
-  });
-
-  it("P9 muestra solo los segmentadores y los dos gráficos del tablero", async () => {
-    await abrir(<HistoricoPorProfesor />, tableroQuimica, LIENZO);
-    expect([...document.querySelectorAll("[data-segmentador]")].map((e) => e.getAttribute("data-segmentador"))).toEqual([
-      "AÑO, CICLO",
-      "CURSO",
-      "PI",
-      "PROFESOR",
-      "Competencia",
-      "Nivel",
-    ]);
-    expect(screen.getAllByRole("figure").map((f) => f.getAttribute("data-visual"))).toEqual(["area", "lineas"]);
-    expect(screen.queryByRole("table", { name: "Secciones" })).toBeNull();
-    expect(screen.queryByRole("region", { name: "Secciones" })).toBeNull();
-  });
-
-  it("con el curso de P7 empieza con CURSO elegido y sin ningún periodo elegido", async () => {
+  it("en la carrera con un curso elegido suma el mosaico de profesor y dibuja un gráfico pequeño por profesor", async () => {
     await abrir(<HistoricoPorProfesor asignaturaInicial="5643" />, tableroQuimica, LIENZO);
     expect(mosaico("CURSO", "Química General")).toHaveAttribute("aria-pressed", "true");
+    expect(mosaicosDelRiel()).toContain("PROFESOR");
+    expect(lineaDeContexto()).toBe("Ingeniería Industrial, Química General, todos los periodos, con 8 secciones y 4 profesores.");
+    expect(textoVisible(piezasDelLienzo()[0])).toContain("2 de 2 profesores con más de un periodo subieron entre su primer y su último periodo");
+    // Ningún periodo elegido: el curso de P7 no marca el periodo de la cabecera en P9.
     const grupo = within(segmentador("AÑO, CICLO"));
     for (const periodo of ["2025-1", "2025-2", "2026-1"]) expect(grupo.getByRole("checkbox", { name: periodo })).toHaveAttribute("aria-checked", "false");
-    expect(filasDeGrafico(visual(AREA))).toHaveLength(3);
+  });
+
+  it("sin ningún gráfico viejo: ni área, ni líneas de aprobados, ni tabla de secciones (lo que no debe pasar)", async () => {
+    await abrir(<HistoricoPorProfesor vista="CURSO" />, tableroHistoricoDelCurso, LIENZO);
+    expect(screen.queryByRole("table", { name: "Secciones" })).toBeNull();
+    expect(lienzoDelTablero().querySelector("polygon")).toBeNull();
+    expect(document.body.textContent).not.toMatch(/Alumnos Aprobados|Promedio de CALIFICACIÓN|Secciones Aprobadas/);
   });
 });
 
 describe("US-184 · P9, lo elegido que deja de encajar", () => {
-  it("Lo elegido que deja de encajar sigue visible y deja los visuales sin datos", async () => {
+  it("lo elegido que deja de encajar sigue visible y deja el vacío una sola vez", async () => {
     const usuario = userEvent.setup();
-    await abrir(<HistoricoPorProfesor />, tableroConVarias, LIENZO);
+    await abrir(<HistoricoPorProfesor vista="CURSO" />, tableroConVarias, LIENZO);
     // El estado se alcanza por la interfaz: marcar 2025-1 y 2026-1, elegir Varias (que dicta solo en 2026-1) y desmarcar 2026-1.
     const periodos = within(segmentador("AÑO, CICLO"));
     await usuario.click(periodos.getByRole("checkbox", { name: "2025-1" }));
@@ -105,15 +80,14 @@ describe("US-184 · P9, lo elegido que deja de encajar", () => {
     expect(periodos.getByRole("checkbox", { name: "2025-1" })).toHaveAttribute("aria-checked", "true");
     expect(mosaico("PROFESOR", PROFESOR_VARIAS)).toHaveAttribute("aria-pressed", "true");
     expect(mosaicos("PROFESOR")).toContain(PROFESOR_VARIAS);
-    const sinDatos = screen.getAllByText("No hay datos para lo elegido.");
-    expect(sinDatos).toHaveLength(2);
-    expect(within(visual(AREA)).getByText("No hay datos para lo elegido.")).toBeInTheDocument();
-    expect(within(visual(LINEAS)).getByText("No hay datos para lo elegido.")).toBeInTheDocument();
+    // R26-026, AD-446: el vacío sale una vez y no hay ninguna pieza que lo repita.
+    expect(screen.getAllByText("No hay datos para lo elegido.")).toHaveLength(1);
+    expect(piezasDelLienzo()).toHaveLength(0);
   });
 
   it("elegir a «Varias» deja a «AÑO, CICLO» solo con el periodo donde dicta, que es lo que dejan los demás", async () => {
     const usuario = userEvent.setup();
-    await abrir(<HistoricoPorProfesor />, tableroConVarias, LIENZO);
+    await abrir(<HistoricoPorProfesor vista="CURSO" />, tableroConVarias, LIENZO);
     await usuario.click(mosaico("PROFESOR", PROFESOR_VARIAS));
     const grupo = within(segmentador("AÑO, CICLO"));
     expect(grupo.queryByRole("checkbox", { name: "2025-1" })).toBeNull();
@@ -122,9 +96,9 @@ describe("US-184 · P9, lo elegido que deja de encajar", () => {
 });
 
 describe("US-185 · Segmentador jerárquico de año y ciclo", () => {
-  it("Marcar un año elige sus ciclos y desmarcar un ciclo deja el otro", async () => {
+  it("marcar un año elige sus ciclos y desmarcar un ciclo deja el otro", async () => {
     const usuario = userEvent.setup();
-    await abrir(<HistoricoPorProfesor />, tableroQuimica, LIENZO);
+    await abrir(<HistoricoPorProfesor vista="CURSO" />, tableroQuimica, LIENZO);
     const grupo = within(segmentador("AÑO, CICLO"));
     await usuario.click(grupo.getByRole("checkbox", { name: "2025" }));
     expect(grupo.getByRole("checkbox", { name: "2025-1" })).toHaveAttribute("aria-checked", "true");
@@ -134,12 +108,18 @@ describe("US-185 · Segmentador jerárquico de año y ciclo", () => {
     expect(grupo.getByRole("checkbox", { name: "2025-1" })).toHaveAttribute("aria-checked", "true");
     expect(grupo.getByRole("checkbox", { name: "2025-2" })).toHaveAttribute("aria-checked", "false");
     expect(grupo.getByRole("checkbox", { name: "2025" })).toHaveAttribute("aria-checked", "mixed");
-    expect(filasDeGrafico(visual(AREA))).toEqual([["2025-1", "2,70"]]);
+    // Con un solo periodo elegido (2025-1), R26-018 en lugar de una línea de un punto: la 701 tiene 4 de 5 (80,0 %) y la 702 2 de 5 (40,0 %), en orden alfabético.
+    expect(document.body).toHaveTextContent("Ningún profesor tiene más de un periodo con estos filtros");
+    expect(Array.from(document.querySelectorAll("[data-fila-compacta]")).map((f) => f.textContent)).toEqual([
+      `${PROFESOR_DOS} solo tiene datos en 2025-1, con 40,0 %.Debajo de la meta`,
+      `${PROFESOR_UNO} solo tiene datos en 2025-1, con 80,0 %.En la meta`,
+    ]);
+    expect(document.body.textContent).not.toContain("Hace falta más de un periodo");
   });
 
   it("el chevron cierra y abre los ciclos de un año, y todos nacen abiertos", async () => {
     const usuario = userEvent.setup();
-    await abrir(<HistoricoPorProfesor />, tableroQuimica, LIENZO);
+    await abrir(<HistoricoPorProfesor vista="CURSO" />, tableroQuimica, LIENZO);
     const grupo = within(segmentador("AÑO, CICLO"));
     const chevron = grupo.getByRole("button", { name: "Ciclos de 2025" });
     expect(chevron).toHaveAttribute("aria-expanded", "true");
@@ -150,56 +130,9 @@ describe("US-185 · Segmentador jerárquico de año y ciclo", () => {
   });
 });
 
-describe("US-186 · Segmentador de texto de competencia en P9", () => {
-  it("El texto filtra por la competencia que contiene lo escrito", async () => {
-    const usuario = userEvent.setup();
-    await abrir(<HistoricoPorProfesor />, tableroAmbiental, LIENZO);
-    const campo = screen.getByRole("textbox", { name: "Texto de Competencia" });
-    expect(campo).toHaveAttribute("placeholder", "Escriba la competencia");
-    const estado = () => within(segmentador("Competencia")).getByRole("status");
-    expect(estado()).toHaveTextContent("8 filas");
-
-    await usuario.type(campo, "g3{Enter}");
-    expect(estado()).toHaveTextContent("1 fila");
-    expect(estado()).not.toHaveTextContent("1 filas");
-    expect(filasDeGrafico(visual(AREA))).toEqual([["2026-2", "2,40"]]);
-
-    await usuario.clear(campo);
-    await usuario.type(campo, "{Enter}");
-    expect(estado()).toHaveTextContent("8 filas");
-  });
-
-  it("también se aplica con la flecha, sin distinguir mayúsculas, y nada cambia mientras no se aplica", async () => {
-    const usuario = userEvent.setup();
-    await abrir(<HistoricoPorProfesor />, tableroAmbiental, LIENZO);
-    await usuario.type(screen.getByRole("textbox", { name: "Texto de Competencia" }), "G4");
-    expect(within(segmentador("Competencia")).getByRole("status")).toHaveTextContent("8 filas");
-    await usuario.click(screen.getByRole("button", { name: "Aplicar el texto de Competencia" }));
-    expect(within(segmentador("Competencia")).getByRole("status")).toHaveTextContent("7 filas");
-  });
-});
-
-describe("US-182 · Un periodo sin logrados no dibuja puntos en 0", () => {
-  it("las líneas de aprobados omiten el periodo sin logrados y lo dicen «Sin dato»", async () => {
-    const datos: RespuestaTablero = {
-      carrera: { codigo: null, nombre: null },
-      carreras: [{ codigo: "IND", nombre: "Industrial inventada" }],
-      secciones: [seccion("2026-1", "99001001", "Curso Inventado", "414", ["Profesor Inventado Uno"]), seccion("2025-2", "99001001", "Curso Inventado", "415", ["Profesor Inventado Uno"])],
-      filas: [fila(0, [0, 2, 2, 1], { nivelEsperado: null, meta: null }), fila(1, [0, 1, 2, 2])],
-    };
-    await abrir(<HistoricoPorProfesor />, datos, LIENZO);
-    expect(filasDeGrafico(visual(LINEAS))).toEqual([
-      ["2025-2", "4", "1"],
-      ["2026-1", "Sin dato", "Sin dato"],
-    ]);
-    // Un punto por periodo con dato y ninguno del periodo sin dato.
-    expect(visual(LINEAS).querySelectorAll("circle[data-periodo]")).toHaveLength(2);
-  });
-});
-
 describe("US-182 · La franja de cifras provisionales en P9", () => {
   it("P9 muestra la franja sobre el lienzo, una sola vez y fuera de todo visual, cuando una fila es provisional", async () => {
-    const { lienzo } = await abrir(<HistoricoPorProfesor />, tableroQuimica, LIENZO);
+    const { lienzo } = await abrir(<HistoricoPorProfesor vista="CURSO" />, tableroQuimica, LIENZO);
     const franja = screen.getByText(/^Cifras provisionales\./);
     expect(screen.getAllByText(/Cifras provisionales/)).toHaveLength(1);
     expect(lienzo).not.toContainElement(franja);
@@ -208,14 +141,14 @@ describe("US-182 · La franja de cifras provisionales en P9", () => {
 
   it("no la muestra si ninguna fila a la vista es provisional", async () => {
     const definitivo = { ...tableroQuimica, filas: tableroQuimica.filas.map((f) => ({ ...f, provisional: false })) };
-    await abrir(<HistoricoPorProfesor />, definitivo, LIENZO);
+    await abrir(<HistoricoPorProfesor vista="CURSO" />, definitivo, LIENZO);
     expect(screen.queryByText(/Cifras provisionales/)).toBeNull();
   });
 
   it("la barra sobre el lienzo existe siempre, con o sin franja, para que el lienzo no se mueva", async () => {
     const usuario = userEvent.setup();
     const parcial = { ...tableroQuimica, filas: tableroQuimica.filas.map((f, i) => ({ ...f, provisional: i === 0 })) };
-    const { lienzo } = await abrir(<HistoricoPorProfesor />, parcial, LIENZO);
+    const { lienzo } = await abrir(<HistoricoPorProfesor vista="CURSO" />, parcial, LIENZO);
     const barra = document.querySelector('[data-componente="barra-del-lienzo"]');
     expect(barra).not.toBeNull();
     expect(screen.queryByText(/Cifras provisionales/)).not.toBeNull();

@@ -74,10 +74,12 @@ describe("US-184 · Los segmentadores con teclado y lector de pantalla", () => {
   });
 });
 
+// Cambio del 2026-12-18 (spec 026, T795, tabla «Qué ve cada cuenta»): el mosaico PROFESOR de P9 es de la coordinación del curso y de la carrera con un curso
+// elegido; las pruebas de foco abren P9 con la vista CURSO, que lo ofrece de entrada.
 describe("US-184 · El foco no cae al documento cuando el valor elegido desaparece", () => {
   /** Varias y solo 2025-1: la opción de Varias y la de 2025-1 existen solo porque están elegidas. */
   async function conVariasYSoloEl2025(usuario: ReturnType<typeof userEvent.setup>) {
-    await abrir(<HistoricoPorProfesor />, tableroConVarias, LIENZO_P9);
+    await abrir(<HistoricoPorProfesor vista="CURSO" />, tableroConVarias, LIENZO_P9);
     const periodos = within(segmentador("AÑO, CICLO"));
     await usuario.click(periodos.getByRole("checkbox", { name: "2025-1" }));
     await usuario.click(periodos.getByRole("checkbox", { name: "2026-1" }));
@@ -105,14 +107,17 @@ describe("US-184 · El foco no cae al documento cuando el valor elegido desapare
     expect(segmentador("PROFESOR").contains(document.activeElement)).toBe(true);
   });
 
-  it("si desaparece el único mosaico del segmentador, el foco pasa al grupo", async () => {
+  // Cambio del 2026-12-18 (spec 026, T795 y T802): sin ningún profesor que ofrecer, el modelo quita la caja PROFESOR del riel (tabla «Qué ve cada cuenta»), así
+  // que el foco ya no pasa al grupo de ese segmentador, que no existe, sino al riel. Lo que no debe pasar: que caiga al documento.
+  it("si desaparece el único mosaico del segmentador, la caja sale del riel y el foco pasa al riel", async () => {
     const usuario = userEvent.setup();
-    render(<TableroHistorico datos={tableroConVarias} estadoInicial={estadoInicial({ profesor: [PROFESOR_VARIAS], periodo: ["2027-1"] })} />);
+    render(<TableroHistorico vista="CURSO" datos={tableroConVarias} estadoInicial={estadoInicial({ profesor: [PROFESOR_VARIAS], periodo: ["2027-1"] })} />);
     expect(mosaicos("PROFESOR")).toEqual([PROFESOR_VARIAS]);
     mosaico("PROFESOR", PROFESOR_VARIAS).focus();
     await usuario.keyboard(" ");
-    expect(within(segmentador("PROFESOR")).queryAllByRole("button")).toHaveLength(0);
-    expect(document.activeElement).toBe(segmentador("PROFESOR"));
+    expect(document.querySelector('[data-segmentador="PROFESOR"]')).toBeNull();
+    expect(document.activeElement).not.toBe(document.body);
+    expect(document.activeElement).toBe(document.querySelector('[data-componente="riel"]'));
   });
 
   it("al desmarcar el único ciclo de un año que ya no tiene datos, el foco pasa al año o ciclo vecino", async () => {

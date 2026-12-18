@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { ARCHIVO_CLAVES, capturar, clave, ingresar, omitirProteccion } from "./comun";
 import { modoDelHumo011 } from "./humo_011_variables";
 
@@ -16,6 +16,12 @@ import { modoDelHumo011 } from "./humo_011_variables";
 //
 // Contra la vista previa de la demostración (URL_FRONT de https) P9 solo afirma 2025-1 y 2025-2, que siembra la demostración, y P10
 // afirma 2024-2 y, con HUMO_011_CON_2026_2=1, 2026-2 (SC-003). P8 corre solo en local.
+//
+// Cambio del 2026-12-18 (spec 026, T822). El tablero por rol (AD-443, AD-450 y FR-315) retiró de P8, P9 y P10 «Promedio Nota», «% Profesores Aprobados», la
+// tabla con fila Total, el gráfico de columnas, la torta, el área y las líneas de aprobados, así que este humo ya no las cuenta: P8 cruza el porcentaje con
+// nivel 3 o 4 con la ruta 20 y con el R-17 (la tarjeta y las filas de «Por profesor y sección»), P9 lee los gráficos pequeños por profesor y P10 la pieza
+// única por nivel del curso en el plan y competencia. La ruta 28 trae ahora `indicadores` y la alcanza también el profesor, con sus secciones y sin nombres
+// de docentes: su 403 pasa a su vista. El recorrido de las cuatro vistas y el cruce por cuenta están en e2e/humo_026.spec.ts.
 
 const PERIODO = "2026-1";
 const ASIGNATURA = "5643";
@@ -41,6 +47,11 @@ interface IndicadorDelResumen {
   curso: { promedio_nivel: number | null; pct_sobre_calificados: number | null };
 }
 
+/** Las filas de la tabla oculta de una pieza, como listas de celdas. */
+async function filasDe(pieza: Locator): Promise<string[][]> {
+  return pieza.locator("table tbody tr").evaluateAll((filas) => filas.map((f) => [...f.querySelectorAll("th, td")].map((c) => (c.textContent ?? "").trim())));
+}
+
 test.describe.configure({ mode: "serial" });
 
 test.beforeEach(async ({ context }) => {
@@ -59,13 +70,17 @@ test.describe("P8 · API local con la siembra de Química", () => {
   test("La coordinación del curso abre «Resumen del curso» y ve el tablero con una fila por sección", async ({ page }) => {
     await ingresar(page, COORDINACION, LLEGADA_COORDINACION);
     const menu = page.getByRole("navigation", { name: "Menú principal" });
-    await menu.getByRole("button", { name: "Resumen del curso" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Resumen del curso" })).toBeVisible();
-    await expect(menu.getByRole("button", { name: "Resumen del curso" })).toHaveAttribute("aria-current", "page");
+    await menu.getByRole("button", { name: "Resumen del curso", exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Resumen del curso", exact: true })).toBeVisible();
+    await expect(menu.getByRole("button", { name: "Resumen del curso", exact: true })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("group", { name: "Tablero de Resumen Curso" })).toBeVisible();
     // La coordinación del curso alcanza una sola carrera, así que no hay selector de carrera.
     await expect(page.getByRole("combobox", { name: "Carrera" })).toHaveCount(0);
-    await expect(page.getByRole("figure")).toHaveCount(6);
+    // Cambio del 2026-12-18 (spec 026, T822). Antes eran seis visuales; con un solo PI y varios profesores son la tarjeta de la meta y «Por profesor y sección».
+    await expect(page.getByRole("figure")).toHaveCount(2);
+    await expect(page.locator("figure[data-visual]")).toHaveCount(2);
+    await expect(page.locator('figure[data-visual="meta"]')).toHaveCount(1);
+    await expect(page.locator('figure[data-visual="por-profesor-y-seccion"]')).toHaveCount(1);
     // Una sola lectura de la ruta 28 y ningún correo en el tablero.
     const principal = await page.getByRole("main").innerText();
     expect(principal).not.toMatch(/@|example\.invalid/i);
@@ -99,22 +114,30 @@ test.describe("P8 · API local con la siembra de Química", () => {
     expect(indicador.curso.pct_sobre_calificados).toBe(80);
 
     const menu = page.getByRole("navigation", { name: "Menú principal" });
-    await menu.getByRole("button", { name: "Resumen del curso" }).click();
+    await menu.getByRole("button", { name: "Resumen del curso", exact: true }).click();
     await expect(page.getByRole("group", { name: "Tablero de Resumen Curso" })).toBeVisible();
-    // Sin segmentadores la tabla suma las filas del curso. Solo si la ruta 20 trae más de un PI se elige el 6.1, para que cada fila sea
-    // una sola sección y el Total sea el del PI.
-    if (resumen.indicadores.length > 1) {
-      await page.getByRole("group", { name: "PI" }).getByRole("button", { name: indicador.pi, exact: true }).click();
-    }
-    const tabla = page.getByRole("region", { name: "Secciones" }).getByRole("table");
+    // Cambio del 2026-12-18 (spec 026, T822, AD-450). Sin segmentadores el porcentaje con nivel 3 o 4 de la tarjeta es el del curso en la ruta 20, y
+    // el de cada sección de «Por profesor y sección» el de su fila y su R-17. «Promedio Nota» y el 3,07 salieron de P8 (AD-443), aunque la ruta 20
+    // sigue trayendo promedio_nivel, que se afirma arriba como parte de la ruta 20.
+    const tarjeta = page.locator('figure[data-visual="meta"]');
+    const cifrasDeLaTarjeta = await filasDe(tarjeta);
+    const porcentajeDelCurso = `${indicador.curso.pct_sobre_calificados!.toFixed(1).replace(".", ",")} %`;
+    expect(cifrasDeLaTarjeta.find((f) => f[0] === "Con nivel 3 o 4")?.[1], "la tarjeta dice el porcentaje del curso de la ruta 20").toBe(porcentajeDelCurso);
+    expect(cifrasDeLaTarjeta.find((f) => f[0] === "Con nivel 3 o 4")?.[1]).toBe("80,0 %");
+    await expect(tarjeta.locator("[data-cifra]")).toHaveText(porcentajeDelCurso);
+
+    const profesoresPorSeccion = new Map<string, string>(
+      ((await (await page.request.get("/api/tablero")).json()) as { secciones: { periodo: string; numero: string; profesores: string[] }[] }).secciones
+        .filter((s) => s.periodo === PERIODO)
+        .map((s) => [s.numero, s.profesores[0]]),
+    );
+    const filas = await filasDe(page.locator('figure[data-visual="por-profesor-y-seccion"]'));
+    expect(filas, "una fila por sección publicada").toHaveLength(publicadas.length);
     for (const seccion of publicadas) {
-      // La primera columna (SECCIÓN) es el encabezado de fila (th scope="row"); las celdas (td) son PROFESOR, Promedio Nota y % Alumnos 3-4.
-      const fila = tabla.getByRole("row").filter({ has: page.getByRole("rowheader", { name: seccion.numero, exact: true }) });
-      await expect(fila, `una sola fila de la sección ${seccion.numero}`).toHaveCount(1);
-      const celdas = fila.getByRole("cell");
-      // Ruta 20: promedio_nivel con dos decimales y pct_sobre_calificados con uno, ambos con coma.
-      await expect(celdas.nth(1)).toHaveText(seccion.promedio_nivel!.toFixed(2).replace(".", ","));
-      await expect(celdas.nth(2)).toContainText(`${seccion.pct_sobre_calificados!.toFixed(1).replace(".", ",")} %`);
+      const fila = filas.find((f) => f[0] === `${profesoresPorSeccion.get(seccion.numero)}, sección ${seccion.numero}`);
+      expect(fila, `fila de la sección ${seccion.numero}`).toBeDefined();
+      // Ruta 20: pct_sobre_calificados con uno decimal y coma.
+      expect(fila![1]).toBe(`${seccion.pct_sobre_calificados!.toFixed(1).replace(".", ",")} %`);
 
       // El R-17 de la carga publicada, ruta 13, trae el mismo porcentaje del PI.
       const r17 = await page.request.get(`/api/cargas/${seccion.carga_id}/indicadores`);
@@ -124,16 +147,11 @@ test.describe("P8 · API local con la siembra de Química", () => {
       expect(delPi?.pct_sobre_calificados, `R-17 de la sección ${seccion.numero}`).toBe(seccion.pct_sobre_calificados);
     }
 
-    // La fila Total y la tarjeta «Promedio Nota» son las del curso en la ruta 20.
-    const total = tabla.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "Total", exact: true }) });
-    await expect(total, "una sola fila Total").toHaveCount(1);
-    const promedioDelCurso = indicador.curso.promedio_nivel!.toFixed(2).replace(".", ",");
-    const porcentajeDelCurso = `${indicador.curso.pct_sobre_calificados!.toFixed(1).replace(".", ",")} %`;
-    await expect(total.getByRole("cell").nth(1)).toHaveText(promedioDelCurso);
-    await expect(total.getByRole("cell").nth(2)).toContainText(porcentajeDelCurso);
-    await expect(total.getByRole("cell").nth(1)).toHaveText("3,07");
-    await expect(total.getByRole("cell").nth(2)).toContainText("80,0 %");
-    await expect(page.getByRole("figure", { name: "Promedio Nota", exact: true })).toContainText(promedioDelCurso);
+    // Lo que salió de P8 no vuelve: ni «Promedio Nota» ni el 3,07, ni una tabla con fila Total.
+    const principal = await page.getByRole("main").innerText();
+    expect(principal).not.toMatch(/Promedio Nota|3,07/);
+    await expect(page.getByRole("figure", { name: "Promedio Nota", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("rowheader", { name: "Total", exact: true })).toHaveCount(0);
   });
 
   test("La ruta 20 trae solo su lista cerrada de claves y el profesor no la alcanza", async ({ page }) => {
@@ -162,7 +180,7 @@ test.describe("P8 · API local con la siembra de Química", () => {
     await page.getByRole("button", { name: "Ingresar" }).click();
     // Cambio del 2026-12-17 (spec 025, T702/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291).
     await expect(page.getByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeVisible();
-    await expect(page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Resumen del curso" })).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Resumen del curso", exact: true })).toHaveCount(0);
     const prohibida = await page.request.get(`/api/resumen-curso?periodo=${PERIODO}&asignatura=${ASIGNATURA}`);
     expect(prohibida.status()).toBe(403);
     expect(await prohibida.json()).toMatchObject({ detail: "Esta página es de la Coordinación." });
@@ -173,116 +191,150 @@ test.describe("P8 · API local con la siembra de Química", () => {
 // ---------------- P9 ----------------
 
 const PROFESOR_UNO = "Profesor Inventado Setecientos Uno";
-
-const AREA = "Promedio de CALIFICACIÓN por Periodo";
-const LINEAS = "Alumnos Aprobados y Alumnos Desaprobados por Periodo";
+const PROFESOR_DOS = "Profesor Inventado Setecientos Dos";
+const PROFESOR_TRES = "Profesor Inventado Setecientos Tres";
 
 async function abrirP9(page: Page) {
   await ingresar(page, COORDINACION, LLEGADA_COORDINACION);
   const menu = page.getByRole("navigation", { name: "Menú principal" });
-  await menu.getByRole("button", { name: "Histórico por profesor" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Histórico por profesor" })).toBeVisible();
-  await expect(menu.getByRole("button", { name: "Histórico por profesor" })).toHaveAttribute("aria-current", "page");
+  await menu.getByRole("button", { name: "Histórico por profesor", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Histórico por profesor", exact: true })).toBeVisible();
+  await expect(menu.getByRole("button", { name: "Histórico por profesor", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("group", { name: "Tablero de Histórico por Profesor" })).toBeVisible();
 }
 
-/** Las filas de la tabla de cifras de un gráfico, sin su encabezado, como listas de texto de celdas. */
-async function cifrasDe(page: Page, nombre: string): Promise<string[][]> {
-  const tabla = page.getByRole("figure", { name: new RegExp(`^${nombre}`) }).locator("table");
+/**
+ * Las filas de la tabla de cifras de un gráfico pequeño, sin su encabezado, como listas de texto de celdas. La tabla de cada profesor
+ * lleva su nombre en el pie `<caption>`, que dice «{título de la pieza}, {profesor}».
+ */
+async function cifrasDe(page: Page, profesor: string): Promise<string[][]> {
+  const tabla = page.locator('figure[data-visual="pequenos"] table').filter({ has: page.locator("caption", { hasText: new RegExp(`, ${profesor}$`) }) });
+  await expect(tabla, `una tabla de ${profesor}`).toHaveCount(1);
   return tabla.locator("tbody tr").evaluateAll((filas) => filas.map((f) => [...f.querySelectorAll("th, td")].map((c) => c.textContent ?? "")));
 }
-
 
 test.describe("P9 · API local con los datos de la demostración", () => {
   test.skip(vistaPrevia, "Las cifras de 2026-1 y el filtro de profesor se verifican solo contra la API local.");
 
-  test("La coordinación del curso ve los tres periodos por promedio y por aprobados, con solo sus dos gráficos", async ({ page }) => {
+  // Cambio del 2026-12-18 (spec 026, T822). Antes «ve los tres periodos por promedio y por aprobados, con solo sus dos gráficos» y el área y las líneas de
+  // aprobados salieron de P9 (AD-443). Ahora es una sola pieza de gráficos pequeños, uno por profesor con su porcentaje con nivel 3 o 4 por periodo.
+  test("La coordinación del curso ve un gráfico pequeño por profesor con su porcentaje con nivel 3 o 4 por periodo", async ({ page }) => {
     await abrirP9(page);
-    await expect(page.getByRole("figure")).toHaveCount(2);
-    expect(await cifrasDe(page, AREA)).toEqual([["2026-1", "3,07"], ["2025-2", "2,75"], ["2025-1", "2,70"]]);
-    expect(await cifrasDe(page, LINEAS)).toEqual([["2026-1", "12", "3"], ["2025-2", "8", "4"], ["2025-1", "6", "4"]]);
+    await expect(page.getByRole("figure")).toHaveCount(1);
+    await expect(page.locator('figure[data-visual="pequenos"]')).toHaveCount(1);
+    expect(await cifrasDe(page, PROFESOR_UNO)).toEqual([["2025-1", "80,0 %", "En la meta"], ["2025-2", "75,0 %", "Debajo de la meta"], ["2026-1", "100,0 %", "En la meta"]]);
+    expect(await cifrasDe(page, PROFESOR_DOS)).toEqual([["2025-1", "40,0 %", "Debajo de la meta"], ["2025-2", "80,0 %", "En la meta"], ["2026-1", "80,0 %", "En la meta"]]);
+    expect(await cifrasDe(page, PROFESOR_TRES)).toEqual([["2025-2", "33,3 %", "Debajo de la meta"], ["2026-1", "60,0 %", "Debajo de la meta"]]);
+    // Ni el promedio ni los aprobados: salieron de P9.
+    const principal = await page.getByRole("main").innerText();
+    expect(principal).not.toMatch(/Promedio de CALIFICACIÓN|Alumnos Aprobados|Alumnos Desaprobados/i);
     // Ningún correo en la página, fuera del de la cuenta que ingresó en la cabecera.
-    expect(await page.getByRole("main").innerText()).not.toMatch(/@|example\.invalid/i);
+    expect(principal).not.toMatch(/@|example\.invalid/i);
   });
 
-  test("Elegir un profesor deja sus periodos y elegir otra vez el mismo vuelve a todos", async ({ page }) => {
+  test("Elegir un profesor deja su histórico en una línea y elegir otra vez el mismo vuelve a todos", async ({ page }) => {
     await abrirP9(page);
+    const tablas = page.locator('figure[data-visual="pequenos"] table');
+    await expect(tablas).toHaveCount(3);
     const profesor = page.locator('[data-segmentador="PROFESOR"]').getByRole("button", { name: PROFESOR_UNO, exact: true });
     await profesor.click();
     await expect(profesor).toHaveAttribute("aria-pressed", "true");
-    expect((await cifrasDe(page, AREA)).map((f) => f[0])).toEqual(["2026-1", "2025-1", "2025-2"]);
+    // Con un solo profesor a la vista el curso es de uno (AD-441): los gráficos pequeños pasan a una sola línea, con los periodos de ese profesor.
+    await expect(page.locator('figure[data-visual="pequenos"]')).toHaveCount(0);
+    const linea = page.locator('figure[data-visual="linea"]');
+    await expect(linea).toHaveCount(1);
+    expect((await filasDe(linea)).map((f) => f[0])).toEqual(["2025-1", "2025-2", "2026-1"]);
     await profesor.click();
     await expect(profesor).toHaveAttribute("aria-pressed", "false");
-    expect((await cifrasDe(page, AREA)).map((f) => f[0])).toEqual(["2026-1", "2025-2", "2025-1"]);
+    await expect(tablas).toHaveCount(3);
   });
 
-  test("La ruta 28 trae su lista cerrada de claves y el profesor no la alcanza", async ({ page }) => {
+  test("La ruta 28 trae su lista cerrada de claves y el profesor la alcanza solo con sus secciones y sin nombres", async ({ page }) => {
     await ingresar(page, COORDINACION, LLEGADA_COORDINACION);
     const r = await page.request.get("/api/tablero");
     expect(r.status()).toBe(200);
     const cuerpo = (await r.json()) as object;
-    expect(Object.keys(cuerpo).sort()).toEqual(["carrera", "carreras", "filas", "secciones"]);
+    // Cambio del 2026-12-18 (spec 026, FR-310): la ruta 28 suma `indicadores`.
+    expect(Object.keys(cuerpo).sort()).toEqual(["carrera", "carreras", "filas", "indicadores", "secciones"]);
     expect(JSON.stringify(cuerpo)).not.toMatch(/@|subida_por|nombre_archivo|sha256/i);
     await page.getByRole("banner").getByRole("button", { name: "Salir" }).click();
 
     await ingresar(page, DOCENTE_701);
-    await expect(page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Histórico por profesor" })).toHaveCount(0);
-    const prohibida = await page.request.get("/api/tablero");
-    expect(prohibida.status()).toBe(403);
-    expect(await prohibida.json()).toMatchObject({ detail: "Esta página es de la Coordinación." });
-    // Un profesor que abre #/historico cae en su pantalla de llegada.
+    // Cambio del 2026-12-18 (spec 026, FR-308 y FR-309). El 403 del profesor pasó a su vista: la ruta 28 lo deja pasar con sus secciones, `profesores`
+    // vacía en cada una, y el menú le ofrece «Resumen de mis secciones» e «Histórico de mis secciones» y no el «Histórico por profesor» de la coordinación.
+    const menu = page.getByRole("navigation", { name: "Menú principal" });
+    await expect(menu.getByRole("button", { name: "Histórico por profesor", exact: true })).toHaveCount(0);
+    await expect(menu.getByRole("button", { name: "Histórico de mis secciones", exact: true })).toBeVisible();
+    const propia = await page.request.get("/api/tablero");
+    expect(propia.status()).toBe(200);
+    const delProfesor = (await propia.json()) as { secciones: { asignatura: string; numero: string; profesores: string[] }[] };
+    expect(delProfesor.secciones.length).toBeGreaterThan(0);
+    for (const seccion of delProfesor.secciones) expect(seccion.profesores, `profesores de la sección ${seccion.numero}`).toEqual([]);
+    expect(JSON.stringify(delProfesor)).not.toMatch(/Profesor Inventado|@|subida_por|nombre_archivo|sha256/i);
+    // Un profesor que abre #/historico lee su pantalla, y no la de la coordinación.
     await page.goto("/#/historico");
-    // Cambio del 2026-12-17 (spec 025, T702/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291).
-    await expect(page.getByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Histórico de mis secciones", exact: true })).toBeVisible();
   });
 });
 
 test.describe("P9 · Vista previa de la demostración", () => {
   test.skip(!vistaPrevia, "Corre solo con URL_FRONT de https.");
 
-  test("La coordinación del curso ve 2025-2 con 2,75 antes que 2025-1 con 2,70", async ({ page }) => {
+  // Cambio del 2026-12-18 (spec 026, T822). Antes afirmaba 2025-2 con 2,75 y 2025-1 con 2,70, el promedio que salió de P9. Las cifras por profesor de la
+  // vista previa no se leyeron contra esa base, así que solo se afirma que la pieza trae periodos de la demostración.
+  test("La coordinación del curso ve los periodos 2025-1 y 2025-2 en los gráficos pequeños", async ({ page }) => {
     await abrirP9(page);
-    // No afirma 2026-1, que en la vista previa trae datos fuera de la siembra.
-    const periodos = (await cifrasDe(page, AREA)).filter((f) => /^2025-[12]$/.test(f[0]));
-    expect(periodos).toEqual([["2025-2", "2,75"], ["2025-1", "2,70"]]);
+    await expect(page.locator('figure[data-visual="pequenos"]')).toHaveCount(1);
+    const periodos = await page.locator('figure[data-visual="pequenos"] table tbody th').allTextContents();
+    expect(periodos.filter((p) => /^2025-[12]$/.test(p)).length).toBeGreaterThanOrEqual(2);
   });
 });
 
 // ---------------- P10 ----------------
 
+const ROTULO_P10 = "Competencias por nivel del curso en el plan";
+
 async function abrirP10(page: Page) {
   await ingresar(page, CARRERA, LLEGADA_CARRERA);
   const menu = page.getByRole("navigation", { name: "Menú principal" });
-  await menu.getByRole("button", { name: "Competencias por nivel" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Competencias por nivel" })).toBeVisible();
-  await expect(menu.getByRole("button", { name: "Competencias por nivel" })).toHaveAttribute("aria-current", "page");
+  await menu.getByRole("button", { name: ROTULO_P10, exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: ROTULO_P10, exact: true })).toBeVisible();
+  await expect(menu.getByRole("button", { name: ROTULO_P10, exact: true })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("group", { name: "Tablero de Resumen Competencias - Nivel" })).toBeVisible();
 }
 
 const segmentador = (page: Page, nombre: string) => page.locator(`[data-segmentador="${nombre}"]`);
-const tabla = (page: Page) => page.getByRole("region", { name: "Secciones" }).getByRole("table");
+/** Las filas de la pieza única de P10, que ordena de más lejos a más cerca de la meta (AD-444). */
+const filasDeP10 = (page: Page) => filasDe(page.locator('figure[data-visual="competencias"]'));
 
 
 test.describe("P10 · API local con los datos de la demostración", () => {
   test.skip(vistaPrevia, "Las cifras de 2026-2 y el color por rango se verifican solo contra la API local.");
 
-  test("G4 en 2026-2 ordena la tabla por porcentaje, con color por rango y un Total", async ({ page }) => {
+  // Cambio del 2026-12-18 (spec 026, T822, AD-452). Antes «G4 en 2026-2 ordena la tabla por porcentaje, con color por rango y un Total» y la tabla con
+  // fila Total, el color por rango y las cuatro piezas salieron de P10. Ahora es una sola pieza por nivel del curso en el plan y competencia, de más lejos
+  // a más cerca de la meta, y sin el mosaico del PI ni el de SO.
+  test("G4 en 2026-2 ordena la pieza única de menor a mayor porcentaje, sin tabla Total", async ({ page }) => {
     await abrirP10(page);
-    // Empieza con todos los segmentadores sin elegir y sin selector de carrera, porque la cuenta alcanza una sola.
-    for (const nombre of ["Periodo", "SO", "PI", "Nivel Asignatura", "Competencia"]) {
-      await expect(segmentador(page, nombre).locator("[aria-pressed=true]")).toHaveCount(0);
+    // Empieza con todos los mosaicos sin elegir y sin selector de carrera, porque la cuenta alcanza una sola.
+    for (const nombre of ["AÑO, CICLO", "Nivel del curso en el plan", "Competencia"]) {
+      await expect(segmentador(page, nombre), `mosaico ${nombre}`).toBeVisible();
+      await expect(segmentador(page, nombre).locator("[aria-pressed=true], [aria-checked=true]")).toHaveCount(0);
     }
-    await segmentador(page, "Periodo").getByRole("button", { name: "2026-2", exact: true }).click();
+    await expect(segmentador(page, "PI")).toHaveCount(0);
+    await expect(segmentador(page, "SO")).toHaveCount(0);
+    await expect(page.getByRole("combobox", { name: "Carrera" })).toHaveCount(0);
+    await segmentador(page, "AÑO, CICLO").getByText("2026", { exact: true }).click();
     await segmentador(page, "Competencia").getByRole("button", { name: "G4", exact: true }).click();
-    const filas = tabla(page).getByRole("row");
-    await expect(filas.nth(1)).toContainText("90,0 %");
-    await expect(filas.nth(1)).toContainText("Tramo alto del rango");
-    await expect(filas.nth(2)).toContainText("80,0 %");
-    await expect(filas.nth(2)).toContainText("Tramo bajo del rango");
-    await expect(filas.nth(3)).toContainText("60,0 %");
-    await expect(filas.last()).toContainText("Total");
-    await expect(page.getByRole("columnheader", { name: "% Alumnos 3-4" })).toHaveAttribute("aria-sort", "descending");
-    await expect(page.getByRole("figure")).toHaveCount(4);
+    await expect(page.locator('figure[data-visual="competencias"]')).toHaveCount(1);
+    await expect(page.getByRole("figure")).toHaveCount(1);
+    expect(await filasDeP10(page)).toEqual([
+      ["Inicial, G4 Trabajo colaborativo", "60,0 %", "Debajo de la meta"],
+      ["Refuerzo, G4 Trabajo colaborativo", "80,0 %", "En la meta"],
+      ["Logrado, G4 Trabajo colaborativo", "90,0 %", "En la meta"],
+    ]);
+    await expect(page.getByRole("rowheader", { name: "Total", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("main")).not.toContainText(/Promedio Nota|Profesores Aprobados|Aprobados y Desaprobados/i);
   });
 
   test("La ruta 28 trae su lista cerrada de claves y solo la coordinación de la carrera ve P10", async ({ page }) => {
@@ -290,43 +342,45 @@ test.describe("P10 · API local con los datos de la demostración", () => {
     const r28 = await page.request.get("/api/tablero");
     expect(r28.status()).toBe(200);
     const cuerpo = (await r28.json()) as { filas: object[] };
-    expect(Object.keys(cuerpo).sort()).toEqual(["carrera", "carreras", "filas", "secciones"]);
+    expect(Object.keys(cuerpo).sort()).toEqual(["carrera", "carreras", "filas", "indicadores", "secciones"]);
     expect(JSON.stringify(cuerpo)).not.toMatch(/@|subida_por|nombre_archivo|sha256/i);
     await page.getByRole("banner").getByRole("button", { name: "Salir" }).click();
 
     // La coordinación de un curso no ve el botón y, si abre #/competencias, lee que las competencias son de la carrera.
     await ingresar(page, COORDINACION, LLEGADA_COORDINACION);
-    await expect(page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Competencias por nivel" })).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: ROTULO_P10, exact: true })).toHaveCount(0);
     await page.goto("/#/competencias");
     await expect(page.getByText("Las competencias son de la coordinación de la carrera.")).toBeVisible();
     await page.getByRole("banner").getByRole("button", { name: "Salir" }).click();
 
-    // El profesor no alcanza la ruta 28.
+    // Cambio del 2026-12-18 (spec 026, FR-308). El profesor alcanza la ruta 28 (200, con sus secciones y sin nombres) y su vista es la suya: tampoco
+    // tiene P10, y si abre #/competencias lee la misma frase.
     await ingresar(page, DOCENTE_701);
-    const prohibida = await page.request.get("/api/tablero");
-    expect(prohibida.status()).toBe(403);
-    expect(await prohibida.json()).toMatchObject({ detail: "Esta página es de la Coordinación." });
+    await expect(page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: ROTULO_P10, exact: true })).toHaveCount(0);
+    const propia = await page.request.get("/api/tablero");
+    expect(propia.status()).toBe(200);
     await page.goto("/#/competencias");
-    // Cambio del 2026-12-17 (spec 025, T702/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291).
-    await expect(page.getByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeVisible();
+    await expect(page.getByText("Las competencias son de la coordinación de la carrera.")).toBeVisible();
   });
 });
 
 test.describe("P10 · Vista previa de la demostración", () => {
   test.skip(!vistaPrevia, "Corre solo con URL_FRONT de https.");
 
-  test("En 2024-2 la tabla de G4 trae una sección con su porcentaje", async ({ page }) => {
+  test("En 2024-2 la pieza de G4 trae una combinación con su porcentaje", async ({ page }) => {
     await abrirP10(page);
-    await segmentador(page, "Periodo").getByRole("button", { name: "2024-2", exact: true }).click();
+    await segmentador(page, "AÑO, CICLO").getByText("2024", { exact: true }).click();
     await segmentador(page, "Competencia").getByRole("button", { name: "G4", exact: true }).click();
-    await expect(tabla(page).getByRole("row")).not.toHaveCount(2);
+    const filas = await filasDeP10(page);
+    expect(filas.some((f) => /^\d+,\d %$/.test(f[1]))).toBe(true);
   });
 
   test("En 2026-2 G4 trae 90,0 %, 80,0 % y 60,0 % si la siembra cargó Ambiental", async ({ page }) => {
     test.skip(!con2026_2, "La siembra pudo omitir las asignaturas de 2026-2: ponga HUMO_011_CON_2026_2=1 para afirmarlo.");
     await abrirP10(page);
-    await segmentador(page, "Periodo").getByRole("button", { name: "2026-2", exact: true }).click();
+    await segmentador(page, "AÑO, CICLO").getByText("2026", { exact: true }).click();
     await segmentador(page, "Competencia").getByRole("button", { name: "G4", exact: true }).click();
-    for (const pct of ["90,0 %", "80,0 %", "60,0 %"]) await expect(tabla(page)).toContainText(pct);
+    const porcentajes = (await filasDeP10(page)).map((f) => f[1]);
+    for (const pct of ["90,0 %", "80,0 %", "60,0 %"]) expect(porcentajes).toContain(pct);
   });
 });

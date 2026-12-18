@@ -1210,9 +1210,9 @@ La ruta atiende solo a la cuenta COORDINADOR, con el guardián de la ruta 17. El
 | `filas[].provisional` | booleano | Si su conjunto de reglas es provisional |
 | `filas[].competencias` | lista | `codigo` y `estadio` (INICIAL, REFUERZO o LOGRADO) de cada competencia de la carrera de la carga cuyo SO incluye el de la fila, con el estadío de la asignatura en `abet.asignatura_competencia` del catálogo vigente. Vacía si la carrera no tiene ese mapeo, como IND-2026 (D-60) |
 | `filas[].competencias[].nombre` y `filas[].competencias[].so` | texto y lista de enteros | Cambio del 2026-12-10 (propuesta). El nombre de la competencia, como «Trabajo colaborativo», y los números de los SO de la carrera a los que contribuye, en orden. Opcionales: un Back anterior no los manda, una competencia sin SO trae `so` vacío y P8 la escribe como «Sin Student Outcome asociado.» |
-| `filas[].so_descripcion` | texto | Cambio del 2026-12-10 (propuesta). La descripción del SO de la fila, la misma de la ruta 12. Opcional: sin ella, P8 escribe solo «SO 5» |
+| `filas[].so_descripcion` | texto | Cambio del 2026-12-10 (propuesta). La descripción del SO de la fila, la misma de la ruta 12. Opcional: sin ella, P8 escribe solo «SO 5». Retirada el 2026-12-18 (spec 026, cuarto PR de AD-447). La descripción del SO viaja solo en `indicadores[].so_descripcion`. |
 
-Cambio del 2026-12-10 (enmienda de la spec 011, propuesta). P8 escribe, debajo del lienzo, la leyenda «Competencias y Student Outcomes» con una definición por cada competencia que ofrece el segmentador «Competencia» en ese momento, con `nombre`, `so` y `so_descripcion`. Si ninguna competencia de la respuesta trae `nombre` ni `so`, P8 no escribe la leyenda.
+Cambio del 2026-12-10 (enmienda de la spec 011, propuesta). P8 escribe, debajo del lienzo, la leyenda «Competencias y Student Outcomes» con una definición por cada competencia que ofrece el segmentador «Competencia» en ese momento, con `nombre` y `so` de cada competencia y la descripción del SO que toma de `indicadores`. Si ninguna competencia de la respuesta trae `nombre` ni `so`, P8 no escribe la leyenda.
 
 La lista de claves es cerrada, con las tres de la enmienda del 2026-12-10. La respuesta no trae correos, identificadores de cuenta, códigos ni nombres de estudiantes, `seccion_id`, `carga_id`, `subida_por`, `nombre_archivo` ni `sha256` (BR-RESULTADOS-18).
 
@@ -1244,10 +1244,10 @@ La spec 026 del Back (`specs/026-tablero-por-rol/`, US-343 y US-344, FR-308 a FR
 |---|---|---|---|---|---|---|---|---|
 | 28 | GET | `/api/tablero` y `/api/tablero?carrera=AMB` | Sí | 200 | Devuelve al PROFESOR las filas de sus secciones y a la coordinación las de su alcance, con cada SO y cada PI una sola vez en `indicadores` | US-343 y US-344 (spec 026) | BR-RESULTADOS-16, BR-RESULTADOS-18, BR-RESULTADOS-22 y BR-RESULTADOS-24 | cambia (propuesta) |
 
-- **Guardián.** La ruta usa `permisos.puede_ver_tablero()`, que deja pasar a una cuenta activa PROFESOR o COORDINADOR (AD-436). La cuenta inactiva sigue en 403 `SOLO_COORDINACION` con «Esta página es de la Coordinación.», y la petición sin sesión en 401. `puede_ver_avance()` no cambia, así que el PROFESOR sigue en 403 en las rutas 17, 19 a 22 y 29.
+- **Guardián.** La ruta usa `permisos.puede_ver_tablero()`, que deja pasar a una cuenta activa PROFESOR o COORDINADOR (AD-436). La cuenta inactiva sigue en 403 `SOLO_COORDINACION` con «Esta página es de la Coordinación.», y la petición sin sesión en 401. Cambio del 2026-12-18 (T787): por HTTP, la capa de sesión responde 401 a una cuenta dada de baja antes de llegar al guardián, porque la sesión vigente exige la cuenta activa, así que el 403 del guardián solo alcanza a la petición cuya sesión pasó un instante antes de la baja. `puede_ver_avance()` no cambia, así que el PROFESOR sigue en 403 en las rutas 17, 19 a 22 y 29.
 - **Secciones del profesor.** Para el PROFESOR, `secciones` trae las de `acceso.docente_seccion` con carga PUBLICADA en todos sus periodos, como ya filtra `_ALCANCE` de `app/permisos.py`. `carrera` vale `null` en sus dos claves, `carreras` trae las carreras de sus cargas y el parámetro `carrera` solo filtra la carrera de la carga, como con el alcance CURSO.
 - **Profesores vacía.** Para el PROFESOR, cada `secciones[].profesores` va vacía, también en la sección que comparte con otro docente, porque su vista no nombra profesores (AD-437). La coordinación sigue recibiendo los nombres de su alcance.
-- **Indicadores.** La respuesta suma `indicadores`, una entrada por combinación de carrera de la carga, versión de catálogo, SO y PI presente en `filas`, y cada fila suma `indicador`, la posición de su entrada desde 0 (AD-438). El mismo código de PI en AMB y en IND da dos entradas, cada una con la descripción de su catálogo. `filas[].so_descripcion` sigue en la respuesta hasta el cuarto PR, cuando el Front ya lee `indicadores`, y entonces se retira.
+- **Indicadores.** La respuesta suma `indicadores`, una entrada por combinación de carrera de la carga, versión de catálogo, SO y PI presente en `filas`, y cada fila suma `indicador`, la posición de su entrada desde 0 (AD-438). El mismo código de PI en AMB y en IND da dos entradas, cada una con la descripción de su catálogo. `filas[].so_descripcion` se retiró el 2026-12-18 con el cuarto PR, cuando el Front ya lee `indicadores`.
 - **Tope.** Un cuerpo serializado de más de 4,0 MB (4 000 000 bytes) responde 413 con «El tablero supera el tamaño que el servidor puede entregar.», en lugar del tope de 10 000 filas, porque con las descripciones reales 10 000 filas pesan unos 5,8 MB, por encima de los 4,5 MB de Vercel (AD-439). Las pruebas bajan el tope.
 - **Lo que no cambia.** El alcance de la coordinación, la forma compacta, la transacción READ ONLY con REPEATABLE READ, el 422 de la carrera mal formada, `Cache-Control: no-store` y la línea `evento=consulta_tablero`, que suma la del PROFESOR sin nombres ni correos.
 
@@ -1266,8 +1266,7 @@ La spec 026 del Back (`specs/026-tablero-por-rol/`, US-343 y US-344, FR-308 a FR
   ],
   "filas": [
     { "seccion": 0, "indicador": 0, "carrera": "IND", "so": 6, "pi": "6.1", "estudiantes_por_nivel": [0, 0, 3, 2], "logrados": 5,
-      "calificados": 5, "sin_evidencia": 0, "nivel_esperado": 3, "meta_pct": 80.0, "provisional": true, "competencias": [],
-      "so_descripcion": "Descripción inventada del SO 6." }
+      "calificados": 5, "sin_evidencia": 0, "nivel_esperado": 3, "meta_pct": 80.0, "provisional": true, "competencias": [] }
   ]
 }
 ```

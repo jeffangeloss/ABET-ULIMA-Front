@@ -89,7 +89,7 @@ describe("US-220 · La franja y los hallazgos hablan de las reglas de la carrera
   it.each([
     { pantalla: "Resumen del curso" },
     { pantalla: "Histórico por profesor" },
-    { pantalla: "Competencias por nivel" },
+    { pantalla: "Competencias por nivel del curso en el plan" },
   ])("La franja del tablero dice lo mismo sin la orden de no usar ($pantalla)", async ({ pantalla }) => {
     const [elemento, respuesta, lienzo] =
       pantalla === "Resumen del curso"

@@ -35,12 +35,16 @@ async function sinDesplazamientoLateral(page: Page) {
   expect(m.cuerpo, "ancho del cuerpo").toBeLessThanOrEqual(m.ventana);
 }
 
-/** El Director abre «Resumen del curso» desde el menú y elige el curso 450002 del 2026-2, que es cuando P8 ofrece la entrada al R-18. */
+/** El Director abre «Resumen de la carrera» desde el menú y elige el curso 450002 del 2026-2, que es cuando P8 ofrece la entrada al R-18. */
 async function abrirP8(page: Page, opciones: OpcionesDeLaApi = {}) {
   const api = await simularApi(page, "director_ambiental", opciones);
   await page.goto("/");
-  await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Resumen del curso" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Resumen del curso", exact: true })).toBeVisible();
+  await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Resumen de la carrera", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Resumen de la carrera", exact: true })).toBeVisible();
+  // Cambio del 2026-12-18 (spec 026, T822). Bajo 768 px el riel se pliega detrás de «Filtros (N)»: se abre antes de elegir el curso.
+  await expect(page.getByRole("group", { name: /^Tablero de / })).toBeVisible();
+  const filtros = page.getByRole("button", { name: /^Filtros \(\d+\)$/ });
+  if ((await filtros.count()) > 0 && (await filtros.getAttribute("aria-expanded")) === "false") await filtros.click();
   await page.locator('[data-segmentador="CURSO"]').getByRole("button", { name: /Principios de Ingeniería Sostenible/ }).click();
   await expect(page.getByRole("button", { name: ENTRADA })).toBeVisible();
   return api;
