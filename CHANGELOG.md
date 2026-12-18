@@ -2,6 +2,26 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.21.1] - 2026-12-18
+
+### Agregado
+
+- P13 «Mi siguiente paso» trae un botón «Ver el R-18 del curso {curso}» por cada curso que coordina la persona y que no tiene ya otro control en pantalla, debajo de lo que le toca y encima de «Ver todas mis secciones». El segundo dice «Ver también el R-18 del curso {curso}». Así quien coordina y dicta un curso llega al R-18 sin elegirlo antes en P8 (spec 025 del Back, enmienda del 2026-12-18, US-381, FR-346, AD-475 y AD-480).
+- P7 «Avance del registro» trae «Ver el R-18 del curso» en la cabecera de la tarjeta de cada curso, en todos sus estados, junto a «Ver el resumen del curso» y «Ver el histórico por profesor» (US-382, FR-347 y AD-477).
+
+### Cambiado
+
+- En P12 el botón «Descargar el R-18» va antes del análisis por indicador, después del estado del curso (US-383, FR-348 y AD-478).
+
+### Retirado
+
+- El botón «Ver el R-18 del curso» que salía bajo el error del .zip en P7, porque el de la cabecera de la tarjeta lleva al mismo sitio (AD-476 y J-215). El error se queda.
+- La frase «Puede volver a descargarlo desde Mis secciones.» del aviso tras declarar el R-18 en P12, porque Mis secciones no tiene el R-18 (FR-349 y AD-479).
+
+### Sin cambios
+
+- El Back sigue en la 0.21.0. Esta versión no toca rutas ni la base, así que una vuelta atrás del Front a la 0.21.0 no pide nada del Back.
+
 ## [0.21.0] - 2026-12-18
 
 ### Agregado

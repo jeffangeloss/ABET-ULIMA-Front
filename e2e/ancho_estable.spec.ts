@@ -173,3 +173,47 @@ test("A 375 px nada cambia", async ({ page }) => {
   expect(scrollWidth, "la página no se desplaza a lo ancho").toBeLessThanOrEqual(clientWidth);
   expect(api.sinRespuesta).toEqual([]);
 });
+
+// Spec 025, enmienda del 2026-12-18 (US-382, FR-347 y AD-477). La cabecera de cada tarjeta de curso de P7 suma «Ver el R-18 del curso» como
+// tercer botón. A 375, 1100 y 1920 px los tres botones caben en la tarjeta, la fila se parte en líneas cuando no caben y la página no se
+// desplaza a lo ancho.
+for (const { width, height } of [
+  { width: 375, height: 812 },
+  { width: 1100, height: 900 },
+  { width: 1920, height: 1080 },
+]) {
+  test(`La cabecera de la tarjeta con tres botones se parte en líneas sin desplazar a lo ancho (${width} px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    // La coordinación del curso de la API simulada abre P7 con el curso 5643 (avance5643); la dirección no tiene secciones en 2026-2.
+    const api = await abrir(page, "coordinacion_curso");
+    const menu = page.locator('nav[aria-label="Menú principal"]');
+    await menu.getByRole("button", { name: /^Avance del registro/ }).click();
+    const principal = page.getByRole("main");
+    await expect(principal.getByRole("heading", { level: 1, name: /^Avance del registro/ })).toBeVisible();
+    await expect(principal.locator('[data-componente="esqueleto"]')).toHaveCount(0);
+    const tarjetas = principal.getByRole("region").filter({ has: page.getByRole("heading", { level: 2 }) });
+    const cuantas = await tarjetas.count();
+    expect(cuantas, "tarjetas de curso en P7").toBeGreaterThan(0);
+    for (let i = 0; i < cuantas; i++) {
+      const tarjeta = tarjetas.nth(i);
+      const caja = await cajaDe(tarjeta);
+      const botones = [
+        tarjeta.getByRole("button", { name: "Ver el resumen del curso", exact: true }),
+        tarjeta.getByRole("button", { name: "Ver el histórico por profesor", exact: true }),
+        tarjeta.getByRole("button", { name: "Ver el R-18 del curso", exact: true }),
+      ];
+      await expect(botones[2], `un solo «Ver el R-18 del curso» en la tarjeta ${i + 1}`).toHaveCount(1);
+      for (const boton of botones) {
+        const b = await cajaDe(boton);
+        expect(b.x, "el botón empieza dentro de la tarjeta").toBeGreaterThanOrEqual(caja.x - 1);
+        expect(b.x + b.width, "el botón termina dentro de la tarjeta").toBeLessThanOrEqual(caja.x + caja.width + 1);
+      }
+    }
+    const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
+    expect(scrollWidth, "la página no se desplaza a lo ancho").toBeLessThanOrEqual(clientWidth);
+    expect(api.sinRespuesta).toEqual([]);
+  });
+}
