@@ -29,9 +29,23 @@ export interface SeccionDelTablero {
   profesores: string[];
 }
 
+/**
+ * Spec 026, contrato 17.5. Un SO y un PI de una carrera con su descripción oficial, una sola vez por combinación de carrera, SO y PI.
+ * Las descripciones son nulas si el catálogo no las trae.
+ */
+export interface IndicadorDelTablero {
+  carrera: string;
+  so: number;
+  pi: string;
+  so_descripcion: string | null;
+  pi_descripcion: string | null;
+}
+
 /** Una fila de la ruta 28: un PI de una carga publicada. `seccion` es su posición en `secciones`. */
 export interface FilaDelTablero {
   seccion: number;
+  /** Spec 026, 17.5. Su posición en `indicadores`. Opcional, porque un Back anterior no lo manda. */
+  indicador?: number;
   carrera: string;
   so: number;
   pi: string;
@@ -53,6 +67,8 @@ export interface RespuestaTablero {
   carrera: { codigo: string | null; nombre: string | null };
   carreras: { codigo: string; nombre: string }[];
   secciones: SeccionDelTablero[];
+  /** Spec 026, 17.5. Opcional, porque un Back anterior no lo manda y entonces las etiquetas quedan sin globo. */
+  indicadores?: IndicadorDelTablero[];
   filas: FilaDelTablero[];
 }
 
@@ -94,34 +110,6 @@ export const EN_BLANCO = "(En blanco)";
 export const SIN_DATO = "Sin dato";
 
 // --- Medidas (contrato 17.3) ---
-
-/** Suma de cada nivel por su conteo, S, y suma de los conteos, N, de varias filas. */
-function sumasDeNiveles(niveles: Iterable<readonly number[]>): { S: number; N: number } {
-  let S = 0;
-  let N = 0;
-  for (const n of niveles) {
-    n.forEach((conteo, k) => {
-      S += (k + 1) * conteo;
-      N += conteo;
-    });
-  }
-  return { S, N };
-}
-
-/** El promedio en centésimos, `floor((200 S + N) / (2 N))`, o null sin estudiantes. */
-export function promedioDeNiveles(niveles: readonly number[]): number | null {
-  return promedioDeFilasConNiveles([niveles]);
-}
-
-function promedioDeFilasConNiveles(niveles: Iterable<readonly number[]>): number | null {
-  const { S, N } = sumasDeNiveles(niveles);
-  return N === 0 ? null : Math.floor((200 * S + N) / (2 * N));
-}
-
-/** El promedio en centésimos de las filas, sumando antes de dividir. */
-export function promedioDeFilas(filas: readonly FilaDelTablero[]): number | null {
-  return promedioDeFilasConNiveles(filas.map((f) => f.estudiantes_por_nivel));
-}
 
 /**
  * El porcentaje de alumnos en el nivel esperado o superior, en décimas: `floor((2000 L + C) / (2 C))`. Es nulo sin calificados, con
@@ -172,29 +160,6 @@ export function seccionAprobada(filasDeLaSeccion: readonly FilaDelTablero[]): bo
   return enMeta(porcentajeDeFilas(filasDeLaSeccion), metaDeFilas(filasDeLaSeccion));
 }
 
-/** El porcentaje de secciones aprobadas en centésimas, `floor((20000 A + T) / (2 T))` con T = A + B. Nulo con T en cero. */
-export function porcentajeDeSecciones(aprobadas: number, conVeredicto: number): number | null {
-  if (conVeredicto <= 0) return null;
-  return Math.floor((20000 * aprobadas + conVeredicto) / (2 * conVeredicto));
-}
-
-/**
- * Logrados y desaprobados de las filas que traen `logrados`. Las que no lo traen no cuentan en ninguno, y si ninguna lo trae no hay
- * dato: los dos son nulos y nunca se escriben ni se dibujan como 0.
- */
-export function aprobadosYDesaprobados(filas: readonly FilaDelTablero[]): { aprobados: number | null; desaprobados: number | null } {
-  let aprobados = 0;
-  let desaprobados = 0;
-  let conDato = false;
-  for (const f of filas) {
-    if (f.logrados === null) continue;
-    conDato = true;
-    aprobados += f.logrados;
-    desaprobados += f.calificados - f.logrados;
-  }
-  return conDato ? { aprobados, desaprobados } : { aprobados: null, desaprobados: null };
-}
-
 // --- Formato en español, con coma decimal ---
 
 /** Un entero en unidades de 10^-escala como texto con punto, «307» con escala 2 es «3.07». Es la forma de los vectores. */
@@ -209,17 +174,7 @@ function conComa(valor: number, escala: number): string {
   return aTextoConPunto(valor, escala).replace(".", ",");
 }
 
-/** «3,07». */
-export function textoPromedio(centesimas: number | null): string {
-  return centesimas === null ? SIN_DATO : conComa(centesimas, 2);
-}
-
 /** «80,0 %». */
 export function textoPorcentajeDecimas(decimas: number | null): string {
   return decimas === null ? SIN_DATO : `${conComa(decimas, 1)} %`;
-}
-
-/** «66,67 %». */
-export function textoPorcentajeCentesimas(centesimas: number | null): string {
-  return centesimas === null ? SIN_DATO : `${conComa(centesimas, 2)} %`;
 }

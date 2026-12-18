@@ -36,14 +36,14 @@ describe("P8 · La leyenda de competencias y Student Outcomes", () => {
     ]);
   });
 
-  it("va fuera del lienzo y debajo de él, y no cambia la caja «Competencia» de 193 por 101", async () => {
+  // Cambio del 2026-12-18 (spec 026, T795 y T802): el lienzo fijo de 1920 por 1080 se retiró, así que la prueba ya no mide la caja «Competencia» de
+  // 193 por 101; sigue exigiendo que la leyenda vaya fuera del lienzo, debajo de él, y que el mosaico «Competencia» exista en el riel (J-209).
+  it("va fuera del lienzo y debajo de él, con el mosaico «Competencia» en el riel", async () => {
     const { lienzo } = await abrirP8(tableroAmbientalConSo);
     const titulo = screen.getByRole("heading", { level: 2, name: "Competencias y Student Outcomes" });
     expect(lienzo).not.toContainElement(titulo);
     expect(Boolean(lienzo.compareDocumentPosition(titulo) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
-    const caja = lienzo.querySelector<HTMLElement>('[data-segmentador="Competencia"]')!.closest<HTMLElement>("[style]")!;
-    expect(caja.style.getPropertyValue("--w")).toBe(`${193 / 19.2}%`);
-    expect(caja.style.getPropertyValue("--h")).toBe(`${101 / 10.8}%`);
+    expect(lienzo.querySelector('[data-segmentador="Competencia"]')).not.toBeNull();
     // Los tokens del lienzo no salen de él: la leyenda usa los del sistema.
     expect(titulo.parentElement!.outerHTML).not.toMatch(/tablero-/);
   });

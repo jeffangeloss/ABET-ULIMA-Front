@@ -180,7 +180,7 @@ describe("AD-242 · La carrera y lo elegido viven en memoria en App", () => {
     await usuario.click(menu("Histórico por profesor"));
     await screen.findByRole("group", { name: /Tablero de Histórico por Profesor/ });
     expect(carrera().value).toBe("IND");
-    await usuario.click(menu("Competencias por nivel"));
+    await usuario.click(menu("Competencias por nivel del curso en el plan"));
     await screen.findByRole("group", { name: /Tablero de Resumen Competencias - Nivel/ });
     expect(carrera().value).toBe("IND");
     expect(pedidasDelTablero(llamadas)).toEqual([TABLERO, TABLERO_IND, TABLERO_IND, TABLERO_IND]);
@@ -192,14 +192,15 @@ describe("AD-242 · La carrera y lo elegido viven en memoria en App", () => {
     simularApi(rutas());
     render(<App />);
     await screen.findByRole("group", { name: /Tablero de Resumen Competencias - Nivel/ });
-    await usuario.click(mosaico("Periodo", "2024-2"));
+    // Cambio del 2026-12-18 (spec 026, AD-449): el periodo se elige en el segmentador jerárquico «AÑO, CICLO», con casillas.
+    await usuario.click(within(segmentador("AÑO, CICLO")).getByRole("checkbox", { name: "2024-2" }));
     await usuario.click(mosaico("Competencia", "G4"));
     await usuario.click(menu("Histórico por profesor"));
     await screen.findByRole("group", { name: /Tablero de Histórico por Profesor/ });
     await usuario.click(mosaico("CURSO", "Química Ambiental"));
-    await usuario.click(menu("Competencias por nivel"));
+    await usuario.click(menu("Competencias por nivel del curso en el plan"));
     await screen.findByRole("group", { name: /Tablero de Resumen Competencias - Nivel/ });
-    expect(mosaico("Periodo", "2024-2")).toHaveAttribute("aria-pressed", "true");
+    expect(within(segmentador("AÑO, CICLO")).getByRole("checkbox", { name: "2024-2" })).toHaveAttribute("aria-checked", "true");
     expect(mosaico("Competencia", "G4")).toHaveAttribute("aria-pressed", "true");
     await usuario.click(menu("Histórico por profesor"));
     await screen.findByRole("group", { name: /Tablero de Histórico por Profesor/ });
@@ -215,14 +216,14 @@ describe("AD-242 · La carrera y lo elegido viven en memoria en App", () => {
     simularApi({ ...rutas(), "DELETE /api/sesion": json(204), "POST /api/sesion": json(200, COORDINACION) });
     render(<App />);
     await screen.findByRole("group", { name: /Tablero de Resumen Competencias - Nivel/ });
-    await usuario.click(mosaico("Periodo", "2024-2"));
+    await usuario.click(within(segmentador("AÑO, CICLO")).getByRole("checkbox", { name: "2024-2" }));
     await usuario.click(screen.getByRole("button", { name: "Salir" }));
     await usuario.type(await screen.findByLabelText("Correo institucional"), COORDINACION.correo);
     await usuario.type(screen.getByLabelText("Contraseña"), "clave-de-prueba");
     await usuario.click(screen.getByRole("button", { name: /Ingresar/ }));
-    await usuario.click(await waitFor(() => menu("Competencias por nivel")));
+    await usuario.click(await waitFor(() => menu("Competencias por nivel del curso en el plan")));
     await screen.findByRole("group", { name: /Tablero de Resumen Competencias - Nivel/ });
-    for (const b of within(segmentador("Periodo")).getAllByRole("button")) expect(b).toHaveAttribute("aria-pressed", "false");
+    for (const c of within(segmentador("AÑO, CICLO")).getAllByRole("checkbox")) expect(c).toHaveAttribute("aria-checked", "false");
   });
 
   it("P8 nace con el periodo que la cabecera tiene elegido en App", async () => {
@@ -261,7 +262,9 @@ describe("AD-242 · La carrera y lo elegido viven en memoria en App", () => {
     await usuario.click(await screen.findByRole("button", { name: "Ver el resumen del curso" }));
     await screen.findByRole("group", { name: LIENZO_P8 });
     expect(mosaico("PROFESOR", PROFESOR_UNO)).toHaveAttribute("aria-pressed", "false");
-    expect(mosaico("CURSO", "Química General")).toHaveAttribute("aria-pressed", "true");
+    // Cambio del 2026-12-18 (spec 026, T795): la coordinación del curso no lleva el mosaico CURSO; el curso del enlace lo dice la línea de contexto.
+    expect(document.querySelector('[data-segmentador="CURSO"]')).toBeNull();
+    expect(document.querySelector('[data-componente="linea-de-contexto"]')).toHaveTextContent(/^Química General, /);
     expect(pedidasDelTablero(llamadas)).toEqual([TABLERO, TABLERO]);
   });
 });

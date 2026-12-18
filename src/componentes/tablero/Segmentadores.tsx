@@ -15,6 +15,7 @@ import {
 } from "react";
 import type { Opcion } from "../../servicios/segmentadores";
 import { estadoDeAnio } from "../../servicios/segmentadores";
+import { EtiquetaConGlobo } from "./piezas/EtiquetaConGlobo";
 
 const FOCO = "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foco";
 
@@ -133,64 +134,59 @@ export interface PropsDeSegmentador {
 }
 
 /**
- * El segmentador de mosaico: un `button` con `aria-pressed` por valor. Apilado, con `columnas` va en esa rejilla y con `anchoMinimo`
- * (en píxeles) los mosaicos pasan a otra fila cuando no caben, y cada mosaico mide 44 px. En el lienzo fijo sigue al segmentador de
- * botones de Power BI sin formato propio, como los del `.pbix`: tantas columnas como valores, hasta 3, y tantas filas a la vista como
- * hagan falta, hasta 3, que se reparten el alto de la caja (con un mínimo de 24 px). Las filas que sobran se alcanzan desplazando la
- * caja por dentro.
+ * El segmentador de mosaico (Tile slicer): un `button` con `aria-pressed` por valor. Con `columnas` va en esa rejilla y con `anchoMinimo`
+ * (en píxeles) los mosaicos pasan a otra fila cuando no caben. Cada mosaico mide 44 px, y 24 px desde un contenedor de 1180 px. Las filas
+ * que sobran se alcanzan desplazando el segmentador por dentro.
  */
-/** Lo más que muestra el segmentador de botones de Power BI sin formato propio: 3 columnas y 3 filas a la vista. */
-const MAXIMO_DE_LA_REJILLA = 3;
-
-/**
- * La rejilla del segmentador de botones en el lienzo fijo: tantas columnas como valores, hasta 3, y tantas filas a la vista como
- * hagan falta, hasta 3. Así lo dibujan las tres páginas del tablero: un PI solo ocupa todo el ancho, 3 niveles van en una fila y 18
- * profesores en 3 columnas con 3 filas a la vista.
- */
-export function rejillaDeBotones(valores: number): { columnas: number; filas: number } {
-  const columnas = Math.min(Math.max(valores, 1), MAXIMO_DE_LA_REJILLA);
-  return { columnas, filas: Math.min(Math.max(Math.ceil(valores / columnas), 1), MAXIMO_DE_LA_REJILLA) };
-}
-
 export function SegmentadorDeMosaicos({
   titulo,
   opciones,
   alElegir,
   columnas = 1,
   anchoMinimo,
-}: PropsDeSegmentador & { columnas?: number; anchoMinimo?: number }) {
+  descripciones,
+}: PropsDeSegmentador & {
+  columnas?: number;
+  anchoMinimo?: number;
+  /** La descripción oficial de cada valor, que sale en un globo con el puntero y con el foco del mosaico (spec 026, AD-451). Sin ella, el mosaico queda solo. */
+  descripciones?: ReadonlyMap<string, string>;
+}) {
   const foco = useFocoQueSobrevive(opciones.map((o) => o.clave));
-  const { columnas: columnasFijas, filas: filasFijas } = rejillaDeBotones(opciones.length);
   return (
     <Grupo titulo={titulo} refGrupo={foco.grupo} elegidos={opciones.filter((o) => o.elegida).length}>
       {(_, idAyuda) => (
         <div
-          data-columnas={columnasFijas}
-          data-filas={filasFijas}
           className="tablero-desplazable tablero-mosaicos grid min-h-0 flex-1 content-start gap-2 pr-2"
           style={
             {
               "--rejilla-apilada":
                 anchoMinimo === undefined ? `repeat(${columnas}, minmax(0, 1fr))` : `repeat(auto-fit, minmax(${anchoMinimo}px, 1fr))`,
-              "--columnas-fijas": columnasFijas,
-              "--filas-fijas": filasFijas,
             } as CSSProperties
           }
         >
-          {opciones.map((o) => (
-            <button
-              key={o.clave}
-              type="button"
-              aria-pressed={o.elegida}
-              aria-describedby={idAyuda}
-              {...gestos(o.clave, alElegir, foco.activar)}
-              className={`tablero-mosaico min-h-11 min-w-0 truncate rounded-sm border border-tablero-borde px-2 text-center text-[13px] font-normal @min-[1180px]:min-h-6 ${FOCO} ${
-                o.elegida ? "bg-tablero-elegido text-superficie" : "bg-tablero-mosaico text-tablero-tinta"
-              }`}
-            >
-              {o.etiqueta}
-            </button>
-          ))}
+          {opciones.map((o) => {
+            const mosaico = (
+              <button
+                key={o.clave}
+                type="button"
+                aria-pressed={o.elegida}
+                aria-describedby={idAyuda}
+                {...gestos(o.clave, alElegir, foco.activar)}
+                className={`tablero-mosaico min-h-11 w-full min-w-0 truncate rounded-sm border border-tablero-borde px-2 text-center text-[13px] font-normal @min-[1180px]:min-h-6 ${FOCO} ${
+                  o.elegida ? "bg-tablero-elegido text-superficie" : "bg-tablero-mosaico text-tablero-tinta"
+                }`}
+              >
+                {o.etiqueta}
+              </button>
+            );
+            const descripcion = descripciones?.get(o.clave);
+            if (descripcion === undefined) return mosaico;
+            return (
+              <EtiquetaConGlobo key={o.clave} etiqueta={o.etiqueta} descripcion={descripcion} focoPropio={false} className="w-full min-w-0">
+                {mosaico}
+              </EtiquetaConGlobo>
+            );
+          })}
         </div>
       )}
     </Grupo>

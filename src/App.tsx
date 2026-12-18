@@ -20,7 +20,7 @@ import { memoriaVacia, olvidarParaUnCurso, olvidarTodo } from "./servicios/memor
 import { alSesionVencida, cerrarSesion, epocaDeLosDatos, generacionDeLaSesion, listarPeriodos, sesionActual } from "./servicios/api";
 import { contarLoPendiente } from "./servicios/pendientes";
 import { fijarVigente, olvidarPrecarga, pantallaInicial, precargar, recursosDeLlegada, recursosDelFragmento, recursosDelMenu } from "./servicios/precarga";
-import { puedeVerCompetencias, ROTULO_COMPETENCIAS, ROTULO_HISTORICO, ROTULO_RESUMEN, rotuloDeAvance, rotuloDeLogros, rotuloDeSecciones } from "./servicios/rotulos";
+import { puedeVerCompetencias, ROTULO_COMPETENCIAS_EN_EL_PLAN, rotuloDeAvance, rotuloDeHistorico, rotuloDeLogros, rotuloDeResumen, rotuloDeSecciones, vistaDelTablero } from "./servicios/rotulos";
 import { MI_SIGUIENTE_PASO, nombreDelMenu, type Documento } from "./servicios/siguiente_paso";
 import type { Constancia, Periodos, Seccion, Usuario } from "./servicios/tipos";
 
@@ -45,11 +45,11 @@ type Vista =
       paso?: 2 | 3;
     }
   | { pantalla: "logros" }
-  /** Spec 009, US-92. P8, solo de la coordinación. La asignatura viene del enlace de P7 y va en el fragmento. */
+  /** Spec 009, US-92. P8. Desde la spec 026 (AD-436) también es del profesor, con sus secciones. La asignatura viene del enlace de P7 y va en el fragmento. */
   | { pantalla: "resumen"; asignatura?: string }
-  /** Spec 011, US-182. P9, solo de la coordinación, con la misma asignatura opcional en el fragmento. */
+  /** Spec 011, US-182. P9, con la misma asignatura opcional en el fragmento y la misma apertura al profesor. */
   | { pantalla: "historico"; asignatura?: string }
-  /** Spec 011, US-183. P10, de la coordinación: la de la carrera ve el tablero y la del curso, que no es suya. */
+  /** Spec 011, US-183. P10: la coordinación de la carrera ve el tablero y las demás cuentas leen que es de la carrera (spec 026, R26-028). */
   | { pantalla: "competencias" }
   /** Spec 022, US-279. P12 «R-18 del curso», solo de la coordinación. La asignatura es obligatoria y va en el fragmento. */
   | { pantalla: "r18"; asignatura: string };
@@ -100,17 +100,18 @@ export function fragmentoDe(v: Vista): string {
 
 /**
  * La pantalla de un fragmento, o null si es desconocido. P3 necesita la sección, así que solo vuelve si esta sesión ya la
- * abrió, y P3 recargada cae a la pantalla de llegada. P7, P8, P9, P10 y P12 son solo de la coordinación.
+ * abrió, y P3 recargada cae a la pantalla de llegada. P7 y P12 son solo de la coordinación. P8, P9 y P10 las abre toda cuenta con sesión (spec 026,
+ * FR-313): el profesor ve su tablero en P8 y P9, y en P10 lee que las competencias son de la carrera.
  */
 function vistaDe(fragmento: string, usuario: Usuario, secciones: Map<number, Seccion>): Vista | null {
   const fija = RUTAS_FIJAS[fragmento];
   // Spec 025, FR-288. P13 es de quien la tiene en el menú: la coordinación que no dicta sigue en P7 en la entrega 1.
   if (fija?.pantalla === "siguiente") return conSiguientePaso(usuario) ? fija : null;
-  if (fija) return (fija.pantalla === "avance" || fija.pantalla === "competencias") && usuario.rol !== "COORDINADOR" ? null : fija;
+  if (fija) return fija.pantalla === "avance" && usuario.rol !== "COORDINADOR" ? null : fija;
   const resumen = RUTA_RESUMEN.exec(fragmento);
-  if (resumen) return usuario.rol === "COORDINADOR" ? { pantalla: "resumen", asignatura: resumen[1] } : null;
+  if (resumen) return { pantalla: "resumen", asignatura: resumen[1] };
   const historico = RUTA_HISTORICO.exec(fragmento);
-  if (historico) return usuario.rol === "COORDINADOR" ? { pantalla: "historico", asignatura: historico[1] } : null;
+  if (historico) return { pantalla: "historico", asignatura: historico[1] };
   const r18 = RUTA_R18.exec(fragmento);
   if (r18) return usuario.rol === "COORDINADOR" ? { pantalla: "r18", asignatura: r18[1] } : null;
   const carga = RUTA_CARGA.exec(fragmento);
@@ -626,26 +627,22 @@ export function App() {
                     {rotuloDeAvance(usuario)}
                   </button>
                 )}
-                {usuario.rol === "COORDINADOR" && (
-                  <button
-                    type="button"
-                    className={botonDelMenu}
-                    aria-current={actual(vista.pantalla, "resumen")}
-                    onClick={() => verResumen()}
-                  >
-                    {ROTULO_RESUMEN}
-                  </button>
-                )}
-                {usuario.rol === "COORDINADOR" && (
-                  <button
-                    type="button"
-                    className={botonDelMenu}
-                    aria-current={actual(vista.pantalla, "historico")}
-                    onClick={() => verHistorico()}
-                  >
-                    {ROTULO_HISTORICO}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className={botonDelMenu}
+                  aria-current={actual(vista.pantalla, "resumen")}
+                  onClick={() => verResumen()}
+                >
+                  {rotuloDeResumen(usuario)}
+                </button>
+                <button
+                  type="button"
+                  className={botonDelMenu}
+                  aria-current={actual(vista.pantalla, "historico")}
+                  onClick={() => verHistorico()}
+                >
+                  {rotuloDeHistorico(usuario)}
+                </button>
                 {puedeVerCompetencias(usuario) && (
                   <button
                     type="button"
@@ -653,7 +650,7 @@ export function App() {
                     aria-current={actual(vista.pantalla, "competencias")}
                     onClick={verCompetencias}
                   >
-                    {ROTULO_COMPETENCIAS}
+                    {ROTULO_COMPETENCIAS_EN_EL_PLAN}
                   </button>
                 )}
               </nav>
@@ -707,15 +704,15 @@ export function App() {
               alVerR18={verR18}
             />
           )}
-          {usuario && periodoListo && vista.pantalla === "resumen" && usuario.rol === "COORDINADOR" && (
+          {usuario && periodoListo && vista.pantalla === "resumen" && (
             // El periodo de la cabecera no remonta P8: cambia su segmentador de periodo sin pedir otra vez la ruta 28.
-            <ResumenCurso key={vista.asignatura ?? ""} periodo={periodo} asignaturaInicial={vista.asignatura} memoria={memoriaDelTablero.current} alVerR18={verR18} />
+            <ResumenCurso key={vista.asignatura ?? ""} vista={vistaDelTablero(usuario)} periodo={periodo} asignaturaInicial={vista.asignatura} memoria={memoriaDelTablero.current} alVerR18={verR18} />
           )}
-          {usuario && periodoListo && vista.pantalla === "historico" && usuario.rol === "COORDINADOR" && (
-            <HistoricoPorProfesor key={vista.asignatura ?? ""} asignaturaInicial={vista.asignatura} memoria={memoriaDelTablero.current} />
+          {usuario && periodoListo && vista.pantalla === "historico" && (
+            <HistoricoPorProfesor key={vista.asignatura ?? ""} vista={vistaDelTablero(usuario)} asignaturaInicial={vista.asignatura} memoria={memoriaDelTablero.current} />
           )}
-          {usuario && periodoListo && vista.pantalla === "competencias" && usuario.rol === "COORDINADOR" && (
-            <CompetenciasPorNivel deCurso={!puedeVerCompetencias(usuario)} memoria={memoriaDelTablero.current} />
+          {usuario && periodoListo && vista.pantalla === "competencias" && (
+            <CompetenciasPorNivel vista={vistaDelTablero(usuario)} memoria={memoriaDelTablero.current} />
           )}
           {quien && vista.pantalla === "r18" && quien.rol === "COORDINADOR" && (periodoListo || periodoRetenido !== null) && (
             // Spec 022. El periodo de la cabecera remonta P12: otro periodo empieza en la espera y sin el error de la descarga anterior.

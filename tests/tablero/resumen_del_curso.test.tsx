@@ -1,5 +1,7 @@
-// Spec 011, enmienda del 2026-12-09. P8 replica «Resumen Curso» del tablero de Power BI: US-180, US-181, US-184, US-185 y US-188.
-// Cada título es el del escenario de las historias.
+// Spec 011 (US-184, US-185 y US-188) y spec 026 (T795, T798 y T802). P8 con la API simulada: la barra sobre el lienzo con la franja y la entrada al R-18,
+// los mosaicos del riel que se filtran entre sí, el periodo de la cabecera y las cifras que suman conteos. Qué dibuja cada vista está en
+// vistas_del_tablero.test.tsx. Cambio del 2026-12-18 (T802): las pruebas de la tabla con fila Total, del gráfico de columnas, de la torta y de la barra
+// al 100 % se retiraron con esas piezas (T799), y las de segmentadores pasaron de la tabla a la línea de contexto y a las piezas del modelo.
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -7,41 +9,28 @@ import { ResumenCurso } from "../../src/pantallas/ResumenCurso";
 import type { RespuestaTablero } from "../../src/servicios/tablero";
 import {
   fila,
-  PROFESOR_DOS,
-  PROFESOR_TRES,
+  PROF,
   PROFESOR_UNO,
   PROFESOR_VARIAS,
-  tableroConPromedioJusto,
-  tableroConTrece,
-  tableroConVarias,
-  tableroQuimica,
   seccion,
   tableroAmbiental,
-  tableroSinMeta,
+  tableroCarrera,
+  tableroConTrece,
+  tableroConVarias,
+  tableroCursoConSinProfesorYCompartida,
+  tableroCursoVarios,
+  tableroQuimica,
 } from "../respuestas_tablero";
-import { abrir, filasDeGrafico, mosaico, mosaicos, segmentador, tablaDeSecciones, visual } from "./ayuda_pantallas";
+import { abrir, lienzoDelTablero, lineaDeContexto, mosaico, mosaicos, piezasDelLienzo, segmentador, tablaDeLaPieza, textoVisible } from "./ayuda_pantallas";
 
 const LIENZO = /Tablero de Resumen Curso/;
-const abrirP8 = (respuesta = tableroQuimica, props: { periodo?: string; asignaturaInicial?: string } = { periodo: "2026-1", asignaturaInicial: "5643" }) =>
+type Props = { periodo?: string; asignaturaInicial?: string; vista?: "PROFESOR" | "CURSO" | "CARRERA" };
+const abrirP8 = (respuesta: RespuestaTablero = tableroQuimica, props: Props = { periodo: "2026-1", asignaturaInicial: "5643" }) =>
   abrir(<ResumenCurso {...props} alVerR18={vi.fn()} />, respuesta, LIENZO);
+const tarjeta = () => textoVisible(piezasDelLienzo()[0]);
 
-describe("US-180 · P8 replica las tarjetas, la torta y la barra al 100 % de «Resumen Curso»", () => {
-  it("P8 escribe las tarjetas, la torta y la barra al 100 % con las cifras del curso", async () => {
-    await abrirP8();
-    expect(within(visual("Promedio Nota")).getByText("3,07")).toBeInTheDocument();
-    expect(within(visual("% Profesores Aprobados")).getByText("66,67 %")).toBeInTheDocument();
-    const torta = visual("Secciones Aprobadas y Secciones No Aprobadas");
-    expect([...torta.querySelectorAll("svg text")].map((t) => t.textContent)).toEqual(["2 (66,67 %)", "1 (33,33 %)"]);
-    expect(filasDeGrafico(torta)).toEqual([
-      ["Secciones Aprobadas", "2 (66,67 %)"],
-      ["Secciones No Aprobadas", "1 (33,33 %)"],
-    ]);
-    const barra = visual("Alumnos Aprobados y Alumnos Desaprobados");
-    expect(barra.querySelector("rect[data-serie='aprobados']")).toHaveAttribute("data-porcentaje", "80");
-    expect(barra.querySelector("rect[data-serie='desaprobados']")).toHaveAttribute("data-porcentaje", "20");
-  });
-
-  it("P8 conserva la entrada al R-18 y la franja provisional sobre el lienzo", async () => {
+describe("P8 · La franja provisional y la entrada al R-18 sobre el lienzo", () => {
+  it("conserva la entrada al R-18 y la franja provisional, una sola vez y fuera del lienzo", async () => {
     const { lienzo } = await abrirP8();
     const franja = screen.getByText(/^Cifras provisionales\./);
     // Spec 022, T355. El botón «Descargar el R-18 del curso (propuesta)» pasó a «Ver el R-18 del curso», que lleva a P12.
@@ -83,98 +72,64 @@ describe("US-180 · P8 replica las tarjetas, la torta y la barra al 100 % de «R
     expect(screen.queryByText(/Cifras provisionales/)).toBeNull();
     expect(screen.getByRole("button", { name: /R-18/ })).toBeInTheDocument();
   });
-});
 
-describe("US-181 · P8 nombra a los profesores en la tabla y en el gráfico de columnas", () => {
-  it("La tabla de P8 ordena por profesor descendente y colorea el porcentaje con la meta", async () => {
-    await abrirP8();
-    const { filas, total } = tablaDeSecciones();
-    expect(filas.map((celdas) => celdas.map((c) => c.textContent))).toEqual([
-      ["701", PROFESOR_UNO, "3,40", "100,0 % En la meta"],
-      ["703", PROFESOR_TRES, "2,60", "60,0 % Debajo de la meta"],
-      ["702", PROFESOR_DOS, "3,20", "80,0 % En la meta"],
-    ]);
-    expect(filas.map((celdas) => celdas[3].className.match(/bg-tablero-[a-z-]+/)?.[0])).toEqual([
-      "bg-tablero-en-meta",
-      "bg-tablero-bajo-meta",
-      "bg-tablero-en-meta",
-    ]);
-    expect(total.map((c) => c.textContent)).toEqual(["Total", "", "3,07", "80,0 %"]);
-    expect(screen.getByRole("columnheader", { name: "PROFESOR" })).toHaveAttribute("aria-sort", "descending");
-  });
-
-  it("El gráfico de columnas ordena a los profesores por su promedio", async () => {
-    await abrirP8();
-    const columnas = visual("Promedio de CALIFICACIÓN por PROFESOR y PI");
-    expect(within(columnas).getByText("por PROFESOR y PI")).toBeInTheDocument();
-    expect(filasDeGrafico(columnas)).toEqual([
-      [PROFESOR_UNO, "3,40"],
-      [PROFESOR_DOS, "3,20"],
-      [PROFESOR_TRES, "2,60"],
-    ]);
-    expect(within(columnas).getByRole("columnheader", { name: "6.1" })).toBeInTheDocument();
-    expect(within(columnas).getByRole("list").textContent).toBe("6.1");
-    expect(columnas.querySelectorAll("rect[data-serie='6.1']")).toHaveLength(3);
-  });
-
-  it("Una sección sin profesor y una con dos profesores se nombran como en el tablero", async () => {
-    await abrirP8(tableroConVarias);
-    const { filas } = tablaDeSecciones();
-    const fila = (numero: string) => filas.find((celdas) => celdas[0].textContent === numero)!;
-    expect(fila("705")[1].textContent).toBe("(En blanco)");
-    expect(fila("706")[1].textContent).toBe(`${PROFESOR_VARIAS}, ${PROFESOR_UNO}`);
-    const nombres = filasDeGrafico(visual("Promedio de CALIFICACIÓN por PROFESOR y PI")).map(([nombre]) => nombre);
-    expect(nombres).toEqual(expect.arrayContaining([PROFESOR_VARIAS, PROFESOR_UNO, "(En blanco)"]));
-    // La 706 suma a cada uno de sus dos profesores: Setecientos Uno con la 701 [0, 0, 3, 2] y la 706 [0, 1, 2, 2] da (17 + 16) / 10.
-    const porNombre = Object.fromEntries(filasDeGrafico(visual("Promedio de CALIFICACIÓN por PROFESOR y PI")));
-    expect(porNombre[PROFESOR_UNO]).toBe("3,30");
-    expect(porNombre[PROFESOR_VARIAS]).toBe("3,20");
-    expect(porNombre["(En blanco)"]).toBe("3,30");
-  });
-
-  it("Una sección sin meta definida va sin color", async () => {
-    await abrirP8(tableroSinMeta);
-    const celda = tablaDeSecciones().filas.find((celdas) => celdas[0].textContent === "707")![3];
-    expect(celda.className).not.toMatch(/bg-tablero/);
-    expect(celda).toHaveTextContent("80,0 %");
-    expect(celda).toHaveTextContent("Sin meta definida");
-    expect(celda).not.toHaveTextContent(/En la meta|Debajo de la meta/);
+  it("la cuenta del profesor no ofrece la entrada al R-18, que es de la coordinación (lo que no debe pasar)", async () => {
+    await abrirP8(tableroQuimica, { vista: "PROFESOR" });
+    expect(screen.queryByRole("button", { name: /R-18/ })).toBeNull();
   });
 });
 
-describe("US-184 · Segmentadores de mosaico y de lista que se filtran entre sí", () => {
-  it("Un segmentador muestra solo los valores que dejan los demás", async () => {
+describe("US-184 · Los mosaicos del riel se filtran entre sí", () => {
+  it("un mosaico muestra solo los valores que dejan los demás, y el de profesor sale del riel cuando queda uno solo (AD-441)", async () => {
     const usuario = userEvent.setup();
-    await abrirP8();
-    expect(mosaicos("PROFESOR")).toEqual([PROFESOR_DOS, PROFESOR_UNO, PROFESOR_TRES].sort());
-    await usuario.click(mosaico("SECCIÓN", "701"));
-    expect(mosaicos("PROFESOR")).toEqual([PROFESOR_UNO]);
+    await abrirP8(tableroCursoVarios, { vista: "CURSO" });
+    expect(mosaicos("PROFESOR")).toEqual([PROF.cuatro, PROF.dos, PROF.tres, PROF.uno]);
+    expect(mosaicos("SECCIÓN")).toEqual(["301", "302", "303", "304", "305", "306", "307", "308"]);
+    await usuario.click(mosaico("PROFESOR", PROF.uno));
+    // El Uno dicta la 301 y la 302: los demás profesores siguen a la vista porque el profesor elegido es el que filtra.
+    expect(mosaicos("SECCIÓN")).toEqual(["301", "302"]);
+    expect(mosaicos("PROFESOR")).toEqual([PROF.cuatro, PROF.dos, PROF.tres, PROF.uno]);
+    await usuario.click(mosaico("PROFESOR", PROF.uno));
+    await usuario.click(mosaico("SECCIÓN", "303"));
+    // Con la 303 elegida queda un solo profesor y el mosaico PROFESOR sale del riel.
+    expect(document.querySelector('[data-segmentador="PROFESOR"]')).toBeNull();
   });
 
-  it("Ctrl con clic suma un mosaico y un clic en el único elegido vuelve a todos", async () => {
+  it("Ctrl con clic suma un mosaico y un clic en el único elegido vuelve a todos, y la tarjeta sigue lo elegido", async () => {
     const usuario = userEvent.setup();
-    await abrirP8();
-    await usuario.click(mosaico("SECCIÓN", "701"));
+    await abrirP8(tableroCursoVarios, { vista: "CURSO" });
+    await usuario.click(mosaico("SECCIÓN", "301"));
+    // La 301 tiene 136 de 200.
+    expect(tarjeta()).toContain("136 de 200 calificaciones");
     await usuario.keyboard("{Control>}");
-    await usuario.click(mosaico("SECCIÓN", "702"));
+    await usuario.click(mosaico("SECCIÓN", "302"));
     await usuario.keyboard("{/Control}");
-    expect(mosaico("SECCIÓN", "701")).toHaveAttribute("aria-pressed", "true");
-    expect(mosaico("SECCIÓN", "702")).toHaveAttribute("aria-pressed", "true");
-    expect(mosaico("SECCIÓN", "703")).toHaveAttribute("aria-pressed", "false");
-    expect(tablaDeSecciones().filas).toHaveLength(2);
+    expect(mosaico("SECCIÓN", "301")).toHaveAttribute("aria-pressed", "true");
+    expect(mosaico("SECCIÓN", "302")).toHaveAttribute("aria-pressed", "true");
+    expect(mosaico("SECCIÓN", "303")).toHaveAttribute("aria-pressed", "false");
+    // 136 + 144 = 280 de 400.
+    expect(tarjeta()).toContain("280 de 400 calificaciones");
 
     await usuario.keyboard("{Control>}");
-    await usuario.click(mosaico("SECCIÓN", "701"));
+    await usuario.click(mosaico("SECCIÓN", "301"));
     await usuario.keyboard("{/Control}");
-    await usuario.click(mosaico("SECCIÓN", "702"));
-    for (const numero of ["701", "702", "703"]) expect(mosaico("SECCIÓN", numero)).toHaveAttribute("aria-pressed", "false");
-    expect(tablaDeSecciones().filas).toHaveLength(3);
+    await usuario.click(mosaico("SECCIÓN", "302"));
+    for (const numero of ["301", "302", "303"]) expect(mosaico("SECCIÓN", numero)).toHaveAttribute("aria-pressed", "false");
+    expect(tarjeta()).toContain("1224 de 1600 calificaciones");
   });
 
-  it("Un valor que falta se muestra (En blanco)", async () => {
-    await abrirP8();
-    expect(mosaico("Nivel", "(En blanco)")).toBeInTheDocument();
-    expect(mosaico("Competencia", "(En blanco)")).toBeInTheDocument();
+  it("una sección sin profesor es el grupo «Sin profesor asignado» y la compartida cuenta con cada uno de sus dos profesores (AD-441)", async () => {
+    await abrirP8(tableroCursoConSinProfesorYCompartida, { vista: "CURSO" });
+    // El mosaico usa el texto que ya tenía el Front para un valor que falta; la pieza usa el grupo R26-024.
+    expect(mosaicos("PROFESOR")).toContain("(En blanco)");
+    // La 309 sin profesor: 80 de 100. La 310 de Uno y Cuatro: 60 de 100, que suma a cada uno. Uno: 136 + 144 + 60 = 340 de 500 (68,0 %) y Cuatro:
+    // 168 + 168 + 160 + 144 + 60 = 700 de 900 (77,8 %). Cada profesor lleva su 310 debajo.
+    const filas = tablaDeLaPieza(piezasDelLienzo().find((f) => /Por profesor y sección/.test(f.textContent ?? ""))!).filas;
+    const cifra = (nombre: string) => filas.find((f) => f[0] === nombre)?.slice(1, 3);
+    expect(cifra("Sin profesor asignado, sección 309")).toEqual(["80,0 %", "En la meta"]);
+    expect(cifra(PROF.uno)).toEqual(["68,0 %", "Debajo de la meta"]);
+    expect(cifra(PROF.cuatro)).toEqual(["77,8 %", "Debajo de la meta"]);
+    expect(filas.filter((f) => f[0] === "Sección 310")).toHaveLength(2);
   });
 
   it("elegir una sección conserva el código del curso en los mosaicos mientras las opciones sean de varios cursos", async () => {
@@ -189,25 +144,32 @@ describe("US-184 · Segmentadores de mosaico y de lista que se filtran entre sí
       ],
       filas: [fila(0, [0, 1, 2, 2]), fila(1, [0, 1, 2, 2]), fila(2, [0, 1, 2, 2])],
     };
-    await abrirP8(dosCursos, { periodo: "2026-1" });
+    await abrirP8(dosCursos, { periodo: "2026-1", vista: "CURSO" });
     expect(mosaicos("SECCIÓN")).toEqual(["99005674 · 401", "99006511 · 401", "99007000 · 501"]);
     await usuario.click(mosaico("SECCIÓN", "99005674 · 401"));
     expect(mosaicos("SECCIÓN")).toEqual(["99005674 · 401", "99006511 · 401", "99007000 · 501"]);
     expect(mosaico("SECCIÓN", "99005674 · 401")).toHaveAttribute("aria-pressed", "true");
-    await usuario.keyboard("{Control>}");
-    await usuario.click(mosaico("SECCIÓN", "99006511 · 401"));
-    await usuario.keyboard("{/Control}");
-    expect(mosaicos("SECCIÓN")).toEqual(["99005674 · 401", "99006511 · 401", "99007000 · 501"]);
   });
 
-  it("el curso se elige en una lista con un botón por fila y la sección se rotula con su número", async () => {
-    await abrirP8();
-    expect(mosaico("CURSO", "Química General")).toHaveAttribute("aria-pressed", "true");
-    expect(mosaicos("SECCIÓN")).toEqual(["701", "702", "703"]);
+  it("la carrera elige el curso en una lista con un botón por fila, y solo con un curso elegido ofrece profesor y sección", async () => {
+    const usuario = userEvent.setup();
+    await abrirP8(tableroCarrera, { vista: "CARRERA" });
+    expect(mosaicos("CURSO")).toEqual(["Física I", "Mecánica Inventada", "Termodinámica Inventada"]);
+    expect(document.querySelector('[data-segmentador="PROFESOR"]')).toBeNull();
+    expect(document.querySelector('[data-segmentador="SECCIÓN"]')).toBeNull();
+    await usuario.click(mosaico("CURSO", "Física I"));
+    expect(mosaicos("SECCIÓN")).toEqual(["301", "302", "303", "304", "305"]);
+    expect(lineaDeContexto()).toBe("Ingeniería Industrial, Física I, todos los periodos, con 5 secciones y 5 profesores.");
+    await usuario.click(mosaico("SECCIÓN", "301"));
+    await usuario.click(mosaico("CURSO", "Física I"));
+    // US-353. Sin curso, la sección elegida del curso anterior se quita y no sigue filtrando a ciegas.
+    expect(document.querySelector('[data-segmentador="SECCIÓN"]')).toBeNull();
+    expect(lineaDeContexto()).toMatch(/^Ingeniería Industrial, todos los periodos\. Cubre los 3 cursos/);
+    expect(tarjeta()).toContain("3390 de 4500 calificaciones");
   });
 });
 
-describe("US-185 · Segmentador jerárquico de año y ciclo", () => {
+describe("US-185 · El periodo de la cabecera y el segmentador de año y ciclo", () => {
   it("P8 nace con el periodo de la cabecera elegido", async () => {
     await abrirP8(tableroQuimica, { periodo: "2026-1" });
     const grupo = within(segmentador("AÑO, CICLO"));
@@ -217,25 +179,28 @@ describe("US-185 · Segmentador jerárquico de año y ciclo", () => {
     expect(grupo.getByRole("checkbox", { name: "2025-1" })).toHaveAttribute("aria-checked", "false");
   });
 
-  it("un periodo de la cabecera sin filas queda elegido y deja los visuales sin datos", async () => {
+  it("un periodo de la cabecera sin filas queda elegido y deja el vacío una sola vez, sin ninguna pieza vacía (AD-446)", async () => {
     await abrirP8(tableroQuimica, { periodo: "2027-1" });
     expect(within(segmentador("AÑO, CICLO")).getByRole("checkbox", { name: "2027-1" })).toHaveAttribute("aria-checked", "true");
-    expect(screen.getAllByText("No hay datos para lo elegido.").length).toBeGreaterThan(0);
+    expect(piezasDelLienzo()).toHaveLength(0);
+    // R26-026. El texto sale una sola vez, dentro del lienzo, y ninguna pieza lo repite.
+    expect(document.body.textContent!.match(/No hay datos para lo elegido\./g) ?? []).toHaveLength(1);
+    expect(lienzoDelTablero()).toHaveTextContent("No hay datos para lo elegido.");
   });
 });
 
 describe("US-188 · Las cifras del tablero suman conteos con los redondeos de PostgreSQL", () => {
-  it("El promedio se redondea a dos decimales con la mitad hacia arriba", async () => {
-    await abrirP8(tableroConPromedioJusto);
-    const fila = tablaDeSecciones().filas.find((celdas) => celdas[0].textContent === "708")!;
-    expect(fila[2].textContent).toBe("1,01");
+  it("el porcentaje sale de sumar logrados y calificados, no de promediar los porcentajes de las secciones", async () => {
+    await abrirP8(tableroConTrece);
+    // 2026-1 trae la 701 (3 + 2 de 5... ) y la 705 con 13 de 16: en total 25 de 31 alumnos, 80,6 %.
+    expect(tarjeta()).toContain("25 de 31 alumnos");
+    expect(tarjeta()).toContain("80,6 %");
   });
 
-  it("El porcentaje sale de sumar logrados y calificados", async () => {
+  it("una sección con 13 de 16 sale con 81,3 %, la mitad hacia arriba, y no con 81,2 %", async () => {
     await abrirP8(tableroConTrece);
-    const { filas, total } = tablaDeSecciones();
-    expect(total[3].textContent).toBe("80,6 %");
-    expect(filas.find((celdas) => celdas[0].textContent === "705")![3]).toHaveTextContent("81,3 %");
+    const filas = piezasDelLienzo().flatMap((f) => tablaDeLaPieza(f).filas);
+    expect(filas.find((f) => f[0].includes("705"))?.[1]).toBe("81,3 %");
   });
 });
 
@@ -243,17 +208,18 @@ describe("P8, estado y datos", () => {
   it("empieza con el curso de P7 elegido y no guarda nada en el navegador", async () => {
     const usuario = userEvent.setup();
     await abrirP8(tableroConVarias, { periodo: "2026-1", asignaturaInicial: "5643" });
+    expect(mosaico("CURSO", "Química General")).toHaveAttribute("aria-pressed", "true");
     await usuario.click(mosaico("PROFESOR", PROFESOR_VARIAS));
-    await waitFor(() => expect(tablaDeSecciones().filas).toHaveLength(1));
+    await waitFor(() => expect(lineaDeContexto()).toMatch(/1 sección/));
     expect(window.localStorage.length).toBe(0);
     expect(window.sessionStorage.length).toBe(0);
   });
 
-  it("pide la ruta 28 una sola vez y ningún segmentador pide otra respuesta", async () => {
+  it("pide la ruta 28 una sola vez y ningún mosaico pide otra respuesta", async () => {
     const usuario = userEvent.setup();
     const { api } = await abrirP8();
     await usuario.click(mosaico("SECCIÓN", "702"));
-    await usuario.click(mosaico("PROFESOR", PROFESOR_DOS));
+    await usuario.click(mosaico("PI", "6.1"));
     expect(api.llamadas.map((l) => l.clave)).toEqual(["GET /api/tablero"]);
   });
 });

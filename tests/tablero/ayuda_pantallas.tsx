@@ -28,23 +28,35 @@ export const mosaicos = (grupo: string) => within(segmentador(grupo)).getAllByRo
 /** Un visual por su título. */
 export const visual = (nombre: string | RegExp) => screen.getByRole("figure", { name: nombre });
 
-/** Las filas de la tabla para el lector de pantalla de un gráfico: nombre de la fila y sus celdas. */
-export function filasDeGrafico(figura: HTMLElement): string[][] {
-  const tabla = within(figura).getByRole("table", { name: /cifras$/ });
-  return within(tabla)
-    .getAllByRole("row")
-    .slice(1)
-    .map((fila) => [...fila.querySelectorAll("th, td")].map((c) => c.textContent ?? ""));
-}
-
-/** Las filas del cuerpo de la tabla de secciones, con su pie. */
-export function tablaDeSecciones() {
-  const tabla = screen.getByRole("table", { name: "Secciones" });
-  const cuerpo = tabla.querySelector("tbody")!;
-  const pie = tabla.querySelector("tfoot")!;
+/** La tabla para el lector de pantalla de una pieza (spec 026, T801): sus columnas y sus filas, con el nombre de la fila primero. */
+export function tablaDeLaPieza(figura: HTMLElement): { columnas: string[]; filas: string[][] } {
+  const tabla = figura.querySelector("table");
+  if (tabla === null) throw new Error("La pieza no tiene tabla para el lector de pantalla");
   return {
-    tabla,
-    filas: [...cuerpo.querySelectorAll("tr")].map((tr) => [...tr.querySelectorAll("th, td")]),
-    total: [...pie.querySelectorAll("th, td")],
+    columnas: [...tabla.querySelectorAll("thead th")].map((c) => c.textContent ?? ""),
+    filas: [...tabla.querySelectorAll("tbody tr")].map((fila) => [...fila.querySelectorAll("th, td")].map((c) => c.textContent ?? "")),
   };
 }
+
+/** El lienzo del tablero por rol. */
+export const lienzoDelTablero = () => {
+  const lienzo = document.querySelector('[data-componente="lienzo"]');
+  if (!(lienzo instanceof HTMLElement)) throw new Error("Sin el lienzo del tablero");
+  return lienzo;
+};
+
+/** Las piezas del lienzo, en el orden en que se dibujan. */
+export const piezasDelLienzo = (): HTMLElement[] => [...lienzoDelTablero().querySelectorAll<HTMLElement>("figure")];
+
+/** Los segmentadores del riel, con el rótulo que dicen, en su orden. */
+export const mosaicosDelRiel = (): string[] => [...document.querySelectorAll("[data-segmentador]")].map((e) => e.getAttribute("data-segmentador") ?? "");
+
+/** El texto que ve quien mira la pantalla: sin lo que es solo para el lector de pantalla. */
+export function textoVisible(elemento: Element): string {
+  const copia = elemento.cloneNode(true) as Element;
+  for (const oculto of copia.querySelectorAll(".sr-only")) oculto.remove();
+  return (copia.textContent ?? "").replace(/\s+/g, " ").trim();
+}
+
+/** La línea de contexto del tablero. */
+export const lineaDeContexto = () => document.querySelector('[data-componente="linea-de-contexto"]')?.textContent ?? null;

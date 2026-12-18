@@ -714,7 +714,7 @@ La enmienda del 2026-12-09 de la spec 011 reemplaza el diseño del 2026-12-07 de
 | --- | --- | --- | --- | --- |
 | P8 | `src/pantallas/ResumenCurso.tsx` | «Resumen Curso» | `#/resumen`, y `#/resumen?asignatura=5643` desde P7 | «Resumen del curso» |
 | P9 | `src/pantallas/HistoricoPorProfesor.tsx` | «Histórico por Profesor» | `#/historico`, que reemplaza a `#/evolucion`, y `#/historico?asignatura=5643` desde P7 | «Histórico por profesor» |
-| P10 | `src/pantallas/CompetenciasPorNivel.tsx` | «Resumen Competencias - Nivel» | `#/competencias` | «Competencias por nivel» |
+| P10 | `src/pantallas/CompetenciasPorNivel.tsx` | «Resumen Competencias - Nivel» | `#/competencias` | «Competencias por nivel del curso en el plan» (spec 026, sección 17.5) |
 
 Los tres botones aparecen solo con `rol` COORDINADOR. `src/pantallas/EvolucionCurso.tsx`, `src/pantallas/Competencias.tsx` y los servicios de las rutas 23 a 25 se eliminan con el código de la enmienda. Con alcance CURSO, la ruta 28 trae las carreras de sus cursos y P10 lee sus competencias de `competencias[]` de cada fila, vacía si la carrera no tiene mapeo (D-60).
 
@@ -732,6 +732,25 @@ Cada pantalla guarda en memoria la respuesta de la ruta 28 y la selección de su
 ### 17.4 Presentación
 
 P8 colorea el porcentaje de cada sección con `en_meta`, con la meta del R-17, y escribe «Sin meta definida» si falta (AD-244, J-130). P10 colorea por rango, con el corte en el mínimo más el 80 % de la diferencia. Cada visual es un `figure`, cada gráfico es un `svg` con `role="img"` y una tabla `sr-only` con sus cifras, y cada segmentador es un `role="group"`. Desde 1180 px el lienzo mantiene la proporción 16:9, y por debajo los visuales se apilan en una columna. Con una sola fila o con porcentajes iguales, P10 deja todo en el tramo alto, como Power BI.
+
+### 17.5 Cambio del 2026-12-18 (spec 026, el tablero por rol)
+
+> **Cambio del 2026-12-18 (spec 026 del Back, T795 a T802).** P8, P9 y P10 dejan de reproducir el lienzo fijo del tablero de Power BI y se rehacen por rol. `src/componentes/tablero/Graficos.tsx`, `Lienzo.tsx`, `TablaDelTablero.tsx` y `ejes.ts` se eliminan, y con ellos las pruebas `tests/tablero/graficos.test.tsx`, `ejes.test.ts`, `rejilla_de_botones.test.tsx`, `total_ponderado.test.tsx` y `vistas.test.ts`. Las secciones 17.1 a 17.4 describen el diseño anterior y valen como historia en lo que dibujan; la lectura de la ruta 28, el estado de los segmentadores y los redondeos no cambian.
+
+Las tres pantallas de la sección 17.1 son ahora una sola envoltura, `src/componentes/tablero/TableroPorRol.tsx`, que lee el estado de los segmentadores, pide el modelo de la pantalla a `armarPantalla()` de `src/servicios/piezas_del_tablero.ts` y lo dibuja. La vista sale de `vistaDelTablero(usuario)` de `src/servicios/rotulos.ts`: profesor, coordinación del curso o coordinación de la carrera. P8 a P10 las abren todas las cuentas con sesión, y cada una ve lo suyo.
+
+| Archivo | Qué hace |
+| --- | --- |
+| `src/servicios/piezas_del_tablero.ts` | El modelo, sin DOM: el título que cambia con las filas filtradas (AD-453), la línea de contexto, la leyenda del estado, el vacío una sola vez (AD-446), los mosaicos de cada vista y la lista de piezas con sus cifras en décimas |
+| `src/componentes/tablero/TableroPorRol.tsx` | La disposición: el riel a la izquierda, la tarjeta con la meta en 5 columnas y la primera pieza en 7 desde 900 px del contenedor, y todo en 12 columnas por debajo |
+| `src/componentes/tablero/PiezasDelModelo.tsx` | Une cada pieza del modelo con su dibujo de `src/componentes/tablero/piezas/` y con su tabla `sr-only` |
+| `src/componentes/tablero/Riel.tsx` | Los mosaicos de la vista, apilados desde 1180 px, en columnas de 240 px entre 768 y 1180 px, y plegados detrás de «Filtros (N)» por debajo de 768 px. Si se quita el mosaico que tenía el foco, el foco pasa al riel |
+| `src/componentes/tablero/LeyendaDeCompetencias.tsx` | La leyenda «Competencias y Student Outcomes», solo en la carrera con el mosaico «Competencia» (J-209) |
+| `src/componentes/tablero/piezas/` | La tarjeta con la meta, las barras con meta, la lista de barras anidada, la línea con rótulos, los gráficos pequeños, el estado de la meta y el globo de SO y PI (AD-451) |
+
+P8 y P9 titulan según la cuenta (R26-001, R26-002 y R26-004), y el botón de P10 dice «Competencias por nivel del curso en el plan» (R26-003). El profesor y la coordinación del curso que abren P10 leen «Las competencias son de la coordinación de la carrera.» y la pantalla no pide la ruta 28. Ya no se dibujan Promedio Nota, % Profesores Aprobados, Alumnos Aprobados y Desaprobados, las columnas, la torta, la tabla con fila Total, la barra al 100 %, el área, las líneas de aprobados ni las barras apiladas (AD-443), y las funciones que las calculaban se retiraron de `src/servicios/tablero.ts` y `src/servicios/tablero_vistas.ts`. `tests/tablero/vectores_redondeo.json` conserva sus claves `promedio` y `porcentaje_de_secciones`, que lee el Back, aunque el Front ya no las corre.
+
+Las pruebas de la spec 026 en el Front son `tests/spec026/` (el modelo y las piezas) y, en `tests/tablero/`, `vistas_del_tablero.test.tsx` (qué dibuja cada vista), `redundancia.test.tsx` (una medida una vez y ninguna pieza retirada, AD-448), `riel.test.tsx` (el riel, la leyenda, el vacío y el globo del PI), `accesibilidad.test.tsx` (tablas `sr-only`, orden del foco, contraste y 375 px) y `servicios_026.test.tsx`. Las pruebas de `e2e/` que miden el lienzo fijo (`.tablero-lienzo` y `.tablero-caja`) quedan para la prueba de humo de la spec 026 (T815).
 
 ## 18. Spec 018, activación de la cuenta por enlace personal
 
