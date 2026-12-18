@@ -308,8 +308,8 @@ describe("App", () => {
   // botones del esquema (desde el 2026-12-14, pedido de Jefferson: el menú sigue el orden de llenado) (US-65 de la spec 007) y, desde la spec 009, «Resumen del curso» (y, desde la 011, «Histórico por profesor» y, solo con alcance CARRERA, «Competencias por nivel»), así que la prueba abre P2 desde el menú antes de mirar su título.
   // Cambio del 2026-12-17 (spec 025, T648/FR-288): el menú del profesor suma «Mi siguiente paso» primero y no quita ninguna entrada; el del coordinador que no dicta no cambia.
   it.each([
-    { usuario: usuarioProfesor, primera: ["Mi siguiente paso"], coordinacion: [], secciones: "Mis secciones", logros: "Ver mis logros por SO", otro: "Secciones de la carrera" },
-    { usuario: usuarioCoordinador, primera: [], coordinacion: ["Avance del registro", "Resumen del curso", "Histórico por profesor", "Competencias por nivel"], secciones: "Secciones de la carrera", logros: "Ver los logros por SO de la carrera", otro: "Mis secciones" },
+    { usuario: usuarioProfesor, primera: ["Mi siguiente paso"], coordinacion: ["Resumen de mis secciones", "Histórico de mis secciones"], secciones: "Mis secciones", logros: "Ver mis logros por SO", otro: "Secciones de la carrera" },
+    { usuario: usuarioCoordinador, primera: [], coordinacion: ["Avance del registro", "Resumen de la carrera", "Histórico por curso", "Competencias por nivel del curso en el plan"], secciones: "Secciones de la carrera", logros: "Ver los logros por SO de la carrera", otro: "Mis secciones" },
   ])("con el rol $usuario.rol la cabecera dice «$secciones», «Cargas» y «$logros», y P2 lleva el título de su botón", async ({ usuario, primera, coordinacion, secciones, logros, otro }) => {
     simularApi({
       "GET /api/sesion": json(200, usuario),

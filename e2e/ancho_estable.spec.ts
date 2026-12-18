@@ -1,10 +1,10 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import {
-  ROTULO_COMPETENCIAS,
-  ROTULO_HISTORICO,
-  ROTULO_RESUMEN,
+  ROTULO_COMPETENCIAS_EN_EL_PLAN,
   rotuloDeAvance,
+  rotuloDeHistorico,
   rotuloDeLogros,
+  rotuloDeResumen,
   rotuloDeSecciones,
   tituloDeLogros,
 } from "../src/servicios/rotulos";
@@ -30,7 +30,8 @@ const LISTAS = [
 ];
 
 /** Los tableros, que no cambian de ancho. */
-const TABLEROS = [ROTULO_RESUMEN, ROTULO_HISTORICO, ROTULO_COMPETENCIAS].map((nombre) => ({ boton: nombre, titulo: nombre }));
+// R26-060. El director es la coordinación de la carrera: su menú dice «Resumen de la carrera» e «Histórico por curso».
+const TABLEROS = [rotuloDeResumen(usuarioDirector), rotuloDeHistorico(usuarioDirector), ROTULO_COMPETENCIAS_EN_EL_PLAN].map((nombre) => ({ boton: nombre, titulo: nombre }));
 
 async function cajaDe(elemento: Locator) {
   const caja = await elemento.boundingBox();

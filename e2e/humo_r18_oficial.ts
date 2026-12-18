@@ -111,8 +111,9 @@ export async function clasificarElCurso(analisis: Locator, pi: string): Promise<
 export async function abrirP12DesdeP8(page: Page, asignatura: string): Promise<void> {
   const periodo = page.getByLabel("Periodo");
   if (await periodo.count()) await periodo.selectOption(PERIODO);
-  await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Resumen del curso" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Resumen del curso", exact: true })).toBeVisible();
+  await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: /^Resumen (del curso|de la carrera)$/ }).click();
+  // Cambio del 2026-12-18 (spec 026, T822, AD-453). Sin un curso elegido, la coordinación de la carrera lee «Resumen de la carrera»; con uno, «Resumen del curso».
+  await expect(page.getByRole("heading", { level: 1, name: /^Resumen (del curso|de la carrera)$/ })).toBeVisible();
   await expect(page.getByRole("group", { name: "Tablero de Resumen Curso" })).toBeVisible({ timeout: ESPERA });
   const entrada = page.getByRole("button", { name: ENTRADA_R18 });
   // Con un solo curso a la vista la entrada ya está, y pulsar su clave en el segmentador la quitaría. Con varios, se elige el curso.
