@@ -7,6 +7,7 @@ import { obtenerR18, type R18DelCurso } from "./r18";
 import { rechazadasDe } from "./secciones_del_profesor";
 import {
   conteoDePendientes,
+  cursosSinControl,
   estadoDeLaLlegada,
   necesitaAnalisis,
   numerosRepetidos,
@@ -44,6 +45,8 @@ export interface LaLlegada {
   repetidos: ReadonlySet<string>;
   /** Los SO de cada carga declarada, para una descarga por SO cuando son dos o más (spec 024). */
   sos: ReadonlyMap<number, number[]>;
+  /** FR-346 y AD-475. Los cursos con botón «Ver el R-18 del curso», calculados con el estado final, el de después de la ruta 17. */
+  r18SinControl: string[];
 }
 
 const sosDe = (a: AnalisisDeLaCarga | { datos: { indicadores: { so: number }[] } }) =>
@@ -90,7 +93,7 @@ export async function cargarLaLlegada(usuario: Usuario, periodo: string | undefi
         }),
     );
   }
-  return { periodo: periodo ?? secciones[0]?.periodo, estado, repetidos, sos };
+  return { periodo: periodo ?? secciones[0]?.periodo, estado, repetidos, sos, r18SinControl: cursosSinControl(documentos, estado) };
 }
 
 /**

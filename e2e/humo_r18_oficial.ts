@@ -104,6 +104,29 @@ export async function clasificarElCurso(analisis: Locator, pi: string): Promise<
 }
 
 /**
+ * P12. La coordinación declara el R-18 del curso abierto (spec 025, enmienda del 2026-12-18, T956): clasifica cada PI con clasificarTodo,
+ * escribe la causa y la acción de cada uno, espera al borrador guardado y pulsa «Guardar declaración». Termina con el aviso tras declarar.
+ * Los textos son los mismos en todos los PI del curso.
+ */
+export async function declararR18(page: Page, curso: string, textos: { causa: string; accion: string }): Promise<void> {
+  const analisis = page.getByRole("region", { name: "Análisis por indicador" });
+  await clasificarTodo(analisis);
+  const bloques = analisis.locator("[data-pi]");
+  const pis: string[] = [];
+  for (let i = 0; i < (await bloques.count()); i++) pis.push((await bloques.nth(i).getAttribute("data-pi"))!);
+  expect(pis.length, `PI del curso ${curso} en P12`).toBeGreaterThan(0);
+  for (const pi of pis) {
+    const { causa, accion } = camposDelPi(await elegirPi(analisis, pi));
+    await causa.fill(textos.causa);
+    await accion.fill(textos.accion);
+    await accion.blur();
+  }
+  await expect(analisis.getByText(/^Borrador guardado a las \d{2}:\d{2}$/)).toBeVisible();
+  await analisis.getByRole("button", { name: "Guardar declaración" }).click();
+  await expect(page.getByRole("main").getByText(`Declaró el R-18 del curso ${curso}. Ya puede descargarlo.`, { exact: true })).toBeVisible({ timeout: ESPERA });
+}
+
+/**
  * P8 y P12. La coordinación abre «Resumen del curso» desde el menú, deja el curso a la vista (el segmentador «CURSO» solo si P8 no ofrece
  * ya la entrada) y pulsa «Ver el R-18 del curso». Comprueba que P12 pide la ruta 29 con el periodo y la asignatura, espera a que deje la espera
  * y diga cuántas secciones tienen el R-17 listo.

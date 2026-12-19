@@ -22,7 +22,10 @@ interface Props {
   alVerResumen?: (asignatura: string) => void;
   /** Spec 011, US-101. Abre P9 del curso. Sin esta función, P7 no ofrece el enlace. */
   alVerHistorico?: (asignatura: string) => void;
-  /** Spec 024, FR-269. Abre P12 del curso desde el rechazo del R-18 de un .zip por SO. Sin esta función, P7 no ofrece el botón. */
+  /**
+   * Spec 025, FR-347 (enmienda del 2026-12-18). Abre P12 del curso desde el botón fijo de la cabecera de su tarjeta, en todos los
+   * estados del curso. Sin esta función, P7 no ofrece el botón. Reemplaza al botón bajo el error del .zip de FR-269 (AD-476).
+   */
   alVerR18?: (asignatura: string) => void;
 }
 
@@ -161,9 +164,9 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
    * «código#so» para cada botón por SO, y el detalle del último error y el aviso del R-18 de cada clave.
    */
   const [armando, setArmando] = useState<ReadonlySet<string>>(new Set());
+  // AD-476 (2026-12-18). El error del .zip se queda y su detail manda a la página del R-18. La salida es el botón fijo de la cabecera
+  // de la tarjeta, así que P7 ya no guarda el código X-ABET-R18 de cada rechazo.
   const [erroresDelZip, setErroresDelZip] = useState<Record<string, string>>({});
-  /** El código X-ABET-R18 del último rechazo de cada clave (FR-269): solo SIN_DECLARAR o DESACTUALIZADO ofrecen ver el R-18. */
-  const [codigosDelR18, setCodigosDelR18] = useState<Record<string, string | null>>({});
   /** Los botones de descarga por su clave, y la clave a la que debe volver el foco cuando termina su petición. */
   const botones = useRef(new Map<string, HTMLButtonElement | null>());
   const [devolverFoco, setDevolverFoco] = useState<string | null>(null);
@@ -180,15 +183,12 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
     ultimoPulsado.current = clave;
     setArmando((actual) => new Set(actual).add(clave));
     setErroresDelZip((actuales) => sin(actuales, clave));
-    setCodigosDelR18((actuales) => sin(actuales, clave));
     try {
       const { blob, nombre } = await descargarZipDelCurso(periodoAvance, codigo, so);
       guardarArchivo(blob, nombre);
     } catch (e) {
       const detalle = e instanceof ErrorApi ? e.detail : MSG_NO_RESPONDE;
       setErroresDelZip((actuales) => ({ ...actuales, [clave]: detalle }));
-      // FR-269. Un 413 no ofrece ver el R-18, aunque traiga un código que lo pediría.
-      setCodigosDelR18((actuales) => ({ ...actuales, [clave]: e instanceof ErrorApi && e.status !== 413 ? e.r18 : null }));
     } finally {
       setArmando((actual) => {
         const resto = new Set(actual);
@@ -262,7 +262,7 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
                     <h2 id={idTitulo} className="font-titulo text-seccion font-semibold text-tinta">
                       {`${codigo} ${nombre}`}
                     </h2>
-                    {(alVerResumen || alVerHistorico) && (
+                    {(alVerResumen || alVerHistorico || alVerR18) && (
                       <div className="flex flex-wrap items-center gap-2">
                         {alVerResumen && (
                           <button type="button" className={botonSecundario} aria-describedby={idTitulo} onClick={() => alVerResumen(codigo)}>
@@ -272,6 +272,12 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
                         {alVerHistorico && (
                           <button type="button" className={botonSecundario} aria-describedby={idTitulo} onClick={() => alVerHistorico(codigo)}>
                             Ver el histórico por profesor
+                          </button>
+                        )}
+                        {/* FR-347. Fijo en todos los estados del curso y sin pedir la ruta 29 hasta que se pulsa. */}
+                        {alVerR18 && (
+                          <button type="button" className={botonSecundario} aria-describedby={idTitulo} onClick={() => alVerR18(codigo)}>
+                            Ver el R-18 del curso
                           </button>
                         )}
                       </div>
@@ -306,11 +312,6 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
                                       {esperando ? <span className="sr-only">Preparando el .zip…</span> : ""}
                                     </p>
                                     {erroresDelZip[clave] && <Mensaje tipo="error">{erroresDelZip[clave]}</Mensaje>}
-                                    {erroresDelZip[clave] && alVerR18 && (codigosDelR18[clave] === "SIN_DECLARAR" || codigosDelR18[clave] === "DESACTUALIZADO") && (
-                                      <button type="button" className={botonSecundario} onClick={() => alVerR18(codigo)}>
-                                        Ver el R-18 del curso
-                                      </button>
-                                    )}
                                   </div>
                                 );
                               })}

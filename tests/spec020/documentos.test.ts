@@ -131,3 +131,31 @@ describe("US-233 · Los documentos del Front no traen una frase retirada", () =>
     expect(retiradasFueraDeLoFechado("Cambio del pasado: «Ver constancia».")).toEqual(["«Ver constancia» en la línea 1"]);
   });
 });
+
+// Spec 025, enmienda del 2026-12-18 (AD-476, J-215 y T950). El botón «Ver el R-18 del curso» bajo el error del .zip por SO se retira, y la
+// salida es el botón fijo de la cabecera de la tarjeta de P7 (FR-347). La guía de Química no debe seguir mandando a buscarlo debajo del
+// mensaje, y la fila «Camino al R-18» de MASTER.md queda con su nota de retiro.
+describe("AD-476 · Los documentos no citan el botón retirado bajo el error del .zip", () => {
+  const guia = leer("docs/capacitacion/guia_quimica.md");
+  const master = leer("design-system/abet-ulima/MASTER.md");
+  const pasoDelZip = apartado(guia, /^### 4\.6 /);
+
+  it("La guía de Química manda al botón de la cabecera del bloque del curso y no a uno debajo del mensaje", () => {
+    expect(pasoDelZip, "falta el apartado 4.6 de la guía").not.toBe("");
+    expect(pasoDelZip).not.toMatch(/debajo del mensaje aparece el botón «Ver el R-18 del curso»/);
+    expect(pasoDelZip).toContain("pulse «Ver el R-18 del curso» en la cabecera del bloque del curso");
+  });
+
+  it("La fila «Camino al R-18» de MASTER.md lleva su nota fechada de retiro y P7 tiene su fila nueva", () => {
+    const camino = master.split("\n").find((l) => l.startsWith("| Camino al R-18 |")) ?? "";
+    expect(camino, "falta la fila «Camino al R-18»").not.toBe("");
+    expect(camino).toMatch(/Cambio del 2026-12-18 \(spec 025, AD-476 y J-215\)\. Esta pieza se retira\./);
+    expect(master.split("\n").filter((l) => l.startsWith("| Entrada al R-18 desde P7 |"))).toHaveLength(1);
+    expect(master.split("\n").filter((l) => l.startsWith("| Botón al R-18 (P13) |"))).toHaveLength(1);
+  });
+
+  it("una guía que vuelve a mandar debajo del mensaje no pasa", () => {
+    const vieja = "### 4.6 Descargar\n\n4. Si falta declarar, debajo del mensaje aparece el botón «Ver el R-18 del curso».\n";
+    expect(apartado(vieja, /^### 4\.6 /)).toMatch(/debajo del mensaje aparece el botón «Ver el R-18 del curso»/);
+  });
+});

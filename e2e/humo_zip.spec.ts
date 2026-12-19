@@ -144,10 +144,11 @@ test("Con la 703 y la 704 sin carga, el .zip del SO 6 no sale y P7 dice por qué
   expect(pedido.headers()["x-abet-r18"], "X-ABET-R18").toBe(CABECERA_R18);
   expect(pedido.headers()["content-disposition"], "Content-Disposition").toBeUndefined();
   expect(pedido.headers()["content-type"] ?? "").not.toContain("zip");
-  // P7 escribe el motivo sin reescribirlo y, como declarar no lo resuelve, no ofrece ir a P12 (FR-269).
+  // P7 escribe el motivo sin reescribirlo. Cambio del 2026-12-18 (spec 025, AD-476 y FR-347): la tarjeta trae siempre un solo «Ver el
+  // R-18 del curso», el fijo de su cabecera, y el rechazo no suma otro bajo el error.
   await expect(bloque.getByRole("alert")).toHaveText(RECHAZO);
   await expect(boton).toBeEnabled();
-  await expect(bloque.getByRole("button", { name: "Ver el R-18 del curso" })).toHaveCount(0);
+  await expect(bloque.getByRole("button", { name: "Ver el R-18 del curso" })).toHaveCount(1);
   await capturar(page, "P7_zip_rechazado.png");
   expect(descargas, "archivos guardados").toEqual([]);
 
