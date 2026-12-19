@@ -14,6 +14,10 @@ Versión de `develop`, sin tag ni Release. No llega a `main` ni a Production has
 - `@zip.js/zip.js` 2.25.1, con versión exacta y carga diferida, para leer y armar los .zip en el navegador.
 - `scripts/preflight.sh` rechaza un documento, un video o una imagen fuera de `tests/` y `e2e/` (FR-329).
 
+### Seguridad
+
+- vite 8.4.1 cierra el aviso crítico GHSA-p4f5-76q4-ffq7 de vite 8.3.5, que deja ejecutar código a quien llega por la red al servidor de desarrollo, y undici 8.14.0, que usa jsdom en las pruebas, cierra GHSA-xjj6-f33q-929c (alto), GHSA-4qv8-2p9j-2685 y GHSA-f72v-6w45-q472. Con ellas suben vitest 5.1.2, `@vitejs/plugin-react` 6.3.0, `@tailwindcss/vite` 4.3.5 con tailwindcss 4.3.5 y `@playwright/test` 1.65.0, todos con al menos 14 días publicados, en un solo cambio que reemplaza los PR de Dependabot #33 a #37. `npm audit` no encuentra avisos.
+
 ### Sin cambios
 
 - Este Front necesita el Back 0.22.0, que trae las rutas 32 y 33 y el campo `trabajos` de la ruta 17. Con un Back 0.21.0, P14 no puede leer la ruta 32 y P7 no muestra la línea de trabajos, porque la ruta 17 no trae el campo.
