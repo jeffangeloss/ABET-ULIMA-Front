@@ -1,5 +1,7 @@
 # Contrato de la API
 
+> **Cambio del 2026-12-19 (entrega 2 de la spec 025 del Back, propuesta hasta su código).** Las rutas 7 y 22 anotan cada descarga entregada en la tabla `abet.descarga` de V1_24, en la misma transacción en que arman el archivo, que pasa a `REPEATABLE READ` de lectura y escritura (sección 24.6). El campo `r17` de las rutas 4 y 17 suma `declarada` y `descargado`, y la ruta 29 suma `descargado` (sección 24.7). Con esas claves, P13 trata la descarga que falta como un paso propio y es la llegada de toda cuenta COORDINADOR (sección 24.8). Ninguna ruta nace, ningún código de error cambia y la ruta 19 (.zip) sigue sin escribir. Sin las claves nuevas, como frente a un Back anterior a la 0.23.0, el Front sigue la regla de la entrega 1 (AD-492).
+
 > **Cambio del 2026-12-18 (spec 027 del Back, propuesta hasta su código).** Nacen la ruta 32 `GET /api/secciones/{seccion_id}/trabajos`, que entrega al profesor los evaluados de su sección con su nivel por PI y la plantilla del curso, y la ruta 33 `POST /api/secciones/{seccion_id}/trabajos/revision`, que guarda el avance de los trabajos como cuentas. La ruta 17 suma el campo aditivo `trabajos` por sección. La ruta 32 es la única que trae códigos de estudiante, con la excepción de la sección 25.5 a las reglas de las secciones 3.1 y 13.1. Todo está en la sección 25, y ninguna otra ruta, clave ni código de estado cambia.
 
 > **Cambio del 2026-12-11 (enmienda de J-173 de la spec 022 del Back, pedido de Jefferson del mismo día, propuesta).** J-173 decía que el análisis del curso no se clasifica, y Jefferson pide el 2026-12-11 que la coordinación comente el análisis del curso «con la misma especificación que lo hizo el profesor». La sección 22 suma entonces las categorías de la causa y de la acción de cada indicador del análisis del curso, con el catálogo, las reglas y los mensajes de la sección 20. La ruta 30 admite las claves opcionales `categorias_causa` y `categorias_accion` por indicador, con los dos 422 de la ruta 15, la ruta 31 suma el 422 de la clasificación de la ruta 16 y copia las dos listas, la ruta 29 las devuelve en `borrador.indicadores[]` y `declaracion.indicadores[]`, y el libro de la ruta 22 suma las filas «Curso» a «Resumen por categorías» (secciones 22.2 a 22.5). Las claves son aditivas, y ninguna otra ruta, camino ni código de estado cambia.
@@ -50,10 +52,10 @@ En local, `scripts/api_local.sh --sin-https` del Back define `ABET_COOKIE_SIN_SE
 | 1 | POST | `/api/sesion` | No | 200 | Valida correo y contraseña y fija la cookie `abet_sesion` y su compañera `abet_hay_sesion`; desde la spec 025 suma `coordina_en_periodo_vigente` (sección 24.3) | US-05 | BR-ACCESO-02 a BR-ACCESO-05 | 1 |
 | 2 | GET | `/api/sesion` | Sí | 200 | Devuelve el usuario actual (correo, rol y, desde la spec 008, `alcance`, sección 15.3; desde la spec 025, `coordina_en_periodo_vigente`, sección 24.3) | US-05 y US-71 (spec 008) | BR-ACCESO-06 y BR-ACCESO-13 | 1 |
 | 3 | DELETE | `/api/sesion` | Opcional (propuesta) | 204 | Cierra la sesión y vence las dos cookies | US-05 | BR-ACCESO-06 | 1 |
-| 4 | GET | `/api/secciones?periodo=2026-2` | Sí | 200 | Lista las secciones al alcance del usuario con el estado de su carga, desde la spec 016 el campo aditivo `puede_subir` (sección 19.3) y desde la spec 025 los campos aditivos `r17` y `cambios_sin_declarar` (sección 24.2) | US-06 y US-320 (spec 025) | BR-PERIODO-01, BR-PERIODO-04, BR-PERIODO-09 y BR-ACCESO-07 | 1 |
+| 4 | GET | `/api/secciones?periodo=2026-2` | Sí | 200 | Lista las secciones al alcance del usuario con el estado de su carga, desde la spec 016 el campo aditivo `puede_subir` (sección 19.3) y desde la spec 025 los campos aditivos `r17` y `cambios_sin_declarar` (sección 24.2), y desde la entrega 2 de la spec 025 `r17` suma `declarada` y `descargado` (sección 24.7) | US-06, US-320 (spec 025) y US-337 (spec 025) | BR-PERIODO-01, BR-PERIODO-04, BR-PERIODO-09, BR-ACCESO-07 y BR-R17-19 | 1 |
 | 5 | POST | `/api/secciones/{seccion_id}/cargas` | Sí | 201 o 200 | Sube el export (.xlsx, .csv o .xls), lo carga en una transacción y devuelve la constancia | US-07 a US-14, US-21, US-27 a US-32 y US-36 (spec 003) | BR-CARGA-01 a BR-CARGA-17, BR-CARGA-18 (corte 2), BR-PERIODO-02 y BR-ACCESO-08 | 1 |
 | 6 | GET | `/api/cargas/{carga_id}` | Sí | 200 | Devuelve la constancia de una carga, con `hoja` nula en un export de texto | US-16, US-19, US-34 (spec 003) | BR-R17-10 y BR-ACCESO-08 | 1 |
-| 7 | GET | `/api/cargas/{carga_id}/r17.xlsx` | Sí | 200 | Entrega el R-17 con la hoja «Constancia», solo de cargas en estado PUBLICADA y, desde la spec 005, solo con la declaración vigente (sección 13.6) | US-15, US-16 | BR-R17-01 a BR-R17-09 y BR-ACCESO-08 | 1 |
+| 7 | GET | `/api/cargas/{carga_id}/r17.xlsx` | Sí | 200 | Entrega el R-17 con la hoja «Constancia», solo de cargas en estado PUBLICADA y, desde la spec 005, solo con la declaración vigente (sección 13.6). Desde la entrega 2 de la spec 025 anota la descarga en `abet.descarga`, en la misma transacción (sección 24.6) | US-15, US-16 y US-335 (spec 025) | BR-R17-01 a BR-R17-09, BR-ACCESO-08 y BR-R17-19 | 1 |
 | 8 | GET | `/api/cargas?seccion_id={seccion_id}` | Sí | 200 | Lista las cargas al alcance del usuario, con `seccion_id` opcional y, sin él, `periodo` opcional desde la spec 008 (sección 15.4) | US-19 y US-73 (spec 008) | BR-CARGA-20 y BR-ACCESO-07 | 2 |
 | 9 | POST | `/api/secciones/{seccion_id}/cargas?reemplaza={carga_id}` | Sí | 201 o 200 | Reemplaza la carga publicada en una transacción (profesor en su sección, coordinador en cualquiera) | US-18 | BR-CARGA-19 y BR-ACCESO-08 | 2 |
 | 10 | POST | `/api/sesion/codigo` | No | 202 | Envía el código de acceso al correo, con la misma respuesta exista o no | US-20 | BR-ACCESO-09 | 2 |
@@ -62,19 +64,19 @@ En local, `scripts/api_local.sh --sin-https` del Back define `ABET_COOKIE_SIN_SE
 | 14 | GET | `/api/cargas/{carga_id}/mejora` | Sí | 200 | Devuelve la declaración vigente y el borrador por PI, con el estado PROPUESTA derivado y `puede_editar`, sección 13.3 y, desde la spec 017, `categorias` y las listas por indicador (sección 20.3) | US-47, US-48 y US-54 (spec 005) | BR-MEJORA-NN (propuesta) y BR-ACCESO-07 | spec 005 |
 | 15 | PUT | `/api/cargas/{carga_id}/mejora/borrador` | Sí | 200 | Guarda el borrador de la causa y la acción de cada PI, con una sola versión por carga, sección 13.4 y, desde la spec 017, las listas de categorías por indicador (sección 20.4) | US-47, US-48 y US-53 (spec 005) | BR-MEJORA-NN (propuesta) y BR-ACCESO-08 | spec 005 |
 | 16 | POST | `/api/cargas/{carga_id}/mejora/declaracion` | Sí | 201 | Declara una versión exacta y completa del borrador, que habilita el R-17, sección 13.5 y, desde la spec 017, las categorías y el 422 de clasificar (sección 20.5) | US-47 y US-49 a US-53 (spec 005) | BR-MEJORA-NN (propuesta) y BR-ACCESO-08 | spec 005 |
-| 17 | GET | `/api/avance?periodo=2026-2` | Sí | 200 | Devuelve a la coordinación la etapa de cada sección de su carrera o de su curso en el periodo y el conteo por etapa, secciones 14 y 15.5, y, desde la spec 012, el campo aditivo `r17` de cada sección, sección 18.3, y desde la spec 027 el campo aditivo `trabajos`, sección 25.4 | US-64 a US-66 (spec 007), US-79 (spec 008) y US-111 (spec 012) | Las reglas BR-AVANCE de la spec 007, BR-AVANCE-06 (propuesta), BR-R17-16 (propuesta), BR-ACCESO-07, BR-ACCESO-12 y BR-ACCESO-13 | specs 007, 008 y 012 |
+| 17 | GET | `/api/avance?periodo=2026-2` | Sí | 200 | Devuelve a la coordinación la etapa de cada sección de su carrera o de su curso en el periodo y el conteo por etapa, secciones 14 y 15.5, y, desde la spec 012, el campo aditivo `r17` de cada sección, sección 18.3, y desde la spec 027 el campo aditivo `trabajos`, sección 25.4, y desde la entrega 2 de la spec 025 `r17` suma `declarada` y `descargado`, sección 24.7 | US-64 a US-66 (spec 007), US-79 (spec 008), US-111 (spec 012) y US-337 (spec 025) | Las reglas BR-AVANCE de la spec 007, BR-AVANCE-06 (propuesta), BR-R17-16 (propuesta), BR-ACCESO-07, BR-ACCESO-12, BR-ACCESO-13 y BR-R17-19 | specs 007, 008 y 012 |
 | 18 | GET | `/api/periodos` | Sí | 200 | Periodo vigente y periodos con secciones al alcance, sección 15.2 | US-73 (spec 008) | BR-PERIODO-05 | spec 008 |
 | 19 | GET | `/api/resumen-curso/r17.zip?periodo=2026-1&asignatura=5643` | Sí | 200 | Entrega a la coordinación, en un solo .zip, el R-17 de cada sección del curso con su R-17 listo, sección 18 (propuesta hasta su código) | US-109 y US-110 (spec 012) | BR-R17-15 y BR-R17-16 (propuestas) | spec 012 |
 | 20 | GET | `/api/resumen-curso?periodo=2026-1&asignatura=5643` | Sí | 200 | Devuelve a la coordinación las cifras del curso y de cada sección por PI, sección 16 (propuesta hasta su código) | US-91 (spec 009) | BR-RESULTADOS-12 a BR-RESULTADOS-14 y BR-ACCESO-13 | spec 009 |
 | 21 | GET | `/api/resumen-curso/cursos?periodo=2026-1` | Sí | 200 | Devuelve a la coordinación los cursos con plan en el periodo dentro de su alcance, sección 16 (propuesta) | US-93 (spec 009) | BR-RESULTADOS-12 y BR-ACCESO-13 | spec 009 |
-| 22 | GET | `/api/resumen-curso/r18.xlsx?periodo=2026-2&asignatura=450002` | Sí | 200 | Entrega a la coordinación el R-18 propuesto de un curso en un libro de seis hojas desde la spec 017 (cinco en la spec 016), sección 19 (propuesta hasta su código). Desde la spec 022 entrega el R-18 oficial, sección 22.5 | US-129 a US-132 y US-142 (spec 016) | BR-R18-01 a BR-R18-07 (propuestas) y BR-ACCESO-12 | spec 016 |
+| 22 | GET | `/api/resumen-curso/r18.xlsx?periodo=2026-2&asignatura=450002` | Sí | 200 | Entrega a la coordinación el R-18 propuesto de un curso en un libro de seis hojas desde la spec 017 (cinco en la spec 016), sección 19 (propuesta hasta su código). Desde la spec 022 entrega el R-18 oficial, sección 22.5. Desde la entrega 2 de la spec 025 anota la descarga en `abet.descarga`, en la misma transacción, sección 24.6 | US-129 a US-132, US-142 (spec 016) y US-336 (spec 025) | BR-R18-01 a BR-R18-07 (propuestas), BR-ACCESO-12 y BR-R18-38 | spec 016 |
 | 23 | GET | `/api/resumen-curso/evolucion` | Sí | — | Retirada antes de publicarse el 2026-12-09, la ruta 28 la reemplaza (AD-245) | US-100 (spec 011, retirada) | BR-RESULTADOS-16 a BR-RESULTADOS-18 | spec 011, retirada |
 | 24 | GET | `/api/resumen-carrera/competencias` | Sí | — | Retirada antes de publicarse el 2026-12-09, la ruta 28 la reemplaza (AD-245) | US-102 (spec 011, retirada) | BR-RESULTADOS-16 a BR-RESULTADOS-18 | spec 011, retirada |
 | 25 | GET | `/api/resumen-carrera/competencias/evolucion` | Sí | — | Retirada antes de publicarse el 2026-12-09, la ruta 28 la reemplaza (AD-245) | US-104 (spec 011, retirada) | BR-RESULTADOS-16 a BR-RESULTADOS-18 | spec 011, retirada |
 | 26 | POST | `/api/activacion/consulta` | No | 200 | Dice si un enlace de activación sirve y devuelve el correo de su cuenta, sin escribir nada, sección 21.2 (propuesta hasta su código) | US-158, US-161, US-162 y US-164 (spec 018) | BR-ACCESO-22 y BR-ACCESO-10 | spec 018 |
 | 27 | POST | `/api/activacion` | No | 200 | Fija la contraseña que la persona escribe, gasta el enlace y abre la sesión en una sola transacción, sección 21.3 (propuesta hasta su código); desde la spec 025 suma `coordina_en_periodo_vigente` (sección 24.3) | US-159, US-161, US-163, US-164 y US-165 (spec 018) | BR-ACCESO-22 a BR-ACCESO-24 y BR-ACCESO-10 | spec 018 |
 | 28 | GET | `/api/tablero` y `/api/tablero?carrera=AMB` | Sí | 200 | Devuelve a la coordinación las filas por PI de cada carga PUBLICADA de su alcance, con los profesores de cada sección, para P8, P9 y P10, sección 17 (propuesta) | US-187 a US-189 (spec 011) | BR-RESULTADOS-16 a BR-RESULTADOS-18 y BR-ACCESO-13 | spec 011 |
-| 29 | GET | `/api/r18?periodo=2026-2&asignatura=999001` | Sí | 200 | Devuelve a la coordinación del curso el estado del curso y de su análisis para P12, sección 22.2 (propuesta hasta su código) | US-260, US-261, US-266 y US-280 a US-285 (spec 022) | BR-R18-16, BR-R18-17, BR-R18-21 y BR-ACCESO-27 (propuestas) | spec 022 |
+| 29 | GET | `/api/r18?periodo=2026-2&asignatura=999001` | Sí | 200 | Devuelve a la coordinación del curso el estado del curso y de su análisis para P12, sección 22.2 (propuesta hasta su código). Desde la entrega 2 de la spec 025 suma `descargado`, sección 24.7 | US-260, US-261, US-266, US-280 a US-285 (spec 022) y US-337 (spec 025) | BR-R18-16, BR-R18-17, BR-R18-21, BR-ACCESO-27 (propuestas) y BR-R18-38 | spec 022 |
 | 30 | PUT | `/api/r18/borrador?periodo=2026-2&asignatura=999001` | Sí | 200 | Guarda el borrador del análisis del curso con una sola versión, sección 22.3 (propuesta hasta su código) | US-263 y US-283 (spec 022) | BR-R18-19 y BR-ACCESO-28 (propuestas) | spec 022 |
 | 31 | POST | `/api/r18/declaracion?periodo=2026-2&asignatura=999001` | Sí | 201 | Declara la versión del borrador del análisis del curso, sección 22.4 (propuesta hasta su código) | US-264 y US-284 (spec 022) | BR-R18-20 y BR-ACCESO-28 (propuestas) | spec 022 |
 | 32 | GET | `/api/secciones/{seccion_id}/trabajos` | Sí | 200 | Entrega al profesor de la sección, o a la coordinación que la dicta, los evaluados de la carga PUBLICADA con su nivel por PI, la plantilla del curso y la última revisión, sección 25.2 (propuesta hasta su código) | US-362 a US-364 (spec 027) | BR-TRABAJOS-01 a BR-TRABAJOS-04 y BR-TRABAJOS-08 (propuestas) | spec 027 |
@@ -205,6 +207,8 @@ Errores 401 y 422 con «El periodo no tiene la forma AAAA-C.» (propuesta), para
 **Cambio del 2026-12-07 (spec 016, propuesta).** Cada elemento suma el booleano `puede_subir`, que dice si la cuenta puede subir un export en esa sección. Para un PROFESOR vale `true` en sus secciones, y para una cuenta COORDINADOR vale `true` solo donde dicta la sección y la sección está en su alcance. Un Back anterior no manda el campo y P2 decide con el rol, como antes. La sección 19.3 lo describe.
 
 **Cambio del 2026-12-17 (spec 025, propuesta).** Cada elemento suma `r17`, con la forma del campo de la ruta 17, y `cambios_sin_declarar`, que dice si la carga publicada tiene un borrador posterior a su declaración vigente. Los dos valen `null` donde la cuenta no sube, y la ruta lee en `REPEATABLE READ, READ ONLY`. La sección 24.2 los describe.
+
+**Cambio del 2026-12-19 (entrega 2 de la spec 025, propuesta hasta su código).** `r17` suma `declarada` y `descargado`, y la ruta sigue leyendo en `REPEATABLE READ, READ ONLY`. La sección 24.7 los describe.
 
 ## 6. Cargas
 
@@ -886,6 +890,8 @@ El 409 de la carga que no está PUBLICADA manda sobre los demás 409, y el de la
 
 El Front no ofrece el enlace a la ruta 7 sin declaración, porque P4 es el único lugar que lo muestra y lo deshabilita antes (J-32), y así ningún enlace abre un 409 en JSON.
 
+Cambio del 2026-12-19 (entrega 2 de la spec 025, propuesta hasta su código). La ruta 7 lee y escribe en una sola transacción `REPEATABLE READ` de lectura y escritura y anota cada 200 en `abet.descarga`, con la declaración vigente que usó el libro (sección 24.6). Sus errores y sus mensajes no cambian.
+
 ### 13.7 Lo que esta sección no cubre
 
 1. **El R-18, los roles de coordinador de curso y de área, los estados Revisado y Aprobado y el responsable y el plazo de cada acción** (D-42), que esperan la plantilla del R-18 y la definición del área. La ruta 14 deriva solo PROPUESTA.
@@ -1406,6 +1412,8 @@ Reglas y por qué existen.
 - La comprobación no carga la plantilla ni arma ningún libro. La respuesta sigue sin cifras del R-17, porcentajes, niveles, correos, nombres de personas ni códigos de estudiante.
 - El Front cuenta las secciones con R-17 listo con estas cifras y escribe el motivo de cada sección que no está lista, sin recalcular nada (US-112).
 
+Cambio del 2026-12-19 (entrega 2 de la spec 025, propuesta hasta su código). `r17` suma `declarada` y `descargado`, con la misma regla que la ruta 4 (sección 24.7). `descargado` habla de la cuenta de la sesión, no del profesor de la sección.
+
 ### 18.4 Lo que esta sección no cubre
 
 1. **El .zip de toda la carrera** (C-02), que espera a D-61. La coordinación de la carrera elige un curso en P7 y descarga un .zip por curso, y la coordinación de un curso descarga solo el suyo.
@@ -1467,7 +1475,7 @@ Reglas y por qué existen.
 - «Acciones de mejora» copia, de la declaración vigente de cada carga, el tipo, la causa, la acción, el logro y la meta declarados, el semáforo y la fecha. No lee el borrador y no trae quién declaró ni responsable, plazo o estado. «Constancia» dice de qué carga sale cada sección incluida, su carrera y su conjunto de reglas, y el motivo de cada sección omitida, `SIN_CARGA_PUBLICADA` o `DECLARACION_PENDIENTE`.
 - Cambio del 2026-12-08 (spec 017, propuesta). El libro pasa a seis hojas, con «Síntesis por PI» entre «Acciones de mejora» y «Constancia», y «Acciones de mejora» pasa a trece columnas con «Categorías de la causa» y «Categorías de la acción» al final. La enmienda fechada de la spec 016 del Back llega con su tarea T012, antes del primer código de la 017, y mientras tanto las reglas del libro son BR-R18-02, BR-R18-04 y BR-R18-08 a BR-R18-15 de `specs/features/r18/r18.spec.md`. Donde esta sección dice cinco hojas o once columnas, rige la cifra de la 017.
 - El libro no lleva códigos de estudiante, correos ni nombres de profesores. La causa y la acción se copian tal como las declara el profesor, bajo BR-MEJORA-10.
-- La ruta lee en una sola transacción de solo lectura con aislamiento REPEATABLE READ, no escribe en la base y no necesita migraciones. Cada descarga deja una línea de registro `abet.api` con `evento=descarga_r18`, `usuario_id`, `periodo`, `asignatura` y las secciones incluidas y omitidas, sin correos ni nombres.
+- La ruta lee en una sola transacción de solo lectura con aislamiento REPEATABLE READ, no escribe en la base y no necesita migraciones. Cada descarga deja una línea de registro `abet.api` con `evento=descarga_r18`, `usuario_id`, `periodo`, `asignatura` y las secciones incluidas y omitidas, sin correos ni nombres. Cambio del 2026-12-19 (entrega 2 de la spec 025, propuesta hasta su código). La ruta lee y escribe en una sola transacción `REPEATABLE READ` de lectura y escritura, anota cada 200 en `abet.descarga` de V1_24 y conserva su línea `evento=descarga_r18` (sección 24.6).
 - El navegador la pide con `fetch` y credenciales y lee el nombre del archivo en `Content-Disposition` solo si cumple el patrón `[A-Za-z0-9][A-Za-z0-9._-]{0,120}.xlsx`. Si no lo cumple, guarda el archivo como `R018_{asignatura}_{periodo}_PROPUESTA.xlsx`. Una navegación directa no muestra el `detail` de un 409, por eso P8 no usa un enlace. Un 200 cuyo tipo no sea un libro de Excel no se guarda como archivo.
 
 Errores, en el orden 401, 403 y 422 con los dos 422 en el orden periodo y asignatura, todos sin lectura de secciones, y después los dos 409.
@@ -1930,6 +1938,8 @@ La cabecera de «I_y_II» identifica a la cuenta que declara el análisis del cu
 
 El 200 trae `R018_{codigo}_{periodo}.xlsx` o `R018_{codigo}_{periodo}_PROVISIONAL.xlsx`, con `Cache-Control: no-store` y `X-Content-Type-Options: nosniff`. La línea `evento=descarga_r18` suma `analisis=curso` y conserva las claves de BR-R18-01.
 
+Cambio del 2026-12-19 (entrega 2 de la spec 025, propuesta hasta su código). El 200 deja además una fila R18 en `abet.descarga` con la declaración vigente del análisis del curso, y un 409 no la deja (sección 24.6).
+
 ### 22.6 Lo que esta sección no cubre
 
 La entrada a P12 desde P7 y un registro `declaracion_r18` aparte (C-287) quedan para después (cambio de diseño 13). C-295 queda refutada. La clasificación del análisis del curso, que J-173 dejaba fuera, entra con la enmienda del 2026-12-11 de las secciones 22.2 a 22.5.
@@ -2058,6 +2068,8 @@ Los botones del R-18 por SO en P12, porque la coordinación recibe el R-18 de ca
 
 La spec 025 del Back suma la pantalla P13 «Mi siguiente paso» (`#/siguiente`), la llegada del profesor y de la coordinación que dicta, que dice qué toca hacer ahora y en qué paso del R-17 o del R-18 va cada documento. En su entrega 1 ninguna ruta nueva nace y ninguna tabla cambia. La ruta 4 suma dos campos aditivos por sección, `r17` y `cambios_sin_declarar`, para que P13, P2 y el conteo del menú sepan el paso de cada sección sin pedir la ruta 14 de todas (sección 24.2). Las rutas 1, 2 y 27 suman `coordina_en_periodo_vigente`, los cursos cuyo R-18 escribe la cuenta en el periodo vigente, y P13 pide la ruta 29 solo de esos cursos (sección 24.3).
 
+Cambio del 2026-12-19 (entrega 2 de la spec 025, propuesta hasta su código). La entrega 2 suma la tabla `abet.descarga` de V1_24, que escriben las rutas 7 y 22 (sección 24.6), y las claves `declarada` y `descargado` de las rutas 4, 17 y 29 (sección 24.7). Ninguna ruta nace. Con esas claves, P13 lleva la descarga que falta como un paso propio y es la llegada de toda cuenta COORDINADOR (sección 24.8).
+
 ### 24.2 Los campos aditivos `r17` y `cambios_sin_declarar` de la ruta 4 (BR-PERIODO-09)
 
 ```jsonc
@@ -2094,6 +2106,7 @@ Reglas y por qué existen.
 - La ruta 4 sigue sin cifras, textos del análisis, nombres, correos ni códigos de estudiante. Los dos campos dicen solo estados.
 - Las demás claves, el orden de las secciones, los errores y la regla de visibilidad no cambian (BR-ACCESO-07).
 - El Front los trata como opcionales. Sin ellos, P13 y P2 piden la ruta 14 de cada sección publicada y deciden con `declaracion` y `borrador_pendiente`, como hace P4.
+- Cambio del 2026-12-19 (entrega 2 de la spec 025, propuesta hasta su código). `r17` suma `declarada` y `descargado` con las reglas de la sección 24.7, y la ruta sigue en `REPEATABLE READ, READ ONLY`, porque solo lee la tabla de descargas.
 
 ### 24.3 El campo aditivo `coordina_en_periodo_vigente` de las rutas 1, 2 y 27 (BR-ACCESO-29)
 
@@ -2125,9 +2138,84 @@ Reglas y por qué existen.
 | R-18 de un curso de `coordina_en_periodo_vigente` | 1 a 4 | La ruta 29 del curso en el periodo vigente (sección 22.2), con `listo`, `faltan`, `secciones[].motivo`, `borrador`, `declaracion`, `desactualizada` y `puede_editar`. Un 409 o un 403 deja el curso fuera de P13 |
 | Conteo del menú | Documentos en paso 1, 2 o 3 | La ruta 4 del periodo vigente de la memoria de la precarga y la ruta 29 de cada curso de `coordina_en_periodo_vigente`, sin las rutas 13 y 14. El primer guardado del borrador con cambios olvida la ruta 4 recordada |
 
+Cambio del 2026-12-19 (entrega 2 de la spec 025, propuesta hasta su código). Con `r17.descargado` en la ruta 4 y `descargado` en la ruta 29, el paso 4 y el conteo siguen la sección 24.8. Esta tabla rige sin esas claves, como frente a un Back anterior a la 0.23.0 (AD-492).
+
 ### 24.5 Lo que esta sección no cubre
 
 El registro de las descargas y el campo `descargado`, que llegan con la entrega 2 de la spec 025 y su migración; la llegada de la coordinación que no dicta, de la carrera y del Director, también de la entrega 2; y la lectura y la escritura de la coordinación en una sección que dicta fuera de su alcance, que queda para después (J-200, BR-ACCESO-17 no cambia). Hasta que el Back publique los campos, las pruebas del Front usan la API simulada.
+
+Cambio del 2026-12-19 (entrega 2 de la spec 025, propuesta hasta su código). El registro de las descargas y `descargado` entran con las secciones 24.6 y 24.7, y la llegada de la coordinación que no dicta, de la carrera y del Director con la sección 24.8. La lectura y la escritura de la coordinación en una sección que dicta fuera de su alcance siguen para después (J-200).
+
+### 24.6 El registro de las descargas de las rutas 7 y 22 (BR-R17-19 y BR-R18-38)
+
+Cambio del 2026-12-19 (entrega 2 de la spec 025, propuesta hasta su código). Las rutas 7 y 22 conservan sus parámetros, sus cuerpos, sus cabeceras, sus códigos de error y sus mensajes. Cada 200 deja además una fila en `abet.descarga`, la tabla de V1_24, que ninguna ruta devuelve tal cual.
+
+| Columna | Qué guarda |
+| --- | --- |
+| `descarga_id` | El identificador, que pone la base |
+| `usuario_id` | La cuenta de la sesión, con clave foránea a `acceso.usuario_autorizado` |
+| `documento` | `R17` o `R18` |
+| `declaracion_r17_id` | La declaración vigente del R-17 que usó el libro, la de mayor `declaracion_id` de la carga, con clave foránea a `abet.mejora_declaracion`, y nula en un R18 |
+| `declaracion_r18_id` | La declaración vigente del análisis del curso que usó el libro, con clave foránea a `abet.r18_declaracion`, y nula en un R17 |
+| `so` | El SO pedido con `so`, de 1 a 20, o nulo sin `so` |
+| `descargada_en` | La hora de la base al guardar la fila |
+
+Reglas y por qué existen.
+
+- La ruta lee y escribe en una sola transacción `REPEATABLE READ` de lectura y escritura, así que la fila apunta a la misma declaración con la que se armó el libro. El INSERT va en la ruta, después de armar el archivo y antes de responder 200, y no en `r17.generar()` ni en `r18.armar()`, porque la ruta 19 (.zip) usa las mismas funciones y sigue sin escribir (AD-493).
+- Si el INSERT falla, la ruta responde el 500 de ERROR_INTERNO de la sección 8 y no entrega el libro, así que ningún archivo sale sin su fila. Un 401, 403, 409, 413 o 422 sale antes del INSERT y no deja fila.
+- La fila no guarda el archivo, datos de estudiantes, correos, nombres, textos del análisis ni cifras. Un CHECK exige que un R17 apunte solo a una declaración del R-17 y un R18 solo a una del análisis del curso, y la consulta de control Q28 vigila lo mismo en Neon.
+- `abet_app` tiene SELECT e INSERT por columnas, sin UPDATE, DELETE ni TRUNCATE. La tabla no se borra, porque «Declarado. Falta descargarlo.» depende de su historia, y una declaración nueva apaga `descargado` sin borrar filas.
+- Dos descargas del mismo documento dejan dos filas, y la lectura de `descargado` solo pregunta si existe alguna.
+- La ruta 22 conserva su línea `evento=descarga_r18` del registro `abet.api`, con las mismas claves.
+- Sin la tabla, toda descarga del R-17 y del R-18 responde 500. Por eso V1_24 corre en cada base antes que el Back que escribe en ella (FR-307), sin una guardia que salte el INSERT y deje archivos sin fila.
+
+### 24.7 Los campos `declarada` y `descargado` de las rutas 4, 17 y 29 (BR-R17-19, BR-R18-38 y BR-PERIODO-09)
+
+```jsonc
+// El campo r17 de la ruta 4 y de la ruta 17, con datos inventados.
+// R-17 declarado y descargado por la cuenta de la sesión con su declaración vigente
+"r17": { "listo": true, "motivo": null, "provisional": true, "declarada": true, "descargado": true }
+// R-17 declarado y sin descargar, que P13 lleva al paso 4 como un pendiente
+"r17": { "listo": true, "motivo": null, "provisional": true, "declarada": true, "descargado": false }
+// Carga con más PI que la plantilla y declarada, que no tiene R-17 para descargar
+"r17": { "listo": false, "motivo": "SUPERA_PLANTILLA", "provisional": null, "declarada": true, "descargado": false }
+// Sección sin carga PUBLICADA
+"r17": { "listo": false, "motivo": "SIN_CARGA_PUBLICADA", "provisional": null, "declarada": false, "descargado": false }
+
+// La raíz de la ruta 29 suma descargado, entre desactualizada y puede_editar, con las demás claves de la sección 22.2
+{ "periodo": "2026-2", "asignatura": "999001", "listo": true, "desactualizada": false, "descargado": false, "puede_editar": true }
+```
+
+Reglas y por qué existen.
+
+- `declarada` es verdadero si la carga PUBLICADA de la sección tiene al menos una declaración en `abet.mejora_declaracion`, y falso sin carga PUBLICADA. Sirve para la carga con `motivo` SUPERA_PLANTILLA, porque la disponibilidad del R-17 revisa la plantilla antes que la declaración y el motivo no dice si se declaró (FR-351).
+- `descargado` del R-17 es verdadero solo si la cuenta de la sesión tiene una fila R17 de `abet.descarga` con la declaración vigente de esa carga, con `so` o sin él (J-205). La descarga de otra cuenta no cuenta, y una declaración nueva lo vuelve falso.
+- `descargado` de la ruta 29 es verdadero solo si la cuenta tiene una fila R18 con la declaración vigente del análisis del curso, y falso sin declaración. `desactualizada` no lo cambia, y P13 lleva un análisis desactualizado como pendiente de declarar aunque `descargado` sea verdadero, porque la ruta 22 lo rechaza con 409 hasta declararlo de nuevo (FR-280).
+- Las rutas 4 y 17 arman las dos claves con la misma función, `campo_r17`, y una sola consulta para todas las cargas, así que dicen lo mismo de la misma sección (AD-484). La ruta 4 sigue con `r17` en `null` donde `puede_subir` es falso. Las tres rutas solo leen la tabla y no cambian su transacción.
+- Ninguna de las dos claves trae fechas, cuentas ni cantidades de descargas.
+- El Front las trata como opcionales. Sin `r17.descargado` en una sección, o sin `descargado` en la ruta 29, ese documento sigue la regla de la entrega 1 de la sección 24.4 (AD-492), y sin `r17.declarada` la carga SUPERA_PLANTILLA sigue la regla de AD-434.
+
+### 24.8 Cómo arma P13 los pasos en la entrega 2 (sin rutas nuevas)
+
+Cambio del 2026-12-19 (entrega 2 de la spec 025, propuesta hasta su código). Con las claves de la sección 24.7, P13 arma sus pasos así. Los bloques van en el orden de FR-353, que es el estado (la tarjeta con «Después le toca», la espera, el fin o el vacío), los botones al R-18 de FR-346, «La carrera» y el pie.
+
+| Documento | Paso | De dónde sale |
+| --- | --- | --- |
+| R-17 de una sección | 4, descargar el R-17, como pendiente | La ruta 4 con `r17.listo` verdadero, `cambios_sin_declarar` falso y `r17.descargado` falso. Va después de todos los pasos 1 a 3, dice «Declarado. Falta descargarlo.» y suma al conteo. El botón de la tarjeta pide la ruta 7 en ese clic, y en «Después le toca» el botón «Ir a descargar el R-17 de la sección {n}» abre `#/cargas/{carga_id}?paso=4` |
+| R-17 de una sección | Hecho | La ruta 4 con `r17.descargado` verdadero y `cambios_sin_declarar` falso. No es un pendiente |
+| R-17 de una sección con más PI que la plantilla | Sin paso | La ruta 4 con `r17.motivo` SUPERA_PLANTILLA, `r17.declarada` verdadero y `cambios_sin_declarar` falso. No es un pendiente, no suma al conteo y repite el mensaje de P4 |
+| R-18 de un curso de `coordina_en_periodo_vigente` | 4, descargar el R-18, como pendiente | La ruta 29 con `declaracion` vigente, `desactualizada` falso y `descargado` falso. El botón de la tarjeta pide la ruta 22, y en «Después le toca» el botón «Ir a descargar el R-18 del curso {curso}» abre P12 |
+| R-18 de un curso de la carrera que la cuenta no coordina | Tarjeta con la insignia «Ver y descargar» | La ruta 17 del periodo vigente da los cursos de la carrera con todos sus R-17 listos, y la ruta 29 de cada uno de ellos da su declaración y `descargado`. Un R-18 declarado y sin descargar es la tarjeta. No suma al conteo, porque es un documento para ver y descargar (US-340) |
+| «La carrera» | Lista de cursos | La ruta 17 del periodo vigente, con los cursos que tienen un R-17 que falta y el motivo de cada sección. Un curso con todos sus R-17 listos y el R-18 en el paso 2 o 3, o con bloqueo, no aparece (AD-489) |
+| Conteo del menú | Pasos 1, 2 y 3 y el paso 4 propio sin descargar | La ruta 4 y la ruta 29 de los cursos de `coordina_en_periodo_vigente`. Una descarga entregada por las rutas 7 o 22 olvida la ruta 4 recordada y vuelve a pedir la ruta 29 del curso, sin subir la época, así que «Hecho» y el conteo cambian sin recargar (FR-290) |
+
+Reglas y por qué existen.
+
+- P13 es la llegada de toda cuenta COORDINADOR, al ingresar, al activar la cuenta y ante un fragmento desconocido, y el menú suma «Mi siguiente paso» para toda cuenta COORDINADOR (FR-353 y AD-491). `recursosDeLlegada` y `recursosDelMenu` suman la ruta 17 del periodo vigente para la cuenta con alcance de carrera.
+- El fin de la entrega 2 no trae controles de descarga, porque todo lo del fin está descargado y P2, P4 y P12 conservan la descarga (AD-486).
+- Ninguna ruta nueva nace. La ruta 29 se pide solo de los cursos de `coordina_en_periodo_vigente` y de los cursos de la carrera con todos sus R-17 listos que la cuenta no coordina, para no sumar una petición por curso en cada llegada (AD-489).
+- Un 409 o un 403 de la ruta 29 deja el curso fuera de P13, como en la entrega 1.
 
 ## 25. Trabajos de los alumnos (spec 027, propuesta hasta su código)
 
