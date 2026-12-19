@@ -29,6 +29,8 @@ interface Props {
   conSelector?: boolean;
   alSubir: (seccion: Seccion) => void;
   alVerResultado: (cargaId: number) => void;
+  /** Spec 027, FR-330. Abre P14 «Trabajos de los alumnos» de la sección. */
+  alVerTrabajos?: (seccionId: number) => void;
 }
 
 const SIN_PLAN = "La carrera aún no registra el plan de medición de esta sección";
@@ -77,7 +79,7 @@ interface Datos {
  * P2. Una tarjeta por sección que la API entrega al usuario, con el estado de su carga y, al profesor, el camino de la
  * sección, lo que falta y el botón principal del paso actual (spec 008, US-81).
  */
-export function MisSecciones({ usuario, periodo, conSelector = false, alSubir, alVerResultado }: Props) {
+export function MisSecciones({ usuario, periodo, conSelector = false, alSubir, alVerResultado, alVerTrabajos }: Props) {
   const prefijo = useId();
   const esProfesor = usuario.rol === "PROFESOR";
   // Spec 019, US-191. El profesor pide la ruta 4 y la 8 a la vez; la 8 que falla deja P2 sin la marca del rechazo (FR-002 de la
@@ -169,6 +171,12 @@ export function MisSecciones({ usuario, periodo, conSelector = false, alSubir, a
                 Ver resultado
               </button>
             );
+            // Spec 027, FR-330 y AD-466. El botón secundario de los trabajos, después de los de hoy y sin ser un quinto paso del Camino.
+            const trabajos = alVerTrabajos && s.carga_id !== null && puedeSubir && (
+              <button key="trabajos" type="button" className={botonSecundario} onClick={() => alVerTrabajos(s.seccion_id)}>
+                Trabajos de los alumnos
+              </button>
+            );
             return (
               <li key={s.seccion_id} className={tarjeta}>
                 <h2 className="font-titulo text-seccion font-semibold text-tinta">{etiquetaSeccion(s)}</h2>
@@ -187,6 +195,7 @@ export function MisSecciones({ usuario, periodo, conSelector = false, alSubir, a
                 {/* J-32 de la spec 005. «Ver resultado» abre P4, el único lugar que ofrece el R-17. */}
                 <div className="mt-3 flex flex-wrap gap-2">
                   {verPrimero ? [ver, subir] : [subir, ver]}
+                  {trabajos}
                   {esProfesor && rechazada !== undefined && (
                     <button type="button" className={botonSecundario} onClick={() => alVerResultado(rechazada)}>
                       Ver por qué se rechazó

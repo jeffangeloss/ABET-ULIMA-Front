@@ -8,7 +8,7 @@ import { descargarZipDelCurso, ErrorApi } from "../servicios/api";
 import { guardarArchivo } from "../servicios/archivo";
 import { conteoR17 } from "../servicios/siguiente_paso";
 import { rotuloDeAvance, sinSecciones } from "../servicios/rotulos";
-import type { Avance as RespuestaAvance, Etapa, SeccionDeAvance, Usuario } from "../servicios/tipos";
+import type { Avance as RespuestaAvance, Etapa, SeccionDeAvance, TrabajosDeAvance, Usuario } from "../servicios/tipos";
 
 const MSG_NO_RESPONDE = "El servicio no respondió. Intente de nuevo.";
 
@@ -128,6 +128,25 @@ function porAsignatura(secciones: SeccionDeAvance[]): SeccionDeAvance[][] {
     else grupos.set(s.asignatura.codigo, [s]);
   }
   return [...grupos.values()];
+}
+
+/**
+ * Spec 027, FR-342 y AD-465. La línea de los trabajos de los alumnos de una sección, con los textos de R27-018 a R27-021. Es texto dentro
+ * de la lista, sin columna, color ni icono, y sin el campo o con null no se dibuja.
+ */
+function lineaDeTrabajos(t: TrabajosDeAvance): string {
+  switch (t.estado) {
+    case "COMPLETO":
+      return `Trabajos de los alumnos, ${t.ligados} de ${t.evaluados} evaluados, completo.`;
+    case "INCOMPLETO":
+      return `Trabajos de los alumnos, ${t.ligados} de ${t.evaluados} evaluados.`;
+    case "SIN_REVISAR":
+      return "Trabajos de los alumnos sin revisar.";
+    case "REVISAR_DE_NUEVO":
+      return "Trabajos de los alumnos por revisar de nuevo, el export o la plantilla cambió.";
+    default:
+      return "";
+  }
 }
 
 /**
@@ -343,6 +362,9 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
                           </span>
                           {s.r17?.listo === false && s.r17.motivo !== null && (
                             <span className="basis-full pl-6 text-sm text-tinta-suave">{MOTIVO[s.r17.motivo] ?? s.r17.motivo}</span>
+                          )}
+                          {s.trabajos != null && (
+                            <span data-componente="trabajos" className="basis-full pl-6 text-sm text-tinta-suave">{lineaDeTrabajos(s.trabajos)}</span>
                           )}
                           {s.carga_id !== null && (
                             <button
