@@ -470,9 +470,17 @@ export function App() {
   const verR18 = (asignatura: string) => ir({ pantalla: "r18", asignatura });
   const verCarga = (cargaId: number) => ir({ pantalla: "resultado", cargaId });
   const verTrabajos = (seccionId: number) => ir({ pantalla: "trabajos", seccionId });
+  /**
+   * Spec 025, FR-277. P13 pide sus rutas con el periodo vigente aunque la cabecera muestre otro, así que al ir de P13 a P12 la cabecera
+   * pasa al vigente, si está entre sus periodos, y P12 abre el R-18 que P13 mostraba. Desde P7 y P8 la cabecera no cambia.
+   */
+  const verR18DesdeP13 = (asignatura: string) => {
+    setEstadoPeriodo((e) => (e !== null && e.vigente !== undefined && e.periodos.includes(e.vigente) ? { ...e, elegido: e.vigente } : e));
+    verR18(asignatura);
+  };
   /** Spec 025, FR-283 y FR-350. El botón de P13 lleva a P3 en el paso 1, a P4 con el paso en los pasos 2, 3 y 4, y a P12 en los del R-18. */
   const irAlPaso = (d: Documento) => {
-    if (d.tipo === "R18") verR18(d.curso.asignatura);
+    if (d.tipo === "R18") verR18DesdeP13(d.curso.asignatura);
     else if (d.paso === 1 || d.seccion.carga_id === null) subir(d.seccion);
     else ir({ pantalla: "resultado", cargaId: d.seccion.carga_id, paso: d.paso });
   };
@@ -701,7 +709,7 @@ export function App() {
             <Ingreso aviso={aviso} alIngresar={alIngresar} />
           )}
           {usuario && periodoListo && vista.pantalla === "siguiente" && (
-            <MiSiguientePaso key={usuario.correo} usuario={usuario} vigente={vigente} alIrAlPaso={irAlPaso} alVerR18={verR18} />
+            <MiSiguientePaso key={usuario.correo} usuario={usuario} vigente={vigente} alIrAlPaso={irAlPaso} alVerR18={verR18DesdeP13} />
           )}
           {usuario && periodoListo && vista.pantalla === "avance" && (
             <Avance
