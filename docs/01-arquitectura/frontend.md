@@ -981,7 +981,7 @@ En P2 a P7 y P11 el `main` lleva `mx-auto max-w-3xl`, y la tarjeta `max-w-sm` de
 
 ### 23.3 Pruebas
 
-`tests/spec027/` cubre los 91 escenarios `@delegado_a_vitest` de la spec 027, con un `it` por escenario y su título exacto (un esquema suma entre paréntesis el valor de su fila), y suma pruebas de la lectura de .zip (CRC, tamaño y método de cada entrada, T896), de las cuentas puras, de «Guardar el avance» y de la carga diferida de la biblioteca (T891, que revisa `src/` y `dist/`). Los archivos se arman en memoria con zip.js y con un escritor de .zip a mano para lo que zip.js no escribe (cp437, entrada cifrada, método desconocido).
+`tests/spec027/` cubre los 93 escenarios `@delegado_a_vitest` de la spec 027, con un `it` por escenario y su título exacto (un esquema suma entre paréntesis el valor de su fila), y suma pruebas de la lectura de .zip (CRC, tamaño y método de cada entrada, T896), de las cuentas puras, de «Guardar el avance» y de la carga diferida de la biblioteca (T891, que revisa `src/` y `dist/`). Los archivos se arman en memoria con zip.js y con un escritor de .zip a mano para lo que zip.js no escribe (cp437, entrada cifrada, método desconocido).
 
 ## Arreglos de pantalla de la spec 013 (2026-12-06)
 
