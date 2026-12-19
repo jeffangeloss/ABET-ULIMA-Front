@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { anchoDeLaPagina, ARCHIVO_CLAVES, clasificarTodo, elegirPi, exportInventado, exportsFaltantes, guardaDeLocalhost } from "./comun";
-import { camposDelPi, comoUsuario, declararR17, LLEGADA_COORDINACION } from "./humo_r18_oficial";
+import { camposDelPi, comoUsuario, declararR17, declararR18, LLEGADA_COORDINACION } from "./humo_r18_oficial";
 
 // Spec 025, T700 y SC-158. Humo de P13 «Mi siguiente paso» y de lo que la rodea (línea del paso en P3 y P4, aviso tras declarar y conteo
 // del menú), con los cinco escenarios @playwright de la entrega 1 (tarjeta_ahora, linea_del_paso, aviso_tras_declarar, estado_de_espera y
@@ -45,6 +45,7 @@ const TEXTOS = {
   profesora: { causa: "Las prácticas guiadas se hicieron cada semana.", accion: "Mantener las prácticas guiadas." },
   profesor901: { causa: "La entrega coincidió con la semana de parciales.", accion: "Mover la entrega a la semana 10." },
   coordinacion902: { causa: "Los grupos no recibieron la rúbrica antes de la entrega.", accion: "Publicar la rúbrica en la semana 8." },
+  cursoR18: { causa: "Las secciones del curso llegaron con la base previa dispareja.", accion: "Unificar el repaso de la semana 2 en el curso." },
 };
 
 // FR-282. Ningún texto de P13 trae una fecha, un día de la semana, un mes ni la palabra «plazo».
@@ -248,6 +249,28 @@ test.describe("SC-158 · Humo de «Mi siguiente paso» de la entrega 1", () => {
   });
 
   // --- La coordinación que dicta: paso 1, subir y declarar su sección, y después la espera -----------------------------------------
+
+  test("En el celular la tarjeta sigue a la vista con el botón al R-18 presente", async ({ browser, baseURL }) => {
+    // Solo lee: coordinacion.curso con la 999001/902 sin export, a 375x812, sin declarar nada.
+    await comoUsuario(
+      browser,
+      baseURL,
+      COORDINACION_CURSO,
+      P13,
+      async (page) => {
+        await medirP13(page, { ahora: 1, principales: 1 }, "de coordinacion.curso con el botón al R-18 a 375 px");
+        const principal = page.getByRole("main");
+        const ver = principal.getByRole("button", { name: "Ver el R-18 del curso 999001", exact: true });
+        await expect(ver).toBeVisible();
+        const tarjeta = (await principal.locator("article").first().boundingBox())!;
+        const caja = (await ver.boundingBox())!;
+        expect.soft(caja.y, "el botón al R-18 empieza debajo de la tarjeta «Ahora»").toBeGreaterThanOrEqual(tarjeta.y + tarjeta.height);
+        const { scrollWidth, clientWidth } = await anchoDeLaPagina(page);
+        expect.soft(scrollWidth, "P13 con el botón al R-18 no se desplaza a lo ancho a 375 px").toBeLessThanOrEqual(clientWidth);
+      },
+      CELULAR,
+    );
+  });
 
   test("La coordinación que dicta lee su paso 1 a 375 y 1100 px, y sube y declara su sección con el conteo del menú", async ({ browser, baseURL }) => {
     await comoUsuario(
@@ -537,6 +560,100 @@ test.describe("SC-158 · Humo de «Mi siguiente paso» de la entrega 1", () => {
           await expect(menu(page)).toHaveAccessibleName("Mi siguiente paso, 2 pendientes");
           await page.reload();
           await medirP13(page, { ahora: 1, principales: 1 }, `${donde}, tras recargar`);
+        },
+        ventana,
+      );
+    }
+  });
+
+  // --- r18_desde_p13.feature y r18_declarado_en_p12.feature (enmienda del 2026-12-18, US-381 y US-383, SC-175 y SC-176) --------------
+
+  test("Tras declarar el R-18 en P12 y volver a P13 el R-18 pasa de la tarjeta a su botón", async ({ browser, baseURL }) => {
+    // Declara los dos R-18 desde la tarjeta y comprueba el botón por curso, con una «Ahora» y un botón principal como máximo.
+    const SIN_AHORA = { ahora: 0, principales: 0 } as const;
+    const ver999001 = (page: Page) => page.getByRole("main").getByRole("button", { name: "Ver el R-18 del curso 999001", exact: true });
+    // P13, P12 (declarar), P13: la coordinación entra por la tarjeta a cada R-18 en el paso 2, lo declara y vuelve por el menú.
+    await comoUsuario(
+      browser,
+      baseURL,
+      COORDINACION_CURSO,
+      P13,
+      async (page) => {
+        for (const curso of ["999001", "999002"]) {
+          await medirP13(page, { ahora: 1, principales: 1 }, `de coordinacion.curso antes de declarar el R-18 de ${curso}`);
+          await irDesdeP13(page, new RegExp(`^Ir a escribir (también )?el análisis del curso ${curso}$`));
+          await expect(page.getByRole("heading", { level: 1, name: "R-18 del curso", exact: true })).toBeVisible();
+          await reglaAlMenos(page, `en P12 de ${curso} antes de declarar`);
+          await declararR18(page, curso, TEXTOS.cursoR18);
+          await reglaAlMenos(page, `en P12 de ${curso} tras declarar`);
+          // FR-349. Sin otro pendiente el aviso no manda a «Mis secciones», donde el R-18 no está.
+          await expect(page.getByRole("main").getByText("Puede volver a descargarlo desde Mis secciones.", { exact: true })).toHaveCount(0);
+          await menu(page).click();
+          // US-381. Al volver, el R-18 declarado deja la tarjeta y aparece su botón, con una «Ahora» como máximo.
+          await expect(page.getByRole("main").getByRole("button", { name: new RegExp(`^Ver (también )?el R-18 del curso ${curso}$`) })).toHaveCount(1);
+          await reglaAlMenos(page, `en P13 tras declarar el R-18 de ${curso} y volver`);
+        }
+        // Todo declarado: el fin del R-17 sin cambios y un Secondary button por curso, sin «Ahora» ni botón principal.
+        await medirP13(page, SIN_AHORA, "de coordinacion.curso con todo declarado, tras declarar en P12 y volver");
+        const principal = page.getByRole("main");
+        await expect(principal.getByRole("heading", { level: 2, name: "Ya declaró el R-17 de su sección.", exact: true })).toBeVisible();
+        await expect(ver999001(page)).toBeVisible();
+        await expect(principal.getByRole("button", { name: "Ver también el R-18 del curso 999002", exact: true })).toBeVisible();
+        await expect(principal.getByRole("button", { name: /^Ver (también )?el R-18 del curso/ })).toHaveCount(2);
+        expect.soft(await principal.innerText(), "el fin no dice que no falta nada").not.toMatch(/No le falta nada|Todo listo/);
+        await expect(conteoDelMenu(page)).toHaveCount(0);
+        // FR-284. Ningún par de botones o enlaces de P13 empieza con las mismas cuatro palabras.
+        const inicios = (await principal.locator("button, a").allInnerTexts()).map((n) => n.trim().split(/\s+/).slice(0, 4).join(" "));
+        expect.soft(new Set(inicios).size, `cuatro primeras palabras de P13: ${inicios.join(" | ")}`).toBe(inicios.length);
+        // El botón nuevo abre P12 del curso en el paso 4, con la descarga antes del análisis por indicador (FR-348).
+        await ver999001(page).click();
+        await expect(page).toHaveURL(/#\/r18\?asignatura=999001$/);
+        await expect(principal.getByText("R-18 del curso 999001 · Paso 4 de 4, descargar el R-18", { exact: true })).toBeVisible();
+        await reglaAlMenos(page, "en P12 de 999001 abierto desde el botón de P13");
+        await expect(principal.getByText("Ahora", { exact: true }), "P12 en el paso 4 no lleva «Ahora»").toHaveCount(0);
+        // Y vuelve: P13 sigue con los dos botones y sin «Ahora».
+        await menu(page).click();
+        await medirP13(page, SIN_AHORA, "de coordinacion.curso al volver de P12 por el menú");
+        await expect(ver999001(page)).toBeVisible();
+        // FR-346. El segundo botón abre P12 de su propio curso, no la del primero.
+        await principal.getByRole("button", { name: "Ver también el R-18 del curso 999002", exact: true }).click();
+        await expect(page).toHaveURL(/#\/r18\?asignatura=999002$/);
+        await expect(principal.getByText("R-18 del curso 999002 · Paso 4 de 4, descargar el R-18", { exact: true })).toBeVisible();
+        await reglaAlMenos(page, "en P12 de 999002 abierto desde el botón de P13");
+        await menu(page).click();
+        await medirP13(page, SIN_AHORA, "de coordinacion.curso al volver de P12 de 999002 por el menú");
+      },
+      ESCRITORIO,
+    );
+  });
+
+  test("Llegando desde Mi siguiente paso se mide dónde queda la descarga del R-18", async ({ browser, baseURL }, testInfo) => {
+    const SIN_AHORA = { ahora: 0, principales: 0 } as const;
+    const ver999001 = (page: Page) => page.getByRole("main").getByRole("button", { name: "Ver el R-18 del curso 999001", exact: true });
+    // SC-175 y SC-176 a 375x812 y a 1100 px: la tarjeta del fin a la vista, sin desplazamiento lateral, y la posición de «Descargar el R-18».
+    for (const ventana of [CELULAR, ESCRITORIO]) {
+      await comoUsuario(
+        browser,
+        baseURL,
+        COORDINACION_CURSO,
+        P13,
+        async (page) => {
+          const donde = `de coordinacion.curso con todo declarado a ${ventana.width} px`;
+          await medirP13(page, SIN_AHORA, donde);
+          await expect(ver999001(page)).toBeVisible();
+          await ver999001(page).click();
+          const descarga = page.getByRole("main").getByRole("button", { name: "Descargar el R-18", exact: true });
+          await expect(descarga).toBeVisible();
+          const analisis = page.getByRole("region", { name: "Análisis por indicador" });
+          const cajaDescarga = (await descarga.boundingBox())!;
+          const cajaAnalisis = (await analisis.boundingBox())!;
+          expect.soft(cajaDescarga.y + cajaDescarga.height, `«Descargar el R-18» antes del análisis ${donde}`).toBeLessThanOrEqual(cajaAnalisis.y);
+          const { scrollWidth, clientWidth } = await anchoDeLaPagina(page);
+          expect.soft(scrollWidth, `P12 ${donde} no se desplaza a lo ancho`).toBeLessThanOrEqual(clientWidth);
+          const sinDesplazar = cajaDescarga.y + cajaDescarga.height <= ventana.height;
+          const medida = `x ${Math.round(cajaDescarga.x)}, y ${Math.round(cajaDescarga.y)}, alto ${Math.round(cajaDescarga.height)} (ventana ${ventana.width}x${ventana.height}), a la vista sin desplazar: ${sinDesplazar ? "sí" : "no"}`;
+          testInfo.annotations.push({ type: `posición de «Descargar el R-18» en P12 ${donde}`, description: medida });
+          console.log(`SC-176. «Descargar el R-18» ${donde}: ${medida}`);
         },
         ventana,
       );

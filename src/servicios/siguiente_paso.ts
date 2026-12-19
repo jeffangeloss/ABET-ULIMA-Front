@@ -48,6 +48,8 @@ export const avisoTrasDeclararR17 = (numero: string) => `Declaró el R-17 de la 
 export const avisoTrasDeclararR18 = (curso: string) => `Declaró el R-18 del curso ${curso}. Ya puede descargarlo.`;
 /** R25-032. */
 export const verQueFalta = (curso: string) => `Ir a ${curso} para ver qué falta`;
+/** R25-054 (enmienda del 2026-12-18, FR-346). El botón de P13 al R-18 de un curso sin otro control en pantalla. */
+export const verElR18 = (curso: string) => `Ver el R-18 del curso ${curso}`;
 /** R25-037. */
 export const sinSeccionesEnElPeriodo = (periodo: string) => `No tiene secciones asignadas en el periodo ${periodo}.`;
 
@@ -214,6 +216,9 @@ export function rotuloDeIr(titulo: string, tambien = false): string {
 /** FR-284. La descarga que sigue a otra en la misma pantalla dice «Descargar también…». */
 export const descargaConTambien = (texto: string, tambien: boolean) => (tambien ? texto.replace(/^Descargar /, "Descargar también ") : texto);
 
+/** R25-055 (FR-284). El segundo botón al R-18 de P13 suma «también» después del verbo, escrito entero como R25-054. */
+export const verTambienElR18 = (curso: string) => `Ver también el R-18 del curso ${curso}`;
+
 /** Las cuatro primeras palabras de un botón, las que FR-284 no deja repetir. */
 export const inicioDe = (texto: string) => texto.split(" ").slice(0, 4).join(" ");
 
@@ -341,6 +346,25 @@ export type EstadoDeLaLlegada =
   | { tipo: "espera"; frases: FraseDeEspera[] }
   | { tipo: "fin"; declarados: DocumentoR17[] }
   | { tipo: "vacio" };
+
+/** AD-475. Cuántos pendientes muestra P13: la tarjeta «Ahora» y hasta dos en «Después le toca». */
+export const A_LA_VISTA = 3;
+
+/**
+ * FR-346 y AD-475. Los cursos de los R-18 que no tienen ya un control en P13, en el orden de `coordina_en_periodo_vigente`: con pasos,
+ * los que no están entre los A_LA_VISTA primeros pendientes; en la espera, los que no tienen la frase con «Ir a {curso} para ver qué
+ * falta»; en el fin y en el vacío, todos (AD-482). Un curso que la ruta 29 rechazó no está entre los documentos.
+ */
+export function cursosSinControl(documentos: readonly Documento[], estado: EstadoDeLaLlegada): string[] {
+  const conControl = new Set<string>();
+  if (estado.tipo === "pasos") {
+    for (const d of estado.pendientes.slice(0, A_LA_VISTA)) if (d.tipo === "R18") conControl.add(d.curso.asignatura);
+  } else if (estado.tipo === "espera") {
+    for (const f of estado.frases) if (f.curso !== null) conControl.add(f.curso);
+  }
+  const cursos = documentos.flatMap((d) => (d.tipo === "R18" ? [d.curso.asignatura] : []));
+  return [...new Set(cursos)].filter((c) => !conControl.has(c));
+}
 
 /**
  * FR-285 y FR-286. Con pendientes, la tarjeta. Sin ellos, la espera si un R-18 espera R-17 o una sección espera su plan, el fin si
