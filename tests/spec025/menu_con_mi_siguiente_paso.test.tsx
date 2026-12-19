@@ -5,7 +5,6 @@ import type { Usuario } from "../../src/servicios/tipos";
 import { abrir, coordinacionCurso, direccionAmb, entradaDelMenu, esperarP13, profesor901, sinExport } from "./comun";
 
 const menu = () => within(screen.getByRole("navigation", { name: "Menú principal" }));
-const rotulos = () => menu().getAllByRole("button").map((b) => b.textContent ?? "");
 /** El rótulo visible de la entrada, sin el número del conteo ni el texto para el lector. */
 const visibles = () =>
   menu()
@@ -41,8 +40,8 @@ describe("«Mi siguiente paso» en el menú, sin quitar ninguna entrada", () => 
   it.each([
     { perfil: "profesor.901", usuario: profesor901, deHoy: DE_HOY_PROFESOR, conEntrada: true },
     { perfil: "coordinacion.curso que dicta la 999001/902", usuario: coordinacionCurso(), deHoy: DE_HOY_CURSO, conEntrada: true },
-    { perfil: "coordinacion.curso sin secciones propias", usuario: coordinacionCurso(["999001"], false), deHoy: DE_HOY_CURSO, conEntrada: false },
-    { perfil: "direccion.amb", usuario: direccionAmb, deHoy: DE_HOY_CARRERA, conEntrada: false },
+    { perfil: "coordinacion.curso sin secciones propias", usuario: coordinacionCurso(["999001"], false), deHoy: DE_HOY_CURSO, conEntrada: true },
+    { perfil: "direccion.amb", usuario: direccionAmb, deHoy: DE_HOY_CARRERA, conEntrada: true },
     { perfil: "una cuenta COORDINADOR que dicta, coordina 999001 y tiene la carrera AMB", usuario: directorDoble, deHoy: DE_HOY_CARRERA, conEntrada: true },
   ])("Cada perfil conserva sus entradas de hoy en el mismo orden", async ({ usuario, deHoy, conEntrada }) => {
     abrir({ usuario, secciones: [] });
@@ -58,9 +57,13 @@ describe("«Mi siguiente paso» en el menú, sin quitar ninguna entrada", () => 
     expect(menu().getAllByRole("button", { current: "page" })).toEqual([entradaDelMenu()]);
   });
 
-  it("La coordinación que no dicta no ve la entrada en la entrega 1", async () => {
+  // Cambio del 2026-12-19 (J-201, entrega 2, y AD-491). El menú suma «Mi siguiente paso» para toda cuenta COORDINADOR.
+  it("La coordinación que no dicta ve la entrada desde la entrega 2", async () => {
     abrir({ usuario: direccionAmb });
-    await screen.findByRole("heading", { level: 1, name: "Avance del registro" });
-    expect(rotulos().some((r) => r.startsWith("Mi siguiente paso"))).toBe(false);
+    await esperarP13();
+    expect(visibles()).toEqual(["Mi siguiente paso", ...DE_HOY_CARRERA]);
+    expect(entradaDelMenu()).toHaveAttribute("aria-current", "page");
+    // «Avance del registro» sigue en su lugar de hoy y sin la marca de página actual.
+    expect(menu().getByRole("button", { name: "Avance del registro" })).not.toHaveAttribute("aria-current");
   });
 });

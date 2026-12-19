@@ -43,7 +43,7 @@ type Vista =
       /** La carga que la subida rechazada pedía reemplazar, para que «Subir otro archivo» siga siendo un reemplazo. */
       reemplaza?: number;
       /** Spec 025, FR-283. El paso que pidió el botón de P13, que deja a la vista y con el foco lo que falta o «Guardar declaración». */
-      paso?: 2 | 3;
+      paso?: 2 | 3 | 4;
     }
   | { pantalla: "logros" }
   /** Spec 009, US-92. P8. Desde la spec 026 (AD-436) también es del profesor, con sus secciones. La asignatura viene del enlace de P7 y va en el fragmento. */
@@ -69,7 +69,7 @@ interface EstadoDelHistorial {
 }
 
 const ID = "([1-9][0-9]{0,14})";
-const RUTA_CARGA = new RegExp(`^#/cargas/${ID}(?:\\?paso=([23]))?$`);
+const RUTA_CARGA = new RegExp(`^#/cargas/${ID}(?:\\?paso=([234]))?$`);
 const RUTA_SUBIR = new RegExp(`^#/secciones/${ID}/subir(?:\\?reemplaza=${ID})?$`);
 const RUTA_TRABAJOS = new RegExp(`^#/secciones/${ID}/trabajos$`);
 const RUTA_RESUMEN = /^#\/resumen(?:\?asignatura=([0-9]{1,12}))?$/;
@@ -111,7 +111,7 @@ export function fragmentoDe(v: Vista): string {
  */
 function vistaDe(fragmento: string, usuario: Usuario, secciones: Map<number, Seccion>): Vista | null {
   const fija = RUTAS_FIJAS[fragmento];
-  // Spec 025, FR-288. P13 es de quien la tiene en el menú: la coordinación que no dicta sigue en P7 en la entrega 1.
+  // Spec 025, FR-288 y FR-353. P13 es de quien la tiene en el menú, que desde la entrega 2 es toda cuenta con sesión.
   if (fija?.pantalla === "siguiente") return conSiguientePaso(usuario) ? fija : null;
   if (fija) return fija.pantalla === "avance" && usuario.rol !== "COORDINADOR" ? null : fija;
   const resumen = RUTA_RESUMEN.exec(fragmento);
@@ -121,7 +121,7 @@ function vistaDe(fragmento: string, usuario: Usuario, secciones: Map<number, Sec
   const r18 = RUTA_R18.exec(fragmento);
   if (r18) return usuario.rol === "COORDINADOR" ? { pantalla: "r18", asignatura: r18[1] } : null;
   const carga = RUTA_CARGA.exec(fragmento);
-  if (carga) return { pantalla: "resultado", cargaId: Number(carga[1]), paso: carga[2] === undefined ? undefined : (Number(carga[2]) as 2 | 3) };
+  if (carga) return { pantalla: "resultado", cargaId: Number(carga[1]), paso: carga[2] === undefined ? undefined : (Number(carga[2]) as 2 | 3 | 4) };
   // Spec 027. P14 no necesita la sección de P2: la ruta 32 trae el curso, la sección y el periodo, y responde 403 si no es de la cuenta.
   const trabajos = RUTA_TRABAJOS.exec(fragmento);
   if (trabajos) return { pantalla: "trabajos", seccionId: Number(trabajos[1]) };
@@ -470,11 +470,11 @@ export function App() {
   const verR18 = (asignatura: string) => ir({ pantalla: "r18", asignatura });
   const verCarga = (cargaId: number) => ir({ pantalla: "resultado", cargaId });
   const verTrabajos = (seccionId: number) => ir({ pantalla: "trabajos", seccionId });
-  /** Spec 025, FR-283. El botón de P13 lleva a P3 en el paso 1, a P4 con el paso en los pasos 2 y 3, y a P12 en los del R-18. */
+  /** Spec 025, FR-283 y FR-350. El botón de P13 lleva a P3 en el paso 1, a P4 con el paso en los pasos 2, 3 y 4, y a P12 en los del R-18. */
   const irAlPaso = (d: Documento) => {
     if (d.tipo === "R18") verR18(d.curso.asignatura);
     else if (d.paso === 1 || d.seccion.carga_id === null) subir(d.seccion);
-    else ir({ pantalla: "resultado", cargaId: d.seccion.carga_id, paso: d.paso === 2 ? 2 : 3 });
+    else ir({ pantalla: "resultado", cargaId: d.seccion.carga_id, paso: d.paso });
   };
   const subir = (seccion: Seccion, reemplaza?: number) => {
     seccionesRef.current.set(seccion.seccion_id, seccion);

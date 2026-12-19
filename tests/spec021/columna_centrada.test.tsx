@@ -23,6 +23,9 @@ const apiDeLaCoordinacion = {
 it("El main de las pantallas de lista lleva el centrado y el de los tableros no", async () => {
   simularApi(apiDeLaCoordinacion);
   render(<App />);
+  // Cambio del 2026-12-19 (spec 025, entrega 2, AD-491): la coordinación llega a P13 y abre P7 desde el menú.
+  await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" });
+  await userEvent.click(within(await screen.findByRole("navigation", { name: "Menú principal" })).getByRole("button", { name: "Avance del registro" }));
   await screen.findByRole("heading", { level: 1, name: "Avance del registro" });
   expect(screen.getByRole("main")).toHaveClass("mx-auto", "max-w-3xl");
 

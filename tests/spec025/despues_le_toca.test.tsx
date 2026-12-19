@@ -52,4 +52,20 @@ describe("«Después le toca» y la vista completa", () => {
     expect(window.location.hash).toBe("#/secciones");
     expect(screen.queryByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeNull();
   });
+
+  // FR-350. El tercer botón con el mismo verbo suma «además», y la regla de las cuatro palabras vale con tres botones.
+  it("Con tres botones del mismo verbo el tercero suma «además»", async () => {
+    abrir({ usuario: profesor901, secciones: [sinExport("999001/901"), sinExport("999001/902"), sinExport("999001/903")] });
+    await tarjeta();
+    expect(principales().map((b) => b.textContent)).toEqual(["Ir a subir el export de la sección 901"]);
+    expect(within(despues()!).getAllByRole("button").map((b) => b.textContent)).toEqual([
+      "Ir a subir también el export de la sección 902",
+      "Ir a subir además el export de la sección 903",
+    ]);
+    const inicios = botonesDe().map((t) => t.split(" ").slice(0, 4).join(" "));
+    expect(new Set(inicios).size).toBe(inicios.length);
+    // Lo que no debe pasar: el tercero no repite «también» ni vuelve a la forma sin adverbio.
+    expect(screen.queryByRole("button", { name: "Ir a subir también el export de la sección 903" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Ir a subir el export de la sección 903" })).toBeNull();
+  });
 });

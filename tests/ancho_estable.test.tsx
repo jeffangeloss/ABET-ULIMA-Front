@@ -18,6 +18,9 @@ it("Mantiene el ancho de la cabecera al abrir P8 y deja la columna centrada solo
     "GET /api/resultados": json(200, { secciones: [] }),
   });
   render(<App />);
+  // Cambio del 2026-12-19 (spec 025, entrega 2, AD-491): la coordinación llega a P13 y abre P7 desde el menú.
+  await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" });
+  await userEvent.click(within(await screen.findByRole("navigation", { name: "Menú principal" })).getByRole("button", { name: "Avance del registro" }));
   await screen.findByRole("heading", { level: 1, name: "Avance del registro" });
   const marcoDeLaCabecera = () => screen.getByRole("banner").querySelector(":scope > div");
   const clasesEnAvance = marcoDeLaCabecera()?.className;

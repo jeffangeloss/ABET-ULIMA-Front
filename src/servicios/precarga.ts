@@ -277,21 +277,27 @@ export function recursosDelFragmento(hash: string): Recurso[] {
   }
 }
 
+/** Spec 025, FR-353. La cuenta con una carrera en su alcance, que ve «La carrera» y la tarjeta de la carrera en P13 y pide la ruta 17. */
+export function conCarrera(u: Usuario): boolean {
+  return u.rol === "COORDINADOR" && (u.alcance?.carreras.length ?? 0) > 0;
+}
+
 /**
- * J-46 de la spec 007, enmendada por J-201 de la spec 025 (FR-291). Destino compartido por la navegación y la precarga: P13 «Mi
- * siguiente paso» para PROFESOR y para COORDINADOR que dicta en el periodo vigente, y P7 para COORDINADOR que no dicta.
+ * J-46 de la spec 007, enmendada por J-201 de la spec 025 (FR-291 y, desde la entrega 2, FR-353 y AD-491). Destino compartido por la
+ * navegación y la precarga: P13 «Mi siguiente paso» para toda cuenta con sesión, PROFESOR o COORDINADOR. P7 sigue en el menú de la
+ * coordinación.
  */
-export function pantallaInicial(u: Usuario): "avance" | "siguiente" {
-  return u.rol === "COORDINADOR" && u.dicta_en_periodo_vigente !== true ? "avance" : "siguiente";
+export function pantallaInicial(_u: Usuario): "siguiente" {
+  return "siguiente";
 }
 
-/** FR-291. P13 lee la ruta 4 y la 8, las mismas que P2 (AD-435). */
+/** FR-291 y FR-353. P13 lee la ruta 4 y la 8, las mismas que P2 (AD-435), y la ruta 17 si la cuenta tiene la carrera (AD-489). */
 export function recursosDeLlegada(u: Usuario): Recurso[] {
-  return pantallaInicial(u) === "avance" ? ["avance"] : ["secciones", "cargas"];
+  return conCarrera(u) ? ["secciones", "cargas", "avance"] : ["secciones", "cargas"];
 }
 
-/** Las otras pantallas de lista del menú. Nunca P8 a P10, que leen la ruta 28. */
+/** Las otras pantallas de lista del menú. Nunca P8 a P10, que leen la ruta 28. La ruta 17 es P7, y la carrera ya la pidió la llegada. */
 export function recursosDelMenu(u: Usuario): Recurso[] {
-  if (u.rol !== "COORDINADOR") return ["resultados"];
-  return pantallaInicial(u) === "avance" ? ["secciones", "cargas", "resultados"] : ["avance", "resultados"];
+  if (u.rol !== "COORDINADOR" || conCarrera(u)) return ["resultados"];
+  return ["avance", "resultados"];
 }

@@ -324,19 +324,19 @@ describe("US-190 · Al abrir la aplicación o al ingresar, los datos de la prime
     await ingresar(coordinacion.correo);
     await waitFor(() => expect(periodos.pedidas).toBe(1));
     expect(avance.pedidas).toBe(1);
-    // Ni la 4 ni la 8 salen antes de que vuelva la ruta 17.
-    expect(claves(llamadas).filter((c) => /secciones|cargas|resultados|tablero/.test(c))).toEqual([]);
+    // Cambio del 2026-12-19 (spec 025, entrega 2, FR-353 y AD-491): la llegada de la coordinación es P13, que sale con la ruta 18 y pide la 4, la 8
+    // y la 17 sin periodo; la 12 y las rutas del tablero siguen sin salir.
+    expect(claves(llamadas).filter((c) => /resultados|tablero/.test(c))).toEqual([]);
     await act(async () => periodos.soltar(json(200, UN_PERIODO)));
-    // Enmienda del 2026-12-10 (revisión de la spec 019). La precarga del menú sale en un setTimeout, así que con la ruta 17 todavía
-    // sostenida se dejan correr dos turnos de la cola de tareas antes de afirmar que la 4 y la 8 no salieron.
-    await unTurno();
-    await unTurno();
-    expect(claves(llamadas).filter((c) => /secciones|cargas|resultados/.test(c))).toEqual([]);
-    await act(async () => avance.soltar(json(200, avanceAmbiental)));
-    expect(await screen.findByRole("heading", { level: 1, name: /^Avance/ })).toBeInTheDocument();
-    // Y después de que vuelve la ruta 17 sí salen, una vez cada una, sin repetir la 17 con periodo.
+    // Cambio del 2026-12-19 (spec 025, entrega 2, FR-353 y AD-491): la llegada de la coordinación es P13, que pide la 4 y la 8 junto con la
+    // ruta 17 de la carrera, así que las tres salen juntas con el periodo y la 17 no espera por ellas.
     await waitFor(() => expect(contar(llamadas, "GET /api/secciones?periodo=2026-2")).toBe(1));
     expect(contar(llamadas, "GET /api/cargas?periodo=2026-2")).toBe(1);
+    await act(async () => avance.soltar(json(200, avanceAmbiental)));
+    expect(await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeInTheDocument();
+    expect(contar(llamadas, "GET /api/secciones?periodo=2026-2")).toBe(1);
+    expect(contar(llamadas, "GET /api/cargas?periodo=2026-2")).toBe(1);
+    expect(contar(llamadas, "GET /api/avance")).toBe(1);
     expect(contar(llamadas, "GET /api/avance?periodo=2026-2")).toBe(0);
   });
 

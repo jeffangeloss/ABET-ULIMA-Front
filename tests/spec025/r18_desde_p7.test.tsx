@@ -56,12 +56,15 @@ describe("US-382 · Un botón fijo al R-18 en cada tarjeta de curso de «Avance 
     const api = abrirP7(coordinacionQueNoDicta, ESTADOS.pendiente);
     const tarjeta = await tarjetaDe("999001");
     const ver = within(tarjeta).getByRole("button", { name: VER_R18 });
-    expect(api.r29()).toHaveLength(0);
+    // Desde la entrega 2 el menú cuenta el R-18 propio sin descargar (AD-488), así que la ruta 29 del curso la pide el conteo del menú, una
+    // sola vez, y no el botón: pulsarlo no suma un pedido hasta que P12 se abre.
+    await waitFor(() => expect(api.r29().length).toBeLessThanOrEqual(1));
+    expect(api.r29().filter((l) => l.asignatura !== "999001")).toHaveLength(0);
     await userEvent.click(ver);
     expect(await screen.findByRole("heading", { level: 1, name: "R-18 del curso" })).toBeInTheDocument();
     expect(window.location.hash).toBe("#/r18?asignatura=999001");
-    await waitFor(() => expect(api.r29()).toHaveLength(1));
-    expect(api.r29()[0]).toMatchObject({ asignatura: "999001", periodo: PERIODO });
+    await waitFor(() => expect(api.r29().length).toBeGreaterThanOrEqual(1));
+    expect(api.r29().every((l) => l.asignatura === "999001" && l.periodo === PERIODO)).toBe(true);
   });
 
   it("El botón fijo de P7 se alcanza con Tab y se pulsa con Enter", async () => {

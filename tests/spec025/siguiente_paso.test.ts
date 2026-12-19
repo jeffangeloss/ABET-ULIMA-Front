@@ -4,12 +4,14 @@ import { describe, expect, it } from "vitest";
 import fuenteDeP13 from "../../src/pantallas/MiSiguientePaso.tsx?raw";
 import {
   A_LA_VISTA,
+  adverbioDe,
   AHORA,
   ANTES_DE_DECLARAR_R17,
   ANTES_DE_DECLARAR_R18,
   avisoTrasDeclararR17,
   avisoTrasDeclararR18,
   botonesDe,
+  conAdverbio,
   conteoR17,
   conteoDePendientes,
   cursosSinControl,
@@ -18,6 +20,8 @@ import {
   esperaDelCurso,
   esperaDelPlan,
   estadoDeLaLlegada,
+  finConDescarga,
+  finDelR18,
   IR_A_MI_SIGUIENTE_PASO,
   lecturaDelPaso,
   lineaDelDocumento,
@@ -27,6 +31,7 @@ import {
   NADA_POR_AHORA,
   nombreDelMenu,
   numerosRepetidos,
+  necesitaAnalisis,
   ordenar,
   PASOS_R17,
   PASOS_R18,
@@ -34,14 +39,17 @@ import {
   pasoDelCurso,
   PUEDE_DESCARGARLO,
   razonDelPaso,
+  repartoDeLaCarrera,
   rotuloDeIr,
   sinSeccionesEnElPeriodo,
+  SOMBRERO_CARRERA,
   SOMBRERO_CURSO,
   SOMBRERO_PROFESOR,
   sombreroDe,
   textosDelFin,
   tituloDelPaso,
   VER_TODAS,
+  VER_Y_DESCARGAR,
   verElR18,
   verTambienElR18,
   verQueFalta,
@@ -51,7 +59,27 @@ import {
   type DocumentoR18,
   type EstadoDeLaLlegada,
 } from "../../src/servicios/siguiente_paso";
-import { analisisDe, avanceCon, conCambios, cursoCon, curso999002, declarada, listaLa, pendiente, profesor901, publicada, sinExport } from "./comun";
+import {
+  analisisDe,
+  avanceCon,
+  avanceConR17,
+  conCambios,
+  cursoCon,
+  cursoDeclarado,
+  curso999002,
+  declarada,
+  descargada,
+  listaLa,
+  pendiente,
+  profesor901,
+  publicada,
+  R17_LISTO,
+  R17_SIN_CARGA,
+  R17_SIN_DECLARAR,
+  sinDescargar,
+  sinExport,
+  superaDeclarada,
+} from "./comun";
 
 const r17 = (s = sinExport("999002/901"), rechazada = false, a?: Parameters<typeof pasoDeLaSeccion>[2]) => pasoDeLaSeccion(s, rechazada, a)!;
 const conTodo = (seccion: string) => analisisDe(seccion, ["1.1", "2.1"]);
@@ -528,5 +556,191 @@ describe("R25-054 y R25-055 · El botón al R-18 de P13 y su «también» (FR-28
     const segundo = verTambienElR18("999005");
     expect(primero.split(" ").slice(0, 4).join(" ")).toBe("Ver el R-18 del");
     expect(segundo.split(" ").slice(0, 4).join(" ")).toBe("Ver también el R-18");
+  });
+});
+
+
+// Entrega 2 (T730 a T733). Cada caso arma su mundo y escribe el resultado a mano, con una sección o un curso distinto por fila.
+describe("Entrega 2 · el paso 4 pendiente (FR-305, FR-350, FR-351 y AD-488)", () => {
+  it("una sección declarada con r17.descargado falso es el paso 4 pendiente, y con verdadero es «Hecho»", () => {
+    const sin = r17(sinDescargar("999001/901"));
+    expect([sin.paso, sin.descargado, sin.superaPlantilla]).toEqual([4, false, false]);
+    expect(ordenar([sin])).toEqual([sin]);
+    const hecha = r17(descargada("999001/902"));
+    expect([hecha.paso, hecha.descargado]).toEqual([4, true]);
+    expect(ordenar([hecha])).toEqual([]);
+  });
+
+  it("sin r17.descargado el paso 4 sigue la regla de la entrega 1 y no es un pendiente (AD-492)", () => {
+    const d = r17(declarada("999001/903"));
+    expect([d.paso, d.descargado]).toEqual([4, undefined]);
+    expect(ordenar([d])).toEqual([]);
+  });
+
+  it("una carga con más PI que la plantilla, declarada y sin cambios, es un paso 4 sin descarga que no pide las rutas 13 y 14", () => {
+    const s = superaDeclarada("999002/901");
+    expect(necesitaAnalisis(s)).toBe(false);
+    const d = pasoDeLaSeccion(s, false)!;
+    expect([d.paso, d.superaPlantilla, d.descargado]).toEqual([4, true, undefined]);
+    expect(ordenar([d])).toEqual([]);
+    // Con cambios sin declarar vuelve a pedir el análisis, y sin `declarada` sigue la regla de AD-434.
+    expect(necesitaAnalisis(superaDeclarada("999002/901", { cambios_sin_declarar: true }))).toBe(true);
+    const vieja = publicada("999002/901", { r17: { listo: false, motivo: "SUPERA_PLANTILLA", provisional: false } });
+    expect(necesitaAnalisis(vieja)).toBe(true);
+    expect(pasoDeLaSeccion(vieja, false, analisisDe("999002/901", ["1.1", "2.1"], { declarada: true }))!.superaPlantilla).toBe(true);
+  });
+
+  it("el R-18 propio declarado con descargado falso es el paso 4 pendiente, y el desactualizado sigue en el paso 3", () => {
+    const sin = pasoDelCurso(cursoDeclarado(["901", "902", "903"], false));
+    expect([sin.paso, sin.descargado]).toEqual([4, false]);
+    expect(ordenar([sin])).toEqual([sin]);
+    expect(ordenar([pasoDelCurso(cursoDeclarado(["901", "902", "903"], true))])).toEqual([]);
+    expect(ordenar([pasoDelCurso(cursoDeclarado(["901", "902", "903"], undefined))])).toEqual([]);
+    expect(pasoDelCurso(cursoDeclarado(["901", "902", "903"], true, { desactualizada: true })).paso).not.toBe(4);
+  });
+
+  it("el paso 4 va después de los pasos 1 a 3, el R-17 antes que el R-18, y los pasos 1 a 3 conservan su orden", () => {
+    const paso4 = r17(sinDescargar("999001/901"));
+    const curso4 = pasoDelCurso(cursoDeclarado(["901", "902", "903"], false, { asignatura: "999003" }));
+    const paso1 = r17(sinExport("999001/902"));
+    const paso2 = r18(cursoCon(TODOS_LISTOS, { asignatura: "999004" }));
+    const orden = ordenar([curso4, paso4, paso2, paso1]);
+    expect(orden.map((d) => (d.tipo === "R17" ? `R17 ${d.seccion.numero} paso ${d.paso}` : `R18 ${d.curso.asignatura} paso ${d.paso}`))).toEqual([
+      "R17 902 paso 1",
+      "R18 999004 paso 2",
+      "R17 901 paso 4",
+      "R18 999003 paso 4",
+    ]);
+  });
+
+  it("la razón del paso 4 es «Declarado. Falta descargarlo.», para el R-17 y para el R-18", () => {
+    expect(razonDelPaso(r17(sinDescargar("999001/901")))).toBe("Declarado. Falta descargarlo.");
+    expect(razonDelPaso(pasoDelCurso(cursoDeclarado(["901", "902", "903"], false)))).toBe("Declarado. Falta descargarlo.");
+    expect(tituloDelPaso(r17(sinDescargar("999001/901")))).toBe("Descargar el R-17 de la sección 901");
+  });
+
+  it("el conteo suma el paso 4 propio sin descargar y no suma la sección que supera la plantilla ni lo descargado", () => {
+    const secciones = [sinDescargar("999001/901"), descargada("999001/902"), superaDeclarada("999002/901")];
+    expect(conteoDePendientes(secciones, profesor901, [])).toBe(1);
+    expect(conteoDePendientes([...secciones, sinExport("999002/902")], profesor901, [])).toBe(2);
+    // El R-18 propio sin descargar suma, y el ya descargado no.
+    expect(conteoDePendientes([], profesor901, [cursoDeclarado(["901", "902", "903"], false)])).toBe(1);
+    expect(conteoDePendientes([], profesor901, [cursoDeclarado(["901", "902", "903"], true)])).toBe(0);
+    // Sin la clave de la entrega 2 el conteo es el de la entrega 1.
+    expect(conteoDePendientes([declarada("999001/903")], profesor901, [cursoDeclarado(["901", "902", "903"], undefined)])).toBe(0);
+  });
+});
+
+describe("Entrega 2 · «también» y «además» (FR-350 y R25-059)", () => {
+  it("adverbioDe y conAdverbio: ninguno, «también» y «además», después del verbo con o sin «Ir a»", () => {
+    expect([0, 1, 2, 3].map(adverbioDe)).toEqual([null, "también", "además", "además"]);
+    expect(conAdverbio("Descargar el R-17 del SO 3", 2)).toBe("Descargar además el R-17 del SO 3");
+    expect(conAdverbio("Ir a subir el export de la sección 903", 2)).toBe("Ir a subir además el export de la sección 903");
+    expect(conAdverbio("Ver el R-18 del curso 999003", 1)).toBe("Ver también el R-18 del curso 999003");
+    expect(conAdverbio("Descargar el R-17 del SO 1", 0)).toBe("Descargar el R-17 del SO 1");
+  });
+
+  it("tres botones con el mismo verbo: sin adverbio, «también» y «además»", () => {
+    const tres = ["999001/901", "999001/902", "999001/903"].map((s) => r17(sinExport(s)));
+    expect(botonesDe(tres)).toEqual([
+      "Ir a subir el export de la sección 901",
+      "Ir a subir también el export de la sección 902",
+      "Ir a subir además el export de la sección 903",
+    ]);
+  });
+
+  it("el paso 4 de la tarjeta dice «Descargar» y el de «Después le toca» dice «Ir a descargar», sin chocar entre sí", () => {
+    const tres = ["999001/901", "999001/902", "999001/903"].map((s) => r17(sinDescargar(s)));
+    expect(botonesDe(tres)).toEqual([
+      "Descargar el R-17 de la sección 901",
+      "Ir a descargar el R-17 de la sección 902",
+      "Ir a descargar también el R-17 de la sección 903",
+    ]);
+    const mezcla = [tres[0], pasoDelCurso(cursoDeclarado(["901", "902", "903"], false))];
+    expect(botonesDe(mezcla)).toEqual(["Descargar el R-17 de la sección 901", "Ir a descargar el R-18 del curso 999001"]);
+  });
+});
+
+describe("Entrega 2 · el fin, la espera de la coordinación y la carrera (FR-352 y FR-353)", () => {
+  it("R25-056 y R25-057 los textos del fin con la descarga hecha", () => {
+    expect(finConDescarga(1)).toBe("Ya declaró y descargó su R-17. No le falta nada.");
+    expect(finConDescarga(3)).toBe("Ya declaró y descargó sus 3 R-17. No le falta nada.");
+    expect(finDelR18(1)).toBe("Ya declaró y descargó el R-18 de su curso. No le falta nada.");
+    expect(finDelR18(2)).toBe("Ya declaró y descargó el R-18 de sus 2 cursos. No le falta nada.");
+  });
+
+  it("R25-053 y el sombrero de la carrera", () => {
+    expect(SOMBRERO_CARRERA).toBe("Coordinación de la carrera");
+    expect(VER_Y_DESCARGAR).toBe("Ver y descargar");
+    const carrera: DocumentoR18 = { ...pasoDelCurso(cursoDeclarado(["901"], false, { asignatura: "999005" })), carrera: true };
+    expect(sombreroDe(carrera)).toBe("Coordinación de la carrera");
+    expect(sombreroDe(pasoDelCurso(cursoDeclarado(["901"], false)))).toBe("Coordinación del curso");
+  });
+
+  it("todo descargado da el estado «hecho», con la cuenta de los R-17 que se pueden descargar", () => {
+    const docs = [r17(descargada("999001/901")), r17(descargada("999001/902")), pasoDeLaSeccion(superaDeclarada("999002/901"), false)!];
+    const e = estadoDeLaLlegada(docs, []);
+    expect(e.tipo).toBe("hecho");
+    if (e.tipo !== "hecho") return;
+    expect([e.r17, e.supera.length, e.r18]).toEqual([2, 1, 0]);
+  });
+
+  it("solo secciones que superan la plantilla, declaradas, dan «hecho» sin R-17 descargados; sin `declarada` queda el fin de la entrega 1", () => {
+    const e = estadoDeLaLlegada([pasoDeLaSeccion(superaDeclarada("999002/901"), false)!], []);
+    expect(e).toMatchObject({ tipo: "hecho", r17: 0, r18: 0 });
+    const vieja = pasoDeLaSeccion(publicada("999002/901", { r17: { listo: false, motivo: "SUPERA_PLANTILLA", provisional: false } }), false, analisisDe("999002/901", ["1.1", "2.1"], { declarada: true }))!;
+    expect(estadoDeLaLlegada([vieja], []).tipo).toBe("fin");
+  });
+
+  it("sin R-17 propios y con el R-18 descargado el estado es «hecho» con el R-18, y sin la clave sigue el vacío de la entrega 1", () => {
+    const c = pasoDelCurso(cursoDeclarado(["901", "902", "903"], true));
+    expect(estadoDeLaLlegada([c], [])).toMatchObject({ tipo: "hecho", r17: 0, r18: 1 });
+    expect(estadoDeLaLlegada([pasoDelCurso(cursoDeclarado(["901", "902", "903"], undefined))], []).tipo).toBe("vacio");
+  });
+
+  it("una cuenta COORDINADOR sin nada que decir lee la espera sin frases, y el profesor conserva el vacío", () => {
+    expect(estadoDeLaLlegada([], [], { coordinador: true })).toEqual({ tipo: "espera", frases: [] });
+    expect(estadoDeLaLlegada([], []).tipo).toBe("vacio");
+  });
+
+  it("el R-18 de la carrera sin descargar es un pendiente al final, y no suma a los controles de FR-346", () => {
+    const carrera: DocumentoR18 = { ...pasoDelCurso(cursoDeclarado(["901"], false, { asignatura: "999005" })), carrera: true };
+    const propio = r17(sinExport("999001/901"));
+    const e = estadoDeLaLlegada([carrera, propio], []);
+    expect(e.tipo === "pasos" && e.pendientes.map((d) => d.tipo)).toEqual(["R17", "R18"]);
+    expect(cursosSinControl([carrera, propio], e)).toEqual([]);
+    expect(cursosSinControl([carrera], estadoDeLaLlegada([carrera], []))).toEqual([]);
+  });
+
+  it("repartoDeLaCarrera separa los cursos con un R-17 que falta, con su motivo, de los que tienen todos listos", () => {
+    const avance = avanceConR17({
+      "999001/901": ["SIN_CARGA", R17_SIN_CARGA],
+      "999001/902": ["PUBLICADA", R17_LISTO],
+      "999002/901": ["PUBLICADA", R17_LISTO],
+      "999002/902": ["SIN_PROFESOR", R17_SIN_CARGA],
+      "999002/903": ["CON_RECHAZO", R17_SIN_CARGA],
+      "999002/904": ["PUBLICADA", R17_SIN_DECLARAR],
+      "999003/901": ["PUBLICADA", R17_LISTO],
+      "999004/901": ["SIN_PLAN", undefined],
+      "999005/901": ["PUBLICADA", R17_LISTO],
+    });
+    const r = repartoDeLaCarrera(avance, ["999005"]);
+    expect(r.faltan).toEqual([
+      { curso: "999001", texto: "999001 no puede cerrar su R-18. Falta el R-17 de la sección 901, sin export." },
+      {
+        curso: "999002",
+        texto:
+          "999002 no puede cerrar su R-18. Falta el R-17 de la sección 902, sin profesor asignado. Falta el R-17 de la sección 903, con la carga rechazada. Falta el R-17 de la sección 904, sin declarar.",
+      },
+    ]);
+    // Un curso que la cuenta coordina no entra, ni uno solo con secciones sin plan.
+    expect(r.listos).toEqual(["999003"]);
+  });
+
+  it("marcasDelCamino: el paso 4 descargado es «Hecho», el pendiente es «Ahora» o «Pendiente», y sin la clave no lleva marca", () => {
+    expect(marcasDelCamino(4, false, false, true)).toEqual(["Hecho", "Hecho", "Hecho", "Hecho"]);
+    expect(marcasDelCamino(4, true, false, false)).toEqual(["Hecho", "Hecho", "Hecho", "Ahora"]);
+    expect(marcasDelCamino(4, false, false, false)).toEqual(["Hecho", "Hecho", "Hecho", "Pendiente"]);
+    expect(marcasDelCamino(4, false)).toEqual(["Hecho", "Hecho", "Hecho", null]);
   });
 });

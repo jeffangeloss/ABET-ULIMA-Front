@@ -100,6 +100,11 @@ export interface R18DelCurso {
   borrador: BorradorR18 | null;
   declaracion: DeclaracionR18 | null;
   desactualizada: boolean;
+  /**
+   * Spec 025, entrega 2 (FR-304, contrato 24.7). Verdadero si la cuenta descargó el R-18 con la declaración vigente del curso. Opcional:
+   * sin él, el paso 4 sigue la regla de la entrega 1 (AD-492).
+   */
+  descargado?: boolean;
   puede_editar: boolean;
   tope_por_campo: number;
 }

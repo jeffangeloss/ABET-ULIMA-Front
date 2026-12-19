@@ -20,6 +20,13 @@ import {
   respuestaJson,
   sinExport,
   conCambios,
+  avanceConR17,
+  cursoDeclarado,
+  direccionAmb,
+  R17_LISTO,
+  sinDescargar,
+  superaDeclarada,
+  tarjeta,
   type Analisis,
 } from "./comun";
 
@@ -120,5 +127,37 @@ describe("El conteo del menú", () => {
     expect(numero()!.className).toMatch(/\bw-7\b/);
     expect(numero()!.className).not.toMatch(/\b(min-w-\S+|px-\S+)\b/);
     expect(numero()!.className).toMatch(/\btabular-nums\b/);
+  });
+
+  // AD-488. Los R-18 que la carrera solo ve y descarga no son órdenes y no suman.
+  it("Un R-18 que la carrera solo ve y descarga no suma al conteo", async () => {
+    abrir({
+      usuario: direccionAmb,
+      avance: avanceConR17({ "999001/901": ["PUBLICADA", R17_LISTO], "999001/902": ["PUBLICADA", R17_LISTO], "999001/903": ["PUBLICADA", R17_LISTO] }),
+      cursos: { "999001": cursoDeclarado(["901", "902", "903"], false) },
+    });
+    // La tarjeta de la carrera existe, así que el R-18 está declarado y sin descargar, y aun así el menú no cuenta nada.
+    await tarjeta();
+    await waitFor(() => expect(entradaDelMenu()).toHaveAccessibleName("Mi siguiente paso"));
+    await new Promise((r) => setTimeout(r, 30));
+    expect(numero()).toBeNull();
+    expect(entradaDelMenu()).toHaveAccessibleName("Mi siguiente paso");
+  });
+
+  it("El paso 4 propio sin descargar suma al conteo, y la sección que supera la plantilla no", async () => {
+    abrir({ usuario: profesor901, secciones: [sinDescargar("999001/901"), superaDeclarada("999002/901")] });
+    await esperarP13();
+    await waitFor(() => expect(numero()?.textContent).toBe("1"));
+    expect(entradaDelMenu()).toHaveAccessibleName("Mi siguiente paso, 1 pendiente");
+  });
+
+  it("El R-18 propio declarado y sin descargar suma al conteo", async () => {
+    abrir({
+      usuario: coordinacionCurso(["999001"], false),
+      secciones: [ajena(declarada("999001/901")), ajena(declarada("999001/902")), ajena(declarada("999001/903"))],
+      cursos: { "999001": cursoDeclarado(["901", "902", "903"], false) },
+    });
+    await esperarP13();
+    await waitFor(() => expect(numero()?.textContent).toBe("1"));
   });
 });

@@ -65,7 +65,7 @@ function caminosDe(documentos: ReadonlyMap<number, DocumentoR17>, listos: boolea
   const caminos = new Map<number, (Marca | null)[]>();
   for (const [id, d] of documentos) {
     const ahora = primero?.tipo === "R17" && primero.seccion.seccion_id === id;
-    caminos.set(id, marcasDelCamino(d.paso, ahora, d.corregir));
+    caminos.set(id, marcasDelCamino(d.paso, ahora, d.corregir, d.paso === 4 ? d.descargado : undefined));
   }
   return caminos;
 }
