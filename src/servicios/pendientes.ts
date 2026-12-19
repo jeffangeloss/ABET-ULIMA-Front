@@ -2,7 +2,7 @@
 // 4, 8 y 17 pasan por la memoria de la pestaña (spec 019), y las 13, 14 y 29 salen directo. Lo que se decide con ellas es puro y vive en
 // siguiente_paso.ts. Ningún dato de personas viaja ni vuelve.
 import { ErrorApi, obtenerIndicadores, obtenerMejora } from "./api";
-import { leer, obtener, precargar } from "./precarga";
+import { conCarrera, leer, obtener, precargar } from "./precarga";
 import { obtenerR18, type R18DelCurso } from "./r18";
 import { rechazadasDe } from "./secciones_del_profesor";
 import {
@@ -13,9 +13,13 @@ import {
   numerosRepetidos,
   pasoDeLaSeccion,
   pasoDelCurso,
+  repartoDeLaCarrera,
   subeEn,
   type AnalisisDeLaCarga,
+  type CursoDeLaCarrera,
   type Documento,
+  type DocumentoR17,
+  type DocumentoR18,
   type EstadoDeLaLlegada,
 } from "./siguiente_paso";
 import type { Avance, Seccion, Usuario } from "./tipos";
@@ -47,18 +51,52 @@ export interface LaLlegada {
   sos: ReadonlyMap<number, number[]>;
   /** FR-346 y AD-475. Los cursos con botón «Ver el R-18 del curso», calculados con el estado final, el de después de la ruta 17. */
   r18SinControl: string[];
+  /** FR-353 y AD-489. Los cursos de la carrera con un R-17 que falta, de la ruta 17, para «La carrera». Vacío sin la carrera. */
+  laCarrera: CursoDeLaCarrera[];
 }
 
 const sosDe = (a: AnalisisDeLaCarga | { datos: { indicadores: { so: number }[] } }) =>
   [...new Set(a.datos.indicadores.map(({ so }) => so))].sort((x, y) => x - y);
 
 /**
- * FR-277 a FR-292. Pide la ruta 4 y la 8 del periodo vigente, las rutas 13 y 14 de las cargas en paso 2 o 3, la 29 de cada curso que
- * la cuenta coordina, la 17 solo si un R-18 espera R-17, y la 13 de cada carga declarada para el fin. Cualquier error que no sea el
+ * FR-353 y AD-489. La ruta 29 de cada curso de la carrera con todos sus R-17 listos que la cuenta no coordina, para la tarjeta de la
+ * carrera: solo el R-18 declarado, al día y que la cuenta no descargó. Un curso en el paso 2 o 3, o con un bloqueo, no tiene tarjeta.
+ */
+async function tarjetasDeLaCarrera(periodo: string, cursos: readonly string[]): Promise<DocumentoR18[]> {
+  const respuestas = await Promise.all(
+    cursos.map((c) =>
+      obtenerR18(periodo, c, true).catch((e: unknown) => {
+        if (fueraDelCurso(e)) return null;
+        throw e;
+      }),
+    ),
+  );
+  const documentos: DocumentoR18[] = [];
+  for (const c of respuestas) {
+    if (c === null) continue;
+    const d = pasoDelCurso(c);
+    if (d.paso === 4 && d.descargado === false) documentos.push({ ...d, carrera: true });
+  }
+  return documentos;
+}
+
+/**
+ * FR-277 a FR-292 y FR-353. Pide la ruta 4 y la 8 del periodo vigente, las rutas 13 y 14 de las cargas en paso 2 o 3, la 29 de cada
+ * curso que la cuenta coordina, la 17 si la cuenta tiene la carrera o si un R-18 espera R-17, la 29 de los cursos de la carrera con
+ * todos sus R-17 listos, y la 13 de cada carga declarada para el fin o para los enlaces por SO del paso 4. Cualquier error que no sea el
  * 409 o el 403 de la ruta 29 rechaza todo, porque una llegada a medias diría un siguiente paso falso (AD-432).
  */
 export async function cargarLaLlegada(usuario: Usuario, periodo: string | undefined): Promise<LaLlegada> {
-  const [secciones, cargas, cursos] = await Promise.all([obtener("secciones", periodo), obtener("cargas", periodo), cursosDe(usuario, periodo, true)]);
+  const propios = usuario.coordina_en_periodo_vigente ?? [];
+  const deLaCarrera = conCarrera(usuario) && periodo !== undefined;
+  const [secciones, cargas, cursos, avanceDeLaCarrera] = await Promise.all([
+    obtener("secciones", periodo),
+    obtener("cargas", periodo),
+    cursosDe(usuario, periodo, true),
+    deLaCarrera ? obtener("avance", periodo) : Promise.resolve(undefined),
+  ]);
+  const reparto = avanceDeLaCarrera === undefined ? undefined : repartoDeLaCarrera(avanceDeLaCarrera, propios);
+  const tarjetas = reparto === undefined || periodo === undefined ? [] : await tarjetasDeLaCarrera(periodo, reparto.listos);
   const propias = secciones.filter((s) => subeEn(s, usuario));
   const rechazadas = rechazadasDe(propias, cargas);
   const analisis = new Map<number, AnalisisDeLaCarga>();
@@ -73,27 +111,37 @@ export async function cargarLaLlegada(usuario: Usuario, periodo: string | undefi
     const doc = pasoDeLaSeccion(s, rechazadas.has(s.seccion_id), s.carga_id === null ? undefined : analisis.get(s.carga_id));
     if (doc !== null) documentos.push(doc);
   }
-  documentos.push(...cursos.map(pasoDelCurso));
+  documentos.push(...cursos.map(pasoDelCurso), ...tarjetas);
   const sinPlan = propias.filter((s) => !s.tiene_plan);
   const repetidos = numerosRepetidos(propias);
-  let estado = estadoDeLaLlegada(documentos, sinPlan, { repetidos });
+  const coordinador = usuario.rol === "COORDINADOR";
+  let estado = estadoDeLaLlegada(documentos, sinPlan, { repetidos, coordinador });
   if (estado.tipo === "espera" && documentos.some((d) => d.tipo === "R18" && d.paso === 1)) {
     // R25-028. La etapa de la ruta 17 separa la sección sin carga de la que no tiene profesor.
-    const avance: Avance = await obtener("avance", periodo);
-    estado = estadoDeLaLlegada(documentos, sinPlan, { avance, repetidos });
+    const avance: Avance = avanceDeLaCarrera ?? (await obtener("avance", periodo));
+    estado = estadoDeLaLlegada(documentos, sinPlan, { avance, repetidos, coordinador });
   }
+  // Los SO de cada carga que la pantalla descarga o dibuja con enlaces por SO: la de cada R-17 del fin de la entrega 1 y la del paso 4
+  // de la tarjeta (FR-305). El fin de la entrega 2 no trae controles de descarga.
   const sos = new Map<number, number[]>();
-  if (estado.tipo === "fin") {
-    await Promise.all(
-      estado.declarados
-        .filter((d) => !d.superaPlantilla && d.seccion.carga_id !== null)
-        .map(async ({ seccion }) => {
-          const id = seccion.carga_id!;
-          sos.set(id, sosDe(analisis.get(id) ?? { datos: await obtenerIndicadores(id) }));
-        }),
-    );
-  }
-  return { periodo: periodo ?? secciones[0]?.periodo, estado, repetidos, sos, r18SinControl: cursosSinControl(documentos, estado) };
+  const paraLosSo: DocumentoR17[] =
+    estado.tipo === "fin" ? estado.declarados : estado.tipo === "pasos" && estado.pendientes[0].tipo === "R17" && estado.pendientes[0].paso === 4 ? [estado.pendientes[0]] : [];
+  await Promise.all(
+    paraLosSo
+      .filter((d) => !d.superaPlantilla && d.seccion.carga_id !== null)
+      .map(async ({ seccion }) => {
+        const id = seccion.carga_id!;
+        sos.set(id, sosDe(analisis.get(id) ?? { datos: await obtenerIndicadores(id) }));
+      }),
+  );
+  return {
+    periodo: periodo ?? secciones[0]?.periodo,
+    estado,
+    repetidos,
+    sos,
+    r18SinControl: cursosSinControl(documentos, estado),
+    laCarrera: reparto?.faltan ?? [],
+  };
 }
 
 /**

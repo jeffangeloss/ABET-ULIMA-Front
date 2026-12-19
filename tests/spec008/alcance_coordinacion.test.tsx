@@ -39,7 +39,8 @@ describe("US-71 · Rótulos de la coordinación del curso", () => {
     const menu = within(await screen.findByRole("navigation", { name: "Menú principal" }));
     await u.click(menu.getByRole("button", { name: "Secciones del curso" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Secciones del curso" })).toBeInTheDocument();
-    expect(menu.getAllByRole("button").map((b) => b.textContent)).toEqual([
+    expect(menu.getAllByRole("button").map((b) => b.querySelector("[data-rotulo]")?.textContent ?? b.textContent)).toEqual([
+      "Mi siguiente paso",
       "Secciones del curso",
       "Cargas",
       "Ver los logros por SO del curso",
@@ -69,6 +70,9 @@ describe("US-71 · Rótulos de la coordinación del curso", () => {
     });
     const u = userEvent.setup();
     render(<App />);
+    // Cambio del 2026-12-19 (spec 025, entrega 2, AD-491): la coordinación llega a P13 y abre P7 desde el menú.
+    await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" });
+    await userEvent.click(within(await screen.findByRole("navigation", { name: "Menú principal" })).getByRole("button", { name: "Avance del registro" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Avance del registro" })).toBeInTheDocument();
     expect(await screen.findByText("La carrera no tiene secciones en este periodo.")).toBeInTheDocument();
     await u.click(screen.getByRole("button", { name: "Secciones de la carrera" }));
@@ -109,6 +113,9 @@ describe("US-71 · Rótulos de la coordinación del curso", () => {
     await u.type(await screen.findByLabelText("Correo institucional"), usuarioCoordinacionCurso.correo);
     await u.type(screen.getByLabelText("Contraseña"), "clave-inventada");
     await u.click(screen.getByRole("button", { name: "Ingresar" }));
+    // Cambio del 2026-12-19 (spec 025, entrega 2, AD-491): la coordinación llega a P13 y abre P7 desde el menú.
+    await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" });
+    await userEvent.click(within(await screen.findByRole("navigation", { name: "Menú principal" })).getByRole("button", { name: "Avance del registro del curso" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Avance del registro del curso" })).toBeInTheDocument();
     const menu = within(screen.getByRole("navigation", { name: "Menú principal" }));
     expect(menu.getByRole("button", { name: "Secciones del curso" })).toBeInTheDocument();

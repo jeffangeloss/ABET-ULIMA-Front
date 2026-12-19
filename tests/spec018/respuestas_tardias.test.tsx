@@ -46,7 +46,7 @@ describe("Revisión externa de la spec 018 · respuestas tardías", () => {
     pegarEnlace("#/activar/T2");
     await screen.findByText(CORREO_COORDINACION);
     await activar();
-    expect(await screen.findByRole("heading", { level: 1, name: /^Avance/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeInTheDocument();
     // Los periodos de la cuenta nueva salen con su propia sesión, no con la petición que acompañó a la sesión previa.
     const orden = claves(llamadas);
     expect(orden.filter((c) => c === "GET /api/periodos")).toHaveLength(2);

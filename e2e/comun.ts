@@ -52,6 +52,27 @@ export async function capturar(page: Page, nombre: string) {
 }
 
 /**
+ * Espera la pantalla de llegada de un ingreso.
+ */
+async function esperarLlegada(page: Page, llegada: string | RegExp) {
+  // Cambio del 2026-12-19 (spec 025, entrega 2, FR-353 y AD-491): toda cuenta COORDINADOR llega a P13 «Mi siguiente paso». Si el humo pide
+  // P7 o P2 como llegada, se espera P13 y la pantalla pedida se abre desde el menú, con el rótulo que la cuenta tenga.
+  const pide = (texto: string) => (typeof llegada === "string" ? llegada === texto : llegada.test(texto));
+  if (!pide("Mi siguiente paso")) {
+    await expect(page.getByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeVisible();
+    const menu = page.getByRole("navigation", { name: "Menú principal" });
+    for (const rotulo of ["Avance del registro del curso", "Avance del registro", "Secciones del curso", "Secciones de la carrera"].filter(pide)) {
+      const boton = menu.getByRole("button", { name: rotulo, exact: true });
+      if ((await boton.count()) > 0) {
+        await boton.click();
+        break;
+      }
+    }
+  }
+  await expect(page.getByRole("heading", { level: 1, name: llegada })).toBeVisible();
+}
+
+/**
  * P1. Ingresa con la contraseña del archivo de claves y espera la pantalla de llegada, P13 «Mi siguiente paso» por omisión.
  * Spec 008 (T053). La coordinación del curso llega a P7 o, sin la etapa B, a P2 «Secciones del curso».
  * Cambio del 2026-12-17 (spec 025, T702/FR-301): la llegada por omisión pasa de P2 «Mis secciones» a P13 «Mi siguiente paso»
@@ -64,7 +85,16 @@ export async function ingresar(page: Page, correo: string, llegada: string | Reg
   await page.getByLabel("Correo").fill(correo);
   await page.getByLabel("Contraseña", { exact: true }).fill(clave(correo));
   await page.getByRole("button", { name: "Ingresar" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: llegada })).toBeVisible();
+  await esperarLlegada(page, llegada);
+}
+
+/**
+ * Cambio del 2026-12-19 (spec 025, entrega 2, FR-353 y AD-491). Abre P7 «Avance del registro» (o «del curso») desde el menú, para los
+ * humos que ya están dentro de la aplicación y esperan P7 después de la llegada, que es P13.
+ */
+export async function irAlAvance(page: Page) {
+  await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: /^Avance del registro/ }).click();
+  await expect(page.getByRole("main").getByRole("heading", { level: 1, name: /^Avance del registro/ })).toBeVisible();
 }
 
 /**
@@ -419,7 +449,7 @@ export async function ingresarConClave(page: Page, correo: string, contrasena: s
   await page.getByLabel("Correo").fill(correo);
   await page.getByLabel("Contraseña", { exact: true }).fill(contrasena);
   await page.getByRole("button", { name: "Ingresar" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: llegada })).toBeVisible();
+  await esperarLlegada(page, llegada);
 }
 
 // Spec 024 (T560). Ayudas de los humos del .zip (humo_zip y humo_zip_por_so), movidas desde e2e/humo_zip.spec.ts.

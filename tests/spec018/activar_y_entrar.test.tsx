@@ -130,7 +130,7 @@ describe("US-163 · El profesor escribe su contraseña, activa la cuenta y entra
   // Cambio del 2026-12-17 (spec 025, T648/FR-291): al activar, el profesor llega a P13 «Mi siguiente paso» (#/siguiente) y la coordinación que no dicta sigue en P7.
   describe.each([
     { correo: CORREO, rol: "PROFESOR", pantalla: "Mi siguiente paso", hash: "#/siguiente", usuario: usuarioProfesor },
-    { correo: CORREO_COORDINACION, rol: "COORDINADOR", pantalla: "Avance", hash: "#/avance", usuario: { correo: CORREO_COORDINACION, rol: "COORDINADOR" as const } },
+    { correo: CORREO_COORDINACION, rol: "COORDINADOR", pantalla: "Mi siguiente paso", hash: "#/siguiente", usuario: { correo: CORREO_COORDINACION, rol: "COORDINADOR" as const } },
   ])("Al activar el Front pide la ruta 2 como P1 y navega a la pantalla de llegada del rol", ({ correo, rol, pantalla, hash, usuario }) => {
     it(`Al activar el Front pide la ruta 2 como P1 y navega a la pantalla de llegada del rol (${rol})`, async () => {
       const { llamadas, entradas, montar } = await abrirEnlace("#/activar/T1", {

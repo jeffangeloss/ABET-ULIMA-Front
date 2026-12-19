@@ -219,6 +219,16 @@ export interface R17DeSeccion {
   motivo: MotivoR17 | null;
   /** FR-012 de la spec 012. Una respuesta anterior puede omitirlo. */
   provisional?: boolean | null;
+  /**
+   * Spec 025, entrega 2 (FR-351, contrato 24.7). Verdadero si la carga PUBLICADA tiene al menos una declaración. Sirve para la carga con
+   * motivo SUPERA_PLANTILLA. Opcional: sin él, esa carga sigue la regla de AD-434.
+   */
+  declarada?: boolean;
+  /**
+   * Spec 025, entrega 2 (FR-304, contrato 24.7). Verdadero si la cuenta de la sesión descargó el R-17 con la declaración vigente de la
+   * carga, con o sin SO. Opcional: sin él, el paso 4 sigue la regla de la entrega 1 (AD-492).
+   */
+  descargado?: boolean;
 }
 
 /** Spec 007, US-64. Una sección de GET /api/avance (contrato, secciones 14.2 y 15.5). */

@@ -51,11 +51,12 @@ describe("La llegada por cuenta", () => {
     expect(window.location.hash).toBe("#/siguiente");
   });
 
-  it("La coordinación que no dicta sigue llegando al avance del registro", async () => {
+  // Cambio del 2026-12-19 (J-201, entrega 2, y AD-491). Toda cuenta COORDINADOR llega a P13.
+  it("La coordinación que no dicta llega a Mi siguiente paso desde la entrega 2", async () => {
     await ingresaCon({ usuario: direccionAmb });
-    expect(await screen.findByRole("heading", { level: 1, name: "Avance del registro" })).toBeInTheDocument();
-    expect(window.location.hash).toBe("#/avance");
-    expect(screen.queryByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeNull();
+    expect(await esperarP13()).toBeInTheDocument();
+    expect(window.location.hash).toBe("#/siguiente");
+    expect(screen.queryByRole("heading", { level: 1, name: "Avance del registro" })).toBeNull();
   });
 
   it("Activar la cuenta lleva a la llegada del profesor", async () => {

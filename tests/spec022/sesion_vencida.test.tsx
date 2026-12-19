@@ -113,7 +113,7 @@ describe("AD-22 · Un 401 durante el guardado del análisis del curso (revisión
     expect(await screen.findByRole("heading", { name: "Ingreso" })).toBeInTheDocument();
     expect(document.querySelector("[hidden]")).toBeNull();
     await ingresar(u, usuarioDireccionAmb.correo);
-    expect(await screen.findByRole("heading", { level: 1, name: "Avance del registro" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "R-18 del curso" })).toBeNull();
   });
 

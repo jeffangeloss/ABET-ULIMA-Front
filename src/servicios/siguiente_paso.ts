@@ -18,6 +18,11 @@ export const MI_SIGUIENTE_PASO = "Mi siguiente paso";
 /** R25-002 y R25-003. */
 export const SOMBRERO_PROFESOR = "Profesor";
 export const SOMBRERO_CURSO = "Coordinación del curso";
+/** R25-004 y R25-053 (entrega 2). El sombrero y el chip de la tarjeta de la coordinación de la carrera. */
+export const SOMBRERO_CARRERA = "Coordinación de la carrera";
+export const VER_Y_DESCARGAR = "Ver y descargar";
+/** R25-051 (entrega 2, D-122). La razón del paso 4 de un documento declarado que la cuenta no descargó. */
+export const DECLARADO_FALTA_DESCARGARLO = "Declarado. Falta descargarlo.";
 /** R25-005. */
 export const AHORA = "Ahora";
 /** R25-026. */
@@ -83,6 +88,13 @@ export interface DocumentoR17 {
   total: number;
   /** Paso 4 de una carga con más PI que la plantilla, que no ofrece descarga (AD-434). */
   superaPlantilla: boolean;
+  /**
+   * Entrega 2 (FR-305). Paso 4: lo que dice `r17.descargado` de la ruta 4, o undefined sin la clave (AD-492) y en la carga que supera la
+   * plantilla, que no tiene R-17 para descargar. Falso es el paso 4 pendiente, y verdadero es «Hecho».
+   */
+  descargado?: boolean;
+  /** Entrega 2 (FR-351). Lo que dice `r17.declarada`, o undefined sin la clave. */
+  declarada?: boolean;
 }
 
 /** El R-18 de un curso de `coordina_en_periodo_vigente`, en su paso. */
@@ -92,6 +104,10 @@ export interface DocumentoR18 {
   paso: NumeroDePaso;
   /** El borrador del curso difiere de su declaración vigente (`conCambiosSinDeclarar` de P12). */
   cambios: boolean;
+  /** Entrega 2 (FR-305). Paso 4: lo que dice `descargado` de la ruta 29, o undefined sin la clave (AD-492). */
+  descargado?: boolean;
+  /** Entrega 2 (US-340). El R-18 de un curso de la carrera que la cuenta no coordina: se ve y se descarga, y nunca es una orden. */
+  carrera?: boolean;
 }
 
 export type Documento = DocumentoR17 | DocumentoR18;
@@ -101,11 +117,26 @@ export function subeEn(s: Seccion, usuario: Pick<Usuario, "rol">): boolean {
   return s.puede_subir ?? usuario.rol === "PROFESOR";
 }
 
-/** FR-278. Una sección publicada pide las rutas 13 y 14 si la ruta 4 no dice que su R-17 está listo sin cambios. */
+/**
+ * FR-351. Una carga con más PI que la plantilla, declarada y sin cambios sin declarar: un paso 4 sin descarga. Solo la reconoce la
+ * ruta 4 con `r17.declarada`, y sin esa clave sigue la regla de AD-434.
+ */
+export function superaDeclarada(s: Seccion): boolean {
+  return s.r17?.motivo === "SUPERA_PLANTILLA" && s.r17.declarada === true && s.cambios_sin_declarar !== true;
+}
+
+/** FR-278 y FR-351. Una sección publicada pide las rutas 13 y 14 si la ruta 4 no dice que su R-17 está listo sin cambios. */
 export function necesitaAnalisis(s: Seccion): boolean {
   if (!s.tiene_plan || s.estado !== "PUBLICADA" || s.carga_id === null) return false;
+  if (superaDeclarada(s)) return false;
   const r17 = s.r17 ?? undefined;
   return r17 === undefined || !r17.listo || s.cambios_sin_declarar === true;
+}
+
+/** El paso 4 de una sección con lo que dice la ruta 4 de su descarga. La carga que supera la plantilla no tiene R-17 para descargar. */
+function elPaso4(s: Seccion): Pick<DocumentoR17, "paso" | "superaPlantilla" | "descargado" | "declarada"> {
+  const supera = s.r17?.motivo === "SUPERA_PLANTILLA";
+  return { paso: 4, superaPlantilla: supera, descargado: supera ? undefined : s.r17?.descargado, declarada: s.r17?.declarada };
 }
 
 /**
@@ -116,12 +147,12 @@ export function pasoDeLaSeccion(s: Seccion, rechazada: boolean, analisis?: Anali
   if (!s.tiene_plan) return null;
   const base: DocumentoR17 = { tipo: "R17", seccion: s, paso: 1, corregir: false, cambios: false, faltan: 0, total: 0, superaPlantilla: false };
   if (s.estado !== "PUBLICADA" || s.carga_id === null) return { ...base, corregir: rechazada };
-  if (!necesitaAnalisis(s)) return { ...base, paso: 4 };
+  if (!necesitaAnalisis(s)) return { ...base, ...elPaso4(s) };
   if (analisis === undefined) return null;
   const { datos, mejora } = analisis;
   const cambios = mejora.declaracion !== null && (s.cambios_sin_declarar ?? mejora.borrador_pendiente) === true;
   if (mejora.declaracion !== null && !cambios && s.r17?.motivo !== "DECLARACION_PENDIENTE") {
-    return { ...base, paso: 4, superaPlantilla: s.r17?.motivo === "SUPERA_PLANTILLA" };
+    return { ...base, ...elPaso4(s) };
   }
   const { faltan, total } = loQueFaltaDeLaCarga(datos, mejora, topeDe(mejora));
   return { ...base, paso: faltan > 0 ? 2 : 3, cambios, faltan, total };
@@ -132,30 +163,39 @@ export function pasoDelCurso(curso: R18DelCurso): DocumentoR18 {
   const cambios = conCambiosSinDeclarar(curso.borrador, curso.declaracion);
   const doc = (paso: NumeroDePaso): DocumentoR18 => ({ tipo: "R18", curso, paso, cambios });
   if (!curso.listo || curso.bloqueo !== null) return doc(1);
-  if (curso.declaracion !== null && !cambios && !curso.desactualizada) return doc(4);
+  if (curso.declaracion !== null && !cambios && !curso.desactualizada) return { ...doc(4), descargado: curso.descargado };
   return doc(analisisDelCursoCompleto(curso, curso.tope_por_campo ?? TOPE_DE_CARACTERES) ? 3 : 2);
 }
 
-/** Un pendiente es un documento con un paso 1, 2 o 3 que la cuenta puede hacer ahora. El paso 1 del R-18 nunca lo es (AD-428). */
+/**
+ * Un pendiente es un documento con un paso 1, 2 o 3 que la cuenta puede hacer ahora. El paso 1 del R-18 nunca lo es (AD-428). Desde la
+ * entrega 2 también lo es el paso 4 declarado que la cuenta no descargó (FR-305), salvo la carga que supera la plantilla (FR-351). Sin
+ * `descargado`, el paso 4 no lo es (AD-492).
+ */
 export function esPendiente(d: Documento): boolean {
-  if (d.paso === 4) return false;
+  if (d.paso === 4) return d.descargado === false && !(d.tipo === "R17" && d.superaPlantilla);
   return d.tipo === "R17" || d.paso !== 1;
 }
 
 /**
  * FR-280. Los pendientes en el orden de la V7: las secciones con cambios sin declarar, las demás secciones en el orden de la ruta 4,
- * los R-18 con cambios sin declarar o desactualizados y los demás R-18 en el orden de `coordina_en_periodo_vigente`.
+ * los R-18 con cambios sin declarar o desactualizados y los demás R-18 en el orden de `coordina_en_periodo_vigente`. Entrega 2
+ * (FR-305): después de todos ellos, el paso 4 sin descargar del R-17, el del R-18 propio y, al final, el R-18 de la carrera.
  */
 export function ordenar(documentos: readonly Documento[]): Documento[] {
   const pendientes = documentos.filter(esPendiente);
   const grupo = (d: Documento) => {
+    if (d.paso === 4) return d.tipo === "R17" ? 4 : d.carrera ? 6 : 5;
     if (d.tipo === "R17") return d.cambios ? 0 : 1;
     return d.cambios || d.curso.desactualizada ? 2 : 3;
   };
   return pendientes.map((d, i) => ({ d, i })).sort((a, b) => grupo(a.d) - grupo(b.d) || a.i - b.i).map(({ d }) => d);
 }
 
-/** FR-289 y FR-290. Cuántos documentos tienen un paso 1, 2 o 3, sin las rutas 13 y 14, o null si la ruta 4 no trae `r17` (FR-278). */
+/**
+ * FR-289, FR-290 y AD-488. Cuántos documentos tienen un paso 1, 2 o 3, o el paso 4 propio sin descargar, sin las rutas 13 y 14, o null
+ * si la ruta 4 no trae `r17` (FR-278). No suma la carga que supera la plantilla ni los R-18 de la carrera, que `cursos` no trae.
+ */
 export function conteoDePendientes(secciones: readonly Seccion[], usuario: Pick<Usuario, "rol">, cursos: readonly R18DelCurso[]): number | null {
   let n = 0;
   for (const s of secciones) {
@@ -163,6 +203,7 @@ export function conteoDePendientes(secciones: readonly Seccion[], usuario: Pick<
     if (s.estado !== "PUBLICADA" || s.carga_id === null) n += 1;
     else if (s.r17 === undefined || s.r17 === null) return null;
     else if (necesitaAnalisis(s)) n += 1;
+    else if (s.r17.listo && s.r17.descargado === false) n += 1;
   }
   for (const c of cursos) if (esPendiente(pasoDelCurso(c))) n += 1;
   return n;
@@ -184,7 +225,7 @@ export function nombreDeLaSeccion(s: Seccion, repetidos: ReadonlySet<string> = n
 }
 
 /** El sombrero del papel con que se hace el paso (R25-002 y R25-003). */
-export const sombreroDe = (d: Documento) => (d.tipo === "R17" ? SOMBRERO_PROFESOR : SOMBRERO_CURSO);
+export const sombreroDe = (d: Documento) => (d.tipo === "R17" ? SOMBRERO_PROFESOR : d.carrera ? SOMBRERO_CARRERA : SOMBRERO_CURSO);
 
 /** R25-006 a R25-008. «R-17 de la sección 901 · Paso 1 de 4». */
 export function lineaDelDocumento(d: Documento, repetidos?: ReadonlySet<string>): string {
@@ -207,10 +248,20 @@ export function tituloDelPaso(d: Documento, repetidos?: ReadonlySet<string>): st
   return `Descargar el R-17 de la sección ${n}`;
 }
 
-/** R25-015 y R25-016. «Ir a» y el título en minúscula y, con `tambien`, «también» después del verbo. */
-export function rotuloDeIr(titulo: string, tambien = false): string {
+/** FR-284 y FR-350. Ninguno para el primer control del verbo, «también» para el segundo y «además» desde el tercero. */
+export const adverbioDe = (n: number): "también" | "además" | null => (n <= 0 ? null : n === 1 ? "también" : "además");
+
+/** FR-350. El adverbio de la posición `n` después del verbo, con «Ir a» y su infinitivo como una sola unidad: «Ir a subir además el export». */
+export function conAdverbio(texto: string, n: number): string {
+  const adverbio = adverbioDe(n);
+  return adverbio === null ? texto : texto.replace(/^(Ir a \S+|\S+) /, `$1 ${adverbio} `);
+}
+
+/** R25-015, R25-016 y R25-059. «Ir a» y el título en minúscula y, con `adverbio`, «también» o «además» después del verbo (true es «también»). */
+export function rotuloDeIr(titulo: string, adverbio: boolean | "también" | "además" = false): string {
   const ir = `Ir a ${minuscula(titulo)}`;
-  return tambien ? ir.replace(/^(Ir a \S+) /, "$1 también ") : ir;
+  if (adverbio === false) return ir;
+  return conAdverbio(ir, adverbio === "además" ? 2 : 1);
 }
 
 /** FR-284. La descarga que sigue a otra en la misma pantalla dice «Descargar también…». */
@@ -223,16 +274,21 @@ export const verTambienElR18 = (curso: string) => `Ver también el R-18 del curs
 export const inicioDe = (texto: string) => texto.split(" ").slice(0, 4).join(" ");
 
 /**
- * FR-284. Los botones de la tarjeta y de «Después le toca»: el que empezaría con las mismas cuatro palabras que uno anterior suma
- * «también» después del verbo, como la V7 (`v7_siguiente_paso.html:1218-1224`).
+ * FR-284 y FR-350. Los botones de la tarjeta y de «Después le toca»: el que empezaría con las mismas cuatro palabras que uno anterior
+ * suma «también» después del verbo, como la V7 (`v7_siguiente_paso.html:1218-1224`), y el tercero «además». El paso 4 de la tarjeta
+ * descarga en ese clic y dice el título tal cual, sin «Ir a»; el de «Después le toca» abre la pantalla de la descarga (R25-058).
  */
 export function botonesDe(pendientes: readonly Documento[], repetidos?: ReadonlySet<string>): string[] {
-  const titulos = pendientes.map((d) => tituloDelPaso(d, repetidos));
-  return titulos.map((t, i) => rotuloDeIr(t, titulos.slice(0, i).some((x) => inicioDe(rotuloDeIr(x)) === inicioDe(rotuloDeIr(t)))));
+  const base = pendientes.map((d, i) => {
+    const titulo = tituloDelPaso(d, repetidos);
+    return i === 0 && d.paso === 4 ? titulo : rotuloDeIr(titulo);
+  });
+  return base.map((b, i) => conAdverbio(b, base.slice(0, i).filter((x) => inicioDe(x) === inicioDe(b)).length));
 }
 
 /** R25-017 a R25-025 (R25-022 con J-207). La razón de la tarjeta, sin negrita ni el rótulo «Por qué toca ahora.» (AD-424). */
 export function razonDelPaso(d: Documento, coordina: readonly string[] = []): string {
+  if (d.paso === 4 && d.descargado === false) return DECLARADO_FALTA_DESCARGARLO;
   if (d.tipo === "R18") {
     if (d.paso === 2) {
       const { total, secciones } = d.curso;
@@ -272,10 +328,14 @@ export function lecturaDelPaso(i: number, marca: Marca | null, nombre: string): 
 /**
  * FR-293 y FR-297. Las marcas de los cuatro pasos. Los anteriores al actual están hechos y los siguientes pendientes. El actual dice
  * «Corregir» con la carga rechazada, «Ahora» si es el de `conAhora` y «Pendiente» si no. El paso 4 de un documento declarado lleva
- * null, que se dibuja «Puede descargarlo» sin marca (AD-418).
+ * null, que se dibuja «Puede descargarlo» sin marca (AD-418). Con `descargado` (entrega 2, FR-305), el paso 4 es «Hecho» si la cuenta
+ * descargó el documento, y «Ahora» o «Pendiente» como cualquier otro si no.
  */
-export function marcasDelCamino(paso: NumeroDePaso, conAhora: boolean, corregir = false): (Marca | null)[] {
-  if (paso === 4) return ["Hecho", "Hecho", "Hecho", null];
+export function marcasDelCamino(paso: NumeroDePaso, conAhora: boolean, corregir = false, descargado?: boolean): (Marca | null)[] {
+  if (paso === 4) {
+    if (descargado === undefined) return ["Hecho", "Hecho", "Hecho", null];
+    return ["Hecho", "Hecho", "Hecho", descargado ? "Hecho" : conAhora ? "Ahora" : "Pendiente"];
+  }
   return [1, 2, 3, 4].map((i) => {
     if (i < paso) return "Hecho";
     if (i > paso) return "Pendiente";
@@ -340,11 +400,23 @@ export function textosDelFin(declaradas: number): { titulo: string; parrafo: str
     : { titulo: `Ya declaró el R-17 de sus ${declaradas} secciones.`, parrafo: "Puede descargarlos aquí o en Mis secciones." };
 }
 
-/** Lo que muestra P13: la tarjeta y lo que sigue, la espera, el fin o el vacío (FR-281 a FR-286 y FR-292). */
+/** R25-056. El título del fin de la entrega 2 con R-17 propios: `n` cuenta los R-17 que se pueden descargar. */
+export const finConDescarga = (n: number) => (n === 1 ? "Ya declaró y descargó su R-17. No le falta nada." : `Ya declaró y descargó sus ${n} R-17. No le falta nada.`);
+
+/** R25-057. El título del fin de la entrega 2 sin R-17 propios, con los R-18 de los cursos que la cuenta coordina. */
+export const finDelR18 = (n: number) =>
+  n === 1 ? "Ya declaró y descargó el R-18 de su curso. No le falta nada." : `Ya declaró y descargó el R-18 de sus ${n} cursos. No le falta nada.`;
+
+/**
+ * Lo que muestra P13: la tarjeta y lo que sigue, la espera, el fin o el vacío (FR-281 a FR-286, FR-292 y FR-352). El fin de la
+ * entrega 1 trae la descarga de cada R-17 (`fin`), y el de la entrega 2 no trae controles (`hecho`): `r17` cuenta los R-17 que se pueden
+ * descargar, `supera` las secciones con más PI que la plantilla y `r18` los R-18 propios descargados.
+ */
 export type EstadoDeLaLlegada =
   | { tipo: "pasos"; pendientes: Documento[] }
   | { tipo: "espera"; frases: FraseDeEspera[] }
   | { tipo: "fin"; declarados: DocumentoR17[] }
+  | { tipo: "hecho"; r17: number; supera: DocumentoR17[]; r18: number }
   | { tipo: "vacio" };
 
 /** AD-475. Cuántos pendientes muestra P13: la tarjeta «Ahora» y hasta dos en «Después le toca». */
@@ -362,18 +434,20 @@ export function cursosSinControl(documentos: readonly Documento[], estado: Estad
   } else if (estado.tipo === "espera") {
     for (const f of estado.frases) if (f.curso !== null) conControl.add(f.curso);
   }
-  const cursos = documentos.flatMap((d) => (d.tipo === "R18" ? [d.curso.asignatura] : []));
+  // US-340. El R-18 de un curso que la cuenta no coordina tiene su tarjeta o nada, y nunca el botón de un curso propio.
+  const cursos = documentos.flatMap((d) => (d.tipo === "R18" && d.carrera !== true ? [d.curso.asignatura] : []));
   return [...new Set(cursos)].filter((c) => !conControl.has(c));
 }
 
 /**
- * FR-285 y FR-286. Con pendientes, la tarjeta. Sin ellos, la espera si un R-18 espera R-17 o una sección espera su plan, el fin si
- * hay R-17 declarados, y el vacío sin secciones ni cursos.
+ * FR-285, FR-286 y FR-352. Con pendientes, la tarjeta. Sin ellos, la espera si un R-18 espera R-17 o una sección espera su plan, el fin
+ * si hay R-17 declarados o R-18 propios descargados, y el vacío sin secciones ni cursos. Una cuenta COORDINADOR sin nada que decir lee
+ * la espera sin frases, «Por ahora no le toca nada.», y no la frase de las secciones asignadas.
  */
 export function estadoDeLaLlegada(
   documentos: readonly Documento[],
   sinPlan: readonly Seccion[],
-  opciones: { avance?: Avance; repetidos?: ReadonlySet<string> } = {},
+  opciones: { avance?: Avance; repetidos?: ReadonlySet<string>; coordinador?: boolean } = {},
 ): EstadoDeLaLlegada {
   const pendientes = ordenar(documentos);
   if (pendientes.length > 0) return { tipo: "pasos", pendientes };
@@ -386,6 +460,52 @@ export function estadoDeLaLlegada(
   for (const s of sinPlan) frases.push({ texto: esperaDelPlan(s, opciones.repetidos), curso: null });
   if (frases.length > 0) return { tipo: "espera", frases };
   const declarados = documentos.filter((d): d is DocumentoR17 => d.tipo === "R17" && d.paso === 4);
-  if (declarados.length > 0) return { tipo: "fin", declarados };
-  return { tipo: "vacio" };
+  const r18Propios = documentos.filter((d) => d.tipo === "R18" && d.carrera !== true && d.paso === 4 && d.descargado === true).length;
+  if (declarados.length > 0) {
+    // FR-352. El fin de la entrega 2 exige que cada R-17 descargable diga `descargado` y cada carga que supera la plantilla diga `declarada`.
+    const supera = declarados.filter((d) => d.superaPlantilla);
+    const descargables = declarados.filter((d) => !d.superaPlantilla);
+    const conRegistro = descargables.every((d) => d.descargado === true) && supera.every((d) => d.declarada === true);
+    if (!conRegistro) return { tipo: "fin", declarados };
+    return { tipo: "hecho", r17: descargables.length, supera, r18: r18Propios };
+  }
+  if (r18Propios > 0) return { tipo: "hecho", r17: 0, supera: [], r18: r18Propios };
+  return opciones.coordinador === true ? { tipo: "espera", frases: [] } : { tipo: "vacio" };
+}
+
+// --- La carrera ------------------------------------------------------------------------------------------------------------------
+
+/** Un curso de «La carrera»: su código y el texto de R25-052 con cada R-17 que falta. */
+export interface CursoDeLaCarrera {
+  curso: string;
+  texto: string;
+}
+
+/** R25-052. Por qué falta el R-17 de una sección, con lo que dice la ruta 17: la etapa y, con carga publicada, `r17.motivo`. */
+function causaDelR17(etapa: Etapa): string {
+  if (etapa === "SIN_PROFESOR") return "sin profesor asignado";
+  if (etapa === "CON_RECHAZO") return "con la carga rechazada";
+  if (etapa === "SIN_CARGA") return "sin export";
+  return "sin declarar";
+}
+
+/**
+ * FR-353 y AD-489. Con la ruta 17 del periodo vigente, separa los cursos de la carrera que la cuenta no coordina: los que tienen un R-17
+ * que falta, con el texto de R25-052 (una oración por sección que falta, en el orden de la ruta), y los que tienen todos sus R-17 listos,
+ * de los que P13 pide la ruta 29. Una sección sin plan no tiene R-17, y un curso solo con ellas no cuenta.
+ */
+export function repartoDeLaCarrera(avance: Avance, propios: readonly string[]): { faltan: CursoDeLaCarrera[]; listos: string[] } {
+  const porCurso = new Map<string, Avance["secciones"]>();
+  for (const s of avance.secciones) {
+    if (s.etapa === "SIN_PLAN" || propios.includes(s.asignatura.codigo)) continue;
+    porCurso.set(s.asignatura.codigo, [...(porCurso.get(s.asignatura.codigo) ?? []), s]);
+  }
+  const faltan: CursoDeLaCarrera[] = [];
+  const listos: string[] = [];
+  for (const [curso, secciones] of porCurso) {
+    const sinR17 = secciones.filter((s) => s.r17?.listo !== true);
+    if (sinR17.length === 0) listos.push(curso);
+    else faltan.push({ curso, texto: `${curso} no puede cerrar su R-18. ${sinR17.map((s) => `Falta el R-17 de la sección ${s.numero}, ${causaDelR17(s.etapa)}.`).join(" ")}` });
+  }
+  return { faltan, listos };
 }

@@ -212,6 +212,9 @@ describe("US-73 · Cada cuenta elige el periodo que trabaja", () => {
     });
     const u = userEvent.setup();
     render(<App />);
+    // Cambio del 2026-12-19 (spec 025, entrega 2, AD-491): la coordinación llega a P13 y abre P7 desde el menú.
+    await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" });
+    await userEvent.click(within(await screen.findByRole("navigation", { name: "Menú principal" })).getByRole("button", { name: "Avance del registro del curso" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Avance del registro del curso" })).toBeInTheDocument();
     expect(await screen.findByText("1 de 4 secciones con carga publicada.")).toHaveAttribute("role", "status");
     const cabecera = within(screen.getByRole("banner"));
@@ -224,8 +227,9 @@ describe("US-73 · Cada cuenta elige el periodo que trabaja", () => {
     await u.click(cabecera.getByRole("button", { name: "Ver los logros por SO del curso" }));
     expect(await screen.findByText("El curso no tiene secciones en este periodo.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: "Logros por Student Outcome (SO) del curso" })).toBeInTheDocument();
-    const pedidas = claves(llamadas).filter((c) => c !== "GET /api/sesion" && c !== "GET /api/periodos");
-    expect(pedidas[0]).toBe("GET /api/avance?periodo=2026-1");
+    // Cambio del 2026-12-19 (spec 025, entrega 2): la llegada P13 pide sus rutas con el periodo vigente (2026-2), aunque la cabecera muestre otro.
+    const pedidas = claves(llamadas).filter((c) => c !== "GET /api/sesion" && c !== "GET /api/periodos" && !c.endsWith("periodo=2026-2"));
+    expect(pedidas).toContain("GET /api/avance?periodo=2026-1");
     expect(pedidas.every((c) => c.endsWith("periodo=2026-1"))).toBe(true);
     expect(pedidas).toEqual(expect.arrayContaining([
       "GET /api/avance?periodo=2026-1",

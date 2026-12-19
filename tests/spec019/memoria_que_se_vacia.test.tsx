@@ -269,7 +269,7 @@ describe("US-193 · La memoria de la pestaña se vacía cuando algo la contradic
     const cookiesAntes = document.cookie.split(";").map((c) => c.trim().split("=")[0]).sort();
     render(<App />);
     const u = userEvent.setup();
-    expect(await screen.findByRole("heading", { level: 1, name: /^Avance/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeInTheDocument();
     const menu = within(screen.getByRole("navigation", { name: "Menú principal" }));
     await u.click(menu.getByRole("button", { name: rotuloDeSecciones(coordinacion) }));
     expect(await screen.findByText(P2_410)).toBeInTheDocument();

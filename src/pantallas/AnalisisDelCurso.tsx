@@ -143,7 +143,7 @@ export function AnalisisDelCurso({
       {curso !== null && paso !== null && (
         <>
           <LineaDelPaso texto={lineaDelPaso("R18", asignatura, paso)} />
-          <CaminoDePasos tipo="R18" marcas={marcasDelCamino(paso, conAhora)} />
+          <CaminoDePasos tipo="R18" marcas={marcasDelCamino(paso, conAhora, false, paso === 4 ? curso.descargado : undefined)} />
         </>
       )}
       {sinPeriodo && <Mensaje tipo="error">{MSG_NO_RESPONDE}</Mensaje>}
