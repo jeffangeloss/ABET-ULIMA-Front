@@ -1,7 +1,7 @@
 // Spec 027, US-380 y AD-469 a AD-472. Las rúbricas que arma P14 en el navegador y suma al paquete: una rúbrica de medición por trabajo y
 // una sola rúbrica general. Cada libro es un .xlsx mínimo escrito con zip.js (sin otra dependencia), con celdas de texto en línea y los
-// códigos como texto. No lleva nombres de personas, ni el «Tipo» del instrumento, ni descriptores en la de medición. Nada de este
-// módulo llama a fetch ni guarda en el navegador.
+// códigos como texto. No lleva nombres de personas ni el «Tipo» del instrumento (D-129), y la de medición trae junto a cada nivel el
+// descriptor de la hoja del estadío del PI (AD-473). Nada de este módulo llama a fetch ni guarda en el navegador.
 import { CONTENT_TYPES, HOJA_ANTES, HOJA_DESPUES, LIBRO_ANTES, LIBRO_DESPUES, RELS_DEL_LIBRO, RELS_RAIZ } from "./ooxml";
 import type { EvaluadoDeTrabajos, PiDeTrabajos } from "./tipos";
 
