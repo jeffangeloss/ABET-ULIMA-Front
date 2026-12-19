@@ -2,6 +2,22 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.22.0] - 2026-12-18
+
+Versión de `develop`, sin tag ni Release. No llega a `main` ni a Production hasta que Claudia León responda D-129 de la spec 027 del Back.
+
+### Agregado
+
+- P14 «Trabajos de los alumnos» (`#/secciones/{id}/trabajos`), a la que se llega desde el botón «Trabajos de los alumnos» de la tarjeta de cada sección en P2 cuando la sección tiene carga publicada y la persona sube en ella (spec 027 del Back, US-368 a US-380). La pantalla lee la ruta 32, recibe archivos sueltos o el .zip de «Descargar todo» de Blackboard, deja indicar de quién es cada archivo con el ratón o con el teclado, cuenta y avisa a quién le falta su trabajo, y descarga los trabajos ordenados en un .zip con `indice.csv` en punto y coma (J-213), una rúbrica de medición por trabajo y una rúbrica general.
+- «Guardar el avance» manda a la ruta 33 solo cuentas, sin nombres, códigos ni huellas (ADR-016). Los archivos nunca salen del navegador.
+- P7 «Avance del registro» suma en cada sección la línea del estado de sus trabajos, con los textos R27-018 a R27-021.
+- `@zip.js/zip.js` 2.25.1, con versión exacta y carga diferida, para leer y armar los .zip en el navegador.
+- `scripts/preflight.sh` rechaza un documento, un video o una imagen fuera de `tests/` y `e2e/` (FR-329).
+
+### Sin cambios
+
+- Este Front necesita el Back 0.22.0, que trae las rutas 32 y 33 y el campo `trabajos` de la ruta 17. Con un Back 0.21.0, P14 no puede leer la ruta 32 y P7 no muestra la línea de trabajos, porque la ruta 17 no trae el campo.
+
 ## [0.21.1] - 2026-12-18
 
 ### Agregado
