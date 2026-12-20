@@ -2,6 +2,12 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [Sin publicar]
+
+### Cambiado
+
+- El flujo de integración continua usa `actions/setup-node` v7.2.0 para configurar Node.js 24, según la actualización del PR de Dependabot #61.
+
 ## [0.23.0] - 2026-12-20
 
 Versión de `develop`, sin tag ni Release, con la entrega 2 de la spec 025 «Mi siguiente paso» del Back (US-335 a US-342). No llega a `main` ni a Production hasta T941 de la spec 027 y T750 de la spec 025 del Back.

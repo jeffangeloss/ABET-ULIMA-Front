@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-20
-- **Rama de trabajo**: `fix/025-p2-supera-plantilla`, desde `origin/develop` b6a0082 (merge del PR #187, el humo de la entrega 2 de la spec 025)
+- **Rama de trabajo**: `chore/setup-node-7-2-0` (PR #188), desde `origin/develop` b6a0082 (PR #187) y actualizada con 732658e (PR #189).
 - **Versión publicada**: 0.21.1, con el Release `v0.21.1` en `main` (0f966fb, PR #180 fusionado a las 18:33) y en Production desde el 2026-12-18 18:33, con el Back 0.21.0 (79f1ee6), comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Ver también el R-18 del curso"`. Antes, la 0.21.0 (5507669, PR #174) desde el 2026-12-18 13:10, y antes la 0.20.0 (e8cdb95, PR #167) desde el 2026-12-17 09:28
-- **Último cambio**: P2 dice «No disponible» y repite el mensaje de P4 en el paso 4 de una carga que supera la plantilla, y el CHANGELOG 0.23.0 con la entrega 2 de la spec 025 (entrada del 2026-12-20 14:12). Antes: el humo T740 y los dos arreglos de la revisión de Codex, fusionados con el PR #187 a las 12:15 (entradas del 2026-12-19 11:56 y 11:48).
-- **En curso**: el cierre del hallazgo 3 de la revisión de T745 y de D-122 de la spec 025, con esta rama y la enmienda del Back en la rama del mismo nombre. La entrega 2 está en `develop` desde el 2026-12-19 (PR #186 y #187, y #202 del Back), con la versión 0.23.0 sin tag. La spec 027 «Trabajos de los alumnos» (P14, rutas 32 y 33) está en `develop` desde el 2026-12-18 a las 20:38. `develop` lleva la spec 027 sin la aprobación de Production, así que ninguna versión sale de `develop` a `main` hasta que Claudia León responda D-129 (T940 y T941 de la spec 027). De la spec 026, publicada, J-209 y J-210 siguen provisionales y esperan a Jefferson (T850 del Back)
-- **Siguiente paso**: el PR de esta rama a `develop` y después el PR del Back con la enmienda del 2026-12-20 y su `audit.md`. La publicación de la entrega 2 (T750) espera a T941 de la spec 027. D-120 de la spec 024 sigue esperando a Claudia León
+- **Último cambio**: esta rama fija `actions/setup-node` en v7.2.0 en la integración continua. En `develop`, el PR #189 deja la versión 0.23.0 de la entrega 2 de la spec 025 y hace que P2 diga «No disponible» y repita el mensaje de P4 en el paso 4 de una carga que supera la plantilla (entrada del 2026-12-20 14:12). El PR #187 incorpora el humo T740 y los dos ajustes de la revisión de Codex (entradas del 2026-12-19 11:56 y 11:48).
+- **En curso**: el cierre del hallazgo 3 de la revisión de T745 y de D-122 de la spec 025, con el ajuste de P2 del PR #189 ya en `develop` y la enmienda en el PR #204 del Back. La entrega 2 está en `develop` desde el 2026-12-19 (PR #186 y #187, y #202 del Back), con la versión 0.23.0 sin tag. La spec 027 «Trabajos de los alumnos» (P14, rutas 32 y 33) está en `develop` desde el 2026-12-18 a las 20:38. `develop` lleva la spec 027 sin la aprobación de Production, así que ninguna versión sale de `develop` a `main` hasta que Claudia León responda D-129 (T940 y T941 de la spec 027). De la spec 026, publicada, J-209 y J-210 siguen provisionales y esperan a Jefferson (T850 del Back).
+- **Siguiente paso**: comprobar `pruebas` en el PR #188 y dejarlo listo para revisión. Para la spec 025 sigue la revisión del PR #204 del Back con la enmienda del 2026-12-20 y su `audit.md`. La publicación de la entrega 2 (T750) espera a T941 de la spec 027. D-120 de la spec 024 sigue esperando a Claudia León.
 - **Bloqueos**: `develop` lleva la spec 027 sin la aprobación de Production, así que ninguna versión sale de `develop` a `main` hasta que Claudia León responda D-129 (T940 y T941 de la spec 027); US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Teams
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (0.21.0 en `main` y en Production desde el 2026-12-18 13:10, 79f1ee6, PR #190; la enmienda del acceso al R-18 de la spec 025 con el PR #194, solo documentos).
 
@@ -37,6 +37,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-20 14:30 (Lima) · chore/setup-node-7-2-0 · Actualización del PR #188 con develop tras el PR #189
+
+- **Quién**: Jefferson encarga la resolución a Codex.
+- **Qué cambió**: `git merge origin/develop` incorpora 732658e. En `CHANGELOG.md`, «Sin publicar» queda antes de la versión 0.23.0. En `MEMORIA.md`, «Punto actual» recoge el estado de la spec 025 y el «Registro» conserva las dos entradas por hora.
+- **Por qué**: los PR #188 y #189 cambian el encabezado del changelog y el inicio del registro.
+- **Lo que debe hacer, cómo se probó**: `npm run build && npm test` compila el Front y da 2366 pruebas aprobadas en 159 archivos, con una marcada como `todo`.
+- **Lo que no debe hacer, cómo se probó**: `git diff --cached --check origin/develop` termina sin errores y el diff solo incluye los dos registros y el ajuste de CI del #188. `bash scripts/probar_preflight.sh` da 79 bien y 0 mal, con los casos que rechazan cambios sin memoria.
+- **Correcciones**: «Punto actual» registra el PR #189 ya fusionado y el PR #204 del Back abierto para la enmienda.
+- **Cómo se reporta**: PR #188 y check `pruebas`.
+- **Pendiente y siguiente paso**: comprobar el check del commit de integración en GitHub antes de la revisión del PR.
+
 ### 2026-12-20 14:12 (Lima) · fix/025-p2-supera-plantilla · P2 dice «No disponible» en el paso 4 de una carga que supera la plantilla, y CHANGELOG 0.23.0 (T746 de la spec 025)
 - Quién: Jefferson delega la decisión el 2026-12-20 («decide tú, usa el texto que recomiendas y sigue con el trabajo»). Claude (Opus) cierra D-122 con su texto, escribe el brief `notas_spec025/entrega2/brief_p2_supera.md`, la fila del MASTER.md, el CHANGELOG y dos aserciones más; el Implementer (Sonnet) escribe la prueba nueva, la ve fallar en 4 de 6 casos y escribe el cambio, que Claude revisa en su diff; Codex (`gpt-6.2-sol`, solo lectura) revisa el diff sin defectos de lógica y con dos hallazgos P3 de cobertura, que se cierran en esta rama.
 - Qué cambió: `src/servicios/siguiente_paso.ts` suma `NO_DISPONIBLE` y el parámetro `sinDescarga` de `lecturaDelPaso`; `src/componentes/CaminoDePasos.tsx` dibuja «No disponible» en `tinta`, sin etiqueta y fuera de la lectura, cuando recibe `sinDescarga`; `src/pantallas/MisSecciones.tsx` lo pasa para una sección en el paso 4 cuya carga supera la plantilla y muestra el mensaje de P4, `R17_SUPERA_PLANTILLA_PROFESOR` al profesor y `R17_SUPERA_PLANTILLA` a la coordinación que dicta. Prueba nueva en `tests/spec025/p2_supera_plantilla.test.tsx`, fila nueva en `design-system/abet-ulima/MASTER.md`, CHANGELOG 0.23.0 con la entrega 2 y `VERSION` de 0.22.0 a 0.23.0.
@@ -45,6 +56,18 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Lo que no debe hacer, cómo se probó: una sección declarada que cabe en la plantilla sigue con «Puede descargarlo» y una sin descargar con su marca «Ahora», y ninguna dice «No disponible». Dos mutantes hacen fallar 2 de las 6 pruebas cada uno: el texto con fondo de color y sin `aria-hidden`, y la tarjeta del profesor sin el mensaje de P4. Antes del cambio fallaban 4 de 6.
 - Correcciones: el escenario del Back decía la 999002/901 también para la coordinación que dicta, que en los datos inventados dicta la 999001/902, y pasa a una columna `seccion`. P4 sigue con «Puede descargarlo» en ese caso, porque no lee la ruta 4 y recibe el 422 solo al descargar (`src/pantallas/ResultadoCarga.tsx:253` y `src/componentes/EnlaceR17.tsx:83`), y queda como límite escrito en FR-351.
 - Cómo se reporta y pendiente: el PR de esta rama a `develop` y después el PR del Back con la enmienda del 2026-12-20 y su `audit.md`. El informe de Codex queda en `notas_spec025/revisiones/p2_supera_revision_codex-1.md`, fuera de git. La publicación (T750) sigue esperando a T941 de la spec 027.
+
+### 2026-12-20 13:59 (Lima) · chore/setup-node-7-2-0 · Actualización de actions/setup-node a v7.2.0
+- **Quién**: Jefferson encarga el cambio a Codex.
+- **Qué cambió**: `.github/workflows/ci.yml` fija `actions/setup-node` en el commit de v7.2.0, con el cambio registrado en `MEMORIA.md` y `CHANGELOG.md`.
+- **Por qué**: reemplazar el PR de Dependabot #61 a pedido de Jefferson. `gh api repos/actions/setup-node/releases/tags/v7.2.0` devuelve `published_at` del 2026-12-02 a las 02:48:31 UTC. La actualización cumple 18 días completos al verificar.
+
+  La consulta paginada `gh api --method GET /advisories -f ecosystem=actions -f affects=actions/setup-node@7.2.0` termina con salida 0 y devuelve cero avisos para cada tipo (`reviewed`, `unreviewed` y `malware`). La consulta paginada `gh api repos/actions/setup-node/security-advisories` también termina con salida 0 y devuelve cero avisos del repositorio oficial.
+- **Lo que debe hacer, cómo se probó**: con Node.js 24.19.0, `npm ci --ignore-scripts` instala las dependencias, `npm run build` compila el Front y `npm test` pasa 2360 pruebas en 158 archivos, con una prueba marcada como `todo`. El diff de `.github/workflows/ci.yml` coincide con `gh pr diff 61 --repo jeffangeloss/ABET-ULIMA-Front`.
+- **Lo que no debe hacer, cómo se probó**: `bash scripts/probar_preflight.sh` da 79 bien y 0 mal e incluye el rechazo de cambios sin `MEMORIA.md` y de archivos con datos sintéticos fuera de las reglas.
+- **Correcciones**: ninguna.
+- **Cómo se reporta**: PR a `develop`, check `pruebas` y sección «Sin publicar» de `CHANGELOG.md`.
+- **Pendiente y siguiente paso**: verificar `pruebas` en GitHub para el commit del PR.
 
 ### 2026-12-19 11:56 (Lima) · fix/025-revision-codex · El humo T740 de la entrega 2 de la spec 025 (SC-177)
 - Quién: el Implementer (Sonnet) escribió el humo con el brief `notas_spec025/entrega2/brief_humo.md` y lo corrió dos veces completo, cada una sobre una base nueva; Claude (Opus) revisó su informe, comprobó contra la spec las diferencias que anotó y copió el archivo a esta rama.
