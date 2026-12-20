@@ -12,12 +12,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-19
-- **Rama de trabajo**: `fix/025-revision-codex`, desde `origin/develop` 11a40c3 (merge del PR #186, el código de la entrega 2 de la spec 025)
+- **Fecha**: 2026-12-20
+- **Rama de trabajo**: `chore/setup-node-7-2-0`, desde `origin/develop` b6a0082 (merge del PR #187).
 - **Versión publicada**: 0.21.1, con el Release `v0.21.1` en `main` (0f966fb, PR #180 fusionado a las 18:33) y en Production desde el 2026-12-18 18:33, con el Back 0.21.0 (79f1ee6), comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Ver también el R-18 del curso"`. Antes, la 0.21.0 (5507669, PR #174) desde el 2026-12-18 13:10, y antes la 0.20.0 (e8cdb95, PR #167) desde el 2026-12-17 09:28
-- **Último cambio**: el humo T740 de la entrega 2 de la spec 025 en `e2e/humo_025.spec.ts` (entrada del 2026-12-19 11:56) y dos arreglos de la revisión de Codex, P13 que abre P12 con el periodo vigente y la declaración nueva del R-18 que deja `descargado` en falso (entrada del 2026-12-19 11:48). Antes: el código de la entrega 2 en P13, P2, P4 y P12, fusionado en `develop` con el PR #186 a las 11:40 (entrada del 2026-12-19 11:00).
+- **Último cambio**: esta rama fija `actions/setup-node` en v7.2.0 en la integración continua. `develop` incorpora el humo T740 y los dos ajustes de la entrega 2 de la spec 025 mediante el PR #187 (entradas del 2026-12-19 11:56 y 11:48).
 - **En curso**: la entrega 2 de la spec 025 «Mi siguiente paso», con este contrato en `docs/025-entrega2` y el código de P13 en `feat/025-entrega2`, y en el Back su enmienda, V1_24 y las rutas 4, 7, 17, 22 y 29 en las ramas del mismo nombre. la spec 027 «Trabajos de los alumnos» (P14, rutas 32 y 33) está en `develop` desde el 2026-12-18 a las 20:38 (PR #176 y #177, y #192 y #193 del Back), con la versión 0.22.0 sin tag. `develop` lleva la spec 027 sin la aprobación de Production, así que ninguna versión sale de `develop` a `main` hasta que Claudia León responda D-129 (T940 y T941 de la spec 027). De la spec 026, publicada, J-209 y J-210 siguen provisionales y esperan a Jefferson (T850 del Back)
-- **Siguiente paso**: el PR de esta rama a `develop` y después el PR del Back de la entrega 2 (V1_24 ya está en la rama develop de Neon desde las 11:36). La publicación de la entrega 2 (T750) espera a T941 de la spec 027. D-120 de la spec 024 sigue esperando a Claudia León
+- **Siguiente paso**: comprobar `pruebas` en el PR de `chore/setup-node-7-2-0` a `develop`. Para la entrega 2 de la spec 025, sigue el PR del Back (V1_24 ya está en la rama develop de Neon). La publicación de la entrega 2 (T750) espera a T941 de la spec 027. D-120 de la spec 024 sigue esperando a Claudia León.
 - **Bloqueos**: `develop` lleva la spec 027 sin la aprobación de Production, así que ninguna versión sale de `develop` a `main` hasta que Claudia León responda D-129 (T940 y T941 de la spec 027); US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Teams
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (0.21.0 en `main` y en Production desde el 2026-12-18 13:10, 79f1ee6, PR #190; la enmienda del acceso al R-18 de la spec 025 con el PR #194, solo documentos).
 
@@ -36,6 +36,18 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-20 13:59 (Lima) · chore/setup-node-7-2-0 · Actualización de actions/setup-node a v7.2.0
+- **Quién**: Jefferson encarga el cambio a Codex.
+- **Qué cambió**: `.github/workflows/ci.yml` fija `actions/setup-node` en el commit de v7.2.0, con el cambio registrado en `MEMORIA.md` y `CHANGELOG.md`.
+- **Por qué**: reemplazar el PR de Dependabot #61 a pedido de Jefferson. `gh api repos/actions/setup-node/releases/tags/v7.2.0` devuelve `published_at` del 2026-12-02 a las 02:48:31 UTC. La actualización cumple 18 días completos al verificar.
+
+  La consulta paginada `gh api --method GET /advisories -f ecosystem=actions -f affects=actions/setup-node@7.2.0` termina con salida 0 y devuelve cero avisos para cada tipo (`reviewed`, `unreviewed` y `malware`). La consulta paginada `gh api repos/actions/setup-node/security-advisories` también termina con salida 0 y devuelve cero avisos del repositorio oficial.
+- **Lo que debe hacer, cómo se probó**: con Node.js 24.19.0, `npm ci --ignore-scripts` instala las dependencias, `npm run build` compila el Front y `npm test` pasa 2360 pruebas en 158 archivos, con una prueba marcada como `todo`. El diff de `.github/workflows/ci.yml` coincide con `gh pr diff 61 --repo jeffangeloss/ABET-ULIMA-Front`.
+- **Lo que no debe hacer, cómo se probó**: `bash scripts/probar_preflight.sh` da 79 bien y 0 mal e incluye el rechazo de cambios sin `MEMORIA.md` y de archivos con datos sintéticos fuera de las reglas.
+- **Correcciones**: ninguna.
+- **Cómo se reporta**: PR a `develop`, check `pruebas` y sección «Sin publicar» de `CHANGELOG.md`.
+- **Pendiente y siguiente paso**: verificar `pruebas` en GitHub para el commit del PR.
 
 ### 2026-12-19 11:56 (Lima) · fix/025-revision-codex · El humo T740 de la entrega 2 de la spec 025 (SC-177)
 - Quién: el Implementer (Sonnet) escribió el humo con el brief `notas_spec025/entrega2/brief_humo.md` y lo corrió dos veces completo, cada una sobre una base nueva; Claude (Opus) revisó su informe, comprobó contra la spec las diferencias que anotó y copió el archivo a esta rama.
