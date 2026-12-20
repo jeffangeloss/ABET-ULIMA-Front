@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-20
-- **Rama de trabajo**: `chore/setup-node-7-2-0` (PR #188), desde `origin/develop` b6a0082 (PR #187) y actualizada con 732658e (PR #189).
+- **Rama de trabajo**: `docs/readme-y-regla-6`, desde `origin/develop` 7262e88 (PR #188).
 - **Versión publicada**: 0.21.1, con el Release `v0.21.1` en `main` (0f966fb, PR #180 fusionado a las 18:33) y en Production desde el 2026-12-18 18:33, con el Back 0.21.0 (79f1ee6), comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Ver también el R-18 del curso"`. Antes, la 0.21.0 (5507669, PR #174) desde el 2026-12-18 13:10, y antes la 0.20.0 (e8cdb95, PR #167) desde el 2026-12-17 09:28
-- **Último cambio**: esta rama fija `actions/setup-node` en v7.2.0 en la integración continua. En `develop`, el PR #189 deja la versión 0.23.0 de la entrega 2 de la spec 025 y hace que P2 diga «No disponible» y repita el mensaje de P4 en el paso 4 de una carga que supera la plantilla (entrada del 2026-12-20 14:12). El PR #187 incorpora el humo T740 y los dos ajustes de la revisión de Codex (entradas del 2026-12-19 11:56 y 11:48).
+- **Último cambio**: esta rama actualiza el README y alinea la regla 6 con D-10. El PR #188 fija `actions/setup-node` en v7.2.0 en la integración continua. En `develop`, el PR #189 deja la versión 0.23.0 de la entrega 2 de la spec 025 y hace que P2 diga «No disponible» y repita el mensaje de P4 en el paso 4 de una carga que supera la plantilla (entrada del 2026-12-20 14:12). El PR #187 incorpora el humo T740 y los dos ajustes de la revisión de Codex (entradas del 2026-12-19 11:56 y 11:48).
 - **En curso**: el cierre del hallazgo 3 de la revisión de T745 y de D-122 de la spec 025, con el ajuste de P2 del PR #189 ya en `develop` y la enmienda en el PR #204 del Back. La entrega 2 está en `develop` desde el 2026-12-19 (PR #186 y #187, y #202 del Back), con la versión 0.23.0 sin tag. La spec 027 «Trabajos de los alumnos» (P14, rutas 32 y 33) está en `develop` desde el 2026-12-18 a las 20:38. `develop` lleva la spec 027 sin la aprobación de Production, así que ninguna versión sale de `develop` a `main` hasta que Claudia León responda D-129 (T940 y T941 de la spec 027). De la spec 026, publicada, J-209 y J-210 siguen provisionales y esperan a Jefferson (T850 del Back).
-- **Siguiente paso**: comprobar `pruebas` en el PR #188 y dejarlo listo para revisión. Para la spec 025 sigue la revisión del PR #204 del Back con la enmienda del 2026-12-20 y su `audit.md`. La publicación de la entrega 2 (T750) espera a T941 de la spec 027. D-120 de la spec 024 sigue esperando a Claudia León.
+- **Siguiente paso**: revisar el PR documental hacia `develop` después de que pase `pruebas`. Para la spec 025 sigue la revisión del PR #204 del Back con la enmienda del 2026-12-20 y su `audit.md`. La publicación de la entrega 2 (T750) espera a T941 de la spec 027. D-120 de la spec 024 sigue esperando a Claudia León.
 - **Bloqueos**: `develop` lleva la spec 027 sin la aprobación de Production, así que ninguna versión sale de `develop` a `main` hasta que Claudia León responda D-129 (T940 y T941 de la spec 027); US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Teams
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (0.21.0 en `main` y en Production desde el 2026-12-18 13:10, 79f1ee6, PR #190; la enmienda del acceso al R-18 de la spec 025 con el PR #194, solo documentos).
 
@@ -36,6 +36,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-20 14:36 (Lima) · docs/readme-y-regla-6 · README vigente y regla 6 alineada con D-10
+
+- Quién: Codex.
+- Qué cambió: `README.md` describe el Front, sus versiones y los pasos de ejecución y pruebas. La regla 6 de `AGENTS.md` recoge la autorización en Neon y Vercel y el uso de datos sintéticos en el repositorio, las pruebas y las capturas.
+- Por qué: tareas 2 y 7 de la sección 3 del backlog del gerente. La regla se alinea con la del Back en `origin/develop` y con la enmienda de D-10 del 2026-11-19 en ADR-002.
+- Lo que debe hacer, cómo se probó: `npm run build && npm test` compiló y dejó 2366 pruebas aprobadas y 1 pendiente. `bash scripts/preflight.sh --staged` pasó con el aviso de que las huellas de correos prohibidos no están disponibles en local.
+- Lo que no debe hacer, cómo se probó: `bash scripts/probar_preflight.sh` obtuvo 79 casos correctos y 0 fallas, incluidos los rechazos de capturas, códigos fuera de rango y cambios sin memoria. El diff de `AGENTS.md` cambia solo su línea 10.
+- Correcciones: se retiró el estado de arranque del README. Las versiones se cotejaron con `VERSION`, `CHANGELOG.md` y `MEMORIA.md` de `origin/main` y `origin/develop`. Los comandos se cotejaron con `package.json`, `scripts/` y la configuración de integración continua.
+- Cómo se reporta: PR hacia `develop` y entrada en «Sin publicar» de `CHANGELOG.md`.
+- Pendiente y siguiente paso: revisión del PR una vez que pasen los checks de GitHub.
 
 ### 2026-12-20 14:30 (Lima) · chore/setup-node-7-2-0 · Actualización del PR #188 con develop tras el PR #189
 
