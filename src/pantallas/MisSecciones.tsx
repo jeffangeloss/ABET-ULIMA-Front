@@ -8,6 +8,7 @@ import { useDatosRecordados } from "../componentes/useDatosRecordados";
 import { etiquetaSeccion } from "../servicios/formato";
 import { rotuloDeSecciones, sinSecciones } from "../servicios/rotulos";
 import { obtenerIndicadores, obtenerMejora } from "../servicios/api";
+import { R17_SUPERA_PLANTILLA, R17_SUPERA_PLANTILLA_PROFESOR } from "../servicios/ayudas";
 import { rechazadasDe } from "../servicios/secciones_del_profesor";
 import {
   marcasDelCamino,
@@ -143,6 +144,9 @@ export function MisSecciones({ usuario, periodo, conSelector = false, alSubir, a
             const idFalta = `${prefijo}-falta-${s.seccion_id}`;
             const rechazada = s.tiene_plan && s.estado === "SIN_CARGA" ? datos.rechazadas.get(s.seccion_id) : undefined;
             const camino = caminos.get(s.seccion_id) ?? null;
+            // Spec 025, FR-351. Una carga que supera la plantilla, declarada y en el paso 4, no tiene R-17 que descargar.
+            const doc = documentos.get(s.seccion_id);
+            const sinDescarga = camino !== null && doc?.paso === 4 && doc.superaPlantilla;
             // Spec 016, US-135. La ruta 4 dice dónde puede subir la cuenta, y sin el campo (un Back anterior) decide el rol.
             const puedeSubir = s.puede_subir ?? esProfesor;
             // El botón principal es el del paso actual. Con la carga publicada lo es «Ver resultado» y «Subir export» queda al lado.
@@ -186,12 +190,13 @@ export function MisSecciones({ usuario, periodo, conSelector = false, alSubir, a
                   <p id={idSinPlan} className="mt-1 text-sm text-tinta-suave">{SIN_PLAN}</p>
                 )}
                 <p className="text-sm text-tinta-suave">{estadoDeCarga(s)}</p>
-                {camino && <CaminoDePasos tipo="R17" marcas={camino} />}
+                {camino && <CaminoDePasos tipo="R17" marcas={camino} sinDescarga={sinDescarga} />}
                 {esProfesor && (
                   <p id={idFalta} className="mt-4 text-sm font-medium text-tinta">
-                    {loQueFalta(s, rechazada !== undefined)}
+                    {sinDescarga ? R17_SUPERA_PLANTILLA_PROFESOR : loQueFalta(s, rechazada !== undefined)}
                   </p>
                 )}
+                {!esProfesor && sinDescarga && <p className="mt-4 text-sm font-medium text-tinta">{R17_SUPERA_PLANTILLA}</p>}
                 {/* J-32 de la spec 005. «Ver resultado» abre P4, el único lugar que ofrece el R-17. */}
                 <div className="mt-3 flex flex-wrap gap-2">
                   {verPrimero ? [ver, subir] : [subir, ver]}

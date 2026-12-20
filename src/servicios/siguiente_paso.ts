@@ -33,6 +33,8 @@ export const NADA_POR_AHORA = "Por ahora no le toca nada.";
 export const VER_TODAS = "Ver todas mis secciones";
 /** R25-042. */
 export const PUEDE_DESCARGARLO = "Puede descargarlo";
+/** R25-060. El paso 4 de una carga que supera la plantilla: no hay R-17 que descargar. */
+export const NO_DISPONIBLE = "No disponible";
 /** R25-039. */
 export const PASOS_R17 = ["Subir el export", "Escribir el análisis", "Declarar el R-17", "Descargar el R-17"] as const;
 /** R25-040. */
@@ -320,9 +322,12 @@ export function lineaDelPaso(tipo: "R17" | "R18", documento: string, paso: Numer
   return `${doc} · Paso ${paso} de 4, ${minuscula(nombre)}`;
 }
 
-/** R25-043. Lo que oye el lector en cada paso del Camino. El paso 4 declarado dice «Puede descargarlo» en lugar de la marca. */
-export function lecturaDelPaso(i: number, marca: Marca | null, nombre: string): string {
-  return `Paso ${i} de 4, ${(marca ?? PUEDE_DESCARGARLO).toLowerCase()}. ${nombre}`;
+/**
+ * R25-043. Lo que oye el lector en cada paso del Camino. El paso 4 declarado dice «Puede descargarlo» en lugar de la marca.
+ * Spec 025, FR-351 y R25-060: con `sinDescarga` (la carga supera la plantilla) dice «No disponible», porque ese R-17 no se genera.
+ */
+export function lecturaDelPaso(i: number, marca: Marca | null, nombre: string, sinDescarga = false): string {
+  return `Paso ${i} de 4, ${(marca ?? (sinDescarga ? NO_DISPONIBLE : PUEDE_DESCARGARLO)).toLowerCase()}. ${nombre}`;
 }
 
 /**
