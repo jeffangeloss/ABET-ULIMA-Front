@@ -2,6 +2,25 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.23.0] - 2026-12-20
+
+Versión de `develop`, sin tag ni Release, con la entrega 2 de la spec 025 «Mi siguiente paso» del Back (US-335 a US-342). No llega a `main` ni a Production hasta T941 de la spec 027 y T750 de la spec 025 del Back.
+
+### Agregado
+
+- El paso 4 del Camino descarga el R-17 o el R-18 en ese mismo clic desde P13 y queda «Hecho» cuando la cuenta ya descargó la declaración vigente, con `declarada` y `descargado` de las rutas 4, 17 y 29 (FR-304, FR-305 y FR-351).
+- P13 trae «La carrera» y la tarjeta de la carrera con la ruta 17, la insignia «Ver y descargar» y el estado de fin sin controles de descarga (FR-352 y AD-486), y es la llegada de toda cuenta COORDINADOR (FR-353 y AD-491).
+
+### Cambiado
+
+- P2, P4 (`?paso=4`) y P12 leen `declarada` y `descargado`, y declarar otra vez el R-18 deja el paso 4 pendiente (FR-304 y FR-305).
+- P13 abre P12 con el periodo vigente aunque la cabecera muestre otro (FR-277).
+- En P2, una sección cuya carga supera la plantilla, declarada y sin cambios, dice «No disponible» en el paso 4, sin etiqueta de color, y repite el mensaje de P4 en vez de ofrecer «Puede descargarlo» (FR-351 y R25-060).
+
+### Sin cambios
+
+- Con un Back anterior a la 0.23.0, sin `declarada` ni `descargado`, rige la regla de la entrega 1 (AD-492). Con el Back 0.23.0 cada descarga entregada suma una fila en `abet.descarga`.
+
 ## [0.22.0] - 2026-12-18
 
 Versión de `develop`, sin tag ni Release. No llega a `main` ni a Production hasta que Claudia León responda D-129 de la spec 027 del Back.
