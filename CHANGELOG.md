@@ -7,6 +7,8 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 ### Cambiado
 
 - El flujo de integración continua usa `actions/setup-node` v7.2.0 para configurar Node.js 24, según la actualización del PR de Dependabot #61.
+- El README describe el Front, las versiones en Production y en `develop`, y los pasos para ejecutar la aplicación y sus pruebas.
+- La regla 6 de `AGENTS.md` recoge D-10 del 2026-11-19. Los datos reales se autorizan solo en Neon y Vercel, y el repositorio, las pruebas y las capturas usan datos sintéticos.
 
 ## [0.23.0] - 2026-12-20
 
