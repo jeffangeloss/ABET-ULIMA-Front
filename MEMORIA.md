@@ -12,12 +12,12 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-20
-- **Rama de trabajo**: `docs/readme-y-regla-6`, desde `origin/develop` 7262e88 (PR #188).
+- **Fecha**: 2026-12-21
+- **Rama de trabajo**: `docs/guia-p14`, desde `origin/develop` 290f913 (PR #190).
 - **Versión publicada**: 0.21.1, con el Release `v0.21.1` en `main` (0f966fb, PR #180 fusionado a las 18:33) y en Production desde el 2026-12-18 18:33, con el Back 0.21.0 (79f1ee6), comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Ver también el R-18 del curso"`. Antes, la 0.21.0 (5507669, PR #174) desde el 2026-12-18 13:10, y antes la 0.20.0 (e8cdb95, PR #167) desde el 2026-12-17 09:28
-- **Último cambio**: esta rama actualiza el README y alinea la regla 6 con D-10. El PR #188 fija `actions/setup-node` en v7.2.0 en la integración continua. En `develop`, el PR #189 deja la versión 0.23.0 de la entrega 2 de la spec 025 y hace que P2 diga «No disponible» y repita el mensaje de P4 en el paso 4 de una carga que supera la plantilla (entrada del 2026-12-20 14:12). El PR #187 incorpora el humo T740 y los dos ajustes de la revisión de Codex (entradas del 2026-12-19 11:56 y 11:48).
+- **Último cambio**: esta rama prepara la guía de Ambiental 0.4.4 con los trabajos de los alumnos en P14 y su seguimiento en P7. El PR #190 actualiza el README y alinea la regla 6 con D-10. El PR #188 fija `actions/setup-node` en v7.2.0 en la integración continua. El PR #189 deja la versión 0.23.0 de la entrega 2 de la spec 025 y hace que P2 diga «No disponible» y repita el mensaje de P4 en el paso 4 de una carga que supera la plantilla (entrada del 2026-12-20 14:12). El PR #187 incorpora el humo T740 y los dos ajustes de la revisión de Codex (entradas del 2026-12-19 11:56 y 11:48).
 - **En curso**: el cierre del hallazgo 3 de la revisión de T745 y de D-122 de la spec 025, con el ajuste de P2 del PR #189 ya en `develop` y la enmienda en el PR #204 del Back. La entrega 2 está en `develop` desde el 2026-12-19 (PR #186 y #187, y #202 del Back), con la versión 0.23.0 sin tag. La spec 027 «Trabajos de los alumnos» (P14, rutas 32 y 33) está en `develop` desde el 2026-12-18 a las 20:38. `develop` lleva la spec 027 sin la aprobación de Production, así que ninguna versión sale de `develop` a `main` hasta que Claudia León responda D-129 (T940 y T941 de la spec 027). De la spec 026, publicada, J-209 y J-210 siguen provisionales y esperan a Jefferson (T850 del Back).
-- **Siguiente paso**: revisar el PR documental hacia `develop` después de que pase `pruebas`. Para la spec 025 sigue la revisión del PR #204 del Back con la enmienda del 2026-12-20 y su `audit.md`. La publicación de la entrega 2 (T750) espera a T941 de la spec 027. D-120 de la spec 024 sigue esperando a Claudia León.
+- **Siguiente paso**: revisar el PR de la guía 0.4.4 hacia `develop` después de que pase `pruebas`, y cotejar cualquier cambio que resulte de T940 antes de publicar la guía con P14. Para la spec 025 sigue la revisión del PR #204 del Back con la enmienda del 2026-12-20 y su `audit.md`. La publicación de la entrega 2 (T750) espera a T941 de la spec 027. D-120 de la spec 024 sigue esperando a Claudia León.
 - **Bloqueos**: `develop` lleva la spec 027 sin la aprobación de Production, así que ninguna versión sale de `develop` a `main` hasta que Claudia León responda D-129 (T940 y T941 de la spec 027); US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Teams
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (0.21.0 en `main` y en Production desde el 2026-12-18 13:10, 79f1ee6, PR #190; la enmienda del acceso al R-18 de la spec 025 con el PR #194, solo documentos).
 
@@ -36,6 +36,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-21 00:18 (Lima) · docs/guia-p14 · Guía de Ambiental 0.4.4 para P14
+
+- Quién: Codex.
+- Qué cambió: `docs/capacitacion/guia_ambiental.md` explica cómo asignar archivos, descargar el paquete con sus rúbricas, recuperar una asignación y guardar las cuentas para la coordinación. `tests/spec013/guia_del_profesor_ambiental.test.ts` verifica los rótulos, los cuatro estados de P7 y el cotejo de todas las comillas latinas con `src/`. `tests/spec017/guias_docentes.test.ts` verifica el mismo mensaje de la API con el formato de cada guía.
+- Por qué: T942 de la spec 027, US-362 a US-365 y US-367 a US-380. El texto sigue el código de P14, P7 y el generador de rúbricas vigente, con ejemplos sintéticos.
+- Lo que debe hacer, cómo se probó: `npm run build && npm test` compila y pasa 2369 pruebas en 159 archivos, con una marcada como `todo`.
+- Lo que no debe hacer, cómo se probó: las tres pruebas de T942 fallan antes de editar la guía. Con el cambio, la prueba rechaza un rótulo inexistente y verifica que la sección de P14 no cite el campo pendiente de D-129. `bash scripts/probar_preflight.sh` da 79 bien y 0 mal, incluidos los rechazos de datos fuera del rango sintético y de cambios sin memoria.
+- Correcciones: siete mensajes definidos por el servidor pasan a código en línea y conservan su cotejo con el contrato. Se ajusta la aserción compartida de US-150 para seguir comprobando el mensaje de clasificación en las dos guías.
+- Cómo se reporta: PR hacia `develop`, con su check `pruebas` y una entrada en «Sin publicar» de `CHANGELOG.md`.
+- Pendiente y siguiente paso: revisión del PR. La disponibilidad de P14 en Production sigue sujeta a T940 y T941.
 
 ### 2026-12-20 14:36 (Lima) · docs/readme-y-regla-6 · README vigente y regla 6 alineada con D-10
 

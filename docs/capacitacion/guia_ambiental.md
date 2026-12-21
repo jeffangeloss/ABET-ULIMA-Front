@@ -6,7 +6,7 @@
 
 Esta guía explica al profesor de un curso de Ambiental cómo armar en Blackboard la columna de cada indicador de desempeño (performance indicator, PI) de su curso, cómo descargar el export del Centro de calificaciones, cómo subirlo al sistema de medición ABET (Accreditation Board for Engineering and Technology) y cómo declarar el análisis, que debe hacerse antes de descargar el formato R-17, que registra la medición de la sección. A diferencia de Química, donde la Oficina de Calidad prepara el archivo, en Ambiental el profesor arma su propia columna, así que el nombre y la escala de la columna deciden si la carga sale bien a la primera.
 
-Los textos entre comillas latinas son los que se ven en la pantalla, con las mismas palabras. Una prueba del sistema compara cada uno con el código, así que un botón que cambia de nombre obliga a corregir esta guía.
+Los textos entre comillas latinas reproducen los rótulos y mensajes definidos en el código del Front, incluidos los títulos de las hojas que genera el sistema. Una prueba coteja cada cita con ese código. Los ejemplos de mensajes que envía el servidor aparecen en `texto de código`.
 
 Todos los ejemplos usan datos inventados. El correo docente.ambiental@example.invalid, el código 99000001 y el nombre Profesor Inventado Uno no corresponden a ninguna persona.
 
@@ -26,9 +26,9 @@ Todos los ejemplos usan datos inventados. El correo docente.ambiental@example.in
 
 La sección 4 explica qué PI lleva cada curso y qué número se escribe en cada columna.
 
-Si el plan tiene un PI sin columna, el export completo se rechaza con un mensaje como «Falta la columna del PI 5.2 que el plan de medición pide para esta sección.». El mensaje solo nombra el primer PI que falta. Cuando el rechazo empieza con esas palabras, se revisa primero el nombre de la columna indicada y luego se comprueban de una vez todas las columnas del plan, las seis en el caso de 450002.
+Si el plan tiene un PI sin columna, el export completo se rechaza con un mensaje como `Falta la columna del PI 5.2 que el plan de medición pide para esta sección.`. El mensaje solo nombra el primer PI que falta. Cuando el rechazo empieza con esas palabras, se revisa primero el nombre de la columna indicada y luego se comprueban de una vez todas las columnas del plan, las seis en el caso de 450002.
 
-Duplicar una actividad sin cambiarle el nombre deja dos columnas del mismo PI. Si están todas las columnas del plan, la carga se rechaza con un mensaje como «El PI 4.1 aparece en dos columnas del archivo.». Después de corregir las columnas, se exporta otra vez y se sube el archivo nuevo.
+Duplicar una actividad sin cambiarle el nombre deja dos columnas del mismo PI. Si están todas las columnas del plan, la carga se rechaza con un mensaje como `El PI 4.1 aparece en dos columnas del archivo.`. Después de corregir las columnas, se exporta otra vez y se sube el archivo nuevo.
 
 ## 2. Pantallas
 
@@ -70,7 +70,7 @@ Si no tiene contraseña o la olvidó, la pantalla dice «Si recibió un enlace p
 3. Se pulsa «Elegir archivo» y se elige el export completo del Centro de calificaciones en `.csv`, con el nombre que le da Blackboard. En `.xlsx`, la sección que declara la hoja tiene prioridad sobre la del nombre del archivo. Como Excel limita el nombre de la hoja a 31 caracteres, el corte puede dejar un número de sección incompleto y provocar un rechazo.
 4. Se pulsa «Subir» y se espera a que el sistema termine.
 
-Si el sistema no identifica la sección por el nombre del CSV, muestra una pregunta como «El archivo no indica su sección. ¿Confirma que es de la sección 410 de 450002 en 2026-2?». Si el archivo corresponde a esa asignatura, sección y periodo, se pulsa «Sí, es de esta sección». Si corresponde a otros datos o hay dudas, se pulsa «No» y el archivo queda sin subir. Al confirmar, el sistema toma la asignatura, la sección y el periodo elegidos sin cotejarlos con el archivo. La carga publicada muestra en «Avisos» el mensaje «El archivo no indica su sección. Quien lo subió confirmó la sección elegida.».
+Si el sistema no identifica la sección por el nombre del CSV, muestra una pregunta como `El archivo no indica su sección. ¿Confirma que es de la sección 410 de 450002 en 2026-2?`. Si el archivo corresponde a esa asignatura, sección y periodo, se pulsa «Sí, es de esta sección». Si corresponde a otros datos o hay dudas, se pulsa «No» y el archivo queda sin subir. Al confirmar, el sistema toma la asignatura, la sección y el periodo elegidos sin cotejarlos con el archivo. La carga publicada muestra en «Avisos» el mensaje `El archivo no indica su sección. Quien lo subió confirmó la sección elegida.`.
 
 ### 3.3 Leer el resultado
 
@@ -89,9 +89,9 @@ El análisis se declara antes de descargar el R-17. El sistema arma el R-17 con 
 3. Cada campo admite hasta 800 caracteres con cuatro PI con notas o menos, 748 con cinco y 561 con seis. Un PI sin notas ocupa una línea del R-17 y puede bajar el tope un escalón. El contador de cada campo cuenta contra el tope de la carga. Cada salto de línea ocupa un renglón del R-17. El sistema rechaza los correos y los números de exactamente 8 cifras seguidas. Se pulsa «Guardar declaración».
 4. Se pulsa «Descargar R-17». El archivo se guarda en la carpeta de descargas del navegador, sin salir de la pantalla.
 
-Una declaración hecha antes de que existiera la clasificación queda sin categorías. En ese caso «Análisis por indicador» muestra «Su declaración no tiene clasificación. Clasifique y declare de nuevo.» y cada PI dice «Sin clasificar». Esa declaración se conserva y se corrige marcando las categorías y pulsando «Guardar declaración» otra vez. Si el sistema responde «Clasifique la causa y la acción de cada indicador con al menos una categoría.», falta una categoría en la causa o en la acción de algún indicador, y se marca antes de declarar de nuevo.
+Una declaración hecha antes de que existiera la clasificación queda sin categorías. En ese caso «Análisis por indicador» muestra «Su declaración no tiene clasificación. Clasifique y declare de nuevo.» y cada PI dice «Sin clasificar». Esa declaración se conserva y se corrige marcando las categorías y pulsando «Guardar declaración» otra vez. Si el sistema responde `Clasifique la causa y la acción de cada indicador con al menos una categoría.`, falta una categoría en la causa o en la acción de algún indicador, y se marca antes de declarar de nuevo.
 
-Si el análisis no cabe en los recuadros A y B, la pantalla dice «El análisis no cabe en el R-17.» y añade cuántos indicadores tiene la carga y cuántos caracteres admite cada campo, para acortar la causa o la acción de algún indicador. Si a un PI con notas le falta la meta o el nivel esperado, la pantalla muestra el mensaje «El conjunto de reglas no define la meta o el nivel esperado. La declaración espera a la Coordinación.».
+Si el análisis no cabe en los recuadros A y B, la pantalla dice `El análisis no cabe en el R-17.` y añade cuántos indicadores tiene la carga y cuántos caracteres admite cada campo, para acortar la causa o la acción de algún indicador. Si a un PI con notas le falta la meta o el nivel esperado, la pantalla muestra el mensaje `El conjunto de reglas no define la meta o el nivel esperado. La declaración espera a la Coordinación.`.
 
 Si la carga publicada reemplaza a otra, la nueva recupera como borrador los textos de la declaración anterior o, si no hay declaración, los de su borrador. Solo recupera los textos de los PI que también requieren análisis en la carga nueva. Se revisa ese borrador y se pulsa «Guardar declaración» para habilitar el R-17 de la carga nueva.
 
@@ -155,3 +155,41 @@ Los pasos en Ultra son los siguientes. Los rótulos de Blackboard van entre comi
 6. Ese CSV se sube al sistema en la sección del curso, como en la sección 3.2.
 
 Un estudiante sin intento sale vacío y no cuenta. Un intento creado y sin calificar sale como texto y el sistema rechaza esa fila, así que conviene calificar cada intento creado o no crearlo.
+
+## 5. Trabajos de los alumnos (P14)
+
+Cuando esta función esté disponible, se abre «Trabajos de los alumnos» desde la tarjeta de la sección en «Mis secciones». El botón aparece en las secciones a cargo del profesor con un export publicado. La pantalla incluye a los estudiantes que la carga publicada acepta con nivel en al menos un PI.
+
+1. Se revisa «Qué pide su curso» para identificar las piezas, sus extensiones y cuáles son obligatorias. La plantilla indica si cada pieza es individual, grupal o libre.
+2. En «Archivos» se pulsa «Elegir archivos» o se arrastran los trabajos descargados de Blackboard. Se pueden seleccionar archivos sueltos o el `.zip` de Blackboard. El navegador abre el `.zip` y muestra sus archivos por separado.
+3. En cada archivo se elige la «Pieza» y se marcan los códigos en «Evaluados de este archivo». Se marca un código para un trabajo individual y todos los códigos de los integrantes evaluados para uno grupal. Si un grupo tiene varias piezas, se marca el mismo conjunto de códigos en cada una.
+4. En «Cómo va» se revisa la cuenta, los códigos que siguen sin trabajo y las piezas obligatorias pendientes. El estado es «Completo» cuando cada evaluado tiene al menos un archivo y todas las piezas obligatorias cubren a todos los evaluados. Con el estado «Incompleto» la descarga sigue disponible. Los avisos de asignación indican qué revisar, por ejemplo, si se marcan varios códigos en un archivo individual.
+5. Se pulsa «Descargar los trabajos ordenados» para guardar el `.zip` en la computadora. Se pulsa «Guardar el avance» para que la coordinación vea las cuentas de la sección. Los archivos y las asignaciones se procesan en el navegador. El guardado envía las cuentas asociadas a la carga y a la plantilla, sin archivos ni códigos de estudiante.
+
+### 5.1 Qué contiene el paquete
+
+En la carpeta de la sección, el sistema nombra cada archivo asignado con la sección, el código del estudiante o el número de grupo y la pieza. Por ejemplo, `410/410_G1_Trabajo.pdf` corresponde a un grupo y `410/410_99000001_Trabajo.pdf` a un trabajo individual. En la raíz va `indice.csv`, con una fila por evaluado. La fila reúne las rutas de sus archivos y rúbricas de medición, su grupo cuando corresponde, su estado y sus niveles por PI del export publicado. Si el evaluado carece de archivos asignados, su estado es `SIN_TRABAJO`. Si le falta un nivel, esa celda queda vacía.
+
+El navegador genera dos clases de libros `.xlsx` al descargar el paquete.
+
+- La «Rúbrica de medición» de cada trabajo identifica la asignatura, el semestre y la sección. Para cada PI muestra su código, el del resultado de aprendizaje asociado (Student Outcome, SO), la descripción del PI, el estadío, el instrumento y su descripción. La tabla de evaluados incluye solo los códigos asignados al trabajo y, por cada PI, el nivel del export publicado y su descriptor en el estadío correspondiente. Si falta el nivel, su celda queda vacía. El descriptor queda vacío si falta el nivel, el estadío o el texto que corresponde.
+- La «Rúbrica general» aparece una vez por paquete. Para cada PI muestra los niveles 1 a 4 y sus descriptores en el estadío del PI. Si falta el estadío, muestra los niveles de la hoja Base. Si el PI carece de descriptores, la hoja dice «Sin rúbrica en el sistema».
+
+### 5.2 Retomar una asignación
+
+La asignación se pierde al salir de P14. Para retomarla, se eligen de nuevo los mismos archivos y se pulsa «Recuperar con el índice» para abrir el `indice.csv` del paquete. Un archivo que cambia queda sin asignar. Un índice de otra sección se rechaza y el de un export anterior requiere asignar los archivos de nuevo.
+
+Si el export o la plantilla cambia mientras se prepara el paquete, el sistema puede pedir «Volver a abrir la pantalla» al guardar el avance. Se pulsa el botón, se revisan las asignaciones con la lista y las piezas vigentes y se descarga un paquete nuevo antes de guardar el avance.
+
+## 6. Coordinación del curso
+
+Cuando esta función esté disponible, la cuenta de coordinación abre «Avance del registro del curso» (P7), confirma el periodo y busca la sección bajo su curso. La línea de trabajos muestra el avance que el profesor guarda en P14. Para una sección sin export publicado, la línea no aparece.
+
+| Línea de ejemplo | Qué indica |
+|---|---|
+| «Trabajos de los alumnos sin revisar.» | Hay una carga publicada y el profesor todavía no guarda el avance. |
+| «Trabajos de los alumnos, 10 de 11 evaluados.» | La revisión guardada está incompleta. En este ejemplo, un evaluado sigue sin archivo. También puede quedar incompleta si falta cubrir una pieza obligatoria. |
+| «Trabajos de los alumnos, 11 de 11 evaluados, completo.» | Todos los evaluados tienen archivo y cada pieza obligatoria está cubierta. |
+| «Trabajos de los alumnos por revisar de nuevo, el export o la plantilla cambió.» | La revisión guardada corresponde a un export o a una plantilla anterior. El profesor revisa los trabajos y guarda el avance otra vez. |
+
+P7 muestra las cuentas por sección. Si la coordinación también dicta una sección con export publicado, puede abrir «Trabajos de los alumnos» desde su tarjeta en «Secciones del curso» y seguir los mismos pasos que el profesor.
