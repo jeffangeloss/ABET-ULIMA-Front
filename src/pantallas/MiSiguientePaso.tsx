@@ -1,4 +1,5 @@
-import { useEffect, useId, useReducer } from "react";
+import { useEffect, useId, useReducer, useRef } from "react";
+import { DescargaDelR18 } from "../componentes/DescargaDelR18";
 import { EnlaceR17 } from "../componentes/EnlaceR17";
 import { Espera } from "../componentes/Espera";
 import { Mensaje } from "../componentes/Mensaje";
@@ -12,7 +13,9 @@ import {
   A_LA_VISTA,
   AHORA,
   botonesDe,
-  descargaConTambien,
+  conAdverbio,
+  finConDescarga,
+  finDelR18,
   DESPUES_LE_TOCA,
   lineaDelDocumento,
   MI_SIGUIENTE_PASO,
@@ -22,12 +25,13 @@ import {
   sinSeccionesEnElPeriodo,
   sombreroDe,
   textosDelFin,
+  VER_Y_DESCARGAR,
   tituloDelPaso,
   VER_TODAS,
   verElR18,
-  verTambienElR18,
   verQueFalta,
   type Documento,
+  type CursoDeLaCarrera,
   type DocumentoR17,
   type FraseDeEspera,
 } from "../servicios/siguiente_paso";
@@ -47,14 +51,18 @@ interface Props {
 /** Lo que P13 sabe de sus rutas. Cada pedido lleva su ficha, y una respuesta de un pedido anterior no cambia nada (como P10). */
 type Vista = { tipo: "cargando" } | { tipo: "error"; detalle: string } | { tipo: "lista"; llegada: LaLlegada };
 type Estado = { ficha: number; vista: Vista };
-type Accion = { tipo: "pedir" } | { tipo: "llego"; ficha: number; vista: Vista };
+type Accion = { tipo: "pedir" } | { tipo: "refrescar" } | { tipo: "llego"; ficha: number; vista: Vista };
 
 function reducir(e: Estado, a: Accion): Estado {
   if (a.tipo === "pedir") return { ficha: e.ficha + 1, vista: { tipo: "cargando" } };
+  // Entrega 2 (FR-290). Tras una descarga se pide la llegada otra vez sin vaciar la pantalla, para que el foco no se pierda en un «Cargando».
+  if (a.tipo === "refrescar") return { ficha: e.ficha + 1, vista: e.vista };
   return a.ficha === e.ficha ? { ...e, vista: a.vista } : e;
 }
 
 const SOMBRERO = "rounded-sm border border-tinta-suave px-2 py-0.5 text-base font-semibold text-tinta";
+/** Entrega 2 (US-340). El chip «Ver y descargar» de la carrera: sin el color de énfasis de «Ahora». */
+const CHIP_CARRERA = "rounded-full border border-borde-campo bg-superficie px-2 py-0.5 text-base text-tinta whitespace-nowrap";
 const MARCA_AHORA = "rounded-full bg-ahora-fondo px-2 py-0.5 text-base font-semibold text-ahora-texto";
 
 /**
@@ -64,6 +72,19 @@ const MARCA_AHORA = "rounded-full bg-ahora-fondo px-2 py-0.5 text-base font-semi
  */
 export function MiSiguientePaso({ usuario, vigente, alIrAlPaso, alVerR18 }: Props) {
   const [{ ficha, vista }, despachar] = useReducer(reducir, { ficha: 0, vista: { tipo: "cargando" } });
+  const pideFoco = useRef(false);
+  /** FR-290. Una descarga con 200 olvida lo recordado, vuelve a pedir la llegada y deja el foco en el título del estado nuevo. */
+  const tras = () => {
+    pideFoco.current = true;
+    despachar({ tipo: "refrescar" });
+  };
+  // AD-490. El botón que se descargó ya no existe en el estado nuevo: si el foco quedó en el `body`, pasa al título del estado.
+  useEffect(() => {
+    if (!pideFoco.current || vista.tipo !== "lista") return;
+    const activo = document.activeElement;
+    if (activo === null || activo === document.body || !activo.isConnected) document.querySelector<HTMLElement>("[data-estado]")?.focus();
+    pideFoco.current = false;
+  }, [vista]);
 
   useEffect(() => {
     let montada = true;
@@ -87,8 +108,9 @@ export function MiSiguientePaso({ usuario, vigente, alIrAlPaso, alVerR18 }: Prop
           </button>
         </Mensaje>
       )}
-      {vista.tipo === "lista" && <Llegada usuario={usuario} llegada={vista.llegada} alIrAlPaso={alIrAlPaso} alVerR18={alVerR18} />}
+      {vista.tipo === "lista" && <Llegada usuario={usuario} llegada={vista.llegada} alIrAlPaso={alIrAlPaso} alVerR18={alVerR18} tras={tras} />}
       {vista.tipo === "lista" && vista.llegada.r18SinControl.length > 0 && <R18SinControl cursos={vista.llegada.r18SinControl} alVerR18={alVerR18} />}
+      {vista.tipo === "lista" && vista.llegada.laCarrera.length > 0 && <LaCarrera cursos={vista.llegada.laCarrera} alVerR18={alVerR18} />}
       <p className="mt-8">
         <a href="#/secciones" className="text-base text-institucional underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco">
           {VER_TODAS}
@@ -98,7 +120,7 @@ export function MiSiguientePaso({ usuario, vigente, alIrAlPaso, alVerR18 }: Prop
   );
 }
 
-function Llegada({ usuario, llegada, alIrAlPaso, alVerR18 }: { usuario: Usuario; llegada: LaLlegada } & Pick<Props, "alIrAlPaso" | "alVerR18">) {
+function Llegada({ usuario, llegada, alIrAlPaso, alVerR18, tras }: { usuario: Usuario; llegada: LaLlegada; tras: () => void } & Pick<Props, "alIrAlPaso" | "alVerR18">) {
   const { estado, repetidos } = llegada;
   switch (estado.tipo) {
     case "pasos": {
@@ -107,13 +129,25 @@ function Llegada({ usuario, llegada, alIrAlPaso, alVerR18 }: { usuario: Usuario;
       const coordina = usuario.coordina_en_periodo_vigente ?? [];
       return (
         <>
-          <TarjetaAhora documento={pendientes[0]} boton={botones[0]} razon={razonDelPaso(pendientes[0], coordina)} repetidos={repetidos} alIr={alIrAlPaso} />
+          <TarjetaAhora
+            key={pendientes[0].tipo === "R17" ? `r17-${pendientes[0].seccion.seccion_id}` : `r18-${pendientes[0].curso.asignatura}`}
+            documento={pendientes[0]}
+            boton={botones[0]}
+            razon={razonDelPaso(pendientes[0], coordina)}
+            repetidos={repetidos}
+            alIr={alIrAlPaso}
+            usuario={usuario}
+            llegada={llegada}
+            tras={tras}
+          />
           {pendientes.length > 1 && <DespuesLeToca documentos={pendientes.slice(1)} botones={botones.slice(1)} repetidos={repetidos} alIr={alIrAlPaso} />}
         </>
       );
     }
     case "espera":
       return <EstadoDeEspera frases={estado.frases} alVerR18={alVerR18} />;
+    case "hecho":
+      return <EstadoHecho usuario={usuario} estado={estado} />;
     case "fin":
       return <EstadoDeFin usuario={usuario} declarados={estado.declarados} llegada={llegada} />;
     default:
@@ -127,7 +161,7 @@ function Llegada({ usuario, llegada, alIrAlPaso, alVerR18 }: { usuario: Usuario;
  * FR-346, AD-475 y AD-480. Un Secondary button por cada curso cuyo R-18 no tiene otro control en pantalla, debajo del estado y encima
  * de «Ver todas mis secciones». Sin título, región, sombrero, marca «Ahora» ni texto de estado: el botón nombra el documento y el curso,
  * y P12 dice el paso. Desde el segundo suma «también» (FR-284). Límite escrito en MASTER.md («Botón al R-18 (P13)»): con tres cursos o
- * más, el segundo y el tercero empiezan con las mismas cuatro palabras, como en `botonesDe` y `descargaConTambien`, porque J-214 aprueba
+ * más, el segundo y el tercero empiezan con las mismas cuatro palabras, como en `botonesDe`, porque J-214 aprueba
  * solo dos textos.
  */
 function R18SinControl({ cursos, alVerR18 }: { cursos: string[]; alVerR18: (asignatura: string) => void }) {
@@ -135,35 +169,119 @@ function R18SinControl({ cursos, alVerR18 }: { cursos: string[]; alVerR18: (asig
     <div className="mt-8 flex flex-wrap gap-2">
       {cursos.map((c, i) => (
         <button key={c} type="button" className={botonSecundarioLegible} onClick={() => alVerR18(c)}>
-          {i > 0 ? verTambienElR18(c) : verElR18(c)}
+          {conAdverbio(verElR18(c), i)}
         </button>
       ))}
     </div>
   );
 }
 
-/** FR-281. El sombrero y la marca, la línea del documento, el título, la razón y el único Primary button de P13. */
-function TarjetaAhora({ documento, boton, razon, repetidos, alIr }: { documento: Documento; boton: string; razon: string; repetidos: ReadonlySet<string>; alIr: (d: Documento) => void }) {
+/**
+ * FR-281, FR-305 y US-340. El sombrero y la marca, la línea del documento, el título, la razón y el único Primary button de P13. El paso
+ * 4 descarga en ese clic: el R-17 con `EnlaceR17` (un enlace por SO con dos SO o más, sin Primary button) y el R-18 con `DescargaDelR18`.
+ * El R-18 de la carrera lleva el chip «Ver y descargar» en vez de «Ahora», porque no es una orden.
+ */
+function TarjetaAhora({
+  documento,
+  boton,
+  razon,
+  repetidos,
+  alIr,
+  usuario,
+  llegada,
+  tras,
+}: {
+  documento: Documento;
+  boton: string;
+  razon: string;
+  repetidos: ReadonlySet<string>;
+  alIr: (d: Documento) => void;
+  usuario: Usuario;
+  llegada: LaLlegada;
+  tras: () => void;
+}) {
   const id = useId();
+  const deLaCarrera = documento.tipo === "R18" && documento.carrera === true;
   return (
     <article aria-labelledby={id} className={tarjetaConBorde("border-ocre")}>
       <div className="flex flex-wrap items-center gap-2">
         <span className={SOMBRERO}>{sombreroDe(documento)}</span>
-        <span data-marca className={MARCA_AHORA}>
-          {AHORA}
-        </span>
+        {deLaCarrera ? (
+          <span data-chip className={CHIP_CARRERA}>
+            {VER_Y_DESCARGAR}
+          </span>
+        ) : (
+          <span data-marca className={MARCA_AHORA}>
+            {AHORA}
+          </span>
+        )}
       </div>
       <p className="mt-3 text-base text-tinta-suave">{lineaDelDocumento(documento, repetidos)}</p>
-      <h2 id={id} className="mt-1 font-titulo text-seccion font-semibold text-tinta">
+      <h2 id={id} data-estado tabIndex={-1} className="mt-1 font-titulo text-seccion font-semibold text-tinta">
         {tituloDelPaso(documento, repetidos)}
       </h2>
       <p className="mt-2 max-w-prose text-base text-tinta">{razon}</p>
-      <div className="mt-4">
-        <button type="button" className={botonLegible} onClick={() => alIr(documento)}>
-          {boton}
-        </button>
+      <div className="mt-4 flex flex-wrap items-start gap-2">
+        <BotonDeLaTarjeta documento={documento} boton={boton} alIr={alIr} usuario={usuario} llegada={llegada} tras={tras} />
       </div>
     </article>
+  );
+}
+
+function BotonDeLaTarjeta({
+  documento,
+  boton,
+  alIr,
+  usuario,
+  llegada,
+  tras,
+}: {
+  documento: Documento;
+  boton: string;
+  alIr: (d: Documento) => void;
+  usuario: Usuario;
+  llegada: LaLlegada;
+  tras: () => void;
+}) {
+  if (documento.paso === 4 && documento.tipo === "R18") {
+    return (
+      <DescargaDelR18
+        periodo={documento.curso.periodo}
+        asignatura={documento.curso.asignatura}
+        disponible
+        texto={boton}
+        clase={botonLegible}
+        alDescargar={tras}
+      />
+    );
+  }
+  if (documento.tipo === "R17" && documento.paso === 4) {
+    const { seccion } = documento;
+    const sos = llegada.sos.get(seccion.carga_id!) ?? [];
+    if (sos.length >= 2) {
+      // FR-350. Con dos SO o más la tarjeta no tiene Primary button: un enlace por SO, el segundo con «también» y el tercero con «además».
+      return (
+        <>
+          {sos.map((so, i) => (
+            <div key={so}>
+              <EnlaceR17 className={botonSecundarioLegible} cargaId={seccion.carga_id} so={so} rol={usuario.rol} alDescargar={tras}>
+                {conAdverbio(`Descargar el R-17 del SO ${so}`, i)}
+              </EnlaceR17>
+            </div>
+          ))}
+        </>
+      );
+    }
+    return (
+      <EnlaceR17 className={botonLegible} cargaId={seccion.carga_id} rol={usuario.rol} alDescargar={tras}>
+        {boton}
+      </EnlaceR17>
+    );
+  }
+  return (
+    <button type="button" className={botonLegible} onClick={() => alIr(documento)}>
+      {boton}
+    </button>
   );
 }
 
@@ -196,7 +314,7 @@ function EstadoDeEspera({ frases, alVerR18 }: { frases: FraseDeEspera[]; alVerR1
   const cursos = [...new Set(frases.flatMap((f) => (f.curso === null ? [] : [f.curso])))];
   return (
     <section aria-labelledby={id} className={tarjetaConBorde("border-linea")}>
-      <h2 id={id} className="font-titulo text-seccion font-semibold text-tinta">
+      <h2 id={id} data-estado tabIndex={-1} className="font-titulo text-seccion font-semibold text-tinta">
         {NADA_POR_AHORA}
       </h2>
       {frases.map((f) => (
@@ -224,7 +342,7 @@ function EstadoDeFin({ usuario, declarados, llegada }: { usuario: Usuario; decla
   let descargas = 0;
   return (
     <section aria-labelledby={id} className={tarjetaConBorde("border-linea")}>
-      <h2 id={id} className="font-titulo text-seccion font-semibold text-tinta">
+      <h2 id={id} data-estado tabIndex={-1} className="font-titulo text-seccion font-semibold text-tinta">
         {titulo}
       </h2>
       <p className="mt-2 text-base text-tinta">{parrafo}</p>
@@ -241,7 +359,7 @@ function EstadoDeFin({ usuario, declarados, llegada }: { usuario: Usuario; decla
           if (sos.length >= 2) {
             // FR-284. La descarga por SO también suma «también» después de la primera, para que dos botones no empiecen igual.
             return sos.map((so) => {
-              const textoDelSo = descargaConTambien(`Descargar el R-17 del SO ${so}`, descargas++ > 0);
+              const textoDelSo = conAdverbio(`Descargar el R-17 del SO ${so}`, descargas++);
               return (
                 <div key={`${seccion.seccion_id}-${so}`}>
                   <EnlaceR17 className={botonSecundarioLegible} cargaId={seccion.carga_id} so={so} rol={usuario.rol}>
@@ -251,7 +369,7 @@ function EstadoDeFin({ usuario, declarados, llegada }: { usuario: Usuario; decla
               );
             });
           }
-          const texto = descargaConTambien(`Descargar el R-17 de la sección ${nombreDeLaSeccion(seccion, llegada.repetidos)}`, descargas++ > 0);
+          const texto = conAdverbio(`Descargar el R-17 de la sección ${nombreDeLaSeccion(seccion, llegada.repetidos)}`, descargas++);
           return (
             <div key={seccion.seccion_id}>
               <EnlaceR17 className={botonSecundarioLegible} cargaId={seccion.carga_id} rol={usuario.rol}>
@@ -261,6 +379,52 @@ function EstadoDeFin({ usuario, declarados, llegada }: { usuario: Usuario; decla
           );
         })}
       </div>
+    </section>
+  );
+}
+
+/**
+ * FR-352 y R25-056 a R25-057. El fin de la entrega 2: lo declarado y descargado, sin controles. El título cuenta los R-17 descargables y,
+ * sin ellos, el de la carga que supera la plantilla o el de los R-18 propios. Las cargas con más PI que la plantilla suman su aviso.
+ */
+function EstadoHecho({ usuario, estado }: { usuario: Usuario; estado: Extract<LaLlegada["estado"], { tipo: "hecho" }> }) {
+  const id = useId();
+  const titulo = estado.r17 > 0 ? finConDescarga(estado.r17) : estado.supera.length > 0 ? textosDelFin(estado.supera.length).titulo : finDelR18(estado.r18);
+  return (
+    <section aria-labelledby={id} className={tarjetaConBorde("border-linea")}>
+      <h2 id={id} data-estado tabIndex={-1} className="font-titulo text-seccion font-semibold text-tinta">
+        {titulo}
+      </h2>
+      {estado.supera.map((d) => (
+        <p key={d.seccion.seccion_id} className="mt-2 max-w-prose text-base text-tinta">
+          {usuario.rol === "COORDINADOR" ? R17_SUPERA_PLANTILLA : R17_SUPERA_PLANTILLA_PROFESOR}
+        </p>
+      ))}
+    </section>
+  );
+}
+
+/**
+ * FR-353 y AD-489. La región «La carrera»: un curso por ítem con lo que le falta para cerrar su R-18 y un Secondary button que lleva a P12.
+ * Va debajo del estado y de los botones de los R-18 propios, y encima de «Ver todas mis secciones». Sin marca «Ahora» ni Primary button.
+ */
+function LaCarrera({ cursos, alVerR18 }: { cursos: CursoDeLaCarrera[]; alVerR18: (asignatura: string) => void }) {
+  const id = useId();
+  return (
+    <section aria-labelledby={id} className="mt-8">
+      <h2 id={id} className="text-base font-semibold text-tinta">
+        La carrera
+      </h2>
+      <ul className="mt-2 divide-y divide-linea">
+        {cursos.map((c) => (
+          <li key={c.curso} className="py-3">
+            <p className="max-w-prose text-base text-tinta">{c.texto}</p>
+            <button type="button" className={`mt-2 ${botonSecundarioLegible}`} onClick={() => alVerR18(c.curso)}>
+              {verQueFalta(c.curso)}
+            </button>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

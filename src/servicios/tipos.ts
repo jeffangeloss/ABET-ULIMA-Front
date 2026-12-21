@@ -219,6 +219,16 @@ export interface R17DeSeccion {
   motivo: MotivoR17 | null;
   /** FR-012 de la spec 012. Una respuesta anterior puede omitirlo. */
   provisional?: boolean | null;
+  /**
+   * Spec 025, entrega 2 (FR-351, contrato 24.7). Verdadero si la carga PUBLICADA tiene al menos una declaración. Sirve para la carga con
+   * motivo SUPERA_PLANTILLA. Opcional: sin él, esa carga sigue la regla de AD-434.
+   */
+  declarada?: boolean;
+  /**
+   * Spec 025, entrega 2 (FR-304, contrato 24.7). Verdadero si la cuenta de la sesión descargó el R-17 con la declaración vigente de la
+   * carga, con o sin SO. Opcional: sin él, el paso 4 sigue la regla de la entrega 1 (AD-492).
+   */
+  descargado?: boolean;
 }
 
 /** Spec 007, US-64. Una sección de GET /api/avance (contrato, secciones 14.2 y 15.5). */
@@ -241,6 +251,21 @@ export interface SeccionDeAvance {
    * 23.6). Es opcional, porque un Back anterior no lo trae, y sin él P7 ofrece el botón de hoy (AD-403).
    */
   so?: number[];
+  /**
+   * Spec 027, FR-342. Los trabajos de los alumnos de la sección (contrato, sección 25.4): sus cuentas y su estado, sin códigos, o null
+   * sin carga publicada. Es opcional, porque un Back anterior no lo manda, y sin él o con null P7 no dibuja la línea.
+   */
+  trabajos?: TrabajosDeAvance | null;
+}
+
+/** Spec 027, AD-465. Los cuatro estados de los trabajos de una sección en la ruta 17. */
+export type EstadoDeTrabajos = "COMPLETO" | "INCOMPLETO" | "SIN_REVISAR" | "REVISAR_DE_NUEVO";
+
+/** Spec 027, AD-465. El campo `trabajos` de cada sección de la ruta 17. `ligados` es null sin revisión vigente. */
+export interface TrabajosDeAvance {
+  estado: EstadoDeTrabajos;
+  evaluados: number;
+  ligados: number | null;
 }
 
 /** Spec 007, US-64. Cuerpo de GET /api/avance, la ruta 17, con el alcance de secciones_visibles() (spec 008, US-79). */
@@ -361,4 +386,81 @@ export interface CuerpoBorrador {
 export interface BorradorGuardado {
   version: number;
   actualizado_en: string | null;
+}
+
+// --- Spec 027, P14 «Trabajos de los alumnos» (contrato, sección 25) ----------------------------------------------------------------
+
+/** Spec 027, AD-457. Quién entrega cada pieza de la plantilla: un archivo por alumno, uno por grupo o sin regla. */
+export type ModoDePieza = "ALUMNO" | "GRUPO" | "LIBRE";
+
+/** Spec 027, AD-457. Una pieza que pide el curso. `pieza` va en ASCII y da el nombre del archivo, y `rotulo` es el texto de la pantalla. */
+export interface PiezaDePlantilla {
+  orden: number;
+  pieza: string;
+  rotulo: string;
+  /** Extensiones en minúsculas y sin punto. */
+  tipos: string[];
+  obligatoria: boolean;
+  modo: ModoDePieza;
+  /** Nulo deja el tope general de 100 MB del Front (J-212). */
+  tope_bytes: number | null;
+}
+
+/** Spec 027, AD-459. Un evaluado de la ruta 32 con un nivel por PI, en el orden de `pi`, y null donde no tiene medición CALIFICADO. */
+export interface EvaluadoDeTrabajos {
+  codigo: string;
+  niveles: (number | null)[];
+}
+
+/** Spec 027, AD-459. La cuenta de una pieza: cuántos evaluados cubre un archivo de esa pieza. */
+export interface CuentaDePieza {
+  orden: number;
+  cuenta: number;
+}
+
+/** Spec 027, AD-469. Un PI de la ruta 32 con los datos del R-17 de la carga (null si el plan no los tiene) y los descriptores de la rúbrica general. */
+export interface PiDeTrabajos {
+  so: number;
+  pi: string;
+  descripcion: string | null;
+  instrumento: string | null;
+  descripcion_instrumento: string | null;
+  /** El estadío de la asignatura para el SO del PI, o null si no tiene o tiene más de uno (contrato, sección 25.2). */
+  estadio: "INICIAL" | "REFUERZO" | "LOGRADO" | null;
+  descriptores: { nivel: number; descriptor: string }[];
+}
+
+/** Spec 027. La revisión que guardó «Guardar el avance», solo con cuentas (rutas 32 y 33). */
+export interface RevisionDeTrabajos {
+  revision_id: number;
+  carga_id: number;
+  plantilla_id: number;
+  evaluados: number;
+  ligados: number;
+  trabajos: number;
+  completa: boolean;
+  guardada_en: string;
+  piezas: CuentaDePieza[];
+}
+
+/** Spec 027, AD-459. Cuerpo de GET /api/secciones/{seccion_id}/trabajos, la ruta 32. */
+export interface TrabajosDeSeccion {
+  seccion_id: number;
+  periodo: string;
+  asignatura: { codigo: string; nombre: string };
+  numero: string;
+  carga_id: number;
+  pi: PiDeTrabajos[];
+  evaluados: EvaluadoDeTrabajos[];
+  plantilla: { plantilla_id: number; version: number; piezas: PiezaDePlantilla[] };
+  revision: RevisionDeTrabajos | null;
+}
+
+/** Spec 027, AD-459. Cuerpo de POST /api/secciones/{seccion_id}/trabajos/revision, la ruta 33: solo enteros, ningún código ni nombre. */
+export interface CuerpoDeRevision {
+  carga_id: number;
+  plantilla_id: number;
+  ligados: number;
+  trabajos: number;
+  piezas: CuentaDePieza[];
 }

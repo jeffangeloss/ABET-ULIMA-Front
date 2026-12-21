@@ -4,12 +4,12 @@ import { render, screen, within } from "@testing-library/react";
 import { App } from "../../src/App";
 import { botonLegible } from "../../src/componentes/estilos";
 import type { R18DelCurso } from "../../src/servicios/r18";
-import type { Avance, CargaResumida, Constancia, Etapa, IndicadoresCarga, Mejora, Seccion, Usuario } from "../../src/servicios/tipos";
+import type { Avance, CargaResumida, Constancia, Etapa, IndicadoresCarga, Mejora, R17DeSeccion, Seccion, Usuario } from "../../src/servicios/tipos";
 import { constanciaLimpia } from "../respuestas";
 import { borradorDe, declaracionDe, indicadoresConPi, mejoraVacia } from "../respuestas_mejora";
-import { cursoCon, listaLa, pendiente, respuestaJson, simularRutas, type Manejador } from "../spec022/comun";
+import { cursoCon, DECLARACION_AL_DIA, guardados, libro, listaLa, observarGuardado, pendiente, respuestaJson, simularRutas, type Manejador } from "../spec022/comun";
 
-export { cursoCon, listaLa, pendiente, respuestaJson };
+export { cursoCon, DECLARACION_AL_DIA, guardados, libro, listaLa, observarGuardado, pendiente, respuestaJson };
 
 export const PERIODO = "2026-2";
 
@@ -80,6 +80,21 @@ export function publicada(seccion: string, cambios: Partial<Seccion> = {}): Secc
 /** La sección declarada sin cambios, con el R-17 listo. */
 export const declarada = (seccion: string, cambios: Partial<Seccion> = {}) =>
   publicada(seccion, { r17: { listo: true, motivo: null, provisional: false }, ...cambios });
+
+// --- Entrega 2: lo que dice `r17.declarada` y `r17.descargado` de la ruta 4 (contrato, sección 24.7) ------------------------------
+
+/** El campo `r17` de un R-17 declarado, con lo que dice la ruta 4 de su descarga. */
+const r17Declarado = (descargado: boolean): R17DeSeccion => ({ listo: true, motivo: null, provisional: false, declarada: true, descargado });
+
+/** La sección declarada sin cambios y sin descargar por la cuenta: el paso 4 pendiente de la entrega 2. */
+export const sinDescargar = (seccion: string, cambios: Partial<Seccion> = {}) => publicada(seccion, { r17: r17Declarado(false), ...cambios });
+
+/** La sección declarada sin cambios y descargada por la cuenta: «Hecho». */
+export const descargada = (seccion: string, cambios: Partial<Seccion> = {}) => publicada(seccion, { r17: r17Declarado(true), ...cambios });
+
+/** La sección con más PI que la plantilla, declarada y sin cambios: no tiene R-17 para descargar. */
+export const superaDeclarada = (seccion: string, cambios: Partial<Seccion> = {}) =>
+  publicada(seccion, { r17: { listo: false, motivo: "SUPERA_PLANTILLA", provisional: null, declarada: true, descargado: false }, ...cambios });
 
 /** La sección declarada con un borrador posterior: `cambios_sin_declarar` verdadero y el R-17 todavía listo. */
 export const conCambios = (seccion: string) => declarada(seccion, { cambios_sin_declarar: true });
@@ -161,6 +176,21 @@ export function constanciaDe(seccion: string, estado: Constancia["estado"] = "PU
 /** 999002 con su única sección lista. */
 export const curso999002 = (cambios: Partial<R18DelCurso> = {}) => cursoCon([listaLa("901")], { asignatura: "999002", ...cambios });
 
+/** El `r17` de una sección de la ruta 17 con su R-17 listo, y el de la que no lo tiene por falta de carga o de declaración. */
+export const R17_LISTO: R17DeSeccion = { listo: true, motivo: null, provisional: false, declarada: true, descargado: false };
+export const R17_SIN_CARGA: R17DeSeccion = { listo: false, motivo: "SIN_CARGA_PUBLICADA", provisional: null, declarada: false, descargado: false };
+export const R17_SIN_DECLARAR: R17DeSeccion = { listo: false, motivo: "DECLARACION_PENDIENTE", provisional: false, declarada: false, descargado: false };
+
+/** La ruta 17 con la etapa y el `r17` de cada sección dada, por «curso/número». Sin `r17`, la sección no trae el campo. */
+export function avanceConR17(secciones: Record<string, [Etapa, R17DeSeccion | undefined]>): Avance {
+  const base = avanceCon(Object.fromEntries(Object.entries(secciones).map(([k, [etapa]]) => [k, etapa])));
+  return { ...base, secciones: base.secciones.map((fila, i) => ({ ...fila, r17: Object.values(secciones)[i][1] })) };
+}
+
+/** El curso declarado, al día y con lo que dice la ruta 29 de su descarga. */
+export const cursoDeclarado = (numeros: string[], descargado: boolean | undefined, cambios: Partial<R18DelCurso> = {}) =>
+  cursoCon(numeros.map(listaLa), { declaracion: DECLARACION_AL_DIA, ...(descargado === undefined ? {} : { descargado }), ...cambios });
+
 /** La ruta 17 con la etapa de cada sección dada, por «curso/número». */
 export function avanceCon(etapas: Record<string, Etapa>): Avance {
   const secciones = Object.entries(etapas).map(([seccion, etapa]) => {
@@ -228,7 +258,8 @@ export const esperarP13 = () => screen.findByRole("heading", { level: 1, name: T
 export const tarjeta = async () => within(await screen.findByRole("article", { name: /./ }));
 
 /** Los botones principales de la pantalla: los que llevan la clase `botonLegible` del Primary button de P13. */
-export const principales = () => Array.from(document.querySelectorAll<HTMLElement>("main button, main a")).filter((b) => b.className === botonLegible);
+export const principales = () =>
+  Array.from(document.querySelectorAll<HTMLElement>("main button, main a")).filter((b) => b.className === botonLegible || b.className.startsWith(`${botonLegible} `));
 
 /** Las marcas «Ahora» visibles de la pantalla. */
 export const marcasAhora = () => Array.from(document.querySelectorAll("main [data-marca]")).filter((m) => m.textContent === "Ahora");
@@ -265,3 +296,24 @@ export const abrirP12DelCurso = (m: Mundo, asignatura = "999001") => abrir({ ...
 
 /** Espera el h1 de una pantalla. */
 export const esperarTitulo = (nombre: string) => screen.findByRole("heading", { level: 1, name: nombre });
+
+/** El número del conteo dentro del botón del menú, o null si no hay. */
+export const numeroDelConteo = () => entradaDelMenu().querySelector("[data-conteo]");
+
+/** El texto de los controles de main que nombran una descarga o el R-18, en orden. */
+export const textosDeLosControles = () => botonesDe().filter((t) => t !== "");
+
+/** Un par de controles de main que empiezan con las mismas cuatro palabras (FR-284 y FR-350), o ninguno. */
+export const paresConElMismoInicio = () => {
+  const inicios = botonesDe().filter((t) => t !== "").map((t) => t.split(" ").slice(0, 4).join(" "));
+  return inicios.filter((t, i) => inicios.indexOf(t) !== i);
+};
+
+/** El director de AMB que dicta la 999001/902, coordina 999001 y tiene la carrera: los tres papeles. */
+export const directorDeTresPapeles: Usuario = {
+  correo: "director.doble@example.invalid",
+  rol: "COORDINADOR",
+  alcance: { tipo: "CARRERA", carreras: ["AMB"], asignaturas: ["999001"] },
+  dicta_en_periodo_vigente: true,
+  coordina_en_periodo_vigente: ["999001"],
+};

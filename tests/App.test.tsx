@@ -293,6 +293,9 @@ describe("App", () => {
     });
     const u = userEvent.setup();
     render(<App />);
+    // Cambio del 2026-12-19 (spec 025, entrega 2, AD-491): la coordinación llega a P13 y abre P7 desde el menú.
+    await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" });
+    await userEvent.click(within(await screen.findByRole("navigation", { name: "Menú principal" })).getByRole("button", { name: "Avance del registro" }));
     await screen.findByRole("heading", { level: 1, name: "Avance del registro" });
     const menu = within(screen.getByRole("navigation", { name: "Menú principal" }));
     expect(menu.getAllByRole("button", { current: "page" })).toEqual([menu.getByRole("button", { name: "Avance del registro" })]);
@@ -309,7 +312,7 @@ describe("App", () => {
   // Cambio del 2026-12-17 (spec 025, T648/FR-288): el menú del profesor suma «Mi siguiente paso» primero y no quita ninguna entrada; el del coordinador que no dicta no cambia.
   it.each([
     { usuario: usuarioProfesor, primera: ["Mi siguiente paso"], coordinacion: ["Resumen de mis secciones", "Histórico de mis secciones"], secciones: "Mis secciones", logros: "Ver mis logros por SO", otro: "Secciones de la carrera" },
-    { usuario: usuarioCoordinador, primera: [], coordinacion: ["Avance del registro", "Resumen de la carrera", "Histórico por curso", "Competencias por nivel del curso en el plan"], secciones: "Secciones de la carrera", logros: "Ver los logros por SO de la carrera", otro: "Mis secciones" },
+    { usuario: usuarioCoordinador, primera: ["Mi siguiente paso"], coordinacion: ["Avance del registro", "Resumen de la carrera", "Histórico por curso", "Competencias por nivel del curso en el plan"], secciones: "Secciones de la carrera", logros: "Ver los logros por SO de la carrera", otro: "Mis secciones" },
   ])("con el rol $usuario.rol la cabecera dice «$secciones», «Cargas» y «$logros», y P2 lleva el título de su botón", async ({ usuario, primera, coordinacion, secciones, logros, otro }) => {
     simularApi({
       "GET /api/sesion": json(200, usuario),

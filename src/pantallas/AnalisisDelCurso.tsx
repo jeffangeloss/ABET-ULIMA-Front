@@ -123,7 +123,20 @@ export function AnalisisDelCurso({
 
   /** La declaración nueva reemplaza a la anterior y el análisis queda al día, sin pedir otra vez la ruta 29. */
   function alDeclarar(declaracion: DeclaracionR18) {
-    setEstado((e) => (e?.clave === clave && e.tipo === "listo" ? { ...e, curso: { ...e.curso, declaracion, desactualizada: false } } : e));
+    // Spec 025, FR-305. La declaración nueva no se descargó: `descargado` pasa a falso, y sin la clave (AD-492) sigue sin ella.
+    setEstado((e) =>
+      e?.clave === clave && e.tipo === "listo"
+        ? {
+            ...e,
+            curso: {
+              ...e.curso,
+              declaracion,
+              desactualizada: false,
+              ...(typeof e.curso.descargado === "boolean" ? { descargado: false } : {}),
+            },
+          }
+        : e,
+    );
     // Spec 025, FR-296. El aviso tras declarar, con la vuelta a P13 si queda otro pendiente.
     setAviso({ clave, otro: hayOtroPendiente ? null : false });
     hayOtroPendiente?.(asignatura).then(
@@ -143,7 +156,7 @@ export function AnalisisDelCurso({
       {curso !== null && paso !== null && (
         <>
           <LineaDelPaso texto={lineaDelPaso("R18", asignatura, paso)} />
-          <CaminoDePasos tipo="R18" marcas={marcasDelCamino(paso, conAhora)} />
+          <CaminoDePasos tipo="R18" marcas={marcasDelCamino(paso, conAhora, false, paso === 4 ? curso.descargado : undefined)} />
         </>
       )}
       {sinPeriodo && <Mensaje tipo="error">{MSG_NO_RESPONDE}</Mensaje>}

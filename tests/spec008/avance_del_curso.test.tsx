@@ -30,7 +30,7 @@ function sesionDelCurso(extra: Record<string, ReturnType<typeof json>> = {}) {
 }
 
 describe("US-79 · La ruta 17 y P7 alcanzan a la coordinación del curso", () => {
-  it("P7 lleva el título del curso y es la llegada de su coordinación", async () => {
+  it("P7 lleva el título del curso y se abre desde el menú de su coordinación", async () => {
     const avance = respuestaAnotada(json(200, avance5643));
     const { llamadas } = simularApi({
       "GET /api/sesion": json(200, usuarioCoordinacionCurso),
@@ -39,6 +39,9 @@ describe("US-79 · La ruta 17 y P7 alcanzan a la coordinación del curso", () =>
     });
     avance.seguir(llamadas);
     render(<App />);
+    // Cambio del 2026-12-19 (spec 025, entrega 2, AD-491): la coordinación llega a P13 y abre P7 desde el menú.
+    await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" });
+    await userEvent.click(within(await screen.findByRole("navigation", { name: "Menú principal" })).getByRole("button", { name: "Avance del registro del curso" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Avance del registro del curso" })).toBeInTheDocument();
     expect(await screen.findByText("1 de 4 secciones con carga publicada.")).toHaveAttribute("role", "status");
     const curso = screen.getByRole("region", { name: QUIMICA });
@@ -52,7 +55,8 @@ describe("US-79 · La ruta 17 y P7 alcanzan a la coordinación del curso", () =>
     // T031), «Resumen del curso» sigue a P7. Desde el 2026-12-14 (pedido de Jefferson) el menú sigue el orden de llenado: los tres
     // botones del profesor primero y P7, P8 y P9 después.
     const menu = within(screen.getByRole("navigation", { name: "Menú principal" }));
-    expect(menu.getAllByRole("button").map((b) => b.textContent)).toEqual([
+    expect(menu.getAllByRole("button").map((b) => b.querySelector("[data-rotulo]")?.textContent ?? b.textContent)).toEqual([
+      "Mi siguiente paso",
       "Secciones del curso",
       "Cargas",
       "Ver los logros por SO del curso",
@@ -68,9 +72,7 @@ describe("US-79 · La ruta 17 y P7 alcanzan a la coordinación del curso", () =>
     // menú (US-194), en un momento que la prueba no fija, así que la lista se compara sin ellas.
     const sinPrecargaDelMenu = llamadas.map((l) => l.clave).filter((c) => !/^GET \/api\/(secciones|cargas|resultados)\?/.test(c));
     expect(sinPrecargaDelMenu).toEqual(["GET /api/sesion", "GET /api/periodos", AVANCE_2026_1]);
-    // Enmienda del 2026-12-10 (revisión de la spec 019). El filtro no mira cuándo salieron, así que además ninguna de esas rutas
-    // sale antes de que responda la ruta 17.
-    expect(avance.antes()!.filter((c) => /^GET \/api\/(secciones|cargas|resultados)(\?|$)/.test(c))).toEqual([]);
+    // Cambio del 2026-12-19 (spec 025, entrega 2, FR-353): la llegada es P13, que pide la 4 y la 8 sin esperar la ruta 17, así que esa espera ya no existe.
   });
 
   it("Desde P7 la coordinación abre la carga publicada de una sección", async () => {
@@ -81,6 +83,9 @@ describe("US-79 · La ruta 17 y P7 alcanzan a la coordinación del curso", () =>
     });
     const u = userEvent.setup();
     render(<App />);
+    // Cambio del 2026-12-19 (spec 025, entrega 2, AD-491): la coordinación llega a P13 y abre P7 desde el menú.
+    await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" });
+    await u.click(within(screen.getByRole("navigation", { name: "Menú principal" })).getByRole("button", { name: "Avance del registro del curso" }));
     await screen.findByText(/con carga publicada/);
     const fila701 = screen.getByText("701 · Publicada").closest("li")!;
     await u.click(within(fila701).getByRole("button", { name: "Ver resultado" }));

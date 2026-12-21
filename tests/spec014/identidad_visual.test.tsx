@@ -144,7 +144,8 @@ describe("US-119 · Paleta y tipografía de la universidad con contraste AA", ()
     const archivos = Object.keys(construidos);
     expect(archivos.length).toBeGreaterThan(1);
     expect(archivos.filter((a) => /\.(woff2?|ttf|otf)$/i.test(a))).toEqual([]);
-    expect(Object.keys(JSON.parse(paqueteTexto).dependencies).sort()).toEqual(["react", "react-dom"]);
+    // Spec 027, AD-461. La única dependencia de ejecución nueva es @zip.js/zip.js, que P14 carga solo cuando se abre.
+    expect(Object.keys(JSON.parse(paqueteTexto).dependencies).sort()).toEqual(["@zip.js/zip.js", "react", "react-dom"]);
   });
 
   it("El anillo de foco se ve junto al botón naranja", () => {

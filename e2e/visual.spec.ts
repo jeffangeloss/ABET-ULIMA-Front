@@ -73,6 +73,11 @@ async function abrir(page: Page, pantalla: Pantalla) {
     await expect(titulo("Ingreso")).toBeVisible();
     return api;
   }
+  // Cambio del 2026-12-19 (spec 025, entrega 2, FR-353 y AD-491): la coordinación llega a P13 y abre P7 desde el menú.
+  if (cuenta === "coordinacion_curso") {
+    await expect(titulo("Mi siguiente paso")).toBeVisible();
+    await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Avance del registro del curso", exact: true }).click();
+  }
   if (pantalla === "P7") {
     await expect(titulo("Avance del registro del curso")).toBeVisible();
     await expect(page.getByText(/^701 · /)).toBeVisible();
@@ -343,8 +348,10 @@ test.describe("US-82 · Uso a 375 px y con teclado", () => {
     // Cambio del 2026-12-17. El menú sigue desde el 2026-12-14 el orden en que se llena el registro, pedido de Jefferson
     // (comentario del menú en src/App.tsx), y este humo ya fallaba en develop con el orden anterior. La coordinación que no dicta
     // no tiene «Mi siguiente paso» (spec 025, FR-288).
-    expect(recorrido.slice(0, 8)).toEqual([
+    expect(recorrido.slice(0, 9)).toEqual([
       "button: Salir",
+      // Cambio del 2026-12-19 (spec 025, entrega 2, FR-353): «Mi siguiente paso» va primera para toda cuenta COORDINADOR.
+      "button: Mi siguiente paso",
       "button: Secciones del curso",
       "button: Cargas",
       "button: Ver los logros por SO del curso",

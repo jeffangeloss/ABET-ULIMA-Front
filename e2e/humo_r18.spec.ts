@@ -76,6 +76,9 @@ async function ingresarComoDirector(page: Page, correo: string, clave: string) {
     await page.getByLabel("Correo").fill(correo);
     await page.getByLabel("Contraseña", { exact: true }).fill(clave);
     await page.getByRole("button", { name: "Ingresar" }).click();
+    // Cambio del 2026-12-19 (spec 025, entrega 2, FR-353 y AD-491): la llegada es P13 y P7 se abre desde el menú.
+    await expect(page.getByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeVisible({ timeout: ESPERA });
+    await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: /^Avance del registro/ }).click();
     await expect(page.getByRole("heading", { level: 1, name: /^Avance del registro/ })).toBeVisible({ timeout: ESPERA });
   } catch {
     await page.getByLabel("Contraseña", { exact: true }).fill("").catch(() => undefined);

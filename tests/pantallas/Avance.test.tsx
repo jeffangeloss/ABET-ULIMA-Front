@@ -103,7 +103,7 @@ describe("US-65 · La coordinación entra a P7 y ve cuántas secciones faltan", 
   // Cambio del 2026-12-17 (spec 025, T648/FR-291): el profesor y la coordinación que dicta llegan a P13 «Mi siguiente paso» y la coordinación que dicta abre P2 desde el menú; la que no dicta sigue en P7.
   it.each([
     { usuario: { ...usuarioProfesor, dicta_en_periodo_vigente: true }, rol: "PROFESOR", pagina: "Mi siguiente paso" },
-    { usuario: { ...usuarioCoordinador, dicta_en_periodo_vigente: false }, rol: "COORDINADOR", pagina: "Avance del registro" },
+    { usuario: { ...usuarioCoordinador, dicta_en_periodo_vigente: false }, rol: "COORDINADOR", pagina: "Mi siguiente paso" },
     { usuario: { ...usuarioCoordinador, correo: "coord.curso@example.invalid", dicta_en_periodo_vigente: true },
       rol: "COORDINADOR de curso que dicta", pagina: "Mi siguiente paso" },
     { usuario: { ...usuarioCoordinador, correo: "coord.carrera.y.curso@example.invalid", dicta_en_periodo_vigente: true },
@@ -126,7 +126,7 @@ describe("US-65 · La coordinación entra a P7 y ve cuántas secciones faltan", 
     await u.click(screen.getByRole("button", { name: "Ingresar" }));
     expect(await screen.findByRole("heading", { level: 1, name: pagina })).toBeInTheDocument();
     const menu = within(screen.getByRole("navigation", { name: "Menú principal" }));
-    const botones = menu.getAllByRole("button").map((b) => b.textContent);
+    const botones = menu.getAllByRole("button").map((b) => b.querySelector("[data-rotulo]")?.textContent ?? b.textContent);
     const pedidas = llamadas.map((l) => l.clave);
     if (usuario.rol === "PROFESOR") {
       expect(botones).not.toContain("Avance del registro");
@@ -144,7 +144,9 @@ describe("US-65 · La coordinación entra a P7 y ve cuántas secciones faltan", 
     } else {
       // Cambio del 2026-11-24 (spec 009, T031). «Resumen del curso» va entre P7 y P2, solo para la coordinación. Desde la spec 011, «Histórico por profesor» y «Competencias por nivel» (solo con alcance CARRERA) siguen a «Resumen del curso».
       // Desde el 2026-12-14 (pedido de Jefferson) el menú sigue el orden de llenado: lo del profesor primero y lo de la coordinación después.
+      // Cambio del 2026-12-19 (spec 025, entrega 2, FR-353): «Mi siguiente paso» va primera para toda cuenta COORDINADOR.
       expect(botones).toEqual([
+        "Mi siguiente paso",
         "Secciones de la carrera",
         "Cargas",
         "Ver los logros por SO de la carrera",
@@ -153,16 +155,11 @@ describe("US-65 · La coordinación entra a P7 y ve cuántas secciones faltan", 
         "Histórico por curso",
         "Competencias por nivel del curso en el plan",
       ]);
-      // La llegada es P7, así que P2 no se pide para dibujarla. Spec 019, 2026-12-10: la ruta 17 sale con la llegada (US-190) y la
-      // 4 solo después, en segundo plano para el menú (US-194), así que se comprueba el orden y no la ausencia.
-      expect(pedidas).toContain("GET /api/avance");
-      const secciones = pedidas.indexOf("GET /api/secciones");
-      expect(secciones === -1 || secciones > pedidas.indexOf("GET /api/avance")).toBe(true);
-      // Enmienda del 2026-12-10 (revisión de la spec 019). La guarda de verdad: ninguna ruta de P2, P5 ni P6 sale antes de que
-      // responda la ruta 17.
+      // Cambio del 2026-12-19 (spec 025, entrega 2, FR-353): la llegada es P13, que pide la 4 y la 8; la 17 de esta cuenta, sin alcance de
+      // carrera, sale después con la precarga del menú.
+      expect(pedidas).toContain("GET /api/secciones");
+      // Cambio del 2026-12-19 (spec 025, entrega 2): la 17 y la 12 del menú salen juntas tras la llegada, así que ya no hay un orden entre ellas.
       await waitFor(() => expect(avance.antes()).not.toBeNull());
-      // La llegada es P13, que lee las rutas 4 y 8, y la ruta 17 va después con la precarga del menú, sin la ruta 28.
-      expect(avance.antes()!.filter((c) => /^GET \/api\/resultados(\?|$)/.test(c))).toEqual([]);
     }
   });
 
@@ -239,6 +236,9 @@ describe("US-63 · El menú marca la pantalla actual, etapa B", () => {
     });
     const u = userEvent.setup();
     render(<App />);
+    // Cambio del 2026-12-19 (spec 025, entrega 2, AD-491): la coordinación llega a P13 y abre P7 desde el menú.
+    await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" });
+    await userEvent.click(within(await screen.findByRole("navigation", { name: "Menú principal" })).getByRole("button", { name: "Avance del registro" }));
     await screen.findByRole("heading", { level: 1, name: "Avance del registro" });
     const nav = screen.getByRole("navigation", { name: "Menú principal" });
     const menu = within(nav);

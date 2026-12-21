@@ -37,7 +37,12 @@ async function abrir(page: Page, pantalla: Pantalla) {
   const api = await simularApi(page, cuenta);
   await page.goto("/");
   // Cambio del 2026-12-17 (spec 025, T702/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291) y P2 se abre desde el menú.
-  await expect(titulo(page, pantalla === "Ingreso" || pantalla === "P7" ? TITULOS[pantalla] : cuenta === "docente701" ? "Mi siguiente paso" : TITULOS.P7)).toBeVisible();
+  // Cambio del 2026-12-19 (spec 025, entrega 2, FR-353 y AD-491): la coordinación también llega a P13 y abre P7 desde el menú.
+  await expect(titulo(page, pantalla === "Ingreso" ? TITULOS.Ingreso : "Mi siguiente paso")).toBeVisible();
+  if (cuenta === "coordinacion_curso") {
+    await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: TITULOS.P7, exact: true }).click();
+    await expect(titulo(page, TITULOS.P7)).toBeVisible();
+  }
   if (pantalla === "P2" || pantalla === "P3" || pantalla === "P4") {
     await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: "Mis secciones", exact: true }).click();
     await expect(titulo(page, TITULOS.P2)).toBeVisible();

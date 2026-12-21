@@ -1,7 +1,8 @@
-import { useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { descargarR17, ErrorApi, urlR17 } from "../servicios/api";
 import { guardarArchivo } from "../servicios/archivo";
 import { R17_SUPERA_PLANTILLA, R17_SUPERA_PLANTILLA_PROFESOR } from "../servicios/ayudas";
+import { olvidarLoPendiente } from "../servicios/precarga";
 import type { Rol } from "../servicios/tipos";
 import { Mensaje } from "./Mensaje";
 
@@ -28,12 +29,18 @@ const OCUPADO =
  * role="status", que P4 ya usa para sus avisos y que las pruebas de la spec 008 cuentan.
  *
  * Spec 024, US-319. Con `so`, P4 ofrece un enlace por SO y cada uno pide su libro y espera por su cuenta, con el mismo texto de espera.
+ *
+ * Spec 025, entrega 2 (FR-290 y FR-350). Un 200 olvida la ruta 4 recordada, sin subir la época, para que «Hecho» y el conteo del menú
+ * cambien sin recargar, y avisa a quien montó el enlace con `alDescargar`. Un 409, un 422 o un 500 no cambian nada. Con `enfocar`, el
+ * enlace toma el foco al dibujarse, que es lo que deja `?paso=4` de P4 (AD-490).
  */
 export function EnlaceR17({
   cargaId,
   so,
   className,
   rol,
+  enfocar = false,
+  alDescargar,
   children,
 }: {
   cargaId: number | null;
@@ -41,10 +48,18 @@ export function EnlaceR17({
   so?: number;
   className: string;
   rol: Rol;
+  /** Spec 025, AD-490. Toma el foco al dibujarse. */
+  enfocar?: boolean;
+  /** Spec 025, FR-290. Se llama después de un 200, con el libro ya entregado al navegador. */
+  alDescargar?: () => void;
   children: ReactNode;
 }) {
   const [error, setError] = useState<string | null>(null);
   const [pidiendo, setPidiendo] = useState(false);
+  const enlace = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    if (enfocar) enlace.current?.focus();
+  }, [enfocar]);
   let ruta: string;
   try {
     ruta = urlR17(cargaId as number, so);
@@ -62,6 +77,8 @@ export function EnlaceR17({
     try {
       const { blob, nombre } = await descargarR17(cargaId as number, so);
       guardarArchivo(blob, nombre);
+      olvidarLoPendiente();
+      alDescargar?.();
     } catch (e) {
       if (e instanceof ErrorApi && e.status === 422) setError(rol === "COORDINADOR" ? R17_SUPERA_PLANTILLA : R17_SUPERA_PLANTILLA_PROFESOR);
       else setError(e instanceof ErrorApi ? e.detail : MSG_SIN_RESPUESTA);
@@ -73,6 +90,7 @@ export function EnlaceR17({
   return (
     <>
       <a
+        ref={enlace}
         className={`${className} ${OCUPADO}`}
         href={ruta}
         aria-disabled={pidiendo || undefined}

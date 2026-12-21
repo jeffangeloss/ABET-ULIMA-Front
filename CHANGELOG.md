@@ -2,6 +2,56 @@
 
 Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). La versión vigente está en `VERSION`.
 
+## [0.23.1] - 2026-12-21
+
+Esta versión de `develop` reúne los cambios de 0.22.0 y 0.23.0, ambas sin etiqueta de Git, e incluye «Trabajos de los alumnos» (spec 027) y el registro de descargas de «Mi siguiente paso» (spec 025).
+
+### Cambiado
+
+- La guía del profesor de Ambiental 0.4.4 documenta la preparación de los trabajos en P14, las rúbricas que genera el paquete y el seguimiento de la coordinación del curso en P7 (spec 027, T942).
+- El flujo de integración continua usa `actions/setup-node` v7.2.0 para configurar Node.js 24, según la actualización del PR de Dependabot #61.
+- El README describe el Front, las versiones en Production y en `develop`, y los pasos para ejecutar la aplicación y sus pruebas.
+- La regla 6 de `AGENTS.md` recoge D-10 del 2026-11-19. Los datos reales se autorizan solo en Neon y Vercel, y el repositorio, las pruebas y las capturas usan datos sintéticos.
+
+## [0.23.0] - 2026-12-20
+
+Versión de `develop`, sin tag ni Release, con la entrega 2 de la spec 025 «Mi siguiente paso» del Back (US-335 a US-342). No llega a `main` ni a Production hasta T941 de la spec 027 y T750 de la spec 025 del Back.
+
+### Agregado
+
+- El paso 4 del Camino descarga el R-17 o el R-18 en ese mismo clic desde P13 y queda «Hecho» cuando la cuenta ya descargó la declaración vigente, con `declarada` y `descargado` de las rutas 4, 17 y 29 (FR-304, FR-305 y FR-351).
+- P13 trae «La carrera» y la tarjeta de la carrera con la ruta 17, la insignia «Ver y descargar» y el estado de fin sin controles de descarga (FR-352 y AD-486), y es la llegada de toda cuenta COORDINADOR (FR-353 y AD-491).
+
+### Cambiado
+
+- P2, P4 (`?paso=4`) y P12 leen `declarada` y `descargado`, y declarar otra vez el R-18 deja el paso 4 pendiente (FR-304 y FR-305).
+- P13 abre P12 con el periodo vigente aunque la cabecera muestre otro (FR-277).
+- En P2, una sección cuya carga supera la plantilla, declarada y sin cambios, dice «No disponible» en el paso 4, sin etiqueta de color, y repite el mensaje de P4 en vez de ofrecer «Puede descargarlo» (FR-351 y R25-060).
+
+### Sin cambios
+
+- Con un Back anterior a la 0.23.0, sin `declarada` ni `descargado`, rige la regla de la entrega 1 (AD-492). Con el Back 0.23.0 cada descarga entregada suma una fila en `abet.descarga`.
+
+## [0.22.0] - 2026-12-18
+
+Versión de `develop`, sin tag ni Release. No llega a `main` ni a Production hasta que Claudia León responda D-129 de la spec 027 del Back.
+
+### Agregado
+
+- P14 «Trabajos de los alumnos» (`#/secciones/{id}/trabajos`), a la que se llega desde el botón «Trabajos de los alumnos» de la tarjeta de cada sección en P2 cuando la sección tiene carga publicada y la persona sube en ella (spec 027 del Back, US-368 a US-380). La pantalla lee la ruta 32, recibe archivos sueltos o el .zip de «Descargar todo» de Blackboard, deja indicar de quién es cada archivo con el ratón o con el teclado, cuenta y avisa a quién le falta su trabajo, y descarga los trabajos ordenados en un .zip con `indice.csv` en punto y coma (J-213), una rúbrica de medición por trabajo y una rúbrica general.
+- «Guardar el avance» manda a la ruta 33 solo cuentas, sin nombres, códigos ni huellas (ADR-016). Los archivos nunca salen del navegador.
+- P7 «Avance del registro» suma en cada sección la línea del estado de sus trabajos, con los textos R27-018 a R27-021.
+- `@zip.js/zip.js` 2.25.1, con versión exacta y carga diferida, para leer y armar los .zip en el navegador.
+- `scripts/preflight.sh` rechaza un documento, un video o una imagen fuera de `tests/` y `e2e/` (FR-329).
+
+### Seguridad
+
+- vite 8.4.1 cierra el aviso crítico GHSA-p4f5-76q4-ffq7 de vite 8.3.5, que deja ejecutar código a quien llega por la red al servidor de desarrollo, y undici 8.14.0, que usa jsdom en las pruebas, cierra GHSA-xjj6-f33q-929c (alto), GHSA-4qv8-2p9j-2685 y GHSA-f72v-6w45-q472. Con ellas suben vitest 5.1.2, `@vitejs/plugin-react` 6.3.0, `@tailwindcss/vite` 4.3.5 con tailwindcss 4.3.5 y `@playwright/test` 1.65.0, todos con al menos 14 días publicados, en un solo cambio que reemplaza los PR de Dependabot #33 a #37. `npm audit` no encuentra avisos.
+
+### Sin cambios
+
+- Este Front necesita el Back 0.22.0, que trae las rutas 32 y 33 y el campo `trabajos` de la ruta 17. Con un Back 0.21.0, P14 no puede leer la ruta 32 y P7 no muestra la línea de trabajos, porque la ruta 17 no trae el campo.
+
 ## [0.21.1] - 2026-12-18
 
 ### Agregado

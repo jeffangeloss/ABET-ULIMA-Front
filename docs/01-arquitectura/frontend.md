@@ -73,6 +73,7 @@ Ningún componente llama a `fetch` directamente. `api.ts` expone una función po
 | P7 Avance del registro | `pantallas/Avance.tsx` | US-65 de la spec 007, US-79 de la spec 008 y US-112 de la spec 012 | `GET /api/avance` (secciones 14.2, 15.5 y 18.3) y `GET /api/resumen-curso/r17.zip` (sección 18.2) | spec 008 (T046) y spec 012 (T030 y T031) |
 | P8 Resumen del curso | `pantallas/ResumenCurso.tsx` | US-92 y US-93 de la spec 009 | `GET /api/resumen-curso` y `GET /api/resumen-curso/cursos` (sección 16) | spec 009 (T030 y T031) |
 | P12 R-18 del curso | `pantallas/AnalisisDelCurso.tsx` | US-279 a US-287 de la spec 022 | `GET /api/r18`, `PUT /api/r18/borrador`, `POST /api/r18/declaracion` y `GET /api/resumen-curso/r18.xlsx` (sección 22) | spec 022 |
+| P14 Trabajos de los alumnos | `pantallas/TrabajosDeLosAlumnos.tsx` | US-368 a US-380 de la spec 027 | `GET /api/secciones/{seccion_id}/trabajos` y `POST /api/secciones/{seccion_id}/trabajos/revision` (sección 25 del contrato); los archivos nunca salen de la computadora | spec 027 (propuesta) |
 | P11 Activar cuenta | `pantallas/ActivarCuenta.tsx` | US-162 a US-165 de la spec 018 | `POST /api/activacion/consulta` y `POST /api/activacion` (sección 21 del contrato) | spec 018 (propuesta) |
 
 La sesión (`GET` y `DELETE /api/sesion`, sección 4 del contrato) la usan `App.tsx` y su botón «Salir». Las historias US-01 a US-04 (base, rol, periodo y usuarios) no tienen pantalla, porque en el MVP las ejecuta el administrador técnico con scripts. US-17 (despliegue) tampoco tiene pantalla propia, y su prueba de humo recorre P1, P2, P3 y P4 en el Front desplegado y, en el corte 2, el reemplazo desde P5.
@@ -333,6 +334,7 @@ La spec 005 (US-52, J-34) agrega la navegación por el fragmento de la direcció
 | `#/avance` | P7, solo para la coordinación (spec 007) |
 | `#/resumen` y `#/resumen?asignatura={codigo}` | P8, solo para la coordinación (spec 009), con el curso que trae el enlace de P7 |
 | `#/r18?asignatura={codigo}` | P12, solo para la coordinación (spec 022), con el periodo de la cabecera |
+| `#/secciones/{id}/trabajos` | P14, de quien dicta la sección y tiene una carga publicada (spec 027); el Back responde 403 si no es suya |
 
 - **`history.state`** lleva solo la ruta y una marca del ingreso, nunca la constancia ni el borrador. Cada pantalla vuelve a pedir sus datos.
 - **Reemplazo tras la subida.** Después de una subida que termina en P4, `replaceState` reemplaza la entrada de P3 solo si la pantalla visible sigue siendo esa subida, de modo que atrás lleve a P2 sin repetir el POST. Una carga RECHAZADA ofrece «Subir otro export» (propuesta).
@@ -957,6 +959,29 @@ En P2 a P7 y P11 el `main` lleva `mx-auto max-w-3xl`, y la tarjeta `max-w-sm` de
 ### 22.4 Pruebas
 
 `tests/spec025/` cubre los escenarios `@delegado_a_vitest` de la spec 025, con las ayudas de `tests/spec025/comun.tsx`, y `e2e/humo_025.spec.ts` recorre la pantalla con la API local. Las pruebas que fijaban la llegada y el menú anteriores cambian a propósito (FR-301) y cada una lleva encima su comentario de cambio. `ingresar` de `e2e/comun.ts` espera ahora P13, y `irAMisSecciones` abre P2 en los humos que parten de la lista de secciones.
+
+## 23. Spec 027, P14 «Trabajos de los alumnos»
+
+> **Cambio del 2026-12-18 (spec 027 del Back, US-368 a US-380, propuesta).** El profesor junta en el navegador los trabajos de los alumnos de una sección con carga publicada, dice de quién es cada archivo y baja un .zip con nombres fijos, un índice y las rúbricas. Los archivos, sus nombres, sus huellas y los códigos de cada archivo viven solo en la memoria de la pestaña y nunca salen de la computadora (FR-333, AD-461). El único dato que llega al servidor son cuentas enteras (ruta 33).
+
+### 23.1 Qué cambia en `src/`
+
+- `pantallas/TrabajosDeLosAlumnos.tsx` dibuja P14: «Qué pide su curso» (la plantilla), la zona de archivos (elegir o soltar, sueltos o en un .zip) con «Recuperar con el índice», una tarjeta por archivo con su pieza y una casilla por evaluado, la cuenta («Cómo va», con `role="status"` y `aria-atomic`) y los dos botones: «Descargar los trabajos ordenados» (el principal) y «Guardar el avance» (el secundario). Un archivo se nombra siempre abreviado (seis letras, «…» y la extensión) y con los ocho primeros caracteres de su SHA-256.
+- `servicios/cuentas_trabajos.ts` es puro, sin React ni fetch: ligados, trabajos, cuenta por pieza, «completa» con la regla del servidor (AD-459), quién falta, el texto de nivel parcial, la numeración de grupos por menor código (AD-462) y los avisos de coherencia, que nunca impiden descargar.
+- `servicios/paquete_trabajos.ts` lee los archivos (SHA-256 con `crypto.subtle`, tope de 100 MB comprobado antes de leer, cp437 y UTF-8, ZIP64, rutas, cifrado y métodos no admitidos rechazados con su motivo), arma los nombres fijos, `indice.csv` (UTF-8 con BOM, con la columna `rubricas`), el .zip (entradas que vienen de un .zip con `passThrough`, sueltas sin comprimir) y recupera la asignación con un índice anterior por la huella (US-377). Es el único módulo que carga `@zip.js/zip.js`, con `import()` y solo cuando P14 lo necesita, así que el paquete de entrada no la trae (T891).
+- `servicios/rubricas_trabajos.ts` escribe los .xlsx mínimos de la rúbrica de medición de cada trabajo y de la rúbrica general (US-380, AD-469 a AD-474; la general trae por PI la hoja de su estadío) con zip.js, sin otra dependencia, con celdas de texto en línea y los códigos como texto. Un archivo con el nombre de una de estas rúbricas se rechaza al leerlo con «La arma el sistema al descargar.».
+- `servicios/api.ts` suma `obtenerTrabajos` y `guardarRevisionDeTrabajos`, que arma el cuerpo de la ruta 33 con cinco claves y solo enteros. `servicios/tipos.ts` suma los tipos de la ruta 32 y el campo opcional `trabajos` de la ruta 17.
+- `App.tsx` suma la vista «trabajos» con su fragmento. `MisSecciones.tsx` suma el botón secundario «Trabajos de los alumnos» a la tarjeta con carga publicada y `puede_subir`, después de los botones de hoy y sin ser un quinto paso del Camino. `Avance.tsx` (P7) suma una línea de texto por sección con los textos R27-018 a R27-021, y sin el campo `trabajos`, o con `null`, no dibuja nada.
+
+### 23.2 Lo que P14 no hace
+
+- No usa `localStorage`, `sessionStorage` ni IndexedDB, y ninguna petición lleva bytes de un archivo, un nombre, una huella ni un código.
+- No dice «revisado»: la cuenta dice cuántos evaluados tienen su trabajo, y el estado, «Completo» o «Incompleto».
+- No muestra nombres de alumnos ni la fecha de nada.
+
+### 23.3 Pruebas
+
+`tests/spec027/` cubre los 93 escenarios `@delegado_a_vitest` de la spec 027, con un `it` por escenario y su título exacto (un esquema suma entre paréntesis el valor de su fila), y suma pruebas de la lectura de .zip (CRC, tamaño y método de cada entrada, T896), de las cuentas puras, de «Guardar el avance» y de la carga diferida de la biblioteca (T891, que revisa `src/` y `dist/`). Los archivos se arman en memoria con zip.js y con un escritor de .zip a mano para lo que zip.js no escribe (cp437, entrada cifrada, método desconocido).
 
 ## Arreglos de pantalla de la spec 013 (2026-12-06)
 

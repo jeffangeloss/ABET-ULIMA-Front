@@ -8,13 +8,16 @@ import type {
   CargaResumida,
   Constancia,
   CuerpoBorrador,
+  CuerpoDeRevision,
   Declaracion,
   IndicadoresCarga,
   Mejora,
   Periodos,
   ResultadoSubida,
   Resultados,
+  RevisionDeTrabajos,
   Seccion,
+  TrabajosDeSeccion,
   Usuario,
 } from "./tipos";
 import type { RespuestaTablero } from "./tablero";
@@ -670,4 +673,40 @@ const MSG_CARRERA = "La carrera no tiene la forma de un código de 2 a 10 letras
 export async function obtenerTablero(carrera?: string): Promise<RespuestaTablero> {
   if (carrera !== undefined && !CARRERA.test(carrera)) throw new ErrorApi(422, MSG_CARRERA);
   return leer<RespuestaTablero>(await pedir(conConsulta("/api/tablero", carrera === undefined ? {} : { carrera })));
+}
+
+/**
+ * Spec 027, FR-331. Los evaluados de la carga PUBLICADA de una sección con su nivel por PI y la plantilla del curso (ruta 32, contrato,
+ * sección 25.2). Es la primera ruta JSON con códigos de alumno, y solo para el profesor de la sección y la coordinación que la dicta.
+ */
+export async function obtenerTrabajos(seccionId: number): Promise<TrabajosDeSeccion> {
+  return leer<TrabajosDeSeccion>(await pedir(`/api/secciones/${idCerrado(seccionId)}/trabajos`));
+}
+
+/** La ruta 33 recibe enteros de 0 a 5000 (AD-459), así que en su cuerpo no cabe un código de ocho cifras. */
+const TOPE_DE_CUENTA = 5000;
+
+function cuentaCerrada(n: number): number {
+  if (!Number.isSafeInteger(n) || n < 0 || n > TOPE_DE_CUENTA) throw new ErrorApi(422, MSG_FORMA);
+  return n;
+}
+
+/**
+ * Spec 027, FR-340. Guarda el avance de los trabajos como cuentas (ruta 33, contrato, sección 25.3). El cuerpo se arma aquí con las
+ * cinco claves y solo enteros: nunca un código, un nombre ni una huella, aunque quien llama pase más campos.
+ */
+export async function guardarRevisionDeTrabajos(seccionId: number, cuerpo: CuerpoDeRevision): Promise<RevisionDeTrabajos> {
+  const cerrado: CuerpoDeRevision = {
+    carga_id: Number(idCerrado(cuerpo.carga_id)),
+    plantilla_id: Number(idCerrado(cuerpo.plantilla_id)),
+    ligados: cuentaCerrada(cuerpo.ligados),
+    trabajos: cuentaCerrada(cuerpo.trabajos),
+    piezas: cuerpo.piezas.map((p) => ({ orden: cuentaCerrada(p.orden), cuenta: cuentaCerrada(p.cuenta) })),
+  };
+  const r = await pedir(`/api/secciones/${idCerrado(seccionId)}/trabajos/revision`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(cerrado),
+  });
+  return leer<RevisionDeTrabajos>(r);
 }

@@ -130,7 +130,7 @@ describe("US-279 · La entrada a P12 desde P8", () => {
     "Una dirección de P12 sin la clave del curso bien formada lleva a la llegada y no pide la ruta 29 (%s)",
     async (fragmento) => {
       const api = abrirApp({ usuario: usuarioDireccionAmb, fragmento, r29: respuestaJson(200, cursoDescargable) });
-      expect(await screen.findByRole("heading", { level: 1, name: "Avance del registro" })).toBeInTheDocument();
+      expect(await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeInTheDocument();
       expect(screen.queryByRole("heading", { name: "R-18 del curso" })).toBeNull();
       expect(api.r29()).toEqual([]);
     },

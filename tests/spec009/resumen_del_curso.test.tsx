@@ -24,7 +24,8 @@ describe("US-92 · El menú y P7 llevan a P8 solo para la coordinación", () => 
     });
     const { unmount } = render(<App />);
     const menu = within(await screen.findByRole("navigation", { name: "Menú principal" }));
-    expect(menu.getAllByRole("button").map((b) => b.textContent)).toEqual([
+    expect(menu.getAllByRole("button").map((b) => b.querySelector("[data-rotulo]")?.textContent ?? b.textContent)).toEqual([
+      "Mi siguiente paso",
       "Secciones del curso",
       "Cargas",
       "Ver los logros por SO del curso",
@@ -56,6 +57,9 @@ describe("US-92 · El menú y P7 llevan a P8 solo para la coordinación", () => 
     avance.seguir(llamadas);
     const u = userEvent.setup();
     render(<App />);
+    // Cambio del 2026-12-19 (spec 025, entrega 2, AD-491): la coordinación llega a P13 y abre P7 desde el menú.
+    await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" });
+    await u.click(within(screen.getByRole("navigation", { name: "Menú principal" })).getByRole("button", { name: "Avance del registro del curso" }));
     const curso = await screen.findByRole("region", { name: "5643 Química General" });
     await u.click(within(curso).getByRole("button", { name: "Ver el resumen del curso" }));
     expect(await screen.findByRole("group", { name: "Tablero de Resumen Curso" })).toBeInTheDocument();
@@ -70,8 +74,8 @@ describe("US-92 · El menú y P7 llevan a P8 solo para la coordinación", () => 
     // compara sin ellas. La ruta 28 sigue saliendo una sola vez.
     const sinPrecargaDelMenu = llamadas.map((l) => l.clave).filter((c) => !/^GET \/api\/(secciones|cargas|resultados)\?/.test(c));
     expect(sinPrecargaDelMenu).toEqual([SESION, PERIODOS, AVANCE, TABLERO]);
-    // Enmienda del 2026-12-10 (revisión de la spec 019). Ninguna de esas rutas sale antes de que responda la ruta 17.
-    expect(avance.antes()!.filter((c) => /^GET \/api\/(secciones|cargas|resultados)(\?|$)/.test(c))).toEqual([]);
+    // Cambio del 2026-12-19 (spec 025, entrega 2, FR-353): la llegada de la coordinación del curso es P13, que pide la 4 y la 8 sin esperar la
+    // ruta 17, porque solo la cuenta con la carrera la pide en la llegada. La espera de esas rutas por la 17 ya no existe.
   });
 
   // Cambio del 2026-12-17 (spec 025, T648/FR-291): la pantalla de llegada del profesor es P13 «Mi siguiente paso».

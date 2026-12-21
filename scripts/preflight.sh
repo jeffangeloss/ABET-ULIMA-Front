@@ -34,6 +34,9 @@
 #                     traiga «CÓDIGO DEL ESTUDIANTE» y «CALIFICACIÓN», con cualquier nombre y en cualquier carpeta.
 #   tarjetas          Ninguna tarjeta de profesor (un archivo tarjeta_*, tarjetas.* o dentro de tarjetas/), que
 #                     vive fuera de los repositorios.
+#   documentos        Ningún .pdf, .doc, .docx, .zip, .jpg, .png, .mp4 ni .mov fuera de tests/ y de e2e/ (spec 027,
+#                     FR-329), porque los trabajos de los alumnos son archivos de personas y no entran a git. El Back
+#                     suma la excepción de su logotipo del R-17, que el Front no tiene.
 #
 # Los mensajes nombran el archivo y la regla, nunca el contenido encontrado, para no copiar un
 # secreto ni un dato personal en los registros de la CI.
@@ -226,6 +229,18 @@ $(printf '%s\n' "$ARCHIVOS" | grep -Ei '(^|/)tarjetas?([_ .-][^/]*)?$|(^|/)tarje
   | grep -Evi '\.(ts|tsx|js|jsx|mjs|cjs|py|sh|css|sql|feature)$' || true)
 EOF
 
+# Documentos de la spec 027 (FR-329). Fuera de tests/ y e2e/, ningún documento, video ni imagen. La extensión se reconoce
+# con cualquier mayúscula, y el mensaje nombra el archivo y la regla, nunca su contenido.
+while IFS= read -r f; do
+  [ -z "$f" ] && continue
+  case "$f" in
+    tests/* | e2e/*) ;;
+    *) falla "$f: documento fuera de tests/ y e2e/ (regla de los documentos)" ;;
+  esac
+done <<EOF
+$(printf '%s\n' "$ARCHIVOS" | grep -Ei '\.(pdf|doc|docx|zip|jpg|png|mp4|mov)$' || true)
+EOF
+
 # 1. Planillas, exports y respaldos fuera de la carpeta de datos inventados.
 while IFS= read -r f; do
   [ -z "$f" ] && continue
@@ -301,11 +316,14 @@ $(git grep -nIE ${GREP_ORIGEN[@]+"${GREP_ORIGEN[@]}"} -e "$patron" -- src/ "$@" 
 EOF2
 }
 revisar_src 'localStorage|sessionStorage|indexedDB' 'usa el almacenamiento del navegador'
-revisar_src 'https?://|wss?://' 'llama o nombra una URL absoluta'
+# src/servicios/ooxml.ts es la única excepción de las reglas de URL absoluta y de ruta literal: trae los espacios de nombres y las partes
+# de un libro .xlsx (identificadores y rutas dentro del archivo, no destinos de red), ADR-016 y AD-470 de la spec 027. Las demás reglas
+# (fetch, XMLHttpRequest y almacenamiento) se le siguen aplicando.
+revisar_src 'https?://|wss?://' 'llama o nombra una URL absoluta' ':!src/servicios/ooxml.ts'
 revisar_src 'XMLHttpRequest|sendBeacon|EventSource|WebSocket|axios' 'usa una puerta HTTP distinta de api.ts'
 revisar_src '(^|[^A-Za-z_.])fetch[[:space:]]*\(' 'llama a fetch fuera de src/servicios/api.ts' ':!src/servicios/api.ts'
 # Ruta literal entre comillas que no empieza con /api (cualquier carácter tras la barra salvo «a», o «a» sin «pi»).
-revisar_src "[\"'\`]/([^a]|a([^p]|p[^i]))" 'tiene una ruta literal que no es /api' ':!src/**/*.css'
+revisar_src "[\"'\`]/([^a]|a([^p]|p[^i]))" 'tiene una ruta literal que no es /api' ':!src/**/*.css' ':!src/servicios/ooxml.ts'
 
 # 5 y 6. MEMORIA.md en cada cambio y aviso de CHANGELOG.md.
 revisar_memoria() {

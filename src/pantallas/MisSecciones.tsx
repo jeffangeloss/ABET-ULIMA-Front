@@ -8,6 +8,7 @@ import { useDatosRecordados } from "../componentes/useDatosRecordados";
 import { etiquetaSeccion } from "../servicios/formato";
 import { rotuloDeSecciones, sinSecciones } from "../servicios/rotulos";
 import { obtenerIndicadores, obtenerMejora } from "../servicios/api";
+import { R17_SUPERA_PLANTILLA, R17_SUPERA_PLANTILLA_PROFESOR } from "../servicios/ayudas";
 import { rechazadasDe } from "../servicios/secciones_del_profesor";
 import {
   marcasDelCamino,
@@ -29,6 +30,8 @@ interface Props {
   conSelector?: boolean;
   alSubir: (seccion: Seccion) => void;
   alVerResultado: (cargaId: number) => void;
+  /** Spec 027, FR-330. Abre P14 «Trabajos de los alumnos» de la sección. */
+  alVerTrabajos?: (seccionId: number) => void;
 }
 
 const SIN_PLAN = "La carrera aún no registra el plan de medición de esta sección";
@@ -63,7 +66,7 @@ function caminosDe(documentos: ReadonlyMap<number, DocumentoR17>, listos: boolea
   const caminos = new Map<number, (Marca | null)[]>();
   for (const [id, d] of documentos) {
     const ahora = primero?.tipo === "R17" && primero.seccion.seccion_id === id;
-    caminos.set(id, marcasDelCamino(d.paso, ahora, d.corregir));
+    caminos.set(id, marcasDelCamino(d.paso, ahora, d.corregir, d.paso === 4 ? d.descargado : undefined));
   }
   return caminos;
 }
@@ -77,7 +80,7 @@ interface Datos {
  * P2. Una tarjeta por sección que la API entrega al usuario, con el estado de su carga y, al profesor, el camino de la
  * sección, lo que falta y el botón principal del paso actual (spec 008, US-81).
  */
-export function MisSecciones({ usuario, periodo, conSelector = false, alSubir, alVerResultado }: Props) {
+export function MisSecciones({ usuario, periodo, conSelector = false, alSubir, alVerResultado, alVerTrabajos }: Props) {
   const prefijo = useId();
   const esProfesor = usuario.rol === "PROFESOR";
   // Spec 019, US-191. El profesor pide la ruta 4 y la 8 a la vez; la 8 que falla deja P2 sin la marca del rechazo (FR-002 de la
@@ -141,6 +144,9 @@ export function MisSecciones({ usuario, periodo, conSelector = false, alSubir, a
             const idFalta = `${prefijo}-falta-${s.seccion_id}`;
             const rechazada = s.tiene_plan && s.estado === "SIN_CARGA" ? datos.rechazadas.get(s.seccion_id) : undefined;
             const camino = caminos.get(s.seccion_id) ?? null;
+            // Spec 025, FR-351. Una carga que supera la plantilla, declarada y en el paso 4, no tiene R-17 que descargar.
+            const doc = documentos.get(s.seccion_id);
+            const sinDescarga = camino !== null && doc?.paso === 4 && doc.superaPlantilla;
             // Spec 016, US-135. La ruta 4 dice dónde puede subir la cuenta, y sin el campo (un Back anterior) decide el rol.
             const puedeSubir = s.puede_subir ?? esProfesor;
             // El botón principal es el del paso actual. Con la carga publicada lo es «Ver resultado» y «Subir export» queda al lado.
@@ -169,6 +175,12 @@ export function MisSecciones({ usuario, periodo, conSelector = false, alSubir, a
                 Ver resultado
               </button>
             );
+            // Spec 027, FR-330 y AD-466. El botón secundario de los trabajos, después de los de hoy y sin ser un quinto paso del Camino.
+            const trabajos = alVerTrabajos && s.carga_id !== null && puedeSubir && (
+              <button key="trabajos" type="button" className={botonSecundario} onClick={() => alVerTrabajos(s.seccion_id)}>
+                Trabajos de los alumnos
+              </button>
+            );
             return (
               <li key={s.seccion_id} className={tarjeta}>
                 <h2 className="font-titulo text-seccion font-semibold text-tinta">{etiquetaSeccion(s)}</h2>
@@ -178,15 +190,17 @@ export function MisSecciones({ usuario, periodo, conSelector = false, alSubir, a
                   <p id={idSinPlan} className="mt-1 text-sm text-tinta-suave">{SIN_PLAN}</p>
                 )}
                 <p className="text-sm text-tinta-suave">{estadoDeCarga(s)}</p>
-                {camino && <CaminoDePasos tipo="R17" marcas={camino} />}
+                {camino && <CaminoDePasos tipo="R17" marcas={camino} sinDescarga={sinDescarga} />}
                 {esProfesor && (
                   <p id={idFalta} className="mt-4 text-sm font-medium text-tinta">
-                    {loQueFalta(s, rechazada !== undefined)}
+                    {sinDescarga ? R17_SUPERA_PLANTILLA_PROFESOR : loQueFalta(s, rechazada !== undefined)}
                   </p>
                 )}
+                {!esProfesor && sinDescarga && <p className="mt-4 text-sm font-medium text-tinta">{R17_SUPERA_PLANTILLA}</p>}
                 {/* J-32 de la spec 005. «Ver resultado» abre P4, el único lugar que ofrece el R-17. */}
                 <div className="mt-3 flex flex-wrap gap-2">
                   {verPrimero ? [ver, subir] : [subir, ver]}
+                  {trabajos}
                   {esProfesor && rechazada !== undefined && (
                     <button type="button" className={botonSecundario} onClick={() => alVerResultado(rechazada)}>
                       Ver por qué se rechazó

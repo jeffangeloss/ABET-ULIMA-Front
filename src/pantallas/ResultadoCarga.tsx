@@ -46,8 +46,11 @@ interface Props {
   descartaAlSalir?: () => boolean;
   /** Spec 005, US-52. Tras una subida RECHAZADA, vuelve a P3 de la misma sección, porque P4 reemplazó su entrada. */
   alSubirOtro?: () => void;
-  /** Spec 025, FR-283. El paso que pidió el botón de P13 con `?paso=2` o `?paso=3`, para dejar el foco donde se trabaja. */
-  pasoPedido?: 2 | 3;
+  /**
+   * Spec 025, FR-283 y AD-490. El paso que pidió el botón de P13 con `?paso=2`, `?paso=3` o `?paso=4`, para dejar el foco donde se
+   * trabaja. El 4 deja a la vista y con el foco la descarga del R-17, la primera por SO con dos SO o más.
+   */
+  pasoPedido?: 2 | 3 | 4;
   /** Spec 025, FR-296. Responde si la cuenta tiene otro pendiente además de esta sección, para el aviso tras declarar. */
   hayOtroPendiente?: (seccionId: number) => Promise<boolean>;
   /** Spec 025, FR-296. Vuelve a P13 desde el aviso tras declarar. */
@@ -61,18 +64,18 @@ function pasoAlLlegar(datos: IndicadoresCarga, mejora: Mejora): 2 | 3 | 4 {
 }
 
 /** Spec 025, FR-296. El enlace del R-17, o uno por SO con dos SO o más (spec 024, FR-257). */
-function DescargasDelR17({ cargaId, sos, rol, clase }: { cargaId: number; sos: number[]; rol: Rol; clase: string }) {
+function DescargasDelR17({ cargaId, sos, rol, clase, enfocar = false }: { cargaId: number; sos: number[]; rol: Rol; clase: string; enfocar?: boolean }) {
   if (sos.length < 2)
     return (
-      <EnlaceR17 className={clase} cargaId={cargaId} rol={rol}>
+      <EnlaceR17 className={clase} cargaId={cargaId} rol={rol} enfocar={enfocar}>
         Descargar R-17
       </EnlaceR17>
     );
   return (
     <div className="flex flex-wrap items-start gap-2">
-      {sos.map((so) => (
+      {sos.map((so, i) => (
         <div key={so}>
-          <EnlaceR17 className={clase} cargaId={cargaId} so={so} rol={rol}>
+          <EnlaceR17 className={clase} cargaId={cargaId} so={so} rol={rol} enfocar={enfocar && i === 0}>
             {`Descargar el R-17 del SO ${so}`}
           </EnlaceR17>
         </div>
@@ -318,7 +321,7 @@ export function ResultadoCarga({
               descartaAlSalir={descartaAlSalir}
               alDeclarar={() => alDeclarar(constancia.seccion.seccion_id)}
               alVerCarga={alVerCarga}
-              pasoPedido={pasoPedido}
+              pasoPedido={pasoPedido === 4 ? undefined : pasoPedido}
               alCambiarPaso={alCambiarPaso}
               aviso={
                 conAviso && (
@@ -343,7 +346,7 @@ export function ResultadoCarga({
             // Spec 024, FR-257. Dos SO o más en la ruta 13, un enlace por SO. Con uno o sin indicadores queda el de hoy. Spec 025,
             // FR-296. Mientras el aviso tras declarar trae la descarga, el pie no la repite.
             conAviso ? null : indicadores.tipo === "anterior" || (indicadores.tipo === "lista" && analisis.tipo === "lista" && declarada) ? (
-              <DescargasDelR17 cargaId={constancia.carga_id} sos={sosDeLaCarga} rol={rol} clase={boton} />
+              <DescargasDelR17 cargaId={constancia.carga_id} sos={sosDeLaCarga} rol={rol} clase={boton} enfocar={pasoPedido === 4} />
             ) : indicadores.tipo === "cargando" || (indicadores.tipo === "lista" && analisis.tipo === "cargando") ? null : (
               <div>
                 <button type="button" className={boton} disabled>

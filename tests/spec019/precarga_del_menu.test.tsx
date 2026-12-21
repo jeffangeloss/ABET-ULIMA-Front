@@ -71,7 +71,7 @@ describe("US-194 · Tras la llegada, las otras pantallas de lista del menú se p
     expect(contar(llamadas, RESULTADOS)).toBe(1);
   });
 
-  it("La coordinación precarga P2, P5 y P6 tras su llegada a P7", async () => {
+  it("La coordinación precarga P2, P5 y P6 tras su llegada a P13", async () => {
     let ruta4: Ruta = json(200, [seccionPublicada]);
     const { llamadas } = await ingresarCon(coordinacion, {
       "GET /api/avance": json(200, avanceAmbiental),
@@ -79,7 +79,7 @@ describe("US-194 · Tras la llegada, las otras pantallas de lista del menú se p
       "GET /api/cargas?periodo=2026-2": json(200, []),
       [RESULTADOS]: json(200, resultados410),
     });
-    expect(await screen.findByRole("heading", { level: 1, name: /^Avance/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeInTheDocument();
     await waitFor(() => expect(contar(llamadas, RESULTADOS)).toBe(1));
     await unTurno();
     expect(contar(llamadas, "GET /api/secciones?periodo=2026-2")).toBe(1);
@@ -135,7 +135,7 @@ describe("US-194 · Tras la llegada, las otras pantallas de lista del menú se p
       "GET /api/cargas?periodo=2026-2": json(200, []),
       [RESULTADOS]: json(200, resultados410),
     });
-    expect(await screen.findByRole("heading", { level: 1, name: /^Avance/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeInTheDocument();
     await waitFor(() => expect(contar(llamadas, RESULTADOS)).toBe(1));
     await dosTurnos();
     // Solo salieron el ingreso con su lectura de la ruta 2, la ruta 18, la llegada y las tres rutas del menú: ninguna de P8 a P10 (20, 22 a 25 y 28).
@@ -145,6 +145,10 @@ describe("US-194 · Tras la llegada, las otras pantallas de lista del menú se p
         "GET /api/sesion",
         "GET /api/periodos",
         "GET /api/avance",
+        // Cambio del 2026-12-19 (spec 025, entrega 2, FR-353): la llegada de la coordinación es P13, que sale con la ruta 18 y pide la 4 y la 8
+        // sin periodo, además de la 17 de la carrera.
+        "GET /api/secciones",
+        "GET /api/cargas",
         "GET /api/secciones?periodo=2026-2",
         "GET /api/cargas?periodo=2026-2",
         RESULTADOS,

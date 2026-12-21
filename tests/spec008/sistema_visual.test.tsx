@@ -90,6 +90,14 @@ function paso(tarjeta: HTMLElement, texto: string) {
   return el;
 }
 
+/**
+ * Espera a que el camino de la tarjeta tenga su paso actual. P2 dibuja el camino apenas llegan sus rutas y marca «Ahora» un momento
+ * después, cuando ya sabe qué sección va primero (FR-280), así que leer las marcas en cuanto aparece el camino a veces encontraba
+ * «Pendiente» en el paso que debía decir «Ahora».
+ */
+const esperarPasoActual = (tarjeta: HTMLElement) =>
+  waitFor(() => expect(within(tarjeta).getByRole("group", { name: CAMINO }).querySelector("[aria-current='step']")).not.toBeNull());
+
 const marcaDe = (el: HTMLElement) => el.querySelector("[data-marca]")?.textContent;
 const lectorDe = (el: HTMLElement) => el.querySelector(".sr-only")?.textContent;
 
@@ -260,7 +268,7 @@ describe("US-81 · Sistema visual común, claro y accesible AA", () => {
       render(<MisSecciones usuario={usuarioDocente701} periodo="2026-1" {...acciones()} />);
       const tarjeta = await screen.findByRole("listitem");
       await within(tarjeta).findByText(loQueFalta, { selector: "p" });
-      await within(tarjeta).findByRole("group", { name: CAMINO });
+      await esperarPasoActual(tarjeta);
       const pasos = [
         paso(tarjeta, "1. Subir el export"),
         paso(tarjeta, "2. Escribir el análisis"),
@@ -310,7 +318,7 @@ describe("US-81 · Sistema visual común, claro y accesible AA", () => {
     simularApi({ [SECCIONES_2026_1]: json(200, [seccion701]), [CARGAS_2026_1]: json(200, []) });
     render(<MisSecciones usuario={usuarioDocente701} periodo="2026-1" {...acciones()} />);
     const tarjeta = await screen.findByRole("listitem");
-    await within(tarjeta).findByRole("group", { name: CAMINO });
+    await esperarPasoActual(tarjeta);
     const pasos = [paso(tarjeta, "1. Subir el export"), paso(tarjeta, "2. Escribir el análisis")];
     for (const p of pasos) expect(["Ahora", "Hecho", "Corregir", "Pendiente"]).toContain(marcaDe(p));
     expect(lectorDe(pasos[0])).toBe("Paso 1 de 4, ahora. Subir el export");
@@ -397,7 +405,8 @@ describe("US-81 · Sistema visual común, claro y accesible AA", () => {
       expect(texto).not.toMatch(new RegExp(`url\\(["']?${deOtroDominio.source}`, "i"));
     }
     const paquete = JSON.parse(paqueteTexto);
-    expect(Object.keys(paquete.dependencies).sort()).toEqual(["react", "react-dom"]);
+    // Spec 027, AD-461. La única dependencia de ejecución nueva es @zip.js/zip.js, que P14 carga solo cuando se abre.
+    expect(Object.keys(paquete.dependencies).sort()).toEqual(["@zip.js/zip.js", "react", "react-dom"]);
     expect(Object.keys(paquete.devDependencies).sort()).toEqual([
       "@playwright/test", "@tailwindcss/vite", "@testing-library/jest-dom", "@testing-library/react",
       "@testing-library/user-event", "@types/react", "@types/react-dom", "@vitejs/plugin-react", "jsdom", "tailwindcss",
