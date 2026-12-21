@@ -13,11 +13,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-21
-- **Rama de trabajo**: `docs/guia-p14`, desde `origin/develop` 290f913 (PR #190).
+- **Rama de trabajo**: `chore/version-0.23.1`, desde `origin/develop` en `1860e862b25ba225a9851463959d49bdbd038c39` (PR #191).
 - **Versión publicada**: 0.21.1, con el Release `v0.21.1` en `main` (0f966fb, PR #180 fusionado a las 18:33) y en Production desde el 2026-12-18 18:33, con el Back 0.21.0 (79f1ee6), comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Ver también el R-18 del curso"`. Antes, la 0.21.0 (5507669, PR #174) desde el 2026-12-18 13:10, y antes la 0.20.0 (e8cdb95, PR #167) desde el 2026-12-17 09:28
-- **Último cambio**: esta rama prepara la guía de Ambiental 0.4.4 con los trabajos de los alumnos en P14 y su seguimiento en P7. El PR #190 actualiza el README y alinea la regla 6 con D-10. El PR #188 fija `actions/setup-node` en v7.2.0 en la integración continua. El PR #189 deja la versión 0.23.0 de la entrega 2 de la spec 025 y hace que P2 diga «No disponible» y repita el mensaje de P4 en el paso 4 de una carga que supera la plantilla (entrada del 2026-12-20 14:12). El PR #187 incorpora el humo T740 y los dos ajustes de la revisión de Codex (entradas del 2026-12-19 11:56 y 11:48).
+- **Último cambio**: Esta rama prepara la versión 0.23.1 para `develop`. Las notas incluyen la guía del profesor de Ambiental 0.4.4 con P14 y P7 (PR #191), el README y la regla 6 (PR #190), y la actualización de la integración continua (PR #188).
 - **En curso**: el cierre del hallazgo 3 de la revisión de T745 y de D-122 de la spec 025, con el ajuste de P2 del PR #189 ya en `develop` y la enmienda en el PR #204 del Back. La entrega 2 está en `develop` desde el 2026-12-19 (PR #186 y #187, y #202 del Back), con la versión 0.23.0 sin tag. La spec 027 «Trabajos de los alumnos» (P14, rutas 32 y 33) está en `develop` desde el 2026-12-18 a las 20:38. `develop` lleva la spec 027 sin la aprobación de Production, así que ninguna versión sale de `develop` a `main` hasta que Claudia León responda D-129 (T940 y T941 de la spec 027). De la spec 026, publicada, J-209 y J-210 siguen provisionales y esperan a Jefferson (T850 del Back).
-- **Siguiente paso**: revisar el PR de la guía 0.4.4 hacia `develop` después de que pase `pruebas`, y cotejar cualquier cambio que resulte de T940 antes de publicar la guía con P14. Para la spec 025 sigue la revisión del PR #204 del Back con la enmienda del 2026-12-20 y su `audit.md`. La publicación de la entrega 2 (T750) espera a T941 de la spec 027. D-120 de la spec 024 sigue esperando a Claudia León.
+- **Siguiente paso**: Revisar el PR de la versión 0.23.1 hacia `develop` tras el check `pruebas`. Cotejar los cambios que resulten de T940 antes de publicar la guía con P14. Para la spec 025 sigue la revisión del PR #204 del Back con la enmienda del 2026-12-20 y su `audit.md`. La publicación de la entrega 2 (T750) espera a T941 de la spec 027. D-120 de la spec 024 sigue esperando a Claudia León.
 - **Bloqueos**: `develop` lleva la spec 027 sin la aprobación de Production, así que ninguna versión sale de `develop` a `main` hasta que Claudia León responda D-129 (T940 y T941 de la spec 027); US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Teams
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (0.21.0 en `main` y en Production desde el 2026-12-18 13:10, 79f1ee6, PR #190; la enmienda del acceso al R-18 de la spec 025 con el PR #194, solo documentos).
 
@@ -36,6 +36,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-21 00:44 (Lima) · chore/version-0.23.1 · Preparación de la versión 0.23.1
+
+- Quién: Codex.
+- Qué cambió: `VERSION`, `package.json` y `package-lock.json` registran la versión 0.23.1. `CHANGELOG.md` fecha la sección con la guía del profesor de Ambiental, el README, la regla 6 y la integración continua. `MEMORIA.md` registra el estado del cambio.
+- Por qué: el Gerente ABET solicita incluir estos cambios en las notas de la versión, según el apartado 1.2 de `guion_release.md`. El flujo de publicación toma solo la sección de la versión, por lo que esta resume los cambios incluidos desde 0.22.0 y 0.23.0.
+- Lo que debe hacer, cómo se probó: `npm run build && npm test` compila y registra 2369 pruebas aprobadas en 159 archivos, con una prueba marcada como `todo`.
+- Lo que no debe hacer, cómo se probó: `git diff --name-only origin/develop` muestra los cinco archivos del encargo y `git diff --check` termina sin errores. Las dependencias y la sección 0.23.0 del historial de cambios coinciden con `origin/develop`. `bash scripts/probar_preflight.sh` verifica 79 casos, con 0 fallos, incluidos los rechazos de cambios sin memoria y de códigos de estudiante fuera del rango sintético.
+- Correcciones: la versión del paquete y las dos entradas raíz del lock se alinean con `VERSION`.
+- Cómo se reporta: PR hacia `develop`, con el resultado local y el check `pruebas`.
+- Pendiente y siguiente paso: revisión por el Gerente ABET tras el check `pruebas`.
 
 ### 2026-12-21 00:18 (Lima) · docs/guia-p14 · Guía de Ambiental 0.4.4 para P14
 
