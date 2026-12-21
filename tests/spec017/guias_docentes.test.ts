@@ -16,7 +16,7 @@ const ambas = [
   ["guia_quimica.md", quimica],
 ] as const;
 
-const MSG_422 = "«Clasifique la causa y la acción de cada indicador con al menos una categoría.»";
+const MSG_422 = "Clasifique la causa y la acción de cada indicador con al menos una categoría.";
 
 describe("US-150 · Las guías de Ambiental y Química explican la clasificación y la reclasificación", () => {
   it("Las dos guías nombran las cuatro categorías y la regla de declarar", () => {
@@ -49,11 +49,11 @@ describe("US-150 · Las guías de Ambiental y Química explican la clasificació
     expect(clasificar, "falta el paso de clasificar").toBeGreaterThanOrEqual(0);
     expect(declarar, "falta el paso de declarar").toBeGreaterThanOrEqual(0);
     expect(clasificar, "clasificar va antes de declarar").toBeLessThan(declarar);
-    const fila = delProfesor.split("\n").find((l) => l.startsWith("| ") && l.includes(MSG_422));
+    const fila = delProfesor.split("\n").find((l) => l.startsWith("| ") && l.includes(`«${MSG_422}»`));
     expect(fila, "falta la fila del 422 en la tabla de errores").toBeDefined();
     expect(delProfesor).toContain("| Mensaje en la pantalla | Qué significa |");
-    // Ambiental dice el mismo mensaje en el párrafo de «Análisis por indicador».
-    expect(ambiental).toContain(MSG_422);
+    // En Ambiental el mensaje del contrato se escribe como código en línea.
+    expect(ambiental).toContain(`\`${MSG_422}\``);
   });
 
   it("Cada texto de pantalla que citan las guías existe en el Front o en el contrato", () => {

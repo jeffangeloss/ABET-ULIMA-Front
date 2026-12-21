@@ -4,8 +4,8 @@ import { lineasAntesDeSubir, nombreDeColumna } from "../../src/servicios/ayudas"
 import { citasDeLaGuia, cotejar, piezasDeFuentes, seccion } from "../spec008/cotejo_guia";
 
 // Escenarios @delegado_a_vitest de US-118 en specs/013-prueba-ambiental-2026-2/aceptacion/guia_del_profesor_ambiental.feature
-// del Back (T040, FR-011). Cada «it» lleva el título exacto del escenario. La guía cita solo textos que existen hoy en
-// src/ o en el contrato, con el cotejo de la guía de Química (tests/spec008/cotejo_guia.ts), que aquí no cambia.
+// del Back (T040, FR-011). Cada escenario conserva su título. La guía usa el cotejo de la guía de Química
+// (tests/spec008/cotejo_guia.ts) y T942 exige que las citas entre comillas latinas salgan de src/.
 
 const fuentes = import.meta.glob<string>("../../src/**/*.{ts,tsx}", { query: "?raw", import: "default", eager: true });
 const archivos = import.meta.glob<string>("../../docs/capacitacion/guia_ambiental.md", { query: "?raw", import: "default", eager: true });
@@ -64,12 +64,14 @@ describe("US-118, guía del profesor de Ambiental verificada contra el Front y e
     expect(guia).toMatch(/escala de 20 o de 100, rechaza el archivo completo/);
     expect(guia).toMatch(/Falta la columna del PI/);
     expect(guia).toMatch(/export completo se rechaza|export entero se rechaza/);
-    // FR-011, cada texto entre comillas latinas existe hoy en src/ o en el contrato.
+    // FR-011. Se comprueban los delimitadores y los ejemplos de mensajes de la API, escritos como código en línea.
     expect(citasDeLaGuia(guia).length).toBeGreaterThanOrEqual(15);
     guia.split("\n").forEach((linea, i) => {
       expect((linea.match(/«/g) ?? []).length, `la línea ${i + 1} no cierra sus comillas`).toBe((linea.match(/»/g) ?? []).length);
     });
-    expect(cotejar(guia, piezas, contrato)).toEqual([]);
+    const mensajesApi = Array.from(guia.matchAll(/`([^`\n]+[.?])`/g), ([, mensaje]) => `«${mensaje}»`);
+    expect(mensajesApi.length).toBeGreaterThan(0);
+    expect(cotejar(mensajesApi.join("\n"), [], contrato)).toEqual([]);
   });
 
   it("La guía trae las reglas del lector y el flujo de 0.4.0, y coinciden con «Antes de subir»", () => {
@@ -176,5 +178,40 @@ describe("US-118, guía del profesor de Ambiental verificada contra el Front y e
       (t) => /[A-Za-z]/.test(t) && /\d/.test(t) && !/[@./«»`()]/.test(t),
     );
     expect(parecenClaves).toEqual([]);
+  });
+
+  it("T942 documenta la asignación, la descarga y el registro del avance de los trabajos", () => {
+    const trabajos = seccion(guia, /Trabajos de los alumnos \(P14\)/);
+    const rotulos = citasDeLaGuia(trabajos).map(({ rotulo }) => rotulo);
+    expect(rotulos).toEqual(expect.arrayContaining([
+      "Qué pide su curso",
+      "Elegir archivos",
+      "Evaluados de este archivo",
+      "Cómo va",
+      "Descargar los trabajos ordenados",
+      "Guardar el avance",
+      "Recuperar con el índice",
+      "Rúbrica de medición",
+      "Rúbrica general",
+    ]));
+    expect(trabajos).toContain("`indice.csv`");
+    expect(trabajos).not.toMatch(/\bTipo\b/u);
+  });
+
+  it("T942 documenta los cuatro estados de los trabajos para la coordinación del curso", () => {
+    const coordinacion = seccion(guia, /Coordinación del curso/);
+    expect(citasDeLaGuia(coordinacion).map(({ rotulo }) => rotulo)).toEqual(expect.arrayContaining([
+      "Avance del registro del curso",
+      "Trabajos de los alumnos sin revisar.",
+      "Trabajos de los alumnos, 10 de 11 evaluados.",
+      "Trabajos de los alumnos, 11 de 11 evaluados, completo.",
+      "Trabajos de los alumnos por revisar de nuevo, el export o la plantilla cambió.",
+    ]));
+  });
+
+  it("T942 coteja cada cita de la guía con src/", () => {
+    expect(cotejar(guia, piezas, "")).toEqual([]);
+    const rotulo = "Guardar el avance de los archivos";
+    expect(cotejar(`«${rotulo}»`, piezas, "")).toEqual([{ rotulo, linea: 1 }]);
   });
 });
