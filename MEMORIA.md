@@ -12,13 +12,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-21
-- **Rama de trabajo**: `chore/version-0.23.1`, desde `origin/develop` en `1860e862b25ba225a9851463959d49bdbd038c39` (PR #191).
+- **Fecha**: 2026-12-22
+- **Rama de trabajo**: `feat/abet-4-codigo-correo`, desde `origin/develop` en `d563a93` (PR #192).
 - **Versión publicada**: 0.21.1, con el Release `v0.21.1` en `main` (0f966fb, PR #180 fusionado a las 18:33) y en Production desde el 2026-12-18 18:33, con el Back 0.21.0 (79f1ee6), comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Ver también el R-18 del curso"`. Antes, la 0.21.0 (5507669, PR #174) desde el 2026-12-18 13:10, y antes la 0.20.0 (e8cdb95, PR #167) desde el 2026-12-17 09:28
-- **Último cambio**: Esta rama prepara la versión 0.23.1 para `develop`. Las notas incluyen la guía del profesor de Ambiental 0.4.4 con P14 y P7 (PR #191), el README y la regla 6 (PR #190), y la actualización de la integración continua (PR #188).
+- **Último cambio**: P1 permite pedir un código por correo e ingresar con él (ABET-4, T085, US-20). El PR #192 dejó en `develop` la versión 0.23.1 con la guía del profesor de Ambiental 0.4.4, el README, la regla 6 y la actualización de la integración continua.
 - **En curso**: el cierre del hallazgo 3 de la revisión de T745 y de D-122 de la spec 025, con el ajuste de P2 del PR #189 ya en `develop` y la enmienda en el PR #204 del Back. La entrega 2 está en `develop` desde el 2026-12-19 (PR #186 y #187, y #202 del Back), con la versión 0.23.0 sin tag. La spec 027 «Trabajos de los alumnos» (P14, rutas 32 y 33) está en `develop` desde el 2026-12-18 a las 20:38. `develop` lleva la spec 027 sin la aprobación de Production, así que ninguna versión sale de `develop` a `main` hasta que Claudia León responda D-129 (T940 y T941 de la spec 027). De la spec 026, publicada, J-209 y J-210 siguen provisionales y esperan a Jefferson (T850 del Back).
-- **Siguiente paso**: Revisar el PR de la versión 0.23.1 hacia `develop` tras el check `pruebas`. Cotejar los cambios que resulten de T940 antes de publicar la guía con P14. Para la spec 025 sigue la revisión del PR #204 del Back con la enmienda del 2026-12-20 y su `audit.md`. La publicación de la entrega 2 (T750) espera a T941 de la spec 027. D-120 de la spec 024 sigue esperando a Claudia León.
-- **Bloqueos**: `develop` lleva la spec 027 sin la aprobación de Production, así que ninguna versión sale de `develop` a `main` hasta que Claudia León responda D-129 (T940 y T941 de la spec 027); US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Teams
+- **Siguiente paso**: QA ABET verifica P1 en el navegador con T083. Backend ABET registra el PR de Front en T085 del `tasks.md` de la spec 001 tras el check `pruebas`. Cotejar los cambios que resulten de T940 antes de publicar la guía con P14. Para la spec 025 sigue la revisión del PR #204 del Back con la enmienda del 2026-12-20 y su `audit.md`. La publicación de la entrega 2 (T750) espera a T941 de la spec 027. D-120 de la spec 024 sigue esperando a Claudia León.
+- **Bloqueos**: `develop` lleva la spec 027 sin la aprobación de Production, así que ninguna versión sale de `develop` a `main` hasta que Claudia León responda D-129 (T940 y T941 de la spec 027). La entrega efectiva de US-20 depende de T083 y de la configuración de Resend (T018 y T086). D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad. Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back). El entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Teams.
 - **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (0.21.0 en `main` y en Production desde el 2026-12-18 13:10, 79f1ee6, PR #190; la enmienda del acceso al R-18 de la spec 025 con el PR #194, solo documentos).
 
 ## Plantilla de una entrada
@@ -36,6 +36,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-22 07:07 (Lima) · feat/abet-4-codigo-correo · Ingreso con código por correo en P1
+
+- Quién: Codex. El Gerente ABET confirmó el contrato de canje para T083 y T085.
+- Qué cambió: `Ingreso.tsx` permite pedir un código por correo, pegar sus seis dígitos e ingresar. `api.ts` usa la ruta 10 para pedirlo y la ruta 1 para abrir la sesión con `codigo`. El contrato documenta ambos cuerpos de la ruta 1. P1 usa la tarjeta centrada y la franja de marca, los campos con rótulo y controles de 44 px, un botón principal por estado, mensajes dentro de la tarjeta y el retorno del foco al botón tras la espera.
+- Por qué: ABET-4, T085 y US-20 de la spec 001, BR-ACCESO-09 y los escenarios de `acceso.feature`.
+- Lo que debe hacer, cómo se probó: `npm run build && npm test` compiló y dejó 2383 pruebas aprobadas y una marcada `todo` en 160 archivos. Con la API simulada, el código conserva su cero inicial, abre la sesión y consulta el usuario por la ruta 2.
+- Lo que no debe hacer, cómo se probó: los 14 casos de `IngresoConCodigo.test.tsx` fallaron antes de implementar. Ahora comprueban el mismo aviso para los cinco casos de solicitud, el bloqueo del envío duplicado, la ausencia de sesión ante errores, el rechazo de códigos mal formados y la ausencia de datos en el almacenamiento del navegador. `bash scripts/probar_preflight.sh` dio 79 casos correctos y 0 fallas.
+- Correcciones: se actualizaron las listas de controles de P1 para que conserven el orden de los campos de contraseña y comprueben el nuevo botón después de «Ingresar». El repositorio carece de un script de lint y `git diff --check` pasó.
+- Cómo se reporta: PR de ABET-4 a `develop` y sección «Sin publicar» de `CHANGELOG.md`.
+- Pendiente y siguiente paso: QA ABET corre el humo y verifica la entrega con T083. `npx playwright test --list --project=otros e2e/p1_tarjeta_de_ingreso.spec.ts` enumeró dos casos. Backend ABET actualiza T085 en el `tasks.md` del Back con el enlace del PR Front.
 
 ### 2026-12-21 00:44 (Lima) · chore/version-0.23.1 · Preparación de la versión 0.23.1
 

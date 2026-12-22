@@ -49,7 +49,7 @@ En local, `scripts/api_local.sh --sin-https` del Back define `ABET_COOKIE_SIN_SE
 
 | # | Método | Ruta | Sesión | Éxito | Qué hace | Historia | Reglas | Corte |
 |---|---|---|---|---|---|---|---|---|
-| 1 | POST | `/api/sesion` | No | 200 | Valida correo y contraseña y fija la cookie `abet_sesion` y su compañera `abet_hay_sesion`; desde la spec 025 suma `coordina_en_periodo_vigente` (sección 24.3) | US-05 | BR-ACCESO-02 a BR-ACCESO-05 | 1 |
+| 1 | POST | `/api/sesion` | No | 200 | Valida el correo con la contraseña o con un código de acceso y fija las cookies `abet_sesion` y `abet_hay_sesion`. Desde la spec 025 incluye `coordina_en_periodo_vigente` (sección 24.3) | US-05 y US-20 | BR-ACCESO-02 a BR-ACCESO-05 y BR-ACCESO-09 | 1 y 2 |
 | 2 | GET | `/api/sesion` | Sí | 200 | Devuelve el usuario actual (correo, rol y, desde la spec 008, `alcance`, sección 15.3; desde la spec 025, `coordina_en_periodo_vigente`, sección 24.3) | US-05 y US-71 (spec 008) | BR-ACCESO-06 y BR-ACCESO-13 | 1 |
 | 3 | DELETE | `/api/sesion` | Opcional (propuesta) | 204 | Cierra la sesión y vence las dos cookies | US-05 | BR-ACCESO-06 | 1 |
 | 4 | GET | `/api/secciones?periodo=2026-2` | Sí | 200 | Lista las secciones al alcance del usuario con el estado de su carga, desde la spec 016 el campo aditivo `puede_subir` (sección 19.3) y desde la spec 025 los campos aditivos `r17` y `cambios_sin_declarar` (sección 24.2), y desde la entrega 2 de la spec 025 `r17` suma `declarada` y `descargado` (sección 24.7) | US-06, US-320 (spec 025) y US-337 (spec 025) | BR-PERIODO-01, BR-PERIODO-04, BR-PERIODO-09, BR-ACCESO-07 y BR-R17-19 | 1 |
@@ -134,22 +134,26 @@ La sesión es una cookie `abet_sesion` de primera parte, sin atributo Domain, co
 
 Desde el 2026-12-07 (ADR-004, enmienda del 2026-12-07), la API acompaña `abet_sesion` con la cookie compañera `abet_hay_sesion`, de valor `1`, sin HttpOnly y con los mismos Secure, SameSite=Lax, `Path=/` y Max-Age. No lleva el token ni datos personales y no da acceso a ninguna ruta, porque solo le dice al Front, al abrir la página, si hay una sesión que preguntar. El Front la lee y nunca la escribe.
 
-#### `POST /api/sesion`: iniciar sesión con contraseña asignada (BR-ACCESO-02 a BR-ACCESO-05)
+#### `POST /api/sesion`: iniciar sesión con contraseña o código (BR-ACCESO-02 a BR-ACCESO-05 y BR-ACCESO-09)
 
 La respuesta 200 incluye `dicta_en_periodo_vigente` según la sección 15.3 y, desde la spec 025, `coordina_en_periodo_vigente` según la sección 24.3.
 
-Cuerpo `IngresoEntrada` (propuesta).
+Cuerpo `IngresoEntrada`. La petición incluye exactamente uno de los campos `contrasena` y `codigo`.
 
 | Campo | Tipo | Obl. |
 |---|---|---|
 | `correo` | texto, se normaliza a minúsculas sin espacios | Sí |
-| `contrasena` | texto | Sí |
+| `contrasena` | texto | Si ingresa con contraseña |
+| `codigo` | cadena de 6 dígitos | Si ingresa con el código de US-20 |
 
 ```jsonc
-// Petición
+// Petición con contraseña
 { "correo": "docente410@example.invalid", "contrasena": "<la que asigna Jefferson>" }
 
-// Respuesta 200, con las cabeceras Set-Cookie de abet_sesion y de abet_hay_sesion
+// Petición con código
+{ "correo": "docente410@example.invalid", "codigo": "012304" }
+
+// Respuesta 200 de ambos métodos, con las cabeceras Set-Cookie de abet_sesion y de abet_hay_sesion
 { "correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true }
 ```
 
@@ -160,6 +164,7 @@ Reglas y por qué existen.
 - La contraseña se compara contra el hash Argon2id de `acceso.credencial` y nunca aparece en el registro de la aplicación (BR-ACCESO-02).
 - Cinco intentos fallidos seguidos de un mismo correo en 15 minutos hacen que el sexto responda 429 con «Demasiados intentos. Espere 15 minutos.», aunque traiga la contraseña correcta, y no bloquean a otro correo (valor provisional, BR-ACCESO-05). La cuenta vive en `acceso.intento_fallido`, que guarda de cada fallo el código de autenticación de mensajes basado en hash (hash-based message authentication code, HMAC) con SHA-256 del correo normalizado, exista o no el usuario. Así, un correo desconocido, un usuario sin contraseña, uno inactivo y una contraseña errada reciben el mismo 429 en el sexto intento, y un ingreso correcto deja fuera de la cuenta los fallos anteriores del mismo usuario sin UPDATE ni DELETE.
 - Un usuario marcado inactivo en `acceso.usuario_autorizado` pierde sus sesiones abiertas, que responden 401 (BR-ACCESO-06).
+- Un código incorrecto y un correo inexistente reciben el mismo 401 con «Correo o contraseña incorrectos.», sin cabecera Set-Cookie. Si el código venció, ya se usó o agotó sus 5 intentos fallidos, el 401 dice «El código venció. Pida uno nuevo.», «El código ya se usó. Pida uno nuevo.» o «El código ya no es válido. Pida uno nuevo.», respectivamente (BR-ACCESO-09).
 
 Errores 401, 422 (cuerpo mal formado) y 429.
 
@@ -430,7 +435,7 @@ Dos reemplazos a la vez de la misma carga dejan una sola carga nueva PUBLICADA. 
 
 Cuerpo `{ "correo": "..." }`. Responde 202 con `{ "detail": "Si el correo está autorizado, recibirá un código en unos minutos." }` exista o no el correo, esté activo o no, y aunque no tenga forma de correo. Más de 3 pedidos de un mismo correo en 15 minutos reciben la misma respuesta y no envían otro mensaje. El código tiene 6 dígitos, vale 10 minutos, se usa una vez y admite 5 intentos, y la base guarda solo su hash en `acceso.codigo_acceso` (valores provisionales).
 
-El código se verifica en `POST /api/sesion` con el correo y el código (propuesta). Un código que ya no sirve responde 401 con «El código venció. Pida uno nuevo.», «El código ya se usó. Pida uno nuevo.» o «El código ya no es válido. Pida uno nuevo.».
+Para canjear el código se envía `{ "correo": "...", "codigo": "012304" }` a la ruta 1, `POST /api/sesion` (sección 4). La ruta 1 define la respuesta 200 y los mensajes 401 de ambas formas de ingreso.
 
 ## 8. Errores que no son JSON
 
