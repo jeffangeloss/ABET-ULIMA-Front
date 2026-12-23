@@ -13,14 +13,15 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-23
-- **ABET-14**: `test/ABET-14-humos-al-dia` desde `origin/develop` en `4e91dbb`. El humo 017 verifica las secciones pendientes de P12. El humo 022 comprueba los conteos del R-18 oficial y recorre desde P7 los escenarios del curso de una sección y del ancho de pantalla. Sigue la revisión del PR por el Gerente ABET.
-- **Rama de trabajo**: `feat/abet-4-codigo-correo`, desde `origin/develop` en `d563a93` (PR #192).
-- **Versión publicada**: Front 0.23.1 en Production desde el 2026-12-21. `main` y la etiqueta `v0.23.1` apuntan a `37dd2fd` (PR #193, Release del 2026-12-21). La versión anterior fue 0.21.1 (`0f966fb`, PR #180), en Production desde el 2026-12-18.
-- **Último cambio**: P1 permite pedir un código por correo e ingresar con él (ABET-4, T085, US-20). El PR #192 dejó en `develop` la versión 0.23.1 con la guía del profesor de Ambiental 0.4.4, el README, la regla 6 y la actualización de la integración continua.
-- **En curso**: el cierre del hallazgo 3 de la revisión de T745 y de D-122 de la spec 025, con el ajuste de P2 del PR #189 ya en `develop` y la enmienda en el PR #204 del Back. La entrega 2 está en `develop` desde el 2026-12-19 (PR #186 y #187, y #202 del Back), con la versión 0.23.0 sin tag. La spec 027 «Trabajos de los alumnos» (P14, rutas 32 y 33) está en `develop` desde el 2026-12-18 a las 20:38. `develop` lleva la spec 027 sin la aprobación de Production, así que ninguna versión sale de `develop` a `main` hasta que Claudia León responda D-129 (T940 y T941 de la spec 027). De la spec 026, publicada, J-209 y J-210 siguen provisionales y esperan a Jefferson (T850 del Back).
-- **Siguiente paso**: QA ABET verifica P1 en el navegador con T083. Backend ABET registra el PR de Front en T085 del `tasks.md` de la spec 001 tras el check `pruebas`. Cotejar los cambios que resulten de T940 antes de publicar la guía con P14. Para la spec 025 sigue la revisión del PR #204 del Back con la enmienda del 2026-12-20 y su `audit.md`. La publicación de la entrega 2 (T750) espera a T941 de la spec 027. D-120 de la spec 024 sigue esperando a Claudia León.
-- **Bloqueos**: `develop` lleva la spec 027 sin la aprobación de Production, así que ninguna versión sale de `develop` a `main` hasta que Claudia León responda D-129 (T940 y T941 de la spec 027). La entrega efectiva de US-20 depende de T083 y de la configuración de Resend (T018 y T086). D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad. Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back). El entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Teams.
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (0.21.0 en `main` y en Production desde el 2026-12-18 13:10, 79f1ee6, PR #190; la enmienda del acceso al R-18 de la spec 025 con el PR #194, solo documentos).
+- **ABET-14**: los PR #200 y #201 del Front ya están fusionados en `develop`. El humo 017 verifica las secciones pendientes de P12. El humo 022 comprueba los conteos del R-18 oficial y recorre desde P7 los escenarios del curso de una sección y del ancho de pantalla.
+- **Rama de trabajo**: `docs/ABET-11-datos-inventados`, desde `origin/develop` en `bbda796`.
+- **Versión publicada**: Back y Front 0.23.1 en Production desde el 2026-12-21, con «Trabajos de los alumnos» (spec 027) y la entrega 2 de «Mi siguiente paso» (T750 de la spec 025). En el Front, `main` y la etiqueta `v0.23.1` apuntan a `37dd2fd` (PR #193). La versión anterior fue 0.21.1 (`0f966fb`, PR #180), en Production desde el 2026-12-18.
+- **Ingreso con código**: P1 permite pedir un código por correo e ingresar con él en `develop` (ABET-4, T085, US-20, PR #199 del Front). El [PR #220 del Back](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/220) registra que el código de la prueba del 2026-12-22 llega y permite iniciar sesión. El PR #192 incorpora a `develop` la versión 0.23.1 con la guía del profesor de Ambiental 0.4.4, el README, la regla 6 y la actualización de la integración continua.
+- **En curso**: el PR #204 del Back cierra D-122 y registra el ajuste de P2 del PR #189 del Front. D-129 sigue abierta (T940 y T941 de la spec 027). El registro del Back en el PR #220 consigna la autorización de Jefferson para publicar mientras se espera la respuesta de D-129. Solo Jefferson pide publicaciones. De la spec 026, publicada, J-209 y J-210 siguen provisionales y esperan a Jefferson (T850 del Back).
+- **Siguiente paso**: según el registro del Back, para habilitar US-20 en Production primero se aplican los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego se configuran la clave y el remitente de Resend en Vercel y finalmente se despliega. Se cotejan los cambios de T940 antes de publicar la guía con P14. D-120 de la spec 024 sigue a la espera de respuesta.
+- **Bloqueos**: D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad. El entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Teams.
+- **Snyk**: el brief de ABET-11 informa que ambos repositorios están importados, que el Front muestra 0 vulnerabilidades y que el conteo del Back está por confirmar.
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (0.23.1 en `main` y en Production desde el 2026-12-21, `8fc90ac`, PR #209 y etiqueta `v0.23.1`). El PR #194 documenta la enmienda del acceso al R-18 de la spec 025.
 
 ## Plantilla de una entrada
 
@@ -37,6 +38,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-23 09:01 (Lima) · docs/ABET-11-datos-inventados · Datos inventados y estado del Front
+
+- Quién: Frontend ABET.
+- Qué cambió: la regla 6 de `AGENTS.md` y el `README.md` usan «datos inventados». El «Punto actual» de `MEMORIA.md` registra la publicación, los PR fusionados, el ingreso US-20 y Snyk.
+- Por qué: ABET-11 pide alinear la terminología con el Back y actualizar el estado del Front.
+- Lo que debe hacer, cómo se probó: `git` y `gh` identifican los dos releases 0.23.1 y las fusiones citadas. `bash scripts/preflight.sh` termina con «Revisión previa sin fallas (todo)».
+- Lo que no debe hacer, cómo se probó: `git grep -n "datos sintéticos" -- AGENTS.md README.md` devuelve 1 sin coincidencias. `bash scripts/probar_preflight.sh` da 79 casos correctos y 0 fallas. El diff se limita a los tres documentos.
+- Correcciones: la publicación de 0.23.1 reemplaza el bloqueo atribuido a D-129. La decisión permanece abierta y la autorización de publicación consta en el registro del Back.
+- Cómo se reporta: un PR ABET-11 hacia `develop` con el resultado del check `pruebas`.
+- Pendiente y siguiente paso: el preflight local avisa que faltan las huellas para revisar la regla del correo real. El PR #220 del Back documenta la autorización de publicación, el resultado de la prueba de US-20 y los pasos para Production. Las listas de tareas del Back aún muestran T750 y T086 pendientes. El estado de Snyk procede del brief y queda pendiente el conteo del Back.
 
 ### 2026-12-23 00:16 (Lima) · test/ABET-14-humos-al-dia · Humos 017 y 022 del R-18
 
