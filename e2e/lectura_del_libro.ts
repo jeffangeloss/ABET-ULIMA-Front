@@ -72,8 +72,11 @@ export function celdasDeLaHoja(partes: PartesDelLibro, hoja: string): Record<str
   return resultado;
 }
 
-const filaDeCelda = (r: string) => Number(/\d+$/.exec(r)?.[0]);
-const columnaDeCelda = (r: string) => r.replace(/\d+$/, "");
+export function leerReferencia(referencia: string): { referencia: string; columna: string; fila: number } {
+  // El prefijo admite cualquier carácter. Sin dígitos finales se conserva la referencia y la fila vale NaN.
+  const [, columna = referencia, fila] = /^((?:.*\D)?)(\d+)$/s.exec(referencia) ?? [];
+  return { referencia, columna, fila: Number(fila) };
+}
 
 /**
  * La celda de `columna` en la fila donde `columnaDelRotulo` vale `rotulo` (texto o número), la primera de arriba abajo. Busca por el rótulo
@@ -82,15 +85,16 @@ const columnaDeCelda = (r: string) => r.replace(/\d+$/, "");
  */
 export function celdaEnLaFilaDe(celdas: Record<string, CeldaTipada>, columnaDelRotulo: string, rotulo: string, columna: string): CeldaTipada | undefined {
   const marca = Object.keys(celdas)
-    .filter((r) => columnaDeCelda(r) === columnaDelRotulo && celdas[r].valor === rotulo)
-    .sort((a, b) => filaDeCelda(a) - filaDeCelda(b))[0];
+    .map(leerReferencia)
+    .filter(({ referencia, columna }) => columna === columnaDelRotulo && celdas[referencia].valor === rotulo)
+    .sort((a, b) => a.fila - b.fila)[0];
   if (marca === undefined) throw new Error(`El libro no tiene una fila con «${rotulo}» en la columna ${columnaDelRotulo}`);
-  return celdas[`${columna}${filaDeCelda(marca)}`];
+  return celdas[`${columna}${marca.fila}`];
 }
 
 /** Los números de fila, de arriba abajo y sin repetir, de las celdas que cumplen la condición. Sirve para ubicar un cuadro por su rótulo. */
 export function filasDonde(celdas: Record<string, CeldaTipada>, condicion: (celda: CeldaTipada) => boolean): number[] {
-  const filas = Object.keys(celdas).filter((r) => condicion(celdas[r])).map(filaDeCelda);
+  const filas = Object.keys(celdas).filter((r) => condicion(celdas[r])).map((r) => leerReferencia(r).fila);
   return [...new Set(filas)].sort((a, b) => a - b);
 }
 

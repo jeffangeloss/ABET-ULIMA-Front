@@ -8,6 +8,10 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 - P1 permite pedir un código por correo e ingresar con sus seis dígitos. La solicitud muestra el mismo aviso para cualquier correo (ABET-4, US-20, T085).
 
+### Cambiado
+
+- Las pruebas de humo comparten la lectura de la columna y la fila de las celdas de Excel y declaran en una constante el tamaño de ventana predeterminado del humo del R-18 oficial (ABET-14, S8786 y S7737).
+
 ## [0.23.1] - 2026-12-21
 
 Esta versión de `develop` reúne los cambios de 0.22.0 y 0.23.0, ambas sin etiqueta de Git, e incluye «Trabajos de los alumnos» (spec 027) y el registro de descargas de «Mi siguiente paso» (spec 025).
