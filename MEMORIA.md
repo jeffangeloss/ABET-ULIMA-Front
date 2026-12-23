@@ -12,10 +12,10 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-22
-- **ABET-14**: `chore/ABET-14-avisos-sonar` desde `origin/develop` en `d23eb93`. Las pruebas de humo comparten la lectura de referencias de Excel y usan una constante para el tamaño de ventana predeterminado del humo del R-18 oficial. Sigue la revisión del Gerente ABET tras la integración continua.
+- **Fecha**: 2026-12-23
+- **ABET-14**: `test/ABET-14-humos-al-dia` desde `origin/develop` en `4e91dbb`. El humo 017 verifica las secciones pendientes de P12. El humo 022 comprueba los conteos del R-18 oficial y recorre desde P7 los escenarios del curso de una sección y del ancho de pantalla. Sigue la revisión del PR por el Gerente ABET.
 - **Rama de trabajo**: `feat/abet-4-codigo-correo`, desde `origin/develop` en `d563a93` (PR #192).
-- **Versión publicada**: 0.21.1, con el Release `v0.21.1` en `main` (0f966fb, PR #180 fusionado a las 18:33) y en Production desde el 2026-12-18 18:33, con el Back 0.21.0 (79f1ee6), comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Ver también el R-18 del curso"`. Antes, la 0.21.0 (5507669, PR #174) desde el 2026-12-18 13:10, y antes la 0.20.0 (e8cdb95, PR #167) desde el 2026-12-17 09:28
+- **Versión publicada**: Front 0.23.1 en Production desde el 2026-12-21. `main` y la etiqueta `v0.23.1` apuntan a `37dd2fd` (PR #193, Release del 2026-12-21). La versión anterior fue 0.21.1 (`0f966fb`, PR #180), en Production desde el 2026-12-18.
 - **Último cambio**: P1 permite pedir un código por correo e ingresar con él (ABET-4, T085, US-20). El PR #192 dejó en `develop` la versión 0.23.1 con la guía del profesor de Ambiental 0.4.4, el README, la regla 6 y la actualización de la integración continua.
 - **En curso**: el cierre del hallazgo 3 de la revisión de T745 y de D-122 de la spec 025, con el ajuste de P2 del PR #189 ya en `develop` y la enmienda en el PR #204 del Back. La entrega 2 está en `develop` desde el 2026-12-19 (PR #186 y #187, y #202 del Back), con la versión 0.23.0 sin tag. La spec 027 «Trabajos de los alumnos» (P14, rutas 32 y 33) está en `develop` desde el 2026-12-18 a las 20:38. `develop` lleva la spec 027 sin la aprobación de Production, así que ninguna versión sale de `develop` a `main` hasta que Claudia León responda D-129 (T940 y T941 de la spec 027). De la spec 026, publicada, J-209 y J-210 siguen provisionales y esperan a Jefferson (T850 del Back).
 - **Siguiente paso**: QA ABET verifica P1 en el navegador con T083. Backend ABET registra el PR de Front en T085 del `tasks.md` de la spec 001 tras el check `pruebas`. Cotejar los cambios que resulten de T940 antes de publicar la guía con P14. Para la spec 025 sigue la revisión del PR #204 del Back con la enmienda del 2026-12-20 y su `audit.md`. La publicación de la entrega 2 (T750) espera a T941 de la spec 027. D-120 de la spec 024 sigue esperando a Claudia León.
@@ -37,6 +37,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-23 00:16 (Lima) · test/ABET-14-humos-al-dia · Humos 017 y 022 del R-18
+
+- Quién: Codex.
+- Qué cambió: `e2e/humo.spec.ts` verifica que la 410 está lista y que P12 indica el motivo de las secciones 411, 412 y 413. `e2e/humo_r18.spec.ts` comprueba los conteos con el curso completo y usa el botón de cada curso de P7 para abrir P12 en los escenarios de una sección y del ancho. `e2e/comun.ts` lee los cuatro rótulos de conteo con dos puntos. `CHANGELOG.md` registra el cambio. `git` y `gh` confirman `37dd2fd` para Front 0.23.1 en `main`, con el Release y el despliegue del 2026-12-21.
+- Por qué: ABET-14, US-156 y US-287. El R-18 oficial requiere que las secciones tengan los R-17 listos.
+- Lo que debe hacer, cómo se probó: `npm run build` compila, `tsc --noEmit --strict` comprueba los tres archivos E2E y `npm test -- --maxWorkers=4` aprueba 2383 casos, con 0 fallos y 1 `todo`. Con Back `6098e50` y PostgreSQL desechable, `HUMO_017=1 playwright test --project=humo e2e/humo.spec.ts --grep US-156` aprueba 5 casos con `EXIGIR_CLASIFICACION=1` y 4 con `EXIGIR_CLASIFICACION=0`, con 1 omisión prevista en el segundo modo. El cotejo en Chromium comprueba los puntos medios en P4 y los dos puntos de los cuadros A y B del R-17 descargado.
+- Lo que no debe hacer, cómo se probó: US-156 verifica que P12 omite el botón de descarga con secciones pendientes. Con la exigencia activa, el botón de declaración queda deshabilitado si falta una categoría y la API no recibe la petición. El conteo del R-18 oficial excluye las categorías del análisis del curso, y la guarda detiene el humo con direcciones ajenas a localhost.
+- Correcciones: el curso 450002 tiene cuatro secciones. La 413 tiene carga publicada y declaración pendiente. P8 reserva «CURSO» para la coordinación de carrera (spec 009, US-93), y la cuenta de prueba de curso tiene dos asignaturas. P7 ofrece «Ver el R-18 del curso» para cada una. La prueba conserva las comprobaciones de `/api/r18`, periodo, asignatura, título, URL y fin de carga. Las corridas posteriores al `ERR_ABORTED` comprobaron HTTP 200 del Front con los puertos libres. La navegación de US-156 pasó con cargas de un minuto de 5,85 y 4,65 en una máquina de 10 núcleos.
+- Cómo se reporta: `HUMO_022=1 EXIGIR_CLASIFICACION=1 playwright test --project=otros e2e/humo_r18.spec.ts --grep-invert 'US-141 · Con la cuenta del Director'` aprueba 6 casos con el Back `bad55d1` y PostgreSQL desechable, incluidos el curso de una sección, los tres anchos y la guarda. La carga de un minuto fue 6,92 al iniciar Playwright. Los dos casos del Director quedan fuera por indicación del Gerente ABET. El PR hacia `develop` registra los resultados junto con `CHANGELOG.md`.
+- Pendiente y siguiente paso: revisión del PR por el Gerente ABET. El alcance del segmentador de P8 para cuentas de curso con más de una asignatura queda para otro ticket.
 
 ### 2026-12-22 23:12 (Lima) · chore/ABET-14-avisos-sonar · Lectura de referencias en las pruebas de humo
 
