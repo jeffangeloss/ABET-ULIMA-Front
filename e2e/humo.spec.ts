@@ -9,14 +9,12 @@ import {
   clasificarTodo,
   comprobarPestañasCompletas,
   elegirPi,
-  conteosDeSintesis,
   exportInventado,
   guardaDeLocalhost,
   ingresar,
   irAMisSecciones,
   omitirProteccion,
   porcentajeDeP6,
-  todasLasCeldas,
 } from "./comun";
 
 // Spec 005 (T046). Desde US-49 el R-17 sale solo con el análisis por indicador declarado, así que la carga con error
@@ -184,7 +182,7 @@ test("docente410 reemplaza en P5 la carga con el rechazo de fila por el export c
   expect(libro.subarray(0, 2).toString()).toBe("PK");
   const recuadros = celdasDelLibro(libro, "Cursos de Carrera", ["B29", "B34"]);
   const parrafos = (que: "causa" | "accion") =>
-    ["5.1", "5.2", "5.3"].map((pi) => `PI ${pi} · Oportunidad de mejora\n${TEXTOS_410[pi][que]}`).join("\n\n");
+    ["5.1", "5.2", "5.3"].map((pi) => `PI ${pi}: Oportunidad de mejora\n${TEXTOS_410[pi][que]}`).join("\n\n");
   expect(recuadros.B29).toBe(parrafos("causa"));
   expect(recuadros.B34).toBe(parrafos("accion"));
   // Con el nombre que fija la API, porque herramientas_neon/revisar_r17.py coteja su sufijo _PROVISIONAL con el título.
@@ -264,8 +262,8 @@ test(`${AJENO.correo} no ve la 410 en su P6`, async ({ page }) => {
   await capturar(page, AJENO.captura.replace("P2_mis_secciones", "P6_mis_logros"));
 });
 
-// Spec 017, T056 (US-156 y FR-058). Humo de la clasificación y de la síntesis: el profesor inventado de la 410 clasifica los tres
-// PI, declara, y la coordinación inventada descarga el R-18 y lee «Resumen por categorías». Corre solo con HUMO_017=1, sobre una API
+// Spec 017, T056 (US-156 y FR-058). El profesor inventado de la 410 clasifica los tres PI y declara. La coordinación ve
+// las secciones pendientes en P12. El humo 022 descarga el R-18 completo y lee los conteos. Corre solo con HUMO_017=1, sobre una API
 // local recién arrancada (scripts/api_local.sh del Back, clúster desechable) y con --grep "US-156", porque sube la carga de la
 // 410 y declara una sola vez. EXIGIR_CLASIFICACION («0» o «1») es el mismo valor con que arrancó la API. La cuenta de la
 // coordinación es coordinacion@example.invalid, la que crea api_local.sh.
@@ -306,7 +304,7 @@ test.describe("US-156 · Guarda del humo de la clasificación", () => {
   });
 });
 
-test.describe("US-156 · Del borrador clasificado al R-18 con síntesis", () => {
+test.describe("US-156 · Del borrador clasificado a las secciones pendientes del R-18", () => {
   test.skip(!HUMO_017, "Corre solo con HUMO_017=1 sobre una API local recién arrancada.");
   test.describe.configure({ mode: "serial" });
 
@@ -390,7 +388,7 @@ test.describe("US-156 · Del borrador clasificado al R-18 con síntesis", () => 
     await capturar(page, "P4_declaracion_con_insignias_017.png");
   });
 
-  test("La coordinación descarga el R-18 y «Resumen por categorías» cuenta las categorías declaradas", async ({ page }) => {
+  test("La coordinación ve qué secciones están pendientes en P12 y no puede descargar el R-18", async ({ page }) => {
     await ingresar(page, COORDINACION, LLEGADA_COORDINACION);
     await page.getByRole("navigation", { name: "Menú principal" }).getByRole("button", { name: /^Resumen (del curso|de la carrera)$/ }).click();
     // Cambio del 2026-12-18 (spec 026, T822, AD-453). Sin un curso elegido, la coordinación de la carrera lee «Resumen de la carrera»; con uno, «Resumen del curso».
@@ -405,30 +403,13 @@ test.describe("US-156 · Del borrador clasificado al R-18 con síntesis", () => 
     await expect(page.getByRole("button", { name: ENTRADA_R18 })).toBeVisible({ timeout: ESPERA_R18 });
     await page.getByRole("button", { name: ENTRADA_R18 }).click();
     await expect(page.getByRole("heading", { level: 1, name: "R-18 del curso", exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: BOTON_R18 })).toBeVisible({ timeout: ESPERA_R18 });
-
-    const descarga = page.waitForEvent("download", { timeout: ESPERA_R18 });
-    await page.getByRole("button", { name: BOTON_R18 }).click();
-    const archivo = await descarga;
-    const libro = readFileSync(await archivo.path());
-    expect(libro.subarray(0, 2).toString()).toBe("PK");
-    // Como el R-17 del reemplazo, el R-18 queda junto a las capturas, con el nombre que fija la API, para revisarlo a mano.
-    if (DIR_CAPTURAS) {
-      const carpeta = path.join(DIR_CAPTURAS, "sintesis");
-      mkdirSync(carpeta, { recursive: true });
-      await archivo.saveAs(path.join(carpeta, archivo.suggestedFilename()));
+    const principal = page.getByRole("main");
+    await expect(principal.getByText("1 de 4 secciones con R-17 listo.", { exact: true })).toBeVisible();
+    for (const [seccion, motivo] of [["411", "Sin carga publicada."], ["412", "Sin carga publicada."], ["413", "Declaración pendiente."]]) {
+      const pendiente = principal.getByRole("row").filter({ has: page.getByRole("rowheader", { name: seccion, exact: true }) });
+      await expect(pendiente.getByText(motivo, { exact: true })).toBeVisible();
     }
-
-    const conteos = conteosDeSintesis(todasLasCeldas(libro, "Resumen por categorías"), "5.1");
-    const causas = conteos["Oportunidad de mejora · Causas"];
-    const acciones = conteos["Oportunidad de mejora · Acciones"];
-    expect(causas["Alumnos"], "Alumnos en las causas de 5.1").toBe("1");
-    expect(causas["Metodología"], "Metodología en las causas de 5.1").toBe("0");
-    expect(causas["Sin clasificar"], "Sin clasificar en las causas de 5.1").toBe("0");
-    expect(causas["Textos"], "Textos en las causas de 5.1").toBe("1");
-    expect(acciones["Metodología"], "Metodología en las acciones de 5.1").toBe("1");
-    expect(acciones["Contenido"], "Contenido en las acciones de 5.1").toBe("1");
-    expect(acciones["Alumnos"], "Alumnos en las acciones de 5.1").toBe("0");
-    expect(conteos["Buena práctica · Causas"]["Textos"], "Textos de buena práctica en 5.1").toBe("0");
+    await expect(principal.getByRole("rowheader", { name: "410", exact: true })).toHaveCount(0);
+    await expect(principal.getByRole("button", { name: BOTON_R18, exact: true })).toHaveCount(0);
   });
 });

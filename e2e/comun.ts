@@ -352,7 +352,7 @@ export async function declararSiHaceFalta(page: Page) {
 /**
  * Spec 017, T056, y spec 022 (la hoja «Síntesis por PI» pasó a «Resumen por categorías», que conserva el cuadro de conteos). Conteos del bloque de un PI, buscados por rótulos y sin direcciones fijas. La fila
  * cuya columna A es «Conteo por categoría del PI <pi>» trae en la misma fila las cabeceras de las columnas, y las cuatro
- * filas de debajo (A «Oportunidad de mejora · Causas», «… · Acciones», «Buena práctica · Causas» y «… · Acciones») traen los
+ * filas de debajo (A «Oportunidad de mejora: Causas», «…: Acciones», «Buena práctica: Causas» y «…: Acciones») traen los
  * conteos. Devuelve fila de conteo -> cabecera -> valor.
  */
 export function conteosDeSintesis(celdas: Record<string, string | null>, pi: string): Record<string, Record<string, string | null>> {
@@ -361,7 +361,7 @@ export function conteosDeSintesis(celdas: Record<string, string | null>, pi: str
   if (!titulo) throw new Error(`«Resumen por categorías» no tiene la fila «Conteo por categoría del PI ${pi}»`);
   const fila = titulo.fila;
   const cabeceras = referencias.filter((r) => r.fila === fila && r.columna !== "A" && celdas[r.referencia]);
-  const rotulos = ["Oportunidad de mejora · Causas", "Oportunidad de mejora · Acciones", "Buena práctica · Causas", "Buena práctica · Acciones"];
+  const rotulos = ["Oportunidad de mejora: Causas", "Oportunidad de mejora: Acciones", "Buena práctica: Causas", "Buena práctica: Acciones"];
   const resultado: Record<string, Record<string, string | null>> = {};
   for (const rotulo of rotulos) {
     const celda = referencias.find((r) => r.columna === "A" && r.fila > fila && r.fila <= fila + rotulos.length && celdas[r.referencia] === rotulo);

@@ -6,31 +6,39 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   ARCHIVO_CLAVES,
+  anchoDeLaPagina,
   celdaEnLaFilaDe,
   celdasTipadas,
+  conteosDeSintesis,
+  controlEnfocado,
   elegirPi,
   exportInventado,
   exportsFaltantes,
   fechaDeCelda,
   guardaDeLocalhost,
   hojasDelLibro,
-  omitirProteccion,
+  irAlAvance,
   irAMisSecciones,
+  omitirProteccion,
+  tabularHasta,
+  todasLasCeldas,
 } from "./comun";
 import {
   LLEGADA_COORDINACION,
   abrirP12DesdeP8,
+  cajasDeLaCabecera,
   camposDelPi,
   clasificarElCurso,
   comoUsuario,
   cifrasDeLaSeccion,
+  columnaDelContenido,
   declararR17,
   descargarR18,
   esperarCifras,
+  ESPERA as ESPERA_P12,
   fechasDeHoy,
   hoyEnLima,
   HOJAS_R18,
-  revisarP12AAncho,
   revisarQueNoExpone,
   revisarSeccionIII,
   ROTULO_PORCENTAJE,
@@ -200,13 +208,13 @@ const LOGRO_999002 = 0.833;
 
 // K5 de la enmienda de J-173 (2026-12-11). En «Resumen por categorías», cada fila del análisis del curso dice «Curso» en la columna A,
 // su campo en la C y sus categorías en la D; un texto largo repite esas columnas en sus filas de continuación. Devuelve los pares
-// «campo · categorías» distintos, ordenados.
+// «campo: categorías» distintos, ordenados.
 function filasDelCurso(libro: Buffer): string[] {
   const celdas = celdasTipadas(libro, "Resumen por categorías");
   const filas = Object.keys(celdas)
     .filter((ref) => /^A\d+$/.test(ref) && celdas[ref].valor === "Curso")
     .map((ref) => ref.slice(1));
-  return [...new Set(filas.map((f) => `${celdas[`C${f}`]?.valor ?? ""} · ${celdas[`D${f}`]?.valor ?? ""}`))].sort();
+  return [...new Set(filas.map((f) => `${celdas[`C${f}`]?.valor ?? ""}: ${celdas[`D${f}`]?.valor ?? ""}`))].sort();
 }
 const CURSO_999002 = {
   causa: "La práctica semanal cubre el instrumento de evaluación del curso.",
@@ -216,6 +224,26 @@ const CURSO_999001 = {
   causa: "Las dos secciones dedicaron pocas sesiones a la práctica guiada.",
   accion: "Coordinar una sesión de práctica común antes del informe.",
 };
+
+// P7 ofrece una entrada por curso, también cuando la coordinación tiene más de uno a la vista.
+async function abrirP12DesdeP7(page: Page, asignatura: string): Promise<void> {
+  const curso = page.getByRole("region", { name: new RegExp(`^${asignatura} `) });
+  const entrada = curso.getByRole("button", { name: ENTRADA_R18, exact: true });
+  await expect(entrada).toBeVisible({ timeout: ESPERA_P12 });
+  await Promise.all([
+    page.waitForRequest((r) => {
+      const url = new URL(r.url());
+      return url.pathname === "/api/r18" && url.searchParams.get("periodo") === PERIODO && url.searchParams.get("asignatura") === asignatura;
+    }, { timeout: ESPERA_P12 }),
+    entrada.click(),
+  ]);
+  const principal = page.getByRole("main");
+  await expect(principal.getByRole("heading", { level: 1, name: "R-18 del curso", exact: true })).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`#/r18\\?asignatura=${asignatura}$`));
+  await expect(principal.getByText("Cargando el R-18 del curso")).toHaveCount(0, { timeout: ESPERA_P12 });
+  const listas = principal.getByText(/ con R-17 listo\.$/);
+  await expect(listas.or(principal.getByText("Ninguna sección del curso tiene R-17 listo."))).toBeVisible();
+}
 
 test.describe("US-287 · Humo del R-18 oficial de punta a punta", () => {
   test.skip(!HUMO_022, "Corre solo con HUMO_022=1 sobre la API local recién arrancada con la siembra de la 022.");
@@ -274,6 +302,10 @@ test.describe("US-287 · Humo del R-18 oficial de punta a punta", () => {
     await test.step("profesor.902 declara el R-17 de la 902", async () => {
       await comoUsuario(browser, baseURL, PROFESOR_902, "Mi siguiente paso", async (page) => {
         await page.goto(`/#/cargas/${cargas["902"]}`);
+        const analisis = page.getByRole("region", { name: "Análisis por indicador" });
+        const panel = await elegirPi(analisis, "5.1");
+        const accion = panel.getByRole("group", { name: "Categorías de la acción de 5.1", exact: true });
+        await accion.getByRole("checkbox", { name: "Contenido", exact: true }).check();
         await declararR17(page, R17_902);
       });
     });
@@ -347,13 +379,25 @@ test.describe("US-287 · Humo del R-18 oficial de punta a punta", () => {
         plan: "El indicador aún no alcanza lo esperado",
         causa: CURSO_999001.causa,
         accion: CURSO_999001.accion,
-        rotulo: "PI 5.1 · Oportunidad de mejora",
+        rotulo: "PI 5.1: Oportunidad de mejora",
       });
 
       // D13 lleva el nombre de la cuenta que declaró el curso y D14 el día de la declaración, con el formato dd/mm/yyyy.
       // La coordinación clasificó la causa con «Alumnos» y la acción con «Metodología» (clasificarTodo), y el libro lo escribe en las
       // filas «Curso» de «Resumen por categorías».
-      expect(filasDelCurso(libro), "filas «Curso» de «Resumen por categorías»").toEqual(["Acción · Metodología", "Causa · Alumnos"]);
+      expect(filasDelCurso(libro), "filas «Curso» de «Resumen por categorías»").toEqual(["Acción: Metodología", "Causa: Alumnos"]);
+
+      // Los conteos de US-156 se comprueban con el curso completo. La 902 aporta la oportunidad de mejora y la 901 la buena práctica.
+      // El análisis del curso figura en la hoja, pero queda fuera del conteo de los R-17.
+      const conteos = conteosDeSintesis(todasLasCeldas(libro, "Resumen por categorías"), "5.1");
+      expect(conteos["Oportunidad de mejora: Causas"], "causas de oportunidad de mejora de 5.1").toMatchObject({
+        Alumnos: "1", Metodología: "0", "Sin clasificar": "0", Textos: "1",
+      });
+      expect(conteos["Oportunidad de mejora: Acciones"], "acciones de oportunidad de mejora de 5.1").toMatchObject({
+        Metodología: "1", Contenido: "1", Alumnos: "0", Textos: "1",
+      });
+      expect(conteos["Buena práctica: Causas"]["Textos"], "textos de causas de buena práctica de 5.1").toBe("1");
+      expect(conteos["Buena práctica: Acciones"]["Textos"], "textos de acciones de buena práctica de 5.1").toBe("1");
       expect(hoja.D13?.valor, "D13 de «I_y_II»").toBe("Luis Prueba Dos");
       const d14 = hoja.D14 === undefined ? null : fechaDeCelda(hoja.D14);
       expect(d14, "D14 de «I_y_II» es una fecha dd/mm/yyyy").not.toBeNull();
@@ -375,7 +419,8 @@ test.describe("US-287 · Humo del R-18 oficial de punta a punta", () => {
 
     // J-191 (2026-12-15): la coordinación del curso escribe el R-18, también en un curso de una sección; la de la carrera solo lo ve.
     await comoUsuario(browser, baseURL, COORDINACION_CURSO, LLEGADA_COORDINACION, async (page) => {
-      await abrirP12DesdeP8(page, "999002");
+      await irAlAvance(page);
+      await abrirP12DesdeP7(page, "999002");
       const principal = page.getByRole("main");
       await expect(principal.getByText("1 de 1 sección con R-17 listo.")).toBeVisible();
       await expect(principal.getByRole("button", { name: "Descargar el R-18" })).toHaveCount(0);
@@ -395,7 +440,7 @@ test.describe("US-287 · Humo del R-18 oficial de punta a punta", () => {
       esperarCifras(cifrasDeLaSeccion(hoja, "901"), [2, 10, 12, LOGRO_999002], "fila de la sección 901 en «I_y_II»");
       esperarCifras([Number(celdaEnLaFilaDe(hoja, "B", ROTULO_PORCENTAJE, "F")?.valor)], [LOGRO_999002], "porcentaje del PI 5.1 en «I_y_II»");
       revisarSeccionIII(libro, { logro: LOGRO_999002, plan: "¡Felicidades!", causa: CURSO_999002.causa, accion: CURSO_999002.accion });
-      expect(filasDelCurso(libro), "filas «Curso» de «Resumen por categorías»").toEqual(["Acción · Metodología", "Causa · Alumnos"]);
+      expect(filasDelCurso(libro), "filas «Curso» de «Resumen por categorías»").toEqual(["Acción: Metodología", "Causa: Alumnos"]);
       // Desde J-191 declara la coordinación del curso, que tiene nombre, y D13 lo lleva, como en 999001.
       expect(hoja.D13?.valor, "D13 de «I_y_II» lleva el nombre de la coordinación del curso").toBe("Luis Prueba Dos");
       const d14 = hoja.D14 === undefined ? null : fechaDeCelda(hoja.D14);
@@ -411,7 +456,50 @@ test.describe("US-287 · Humo del R-18 oficial de punta a punta", () => {
       { width: 1920, height: 1080 },
     ];
     await comoUsuario(browser, baseURL, COORDINACION_CURSO, LLEGADA_COORDINACION, async (page) => {
-      for (const ancho of ANCHOS) await test.step(`${ancho.width} px`, () => revisarP12AAncho(page, ancho, "999001"));
+      for (const ancho of ANCHOS) await test.step(`${ancho.width} px`, async () => {
+        await page.setViewportSize(ancho);
+        await irAlAvance(page);
+        const principal = page.getByRole("main");
+        await expect(principal.locator('[data-componente="esqueleto"]')).toHaveCount(0);
+        const p7 = await cajasDeLaCabecera(page);
+
+        await abrirP12DesdeP7(page, "999001");
+        const analisis = principal.getByRole("region", { name: "Análisis por indicador" });
+        await expect(analisis).toBeVisible();
+        const p12 = await cajasDeLaCabecera(page);
+        const { width } = ancho;
+        const { scrollWidth, clientWidth } = await anchoDeLaPagina(page);
+        expect(scrollWidth, `la página no se desplaza a lo ancho en P12 a ${width} px`).toBeLessThanOrEqual(clientWidth);
+        for (const parte of ["logo", "menu", "titulo"] as const) {
+          for (const eje of ["x", "y"] as const) {
+            const diferencia = Math.abs(p12[parte][eje] - p7[parte][eje]);
+            expect(diferencia, `${parte}, eje ${eje}, P7 contra P12 a ${width} px`).toBeLessThanOrEqual(1);
+          }
+        }
+
+        if (width > 768) {
+          const { ancho: anchoDeColumna, izquierda, derecha } = await columnaDelContenido(page);
+          const diferencia = Math.abs(izquierda - derecha);
+          expect(anchoDeColumna, `ancho del contenido de P12 a ${width} px`).toBeLessThanOrEqual(768 + 1);
+          expect(izquierda, `la columna queda separada de la izquierda a ${width} px`).toBeGreaterThan(8);
+          expect(diferencia, `mismo espacio libre a cada lado a ${width} px`).toBeLessThanOrEqual(1);
+        }
+
+        const campos = analisis.getByRole("textbox");
+        await expect(campos, "los dos campos del análisis del curso").toHaveCount(2);
+        const declarar = analisis.getByRole("button", { name: "Guardar declaración" });
+        await expect(declarar, "«Guardar declaración» habilitado, con el análisis completo").toBeEnabled();
+        const recorrido = [
+          { nombre: "el campo de la causa", control: campos.nth(0) },
+          { nombre: "el campo de la acción", control: campos.nth(1) },
+          { nombre: "«Guardar declaración»", control: declarar },
+        ];
+        for (const { nombre, control } of recorrido) {
+          await tabularHasta(page, control);
+          const foco = await controlEnfocado(page);
+          expect(foco, `foco en ${nombre} a ${width} px`).toMatchObject({ focoVisible: true, anillo: true });
+        }
+      });
     });
   });
 });
