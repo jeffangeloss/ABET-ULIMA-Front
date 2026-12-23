@@ -6,7 +6,7 @@ import { inflateRawSync } from "node:zlib";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { archivoDeCorreo, fragmentoDelArchivo } from "./humo_activacion_local";
-import { celdasDeLaHoja, nombresDeHojas, type CeldaTipada } from "./lectura_del_libro";
+import { celdasDeLaHoja, leerReferencia, nombresDeHojas, type CeldaTipada } from "./lectura_del_libro";
 
 // Ayudas comunes de las pruebas de humo (e2e/humo.spec.ts, e2e/humo_csv.spec.ts y e2e/humo_quimica.spec.ts). Las
 // contraseñas se leen del archivo temporal de ABET_CLAVES_ARCHIVO (líneas "correo clave") que imprimen api_local.sh del
@@ -356,19 +356,17 @@ export async function declararSiHaceFalta(page: Page) {
  * conteos. Devuelve fila de conteo -> cabecera -> valor.
  */
 export function conteosDeSintesis(celdas: Record<string, string | null>, pi: string): Record<string, Record<string, string | null>> {
-  const referencias = Object.keys(celdas);
-  const filaDe = (r: string) => Number(/\d+$/.exec(r)?.[0]);
-  const columnaDe = (r: string) => r.replace(/\d+$/, "");
-  const titulo = referencias.find((r) => columnaDe(r) === "A" && celdas[r] === `Conteo por categoría del PI ${pi}`);
+  const referencias = Object.keys(celdas).map(leerReferencia);
+  const titulo = referencias.find(({ referencia, columna }) => columna === "A" && celdas[referencia] === `Conteo por categoría del PI ${pi}`);
   if (!titulo) throw new Error(`«Resumen por categorías» no tiene la fila «Conteo por categoría del PI ${pi}»`);
-  const fila = filaDe(titulo);
-  const cabeceras = referencias.filter((r) => filaDe(r) === fila && columnaDe(r) !== "A" && celdas[r]);
+  const fila = titulo.fila;
+  const cabeceras = referencias.filter((r) => r.fila === fila && r.columna !== "A" && celdas[r.referencia]);
   const rotulos = ["Oportunidad de mejora · Causas", "Oportunidad de mejora · Acciones", "Buena práctica · Causas", "Buena práctica · Acciones"];
   const resultado: Record<string, Record<string, string | null>> = {};
   for (const rotulo of rotulos) {
-    const celda = referencias.find((r) => columnaDe(r) === "A" && filaDe(r) > fila && filaDe(r) <= fila + rotulos.length && celdas[r] === rotulo);
+    const celda = referencias.find((r) => r.columna === "A" && r.fila > fila && r.fila <= fila + rotulos.length && celdas[r.referencia] === rotulo);
     if (!celda) throw new Error(`«Resumen por categorías» no tiene la fila «${rotulo}» bajo el conteo del PI ${pi}`);
-    resultado[rotulo] = Object.fromEntries(cabeceras.map((c) => [celdas[c] as string, celdas[`${columnaDe(c)}${filaDe(celda)}`] ?? null]));
+    resultado[rotulo] = Object.fromEntries(cabeceras.map((c) => [celdas[c.referencia] as string, celdas[`${c.columna}${celda.fila}`] ?? null]));
   }
   return resultado;
 }

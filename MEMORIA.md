@@ -13,6 +13,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-22
+- **ABET-14**: `chore/ABET-14-avisos-sonar` desde `origin/develop` en `d23eb93`. Las pruebas de humo comparten la lectura de referencias de Excel y usan una constante para el tamaño de ventana predeterminado del humo del R-18 oficial. Sigue la revisión del Gerente ABET tras la integración continua.
 - **Rama de trabajo**: `feat/abet-4-codigo-correo`, desde `origin/develop` en `d563a93` (PR #192).
 - **Versión publicada**: 0.21.1, con el Release `v0.21.1` en `main` (0f966fb, PR #180 fusionado a las 18:33) y en Production desde el 2026-12-18 18:33, con el Back 0.21.0 (79f1ee6), comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Ver también el R-18 del curso"`. Antes, la 0.21.0 (5507669, PR #174) desde el 2026-12-18 13:10, y antes la 0.20.0 (e8cdb95, PR #167) desde el 2026-12-17 09:28
 - **Último cambio**: P1 permite pedir un código por correo e ingresar con él (ABET-4, T085, US-20). El PR #192 dejó en `develop` la versión 0.23.1 con la guía del profesor de Ambiental 0.4.4, el README, la regla 6 y la actualización de la integración continua.
@@ -36,6 +37,18 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-22 23:12 (Lima) · chore/ABET-14-avisos-sonar · Lectura de referencias en las pruebas de humo
+
+- Quién: Codex.
+- Qué cambió: `e2e/lectura_del_libro.ts` lee la columna y la fila con una expresión anclada. `e2e/comun.ts` reutiliza esa lectura al buscar los conteos. `e2e/humo_r18_oficial.ts` toma de una constante el tamaño predeterminado de 1100 × 900 px.
+- Por qué: ABET-14 pide atender los avisos S8786 y S7737 de SonarQube en las pruebas que cubren T056 de la spec 017 y T356 de la spec 022.
+- Lo que debe hacer, cómo se probó: `npm run build && npm test` compila y registra 2383 pruebas aprobadas y una `todo`. La verificación estricta con `tsc` cubre los tres archivos de humo. Una prueba temporal con `node` compara 7398 referencias antes y después del cambio, incluidas `A12` y `AB105`, y comprueba el tamaño de ventana predeterminado y el explícito.
+- Lo que no debe hacer, cómo se probó: la prueba comparativa confirma que sin dígitos finales la columna conserva la clave completa y la fila vale `NaN`. También verifica claves numéricas, prefijos no canónicos y errores por rótulos ausentes. `bash scripts/probar_preflight.sh` registra 79 casos aprobados y 0 fallos.
+- Humos: `npx playwright test --project=otros e2e/p12_entrada.spec.ts` aprueba 5 casos con la API simulada. Con PostgreSQL desechable y el Back `0d7dbbf`, `HUMO_025=1 npx playwright test --project=otros e2e/humo_025.spec.ts` aprueba 22 casos. `HUMO_017=1 EXIGIR_CLASIFICACION=1 npx playwright test --project=humo e2e/humo.spec.ts --grep US-156` aprueba 4 y falla en la espera del botón «Descargar el R-18» en P12, también en `develop`. `HUMO_022=1 npx playwright test --project=otros e2e/humo_r18.spec.ts` aprueba 3 y falla en el rótulo del PI en el renglón de la causa, también en `develop`. Se omiten 2 casos que requieren las variables del Director y el fallo interrumpe los 2 casos siguientes. El caso de una sección pasa en una corrida filtrada con base nueva. La prueba de ancho requiere que el escenario previo prepare el análisis del curso de dos secciones.
+- Correcciones: la expresión conserva los prefijos que ya aceptaba la lectura, incluidas minúsculas y claves que solo contienen dígitos. `npm run lint` informa que el repositorio carece de ese script.
+- Cómo se reporta: PR hacia `develop` y sección «Sin publicar» de `CHANGELOG.md`.
+- Pendiente y siguiente paso: revisión del Gerente ABET tras los checks de CI.
 
 ### 2026-12-22 07:07 (Lima) · feat/abet-4-codigo-correo · Ingreso con código por correo en P1
 
