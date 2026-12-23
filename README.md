@@ -21,7 +21,7 @@ npm ci --ignore-scripts
 npm run dev
 ```
 
-Abra la dirección que imprime Vite, normalmente `http://localhost:5173`. Vite reenvía `/api` a `http://127.0.0.1:8000`. Para usar las funciones que dependen de la API, inicie `bash scripts/api_local.sh --sin-https` desde el repositorio del Back, que prepara un clúster desechable con datos sintéticos.
+Abra la dirección que imprime Vite, normalmente `http://localhost:5173`. Vite reenvía `/api` a `http://127.0.0.1:8000`. Para usar las funciones que dependen de la API, inicie `bash scripts/api_local.sh --sin-https` desde el repositorio del Back, que prepara un clúster desechable con datos inventados.
 
 ## Pruebas
 
@@ -40,7 +40,7 @@ Playwright se ejecuta con `npm run e2e`. Para la prueba de humo desde el ingreso
 
 ## Datos y contribuciones
 
-La decisión D-10 autoriza los datos reales solo en Neon y Vercel desde el 2026-11-19. Use datos sintéticos en el repositorio, las pruebas y las capturas, con códigos de estudiante en el rango de la regla 6. Esa regla prohíbe versionar exports reales y guardar o mostrar nombres de estudiantes. [Reglas del repositorio](AGENTS.md#reglas-para-agentes-y-personas)
+La decisión D-10 autoriza los datos reales solo en Neon y Vercel desde el 2026-11-19. Use datos inventados en el repositorio, las pruebas y las capturas, con códigos de estudiante en el rango de la regla 6. Esa regla prohíbe versionar exports reales y guardar o mostrar nombres de estudiantes. [Reglas del repositorio](AGENTS.md#reglas-para-agentes-y-personas)
 
 Mantenga las credenciales fuera del repositorio, del código que llega al navegador y de los registros.
 
