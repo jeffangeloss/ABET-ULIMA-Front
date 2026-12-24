@@ -5,10 +5,12 @@ import { Mensaje } from "./Mensaje";
 import { useConversacion } from "./useConversacion";
 import { horaDeLima } from "../servicios/formato";
 import {
+  ACTUALIZAR,
   AVISO_FIJO,
   CERRAR_LA_CONVERSACION,
   claveDe,
   contadorDe,
+  DEJO_DE_ACTUALIZARSE,
   ENVIANDO,
   ENVIAR_MENSAJE,
   ESCRIBA_SU_MENSAJE,
@@ -16,6 +18,7 @@ import {
   largoDe,
   MENSAJES_NUEVOS,
   QUIEN_LA_LEE,
+  seActualizaSola,
   SIN_COORDINACION,
   SIN_DOCENTE_EN_EL_CURSO,
   TODAVIA_NO_HAY,
@@ -65,13 +68,13 @@ function Abierta({ periodo, conversacion, contraparte, vez = 0, alLeer, alCerrar
   /** Lo que medía la lista antes de sumar los anteriores encima. */
   const antesDeSumar = useRef<{ alto: number; arriba: number } | null>(null);
 
-  const { consultar } = c;
+  const { reanudar } = c;
   const vezAnterior = useRef(vez);
   useEffect(() => {
     titulo.current?.focus();
-    if (vezAnterior.current !== vez) void consultar();
+    if (vezAnterior.current !== vez) reanudar();
     vezAnterior.current = vez;
-  }, [vez, consultar]);
+  }, [vez, reanudar]);
 
   // El mensaje que se leía sigue en su lugar al sumar los anteriores, y la lista sigue al final solo si ya estaba ahí.
   useLayoutEffect(() => {
@@ -129,7 +132,14 @@ function Abierta({ periodo, conversacion, contraparte, vez = 0, alLeer, alCerrar
     });
 
   return (
-    <section data-componente="conversacion" aria-labelledby={`${prefijo}-titulo`} className={marco}>
+    <section
+      data-componente="conversacion"
+      aria-labelledby={`${prefijo}-titulo`}
+      className={marco}
+      onPointerDown={c.anotarActividad}
+      onKeyDown={c.anotarActividad}
+      onWheel={c.anotarActividad}
+    >
       {encabezado}
       <p className="text-base text-tinta">{QUIEN_LA_LEE}</p>
       {c.hayAnteriores && (
@@ -178,10 +188,28 @@ function Abierta({ periodo, conversacion, contraparte, vez = 0, alLeer, alCerrar
           </ol>
         </>
       )}
+      {c.pausada ? (
+        <Mensaje tipo="aviso">
+          <p>{DEJO_DE_ACTUALIZARSE}</p>
+          <button
+            type="button"
+            className={`mt-2 ${botonSecundarioLegible}`}
+            onClick={() => {
+              // El botón se va con la pausa, así que el foco vuelve al título.
+              titulo.current?.focus();
+              reanudar();
+            }}
+          >
+            {ACTUALIZAR}
+          </button>
+        </Mensaje>
+      ) : (
+        c.ultimaRevision !== null && <p className="text-sm text-tinta-suave">{seActualizaSola(c.ultimaRevision)}</p>
+      )}
       {c.falla !== null && (
         <Mensaje tipo="error">
           <p>{FALLA_DE_LOS_MENSAJES}</p>
-          <button type="button" className={`mt-2 ${botonSecundarioLegible}`} onClick={c.falla === "anteriores" ? verAnteriores : () => void consultar()}>
+          <button type="button" className={`mt-2 ${botonSecundarioLegible}`} onClick={c.falla === "anteriores" ? verAnteriores : reanudar}>
             {VOLVER_A_CARGAR_LOS_MENSAJES}
           </button>
         </Mensaje>

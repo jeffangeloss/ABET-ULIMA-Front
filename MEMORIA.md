@@ -13,7 +13,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-24
-- **ABET-18**: la rama `feat/028-mensajes` construye en el Front la entrega 2 de la spec 028 «Avisos y mensajes» (T990 a T993), con el contrato de la sección 27 y `pages/mensajes.md`, que ya están en `develop` (PR #211). T990 suma P15 «Mensajes» con su entrada en el menú y la misma conversación en P3, P4 y la fila de P7. Siguen T991 (consulta periódica), T992 (campana, panel y P13) y T993 (pruebas que falten). El Back todavía no publica las rutas 39 a 42, y sin ellas el Front se ve como hoy. La entrega 2 no se publica hasta que Jefferson lo pida.
+- **ABET-18**: la rama `feat/028-mensajes` construye en el Front la entrega 2 de la spec 028 «Avisos y mensajes» (T990 a T993), con el contrato de la sección 27 y `pages/mensajes.md`, que ya están en `develop` (PR #211). T990 suma P15 «Mensajes» con su entrada en el menú y la misma conversación en P3, P4 y la fila de P7. T991 suma la consulta periódica de la conversación abierta con sus pausas. Siguen T992 (campana, panel y P13) y T993 (pruebas que falten). El Back todavía no publica las rutas 39 a 42, y sin ellas el Front se ve como hoy. La entrega 2 no se publica hasta que Jefferson lo pida.
 - **ABET-15**: el [PR #205 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/205), con el filtro de curso de la coordinación en P8 y P9 (US-399), está en `develop` (`416e8dd`), igual que el PR #206 (`345a318`), que corrige el curso de la dirección que la carrera elegida no trae. El [PR #207](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/207), `fix/ABET-15-carrera-elegida`, también está fusionado, en `6b279cc`, y QA ABET comprobó en el navegador que la carrera elegida se conserva cuando la API responde `carrera` en null.
 - **ABET-17**: la rama `feat/028-avisos` construye en el Front la entrega 1 de la spec 028 «Avisos y mensajes» (T970 a T973), con el contrato de la sección 26 de `docs/03-api/contrato.md` y `design-system/abet-ulima/pages/avisos.md` ya en `develop` (PR #208). T970 suma la campana con su contador en la cabecera de toda pantalla con sesión, con una sola lectura compartida de la ruta 34 (`src/servicios/avisos.ts`). T971 suma el panel, la unión de la llegada con la ruta 34 (`unirLosAvisos`), la fecha y el recordatorio en P13, la línea de lo vencido y la lectura de la ruta 35. T972 suma P7: el envío del recordatorio, su lectura, el filtro y la fecha límite para la coordinación del curso, y la tarjeta de la fecha con su formulario por carrera para la de la carrera. Sigue T973 (pruebas que falten y la comparación de SC-180).
 - **ABET-16**: el [PR #203 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/203) reúne el refuerzo de la precarga de FR-095 y T153 y la prueba de Atrás de P4 a P7 de US-65. La prueba aporta la constancia del Front para T060 de la spec 007, documentada en el [PR #224 del Back](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/224).
@@ -42,6 +42,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-24 14:14 (Lima) · feat/028-mensajes · Consulta periódica de la conversación abierta (ABET-18, T991)
+
+- Quién: Frontend ABET, sin subagentes.
+- Qué cambió: `src/componentes/useConversacion.ts` lleva el reloj de la ruta 40, `Conversacion.tsx` muestra la línea de actualización y la pausa con «Actualizar», y `src/servicios/mensajes.ts` trae sus textos.
+- Por qué: T991 de la spec 028 (US-395).
+- Lo que debe hacer, cómo se probó: `tests/spec028/consulta_periodica.test.tsx` usa tiempo simulado, sin esperas reales. La consulta sale 30 segundos después de la anterior, se alarga hasta 120 segundos con fallas seguidas y vuelve al regresar a la pestaña, al escribir, al enviar o con «Actualizar». 13 de las 21 pruebas iniciales fallan antes del código. La suite completa pasa (2656 pruebas en 178 archivos), igual que `tsc` y `npm run build`.
+- Lo que no debe hacer, cómo se probó: con la pestaña oculta, tras cinco minutos sin actividad y tras un 401 o un 404 no sale ninguna consulta más. Un borrador a medio escribir no se pierde cuando llega un mensaje.
+- Correcciones: una prueba esperaba la consulta fallida a una hora equivocada, y se corrige la prueba.
+- Cómo se reporta: PR #212 hacia `develop` con `(ABET-18)` en el título, y este registro.
+- Pendiente y siguiente paso: T992, los mensajes sin leer en la campana, el panel y «Mi siguiente paso».
 
 ### 2026-12-24 14:09 (Lima) · feat/028-mensajes · «Mensajes» y la conversación en la sección y en P7 (ABET-18, T990)
 

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ErrorApi } from "../servicios/api";
 import { pedirAvisosDeNuevo } from "../servicios/avisos";
+import { horaCorta } from "../servicios/formato";
 import {
   CLAVE_YA_USADA,
   enviarMensaje,
@@ -16,6 +17,11 @@ import {
 
 const MSG_NO_RESPONDE = "El servicio no respondió. Intente de nuevo.";
 
+/** FR-382. Cada cuánto se consulta la ruta 40, hasta cuánto se espacia tras una falla y cuánto dura sin actividad antes de la pausa. */
+const ESPERA_MS = 30_000;
+const ESPERA_MAXIMA_MS = 120_000;
+const SIN_ACTIVIDAD_MS = 5 * 60_000;
+
 /** Une dos tramos sin repetir un mensaje, en el orden de `mensaje_id`, que es el de llegada. */
 function unir(a: readonly MensajeDeTexto[], b: readonly MensajeDeTexto[]): MensajeDeTexto[] {
   return [...new Map([...a, ...b].map((m) => [m.mensaje_id, m])).values()].sort((x, y) => x.mensaje_id - y.mensaje_id);
@@ -23,7 +29,7 @@ function unir(a: readonly MensajeDeTexto[], b: readonly MensajeDeTexto[]): Mensa
 
 /**
  * Spec 028, FR-375 a FR-382. Lo que sabe una conversación abierta. Montarla la abre y pide la ruta 40, y desmontarla la cierra y cancela su
- * consulta pendiente. Los mensajes y el texto a medio escribir viven solo aquí. El 401 de cualquiera de sus rutas lo avisa `pedir`.
+ * consulta pendiente. Mientras está a la vista consulta cada 30 segundos desde que terminó la anterior, así que nunca hay dos a la vez. Los mensajes y el texto a medio escribir viven solo aquí. El 401 de cualquiera de sus rutas lo avisa `pedir`.
  */
 export function useConversacion({ destino, lado, sinLeer, puedeEscribir, alLeer }: { destino: Destino; lado: Lado; sinLeer: number; puedeEscribir: boolean; alLeer?: () => void }) {
   const { periodo, asignatura, profesor } = destino;
@@ -42,6 +48,9 @@ export function useConversacion({ destino, lado, sinLeer, puedeEscribir, alLeer 
   /** Hasta qué mensaje está leída la conversación. Lo de la otra parte que sigue lleva el divisor encima. */
   const [leidoHasta, setLeidoHasta] = useState(0);
 
+  const [ultimaRevision, setUltimaRevision] = useState<string | null>(null);
+  const [pausada, setPausada] = useState(false);
+
   const consulta = useRef<AbortController | null>(null);
   const anteriores = useRef<AbortController | null>(null);
   /** El último mensaje que trajo la ruta 40. El de un envío no cuenta, porque puede haber uno anterior que todavía no llegó. */
@@ -53,6 +62,10 @@ export function useConversacion({ destino, lado, sinLeer, puedeEscribir, alLeer 
   const perdida = useRef(false);
   const enCurso = useRef(false);
   const envio = useRef<string | null>(null);
+  const reloj = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const relojDeLaPausa = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const espera = useRef(ESPERA_MS);
+  const enPausa = useRef(false);
   const alLeerRef = useRef(alLeer);
   alLeerRef.current = alLeer;
   const destinoRef = useRef(destino);
@@ -61,6 +74,8 @@ export function useConversacion({ destino, lado, sinLeer, puedeEscribir, alLeer 
 
   const perderElAcceso = useCallback((detail: string) => {
     perdida.current = true;
+    clearTimeout(reloj.current);
+    clearTimeout(relojDeLaPausa.current);
     consulta.current?.abort();
     anteriores.current?.abort();
     envio.current = null;
@@ -89,9 +104,35 @@ export function useConversacion({ destino, lado, sinLeer, puedeEscribir, alLeer 
       });
   }, [perderElAcceso]);
 
+  const consultarRef = useRef<() => void>(() => {});
+  /** Cuenta la espera de la próxima consulta, salvo que nadie mire. */
+  const programar = useCallback(() => {
+    clearTimeout(reloj.current);
+    if (!montada.current || perdida.current || enPausa.current || document.visibilityState !== "visible") return;
+    reloj.current = setTimeout(() => consultarRef.current(), espera.current);
+  }, []);
+
+  /** La cuenta hizo algo aquí: los 5 minutos de la pausa empiezan de nuevo. */
+  const anotarActividad = useCallback(() => {
+    clearTimeout(relojDeLaPausa.current);
+    if (perdida.current || enPausa.current) return;
+    relojDeLaPausa.current = setTimeout(() => {
+      enPausa.current = true;
+      clearTimeout(reloj.current);
+      setPausada(true);
+    }, SIN_ACTIVIDAD_MS);
+  }, []);
+
+  const quitarLaPausa = useCallback(() => {
+    enPausa.current = false;
+    setPausada(false);
+    anotarActividad();
+  }, [anotarActividad]);
+
   /** Pide lo nuevo a la ruta 40, en una sola consulta a la vez: la que estaba en curso se cancela. */
   const consultar = useCallback(async () => {
     if (perdida.current) return;
+    clearTimeout(reloj.current);
     consulta.current?.abort();
     const control = new AbortController();
     consulta.current = control;
@@ -120,22 +161,46 @@ export function useConversacion({ destino, lado, sinLeer, puedeEscribir, alLeer 
       }
       setCargada(true);
       setFalla(null);
+      setUltimaRevision(horaCorta(new Date().toISOString()));
+      espera.current = ESPERA_MS;
+      programar();
     } catch (e) {
       if (control.signal.aborted) return;
       if (e instanceof ErrorApi && e.status === 403) perderElAcceso(e.detail);
-      else setFalla("nuevos");
+      else {
+        setFalla("nuevos");
+        espera.current = Math.min(espera.current * 2, ESPERA_MAXIMA_MS);
+        // Un 401 lleva al ingreso y un 404 es un Back sin esta ruta: ninguno se vuelve a pedir por reloj.
+        if (!(e instanceof ErrorApi && (e.status === 401 || e.status === 404))) programar();
+      }
     }
-  }, [marcar, perderElAcceso]);
+  }, [marcar, perderElAcceso, programar]);
+  consultarRef.current = () => void consultar();
+
+  /** Abrir otra vez, volver a la pestaña o pulsar «Actualizar» consultan en ese momento y cuentan de nuevo, también desde la pausa. */
+  const reanudar = useCallback(() => {
+    quitarLaPausa();
+    void consultar();
+  }, [quitarLaPausa, consultar]);
 
   useEffect(() => {
     montada.current = true;
-    void consultar();
+    reanudar();
+    const alCambiarLaPestana = () => {
+      if (document.visibilityState === "visible") return reanudar();
+      clearTimeout(reloj.current);
+      clearTimeout(relojDeLaPausa.current);
+    };
+    document.addEventListener("visibilitychange", alCambiarLaPestana);
     return () => {
       montada.current = false;
+      document.removeEventListener("visibilitychange", alCambiarLaPestana);
+      clearTimeout(reloj.current);
+      clearTimeout(relojDeLaPausa.current);
       consulta.current?.abort();
       anteriores.current?.abort();
     };
-  }, [consultar, periodo, asignatura, profesor]);
+  }, [reanudar, periodo, asignatura, profesor]);
 
   /** «Ver mensajes anteriores». `antesDeSumar` mide la lista para que el mensaje que se leía siga en su lugar. */
   async function verAnteriores(antesDeSumar: () => void) {
@@ -164,15 +229,19 @@ export function useConversacion({ destino, lado, sinLeer, puedeEscribir, alLeer 
     // Un texto editado es otro mensaje, así que lleva otra clave de envío.
     envio.current = null;
     setTexto(valor);
+    if (enPausa.current) reanudar();
+    else anotarActividad();
   }
 
   async function enviar() {
     if (enCurso.current || !cargada) return;
+    const estabaEnPausa = enPausa.current;
     if (texto.trim() === "" || largoDe(texto) > TOPE_DEL_MENSAJE) {
       setErrorDeEnvio(LARGO_DEL_MENSAJE);
       return;
     }
     enCurso.current = true;
+    quitarLaPausa();
     setEnviando(true);
     setErrorDeEnvio(null);
     envio.current ??= crypto.randomUUID();
@@ -194,6 +263,8 @@ export function useConversacion({ destino, lado, sinLeer, puedeEscribir, alLeer 
         if (e.status === 409) envio.current = null;
         setErrorDeEnvio(e.detail || MSG_NO_RESPONDE);
       }
+      // Un envío rechazado desde la pausa no consulta en ese momento, pero la cuenta vuelve a empezar.
+      if (estabaEnPausa) programar();
     } finally {
       enCurso.current = false;
       setEnviando(false);
@@ -201,5 +272,5 @@ export function useConversacion({ destino, lado, sinLeer, puedeEscribir, alLeer 
   }
 
   const primerNuevo = mensajes.find((m) => m.lado !== lado && m.mensaje_id > leidoHasta)?.mensaje_id ?? null;
-  return { mensajes, primerNuevo, cargada, hayAnteriores, cargandoAnteriores, falla, sinAcceso, escribible, motivo, texto, errorDeEnvio, enviando, consultar, verAnteriores, escribir, enviar };
+  return { mensajes, primerNuevo, cargada, hayAnteriores, cargandoAnteriores, falla, sinAcceso, escribible, motivo, texto, errorDeEnvio, enviando, ultimaRevision, pausada, reanudar, anotarActividad, verAnteriores, escribir, enviar };
 }
