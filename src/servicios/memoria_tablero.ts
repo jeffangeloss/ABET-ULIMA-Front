@@ -5,7 +5,7 @@ import type { Estado } from "./segmentadores";
 
 export type PantallaDelTablero = "resumen" | "historico" | "competencias";
 
-/** Lo que una pantalla guardó, con la carrera de la respuesta con que se calculó y el periodo de la cabecera que traía P8. */
+/** Lo que una pantalla guardó, con la carrera de la respuesta con que se calculó (la pedida, si la API la responde en null) y el periodo de la cabecera que traía P8. */
 export interface Guardado {
   carrera: string | null;
   estado: Estado;
@@ -13,7 +13,7 @@ export interface Guardado {
 }
 
 export interface MemoriaDelTablero {
-  /** La carrera con que se leyó la ruta 28 por última vez. Indefinida es la que toma la API por omisión. */
+  /** La carrera con que se leyó la ruta 28 por última vez. Indefinida es la que toma la API por omisión, o «Todas» si la cuenta no es de una carrera. */
   carrera: string | undefined;
   pantallas: Partial<Record<PantallaDelTablero, Guardado>>;
 }
