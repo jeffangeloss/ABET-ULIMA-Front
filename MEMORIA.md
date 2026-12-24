@@ -13,7 +13,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-24
-- **ABET-15**: rama `feat/ABET-15-filtro-de-curso`, desde `origin/develop` en `eeb9855`, con el filtro de curso de la coordinación en P8 y P9 (US-399, T998 a T1000 de la spec 026). Espera la revisión del Gerente ABET.
+- **ABET-15**: el [PR #205 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/205), con el filtro de curso de la coordinación en P8 y P9 (US-399), ya está en `develop` (`416e8dd`). La rama `fix/ABET-15-curso-fuera-de-la-carrera` corrige el curso de la dirección que la carrera elegida no trae y espera la revisión del Gerente ABET.
 - **ABET-16**: el [PR #203 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/203) reúne el refuerzo de la precarga de FR-095 y T153 y la prueba de Atrás de P4 a P7 de US-65. La prueba aporta la constancia del Front para T060 de la spec 007, documentada en el [PR #224 del Back](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/224).
 - **ABET-14**: los PR #200 y #201 del Front ya están fusionados en `develop`. El humo 017 verifica las secciones pendientes de P12. El humo 022 comprueba los conteos del R-18 oficial y recorre desde P7 los escenarios del curso de una sección y del ancho de pantalla.
 - **ABET-20**: fusionado en `develop` con el PR #204. Corrige el aviso de vencimiento, la entrega de respuestas de otro periodo y la actualización del vigente tras el cambio de sesión.
@@ -40,6 +40,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-24 01:00 (Lima) · fix/ABET-15-curso-fuera-de-la-carrera · Curso de la dirección fuera de la carrera elegida
+
+- Quién: Claude, sin subagentes.
+- Qué cambió: en la vista CURSO, `src/componentes/tablero/PantallaDelTablero.tsx` pasa el curso de la dirección al tablero solo si la respuesta lo trae (`tieneElCurso`). Si no lo trae, P8 y P9 abren sin curso elegido y con los datos de la carrera.
+- Por qué: ABET-15, US-399 y regla del Gerente ABET del 2026-12-24. Cierra el caso pendiente de la entrada «Filtro de curso de la coordinación» del 2026-12-24.
+- Lo que debe hacer, cómo se probó: `tests/tablero/curso_elegido_de_la_coordinacion.test.tsx` suma 3 pruebas, cada una en P8 y P9. La primera recorre el caso con Atrás y comprueba que el título de la carga y el final coinciden. Sin el arreglo fallan 2 de las 3, y la tercera describe lo que ya se cumplía. `npm run build` compila y `npm test` aprueba 2420 pruebas en 161 archivos.
+- Lo que no debe hacer, cómo se probó: un curso ajeno (999299) con una carrera recordada no muestra su código ni sale en ninguna petición. Un curso que la respuesta sí trae nace elegido, y lo que repone la memoria manda sobre la dirección. Con un mutante que descarta siempre el curso de la dirección fallan 2 pruebas. El mutante se revierte.
+- Correcciones: la prueba del curso ajeno pasaba sin el arreglo, porque la memoria de la misma pantalla reponía su estado. Ahora la carrera se elige en la otra pantalla.
+- Cómo se reporta: PR de ABET-15 hacia `develop` y sección «Sin publicar» de `CHANGELOG.md`.
+- Pendiente y siguiente paso: revisión del Gerente ABET. Si la carrera trae un solo curso con un solo profesor, P9 dice «Histórico por profesor» mientras carga y «Histórico del curso» al terminar, con o sin curso en la dirección. Es anterior a este cambio y no se toca.
 
 ### 2026-12-24 01:00 (Lima) · feat/ABET-15-filtro-de-curso · Filtro de curso de la coordinación
 

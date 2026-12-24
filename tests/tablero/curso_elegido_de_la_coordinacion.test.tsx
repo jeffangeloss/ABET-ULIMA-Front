@@ -1,7 +1,7 @@
 // Spec 026, US-399 (ABET-15, enmienda del 2026-12-24). La coordinación con más de un curso en la respuesta de la ruta 28 elige el curso en P8 y en P9.
 // Las 18 primeras pruebas llevan el título exacto de los escenarios de curso_elegido_de_la_coordinacion.feature del Back, que su matriz busca así.
 // Solo datos inventados: 999201 «Física I» (18 de 25 en el PI 4.1) y 999202 «Química General» (35 de 45), 53 de 70 entre los dos.
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../../src/App";
@@ -360,5 +360,111 @@ describe("US-399 · La memoria del tablero y la carrera", () => {
     await waitFor(() => expect(lineaDeContexto()).toMatch(/^Física I, periodo 2026-1, /));
     expect(screen.queryByText(SIN_DATOS)).toBeNull();
     expect(mosaicosDelRiel()).not.toContain("CURSO");
+  });
+});
+
+/** La carrera IND trae 999201 con dos profesores y no trae 999202. */
+const IND_SIN_QUIMICA: RespuestaTablero = {
+  ...SOLO_FISICA_DE_DOS_CARRERAS,
+  secciones: [seccion("2026-1", "999201", FISICA_999, "301", [PROF.uno]), seccion("2026-1", "999201", FISICA_999, "302", [PROF.dos])],
+};
+const PANTALLAS = [
+  { ruta: "#/resumen", lienzo: P8, titulo: "Resumen del curso", otra: "Histórico por profesor", otraRuta: "#/historico", otroLienzo: P9 },
+  { ruta: "#/historico", lienzo: P9, titulo: "Histórico por profesor", otra: "Resumen del curso", otraRuta: "#/resumen", otroLienzo: P8 },
+];
+const TABLERO_IND = "GET /api/tablero?carrera=IND";
+/** La respuesta de IND, que se puede retener para mirar la pantalla mientras carga. */
+function indConEspera() {
+  let soltar = () => {};
+  let espera = Promise.resolve();
+  return {
+    ruta: () => espera.then(() => json(200, IND_SIN_QUIMICA)),
+    retener: () => void (espera = new Promise<void>((listo) => (soltar = listo))),
+    soltar: () => soltar(),
+  };
+}
+function irA(fragmento: string) {
+  act(() => {
+    window.history.pushState(window.history.state, "", fragmento);
+    window.dispatchEvent(new PopStateEvent("popstate", { state: window.history.state }));
+  });
+}
+async function atras(fragmento: string) {
+  act(() => window.history.back());
+  await waitFor(() => expect(window.location.hash).toBe(fragmento));
+}
+async function elegirCarreraIND(usuario: ReturnType<typeof userEvent.setup>, lienzo: RegExp) {
+  await usuario.selectOptions(screen.getByRole("combobox", { name: "Carrera" }), "IND");
+  await waitFor(() => expect(screen.getByRole("combobox", { name: "Carrera" })).toBeEnabled());
+  await screen.findByRole("group", { name: lienzo });
+}
+
+describe("US-399 · Un curso de la dirección con una carrera ya elegida", () => {
+  beforeEach(() => window.history.replaceState(null, "", "#/"));
+
+  it("Un curso de la dirección que la carrera elegida no trae abre sin curso elegido y con los datos de esa carrera", async () => {
+    const usuario = userEvent.setup();
+    for (const p of PANTALLAS) {
+      const ind = indConEspera();
+      const { unmount } = montarApp(`${p.ruta}?asignatura=999202`, { [TABLERO]: json(200, DOS_CARRERAS), [TABLERO_IND]: ind.ruta });
+      await screen.findByRole("group", { name: p.lienzo });
+      expect(elegidosDe("CURSO")).toEqual([QUIMICA_999]);
+      await usuario.click(menu(p.otra));
+      await screen.findByRole("group", { name: p.otroLienzo });
+      await elegirCarreraIND(usuario, p.otroLienzo);
+
+      ind.retener();
+      await atras(`${p.ruta}?asignatura=999202`);
+      await waitFor(() => expect(titulo()).toBe(p.titulo));
+      expect(screen.queryByRole("group", { name: p.lienzo })).toBeNull();
+      ind.soltar();
+      await screen.findByRole("group", { name: p.lienzo });
+      expect(titulo()).toBe(p.titulo);
+      expect(screen.queryByText(SIN_DATOS)).toBeNull();
+      expect(lineaDeContexto()).toMatch(/^Física I, /);
+      expect(mosaicos("PROFESOR")).toEqual([PROF.dos, PROF.uno]);
+      expect(mosaicosDelRiel()).not.toContain("CURSO");
+      expect((screen.getByRole("combobox", { name: "Carrera" }) as HTMLSelectElement).value).toBe("IND");
+      unmount();
+    }
+  });
+
+  it("un curso ajeno en la dirección con una carrera ya recordada deja ver solo los datos propios", async () => {
+    const usuario = userEvent.setup();
+    for (const p of PANTALLAS) {
+      // La carrera se elige en la otra pantalla, así que esta no tiene nada guardado que reponer.
+      const { llamadas, unmount } = montarApp(p.otraRuta, { [TABLERO]: json(200, DOS_CARRERAS), [TABLERO_IND]: json(200, IND_SIN_QUIMICA) });
+      await screen.findByRole("group", { name: p.otroLienzo });
+      await elegirCarreraIND(usuario, p.otroLienzo);
+      irA(`${p.ruta}?asignatura=999299`);
+      await screen.findByRole("group", { name: p.lienzo });
+      expect(screen.queryByText(SIN_DATOS)).toBeNull();
+      expect(lineaDeContexto()).toMatch(/^Física I, /);
+      expect(mosaicosDelRiel()).not.toContain("CURSO");
+      expect(mosaicos("PROFESOR")).toEqual([PROF.dos, PROF.uno]);
+      if (p.lienzo === P8) expect(tarjeta()).toContain("18 de 25");
+      expect(document.body.textContent).not.toMatch(/999299|Química General/);
+      expect(llamadas.filter((l) => l.clave.includes("999299"))).toEqual([]);
+      unmount();
+    }
+  });
+
+  it("un curso de la dirección que la carrera recordada sí trae nace elegido, y lo que repone la memoria manda sobre la dirección", async () => {
+    const usuario = userEvent.setup();
+    for (const p of PANTALLAS) {
+      const { unmount } = montarApp(p.otraRuta);
+      await screen.findByRole("group", { name: p.otroLienzo });
+      irA(`${p.ruta}?asignatura=999202`);
+      await screen.findByRole("group", { name: p.lienzo });
+      expect(elegidosDe("CURSO")).toEqual([QUIMICA_999]);
+
+      await usuario.click(mosaico("CURSO", FISICA_999));
+      await usuario.click(menu(p.otra));
+      await screen.findByRole("group", { name: p.otroLienzo });
+      await atras(`${p.ruta}?asignatura=999202`);
+      await screen.findByRole("group", { name: p.lienzo });
+      expect(elegidosDe("CURSO")).toEqual([FISICA_999]);
+      unmount();
+    }
   });
 });
