@@ -1,5 +1,7 @@
 # Contrato de la API
 
+> **Cambio del 2026-12-24 (spec 028 del Back, entrega 1, propuesta hasta su código).** La sección 26 fija las rutas 34 a 38 de «Avisos y recordatorios». La 34 entrega a toda cuenta sus recordatorios y las fechas límite de los cursos que dicta, la 35 anota la lectura de un recordatorio, la 36 y la 37 dejan a la coordinación del curso ver y enviar recordatorios por sección, y la 38 deja a la coordinación de la carrera fijar la fecha límite del registro, una por carrera y periodo (D-132, cerrada por Jefferson el 2026-12-24). Las cinco rutas responden `Cache-Control: no-store` y traen listas cerradas de claves, sin correos, códigos de estudiante ni nombres. La clave `conversaciones_sin_leer` de la ruta 34 y las rutas 39 a 42 son de la entrega 2 y entran con T982.
+
 > **Cambio del 2026-12-19 (entrega 2 de la spec 025 del Back, propuesta hasta su código).** Las rutas 7 y 22 anotan cada descarga entregada en la tabla `abet.descarga` de V1_24, en la misma transacción en que arman el archivo, que pasa a `REPEATABLE READ` de lectura y escritura (sección 24.6). El campo `r17` de las rutas 4 y 17 suma `declarada` y `descargado`, y la ruta 29 suma `descargado` (sección 24.7). Con esas claves, P13 trata la descarga que falta como un paso propio y es la llegada de toda cuenta COORDINADOR (sección 24.8). Ninguna ruta nace, ningún código de error cambia y la ruta 19 (.zip) sigue sin escribir. Sin las claves nuevas, como frente a un Back anterior a la 0.23.0, el Front sigue la regla de la entrega 1 (AD-492).
 
 > **Cambio del 2026-12-18 (spec 027 del Back, propuesta hasta su código).** Nacen la ruta 32 `GET /api/secciones/{seccion_id}/trabajos`, que entrega al profesor los evaluados de su sección con su nivel por PI y la plantilla del curso, y la ruta 33 `POST /api/secciones/{seccion_id}/trabajos/revision`, que guarda el avance de los trabajos como cuentas. La ruta 17 suma el campo aditivo `trabajos` por sección. La ruta 32 es la única que trae códigos de estudiante, con la excepción de la sección 25.5 a las reglas de las secciones 3.1 y 13.1. Todo está en la sección 25, y ninguna otra ruta, clave ni código de estado cambia.
@@ -81,6 +83,11 @@ En local, `scripts/api_local.sh --sin-https` del Back define `ABET_COOKIE_SIN_SE
 | 31 | POST | `/api/r18/declaracion?periodo=2026-2&asignatura=999001` | Sí | 201 | Declara la versión del borrador del análisis del curso, sección 22.4 (propuesta hasta su código) | US-264 y US-284 (spec 022) | BR-R18-20 y BR-ACCESO-28 (propuestas) | spec 022 |
 | 32 | GET | `/api/secciones/{seccion_id}/trabajos` | Sí | 200 | Entrega al profesor de la sección, o a la coordinación que la dicta, los evaluados de la carga PUBLICADA con su nivel por PI, la plantilla del curso y la última revisión, sección 25.2 (propuesta hasta su código) | US-362 a US-364 (spec 027) | BR-TRABAJOS-01 a BR-TRABAJOS-04 y BR-TRABAJOS-08 (propuestas) | spec 027 |
 | 33 | POST | `/api/secciones/{seccion_id}/trabajos/revision` | Sí | 201 | Guarda el avance de los trabajos de la sección como cuentas, sin códigos, sección 25.3 (propuesta hasta su código) | US-365 (spec 027) | BR-TRABAJOS-05 a BR-TRABAJOS-08 (propuestas) | spec 027 |
+| 34 | GET | `/api/avisos` | Sí | 200 | Devuelve a toda cuenta, solo de lo suyo, los recordatorios que le enviaron, las fechas límite del registro de los cursos que dicta y cuántos recordatorios tiene sin leer, sección 26.2 (propuesta hasta su código) | US-384, US-385, US-387 y US-390 (spec 028) | FR-356, FR-363 y FR-367 (propuestas) | spec 028 |
+| 35 | POST | `/api/avisos/lectura` | Sí | 204 | Anota la primera lectura de los recordatorios que el panel o P13 dibuja, sección 26.3 (propuesta hasta su código) | US-387 (spec 028) | FR-357 y FR-370 (propuestas) | spec 028 |
+| 36 | GET | `/api/recordatorios?periodo=2026-2&asignatura=999001` | Sí | 200 | Entrega a la coordinación del curso, por sección, si espera al docente, a cuántos docentes llegaría el recordatorio, si ya se recordó hoy y cuántos leyeron el último, más la fecha límite que vale para el curso, sección 26.4 (propuesta hasta su código) | US-388 (spec 028) | FR-358 y FR-371 (propuestas) | spec 028 |
+| 37 | POST | `/api/recordatorios?periodo=2026-2&asignatura=999001` | Sí | 201 | Envía el recordatorio a las secciones pedidas, de 1 a 100, y dice cuáles se enviaron y cuáles se omitieron, sección 26.5 (propuesta hasta su código) | US-386 (spec 028) | FR-359 y FR-360 (propuestas) | spec 028 |
+| 38 | GET y PUT | `/api/fecha-limite?periodo=2026-2&carrera=AMB` | Sí | 200 | La coordinación de la carrera lee, fija, cambia o quita la fecha límite del registro de su carrera y periodo, sección 26.6 (propuesta hasta su código; D-132 cerrada por Jefferson el 2026-12-24) | US-389 (spec 028) | FR-361 y FR-363 (enmendadas, propuestas) | spec 028 |
 
 ## 3. Convenciones
 
@@ -2366,3 +2373,221 @@ La coordinación de Ambiental se inclinó el 2026-12-18 por que el sistema arme 
 - Una sola rúbrica general por paquete, `NNN/<sección>_Rubrica_general.xlsx`, con la hoja «Rúbrica general» y las columnas de `abet_carga/rubrica.py` del Back más el estadío: SO, PI, Descripción del PI, Estadío, Nivel y Descriptor. Desde que Claudia León cerró D-128 el 2026-12-18 («Bastan las rúbricas de cada SO… El SO según el estadío asignado»), un PI con estadío trae sus cuatro niveles, del 1 al 4, con el descriptor de la hoja de su estadío según la equivalencia de AD-473, y un PI con `estadio` en `null` trae los niveles de la Base (-1 y 1 a 5) con el estadío vacío (AD-474). Un PI sin descriptores lleva una fila con el nivel vacío y «Sin rúbrica en el sistema».
 - Cada libro es un .xlsx mínimo escrito con zip.js, con `[Content_Types].xml`, `_rels/.rels`, `xl/workbook.xml`, `xl/_rels/workbook.xml.rels` y su hoja, y los códigos como texto.
 - `indice.csv` suma la columna `rubricas` con la rúbrica de medición de cada trabajo del evaluado, sin huella, porque se vuelve a armar en cada descarga. Las rúbricas no cuentan en la ruta 33 ni en «completa», y un archivo con su nombre se rechaza al leerlo con «La arma el sistema al descargar.» (AD-471).
+
+## 26. Avisos y recordatorios (spec 028, entrega 1, propuesta hasta su código)
+
+### 26.1 Resumen
+
+La spec 028 del Back suma una campana en la cabecera de toda pantalla con sesión, con su contador y su panel de avisos, el recordatorio que la coordinación del curso envía desde P7 y la fecha límite del registro. Su entrega 1 fija cinco rutas, de la 34 a la 38. Las rutas 39 a 42, la pantalla P15 y la clave `conversaciones_sin_leer` son de la entrega 2 (ABET-18) y entran con T982, no aquí.
+
+| # | Método y camino | Quién | Éxito | Respaldo |
+| --- | --- | --- | --- | --- |
+| 34 | `GET /api/avisos` | Toda cuenta con sesión, solo lo suyo | 200 | FR-356 y US-384, US-387 y US-390 |
+| 35 | `POST /api/avisos/lectura` | El destinatario que sigue dictando la sección | 204 | FR-357 y US-387 |
+| 36 | `GET /api/recordatorios?periodo=2026-2&asignatura=999001` | La coordinación del curso | 200 | FR-358 y US-388 |
+| 37 | `POST /api/recordatorios?periodo=2026-2&asignatura=999001` | La coordinación del curso | 201 | FR-359, FR-360 y US-386 |
+| 38 | `GET` y `PUT /api/fecha-limite?periodo=2026-2&carrera=AMB` | La coordinación de la carrera | 200 | FR-361, FR-363 y US-389, con la respuesta de Jefferson del 2026-12-24 (sección 26.6) |
+
+Lo que comparten las cinco rutas.
+
+- Exigen sesión y responden 401 «La sesión venció. Ingrese otra vez.» sin ella. Toda respuesta, también el 204 de la ruta 35, lleva `Cache-Control: no-store` (FR-364 y T966).
+- Las listas de claves de cada respuesta son cerradas. Ninguna trae correos, códigos de estudiante ni nombres de personas (FR-364, SC-181 y escenario «Las respuestas de los avisos traen solo sus claves»). El periodo, el curso y la carrera van en la consulta y no en el cuerpo, y se declaran opcionales para que el 422 lo dé la ruta después del 401 y del 403 de rol (plan, «Rutas y errores»).
+- El orden de los errores es 401, 403 de rol, 422 de la dirección, 403 del curso o de la carrera, 422 del cuerpo, 403 de la sección en la ruta 37, 409 y 429. La ruta 35, que no tiene consulta, da el 422 del cuerpo antes del 403 (FR-364).
+- Un cuerpo de otra forma recibe el 422 genérico de la sección 3.1, «La petición no tiene la forma esperada.», sin repetir la entrada.
+- Cada ruta anota una línea de registro con `usuario_id`, el curso o la carrera y conteos o motivo, sin nombres, correos ni textos. Los nombres de las líneas son `aviso_leido` (ruta 35), `recordatorio_enviado` (ruta 37) y `fecha_limite_fijada` (ruta 38). Un 500 deja solo `error_interno` (FR-364).
+- El Front no calcula ningún plazo con el reloj del navegador. El estado de la fecha lo dice el Back con el día de Lima (FR-363 y AD-498).
+
+### 26.2 `GET /api/avisos`, lo guardado que la campana y el panel unen a los pasos (FR-356)
+
+```jsonc
+// Respuesta 200 para profesor.902@example.invalid el 2026-12-27, con datos inventados.
+// El curso 999001 tiene la fecha límite 2026-12-30, que el 27 ya está CERCA, y la sección 902 tiene un recordatorio sin leer.
+{
+  "periodo": "2026-2",
+  "sin_leer": 1,
+  "fechas_limite": [
+    { "asignatura": "999001", "fecha": "2026-12-30", "estado": "CERCA", "dias": 3 }
+  ],
+  "recordatorios": [
+    { "recordatorio_id": 14, "seccion_id": 12, "enviado_en": "2026-12-27T08:00:00-05:00", "leido": false }
+  ]
+}
+```
+
+| Clave | Qué trae | Respaldo |
+| --- | --- | --- |
+| `periodo` | El periodo vigente, como texto `AAAA-C` | FR-356 |
+| `sin_leer` | Entero. Cuenta los elementos de `recordatorios` con `leido` en `false`, y no suma los pasos pendientes, que el menú ya cuenta | FR-356, J-218 y escenario «El contador cuenta los recordatorios sin leer y no repite el conteo del menú» |
+| `fechas_limite[]` | Una fecha por cada curso que la cuenta dicta y que tiene fecha. Un curso sin fecha no sale | FR-356 y escenarios de `fijar_fecha_limite` |
+| `fechas_limite[].asignatura` | El código del curso, como texto. El Front une la fecha a cada sección por ese código | FR-369 |
+| `fechas_limite[].fecha` | La fecha del registro que vale para ese curso, en `AAAA-MM-DD`. El Front la escribe como 30/12/2026 | FR-356 y plan, «Pantallas que tocan» |
+| `fechas_limite[].estado` | `EN_PLAZO`, `CERCA` desde 3 días antes o `VENCIDA` desde el día siguiente a la fecha | FR-363, J-220 y escenario «La ruta 34 dice el estado de la fecha con el día de Lima» |
+| `fechas_limite[].dias` | Entero con los días que faltan desde hoy en Lima hasta `fecha`, 0 el último día y negativo cuando venció | FR-363 y escenario «El aviso escribe la fecha según su estado» (7, 2, 1, 0 y -1) |
+| `recordatorios[]` | Solo los recordatorios de la cuenta, de secciones que todavía esperan al docente y que la cuenta sigue dictando, el último de cada sección | FR-356 y escenario «La ruta 34 trae solo los recordatorios de la cuenta» |
+| `recordatorios[].recordatorio_id` | Entero, el que la ruta 35 recibe | FR-357 |
+| `recordatorios[].seccion_id` | Entero. El Front une el recordatorio a su documento por esta clave | FR-369 |
+| `recordatorios[].enviado_en` | Hora ISO 8601 con el desfase de Lima (sección 3.4). El Front la escribe como fecha, 27/12/2026 | FR-356 y R28-003 |
+| `recordatorios[].leido` | Booleano. Dice si la cuenta ya anotó la lectura con la ruta 35 | FR-356, FR-357 y escenario «Leer dos veces conserva la primera hora» |
+
+Reglas y por qué existen.
+
+- Una cuenta sin nada que mostrar recibe 200 con las dos listas vacías y `sin_leer` en 0 (FR-356). La coordinación de la carrera que no dicta y cualquier otra cuenta sin fila docente reciben lo mismo (plan, «Quién puede qué»).
+- Una cuenta COORDINADOR con una fila docente fuera de su alcance no es docente de ese curso, así que su respuesta no trae el recordatorio ni la fecha del curso (escenario «Una fila docente fuera del alcance de la coordinación no da avisos»).
+- La respuesta no dice quién envió el recordatorio ni trae texto, porque el recordatorio lleva un texto fijo (J-226 y escenario «La ruta 34 trae solo los recordatorios de la cuenta»).
+- Una sección recordada en dos días distintos sale una sola vez, con la fecha del último recordatorio. El anterior queda sin leer en la base y no cuenta en `sin_leer` (Edge Cases de la spec).
+- El recordatorio sale de la lista cuando la sección deja de esperar al docente, y también cuando la cuenta deja de dictarla (escenarios «El recordatorio se retira cuando la sección ya no lo necesita» y «Quien deja la sección deja de recibir y de anotar su recordatorio»).
+- La ruta no trae los pasos pendientes. Los calcula el Front con `cargarLaLlegada`, la misma función de P13, porque el Back no distingue los pasos 2 y 3 (AD-494 y AD-415 de la spec 025).
+- El orden de las listas no es parte del contrato. El Front une por `asignatura` y por `seccion_id` (AD-508).
+- El Front pide la ruta una vez al iniciar la sesión, al volver a ver la pestaña, al abrir el panel y después de una escritura que cambia los pasos. No hay consulta por reloj y una respuesta de otra sesión se descarta (FR-367, AD-495 y escenarios de `campana_en_la_cabecera`).
+- Con un 404, como el de un Back anterior a la spec 028, o con un 500, la campana sale sin número, la cabecera no muestra un mensaje de error y el panel y P13 dibujan solo los pasos (Edge Cases y escenario «Una falla de la ruta 34 no tapa la pantalla ni inventa un cero»).
+
+Errores. Solo el 401 de la sección 4, porque la ruta no recibe consulta ni cuerpo y siempre responde sobre la cuenta de la sesión (SC-179).
+
+### 26.3 `POST /api/avisos/lectura`, anotar la primera lectura (FR-357)
+
+```jsonc
+// Cuerpo de la petición de profesor.902@example.invalid, de 1 a 50 `recordatorio_id` enteros sin repetir.
+{ "recordatorios": [14, 15] }
+// Respuesta 204, sin cuerpo y con Cache-Control: no-store.
+```
+
+| Código | Cuándo | `detail` | Respaldo |
+| --- | --- | --- | --- |
+| 401 | Sin sesión o con la sesión vencida | El de la sección 4 | Escenario «Sin sesión no se leen ni se anotan avisos» |
+| 422 | La lista está vacía, trae más de 50, repite un `recordatorio_id`, trae algo que no es un entero o el cuerpo tiene otra forma | «La petición no tiene la forma esperada.» | FR-364 y plan, «Rutas y errores» |
+| 403 | Alguno no es de la cuenta, no existe o es de una sección que ya no dicta. No se anota ninguno | «El aviso no está a su cargo.» | FR-357 y escenarios «Nadie anota la lectura de otra persona» y «Un pedido con un aviso ajeno no anota ninguno» |
+
+Reglas y por qué existen.
+
+- Anota solo la primera lectura. Una segunda llamada responde 204 y conserva la hora de la primera (escenario «Leer dos veces conserva la primera hora»).
+- Responde 204 también si la sección ya se resolvió entre las dos peticiones o si hay un recordatorio más nuevo, para que la pantalla no repita la petición (FR-357 y escenario «Un aviso resuelto entre las dos peticiones se anota igual»).
+- Una coordinación del curso o de la carrera que no es destinataria recibe el mismo 403 que el profesor de otra sección (escenario «Nadie anota la lectura de otra persona»).
+- El Front la pide una sola vez, cuando el panel o P13 dibuja el recordatorio con la pestaña a la vista, sin exigir que la persona desplace la página, y no vacía la memoria de las otras pantallas (`invalida: false` de `src/servicios/api.ts`, FR-370 y AD-503). Si la ruta falla, el recordatorio queda sin leer y el panel sigue a la vista (escenario «Una lectura que falla deja el recordatorio sin leer»).
+- La base guarda cuándo se dibujó el recordatorio a cada persona, y por eso el docente lee «La coordinación del curso ve si abrió este recordatorio.» (J-227 y R28-004).
+
+### 26.4 `GET /api/recordatorios`, lo que la coordinación del curso ve de sus secciones (FR-358)
+
+```jsonc
+// Respuesta 200 para coordinacion.curso@example.invalid el 2026-12-27, con datos inventados.
+// La 901 ya declaró, la 902 espera su carga y se recordó hoy, y la 903 espera su declaración y tiene dos docentes.
+{
+  "fecha_limite": { "fecha": "2026-12-30", "estado": "CERCA", "dias": 3 },
+  "secciones": [
+    { "seccion_id": 11, "numero": "901", "pendiente": false, "docentes": 1, "recordada_hoy": false,
+      "ultimo": { "enviado_en": "2026-12-20T09:00:00-05:00", "destinatarios": 1, "leidos": 1 } },
+    { "seccion_id": 12, "numero": "902", "pendiente": true, "docentes": 1, "recordada_hoy": true,
+      "ultimo": { "enviado_en": "2026-12-27T08:00:00-05:00", "destinatarios": 1, "leidos": 0 } },
+    { "seccion_id": 13, "numero": "903", "pendiente": true, "docentes": 2, "recordada_hoy": false,
+      "ultimo": { "enviado_en": "2026-12-26T09:00:00-05:00", "destinatarios": 2, "leidos": 1 } }
+  ]
+}
+```
+
+| Clave | Qué trae | Respaldo |
+| --- | --- | --- |
+| `fecha_limite` | La fecha del registro que vale para el curso, con `fecha`, `estado` y `dias` como en la ruta 34, o `null` si ninguna carrera con el curso tiene fecha. La clave va siempre. La coordinación del curso la lee en P7 y no la cambia (sección 26.6) | FR-358, FR-363 y respuesta de Jefferson del 2026-12-24 |
+| `secciones[]` | Una entrada por sección del curso en el periodo vigente | FR-358 |
+| `seccion_id` y `numero` | El entero de la sección y su número como texto. El Front ordena por `numero` | FR-358 y FR-371 |
+| `pendiente` | Booleano. Es verdadero si la sección está sin carga, con la carga rechazada o con una carga publicada sin declarar. Una sección sin plan o sin profesor no lo es, y un borrador posterior a la declaración tampoco | AD-496, FR-355 y escenarios «Los cambios sin declarar no se revelan a la coordinación» y «Una sección que no espera al profesor no recibe recordatorio» |
+| `docentes` | Entero con los docentes activos que recibirían el recordatorio, sin contar a quien lo envía | FR-358 y escenarios «Quien envía no se recuerda a sí mismo» y «Una sección compartida llega a cada docente activo» |
+| `recordada_hoy` | Booleano. Es verdadero si la sección tiene un recordatorio del día de Lima de hoy | FR-358 y FR-360 |
+| `ultimo` | El último recordatorio de la sección, con `enviado_en`, `destinatarios` y `leidos`. `null` en una sección que nunca se recordó. La clave va siempre | FR-358 y escenario «P7 dice si se leyó el último recordatorio» |
+| `ultimo.destinatarios` y `ultimo.leidos` | Enteros del envío, no de las cuentas de hoy. Son los mismos para una coordinación nueva | FR-358 |
+
+Reglas y por qué existen.
+
+- Una sección es enviable cuando `pendiente` es verdadero, `docentes` es mayor que 0 y `recordada_hoy` es falso (AD-496 y FR-371). P7 manda a la ruta 37 solo las enviables, hasta 100 por número de sección, y el botón cuenta las que manda (R28-008 y escenario «Con más de 100 secciones enviables P7 envía las 100 primeras»).
+- La descarga no cuenta como pendiente, porque `descargado` de la ruta 17 habla de la cuenta de la sesión y no del docente (spec 028, «Clarifications»).
+- La respuesta no trae nombres, correos, `usuario_id` ni datos de estudiantes. La coordinación recibe cuántos docentes leyeron, no quiénes (escenario «La ruta 36 no nombra a los docentes ni trae correos»).
+- La coordinación de la carrera no pide esta ruta. Su vista de P7 no trae el recordatorio (escenario «La carrera ve P7 sin los controles del recordatorio»).
+
+Errores, en el orden 401, 403 de rol, 422 de la consulta y 403 del curso.
+
+| Código | Cuándo | `detail` | Respaldo |
+| --- | --- | --- | --- |
+| 401 | Sin sesión o con la sesión vencida | El de la sección 4 | Escenario «El estado de los recordatorios es solo de la coordinación del curso» |
+| 403 | La cuenta no es COORDINADOR | «Esta página es de la Coordinación.» | FR-364, plan y el mismo escenario |
+| 422 | Falta el periodo o el curso, o no tienen la forma esperada | «El periodo no tiene la forma AAAA-C.» o «La asignatura no tiene la forma de un código de 4 o 6 cifras.», como en la sección 22.1 | FR-364, que remite al orden de las rutas 29 a 31 |
+| 403 | El curso no está a cargo de la cuenta, como la coordinación de la carrera o la de otro curso | «El curso no está a su cargo.» | FR-362 y el mismo escenario |
+
+### 26.5 `POST /api/recordatorios`, enviar el recordatorio a una o a varias secciones (FR-359 y FR-360)
+
+```jsonc
+// Cuerpo de la petición de coordinacion.curso@example.invalid, con las secciones enviables que dio la ruta 36.
+{ "secciones": [12, 13] }
+// Respuesta 201. La 903 se envió a sus dos docentes y la 902 ya se había recordado hoy. Las dos listas van por número de sección.
+{
+  "enviados": [ { "seccion_id": 13, "destinatarios": 2 } ],
+  "omitidas": [ { "seccion_id": 12, "motivo": "RECIENTE" } ]
+}
+```
+
+| Clave | Qué trae | Respaldo |
+| --- | --- | --- |
+| `secciones[]` del cuerpo | De 1 a 100 `seccion_id` sin repetir | FR-359 y escenario «Una lista de secciones mal formada no envía nada» |
+| `enviados[]` | Cada sección que guardó recordatorio, con `seccion_id` y `destinatarios`, el número de filas que ese envío guarda. De ahí salen el singular y el plural de R28-024 | FR-359 y escenarios «El recordatorio de una sección llega a quien la dicta» y «Una sección compartida llega a cada docente activo» |
+| `omitidas[]` | Cada sección que no guardó, con `seccion_id` y `motivo`, el primero que se cumple de `SIN_PENDIENTE`, `SIN_DESTINATARIO` y `RECIENTE` | FR-359, AD-496 y escenarios «El envío a todas alcanza solo a las secciones con pasos pendientes» y «Quien envía no se recuerda a sí mismo» |
+
+Errores, en el orden 401, 403 de rol, 422 de la consulta, 403 del curso, 422 del cuerpo, 403 de la sección y 409. El 422 del cuerpo va antes del 403 de la sección porque sin un cuerpo válido no hay sección que comprobar.
+
+| Código | Cuándo | `detail` | Respaldo |
+| --- | --- | --- | --- |
+| 401 | Sin sesión o con la sesión vencida | El de la sección 4 | Escenario «Solo la coordinación del curso envía recordatorios» |
+| 403 | La cuenta no es COORDINADOR | «Esta página es de la Coordinación.» | El mismo escenario |
+| 422 | Falta el periodo o el curso, o no tienen la forma esperada | Los de la sección 22.1 | FR-364 |
+| 403 | El curso no está a cargo de la cuenta, o es la coordinación anterior de un curso que pasó a otra cuenta | «El curso no está a su cargo.» | FR-362 y escenarios «Solo la coordinación del curso envía recordatorios» y «La coordinación anterior pierde el envío en su petición siguiente» |
+| 422 | La lista está vacía, repite una sección o trae más de 100 | «La petición no tiene la forma esperada.» | FR-359 y escenario «Una lista de secciones mal formada no envía nada» |
+| 403 | Alguna sección no es del curso. No se envía ninguna | «La sección no está a su cargo.» | FR-359 y escenario «Una sección de otro curso rechaza el envío entero» |
+| 409 | El periodo no es el vigente | «Solo se envían recordatorios del periodo vigente.» | Escenario «Un periodo que no es el vigente no recibe recordatorios» |
+| 409 | Ninguna sección se envía. El texto es el de la sección de menor número, `SIN_PENDIENTE` «La sección no tiene pasos pendientes que recordar.», `SIN_DESTINATARIO` «La sección no tiene otro docente a quien recordar.» o `RECIENTE` «Ya envió un recordatorio a esta sección hoy. Puede enviar otro mañana.» | Ese texto. El cuerpo trae solo `detail` | FR-359, R28-011, R28-012 y escenarios «Una sección recibe un recordatorio por día como máximo» y «Dos envíos a la vez dejan un solo recordatorio» |
+| 500 | Falla a mitad del envío. No queda ningún recordatorio ni destinatario | «Ocurrió un error interno. Intente de nuevo.» | FR-359 y escenario «Una falla a mitad del envío no deja nada guardado» |
+
+Reglas y por qué existen.
+
+- Todo el envío va en una transacción, con sus destinatarios. Una sola sección que no es del curso rechaza el pedido entero, y una que no se puede enviar sale en `omitidas` sin detener las demás (FR-359).
+- El límite es un recordatorio por sección y día de Lima, garantizado por un índice único y no solo por la API. De dos envíos a la vez de la misma sección, uno responde 201 y el otro 409 (FR-360, J-219, AD-497 y escenario «Dos envíos a la vez dejan un solo recordatorio»). Al día siguiente se puede recordar otra vez (escenario «Al día siguiente se puede recordar otra vez»).
+- Un envío puede omitir una sección que la ruta 36 dio como enviable, porque algo cambió entre la lectura y el envío. P7 lo dice con «Se envió a {e} de {n} secciones.» y vuelve a pedir la ruta 36 (FR-371, R28-024 y escenario «P7 dice qué secciones no recibieron el recordatorio»).
+- Quien envía no es destinatario de su propio recordatorio (escenario «Quien envía no se recuerda a sí mismo»). La respuesta no trae el texto del recordatorio, que es fijo (J-226).
+- El 409 de una sola sección enviada y los textos de P7 son los mismos R28-011 y R28-012 (spec 028, «Textos»).
+
+### 26.6 `GET` y `PUT /api/fecha-limite`, la fecha límite del registro de una carrera (FR-361 y FR-363)
+
+Jefferson cierra D-132 el 2026-12-24 con «La carrera una sola para todos». La fecha límite es entonces una por carrera y periodo, y la coordinación del curso ya no la fija. La spec lo recoge en FR-361 y FR-362 (`8bd2229`).
+
+```jsonc
+// PUT /api/fecha-limite?periodo=2026-2&carrera=AMB, de una cuenta COORDINADOR de la carrera, con datos inventados.
+// Cuerpo, para fijarla o cambiarla.
+{ "fecha": "2026-12-30" }
+// Cuerpo, para quitarla.
+{ "fecha": null }
+// Respuesta 200, con la única clave fecha_limite, igual que en la ruta 36. Quitarla da "fecha_limite": null.
+{ "fecha_limite": { "fecha": "2026-12-30", "estado": "CERCA", "dias": 3 } }
+```
+
+| Parte | Qué fija | Respaldo |
+| --- | --- | --- |
+| Alcance | Una fecha por carrera y periodo, en la tabla `abet.fecha_limite_carrera` de V1_25, con clave `periodo_id` y `carrera_id` y las columnas `fecha`, `fijada_por` y `fijada_en` | Respuesta de Jefferson del 2026-12-24 |
+| Quién la fija, la cambia o la quita | Una cuenta COORDINADOR activa con la fila de esa carrera en `acceso.coordinacion_alcance`. El profesor, la coordinación del curso, la coordinación de otra carrera y una cuenta COORDINADOR sin filas reciben 403 | Respuesta de Jefferson del 2026-12-24 |
+| Quién la lee | La coordinación de la carrera, con `GET` en la misma dirección, para P7. El `GET` responde 200 con lo mismo que el `PUT`, `{ "fecha_limite": { … } }` o `{ "fecha_limite": null }`. P7 lee las carreras de la cuenta de `alcance.carreras` de `GET /api/sesion`, sin rutas ni claves nuevas, y con la lista vacía no dibuja la tarjeta | FR-361 y plan, «Notas» |
+| Rango y día | De hoy a 180 días después, con el día de Lima. El último día permitido se acepta | FR-361 y escenarios «Una fecha que no sirve se rechaza sin guardar nada», «Hoy es el día de Lima y no el del servidor» y «El último día permitido se acepta» |
+| Periodo | Solo el vigente. Otro periodo responde 409 | FR-361 y escenario «Un periodo que no es el vigente no admite fecha» |
+| Dos cambios a la vez | Las dos responden 200, la base conserva una sola fila y queda el último confirmado | FR-361 y escenario «Dos cambios a la vez dejan el último confirmado» |
+| Quitar la fecha | `fecha` en `null`. La fila se conserva sin fecha y no queda historial | FR-361, AD-498 y escenario «La coordinación fija, cambia y quita la fecha de su carrera» |
+| Cómo llega a un curso | La fecha de una sección es la de la carrera cuyo plan de estudios vigente en el periodo trae su curso, con la relación de BR-ACCESO-13. Si el curso está en más de una carrera con fecha, vale la menor, la más temprana, aunque ya esté vencida. Si ninguna tiene fecha, `fecha_limite` es `null` | Respuesta de Jefferson del 2026-12-24 |
+| Lo que ven las demás rutas | Las rutas 34 y 36 siguen dando `fecha_limite` por curso, ya resuelta. El Back calcula `estado` y `dias`, y el Front no los recalcula | FR-356, FR-358 y FR-363 |
+| Qué no hace | La fecha vencida no bloquea ninguna carga ni declaración, y ninguna ruta de carga ni de declaración la lee | FR-363 y escenario «La fecha vencida no bloquea ninguna carga ni declaración» |
+
+Errores.
+
+| Código | Cuándo | `detail` | Respaldo |
+| --- | --- | --- | --- |
+| 401 | Sin sesión o con la sesión vencida | El de la sección 4 | FR-364 y escenario «Solo la coordinación de la carrera fija y lee su fecha» |
+| 403 | La cuenta es un profesor | «Esta página es de la Coordinación.» | FR-362 y plan, «Notas» |
+| 403 | La cuenta no coordina esa carrera, como la coordinación del curso, la de otra carrera o una cuenta COORDINADOR sin filas, también si la carrera no existe | «La carrera no está a su cargo.» | FR-362 y plan, «Notas» |
+| 422 | Falta el periodo o la carrera, o no tienen la forma esperada | «El periodo no tiene la forma AAAA-C.» y, para la carrera ausente o mal formada, el de la ruta 28, «La carrera no tiene la forma de un código de 2 a 10 letras mayúsculas.» | FR-364 y cierre del Gerente ABET del 2026-12-24 |
+| 422 | La fecha es anterior a hoy, pasa de hoy más 180 días, no existe o no es una fecha | «Elija una fecha desde hoy hasta dentro de 180 días.» | R28-014 y escenario «Una fecha que no sirve se rechaza sin guardar nada» |
+| 409 | El periodo no es el vigente | «Solo se fija la fecha del periodo vigente.» | R28-014 y escenario «Un periodo que no es el vigente no admite fecha» |
+
+### 26.7 Lo que esta sección no cubre
+
+La entrega 2 de la spec 028 (ABET-18), que suma `conversaciones_sin_leer` a la ruta 34, las rutas 39 a 42 y P15, y que entra al contrato con T982. Hasta entonces la ruta 34 no trae esa clave y `sin_leer` cuenta solo recordatorios. El correo del recordatorio, que queda como entrega 3 sin historias, y el índice corto de `docs/specs/api-contracts.md`, que se actualiza con el código de las rutas.
