@@ -228,8 +228,8 @@ describe("US-73 · Cada cuenta elige el periodo que trabaja", () => {
     expect(await screen.findByText("El curso no tiene secciones en este periodo.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: "Logros por Student Outcome (SO) del curso" })).toBeInTheDocument();
     // Cambio del 2026-12-19 (spec 025, entrega 2): la llegada P13 pide sus rutas con el periodo vigente (2026-2), aunque la cabecera muestre otro.
-    // Spec 028. La ruta 34 de la campana no lleva periodo.
-    const pedidas = claves(llamadas).filter((c) => c !== "GET /api/sesion" && c !== "GET /api/periodos" && c !== "GET /api/avisos" && !c.endsWith("periodo=2026-2"));
+    // Spec 028. La ruta 34 de la campana no lleva periodo, y la 36 de P7 del curso (US-388) no es una de las pedidas de hoy.
+    const pedidas = claves(llamadas).filter((c) => c !== "GET /api/sesion" && c !== "GET /api/periodos" && c !== "GET /api/avisos" && !c.startsWith("GET /api/recordatorios?") && !c.endsWith("periodo=2026-2"));
     expect(pedidas).toContain("GET /api/avance?periodo=2026-1");
     expect(pedidas.every((c) => c.endsWith("periodo=2026-1"))).toBe(true);
     expect(pedidas).toEqual(expect.arrayContaining([

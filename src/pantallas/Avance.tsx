@@ -1,12 +1,15 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Esqueleto } from "../componentes/Esqueleto";
 import { Mensaje } from "../componentes/Mensaje";
+import { RecordatoriosDelCurso } from "../componentes/RecordatoriosDelCurso";
+import { FechaDeLaCarrera } from "../componentes/TarjetaDeLaFecha";
 import { Titulo } from "../componentes/Titulo";
 import { botonSecundario, tarjeta } from "../componentes/estilos";
 import { useDatosRecordados } from "../componentes/useDatosRecordados";
 import { descargarZipDelCurso, ErrorApi } from "../servicios/api";
 import { guardarArchivo } from "../servicios/archivo";
 import { conteoR17 } from "../servicios/siguiente_paso";
+import { R17_DECLARADO } from "../servicios/recordatorios";
 import { rotuloDeAvance, sinSecciones } from "../servicios/rotulos";
 import type { Avance as RespuestaAvance, Etapa, SeccionDeAvance, TrabajosDeAvance, Usuario } from "../servicios/tipos";
 
@@ -150,6 +153,18 @@ function lineaDeTrabajos(t: TrabajosDeAvance): string {
 }
 
 /**
+ * Spec 028, FR-371 y R28-033. Lo que dice la fila de la coordinación del curso de una sección: «R-17 declarado» si su R-17 está listo, el
+ * motivo de hoy si falta la declaración y el rótulo de la etapa en los demás casos. Sin el campo r17 es la etapa, como la tabla de hoy.
+ */
+function estadoDeLaFila(s: SeccionDeAvance): string {
+  if (s.etapa === "PUBLICADA" && s.r17) {
+    if (s.r17.listo) return R17_DECLARADO;
+    if (s.r17.motivo !== null) return MOTIVO[s.r17.motivo] ?? s.r17.motivo;
+  }
+  return TEXTO[s.etapa] ?? s.etapa;
+}
+
+/**
  * P7 Avance del registro (US-65 de la spec 007 y US-79 de la spec 008). La etapa de cada sección al alcance de la
  * coordinación, con un resumen y un filtro que viven solo en el estado de React, sin el almacenamiento del navegador
  * (FR-012 de la spec 007). No muestra los correos del campo profesores, que esperan a D-47 y a D-51.
@@ -215,11 +230,17 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
   // Spec 013. Una sección publicada cuyo R-17 no está listo todavía falta (declaración pendiente o fuera de la plantilla).
   // Sin el campo r17, que es un Back anterior, falta solo la que no está publicada.
   const visibles = avance ? avance.secciones.filter((s) => !soloFaltan || s.etapa !== "PUBLICADA" || s.r17?.listo === false) : [];
+  // Spec 028, FR-371. La coordinación del curso envía recordatorios y lee la fecha, y la de la carrera fija la fecha de cada carrera de su
+  // alcance. Una cuenta de la carrera sin filas de carrera no ve la tarjeta, y ninguna de las dos vistas toca el resto de P7.
+  const esDelCurso = usuario.rol === "COORDINADOR" && usuario.alcance?.tipo === "CURSO";
+  const carreras = usuario.rol === "COORDINADOR" && usuario.alcance?.tipo === "CARRERA" ? usuario.alcance.carreras : [];
+  const periodoDeLaFecha = avance?.periodo ?? periodo;
 
   return (
     <>
       <Titulo>{rotuloDeAvance(usuario)}</Titulo>
       {error && <Mensaje tipo="error">{error}</Mensaje>}
+      {periodoDeLaFecha !== undefined && carreras.map((c) => <FechaDeLaCarrera key={`${periodoDeLaFecha}#${c}`} periodo={periodoDeLaFecha} carrera={c} conCodigo={carreras.length > 1} />)}
       {!error && avance === null && <Esqueleto forma="p7" texto="Cargando el avance del registro" />}
       {avance !== null && avance.secciones.length === 0 && (
         <div className="rounded-tarjeta border border-dashed border-borde-campo bg-superficie p-tarjeta">
@@ -345,41 +366,60 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
                       )}
                     </div>
                   )}
-                  <ul className="mt-2 divide-y divide-linea">
-                    {grupo.map((s) => {
-                      const idFila = `${prefijo}-seccion-${s.seccion_id}`;
-                      return (
-                        <li key={s.seccion_id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3">
-                          <span className="flex items-center gap-3">
-                            <span
-                              aria-hidden="true"
-                              data-etapa={s.etapa}
-                              className={`size-3 shrink-0 rounded-full border-2 ${MARCA[s.etapa] ?? MARCA.SIN_PLAN}`}
-                            />
-                            <span id={idFila} className="font-medium text-tinta">
-                              {`${s.numero} · ${TEXTO[s.etapa] ?? s.etapa}`}
+                  {(() => {
+                    const tabla = (
+                    <ul className="mt-2 divide-y divide-linea">
+                      {grupo.map((s) => {
+                        const idFila = `${prefijo}-seccion-${s.seccion_id}`;
+                        return (
+                          <li key={s.seccion_id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3">
+                            <span className="flex items-center gap-3">
+                              <span
+                                aria-hidden="true"
+                                data-etapa={s.etapa}
+                                className={`size-3 shrink-0 rounded-full border-2 ${MARCA[s.etapa] ?? MARCA.SIN_PLAN}`}
+                              />
+                              <span id={idFila} className="font-medium text-tinta">
+                                {`${s.numero} · ${TEXTO[s.etapa] ?? s.etapa}`}
+                              </span>
                             </span>
-                          </span>
-                          {s.r17?.listo === false && s.r17.motivo !== null && (
-                            <span className="basis-full pl-6 text-sm text-tinta-suave">{MOTIVO[s.r17.motivo] ?? s.r17.motivo}</span>
-                          )}
-                          {s.trabajos != null && (
-                            <span data-componente="trabajos" className="basis-full pl-6 text-sm text-tinta-suave">{lineaDeTrabajos(s.trabajos)}</span>
-                          )}
-                          {s.carga_id !== null && (
-                            <button
-                              type="button"
-                              className={botonSecundario}
-                              aria-describedby={idFila}
-                              onClick={() => alVerCarga(s.carga_id!)}
-                            >
-                              Ver resultado
-                            </button>
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
+                            {s.r17?.listo === false && s.r17.motivo !== null && (
+                              <span className="basis-full pl-6 text-sm text-tinta-suave">{MOTIVO[s.r17.motivo] ?? s.r17.motivo}</span>
+                            )}
+                            {s.trabajos != null && (
+                              <span data-componente="trabajos" className="basis-full pl-6 text-sm text-tinta-suave">{lineaDeTrabajos(s.trabajos)}</span>
+                            )}
+                            {s.carga_id !== null && (
+                              <button
+                                type="button"
+                                className={botonSecundario}
+                                aria-describedby={idFila}
+                                onClick={() => alVerCarga(s.carga_id!)}
+                              >
+                                Ver resultado
+                              </button>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    );
+                    return esDelCurso && avance !== null ? (
+                      <RecordatoriosDelCurso
+                        key={`${avance.periodo}#${codigo}`}
+                        periodo={avance.periodo}
+                        curso={{ codigo, nombre }}
+                        seccionesDelCurso={delCurso}
+                        visibles={new Set(visibles.map((v) => v.seccion_id))}
+                        estadoDe={estadoDeLaFila}
+                        trabajosDe={(x) => lineaDeTrabajos(x.trabajos!)}
+                        alVerCarga={alVerCarga}
+                        tablaDeHoy={tabla}
+                      />
+                    ) : (
+                      tabla
+                    );
+                  })()}
                 </section>
               );
             })}

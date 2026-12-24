@@ -3,7 +3,8 @@
 // 999002, las secciones 901 a 903 y las cuentas @example.invalid.
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { Avisos, EstadoDeLaFecha, FechaLimiteDelCurso, RecordatorioRecibido } from "../../src/servicios/avisos";
-import { idDe, respuestaJson } from "../spec025/comun";
+import type { RecordatoriosDelCurso, SeccionDeRecordatorios } from "../../src/servicios/recordatorios";
+import { abrir, idDe, respuestaJson, type Mundo } from "../spec025/comun";
 
 export * from "../spec025/comun";
 
@@ -58,3 +59,34 @@ export const documentosDeP13 = () => Array.from(screen.getByRole("main").querySe
 
 /** El aviso del panel de un documento. */
 export const avisoDe = (region: HTMLElement, documento: string) => region.querySelector<HTMLElement>(`[data-aviso='${documento}']`)!;
+
+// --- P7: las rutas 36 a 38 (contrato, secciones 26.4 a 26.6) ------------------------------------------------------------------
+
+/** Una sección de la ruta 36 por «curso/número»: por omisión espera al docente, tiene uno y nunca se recordó. */
+export const seccion36 = (seccion: string, cambios: Partial<SeccionDeRecordatorios> = {}): SeccionDeRecordatorios => ({
+  seccion_id: idDe(seccion),
+  numero: seccion.split("/")[1],
+  pendiente: true,
+  docentes: 1,
+  recordada_hoy: false,
+  ultimo: null,
+  ...cambios,
+});
+
+/** El último recordatorio de una sección en la ruta 36. */
+export const ultimo = (destinatarios: number, leidos: number, enviado_en = "2026-12-23T09:00:00-05:00") => ({ enviado_en, destinatarios, leidos });
+
+/** La ruta 36 con su fecha (o null) y sus secciones. */
+export const recordatorios36 = (secciones: SeccionDeRecordatorios[], fecha_limite: RecordatoriosDelCurso["fecha_limite"] = null): RecordatoriosDelCurso => ({ fecha_limite, secciones });
+
+/** Una fecha de las rutas 36 y 38, sin `asignatura`. */
+export const fecha36 = (estado: EstadoDeLaFecha, dias: number, fecha = "2026-12-30") => ({ fecha, estado, dias });
+
+/** Abre P7 de la cuenta con la ruta 17 y las rutas de más. */
+export const abrirP7 = (m: Omit<Mundo, "fragmento">) => abrir({ ...m, fragmento: "#/avance" });
+
+/** La tarjeta de un curso de P7 por su título. */
+export const tarjetaDelCurso = async (codigo = "999001") => (await screen.findByRole("heading", { level: 2, name: new RegExp(`^${codigo} `) })).closest("section")!;
+
+/** La fila de una sección de la vista del curso, por su h3 «Sección {n}». */
+export const filaDe = (raiz: HTMLElement, numero: string) => within(raiz).getByRole("heading", { level: 3, name: `Sección ${numero}` }).closest("li")!;

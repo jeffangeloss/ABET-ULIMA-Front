@@ -64,7 +64,8 @@ export function simularRutas(rutas: Record<string, Manejador | Response>) {
       const url = new URL(String(entrada), "http://localhost");
       const metodo = (init?.method ?? "GET").toUpperCase();
       llamadas.push({ metodo, ruta: url.pathname, url: String(entrada), periodo: url.searchParams.get("periodo"), asignatura: url.searchParams.get("asignatura"), init });
-      const manejador = rutas[`${metodo} ${url.pathname}`];
+      // Spec 028. Las pruebas anteriores a las rutas 36 y 38 corren con un Back que no las tiene, así que responden 404 y P7 se ve como hoy.
+      const manejador = rutas[`${metodo} ${url.pathname}`] ?? (metodo === "GET" && ["/api/recordatorios", "/api/fecha-limite"].includes(url.pathname) ? errorJson(404, "Not Found") : undefined);
       if (manejador === undefined) throw new Error(`Ruta no simulada ${metodo} ${url.pathname}`);
       return typeof manejador === "function" ? manejador(url, init) : manejador.clone();
     }),
