@@ -482,10 +482,9 @@ test.describe("T988 · Humo del chat entre la coordinación y el docente (entreg
       await cProf.close();
     }
   });
-  // D-1 (media a baja, Back, app/rutas/mensajes.py `_texto_y_clave` y ck_mensaje_texto de V1_26). Un texto de solo caracteres invisibles (U+200B, U+FEFF,
-  // U+2060, U+3164, U+2800…) no es «solo blancos» para str.strip() ni para el CHECK, así que se guarda, sube la campana de la otra parte y se dibuja como
-  // una burbuja en blanco. `test.fail` lo deja a la vista hasta que el Back lo rechace con 422 («Escriba un mensaje de 1 a 1000 caracteres.»).
-  test.fail("D-1 · Un mensaje de solo caracteres invisibles se rechaza como uno vacío", async ({ browser, baseURL }) => {
+  // D-1 (Back e300a8b, ABET-18). Un texto de solo caracteres invisibles (U+200B, U+FEFF, U+2060, U+3164, U+2800…) no tiene nada que mostrar, así que el Back lo
+  // rechaza con 422 como uno vacío («Escriba un mensaje de 1 a 1000 caracteres.») y no sube la campana de la otra parte. Antes de e300a8b se guardaba con 201.
+  test("D-1 · Un mensaje de solo caracteres invisibles se rechaza como uno vacío", async ({ browser, baseURL }) => {
     const c = await contexto(browser, baseURL, CELULAR);
     try {
       const page = await c.newPage();

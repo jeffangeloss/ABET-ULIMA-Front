@@ -43,6 +43,15 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-24 18:00 (Lima) · feat/028-mensajes · D-1 corregido en el Back, el humo del chat sin fallos esperados (ABET-18)
+
+- Quién: QA ABET, con un clúster desechable de PostgreSQL 18 (solo socket) y cuentas inventadas de `--humo-025`.
+- Qué cambió: `e2e/humo_028_mensajes.spec.ts` (D-1 pasa de `test.fail` a prueba normal), `docs/03-api/contrato.md` (la fila 422 de la sección 27.5), `CHANGELOG.md` y este registro. Ningún archivo de `src/`.
+- Por qué: el Back `e300a8b` rechaza con 422 un mensaje sin ningún carácter visible (D-1), guarda la hora con `clock_timestamp()` y ordena las secciones por su número (D-2). Con ese Back, `HUMO_028_MENSAJES=1 npx playwright test e2e/humo_028_mensajes.spec.ts --project=otros` da 12 aprobadas y 6 omitidas (las del Back sin mensajes), sin fallos esperados.
+- Lo que debe hacer, cómo se probó: con la API real, U+200B, U+FEFF más U+2060, U+2800, U+3164, una mezcla de blancos e invisibles y U+E0041 dan 422 «Escriba un mensaje de 1 a 1000 caracteres.» y no suben la campana de la coordinación. Un emoji compuesto con U+200D, «a», U+200B y «b», y «Hola» con U+200B a los lados se guardan con 201 y sin cambios.
+- Lo que no debe hacer, cómo se probó: la base rechaza la misma fila con `ck_mensaje_texto` si se la inserta directo. Un INSERT de U+200B y U+2800 falla y no deja fila.
+- Corrección en la documentación: la sección 27.5 del contrato decía «de solo blancos» y ahora dice sin ningún carácter visible.
+
 ### 2026-12-24 16:40 (Lima) · feat/028-mensajes · Humo del chat con el Back real (ABET-18, T988)
 
 - Quién: QA ABET, con un clúster desechable de PostgreSQL 18 (solo socket) y cuentas inventadas de `--humo-025`.
