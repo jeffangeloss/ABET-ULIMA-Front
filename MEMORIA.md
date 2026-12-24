@@ -13,6 +13,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-24
+- **ABET-18**: la rama `docs/028-ABET-18-contrato-de-mensajes` escribe, solo en documentos, el contrato y el diseño de la entrega 2 de la spec 028 «Avisos y mensajes» (T982). `docs/03-api/contrato.md` suma las rutas 39 a 42 (sección 27) y el campo `conversaciones_sin_leer` de la ruta 34, con su Back sin estas rutas tolerado. `design-system/abet-ulima/pages/mensajes.md` es la página de P15, de la conversación en P3, P4 y P7 con «Enviar mensaje» como único Primary button, y de la tarjeta «Mensajes nuevos» de P13, con sus estados a 375 y 1100 px. El código (T990 a T993) viene después, con otro brief. Los campos que la spec no fijaba siguen la decisión del Gerente ABET del 2026-12-24, y los textos de la maqueta que la spec no traía los aprobó el Gerente ABET el 2026-12-24 con ID R28-036 a R28-044, con otras cuatro decisiones en la sección 10 de esa página. La entrega 2 no se publica hasta que Jefferson lo pida (SC-186).
 - **ABET-15**: el [PR #205 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/205), con el filtro de curso de la coordinación en P8 y P9 (US-399), está en `develop` (`416e8dd`), igual que el PR #206 (`345a318`), que corrige el curso de la dirección que la carrera elegida no trae. El [PR #207](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/207), `fix/ABET-15-carrera-elegida`, también está fusionado, en `6b279cc`, y QA ABET comprobó en el navegador que la carrera elegida se conserva cuando la API responde `carrera` en null.
 - **ABET-17**: la rama `feat/028-avisos` construye en el Front la entrega 1 de la spec 028 «Avisos y mensajes» (T970 a T973), con el contrato de la sección 26 de `docs/03-api/contrato.md` y `design-system/abet-ulima/pages/avisos.md` ya en `develop` (PR #208). T970 suma la campana con su contador en la cabecera de toda pantalla con sesión, con una sola lectura compartida de la ruta 34 (`src/servicios/avisos.ts`). T971 suma el panel, la unión de la llegada con la ruta 34 (`unirLosAvisos`), la fecha y el recordatorio en P13, la línea de lo vencido y la lectura de la ruta 35. T972 suma P7: el envío del recordatorio, su lectura, el filtro y la fecha límite para la coordinación del curso, y la tarjeta de la fecha con su formulario por carrera para la de la carrera. Sigue T973 (pruebas que falten y la comparación de SC-180).
 - **ABET-16**: el [PR #203 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/203) reúne el refuerzo de la precarga de FR-095 y T153 y la prueba de Atrás de P4 a P7 de US-65. La prueba aporta la constancia del Front para T060 de la spec 007, documentada en el [PR #224 del Back](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/224).
@@ -41,6 +42,18 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-24 21:00 (Lima) · docs/028-ABET-18-contrato-de-mensajes · Contrato y diseño del chat (ABET-18, T982)
+
+- Quién: Frontend ABET, sin subagentes. El Gerente ABET respondió el 2026-12-24 los campos que la spec no fijaba (`clave_envio` como UUID, `secciones`, `profesor`, `docente`, `ultimo_en`, el orden de la ruta 39 y la respuesta de la ruta 41).
+- Qué cambió: `docs/03-api/contrato.md` (filas 39 a 42, sección 27, `sin_leer` de la sección 26.2 y fila 429), `design-system/abet-ulima/pages/mensajes.md` (nuevo) y `design-system/abet-ulima/MASTER.md` (nota del cambio y tres reglas de «Lo que no se hace»). Ningún archivo de `src/`.
+- Por qué: T982 de la spec 028 (US-394 a US-396, FR-374 a FR-387) y el encargo ABET-18 del Gerente ABET.
+- Lo que debe hacer, cómo se probó: cada clave y código de las rutas 39 a 42 cita su requisito o escenario de la spec en la columna «Respaldo». La suite y `npm run build` corren sobre el árbol sin cambios de código (resultado en el PR).
+- Lo que no debe hacer, cómo se probó: el contrato no inventa textos de pantalla, y los de la maqueta que la tabla de `plan.md` no trae van marcados «(maqueta)» o «(propuesta)». Reglas de `MASTER.md` aplicadas: Primary button uno por tarjeta, la conversación como su propia tarjeta, región viva solo en la lista de mensajes, estados por texto y sin color nuevo.
+- Correcciones: ninguna. Diferencias entre la maqueta y la spec, resueltas a favor de la spec, en la sección 9 de `pages/mensajes.md`.
+- Cómo se reporta: PR hacia `develop` con `(ABET-18)` en el título, y este registro.
+- Correcciones del mismo día: el Gerente ABET aprobó los textos R28-036 a R28-044 y cinco decisiones (422 genérico, orden de los 409, `periodo` obligatorio en las rutas 40 a 42, entrada «Mensajes» según la ruta 34), y pidió tres cambios en la página. La hora de R28-022 va sin región viva, el foco al abrir una conversación va a su h2 y el campo no lleva `maxLength`, con el contador en puntos de código.
+- Pendiente y siguiente paso: Backend ABET pasa las decisiones de la sección 10 de `pages/mensajes.md` a `plan.md` y a la spec (T981). T990 a T993 construyen P15 y la conversación con otro brief. No se comprobó nada en el navegador.
 
 ### 2026-12-24 19:00 (Lima) · test/028-humo-avisos · Sesión vencida en «Avance del registro» (ABET-17, D-1 del humo)
 
