@@ -42,6 +42,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-24 17:30 (Lima) · test/028-humo-avisos · Humo de los avisos con la API real (ABET-17, T974)
+
+- Quién: QA ABET; un agente de API (Sonnet) hizo el muestreo de mutaciones de T972 en su propia copia.
+- Qué cambió: `e2e/humo_028.spec.ts`, `e2e/humo_028_siembra.sql` y `e2e/humo_028_preparar.sh`. Ningún archivo de `src/`.
+- Por qué: T974, recorrido completo de los avisos y de los recordatorios con la API del Back sobre un clúster desechable.
+- Lo que debe hacer, cómo se probó: `HUMO_028=1` sobre `api_local.sh --humo-025` recién arrancada y `humo_028_preparar.sh`; el informe está en `notas_gerente/revisiones/028/humo/informe.md`.
+- Lo que no debe hacer, cómo se probó: la fecha vencida no bloquea subir ni declarar (escenario 1h).
+- Correcciones: D-1 queda como fallo esperado (`test.fail`) hasta que se arregle.
+- Pendiente y siguiente paso: informe del Gerente ABET.
+
 ### 2026-12-24 15:30 (Lima) · feat/028-avisos · Tres ajustes de P7 pedidos por el Gerente ABET (ABET-17)
 
 - Quién: Frontend ABET, sin subagentes.

@@ -11,6 +11,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Agregado
 
+- El humo con navegador de los avisos y los recordatorios (`e2e/humo_028.spec.ts`) recorre la fecha, el envío, la lectura y la declaración con la API real, a 375 y a 1100 px (ABET-17, T974)
 - Una prueba compara el panel de avisos con «Mi siguiente paso» en los casos de la llegada y en uno con cuatro pendientes: mismos documentos, mismo orden, misma fecha y mismo recordatorio (ABET-17, T973, SC-180).
 - «Avance del registro» de la coordinación del curso suma la fecha límite del registro en lectura, «Enviar recordatorio» por sección y a todas las que esperan al docente, con su confirmación, el estado de lectura del último recordatorio y un filtro «Todas, Faltan, Sin leer». La coordinación de la carrera suma una tarjeta de la fecha límite por cada carrera de su cuenta, con «Fijar fecha límite», «Cambiar fecha límite» y «Quitar fecha». Con un Back sin estas rutas la pantalla queda como hoy (ABET-17, T972, US-388 y US-389).
 - La campana abre el panel de avisos con los mismos pasos de «Mi siguiente paso», cada uno con su botón, su fecha límite y el recordatorio de la coordinación. «Mi siguiente paso» suma la fecha y el recordatorio debajo del botón de cada documento, y una franja bajo la cabecera avisa los pasos vencidos en las demás pantallas (ABET-17, T971, US-385, US-387 y US-390).
