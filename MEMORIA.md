@@ -50,7 +50,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Lo que debe hacer, cómo se probó: `HUMO_028=1` sobre `api_local.sh --humo-025` recién arrancada y `humo_028_preparar.sh`; el informe está en `notas_gerente/revisiones/028/humo/informe.md`.
 - Lo que no debe hacer, cómo se probó: la fecha vencida no bloquea subir ni declarar (escenario 1h).
 - Correcciones: D-1 queda como fallo esperado (`test.fail`) hasta que se arregle.
-- Pendiente y siguiente paso: informe del Gerente ABET.
+- Pendiente y siguiente paso: informe del Gerente ABET. Probado sobre la punta `fd42166` del PR 209 fusionada en esta rama, con el Back `5ecd190` y, sin las rutas, `6e9d1c4`. `e2e/humo_025.spec.ts` ya no cuenta como fecha las líneas de la fecha límite y del recordatorio de P13 (R28-003 a R28-007).
 
 ### 2026-12-24 15:30 (Lima) · feat/028-avisos · Tres ajustes de P7 pedidos por el Gerente ABET (ABET-17)
 

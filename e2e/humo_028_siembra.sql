@@ -16,13 +16,13 @@ WHERE u.correo = 'direccion.ind@example.invalid' ON CONFLICT DO NOTHING;
 
 INSERT INTO abet.seccion (periodo_id, asignatura_id, numero, curso_blackboard)
 SELECT pe.periodo_id, a.asignatura_id, v.numero, v.bb
-FROM (VALUES ('999001', '903', 'SINTETICO_20262_999001_903'), ('999003', '902', 'SINTETICO_20262_999003_902')) AS v (asignatura, numero, bb)
+FROM (VALUES ('999001', '903', 'SINTETICO_20262_999001_903'), ('999003', '902', 'SINTETICO_20262_999003_902'), ('999003', '903', 'SINTETICO_20262_999003_903')) AS v (asignatura, numero, bb)
 JOIN abet.periodo pe ON pe.codigo = '2026-2' JOIN abet.asignatura a ON a.codigo = v.asignatura
 ON CONFLICT DO NOTHING;
 
 INSERT INTO acceso.docente_seccion (usuario_id, seccion_id)
 SELECT u.usuario_id, s.seccion_id
-FROM (VALUES ('profesor.902@example.invalid', '999001', '902'), ('profesor.999002@example.invalid', '999001', '903'), ('profesor.903@example.invalid', '999003', '902'), ('coordinacion.otra@example.invalid', '999003', '902')) AS v (correo, asignatura, numero)
+FROM (VALUES ('profesor.902@example.invalid', '999001', '902'), ('profesor.999002@example.invalid', '999001', '903'), ('profesor.903@example.invalid', '999003', '902'), ('coordinacion.otra@example.invalid', '999003', '902'), ('profesor.903@example.invalid', '999003', '903')) AS v (correo, asignatura, numero)
 JOIN acceso.usuario_autorizado u ON u.correo = v.correo
 JOIN abet.periodo pe ON pe.codigo = '2026-2'
 JOIN abet.asignatura a ON a.codigo = v.asignatura

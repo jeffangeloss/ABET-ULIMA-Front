@@ -1,6 +1,8 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { anchoDeLaPagina, capturar, clave, exportInventado, exportsFaltantes, guardaDeLocalhost, ingresar, irAMisSecciones } from "./comun";
 import { comoUsuario, declararR17, LLEGADA_COORDINACION, subirCarga } from "./humo_r18_oficial";
 
@@ -115,7 +117,18 @@ async function sinDatosDeOtraCuenta(page: Page, propio: string, donde: string) {
   expect.soft(texto, `${donde}: ningún nombre de persona`).not.toMatch(/Luis Prueba|Claudia/);
 }
 
-const LINEA_BASE: Record<string, Awaited<ReturnType<typeof huellaDeP13>>> = {};
+const ARCHIVO_BASE = path.join(os.tmpdir(), "humo_028_linea_base.json");
+type Huella = Awaited<ReturnType<typeof huellaDeP13>>;
+/** La línea base vive en un archivo temporal: Playwright reinicia el trabajador tras un fallo y la memoria del módulo se perdería. */
+const LINEA_BASE = new Proxy({} as Record<string, Huella>, {
+  get: (_o, clave: string) => (existsSync(ARCHIVO_BASE) ? (JSON.parse(readFileSync(ARCHIVO_BASE, "utf8")) as Record<string, Huella>)[clave] : undefined),
+  set: (_o, clave: string, valor: Huella) => {
+    const actual = existsSync(ARCHIVO_BASE) ? (JSON.parse(readFileSync(ARCHIVO_BASE, "utf8")) as Record<string, Huella>) : {};
+    actual[clave] = valor;
+    writeFileSync(ARCHIVO_BASE, JSON.stringify(actual));
+    return true;
+  },
+});
 
 /** Ninguna página se desplaza a lo ancho. */
 async function sinDesplazamientoLateral(page: Page, donde: string) {
@@ -146,6 +159,7 @@ test.describe("T974 · Humo de los avisos y los recordatorios (entrega 1)", () =
   // La base debe estar recién arrancada (una carga o una declaración no se borran). Es un escenario y no un beforeAll, porque Playwright repite
   // el beforeAll al reiniciar el trabajador tras un fallo y el resto de la corrida fallaría por un motivo ajeno.
   test("0 · La base desechable está recién arrancada y sembrada", async () => {
+    rmSync(ARCHIVO_BASE, { force: true });
     expect(sql("select count(*) from abet.recordatorio"), "sin recordatorios").toBe("0");
     expect(sql("select count(*) from abet.carga"), "sin cargas").toBe("0");
     expect(sql("select count(*) from abet.fecha_limite_carrera"), "sin fechas").toBe("0");
@@ -274,7 +288,7 @@ test.describe("T974 · Humo de los avisos y los recordatorios (entrega 1)", () =
     await comoUsuario(browser, baseURL, COORDINACION_OTRA, "Mi siguiente paso", async (page) => {
       await irAlAvance(page);
       const c3 = page.getByRole("region", { name: /^999003 / });
-      await expect(c3.getByRole("button", { name: "Enviar recordatorio a 2 secciones", exact: true })).toBeVisible();
+      await expect(c3.getByRole("button", { name: "Enviar recordatorio a 3 secciones", exact: true })).toBeVisible();
       const envio = c3.getByRole("button", { name: "Enviar recordatorio a la sección 901", exact: true });
       await expect(envio).toBeVisible();
       const caja = await envio.boundingBox();
@@ -283,10 +297,31 @@ test.describe("T974 · Humo de los avisos y los recordatorios (entrega 1)", () =
       await capturar(page, "1d_otro_curso_antes_375.png");
       await envio.click();
       await expect(c3.locator('[data-componente="resultado-del-envio"]')).toHaveText(/^Se envió un recordatorio (al docente|a los docentes) de la sección 901\.$/);
-      await expect(c3.getByRole("button", { name: "Enviar recordatorio a 1 sección", exact: true }), "la 902 queda sin recordar para el 409 del escenario 3").toBeVisible();
+      await expect(c3.getByRole("button", { name: "Enviar recordatorio a 2 secciones", exact: true }), "la 902 y la 903 quedan sin recordar").toBeVisible();
       await sinDesplazamientoLateral(page, "P7 de la coordinación del curso");
       await capturar(page, "1d_otro_curso_despues_375.png");
     }, CELULAR);
+  });
+
+  test("1d2 · El resultado del envío sale en la fila de la sección aunque se cambie el filtro mientras se envía", async ({ browser, baseURL }) => {
+    await comoUsuario(browser, baseURL, COORDINACION_OTRA, "Mi siguiente paso", async (page) => {
+      await irAlAvance(page);
+      const c3 = page.getByRole("region", { name: /^999003 / });
+      await expect(c3.getByRole("button", { name: "Sin leer (1)" })).toBeEnabled();
+      await page.route("**/api/recordatorios?*", async (r) => {
+        if (r.request().method() === "POST") await new Promise((x) => setTimeout(x, 1500));
+        await r.continue();
+      });
+      await c3.getByRole("button", { name: "Enviar recordatorio a la sección 903", exact: true }).click();
+      await c3.getByRole("button", { name: "Sin leer (1)" }).click();
+      // Con el filtro «Sin leer» la fila 903 no se ve hasta que el envío la deja sin leer; entonces vuelve y el resultado se dice en ella.
+      const fila = c3.locator('li[data-seccion="903"]');
+      const dicho = fila.locator('[data-componente="resultado-del-envio"]');
+      await expect(dicho).toHaveText(/^Se envió un recordatorio (al docente|a los docentes) de la sección 903\.$/);
+      await expect(dicho, "el aviso recibe el foco, en su fila").toBeFocused();
+      await expect(c3.getByRole("button", { name: "Sin leer (2)" })).toHaveAttribute("aria-pressed", "true");
+      await capturar(page, "1d2_resultado_en_la_fila_1100.png");
+    }, ESCRITORIO);
   });
 
   // --- 1e y 1f. El profesor ve el número en la campana, el panel y «Mi siguiente paso» ---------------------------------------------------
@@ -324,6 +359,10 @@ test.describe("T974 · Humo de los avisos y los recordatorios (entrega 1)", () =
       }
       await expect(panel(page).getByText("La coordinación del curso ve si abrió este recordatorio.")).toHaveCount(1);
       const caja = (await panel(page).boundingBox())!;
+      const botonCampana = (await campana(page).boundingBox())!;
+      expect(caja.y, "el panel queda debajo de la campana, dentro de la ventana").toBeGreaterThanOrEqual(botonCampana.y + botonCampana.height - 1);
+      expect(caja.y + Math.min(caja.height, 200), "el panel empieza a la vista").toBeLessThanOrEqual(vista.height);
+      await expect(page.getByRole("banner")).toContainText(correo);
       expect(caja.x, "el panel empieza dentro de la ventana").toBeGreaterThanOrEqual(0);
       expect(caja.x + caja.width, "el panel termina dentro de la ventana").toBeLessThanOrEqual(vista.width + 1);
       if (vista.width <= 640) expect(caja.width, "a 375 px el panel ocupa el ancho menos 8 px a cada lado").toBeGreaterThanOrEqual(vista.width - 17);
@@ -437,8 +476,10 @@ test.describe("T974 · Humo de los avisos y los recordatorios (entrega 1)", () =
         await expect(page.locator('[data-componente="linea-de-lo-vencido"]')).toHaveCount(0);
         await irAMisSecciones(page);
         const linea = page.locator('[data-componente="linea-de-lo-vencido"]');
-        await expect(linea).toHaveText(`Tiene 1 paso vencido, el R-17 de la sección 902. La fecha límite del registro venció el ${ayer.escrita}. Ir al paso vencido de la sección 902`);
+        await expect(linea).toHaveText(`Tiene 1 paso vencido, el R-17 de la sección 902. La fecha límite del registro venció el ${ayer.escrita}.Ir al paso vencido de la sección 902`);
         expect(await linea.evaluate((e) => getComputedStyle(e).position), "la línea va en el flujo, sin flotar ni pegarse").toBe("static");
+        const enlace = await linea.getByRole("button", { name: "Ir al paso vencido de la sección 902" }).boundingBox();
+        expect(enlace!.height, "el enlace de la línea mide 44 px o más").toBeGreaterThanOrEqual(43.5);
         await capturar(page, `2b_linea_mis_secciones_${vista.width}.png`);
         await sinDesplazamientoLateral(page, "Mis secciones con la línea de lo vencido");
         await menu(page).getByRole("button", { name: "Cargas", exact: true }).click();
@@ -672,7 +713,7 @@ test.describe("T974 · Humo de los avisos y los recordatorios (entrega 1)", () =
       await page.route("**/api/fecha-limite?*", (r) => r.fulfill({ status: 500, json: ERROR }));
       await irAlAvance(page);
       await expect(principal(page).getByText(ERROR.detail)).toBeVisible();
-      await expect(page.locator('[data-componente="fecha-limite"]')).toHaveCount(0);
+      await expect(page.locator('[data-componente="fecha-limite"] [data-fecha]'), "sin una fecha inventada").toHaveCount(0);
       await capturar(page, "3c_500_fecha_1100.png");
     }, ESCRITORIO);
   });
@@ -694,6 +735,10 @@ test.describe("T974 · Humo de los avisos y los recordatorios (entrega 1)", () =
         await expect(tarjeta.getByLabel("Día"), `${nombre}: el borrador se conserva`).toHaveValue(String(d.dia));
         await expect(tarjeta.getByLabel("Mes")).toHaveValue(String(d.mes));
         expect(sql("select to_char(fecha,'YYYY-MM-DD') from abet.fecha_limite_carrera f join abet.carrera c using (carrera_id) where c.codigo='AMB'"), `${nombre}: la fecha de la base no cambia`).toBe(antes);
+        for (const campo of ["Día", "Mes", "Año"]) {
+          await expect(tarjeta.getByLabel(campo), `${nombre}: ${campo} marcado como inválido`).toHaveAttribute("aria-invalid", "true");
+          await expect(tarjeta.getByLabel(campo)).toHaveAttribute("aria-describedby", /.+/);
+        }
         await capturar(page, `3d_422_${dias < 0 ? "ayer" : "181"}_1100.png`);
         await tarjeta.getByRole("button", { name: "Cancelar" }).click();
         await expect(tarjeta.getByRole("button", { name: "Cambiar fecha límite" })).toBeFocused();
@@ -904,4 +949,101 @@ test.describe("T974 · Humo de los avisos y los recordatorios (entrega 1)", () =
       await expect(page.locator('[data-componente="fecha-limite"]')).toBeVisible({ timeout: 8000 });
     }, CELULAR);
   });
+
+  // --- 5. Lo que cambió en la punta del PR (8b8f9b6 y fd42166) --------------------------------------------------------------------------
+  test("5a · El casillero «Mostrar solo las secciones que faltan» solo actúa sobre los cursos con la tabla de antes", async ({ browser, baseURL }) => {
+    await comoUsuario(browser, baseURL, COORDINACION_CURSO, "Mi siguiente paso", async (page) => {
+      await irAlAvance(page);
+      const casillero = principal(page).getByRole("checkbox", { name: "Mostrar solo las secciones que faltan" });
+      await expect(principal(page).getByRole("region", { name: /^999001 / }).getByRole("group", { name: "Mostrar secciones" })).toBeVisible();
+      await expect(casillero, "con todos los cursos en la vista de recordatorios no hay casillero").toHaveCount(0);
+      await capturar(page, "5a_sin_casillero_1100.png");
+      // Un curso que termina con la tabla de hoy (la ruta 36 responde 404) trae el casillero, que solo actúa sobre él.
+      await page.route("**/api/recordatorios?*asignatura=999002*", (r) => r.fulfill({ status: 404, json: { detail: "No encontrado." } }));
+      await irAlAvance(page);
+      await menu(page).getByRole("button", { name: /^Mi siguiente paso/ }).click();
+      await irAlAvance(page);
+      await expect(casillero).toBeVisible();
+      await casillero.check();
+      await expect(principal(page).getByRole("region", { name: /^999002 / }).locator("li, [role='listitem']").filter({ hasText: /^901 · / }), "999002/901 está declarada: la tabla de hoy la oculta").toHaveCount(0);
+      await expect(principal(page).getByRole("region", { name: /^999001 / }).locator('li[data-seccion="901"]'), "999001 conserva todas sus filas").toBeVisible();
+      await capturar(page, "5a_casillero_solo_tabla_1100.png");
+    }, ESCRITORIO);
+  });
+
+  test("5b · El .zip va después de las filas y la parte de arriba no salta al cargar", async ({ browser, baseURL }) => {
+    for (const vista of [ESCRITORIO, CELULAR]) {
+      await comoUsuario(browser, baseURL, COORDINACION_CURSO, "Mi siguiente paso", async (page) => {
+        await page.route("**/api/recordatorios?*", async (r) => {
+          await new Promise((x) => setTimeout(x, 2000));
+          await r.continue();
+        });
+        await irAlAvance(page);
+        const c1 = page.getByRole("region", { name: /^999001 / });
+        const zip = c1.getByRole("button", { name: /^Descargar el \.zip del SO/ });
+        const esqueleto = c1.locator('[data-componente="esqueleto"] [data-reserva="seccion"]').first();
+        await expect(esqueleto).toBeVisible();
+        const alto = async (l: typeof zip) => (await l.boundingBox())!.y + (await page.evaluate(() => window.scrollY));
+        const yEsqueleto = await alto(esqueleto);
+        const yTitulo = await alto(c1.getByRole("heading", { level: 2 }));
+        const yR18 = await alto(c1.getByRole("button", { name: "Ver el R-18 del curso" }));
+        const yZipAntes = await alto(zip);
+        expect(yZipAntes, "mientras responde la ruta 36 el .zip ya va después del esqueleto").toBeGreaterThan(yEsqueleto);
+        await expect(c1.locator("li[data-seccion]").first()).toBeVisible({ timeout: 8000 });
+        expect(Math.abs((await alto(c1.getByRole("heading", { level: 2 }))) - yTitulo), "el título del curso no se mueve al cargar").toBeLessThanOrEqual(1);
+        expect(await alto(c1.getByRole("button", { name: "Ver el R-18 del curso" })), "los botones de la cabecera del curso no se mueven").toBeCloseTo(yR18, 0);
+        const ultima = c1.locator("li[data-seccion]").last();
+        const cajaUltima = (await ultima.boundingBox())!;
+        expect((await zip.boundingBox())!.y, "el .zip va debajo de la última fila").toBeGreaterThanOrEqual(cajaUltima.y + cajaUltima.height - 1);
+        await sinDesplazamientoLateral(page, "P7 con el .zip después de las filas");
+        await capturar(page, `5b_zip_despues_de_las_filas_${vista.width}.png`);
+      }, vista);
+    }
+  });
+});
+
+// --- Punto 5 · Un Back sin las rutas 34 a 38 (6e9d1c4) ---------------------------------------------------------------------------------
+// Corre solo con HUMO_028_VIEJO=1 sobre `api_local.sh --sin-https --humo-025` del Back 6e9d1c4, sin la siembra 028. Todo se ve como antes de la entrega.
+test.describe("T974 · Humo con un Back sin las rutas de avisos", () => {
+  test.skip(process.env.HUMO_028_VIEJO !== "1", "Corre solo con HUMO_028_VIEJO=1 sobre el Back 6e9d1c4.");
+  test.use({ actionTimeout: 15000 });
+  test.setTimeout(120_000);
+
+  for (const [correo, llegada] of [[PROFESOR_901, "Mi siguiente paso"], [DIRECCION_AMB, /Mis secciones|Mi siguiente paso|Avance/], [COORDINACION_CURSO, "Mi siguiente paso"]] as const) {
+    for (const vista of [CELULAR, ESCRITORIO]) {
+      test(`5 · ${correo.split("@")[0]} a ${vista.width} px: sin número, sin error y sin controles nuevos`, async ({ browser, baseURL }) => {
+        await comoUsuario(browser, baseURL, correo, llegada, async (page) => {
+          const consola: string[] = [];
+          page.on("pageerror", (e) => consola.push(String(e)));
+          const respuestas: string[] = [];
+          page.on("response", (r) => { if (/\/api\/(avisos|recordatorios|fecha-limite)/.test(r.url())) respuestas.push(`${r.status()} ${new URL(r.url()).pathname}`); });
+          await page.reload();
+          await expect(principal(page).getByRole("heading", { level: 1 })).toBeVisible();
+          await page.waitForTimeout(1500);
+          const c = campana(page);
+          if (await c.count()) await expect(c, "la campana, si está, va sin número").toHaveAttribute("aria-label", "Avisos");
+          const cuerpo = await page.locator("body").innerText();
+          expect(cuerpo, "ningún error a la vista").not.toMatch(/No pudimos|Error|error inesperado|undefined|\[object/i);
+          expect(cuerpo, "ningún control de la entrega 1").not.toMatch(/Enviar recordatorio|Fecha límite del registro|paso vencido/);
+          if (await c.count()) {
+            await c.click();
+            await page.waitForTimeout(500);
+            const p = await page.locator("body").innerText();
+            expect(p, "el panel, si abre, no trae error").not.toMatch(/No pudimos|undefined|\[object/i);
+            await page.keyboard.press("Escape");
+          }
+          if (correo === COORDINACION_CURSO) {
+            await irAlAvance(page);
+            await expect(principal(page).getByRole("heading", { level: 1, name: /^Avance del registro/ })).toBeVisible();
+            const av = await principal(page).innerText();
+            expect(av, "P7 como antes, sin recordatorios ni fecha").not.toMatch(/Enviar recordatorio|Fecha límite|No pudimos cargar el avance/);
+          }
+          await sinDesplazamientoLateral(page, `5 ${correo}`);
+          expect(consola, "ninguna excepción en la página").toEqual([]);
+          await capturar(page, `5_back_viejo_${correo.split("@")[0]}_${vista.width}.png`);
+          test.info().annotations.push({ type: "rutas nuevas", description: [...new Set(respuestas)].join(" | ") || "ninguna pedida" });
+        }, vista);
+      });
+    }
+  }
 });
