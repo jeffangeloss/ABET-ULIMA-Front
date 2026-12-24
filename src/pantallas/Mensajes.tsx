@@ -4,6 +4,7 @@ import { EsqueletoDeFilas } from "../componentes/EsqueletoDeFilas";
 import { Mensaje } from "../componentes/Mensaje";
 import { Titulo } from "../componentes/Titulo";
 import { botonSecundarioLegible, tarjeta } from "../componentes/estilos";
+import type { Borradores } from "../componentes/useConversacion";
 import { useConversaciones } from "../componentes/useConversaciones";
 import { horaDeLima } from "../servicios/formato";
 import {
@@ -21,7 +22,7 @@ import {
 
 /**
  * Spec 028, US-394. P15 «Mensajes»: las conversaciones de la cuenta en el periodo vigente, en el orden de la ruta 39, y la elegida debajo a
- * 375 px o a su lado desde 900 px. Una sola abierta a la vez. Sin el nombre, el correo ni el identificador de ninguna cuenta.
+ * 375 px o a su lado desde 56,25 rem (900 px con la letra de siempre). Una sola abierta a la vez. Sin el nombre, el correo ni el identificador de ninguna cuenta.
  * `pedida` es la conversación que eligió la línea del panel o de P13, y llega por memoria (FR-387).
  */
 export function Mensajes({ periodo, pedida }: { periodo: string | undefined; pedida?: Pedida }) {
@@ -30,6 +31,7 @@ export function Mensajes({ periodo, pedida }: { periodo: string | undefined; ped
   useEffect(() => {
     if (pedida !== undefined) setAbierta((a) => ({ clave: claveDe(pedida), vez: (a?.vez ?? 0) + 1 }));
   }, [pedida]);
+  const borradores = useRef<Borradores>(new Map());
   const filas = useRef(new Map<string, HTMLButtonElement | null>());
   const prefijo = useId();
   const conversaciones = lista.tipo === "lista" ? lista.conversaciones : [];
@@ -49,7 +51,7 @@ export function Mensajes({ periodo, pedida }: { periodo: string | undefined; ped
       )}
       {lista.tipo === "lista" && conversaciones.length === 0 && <p className="text-base text-tinta">{SIN_CONVERSACIONES}</p>}
       {conversaciones.length > 0 && (
-        <div className="grid grid-cols-1 items-start gap-6 min-[900px]:grid-cols-[18rem_minmax(26rem,1fr)]">
+        <div className="grid grid-cols-1 items-start gap-6 min-[56.25rem]:grid-cols-[18rem_minmax(26rem,1fr)]">
           <ul aria-label={MENSAJES} className="flex min-w-0 flex-col gap-2">
             {conversaciones.map((c, i) => {
               const clave = claveDe(c);
@@ -77,11 +79,12 @@ export function Mensajes({ periodo, pedida }: { periodo: string | undefined; ped
             })}
           </ul>
           {elegida !== undefined && periodo !== undefined && (
-            <div className={`min-w-0 ${tarjeta}`}>
+            <div className={`min-w-0 min-[56.25rem]:alta:sticky min-[56.25rem]:alta:top-5 min-[56.25rem]:alta:flex min-[56.25rem]:alta:max-h-[calc(100svh-2.5rem)] min-[56.25rem]:alta:flex-col ${tarjeta}`}>
               <Conversacion
                 periodo={periodo}
                 conversacion={elegida}
                 contraparte={contraparteDe(elegida, conversaciones)}
+                borradores={borradores.current}
                 vez={abierta!.vez}
                 alLeer={alLeer}
                 alCerrar={() => {

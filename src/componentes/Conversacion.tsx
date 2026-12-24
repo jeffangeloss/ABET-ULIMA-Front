@@ -1,8 +1,8 @@
-import { Fragment, useEffect, useId, useLayoutEffect, useRef, type FormEvent } from "react";
-import { botonLegible, botonSecundarioLegible, campo } from "./estilos";
+import { useEffect, useId, useLayoutEffect, useRef, type FormEvent } from "react";
+import { botonLegible, botonSecundarioLegible, campoLegible } from "./estilos";
 import { EsqueletoDeFilas } from "./EsqueletoDeFilas";
 import { Mensaje } from "./Mensaje";
-import { useConversacion } from "./useConversacion";
+import { useConversacion, type Borradores } from "./useConversacion";
 import { horaDeLima } from "../servicios/formato";
 import {
   ACTUALIZAR,
@@ -22,6 +22,7 @@ import {
   SIN_COORDINACION,
   SIN_DOCENTE_EN_EL_CURSO,
   TODAVIA_NO_HAY,
+  TOPE_DEL_MENSAJE,
   USTED,
   VER_ANTERIORES,
   VOLVER_A_CARGAR_LOS_MENSAJES,
@@ -30,12 +31,18 @@ import {
 
 /** A cuántos píxeles del final la lista cuenta como «al final» y sigue al mensaje nuevo. */
 const CERCA_DEL_FINAL = 40;
+const estaAlFinal = (el: HTMLElement) => el.scrollHeight - el.scrollTop - el.clientHeight < CERCA_DEL_FINAL;
+
+/** El alto que deja la conversación entera a la vista: el de la ventana menos lo demás de la conversación, entre 9 y 20 rem. */
+const ALTO_DE_LA_LISTA = "max-h-[clamp(9rem,100svh_-_35rem,20rem)] min-[56.25rem]:max-h-[clamp(9rem,100svh_-_31rem,20rem)]";
 
 interface Props {
   periodo: string;
   conversacion: ResumenDeConversacion;
   /** R28-016. Con quién es, ya escrita con la lista de la ruta 39. */
   contraparte: string;
+  /** Los de la pantalla que la abre. */
+  borradores: Borradores;
   /** Sube cuando la persona vuelve a abrir la misma conversación: el foco va otra vez al título y se consulta en ese momento. */
   vez?: number;
   alLeer?: (clave: string) => void;
@@ -48,33 +55,46 @@ interface Props {
  * con la clave de su pareja: abrir otra desmonta esta y cancela su consulta pendiente.
  */
 export function Conversacion(props: Props) {
-  return <Abierta key={`${props.periodo}#${claveDe(props.conversacion)}`} {...props} />;
+  const clave = `${props.periodo}#${claveDe(props.conversacion)}`;
+  return <Abierta key={clave} clave={clave} {...props} />;
 }
 
-function Abierta({ periodo, conversacion, contraparte, vez = 0, alLeer, alCerrar }: Props) {
+function Abierta({ clave, periodo, conversacion, contraparte, borradores, vez = 0, alLeer, alCerrar }: Props & { clave: string }) {
   const { asignatura, lado, profesor } = conversacion;
   const c = useConversacion({
     destino: { periodo, asignatura, profesor },
     lado,
     sinLeer: conversacion.sin_leer,
     puedeEscribir: conversacion.puede_escribir,
+    borradores,
+    clave,
     alLeer: () => alLeer?.(claveDe(conversacion)),
   });
   const prefijo = useId();
   const titulo = useRef<HTMLHeadingElement>(null);
-  const lista = useRef<HTMLOListElement>(null);
+  const seccion = useRef<HTMLElement>(null);
+  const lista = useRef<HTMLDivElement>(null);
+  const motivoRef = useRef<HTMLDivElement>(null);
   const campoRef = useRef<HTMLTextAreaElement>(null);
   const alFinal = useRef(true);
+  const primeraVista = useRef(true);
   /** Lo que medía la lista antes de sumar los anteriores encima. */
   const antesDeSumar = useRef<{ alto: number; arriba: number } | null>(null);
 
   const { reanudar } = c;
   const vezAnterior = useRef(vez);
+  // La página se mueve lo justo para que la conversación entera quede a la vista, o su comienzo si no cabe. `focus()` solo mueve lo que no
+  // se ve, y con el título asomado abajo no movía nada.
   useEffect(() => {
-    titulo.current?.focus();
+    titulo.current?.focus({ preventScroll: true });
+    seccion.current?.scrollIntoView?.({ block: "nearest" });
     if (vezAnterior.current !== vez) reanudar();
     vezAnterior.current = vez;
   }, [vez, reanudar]);
+  // La lista mide más que su esqueleto: al llegar los mensajes se acomoda otra vez, si la persona sigue en el título.
+  useEffect(() => {
+    if (c.cargada && document.activeElement === titulo.current) seccion.current?.scrollIntoView?.({ block: "nearest" });
+  }, [c.cargada]);
 
   // El mensaje que se leía sigue en su lugar al sumar los anteriores, y la lista sigue al final solo si ya estaba ahí.
   useLayoutEffect(() => {
@@ -86,13 +106,24 @@ function Abierta({ periodo, conversacion, contraparte, vez = 0, alLeer, alCerrar
       el.scrollTop = medida.arriba + el.scrollHeight - medida.alto;
       // «Ver mensajes anteriores» pudo irse con el foco puesto.
       if (document.activeElement === document.body) el.focus();
-    } else if (alFinal.current) el.scrollTop = el.scrollHeight;
+    } else if (alFinal.current) {
+      const nuevo = primeraVista.current ? el.querySelector<HTMLElement>("[data-nuevo]") : null;
+      // Al abrir con mensajes sin leer, la lista empieza en el divisor. Si lo nuevo cabe entero, el navegador la deja al final.
+      el.scrollTop = nuevo === null ? el.scrollHeight : nuevo.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop;
+      alFinal.current = estaAlFinal(el);
+    }
+    if (c.cargada) primeraVista.current = false;
   }, [c.mensajes, c.cargada]);
 
+  // Si la escritura se cierra con el foco en el formulario, el foco va al motivo, que así también se lee. Al abrir, el foco está en el título.
+  useLayoutEffect(() => {
+    if (!c.escribible && document.activeElement === document.body) motivoRef.current?.focus();
+  }, [c.escribible]);
+
   // El botón deshabilitado mientras responde la ruta 41 pierde el foco, que vuelve al campo con el envío hecho o rechazado, salvo que la
-  // persona ya lo haya puesto fuera de la conversación.
+  // persona ya lo haya puesto fuera de la conversación. Va con el dibujo, para que ninguna tecla caiga entre el botón de vuelta y el foco.
   const enviaba = useRef(false);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const enfocado = document.activeElement;
     const sigueAqui = enfocado === null || enfocado === document.body || campoRef.current?.closest("section")?.contains(enfocado);
     if (enviaba.current && !c.enviando && sigueAqui) campoRef.current?.focus();
@@ -121,9 +152,10 @@ function Abierta({ periodo, conversacion, contraparte, vez = 0, alLeer, alCerrar
     );
   }
 
+  const largo = largoDe(c.texto);
   const enviar = () => {
     alFinal.current = true;
-    void c.enviar();
+    void c.enviar(() => campoRef.current?.focus());
   };
   const verAnteriores = () =>
     void c.verAnteriores(() => {
@@ -133,9 +165,10 @@ function Abierta({ periodo, conversacion, contraparte, vez = 0, alLeer, alCerrar
 
   return (
     <section
+      ref={seccion}
       data-componente="conversacion"
       aria-labelledby={`${prefijo}-titulo`}
-      className={marco}
+      className={`${marco} min-h-0 scroll-my-5`}
       onPointerDown={c.anotarActividad}
       onKeyDown={c.anotarActividad}
       onWheel={c.anotarActividad}
@@ -153,39 +186,42 @@ function Abierta({ periodo, conversacion, contraparte, vez = 0, alLeer, alCerrar
       {c.cargada && (
         <>
           {c.mensajes.length === 0 && <p className="text-base text-tinta">{TODAVIA_NO_HAY}</p>}
-          <ol
+          <div
             ref={lista}
             role="log"
             aria-live="polite"
             aria-labelledby={`${prefijo}-titulo`}
             tabIndex={c.mensajes.length === 0 ? undefined : 0}
-            className="flex max-h-56 flex-col min-[900px]:max-h-80 gap-2 overflow-y-auto [overflow-anchor:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco"
+            className={`${ALTO_DE_LA_LISTA} overflow-y-auto [overflow-anchor:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco`}
             onScroll={(e) => {
-              const el = e.currentTarget;
-              alFinal.current = el.scrollHeight - el.scrollTop - el.clientHeight < CERCA_DEL_FINAL;
+              alFinal.current = estaAlFinal(e.currentTarget);
             }}
           >
-            {c.mensajes.map((m) => {
-              const propio = m.lado === lado;
-              return (
-                <Fragment key={m.mensaje_id}>
-                  {m.mensaje_id === c.primerNuevo && (
-                    <li className="flex items-center gap-3 text-sm text-tinta-suave">
-                      <span aria-hidden="true" className="flex-1 border-t border-linea" />
-                      {MENSAJES_NUEVOS}
-                      <span aria-hidden="true" className="flex-1 border-t border-linea" />
+            {c.mensajes.length > 0 && (
+              <ol role="list" className="flex flex-col gap-2">
+                {c.mensajes.map((m) => {
+                  const propio = m.lado === lado;
+                  return (
+                    <li key={m.mensaje_id} data-mensaje={m.mensaje_id} data-nuevo={m.mensaje_id === c.primerNuevo ? "" : undefined}>
+                      {m.mensaje_id === c.primerNuevo && (
+                        <p className="mb-2 flex items-center gap-3 text-sm text-tinta-suave">
+                          <span aria-hidden="true" className="flex-1 border-t border-linea" />
+                          {MENSAJES_NUEVOS}
+                          <span aria-hidden="true" className="flex-1 border-t border-linea" />
+                        </p>
+                      )}
+                      <div className={`rounded-sm border p-3 text-tinta ${propio ? "ml-8 border-borde-campo bg-superficie sm:ml-16" : "mr-8 border-linea bg-papel sm:mr-16"}`}>
+                        <p className="text-sm">
+                          <span className="font-semibold">{propio ? USTED : contraparte}</span> <span className="inline-block">{horaDeLima(m.enviado_en)}</span>
+                        </p>
+                        <p className="mt-1 text-base break-words whitespace-pre-wrap">{m.texto}</p>
+                      </div>
                     </li>
-                  )}
-                  <li data-mensaje={m.mensaje_id} className={`rounded-sm border p-3 text-tinta ${propio ? "border-borde-campo bg-superficie" : "border-linea bg-papel"}`}>
-                    <p className="text-sm">
-                      <span className="font-semibold">{propio ? USTED : contraparte}</span> <span>{horaDeLima(m.enviado_en)}</span>
-                    </p>
-                    <p className="mt-1 text-base break-words whitespace-pre-wrap">{m.texto}</p>
-                  </li>
-                </Fragment>
-              );
-            })}
-          </ol>
+                  );
+                })}
+              </ol>
+            )}
+          </div>
         </>
       )}
       {c.pausada ? (
@@ -204,7 +240,8 @@ function Abierta({ periodo, conversacion, contraparte, vez = 0, alLeer, alCerrar
           </button>
         </Mensaje>
       ) : (
-        c.ultimaRevision !== null && <p className="text-sm text-tinta-suave">{seActualizaSola(c.ultimaRevision)}</p>
+        c.ultimaRevision !== null &&
+        c.falla !== "nuevos" && <p className="text-sm text-tinta-suave">{seActualizaSola(c.ultimaRevision)}</p>
       )}
       {c.falla !== null && (
         <Mensaje tipo="error">
@@ -226,15 +263,18 @@ function Abierta({ periodo, conversacion, contraparte, vez = 0, alLeer, alCerrar
             <p className="text-base font-semibold text-tinta">{AVISO_FIJO}</p>
           </Mensaje>
           <div>
-            <label htmlFor={`${prefijo}-campo`} className="text-base font-medium text-tinta">
-              {ESCRIBA_SU_MENSAJE}
-            </label>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+              <label htmlFor={`${prefijo}-campo`} className="text-base font-medium text-tinta">
+                {ESCRIBA_SU_MENSAJE}
+              </label>
+              <p className={`text-sm tabular-nums ${largo > TOPE_DEL_MENSAJE ? "font-semibold text-error-texto" : "text-tinta-suave"}`}>{contadorDe(largo)}</p>
+            </div>
             <textarea
               id={`${prefijo}-campo`}
               ref={campoRef}
               rows={3}
               autoComplete="off"
-              className={campo}
+              className={campoLegible}
               value={c.texto}
               readOnly={c.enviando}
               aria-invalid={c.errorDeEnvio !== null}
@@ -246,7 +286,6 @@ function Abierta({ periodo, conversacion, contraparte, vez = 0, alLeer, alCerrar
                 enviar();
               }}
             />
-            <p className="mt-1 text-right text-sm tabular-nums text-tinta-suave">{contadorDe(largoDe(c.texto))}</p>
           </div>
           {c.errorDeEnvio !== null && (
             <Mensaje tipo="error" id={`${prefijo}-error`}>
@@ -254,7 +293,7 @@ function Abierta({ periodo, conversacion, contraparte, vez = 0, alLeer, alCerrar
             </Mensaje>
           )}
           <div className="flex flex-wrap items-center gap-2">
-            <button type="submit" className={botonLegible} disabled={c.enviando} aria-disabled={!c.cargada}>
+            <button type="submit" className={`${botonLegible} min-w-38`} disabled={c.enviando} aria-disabled={!c.cargada}>
               {c.enviando ? ENVIANDO : ENVIAR_MENSAJE}
             </button>
             {cerrar}
@@ -262,9 +301,11 @@ function Abierta({ periodo, conversacion, contraparte, vez = 0, alLeer, alCerrar
         </form>
       ) : (
         <>
-          <Mensaje tipo="aviso" nota>
-            {c.motivo ?? (lado === "PROFESOR" ? SIN_COORDINACION : SIN_DOCENTE_EN_EL_CURSO)}
-          </Mensaje>
+          <div ref={motivoRef} tabIndex={-1} className="outline-none">
+            <Mensaje tipo="aviso" nota>
+              {c.motivo ?? (lado === "PROFESOR" ? SIN_COORDINACION : SIN_DOCENTE_EN_EL_CURSO)}
+            </Mensaje>
+          </div>
           <div>{cerrar}</div>
         </>
       )}

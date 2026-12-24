@@ -6,6 +6,7 @@ import { RecordatoriosDelCurso, type ChatDeLaFila } from "../componentes/Recorda
 import { FechaDeLaCarrera } from "../componentes/TarjetaDeLaFecha";
 import { Titulo } from "../componentes/Titulo";
 import { botonSecundario, botonSecundarioLegible, tarjeta } from "../componentes/estilos";
+import type { Borradores } from "../componentes/useConversacion";
 import { useConversaciones } from "../componentes/useConversaciones";
 import { useDatosRecordados } from "../componentes/useDatosRecordados";
 import { descargarZipDelCurso, ErrorApi } from "../servicios/api";
@@ -213,6 +214,7 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
   const { lista, alLeer } = useConversaciones(chat !== undefined && avance?.periodo === chat ? chat : undefined);
   const [conversando, setConversando] = useState<{ seccion: number; clave: string; vez: number } | null>(null);
   const cerrarConversacion = useCallback(() => setConversando(null), []);
+  const borradores = useRef<Borradores>(new Map());
   const botonesDeEscribir = useRef(new Map<string, HTMLButtonElement | null>());
 
   const sin = <T,>(registro: Record<string, T>, clave: string) => {
@@ -299,7 +301,8 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
           <Conversacion
             periodo={chat}
             conversacion={abierta}
-            contraparte={contraparteDe(abierta, lista.conversaciones)}
+            contraparte={contraparteDe(abierta, lista.conversaciones, numero)}
+            borradores={borradores.current}
             vez={conversando!.vez}
             alLeer={alLeer}
             alCerrar={() => {

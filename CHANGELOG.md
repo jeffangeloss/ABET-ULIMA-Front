@@ -6,6 +6,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Corregido
 
+- Revisión visual de «Mensajes»: la conversación entra a la vista al abrirse y empieza en lo que falta leer; «Mensajes nuevos» se queda hasta cerrarla o enviar; lo escrito se conserva al cambiar de conversación o cerrarla, sin salir de la pantalla; el foco va al campo o al motivo que hay que leer; «Enviar mensaje» no cambia de ancho; en «Subir export» y «Resultado de la carga» la conversación va al lado solo desde 1280 px; y el título en «Avance del registro» nombra la sección de su fila (ABET-18).
 - Con la sesión vencida a mitad de «Avance del registro», enviar un recordatorio o guardar la fecha límite lleva al ingreso, en vez de «No pudimos cargar el avance del curso» o de un aviso sin salida (ABET-17).
 - En «Avance del registro» de la coordinación del curso, el bloque del .zip ya no salta de arriba a abajo mientras carga el avance (ABET-17).
 - Revisión visual de los avisos: la campana no suma alto a la cabecera, el panel abre bajo la campana a 375 px, «Avance del registro» del curso reemplaza el casillero por su filtro, deja el .zip después de las filas, dice el resultado de un envío en su fila, y la tarjeta de la fecha marca sus errores con foco y `aria-invalid` (ABET-17).

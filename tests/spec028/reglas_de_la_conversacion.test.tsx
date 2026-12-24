@@ -128,14 +128,16 @@ describe("Los estados de P15 y de la conversación", () => {
     expect(await screen.findByRole("heading", { level: 2, name: contraparte })).toBeInTheDocument();
   });
 
-  it("El divisor «Mensajes nuevos» va antes del primero sin leer y desaparece al marcar la lectura", async () => {
+  it("El divisor «Mensajes nuevos» va dentro del primero sin leer y sigue ahí al marcar la lectura", async () => {
     const lectura = tardia<Response>();
     abrirP15({ usuario: profesor902, rutas: { ...chat({ conversaciones: [delDocente({ sin_leer: 1 })], hilos: { mia: [mensaje(201, "COORDINACION"), mensaje(202, "PROFESOR"), mensaje(203, "COORDINACION")] } }), [`POST ${R42}`]: () => lectura.promesa } });
     fireEvent.click(await filaDeLaLista(/1 mensaje sin leer$/));
     const divisor = await within(await screen.findByRole("log")).findByText("Mensajes nuevos");
-    expect(divisor.closest("li")!.nextElementSibling).toHaveAttribute("data-mensaje", "203");
+    expect(divisor.closest("li")).toHaveAttribute("data-mensaje", "203");
     lectura.soltar(new Response(null, { status: 204 }));
-    await waitFor(() => expect(screen.queryByText("Mensajes nuevos")).toBeNull());
+    await waitFor(() => expect(screen.queryByText("Mensaje nuevo")).toBeNull());
+    await reposo();
+    expect(screen.getByText("Mensajes nuevos").closest("li")).toHaveAttribute("data-mensaje", "203");
   });
 
   it("Marca la lectura hasta el último mensaje visto sin vaciar la memoria del Front y sin repetirla", async () => {

@@ -18,7 +18,7 @@ export function Mensaje({ tipo, nota = false, id, children }: { tipo: Tipo; nota
       id={id}
       role={nota ? "note" : tipo === "error" ? "alert" : "status"}
       data-componente={tipo}
-      className={`my-3 rounded-sm border px-3 py-2 text-sm ${clases[tipo]}`}
+      className={`${nota ? "" : "my-3 "}rounded-sm border px-3 py-2 text-sm ${clases[tipo]}`}
     >
       {children}
     </div>

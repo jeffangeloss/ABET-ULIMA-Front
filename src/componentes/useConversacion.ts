@@ -22,6 +22,12 @@ const ESPERA_MS = 30_000;
 const ESPERA_MAXIMA_MS = 120_000;
 const SIN_ACTIVIDAD_MS = 5 * 60_000;
 
+/**
+ * Lo escrito y no enviado de cada conversación, en la memoria de la pantalla que las abre: se va con ella. Guarda también la clave del
+ * último intento, para que reenviar el mismo texto tras cerrar y volver a abrir no lo duplique.
+ */
+export type Borradores = Map<string, { texto: string; envio: string | null }>;
+
 /** Une dos tramos sin repetir un mensaje, en el orden de `mensaje_id`, que es el de llegada. */
 function unir(a: readonly MensajeDeTexto[], b: readonly MensajeDeTexto[]): MensajeDeTexto[] {
   return [...new Map([...a, ...b].map((m) => [m.mensaje_id, m])).values()].sort((x, y) => x.mensaje_id - y.mensaje_id);
@@ -29,9 +35,26 @@ function unir(a: readonly MensajeDeTexto[], b: readonly MensajeDeTexto[]): Mensa
 
 /**
  * Spec 028, FR-375 a FR-382. Lo que sabe una conversación abierta. Montarla la abre y pide la ruta 40, y desmontarla la cierra y cancela su
- * consulta pendiente. Mientras está a la vista consulta cada 30 segundos desde que terminó la anterior, así que nunca hay dos a la vez. Los mensajes y el texto a medio escribir viven solo aquí. El 401 de cualquiera de sus rutas lo avisa `pedir`.
+ * consulta pendiente. Mientras está a la vista consulta cada 30 segundos desde que terminó la anterior, así que nunca hay dos a la vez. Los mensajes viven solo aquí, y el texto a medio escribir también en `borradores`. El 401 de cualquiera de sus rutas lo avisa `pedir`.
  */
-export function useConversacion({ destino, lado, sinLeer, puedeEscribir, alLeer }: { destino: Destino; lado: Lado; sinLeer: number; puedeEscribir: boolean; alLeer?: () => void }) {
+export function useConversacion({
+  destino,
+  lado,
+  sinLeer,
+  puedeEscribir,
+  borradores,
+  clave,
+  alLeer,
+}: {
+  destino: Destino;
+  lado: Lado;
+  sinLeer: number;
+  puedeEscribir: boolean;
+  borradores: Borradores;
+  /** La de esta conversación en `borradores`. */
+  clave: string;
+  alLeer?: () => void;
+}) {
   const { periodo, asignatura, profesor } = destino;
   const [mensajes, setMensajes] = useState<MensajeDeTexto[]>([]);
   const [cargada, setCargada] = useState(false);
@@ -41,11 +64,11 @@ export function useConversacion({ destino, lado, sinLeer, puedeEscribir, alLeer 
   const [escribible, setEscribible] = useState(puedeEscribir);
   /** El `detail` del 409 que cerró la escritura, que manda sobre el texto que deduce la pantalla. */
   const [motivo, setMotivo] = useState<string | null>(null);
-  const [texto, setTexto] = useState("");
+  const [texto, setTexto] = useState(() => borradores.get(clave)?.texto ?? "");
   const [errorDeEnvio, setErrorDeEnvio] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [cargandoAnteriores, setCargandoAnteriores] = useState(false);
-  /** Hasta qué mensaje está leída la conversación. Lo de la otra parte que sigue lleva el divisor encima. */
+  /** Hasta qué mensaje estaba leída al abrirla o al enviar. Lo de la otra parte que sigue lleva el divisor encima, también tras la ruta 42. */
   const [leidoHasta, setLeidoHasta] = useState(0);
 
   const [ultimaRevision, setUltimaRevision] = useState<string | null>(null);
@@ -61,7 +84,7 @@ export function useConversacion({ destino, lado, sinLeer, puedeEscribir, alLeer 
   const montada = useRef(false);
   const perdida = useRef(false);
   const enCurso = useRef(false);
-  const envio = useRef<string | null>(null);
+  const envio = useRef<string | null>(borradores.get(clave)?.envio ?? null);
   const reloj = useRef<ReturnType<typeof setTimeout>>(undefined);
   const relojDeLaPausa = useRef<ReturnType<typeof setTimeout>>(undefined);
   const espera = useRef(ESPERA_MS);
@@ -79,11 +102,12 @@ export function useConversacion({ destino, lado, sinLeer, puedeEscribir, alLeer 
     consulta.current?.abort();
     anteriores.current?.abort();
     envio.current = null;
+    borradores.delete(clave);
     setMensajes([]);
     setTexto("");
     setErrorDeEnvio(null);
     setSinAcceso(detail);
-  }, []);
+  }, [borradores, clave]);
 
   /** FR-379. Marca lo que se ve, si trae algo de la otra parte que falta marcar. Con la pestaña oculta o tras una falla queda para la próxima. */
   const marcar = useCallback(() => {
@@ -96,11 +120,10 @@ export function useConversacion({ destino, lado, sinLeer, puedeEscribir, alLeer 
         // Aunque la conversación ya se cerró, la lectura quedó anotada y la campana tiene que bajar.
         void pedirAvisosDeNuevo();
         alLeerRef.current?.();
-        if (montada.current) setLeidoHasta(hasta);
       })
       .catch((e: unknown) => {
         if (marcado.current === hasta) marcado.current = antes;
-        if (montada.current && e instanceof ErrorApi && e.status === 403) perderElAcceso(e.detail);
+        if (e instanceof ErrorApi && e.status === 403) perderElAcceso(e.detail);
       });
   }, [perderElAcceso]);
 
@@ -228,39 +251,50 @@ export function useConversacion({ destino, lado, sinLeer, puedeEscribir, alLeer 
   function escribir(valor: string) {
     // Un texto editado es otro mensaje, así que lleva otra clave de envío.
     envio.current = null;
+    if (valor === "") borradores.delete(clave);
+    else borradores.set(clave, { texto: valor, envio: null });
     setTexto(valor);
     if (enPausa.current) reanudar();
     else anotarActividad();
   }
 
-  async function enviar() {
+  /** `alCorregir` corre si el texto no sale por su largo: la persona lo corrige en el campo. */
+  async function enviar(alCorregir: () => void) {
     if (enCurso.current || !cargada) return;
     const estabaEnPausa = enPausa.current;
     if (texto.trim() === "" || largoDe(texto) > TOPE_DEL_MENSAJE) {
       setErrorDeEnvio(LARGO_DEL_MENSAJE);
+      alCorregir();
       return;
     }
     enCurso.current = true;
     quitarLaPausa();
     setEnviando(true);
     setErrorDeEnvio(null);
-    envio.current ??= crypto.randomUUID();
+    const intento = (envio.current ??= crypto.randomUUID());
+    borradores.set(clave, { texto, envio: intento });
+    // Con la conversación cerrada a mitad del envío, el borrador puede ser ya otro texto, que se conserva.
+    const sigueSiendoEste = () => borradores.get(clave)?.envio === intento;
     try {
-      const enviado = await enviarMensaje(destino, texto, envio.current);
+      const enviado = await enviarMensaje(destino, texto, intento);
+      if (sigueSiendoEste()) borradores.delete(clave);
       if (!montada.current || perdida.current) return;
       envio.current = null;
       setTexto("");
       setMensajes((m) => unir(m, [enviado]));
+      setLeidoHasta(enviado.mensaje_id);
       void consultar();
     } catch (e) {
-      if (!montada.current) return;
+      const claveUsada = e instanceof ErrorApi && e.status === 409 && e.detail === CLAVE_YA_USADA;
+      if (claveUsada && sigueSiendoEste()) borradores.set(clave, { texto, envio: null });
+      if (!montada.current && !(e instanceof ErrorApi && e.status === 403)) return;
       if (!(e instanceof ErrorApi)) setErrorDeEnvio(MSG_NO_RESPONDE);
       else if (e.status === 403) perderElAcceso(e.detail);
-      else if (e.status === 409 && e.detail !== CLAVE_YA_USADA) {
+      else if (e.status === 409 && !claveUsada) {
         setMotivo(e.detail);
         setEscribible(false);
       } else {
-        if (e.status === 409) envio.current = null;
+        if (claveUsada) envio.current = null;
         setErrorDeEnvio(e.detail || MSG_NO_RESPONDE);
       }
       // Un envío rechazado desde la pausa no consulta en ese momento, pero la cuenta vuelve a empezar.

@@ -33,6 +33,11 @@ export const campo =
   "mt-1 block w-full rounded-sm border border-borde-campo bg-superficie px-3 py-2 text-sm text-tinta " +
   "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foco";
 
+/** El mismo campo con letra de 16 px, para que el teléfono no acerque la página al escribir. */
+export const campoLegible =
+  "mt-1 block w-full rounded-sm border border-borde-campo bg-superficie px-3 py-2 text-base text-tinta " +
+  "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foco";
+
 /** Superficie blanca de una tarjeta o de un formulario sobre el papel. */
 export const tarjeta = "rounded-tarjeta border border-linea bg-superficie p-tarjeta";
 
@@ -62,6 +67,7 @@ export const paresDeTexto: ReadonlyArray<readonly [texto: string, fondo: string]
   ["corregir-texto", "corregir-fondo"],
   ["pendiente-texto", "pendiente-fondo"],
   ["error-texto", "error-fondo"],
+  ["error-texto", "superficie"],
   ["aviso-texto", "aviso-fondo"],
   ["confirmacion-texto", "confirmacion-fondo"],
   // Spec 011, AD-243. El lienzo de P8, P9 y P10 (design-system/abet-ulima/pages/tableros.md, sección 2).
