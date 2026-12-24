@@ -21,6 +21,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Corregido
 
+- La campana anota la lectura de los recordatorios en tandas de 50, como pide la API, y una cuenta con más de 50 recordatorios sin leer ya no los deja sin anotar (ABET-17, T971).
 - La coordinación de cursos y el profesor con más de una carrera conservan la carrera elegida al pasar de una pantalla a otra y al volver con Atrás. «Todas» la quita (ABET-15).
 - «Resumen del curso» e «Histórico por profesor» ya no quedan vacías para la coordinación del curso si la dirección trae un curso que la carrera elegida no tiene. Abren sin curso elegido y con los datos de esa carrera (ABET-15, US-399).
 - Se muestra una sola vez el aviso de sesión vencida si la precarga recibe un 401 antes de que se abra la pantalla (ABET-20, US-190).

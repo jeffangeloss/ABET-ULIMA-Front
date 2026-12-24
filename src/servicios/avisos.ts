@@ -70,6 +70,9 @@ export async function obtenerAvisos(): Promise<Avisos> {
   return avisos;
 }
 
+/** Contrato, sección 26.3. El tope de recordatorios de una petición a la ruta 35. */
+const TOPE_DE_LECTURAS = 50;
+
 /** Spec 028, ruta 35. Anota la primera lectura sin vaciar la memoria de las otras pantallas (FR-370 y AD-503). */
 export async function anotarLectura(recordatorios: readonly number[]): Promise<void> {
   await pedir(
@@ -156,17 +159,21 @@ export function anotarLosDibujados(ids: readonly number[]): void {
   const nuevos = ids.filter((id) => sinLeer.has(id) && !anotados.has(id));
   if (nuevos.length === 0) return;
   nuevos.forEach((id) => anotados.add(id));
-  anotarLectura(nuevos)
-    .then(() => {
-      if (generacion !== generacionDeLaSesion()) return;
-      nuevos.forEach((id) => confirmados.add(id));
-      if (actuales === null) return;
-      actuales = { generacion, avisos: conLasLecturas(actuales.avisos) };
-      avisar();
-    })
-    .catch(() => {
-      nuevos.forEach((id) => anotados.delete(id));
-    });
+  // Contrato, sección 26.3: la ruta 35 recibe de 1 a 50 recordatorios, así que una cuenta con más los anota en tandas.
+  for (let i = 0; i < nuevos.length; i += TOPE_DE_LECTURAS) {
+    const tanda = nuevos.slice(i, i + TOPE_DE_LECTURAS);
+    anotarLectura(tanda)
+      .then(() => {
+        if (generacion !== generacionDeLaSesion()) return;
+        tanda.forEach((id) => confirmados.add(id));
+        if (actuales === null) return;
+        actuales = { generacion, avisos: conLasLecturas(actuales.avisos) };
+        avisar();
+      })
+      .catch(() => {
+        tanda.forEach((id) => anotados.delete(id));
+      });
+  }
 }
 
 // --- Textos ----------------------------------------------------------------------------------------------------------------------

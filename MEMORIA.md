@@ -42,6 +42,14 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-24 11:25 (Lima) · feat/028-avisos · La ruta 35 en tandas de 50 (corrección a T971)
+
+- Quién: Frontend ABET, en la revisión de T970 y T971 que pidió el Gerente ABET antes de seguir con T972.
+- Qué cambió: `anotarLosDibujados` de `src/servicios/avisos.ts` mandaba todos los recordatorios sin leer a la ruta 35 en una sola petición, y el contrato (sección 26.3) y el Back (`TOPE_DE_LECTURAS = 50`) la rechazan con 422 si trae más de 50. Ahora los manda en tandas de 50, cada una con su confirmación.
+- Por qué: una cuenta con más de 50 secciones sin declarar y recordadas no habría anotado nunca su lectura y la campana habría conservado el número.
+- Cómo se probó: `tests/spec028/lectura_por_tandas.test.tsx` simula 55 recordatorios y espera dos peticiones, de 50 y de 5, y la campana en 0. Falló antes del código con `[55]` en lugar de `[50, 5]`.
+- Lo que no se revisó: lo demás de T970 y T971 coincide con el contrato y con `app/rutas/avisos.py`, sin otro defecto hallado.
+
 ### 2026-12-24 09:02 (Lima) · feat/028-avisos · Panel, P13 y línea de lo vencido (T971 de la spec 028)
 
 - Quién: front-avisos-028 (agente de Frontend ABET), sin subagentes.
