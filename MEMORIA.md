@@ -13,7 +13,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-24
-- **ABET-15**: el [PR #205 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/205), con el filtro de curso de la coordinación en P8 y P9 (US-399), ya está en `develop` (`416e8dd`). La rama `fix/ABET-15-curso-fuera-de-la-carrera` corrige el curso de la dirección que la carrera elegida no trae y espera la revisión del Gerente ABET.
+- **ABET-15**: el [PR #205 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/205), con el filtro de curso de la coordinación en P8 y P9 (US-399), ya está en `develop` (`416e8dd`). El PR #206 (`345a318`) corrige el curso de la dirección que la carrera elegida no trae. La rama `fix/ABET-15-carrera-elegida` conserva la carrera elegida cuando la API responde `carrera` en null y espera que QA ABET repita el caso en el navegador.
 - **ABET-16**: el [PR #203 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/203) reúne el refuerzo de la precarga de FR-095 y T153 y la prueba de Atrás de P4 a P7 de US-65. La prueba aporta la constancia del Front para T060 de la spec 007, documentada en el [PR #224 del Back](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/224).
 - **ABET-14**: los PR #200 y #201 del Front ya están fusionados en `develop`. El humo 017 verifica las secciones pendientes de P12. El humo 022 comprueba los conteos del R-18 oficial y recorre desde P7 los escenarios del curso de una sección y del ancho de pantalla.
 - **ABET-20**: fusionado en `develop` con el PR #204. Corrige el aviso de vencimiento, la entrega de respuestas de otro periodo y la actualización del vigente tras el cambio de sesión.
@@ -40,6 +40,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-24 03:00 (Lima) · fix/ABET-15-carrera-elegida · La carrera elegida se conserva con `carrera` en null
+
+- Quién: Claude, sin subagentes.
+- Qué cambió: `carreraDe()` de `src/componentes/tablero/PantallaDelTablero.tsx` toma la carrera de la respuesta y, si viene en null, la pedida, siempre que esté en `carreras`. Esa carrera se recuerda, se guarda con lo elegido en cada pantalla y decide si se repone. «Todas» sigue en el selector y borra la carrera recordada al elegirla. Se precisa el comentario de `src/servicios/memoria_tablero.ts`.
+- Por qué: ABET-15, hallazgo 3 de QA ABET en la revisión en navegador de la 026 y regla del Gerente ABET del 2026-12-24. Con alcance CURSO o SECCIONES la ruta 28 responde `carrera` en null también con `?carrera=IND` (FR-017 de la spec 011 y FR-309 de la 026), y la pantalla perdía la carrera al salir.
+- Lo que debe hacer, cómo se probó: las respuestas simuladas de esas cuentas llevan `carrera` en null, como `app/rutas/tablero.py` del Back. Sin el arreglo, `npx vitest run tests/tablero tests/spec026` registra 5 fallas y 587 aprobadas. Fallan dos pruebas que ya existían, entre ellas «Un curso de la dirección que la carrera elegida no trae abre sin curso elegido y con los datos de esa carrera», y tres nuevas (P8, P9 y Atrás con la coordinación, lo mismo con el profesor, y lo elegido en P8 que se repone). Con el arreglo, `npm run build` compila y `npm test` aprueba 2425 pruebas en 161 archivos.
+- Lo que no debe hacer, cómo se probó: volver a «Todas» y cambiar de pantalla pide la ruta sin carrera, aunque la respuesta no llegue antes, y una carrera que la respuesta no lista no queda elegida. Esas dos pruebas pasan sin el arreglo y lo vigilan. Con cinco mutantes aplicados por separado falla al menos una prueba en cada caso. Los mutantes se revierten.
+- Correcciones: las pruebas anteriores de ABET-15 no veían el defecto porque su API simulada respondía `carrera` con IND. La prueba del curso que la carrera recordada sí trae elige ahora IND a mano, porque la respuesta ya no la recuerda por sí sola.
+- Cómo se reporta: PR de ABET-15 hacia `develop` y sección «Sin publicar» de `CHANGELOG.md`.
+- Pendiente y siguiente paso: QA ABET repite el caso en el navegador con esta rama antes de fusionar. Queda un caso leído en el código y sin probar. Si un profesor con una carrera elegida escribe a mano en la dirección un curso suyo de otra carrera, la pantalla dice que no hay resultados hasta que elige «Todas», porque la regla de AD-512 no cambia la vista del profesor.
 
 ### 2026-12-24 01:00 (Lima) · fix/ABET-15-curso-fuera-de-la-carrera · Curso de la dirección fuera de la carrera elegida
 

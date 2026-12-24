@@ -52,7 +52,8 @@ function respuesta(tramos: Tramo[], carreraDe: Partial<Record<Curso, string>> = 
     }
   }
   const dos = Object.values(carreraDe).includes("AMB");
-  return conIndicadores({ carrera: dos ? { codigo: null, nombre: null } : IND, carreras: dos ? [AMB, IND] : [IND], secciones, filas });
+  // Con alcance CURSO o SECCIONES la ruta 28 responde `carrera` en null, también con `?carrera=` (FR-017 de la spec 011 y FR-309 de la 026).
+  return conIndicadores({ carrera: { codigo: null, nombre: null }, carreras: dos ? [AMB, IND] : [IND], secciones, filas });
 }
 
 const DOS_CURSOS = respuesta([{ periodo: "2026-1" }]);
@@ -298,8 +299,6 @@ function montarApp(fragmento: string, rutas: Parameters<typeof simularApi>[0] = 
     "GET /api/sesion": json(200, COORDINACION),
     "GET /api/periodos": json(200, { vigente: "2026-1", periodos: ["2026-1"] }),
     [TABLERO]: json(200, DOS_CURSOS),
-    // Al volver a una pantalla, la memoria repite la carrera de la última respuesta.
-    "GET /api/tablero?carrera=IND": json(200, DOS_CURSOS),
     [RUTA_DEL_R18]: json(500, { detail: "Sin análisis en esta prueba." }),
     ...rutas,
   });
@@ -373,6 +372,9 @@ const PANTALLAS = [
   { ruta: "#/historico", lienzo: P9, titulo: "Histórico por profesor", otra: "Resumen del curso", otraRuta: "#/resumen", otroLienzo: P8 },
 ];
 const TABLERO_IND = "GET /api/tablero?carrera=IND";
+/** Los dos cursos son de Industrial y la 301 trae además una fila de Ambiental, así que `?carrera=IND` los conserva a los dos. */
+const DOS_CURSOS_Y_AMB = conIndicadores({ ...DOS_CURSOS, carreras: [AMB, IND], filas: [...DOS_CURSOS.filas, { ...DOS_CURSOS.filas[0], carrera: "AMB" }] });
+const DOS_CURSOS_EN_IND: RespuestaTablero = { ...DOS_CURSOS, carreras: [AMB, IND] };
 /** La respuesta de IND, que se puede retener para mirar la pantalla mientras carga. */
 function indConEspera() {
   let soltar = () => {};
@@ -452,8 +454,9 @@ describe("US-399 · Un curso de la dirección con una carrera ya elegida", () =>
   it("un curso de la dirección que la carrera recordada sí trae nace elegido, y lo que repone la memoria manda sobre la dirección", async () => {
     const usuario = userEvent.setup();
     for (const p of PANTALLAS) {
-      const { unmount } = montarApp(p.otraRuta);
+      const { unmount } = montarApp(p.otraRuta, { [TABLERO]: json(200, DOS_CURSOS_Y_AMB), [TABLERO_IND]: json(200, DOS_CURSOS_EN_IND) });
       await screen.findByRole("group", { name: p.otroLienzo });
+      await elegirCarreraIND(usuario, p.otroLienzo);
       irA(`${p.ruta}?asignatura=999202`);
       await screen.findByRole("group", { name: p.lienzo });
       expect(elegidosDe("CURSO")).toEqual([QUIMICA_999]);
@@ -466,5 +469,85 @@ describe("US-399 · Un curso de la dirección con una carrera ya elegida", () =>
       expect(elegidosDe("CURSO")).toEqual([FISICA_999]);
       unmount();
     }
+  });
+});
+
+/** La cuenta del profesor dicta los dos cursos: la ruta 28 no le manda ningún nombre de docente. */
+const PROFESOR: Usuario = { correo: "profesor.dos.carreras@example.invalid", rol: "PROFESOR", alcance: { tipo: "SECCIONES", carreras: [], asignaturas: [] } };
+const sinNombres = (r: RespuestaTablero): RespuestaTablero => ({ ...r, secciones: r.secciones.map((s) => ({ ...s, profesores: [] })) });
+const RUTAS_DE_DOS_CARRERAS = { [TABLERO]: json(200, DOS_CARRERAS), [TABLERO_IND]: json(200, IND_SIN_QUIMICA) };
+const selectorDeCarrera = () => screen.getByRole("combobox", { name: "Carrera" }) as HTMLSelectElement;
+const carreraALaVista = () => selectorDeCarrera().selectedOptions[0].textContent;
+const pedidas = (llamadas: { clave: string }[]) => llamadas.map((l) => l.clave).filter((c) => c.startsWith(TABLERO));
+
+describe("ABET-15 · La carrera elegida se conserva aunque la ruta 28 responda `carrera` en null", () => {
+  beforeEach(() => window.history.replaceState(null, "", "#/"));
+
+  it.each([
+    { cuenta: "la coordinación de cursos", rutas: RUTAS_DE_DOS_CARRERAS, historico: "Histórico por profesor" },
+    {
+      cuenta: "el profesor",
+      rutas: { "GET /api/sesion": json(200, PROFESOR), [TABLERO]: json(200, sinNombres(DOS_CARRERAS)), [TABLERO_IND]: json(200, sinNombres(IND_SIN_QUIMICA)) },
+      historico: "Histórico de mis secciones",
+    },
+  ])("$cuenta elige IND en P8, y P9 y la vuelta con Atrás piden y muestran IND", async ({ rutas, historico }) => {
+    const usuario = userEvent.setup();
+    const { llamadas } = await abrirApp(rutas);
+    expect(carreraALaVista()).toBe("Todas");
+    await elegirCarreraIND(usuario, P8);
+    await usuario.click(menu(historico));
+    await screen.findByRole("group", { name: P9 });
+    expect(carreraALaVista()).toBe("IND Ingeniería Industrial");
+    await atras("#/resumen");
+    await screen.findByRole("group", { name: P8 });
+    expect(carreraALaVista()).toBe("IND Ingeniería Industrial");
+    expect(pedidas(llamadas)).toEqual([TABLERO, TABLERO_IND, TABLERO_IND, TABLERO_IND]);
+    expect([...selectorDeCarrera().options].map((o) => o.textContent)).toEqual(["Todas", "AMB Ingeniería Ambiental", "IND Ingeniería Industrial"]);
+  });
+
+  it("lo elegido en P8 con IND se repone al volver", async () => {
+    const usuario = userEvent.setup();
+    const { llamadas } = await abrirApp(RUTAS_DE_DOS_CARRERAS);
+    await elegirCarreraIND(usuario, P8);
+    await usuario.click(mosaico("PROFESOR", PROF.dos));
+    await usuario.click(menu("Histórico por profesor"));
+    await screen.findByRole("group", { name: P9 });
+    await atras("#/resumen");
+    await screen.findByRole("group", { name: P8 });
+    expect(pedidas(llamadas).at(-1)).toBe(TABLERO_IND);
+    expect(elegidosDe("PROFESOR")).toEqual([PROF.dos]);
+    expect(tarjeta()).toContain("8 de 12");
+  });
+
+  it("al volver a «Todas», la otra pantalla pide la ruta sin carrera, también si se cambia antes de que llegue la respuesta", async () => {
+    const usuario = userEvent.setup();
+    for (const conRespuesta of [true, false]) {
+      let pedidasSinCarrera = 0;
+      const { llamadas, unmount } = await abrirApp({
+        ...RUTAS_DE_DOS_CARRERAS,
+        [TABLERO]: () => (++pedidasSinCarrera === 2 && !conRespuesta ? new Promise<never>(() => {}) : json(200, DOS_CARRERAS)),
+      });
+      await elegirCarreraIND(usuario, P8);
+      await usuario.selectOptions(selectorDeCarrera(), "Todas");
+      if (conRespuesta) await screen.findByRole("group", { name: P8 });
+      await usuario.click(menu("Histórico por profesor"));
+      await screen.findByRole("group", { name: P9 });
+      expect(carreraALaVista()).toBe("Todas");
+      expect(mosaicos("CURSO")).toEqual([FISICA_999, QUIMICA_999]);
+      expect(pedidas(llamadas)).toEqual([TABLERO, TABLERO_IND, TABLERO, TABLERO]);
+      unmount();
+    }
+  });
+
+  it("una carrera pedida que la respuesta no lista no queda elegida", async () => {
+    const usuario = userEvent.setup();
+    const sinInd = { ...IND_SIN_QUIMICA, carreras: [AMB], secciones: [], indicadores: [], filas: [] };
+    const { llamadas } = await abrirApp({ ...RUTAS_DE_DOS_CARRERAS, [TABLERO_IND]: json(200, sinInd) });
+    await usuario.selectOptions(selectorDeCarrera(), "IND");
+    await waitFor(() => expect(pedidas(llamadas)).toEqual([TABLERO, TABLERO_IND]));
+    await waitFor(() => expect(screen.queryByText("Cargando el tablero del curso…")).toBeNull());
+    await usuario.click(menu("Histórico por profesor"));
+    await screen.findByRole("group", { name: P9 });
+    expect(pedidas(llamadas)).toEqual([TABLERO, TABLERO_IND, TABLERO]);
   });
 });

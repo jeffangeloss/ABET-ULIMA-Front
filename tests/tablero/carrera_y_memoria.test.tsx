@@ -10,7 +10,7 @@ import { ResumenCurso } from "../../src/pantallas/ResumenCurso";
 import { json, simularApi, type Respuesta } from "../ayudas";
 import { avance5643, avanceAmbiental, usuarioCoordinacionCurso } from "../respuestas";
 import { usuarioDirector } from "../respuestas_r18";
-import { conIndicadores, fila, PROF, PROFESOR_UNO, QUIMICA_999, seccion, tableroCarrera, tableroConDosCarreras, tableroConVarias, tableroQuimicaDeIndustrial } from "../respuestas_tablero";
+import { conIndicadores, fila, PROF, PROFESOR_UNO, QUIMICA_999, seccion, tableroCarrera, tableroConDosCarreras, tableroConVarias, tableroQuimica, tableroQuimicaDeIndustrial } from "../respuestas_tablero";
 import { memoriaVacia } from "../../src/servicios/memoria_tablero";
 import { estadoInicial } from "../../src/servicios/segmentadores";
 import type { Usuario } from "../../src/servicios/tipos";
@@ -234,7 +234,7 @@ describe("AD-242 · La carrera y lo elegido viven en memoria en App", () => {
     simularApi({
       "GET /api/sesion": json(200, usuarioCoordinacionCurso),
       "GET /api/periodos": json(200, { vigente: "2026-1", periodos: ["2026-1", "2025-2"] }),
-      [TABLERO]: json(200, tableroQuimicaDeIndustrial),
+      [TABLERO]: json(200, tableroQuimica),
     });
     const usuario = userEvent.setup();
     render(<App />);
@@ -365,7 +365,7 @@ describe("T830 · La coordinación del curso que también dicta ve la vista de s
   };
   /** 999101 en 2026-1: la 701 del Uno con 90 de 100, la 702 del Dos con 60 y la 703 del Tres con 70. Todo el curso es 220 de 300, y la 701 sola sería 90,0 %. */
   const curso999101 = conIndicadores({
-    carrera: { codigo: "IND", nombre: "Ingeniería Industrial" },
+    carrera: { codigo: null, nombre: null },
     carreras: [{ codigo: "IND", nombre: "Ingeniería Industrial" }],
     secciones: [
       seccion("2026-1", "999101", QUIMICA_999, "701", [PROF.uno]),
@@ -383,7 +383,6 @@ describe("T830 · La coordinación del curso que también dicta ve la vista de s
       "GET /api/sesion": json(200, coordinacionQueDicta),
       "GET /api/periodos": json(200, { vigente: "2026-1", periodos: ["2026-1"] }),
       [TABLERO]: json(200, curso999101),
-      [TABLERO_IND]: json(200, curso999101),
     });
     render(<App />);
     await screen.findByRole("group", { name: LIENZO_P8 });

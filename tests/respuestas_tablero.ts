@@ -321,7 +321,7 @@ const CURSO_VARIOS: { prof: string; numero: string; logradas: number }[] = [
  * y el PI 4.2 con 580 de 800.
  */
 export const tableroCursoVarios: RespuestaTablero = conIndicadores({
-  carrera: { codigo: "IND", nombre: "Ingeniería Industrial" },
+  carrera: { codigo: null, nombre: null },
   carreras: [{ codigo: "IND", nombre: "Ingeniería Industrial" }],
   secciones: CURSO_VARIOS.map((s) => seccion("2026-1", "999101", QUIMICA_999, s.numero, [s.prof])),
   filas: CURSO_VARIOS.flatMap((s, i) => [
@@ -349,7 +349,7 @@ function sinFila(f: FilaDelTablero): Omit<FilaDelTablero, "seccion"> {
  * 4.1. 2025-1: 74 y 74 de 100 (74,0 %). 2026-1: 78 y 74 de 100 (76,0 %).
  */
 export const tableroCursoUnProfesor: RespuestaTablero = conIndicadores({
-  carrera: { codigo: "IND", nombre: "Ingeniería Industrial" },
+  carrera: { codigo: null, nombre: null },
   carreras: [{ codigo: "IND", nombre: "Ingeniería Industrial" }],
   secciones: [
     seccion("2025-1", "999102", ORGANICA_999, "801", [PROF.uno]),
@@ -367,7 +367,7 @@ export const tableroCursoUnProfesor: RespuestaTablero = conIndicadores({
 
 /** 999101 con un solo profesor en 2025-1 (la 301, 74 de 100) y tres en 2026-1 (la 301, la 302 y la 303, de 70, 80 y 90 de 100). */
 export const tableroUnoYTresProfesores: RespuestaTablero = conIndicadores({
-  carrera: { codigo: "IND", nombre: "Ingeniería Industrial" },
+  carrera: { codigo: null, nombre: null },
   carreras: [{ codigo: "IND", nombre: "Ingeniería Industrial" }],
   secciones: [
     seccion("2025-1", "999101", QUIMICA_999, "301", [PROF.uno]),
@@ -385,7 +385,7 @@ export const tableroUnoYTresProfesores: RespuestaTablero = conIndicadores({
 
 /** Tres profesores de 999101 en tres periodos: el Uno de 70 a 76 a 76, el Dos de 70 a 76 y el Tres de 82 a 80 y solo en 2024-1 y 2026-1. */
 export const tableroHistoricoDelCurso: RespuestaTablero = conIndicadores({
-  carrera: { codigo: "IND", nombre: "Ingeniería Industrial" },
+  carrera: { codigo: null, nombre: null },
   carreras: [{ codigo: "IND", nombre: "Ingeniería Industrial" }],
   secciones: [
     seccion("2024-1", "999101", QUIMICA_999, "301", [PROF.uno]),
@@ -401,7 +401,7 @@ export const tableroHistoricoDelCurso: RespuestaTablero = conIndicadores({
 
 /** Tres profesores y una sola vez cada uno en 2026-1, con el Tres solo en ese periodo y con 78 de 100. */
 export const tableroProfesorConUnPeriodo: RespuestaTablero = conIndicadores({
-  carrera: { codigo: "IND", nombre: "Ingeniería Industrial" },
+  carrera: { codigo: null, nombre: null },
   carreras: [{ codigo: "IND", nombre: "Ingeniería Industrial" }],
   secciones: [
     seccion("2025-1", "999101", QUIMICA_999, "301", [PROF.uno]),
@@ -415,7 +415,7 @@ export const tableroProfesorConUnPeriodo: RespuestaTablero = conIndicadores({
 
 /** 999101 con la 301 de 2025-1 con meta 70,0 y de 2026-1 con meta 80,0, de dos profesores, las dos de 75 logrados de 100. */
 export const tableroMetasDistintas: RespuestaTablero = conIndicadores({
-  carrera: { codigo: "IND", nombre: "Ingeniería Industrial" },
+  carrera: { codigo: null, nombre: null },
   carreras: [{ codigo: "IND", nombre: "Ingeniería Industrial" }],
   secciones: [seccion("2025-1", "999101", QUIMICA_999, "301", [PROF.uno]), seccion("2026-1", "999101", QUIMICA_999, "302", [PROF.dos])],
   filas: [
