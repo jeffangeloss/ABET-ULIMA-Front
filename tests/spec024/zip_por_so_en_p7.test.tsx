@@ -122,7 +122,10 @@ function p7(periodo: string, usuario: Usuario = usuarioCoordinacionCurso) {
 }
 
 async function bloque(nombre: string) {
-  return within(await screen.findByRole("region", { name: nombre }));
+  const region = await screen.findByRole("region", { name: nombre });
+  // Spec 028. La coordinación del curso ve el esqueleto de las filas mientras responde la ruta 36, y el .zip ya va después de él; las pruebas esperan a que termine.
+  await waitFor(() => expect(region.querySelector("[data-forma='p7-filas']")).toBeNull());
+  return within(region);
 }
 
 type Curso = Awaited<ReturnType<typeof bloque>>;

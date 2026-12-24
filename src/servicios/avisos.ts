@@ -121,7 +121,7 @@ export function avisosActuales(): Avisos | null {
 
 /**
  * FR-367. Pide la ruta 34, o se une a la petición en curso de la misma sesión. Una respuesta que llega después de otro ingreso se
- * descarta, y una falla deja la campana sin número y no borra lo que la misma sesión ya sabía.
+ * descarta, y una falla deja la campana sin número, también si una lectura anterior de la misma sesión fue buena (contrato 26.2, regla M06).
  */
 export function pedirAvisos(): Promise<void> {
   const generacion = generacionDeLaSesion();

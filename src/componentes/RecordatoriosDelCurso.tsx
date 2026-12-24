@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { botonLegible, botonSecundarioLegible } from "./estilos";
 import { Esqueleto } from "./Esqueleto";
 import { Mensaje } from "./Mensaje";
@@ -104,7 +104,8 @@ export function RecordatoriosDelCurso({
   // Mientras la ruta 36 responde el curso no cuenta como tabla de hoy, así que el casillero no aparece y desaparece. Al reintentar se conserva lo último.
   const terminada = estado.tipo !== "cargando";
   const conLaTabla = estado.tipo === "ausente" || estado.tipo === "falla" || (estado.tipo === "lista" && estado.datos.secciones.length === 0);
-  useEffect(() => {
+  // En el efecto de diseño, para que el .zip pase arriba en el mismo dibujo en que la tabla de hoy reemplaza al esqueleto y no salte después.
+  useLayoutEffect(() => {
     if (terminada) alTerminar(periodo, curso.codigo, conLaTabla);
   }, [alTerminar, periodo, curso.codigo, terminada, conLaTabla]);
 

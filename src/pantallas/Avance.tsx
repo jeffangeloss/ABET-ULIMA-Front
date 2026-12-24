@@ -306,9 +306,9 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
               const r17 = avance === null ? null : r17DelCurso(delCurso);
               // Spec 024, FR-253. Con el campo so en las secciones, un botón por SO en lugar del botón del curso.
               const sos = sosDelCurso(delCurso);
-              // La vista con recordatorios lleva el .zip después de las filas, para que el envío y las filas queden arriba. Un curso que conserva la tabla de hoy, o que aún espera a la ruta 36, lo deja donde está hoy.
+              // La vista con recordatorios lleva el .zip después de las filas, para que el envío y las filas queden arriba. Un curso que termina con la tabla de hoy lo deja donde está hoy; mientras la ruta 36 responde ya va después, para que no salte al cargar.
               const conRecordatorios = conRecordatoriosDe(codigo);
-              const zipDespues = conRecordatorios && resultadoDeLaRuta36(codigo) === false;
+              const zipDespues = conRecordatorios && resultadoDeLaRuta36(codigo) !== true;
               const descargas = r17 !== null && (
                     <div className="mt-3">
                       {r17.listas === 0 ? (

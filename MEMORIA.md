@@ -60,6 +60,15 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Lo que no debe hacer, cómo se probó: sin la ruta 36 (404) el curso conserva la tabla y el .zip donde estaban, y el casillero actúa sobre él.
 - Pendiente y siguiente paso: no se probó el cambio de periodo del casillero (empieza de cero porque el estado va con su periodo) ni Safari, un teléfono real o un lector de pantalla.
 
+### 2026-12-24 15:30 (Lima) · feat/028-avisos · El .zip sin salto y cinco reglas con prueba (ABET-17)
+
+- Quién: Frontend ABET, sin subagentes.
+- Qué cambió: `Avance.tsx` y `RecordatoriosDelCurso.tsx` (el .zip va después del esqueleto mientras responde la ruta 36 y pasa arriba solo si el curso termina con la tabla de hoy; el aviso de término va en un efecto de diseño para que no salte después), `tests/spec028/reglas_de_los_avisos.test.tsx` (nuevo), una prueba en `revision_visual.test.tsx`, y los ayudantes de `tests/spec024/` y `tests/spec025/` que ahora esperan el esqueleto.
+- Por qué: la coordinación del curso veía el bloque del .zip arriba del esqueleto y luego abajo en cada carga; QA ABET dañó cinco reglas (M06, M08, M09, M11 y M18) sin que ninguna prueba fallara.
+- Lo que debe hacer, cómo se probó: la prueba del .zip se vio fallar antes del código. Cada una de las cinco reglas se vio fallar aplicando su daño a `src/` (una prueba en rojo por daño) y se restauró el archivo. M06 era además un comentario que contradecía al código, y quedó corregido.
+- Lo que no debe hacer, cómo se probó: con 404, falla o sin secciones el .zip queda donde está hoy.
+- Pendiente y siguiente paso: ninguno de este ajuste.
+
 ### 2026-12-24 13:10 (Lima) · feat/028-avisos · Correcciones de la revisión de la entrega 1 (ABET-17)
 
 - Quién: Frontend ABET, con una lectura de OpenCode en solo lectura cuyos hallazgos se comprobaron uno a uno.

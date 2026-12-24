@@ -31,7 +31,12 @@ const ESTADOS = {
 };
 
 const coordinacionQueNoDicta = coordinacionCurso(["999001"], false);
-const tarjetaDe = async (codigo: keyof typeof CURSOS) => screen.findByRole("region", { name: `${codigo} ${CURSOS[codigo]}` });
+const tarjetaDe = async (codigo: keyof typeof CURSOS) => {
+  const region = await screen.findByRole("region", { name: `${codigo} ${CURSOS[codigo]}` });
+  // Spec 028. El esqueleto de las filas de la ruta 36 se espera: el .zip ya va después de él y pasa arriba solo con la tabla de hoy.
+  await waitFor(() => expect(region.querySelector("[data-forma='p7-filas']")).toBeNull());
+  return region;
+};
 
 function abrirP7(usuario: Usuario, avance: Avance, rutas: Parameters<typeof abrir>[0]["rutas"] = {}) {
   return abrir({ usuario, avance, fragmento: "#/avance", cursos: { "999001": cursoCon([listaLa("901"), listaLa("902"), listaLa("903")]) }, rutas });

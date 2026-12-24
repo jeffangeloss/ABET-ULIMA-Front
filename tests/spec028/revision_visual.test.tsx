@@ -66,6 +66,19 @@ describe("US-388 · El .zip va después de las filas solo en la vista con record
     await waitFor(() => expect(antes(fila, within(curso).getByRole("button", { name: ZIP }))).toBe(true));
   });
 
+  it("El .zip no salta al cargar: mientras responde la ruta 36 ya va después del esqueleto y sigue siendo el mismo botón con las filas", async () => {
+    const espera = tardia<Response>();
+    abrirP7({ usuario: coordinacionCurso(), avance: TRES(), rutas: { [GET36]: () => espera.promesa } });
+    const curso = await tarjetaDelCurso("999001");
+    const cargando = await within(curso).findByRole("status", { name: /./ }).catch(() => curso.querySelector("[aria-busy='true']")!);
+    const zip = within(curso).getByRole("button", { name: ZIP });
+    expect(antes(cargando, zip)).toBe(true);
+    espera.soltar(respuestaJson(200, LAS_TRES()));
+    const fila = await within(curso).findByRole("heading", { level: 3, name: "Sección 903" });
+    await waitFor(() => expect(antes(fila, zip)).toBe(true));
+    expect(within(curso).getByRole("button", { name: ZIP })).toBe(zip);
+  });
+
   it("Un curso que conserva la tabla de hoy deja el .zip donde está hoy, antes de sus secciones", async () => {
     abrirP7({ usuario: coordinacionCurso(), avance: TRES(), rutas: { [GET36]: errorJson(404, "No existe.") } });
     const curso = await tarjetaDelCurso("999001");
