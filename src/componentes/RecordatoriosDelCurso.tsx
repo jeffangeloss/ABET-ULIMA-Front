@@ -42,6 +42,12 @@ type Estado =
   | { tipo: "falla"; detalle: string | null }
   | { tipo: "lista"; datos: Datos };
 
+/** Lo que el chat suma a la fila de una sección. */
+export interface ChatDeLaFila {
+  botones: ReactNode;
+  conversacion: ReactNode;
+}
+
 /** Lo que se dijo del último envío, y junto a qué sección. */
 interface Resultado {
   tipo: "confirmacion" | "error";
@@ -65,6 +71,9 @@ export function RecordatoriosDelCurso({
   alVerCarga,
   tablaDeHoy,
   soloLectura = false,
+  chatDe,
+  conversando = null,
+  alCerrarConversacion,
 }: {
   periodo: string;
   curso: { codigo: string; nombre: string };
@@ -77,6 +86,11 @@ export function RecordatoriosDelCurso({
   tablaDeHoy: ReactNode;
   /** FR-371. En un periodo que no es el vigente las rutas 37 y 38 responden 409: se ve la lectura y no se ofrece enviar. */
   soloLectura?: boolean;
+  /** Spec 028, FR-386. Los botones «Escribir» de una sección y, si está abierta, su conversación. */
+  chatDe?: (seccionId: number, numero: string) => ChatDeLaFila | null;
+  /** La sección de P7 con la conversación abierta, de este curso o de otro, o null. Solo se abre una cosa a la vez. */
+  conversando?: number | null;
+  alCerrarConversacion?: () => void;
 }) {
   const [estado, setEstado] = useState<Estado>({ tipo: "cargando" });
   const [vuelta, setVuelta] = useState(0);
@@ -108,6 +122,10 @@ export function RecordatoriosDelCurso({
   useLayoutEffect(() => {
     if (terminada) alTerminar(periodo, curso.codigo, conLaTabla);
   }, [alTerminar, periodo, curso.codigo, terminada, conLaTabla]);
+
+  useEffect(() => {
+    if (conversando !== null) setConfirmando(false);
+  }, [conversando]);
 
   // Tras enviar, el foco va a lo que se dijo (pages/avisos.md, sección 4): se enfoca el aviso cuando se dibuja, en su fila o bajo el botón del curso.
   const alDibujarseElAviso = useCallback((el: HTMLDivElement | null) => el?.focus(), []);
@@ -192,9 +210,13 @@ export function RecordatoriosDelCurso({
             <button
               ref={botonDelCurso}
               type="button"
-              className={varias ? botonSecundarioLegible : botonLegible}
+              className={varias || conversando !== null ? botonSecundarioLegible : botonLegible}
               disabled={enviando}
-              onClick={() => (n === 1 ? void enviar(enviables.map((s) => s.seccion_id), null) : setConfirmando(true))}
+              onClick={() => {
+                if (n === 1) return void enviar(enviables.map((s) => s.seccion_id), null);
+                alCerrarConversacion?.();
+                setConfirmando(true);
+              }}
             >
               {enviarAVarias(n)}
             </button>
@@ -235,7 +257,12 @@ export function RecordatoriosDelCurso({
               aria-pressed={activa === o}
               disabled={cuentas[o] === 0 && o !== "Todas"}
               className={`${botonSecundarioLegible} ${activa === o ? "border-2" : ""}`}
-              onClick={() => setFiltro(o)}
+              onClick={() => {
+                setFiltro(o);
+                // La conversación de una fila que el filtro oculta se cierra, y no vuelve sola al mostrarla.
+                const suya = secciones.find((s) => s.seccion_id === conversando);
+                if (suya !== undefined && !cumpleElFiltro(suya, o)) alCerrarConversacion?.();
+              }}
             >
               {textoDelFiltro(o, cuentas[o])}
             </button>
@@ -256,6 +283,7 @@ export function RecordatoriosDelCurso({
             soloLectura={soloLectura}
             alEnviar={() => void enviar([s.seccion_id], s.seccion_id)}
             dicho={dichoEn(s.seccion_id)}
+            chat={chatDe?.(s.seccion_id, s.numero) ?? null}
           />
         ))}
       </ul>
@@ -275,6 +303,7 @@ function Fila({
   alEnviar,
   dicho,
   soloLectura,
+  chat,
 }: {
   s: SeccionDeRecordatorios;
   deAvance: SeccionDeAvance | undefined;
@@ -286,13 +315,15 @@ function Fila({
   alEnviar: () => void;
   dicho: ReactNode;
   soloLectura: boolean;
+  chat: ChatDeLaFila | null;
 }) {
   const lectura = s.ultimo === null ? null : lecturaDelUltimo(s.ultimo);
   const trabajos = deAvance?.trabajos != null ? trabajosDe(deAvance) : "";
   const puedeRecordar = !soloLectura && s.pendiente && s.docentes > 0;
   const idHoy = `${idFila}-hoy`;
   return (
-    <li data-seccion={s.numero} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-start sm:justify-between">
+    <li data-seccion={s.numero} className="py-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0 space-y-1 sm:flex-1">
         <h3 id={idFila} className="font-medium text-tinta">{`Sección ${s.numero}`}</h3>
         {deAvance && <p data-estado="" className="text-base text-tinta">{estadoDe(deAvance)}</p>}
@@ -340,6 +371,9 @@ function Fila({
           </button>
         )}
       </div>
+      </div>
+      {chat !== null && <div className="mt-2 flex flex-wrap items-center gap-2 sm:justify-end">{chat.botones}</div>}
+      {chat?.conversacion}
     </li>
   );
 }

@@ -6,6 +6,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Corregido
 
+- Revisión visual de «Mensajes»: la conversación entra a la vista al abrirse y empieza en lo que falta leer; «Mensajes nuevos» se queda hasta cerrarla o enviar; lo escrito se conserva al cambiar de conversación o cerrarla, sin salir de la pantalla; el foco va al campo o al motivo que hay que leer; «Enviar mensaje» no cambia de ancho; en «Subir export» y «Resultado de la carga» la conversación va al lado solo desde 1280 px; y el título en «Avance del registro» nombra la sección de su fila (ABET-18).
 - Con la sesión vencida a mitad de «Avance del registro», enviar un recordatorio o guardar la fecha límite lleva al ingreso, en vez de «No pudimos cargar el avance del curso» o de un aviso sin salida (ABET-17).
 - En «Avance del registro» de la coordinación del curso, el bloque del .zip ya no salta de arriba a abajo mientras carga el avance (ABET-17).
 - Revisión visual de los avisos: la campana no suma alto a la cabecera, el panel abre bajo la campana a 375 px, «Avance del registro» del curso reemplaza el casillero por su filtro, deja el .zip después de las filas, dice el resultado de un envío en su fila, y la tarjeta de la fecha marca sus errores con foco y `aria-invalid` (ABET-17).
@@ -14,6 +15,12 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Agregado
 
+- Humo de la entrega 2 de «Avisos y mensajes» con el Back real (`e2e/humo_028_mensajes.spec.ts`, T988, ABET-18): ida y vuelta con dos sesiones, negativos de las rutas 39 a 42, el chat en P3, P4 y P7, el reintento de un envío fallido, el borrador, la pausa, el foco tras un 403 y un 409, la sesión vencida en cada ruta y un Back sin mensajes. Deja a la vista con `test.fail` el defecto D-1 del Back (un texto de solo caracteres invisibles se guarda).
+- Con el Back `e300a8b`, el escenario D-1 del humo del chat (un mensaje de solo caracteres invisibles) deja de ser un fallo esperado y exige el 422 «Escriba un mensaje de 1 a 1000 caracteres.». La fila 422 de la sección 27.5 del contrato lo dice (ABET-18).
+- Pruebas con el título exacto de cada escenario de «Mensajes» que la spec delega a Vitest (ABET-18, T993).
+- El panel de avisos dice con quién es cada conversación con mensajes sin leer, y la tarjeta «Mensajes nuevos» lo repite al final de «Mi siguiente paso». Cada línea abre esa conversación en «Mensajes» (ABET-18, T992, US-396).
+- La conversación abierta se actualiza sola cada 30 segundos. Se detiene con la pestaña oculta o tras cinco minutos sin actividad, y «Actualizar» la reanuda (ABET-18, T991, US-395).
+- La pantalla «Mensajes» reúne las conversaciones de la coordinación de un curso con cada uno de sus docentes. La misma conversación se abre con «Escribir» en «Subir export», en «Resultado de la carga» y en cada fila de «Avance del registro». El campo recuerda no escribir datos de estudiantes, y el navegador no guarda los mensajes. Con un Back sin estas rutas todo queda como hoy (ABET-18, T990, US-394 y US-397).
 - El contrato de la API suma las rutas 39 a 42 de «Mensajes» entre la coordinación de un curso y sus docentes (sección 27) y el campo `conversaciones_sin_leer` de la ruta 34. El sistema de diseño suma `pages/mensajes.md` con P15, la conversación en P3, P4 y P7 y la tarjeta «Mensajes nuevos» de P13. Solo documentos, sin cambio de código ni de pantalla (ABET-18, T982).
 - El humo con navegador de los avisos y los recordatorios (`e2e/humo_028.spec.ts`) recorre la fecha, el envío, la lectura y la declaración con la API real, a 375 y a 1100 px (ABET-17, T974). El humo de «Mi siguiente paso» (SC-158) admite en P13 las líneas de la fecha límite y del recordatorio
 - Una prueba compara el panel de avisos con «Mi siguiente paso» en los casos de la llegada y en uno con cuatro pendientes: mismos documentos, mismo orden, misma fecha y mismo recordatorio (ABET-17, T973, SC-180).

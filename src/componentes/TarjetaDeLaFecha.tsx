@@ -77,7 +77,15 @@ const detalleDe = (e: unknown) => (e instanceof ErrorApi && e.detail !== "" ? e.
  * por GET, la fija o la quita por PUT y dice el `detail` de un rechazo sin reescribirlo y sin perder lo elegido. Con un 404 la ruta no
  * existe en ese Back y la tarjeta no se dibuja.
  */
-export function FechaDeLaCarrera({ periodo, carrera, conCodigo, soloLectura = false }: { periodo: string; carrera: string; conCodigo: boolean; soloLectura?: boolean }) {
+export function FechaDeLaCarrera({ periodo, carrera, conCodigo, soloLectura = false, cerrada = false, alAbrir }: {
+  periodo: string;
+  carrera: string;
+  conCodigo: boolean;
+  soloLectura?: boolean;
+  /** Spec 028, FR-386. P7 abre una sola cosa a la vez: con una conversación abierta el formulario se cierra, y al abrirse avisa. */
+  cerrada?: boolean;
+  alAbrir?: () => void;
+}) {
   const [vista, setVista] = useState<Vista>({ tipo: "cargando" });
   const [abierto, setAbierto] = useState(false);
   const [dia, setDia] = useState("");
@@ -101,6 +109,10 @@ export function FechaDeLaCarrera({ periodo, carrera, conCodigo, soloLectura = fa
     if (moverFoco.current === "al botón") botonDeAbrir.current?.focus();
     moverFoco.current = null;
   }, [abierto]);
+
+  useEffect(() => {
+    if (cerrada) setAbierto(false);
+  }, [cerrada]);
 
   useEffect(() => {
     let vigente = true;
@@ -148,6 +160,7 @@ export function FechaDeLaCarrera({ periodo, carrera, conCodigo, soloLectura = fa
     setError(null);
     moverFoco.current = "al formulario";
     setAbierto(true);
+    alAbrir?.();
   }
 
   async function aplicar(valor: string | null) {

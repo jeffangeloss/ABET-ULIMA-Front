@@ -4,12 +4,14 @@ import { EnlaceR17 } from "../componentes/EnlaceR17";
 import { FechaYRecordatorio, useLecturaAlDibujar } from "../componentes/FechaYRecordatorio";
 import { Espera } from "../componentes/Espera";
 import { Mensaje } from "../componentes/Mensaje";
+import { LineasSinLeer, useSinLeer } from "../componentes/MensajesSinLeer";
 import { Titulo } from "../componentes/Titulo";
-import { botonLegible, botonSecundarioLegible, tarjetaConBorde } from "../componentes/estilos";
+import { botonLegible, botonSecundarioLegible, tarjeta, tarjetaConBorde } from "../componentes/estilos";
 import { useAvisos } from "../componentes/useAvisos";
 import { ErrorApi } from "../servicios/api";
 import { R17_SUPERA_PLANTILLA, R17_SUPERA_PLANTILLA_PROFESOR } from "../servicios/ayudas";
 import { primeroRecordado, recordatoriosDe, unirLosAvisos, type PasoConAviso } from "../servicios/avisos";
+import { MENSAJES_NUEVOS, type Pedida } from "../servicios/mensajes";
 import { cargarLaLlegada, type LaLlegada } from "../servicios/pendientes";
 import { sinSecciones } from "../servicios/rotulos";
 import {
@@ -49,6 +51,9 @@ interface Props {
   /** FR-283. P3 en el paso 1, P4 con `?paso=2|3` en los pasos 2 y 3, y P12 en los pasos del R-18. */
   alIrAlPaso: (documento: Documento) => void;
   alVerR18: (asignatura: string) => void;
+  /** Spec 028. El periodo del chat, o undefined si la cuenta no tiene «Mensajes». */
+  chat?: string;
+  alAbrirMensajes: (pedida?: Pedida) => void;
 }
 
 /** Lo que P13 sabe de sus rutas. Cada pedido lleva su ficha, y una respuesta de un pedido anterior no cambia nada (como P10). */
@@ -74,7 +79,7 @@ const MARCA_AHORA = "rounded-full bg-ahora-fondo px-2 py-0.5 text-base font-semi
  * nombre ni el correo de la persona. Desde la spec 028 (SC-158 enmendado), la fecha límite y el recordatorio de la ruta 34 son los únicos
  * textos con fecha, debajo del botón de su documento.
  */
-export function MiSiguientePaso({ usuario, vigente, alIrAlPaso, alVerR18 }: Props) {
+export function MiSiguientePaso({ usuario, vigente, alIrAlPaso, alVerR18, chat, alAbrirMensajes }: Props) {
   const [{ ficha, vista }, despachar] = useReducer(reducir, { ficha: 0, vista: { tipo: "cargando" } });
   const pideFoco = useRef(false);
   /** FR-290. Una descarga con 200 olvida lo recordado, vuelve a pedir la llegada y deja el foco en el título del estado nuevo. */
@@ -115,12 +120,28 @@ export function MiSiguientePaso({ usuario, vigente, alIrAlPaso, alVerR18 }: Prop
       {vista.tipo === "lista" && <Llegada usuario={usuario} llegada={vista.llegada} alIrAlPaso={alIrAlPaso} alVerR18={alVerR18} tras={tras} />}
       {vista.tipo === "lista" && vista.llegada.r18SinControl.length > 0 && <R18SinControl cursos={vista.llegada.r18SinControl} alVerR18={alVerR18} />}
       {vista.tipo === "lista" && vista.llegada.laCarrera.length > 0 && <LaCarrera cursos={vista.llegada.laCarrera} alVerR18={alVerR18} />}
+      {vista.tipo === "lista" && <TarjetaDeMensajes chat={chat} alAbrir={alAbrirMensajes} />}
       <p className="mt-8">
         <a href="#/secciones" className="text-base text-institucional underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco">
           {VER_TODAS}
         </a>
       </p>
     </>
+  );
+}
+
+/** Spec 028, R28-029. Card plana después de los pasos, sin fechas, sin botón y sin la marca «Ahora». */
+function TarjetaDeMensajes({ chat, alAbrir }: { chat: string | undefined; alAbrir: (pedida?: Pedida) => void }) {
+  const sinLeer = useSinLeer(chat);
+  const id = useId();
+  if (sinLeer === null) return null;
+  return (
+    <section aria-labelledby={id} className={`mt-8 ${tarjeta}`}>
+      <h2 id={id} className="text-base font-semibold text-tinta">
+        {MENSAJES_NUEVOS}
+      </h2>
+      <LineasSinLeer sinLeer={sinLeer} alAbrir={alAbrir} />
+    </section>
   );
 }
 

@@ -1,13 +1,17 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { Conversacion } from "../componentes/Conversacion";
 import { Esqueleto } from "../componentes/Esqueleto";
 import { Mensaje } from "../componentes/Mensaje";
-import { RecordatoriosDelCurso } from "../componentes/RecordatoriosDelCurso";
+import { RecordatoriosDelCurso, type ChatDeLaFila } from "../componentes/RecordatoriosDelCurso";
 import { FechaDeLaCarrera } from "../componentes/TarjetaDeLaFecha";
 import { Titulo } from "../componentes/Titulo";
-import { botonSecundario, tarjeta } from "../componentes/estilos";
+import { botonSecundario, botonSecundarioLegible, tarjeta } from "../componentes/estilos";
+import type { Borradores } from "../componentes/useConversacion";
+import { useConversaciones } from "../componentes/useConversaciones";
 import { useDatosRecordados } from "../componentes/useDatosRecordados";
 import { descargarZipDelCurso, ErrorApi } from "../servicios/api";
 import { guardarArchivo } from "../servicios/archivo";
+import { claveDe, contraparteDe, escribirAlDocente } from "../servicios/mensajes";
 import { conteoR17 } from "../servicios/siguiente_paso";
 import { R17_DECLARADO } from "../servicios/recordatorios";
 import { rotuloDeAvance, sinSecciones } from "../servicios/rotulos";
@@ -32,6 +36,8 @@ interface Props {
   alVerR18?: (asignatura: string) => void;
   /** Spec 028, FR-371. El periodo vigente de la ruta 18. Sin él, P7 trata el periodo de la ruta 17 como vigente. */
   vigente?: string;
+  /** Spec 028, FR-386. El periodo vigente si la cuenta tiene «Mensajes», para ofrecer «Escribir» en cada fila de sus cursos. */
+  chat?: string;
 }
 
 /** Texto de cada etapa de J-48 (propuestas de US-65 de la spec 007). Una etapa que la API sume después se muestra tal cual. */
@@ -171,7 +177,7 @@ function estadoDeLaFila(s: SeccionDeAvance): string {
  * coordinación, con un resumen y un filtro que viven solo en el estado de React, sin el almacenamiento del navegador
  * (FR-012 de la spec 007). No muestra los correos del campo profesores, que esperan a D-47 y a D-51.
  */
-export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistorico, alVerR18, vigente }: Props) {
+export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistorico, alVerR18, vigente, chat }: Props) {
   // Spec 019, US-192. La ruta 17 sale de la memoria de la pestaña. Si la actualización cambia el conteo, su región de estado lo
   // anuncia otra vez, y se acepta (AD de la spec 019).
   const { datos: avance, error } = useDatosRecordados<RespuestaAvance>(["avance"], periodo, ({ avance }) => avance!);
@@ -204,6 +210,12 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
   /** La clave del último botón pulsado, que es a quien le toca el foco cuando varias descargas terminan en otro orden. */
   const ultimoPulsado = useRef<string | null>(null);
   const prefijo = useId();
+  // Spec 028, FR-386. Una sola conversación abierta en P7, en la fila de una sección. La ruta 39 se pide una vez para todos los cursos.
+  const { lista, alLeer } = useConversaciones(chat !== undefined && avance?.periodo === chat ? chat : undefined);
+  const [conversando, setConversando] = useState<{ seccion: number; clave: string; vez: number } | null>(null);
+  const cerrarConversacion = useCallback(() => setConversando(null), []);
+  const borradores = useRef<Borradores>(new Map());
+  const botonesDeEscribir = useRef(new Map<string, HTMLButtonElement | null>());
 
   const sin = <T,>(registro: Record<string, T>, clave: string) => {
     const { [clave]: _anterior, ...resto } = registro;
@@ -265,11 +277,49 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
   // Sin el campo r17, que es un Back anterior, falta solo la que no está publicada.
   const visibles = avance ? avance.secciones.filter((s) => !soloFaltan || !conTablaDeHoy(s.asignatura.codigo) || s.etapa !== "PUBLICADA" || s.r17?.listo === false) : [];
 
+  function chatDe(codigo: string, seccion: number, numero: string): ChatDeLaFila | null {
+    if (lista.tipo !== "lista" || chat === undefined) return null;
+    const suyas = lista.conversaciones.filter((c) => c.lado === "COORDINACION" && c.asignatura === codigo && c.secciones.includes(numero));
+    if (suyas.length === 0) return null;
+    const abierta = conversando?.seccion === seccion ? suyas.find((c) => claveDe(c) === conversando.clave) : undefined;
+    const enLaFila = (clave: string) => `${seccion}|${clave}`;
+    return {
+      botones: suyas.map((c) => (
+        <button
+          key={claveDe(c)}
+          type="button"
+          ref={(el) => void botonesDeEscribir.current.set(enLaFila(claveDe(c)), el)}
+          className={`${botonSecundarioLegible} py-2.5`}
+          aria-expanded={c === abierta}
+          onClick={() => setConversando((a) => ({ seccion, clave: claveDe(c), vez: (a?.vez ?? 0) + 1 }))}
+        >
+          {escribirAlDocente(c, numero, lista.conversaciones)}
+        </button>
+      )),
+      conversacion: abierta !== undefined && (
+        <div className="mt-3 border-t border-linea pt-3">
+          <Conversacion
+            periodo={chat}
+            conversacion={abierta}
+            contraparte={contraparteDe(abierta, lista.conversaciones, numero)}
+            borradores={borradores.current}
+            vez={conversando!.vez}
+            alLeer={alLeer}
+            alCerrar={() => {
+              cerrarConversacion();
+              botonesDeEscribir.current.get(enLaFila(claveDe(abierta)))?.focus();
+            }}
+          />
+        </div>
+      ),
+    };
+  }
+
   return (
     <>
       <Titulo>{rotuloDeAvance(usuario)}</Titulo>
       {error && <Mensaje tipo="error">{error}</Mensaje>}
-      {periodoDeLaFecha !== undefined && carreras.map((c) => <FechaDeLaCarrera key={`${periodoDeLaFecha}#${c}`} periodo={periodoDeLaFecha} carrera={c} conCodigo={carreras.length > 1} soloLectura={!esVigente} />)}
+      {periodoDeLaFecha !== undefined && carreras.map((c) => <FechaDeLaCarrera key={`${periodoDeLaFecha}#${c}`} periodo={periodoDeLaFecha} carrera={c} conCodigo={carreras.length > 1} soloLectura={!esVigente} cerrada={conversando !== null} alAbrir={cerrarConversacion} />)}
       {!error && avance === null && <Esqueleto forma="p7" texto="Cargando el avance del registro" />}
       {avance !== null && avance.secciones.length === 0 && (
         <div className="rounded-tarjeta border border-dashed border-borde-campo bg-superficie p-tarjeta">
@@ -291,7 +341,11 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
               type="checkbox"
               className="size-6 shrink-0 accent-institucional focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco"
               checked={soloFaltan}
-              onChange={(e) => setSoloFaltan(e.target.checked)}
+              onChange={(e) => {
+                setSoloFaltan(e.target.checked);
+                // El casillero puede ocultar la fila de la conversación, y ocultarla la cierra.
+                if (e.target.checked) cerrarConversacion();
+              }}
             />
             Mostrar solo las secciones que faltan
           </label> : <div className="mt-4" />}
@@ -404,6 +458,7 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
                     <ul className="mt-2 divide-y divide-linea">
                       {grupo.map((s) => {
                         const idFila = `${prefijo}-seccion-${s.seccion_id}`;
+                        const suChat = chatDe(codigo, s.seccion_id, s.numero);
                         return (
                           <li key={s.seccion_id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3">
                             <span className="flex items-center gap-3">
@@ -432,6 +487,8 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
                                 Ver resultado
                               </button>
                             )}
+                            {suChat !== null && <div className="flex basis-full flex-wrap items-center gap-2">{suChat.botones}</div>}
+                            {suChat?.conversacion && <div className="basis-full">{suChat.conversacion}</div>}
                           </li>
                         );
                       })}
@@ -449,6 +506,9 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
                         alVerCarga={alVerCarga}
                         tablaDeHoy={tabla}
                         soloLectura={!esVigente}
+                        chatDe={(seccion, numero) => chatDe(codigo, seccion, numero)}
+                        conversando={conversando?.seccion ?? null}
+                        alCerrarConversacion={cerrarConversacion}
                       />
                     ) : (
                       tabla

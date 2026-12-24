@@ -1,12 +1,17 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { alInvalidar } from "../servicios/api";
-import { alCambiarLosAvisos, avisosActuales, laRuta34Dio401, pedirAvisos, type Avisos } from "../servicios/avisos";
+import { alCambiarLosAvisos, avisosActuales, hayChat, laRuta34Dio401, pedirAvisos, type Avisos } from "../servicios/avisos";
 import { alOlvidarLoPendiente } from "../servicios/precarga";
 import type { Usuario } from "../servicios/tipos";
 
 /** Spec 028, FR-367. Los avisos de la sesión actual que comparten la campana, el panel y P13, o null mientras no llegan o si fallaron. */
 export function useAvisos(): Avisos | null {
   return useSyncExternalStore(alCambiarLosAvisos, avisosActuales);
+}
+
+/** Spec 028, FR-383. Si el Back de esta sesión tiene «Mensajes», según la ruta 34. */
+export function useHayChat(): boolean {
+  return useSyncExternalStore(alCambiarLosAvisos, hayChat);
 }
 
 /**

@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { App } from "../../src/App";
@@ -104,6 +104,7 @@ describe("US-92 · El menú y P7 llevan a P8 solo para la coordinación", () => 
     // R26-001 y AD-453: el profesor lee el título de sus secciones, no «Resumen del curso».
     expect(await screen.findByRole("heading", { level: 1, name: "Resumen de mis secciones" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeNull();
-    expect(llamadas.map((l) => l.clave).filter((c) => c.includes("tablero"))).not.toEqual([]);
+    // El título se dibuja antes de que salga la petición del tablero, así que se espera por ella.
+    await waitFor(() => expect(llamadas.map((l) => l.clave).filter((c) => c.includes("tablero"))).not.toEqual([]));
   });
 });

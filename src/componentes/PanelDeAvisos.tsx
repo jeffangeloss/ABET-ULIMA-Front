@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { botonSecundarioLegible } from "./estilos";
 import { FechaYRecordatorio, useLecturaAlDibujar } from "./FechaYRecordatorio";
 import { Mensaje } from "./Mensaje";
+import { LineasSinLeer, useSinLeer } from "./MensajesSinLeer";
 import { useAvisos } from "./useAvisos";
 import {
   FALLA_DE_LOS_AVISOS,
@@ -14,6 +15,7 @@ import {
   type PasoConAviso,
   type Tono,
 } from "../servicios/avisos";
+import type { Pedida } from "../servicios/mensajes";
 import { cargarLaLlegada, type LaLlegada } from "../servicios/pendientes";
 import { lineaDelDocumento, tituloDelPaso, type Documento } from "../servicios/siguiente_paso";
 import type { Usuario } from "../servicios/tipos";
@@ -34,12 +36,33 @@ const lineaConCurso = (d: Documento) => lineaDelDocumento(d, d.tipo === "R17" ? 
 
 type Vista = { tipo: "cargando" } | { tipo: "error" } | { tipo: "lista"; llegada: LaLlegada };
 
+interface Props {
+  usuario: Usuario;
+  vigente: string | undefined;
+  listo: boolean;
+  alIr: (d: Documento) => void;
+  /** El periodo del chat, o undefined si la cuenta no tiene «Mensajes». */
+  chat?: string;
+  alAbrirMensajes: (pedida?: Pedida) => void;
+}
+
 /**
  * Spec 028, FR-368 y FR-369. Lo que el panel de la campana lista: los documentos de `cargarLaLlegada` en su orden y sin tope, sin los R-18
  * que la carrera solo puede ver, cada uno con su marca de tono, su línea con el curso y la sección, un Secondary button a la pantalla donde
  * se resuelve, y su fecha y su recordatorio debajo. Si la lectura de los pasos falla, R28-031 con el botón para pedirlos otra vez.
+ * Después van las conversaciones sin leer (US-396), también si los documentos fallan, y con ellas no se dice que no hay avisos.
  */
-export function PanelDeAvisos({ usuario, vigente, listo, alIr }: { usuario: Usuario; vigente: string | undefined; listo: boolean; alIr: (d: Documento) => void }) {
+export function PanelDeAvisos({ chat, alAbrirMensajes, ...documentos }: Props) {
+  const sinLeer = useSinLeer(chat);
+  return (
+    <>
+      <Documentos {...documentos} conMensajes={sinLeer !== null} />
+      {sinLeer !== null && <LineasSinLeer sinLeer={sinLeer} alAbrir={alAbrirMensajes} />}
+    </>
+  );
+}
+
+function Documentos({ usuario, vigente, listo, alIr, conMensajes }: Omit<Props, "chat" | "alAbrirMensajes"> & { conMensajes: boolean }) {
   const avisos = useAvisos();
   const [vista, setVista] = useState<Vista>({ tipo: "cargando" });
   const [vuelta, setVuelta] = useState(0);
@@ -84,7 +107,7 @@ export function PanelDeAvisos({ usuario, vigente, listo, alIr }: { usuario: Usua
     );
   }
   if (pasos.length === 0) {
-    return (
+    return conMensajes ? null : (
       <p data-vacio className="mt-3 text-base text-tinta">
         {SIN_AVISOS}
       </p>
