@@ -1,0 +1,173 @@
+// Spec 028, entrega 2. Las rutas 39 a 42 de «Mensajes» (contrato, sección 27) y sus textos (R28-015 a R28-044). Los mensajes viven solo en
+// la memoria de la pantalla que los pide: este servicio no guarda ninguno. El docente nunca lee otro dato de la coordinación que el curso.
+import { asignaturaCerrada, conConsulta, ErrorApi, leer, pedir, periodoCerrado } from "./api";
+
+export type Lado = "PROFESOR" | "COORDINACION";
+
+/** Contrato, sección 27.3. `profesor` y `docente` existen solo con `lado` en COORDINACION. */
+export interface ResumenDeConversacion {
+  asignatura: string;
+  lado: Lado;
+  secciones: string[];
+  sin_leer: number;
+  ultimo_en: string | null;
+  puede_escribir: boolean;
+  profesor?: number;
+  docente?: string | null;
+}
+
+/** Contrato, sección 27.4. */
+export interface MensajeDeTexto {
+  mensaje_id: number;
+  lado: Lado;
+  texto: string;
+  enviado_en: string;
+}
+
+export interface PaginaDeMensajes {
+  mensajes: MensajeDeTexto[];
+  hay_mas: boolean;
+  puede_escribir: boolean;
+}
+
+/** La conversación que piden las rutas 40 a 42. Solo la coordinación manda `profesor`. */
+export interface Destino {
+  periodo: string;
+  asignatura: string;
+  profesor?: number;
+}
+
+const entero = (x: unknown): x is number => Number.isSafeInteger(x);
+const esLado = (x: unknown): x is Lado => x === "PROFESOR" || x === "COORDINACION";
+const objeto = (x: unknown) => (typeof x === "object" && x !== null ? (x as Record<string, unknown>) : {});
+/** Una respuesta de otra forma se trata como una falla y no inventa una lista vacía. */
+const deOtraForma = () => new ErrorApi(0, "");
+
+function resumenDe(valor: unknown): ResumenDeConversacion {
+  const c = objeto(valor);
+  const bien =
+    typeof c.asignatura === "string" &&
+    esLado(c.lado) &&
+    Array.isArray(c.secciones) &&
+    c.secciones.every((s) => typeof s === "string") &&
+    entero(c.sin_leer) &&
+    c.sin_leer >= 0 &&
+    (c.ultimo_en === null || typeof c.ultimo_en === "string") &&
+    typeof c.puede_escribir === "boolean" &&
+    (c.lado === "PROFESOR" || (entero(c.profesor) && (c.docente === null || typeof c.docente === "string")));
+  if (!bien) throw deOtraForma();
+  const { asignatura, lado, secciones, sin_leer, ultimo_en, puede_escribir } = c as unknown as ResumenDeConversacion;
+  const comun = { asignatura, lado, secciones, sin_leer, ultimo_en, puede_escribir };
+  // J-224. Del lado del docente no se lee otro dato, aunque la respuesta lo traiga por error.
+  return lado === "PROFESOR" ? comun : { ...comun, profesor: c.profesor as number, docente: c.docente as string | null };
+}
+
+function mensajeDe(valor: unknown): MensajeDeTexto {
+  const m = objeto(valor);
+  if (!entero(m.mensaje_id) || !esLado(m.lado) || typeof m.texto !== "string" || typeof m.enviado_en !== "string") throw deOtraForma();
+  return { mensaje_id: m.mensaje_id, lado: m.lado, texto: m.texto, enviado_en: m.enviado_en };
+}
+
+const consultaDe = ({ periodo, asignatura, profesor }: Destino): Record<string, string> => ({
+  periodo: periodoCerrado(periodo),
+  asignatura: asignaturaCerrada(asignatura),
+  ...(profesor === undefined ? {} : { profesor: String(profesor) }),
+});
+
+const cuerpoJson = (cuerpo: object): RequestInit => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
+
+/** Ruta 39. Las conversaciones de la cuenta en el periodo, en el orden del Back. */
+export async function listarConversaciones(periodo: string): Promise<ResumenDeConversacion[]> {
+  const cuerpo = objeto(await leer<unknown>(await pedir(conConsulta("/api/conversaciones", { periodo: periodoCerrado(periodo) }))));
+  if (!Array.isArray(cuerpo.conversaciones)) throw deOtraForma();
+  return cuerpo.conversaciones.map(resumenDe);
+}
+
+/** Ruta 40. Los últimos 50, los posteriores a `desde` o los anteriores a `antes`. */
+export async function leerMensajes(destino: Destino, tramo: { desde?: number; antes?: number }, signal: AbortSignal): Promise<PaginaDeMensajes> {
+  const consulta = {
+    ...consultaDe(destino),
+    ...(tramo.desde === undefined ? {} : { desde: String(tramo.desde) }),
+    ...(tramo.antes === undefined ? {} : { antes: String(tramo.antes) }),
+  };
+  const cuerpo = objeto(await leer<unknown>(await pedir(conConsulta("/api/conversaciones/mensajes", consulta), { signal })));
+  if (!Array.isArray(cuerpo.mensajes) || typeof cuerpo.hay_mas !== "boolean" || typeof cuerpo.puede_escribir !== "boolean") throw deOtraForma();
+  return { mensajes: cuerpo.mensajes.map(mensajeDe), hay_mas: cuerpo.hay_mas, puede_escribir: cuerpo.puede_escribir };
+}
+
+/** Ruta 41. No cambia lo que otras pantallas recuerdan, así que no vacía su memoria. */
+export async function enviarMensaje(destino: Destino, texto: string, clave_envio: string): Promise<MensajeDeTexto> {
+  const ruta = conConsulta("/api/conversaciones/mensajes", consultaDe(destino));
+  return mensajeDe(await leer<unknown>(await pedir(ruta, cuerpoJson({ texto, clave_envio }), { invalida: false })));
+}
+
+/** Ruta 42. Anota la lectura sin vaciar la memoria del Front (AD-503). */
+export async function marcarLeida(destino: Destino, hasta: number): Promise<void> {
+  await pedir(conConsulta("/api/conversaciones/lectura", consultaDe(destino)), cuerpoJson({ hasta }), { invalida: false });
+}
+
+// --- Textos ----------------------------------------------------------------------------------------------------------------------
+
+export const MENSAJES = "Mensajes";
+export const VER_ANTERIORES = "Ver mensajes anteriores";
+export const SIN_CONVERSACIONES = "No tiene conversaciones en este periodo.";
+export const AVISO_FIJO = "No escriba nombres, códigos ni notas de estudiantes.";
+export const QUIEN_LA_LEE = "La lee la coordinación del curso, también si cambia la persona.";
+export const LARGO_DEL_MENSAJE = "Escriba un mensaje de 1 a 1000 caracteres.";
+export const SIN_DOCENTE_EN_EL_CURSO = "El docente ya no dicta este curso en el periodo.";
+export const SIN_COORDINACION = "El curso no tiene coordinación en este periodo.";
+export const CLAVE_YA_USADA = "Ese envío ya se usó con otro mensaje. Escriba el mensaje otra vez.";
+export const ESCRIBIR_A_LA_COORDINACION = "Escribir a la coordinación del curso";
+export const CERRAR_LA_CONVERSACION = "Cerrar la conversación";
+export const ENVIAR_MENSAJE = "Enviar mensaje";
+export const ENVIANDO = "Enviando";
+export const ESCRIBA_SU_MENSAJE = "Escriba su mensaje";
+export const TOPE_DEL_MENSAJE = 1000;
+export const contadorDe = (n: number) => `${n} de ${TOPE_DEL_MENSAJE}`;
+export const TODAVIA_NO_HAY = "Todavía no hay mensajes.";
+export const MENSAJES_NUEVOS = "Mensajes nuevos";
+export const MENSAJE_NUEVO = "Mensaje nuevo";
+export const USTED = "Usted";
+export const FALLA_DE_LOS_MENSAJES = "No pudimos cargar los mensajes.";
+export const VOLVER_A_CARGAR_LOS_MENSAJES = "Volver a cargar los mensajes";
+export const FALLA_DE_LAS_CONVERSACIONES = "No pudimos cargar sus conversaciones.";
+export const VOLVER_A_CARGAR_LAS_CONVERSACIONES = "Volver a cargar las conversaciones";
+
+/** El largo como lo cuenta el Back: NFC, saltos de línea `\n` y puntos de código (contrato, sección 27.5). */
+export const largoDe = (texto: string) => [...texto.replace(/\r\n?/g, "\n").normalize("NFC")].length;
+
+/** La pareja de una conversación, para reconocerla dentro de la lista de la ruta 39. */
+export const claveDe = (c: { asignatura: string; profesor?: number }) => `${c.asignatura}#${c.profesor ?? ""}`;
+
+const nombreDe = (c: ResumenDeConversacion) => c.docente?.trim() ?? "";
+
+/** «docente de la sección 903», o «docente 2 de la sección 903» si dos sin nombre la dictan, en el orden de la ruta 39 (R28-016). */
+function docenteSinNombre(c: ResumenDeConversacion, seccion: string, todas: readonly ResumenDeConversacion[]): string {
+  const sinNombre = todas.filter((x) => x.lado === "COORDINACION" && x.asignatura === c.asignatura && nombreDe(x) === "" && x.secciones.includes(seccion));
+  const k = sinNombre.length > 1 ? ` ${sinNombre.findIndex((x) => x.profesor === c.profesor) + 1}` : "";
+  return `ocente${k} de la sección ${seccion}`;
+}
+
+/** R28-016. Con quién es la conversación, sin correos ni identificadores de cuenta. */
+export function contraparteDe(c: ResumenDeConversacion, todas: readonly ResumenDeConversacion[]): string {
+  if (c.lado === "PROFESOR") return `Coordinación del curso ${c.asignatura}`;
+  if (c.secciones.length === 0) return "Docente que ya no dicta el curso";
+  return nombreDe(c) || `D${docenteSinNombre(c, c.secciones[0], todas)}`;
+}
+
+/** R28-030. El botón de la fila de una sección de P7. */
+export const escribirAlDocente = (c: ResumenDeConversacion, seccion: string, todas: readonly ResumenDeConversacion[]) =>
+  nombreDe(c) ? `Escribir a ${nombreDe(c)}` : `Escribir al d${docenteSinNombre(c, seccion, todas)}`;
+
+/** R28-028. La contraparte y sus mensajes sin leer, con el curso solo para la coordinación. */
+export function lineaSinLeer(c: ResumenDeConversacion, todas: readonly ResumenDeConversacion[]): string {
+  const curso = c.lado === "COORDINACION" ? `, curso ${c.asignatura}` : "";
+  return `${contraparteDe(c, todas)}${curso}, ${c.sin_leer === 1 ? "1 mensaje" : `${c.sin_leer} mensajes`} sin leer`;
+}
+
+/** Las secciones de la fila de P15: «Curso 999001, secciones 901 y 903». El docente ya lee el curso en la contraparte. */
+export function seccionesDe(c: ResumenDeConversacion): string {
+  const lista = c.secciones.length > 1 ? `secciones ${c.secciones.slice(0, -1).join(", ")} y ${c.secciones.at(-1)}` : c.secciones.length === 1 ? `sección ${c.secciones[0]}` : "";
+  if (c.lado === "PROFESOR") return lista.charAt(0).toUpperCase() + lista.slice(1);
+  return lista === "" ? `Curso ${c.asignatura}` : `Curso ${c.asignatura}, ${lista}`;
+}

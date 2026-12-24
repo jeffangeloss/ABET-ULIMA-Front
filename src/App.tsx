@@ -6,6 +6,7 @@ import { Avance } from "./pantallas/Avance";
 import { Cargas } from "./pantallas/Cargas";
 import { CompetenciasPorNivel } from "./pantallas/CompetenciasPorNivel";
 import { HistoricoPorProfesor } from "./pantallas/HistoricoPorProfesor";
+import { Mensajes } from "./pantallas/Mensajes";
 import { Ingreso } from "./pantallas/Ingreso";
 import { MisLogros } from "./pantallas/MisLogros";
 import { MiSiguientePaso } from "./pantallas/MiSiguientePaso";
@@ -18,12 +19,13 @@ import { Campana } from "./componentes/Campana";
 import { LineaDeLoVencido } from "./componentes/LineaDeLoVencido";
 import { PanelDeAvisos } from "./componentes/PanelDeAvisos";
 import { botonSecundario } from "./componentes/estilos";
-import { usePedidosDeAvisos } from "./componentes/useAvisos";
+import { useHayChat, usePedidosDeAvisos } from "./componentes/useAvisos";
 import { useConteoDelMenu } from "./componentes/useConteoDelMenu";
 import { haySesionMarcada } from "./servicios/cookie_companera";
 import { memoriaVacia, olvidarParaUnCurso, olvidarTodo } from "./servicios/memoria_tablero";
 import { alSesionVencida, cerrarSesion, epocaDeLosDatos, generacionDeLaSesion, listarPeriodos, sesionActual } from "./servicios/api";
-import { olvidarAvisos } from "./servicios/avisos";
+import { avisosActuales, olvidarAvisos } from "./servicios/avisos";
+import { MENSAJES } from "./servicios/mensajes";
 import { contarLoPendiente } from "./servicios/pendientes";
 import { fijarVigente, olvidarPrecarga, pantallaInicial, precargar, recursosDeLlegada, recursosDelFragmento, recursosDelMenu } from "./servicios/precarga";
 import { puedeVerCompetencias, ROTULO_COMPETENCIAS_EN_EL_PLAN, rotuloDeAvance, rotuloDeHistorico, rotuloDeLogros, rotuloDeResumen, rotuloDeSecciones, vistaDelTablero } from "./servicios/rotulos";
@@ -60,7 +62,9 @@ type Vista =
   /** Spec 022, US-279. P12 «R-18 del curso», solo de la coordinación. La asignatura es obligatoria y va en el fragmento. */
   | { pantalla: "r18"; asignatura: string }
   /** Spec 027, US-368. P14 «Trabajos de los alumnos», del profesor y de la coordinación que dicta la sección. Pide sus datos con el id del fragmento. */
-  | { pantalla: "trabajos"; seccionId: number };
+  | { pantalla: "trabajos"; seccionId: number }
+  /** Spec 028, US-394. P15 «Mensajes», de quien dicta o coordina un curso en el periodo vigente. */
+  | { pantalla: "mensajes" };
 
 type Pantalla = Vista["pantalla"];
 
@@ -87,6 +91,7 @@ const RUTAS_FIJAS: Record<string, Vista> = {
   "#/cargas": { pantalla: "cargas" },
   "#/logros": { pantalla: "logros" },
   "#/competencias": { pantalla: "competencias" },
+  "#/mensajes": { pantalla: "mensajes" },
 };
 
 /** El fragmento de cada pantalla (frontend.md, sección 10.3). */
@@ -118,6 +123,7 @@ function vistaDe(fragmento: string, usuario: Usuario, secciones: Map<number, Sec
   const fija = RUTAS_FIJAS[fragmento];
   // Spec 025, FR-288 y FR-353. P13 es de quien la tiene en el menú, que desde la entrega 2 es toda cuenta con sesión.
   if (fija?.pantalla === "siguiente") return conSiguientePaso(usuario) ? fija : null;
+  if (fija?.pantalla === "mensajes") return puedeConversar(usuario) ? fija : null;
   if (fija) return fija.pantalla === "avance" && usuario.rol !== "COORDINADOR" ? null : fija;
   const resumen = RUTA_RESUMEN.exec(fragmento);
   if (resumen) return { pantalla: "resumen", asignatura: resumen[1] };
@@ -168,6 +174,11 @@ function nuevaMarca(): string {
 /** Spec 025, FR-288. «Mi siguiente paso» está en el menú de quien llega a P13. */
 function conSiguientePaso(usuario: Usuario): boolean {
   return pantallaInicial(usuario) === "siguiente";
+}
+
+/** Spec 028, FR-383. Quien dicta o coordina un curso en el periodo vigente puede tener una conversación. */
+function puedeConversar(usuario: Usuario): boolean {
+  return usuario.dicta_en_periodo_vigente === true || (usuario.coordina_en_periodo_vigente ?? []).length > 0;
 }
 
 /** J-46 de la spec 007, enmendada por J-201 de la spec 025. Destino al ingresar o al resolver un fragmento vacío o desconocido (US-52). */
@@ -530,6 +541,12 @@ export function App() {
   const conEntrada = usuario ? conSiguientePaso(usuario) : false;
   const conteo = useConteoDelMenu(usuario, vigente, conEntrada && periodoListo);
   usePedidosDeAvisos(usuario);
+  // Spec 028, FR-383. La entrada del menú y los botones «Escribir» salen con la misma condición. El chat vive en el periodo vigente aunque la
+  // cabecera muestre otro, y si la ruta 18 falló vale el de la ruta 34.
+  const hayChat = useHayChat();
+  const conMensajes = usuario ? hayChat && puedeConversar(usuario) : false;
+  const periodoDelChat = vigente ?? avisosActuales()?.periodo;
+  const chat = conMensajes && periodoListo ? periodoDelChat : undefined;
   /** FR-296. Si a la cuenta le queda otro pendiente después de declarar el R-17 de una sección, con la ruta 4 nueva. */
   const hayOtroPendiente = (excluir: number | string) =>
     usuario && conEntrada ? contarLoPendiente(usuario, vigente, excluir).then((n) => (n ?? 0) > 0) : Promise.resolve(false);
@@ -678,6 +695,11 @@ export function App() {
                     {rotuloDeAvance(usuario)}
                   </button>
                 )}
+                {conMensajes && (
+                  <button type="button" className={botonDelMenu} aria-current={actual(vista.pantalla, "mensajes")} onClick={() => ir({ pantalla: "mensajes" })}>
+                    {MENSAJES}
+                  </button>
+                )}
                 <button
                   type="button"
                   className={botonDelMenu}
@@ -757,8 +779,10 @@ export function App() {
               alVerHistorico={verHistorico}
               alVerR18={verR18}
               vigente={vigente}
+              chat={chat}
             />
           )}
+          {usuario && periodoListo && vista.pantalla === "mensajes" && <Mensajes key={usuario.correo} periodo={periodoDelChat} />}
           {usuario && periodoListo && vista.pantalla === "resumen" && (
             // El periodo de la cabecera no remonta P8: cambia su segmentador de periodo sin pedir otra vez la ruta 28.
             <ResumenCurso key={vista.asignatura ?? ""} vista={vistaDelTablero(usuario)} periodo={periodo} asignaturaInicial={vista.asignatura} memoria={memoriaDelTablero.current} alVerR18={verR18} />
@@ -816,6 +840,7 @@ export function App() {
               key={`${vista.seccion.seccion_id}-${vista.reemplaza ?? "nueva"}`}
               seccion={vista.seccion}
               reemplaza={vista.reemplaza}
+              chat={chat}
               alVolver={volver}
               alVerResultado={verCarga}
               alResultado={(constancia) => alSubirConResultado(vista.seccion, vista.reemplaza, constancia)}
@@ -828,6 +853,8 @@ export function App() {
                 key={vista.cargaId}
                 cargaId={vista.cargaId}
                 rol={quien.rol}
+                // Tras un 401 P4 sigue oculta sin usuario, y su conversación se cierra.
+                chat={chat}
                 pasoPedido={vista.paso}
                 hayOtroPendiente={hayOtroPendiente}
                 alIrAMiSiguientePaso={() => ir({ pantalla: "siguiente" })}

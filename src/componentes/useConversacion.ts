@@ -1,0 +1,205 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ErrorApi } from "../servicios/api";
+import { pedirAvisosDeNuevo } from "../servicios/avisos";
+import {
+  CLAVE_YA_USADA,
+  enviarMensaje,
+  LARGO_DEL_MENSAJE,
+  largoDe,
+  leerMensajes,
+  marcarLeida,
+  TOPE_DEL_MENSAJE,
+  type Destino,
+  type Lado,
+  type MensajeDeTexto,
+} from "../servicios/mensajes";
+
+const MSG_NO_RESPONDE = "El servicio no respondió. Intente de nuevo.";
+
+/** Une dos tramos sin repetir un mensaje, en el orden de `mensaje_id`, que es el de llegada. */
+function unir(a: readonly MensajeDeTexto[], b: readonly MensajeDeTexto[]): MensajeDeTexto[] {
+  return [...new Map([...a, ...b].map((m) => [m.mensaje_id, m])).values()].sort((x, y) => x.mensaje_id - y.mensaje_id);
+}
+
+/**
+ * Spec 028, FR-375 a FR-382. Lo que sabe una conversación abierta. Montarla la abre y pide la ruta 40, y desmontarla la cierra y cancela su
+ * consulta pendiente. Los mensajes y el texto a medio escribir viven solo aquí. El 401 de cualquiera de sus rutas lo avisa `pedir`.
+ */
+export function useConversacion({ destino, lado, sinLeer, puedeEscribir, alLeer }: { destino: Destino; lado: Lado; sinLeer: number; puedeEscribir: boolean; alLeer?: () => void }) {
+  const { periodo, asignatura, profesor } = destino;
+  const [mensajes, setMensajes] = useState<MensajeDeTexto[]>([]);
+  const [cargada, setCargada] = useState(false);
+  const [hayAnteriores, setHayAnteriores] = useState(false);
+  const [falla, setFalla] = useState<"nuevos" | "anteriores" | null>(null);
+  const [sinAcceso, setSinAcceso] = useState<string | null>(null);
+  const [escribible, setEscribible] = useState(puedeEscribir);
+  /** El `detail` del 409 que cerró la escritura, que manda sobre el texto que deduce la pantalla. */
+  const [motivo, setMotivo] = useState<string | null>(null);
+  const [texto, setTexto] = useState("");
+  const [errorDeEnvio, setErrorDeEnvio] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  const [cargandoAnteriores, setCargandoAnteriores] = useState(false);
+  /** Hasta qué mensaje está leída la conversación. Lo de la otra parte que sigue lleva el divisor encima. */
+  const [leidoHasta, setLeidoHasta] = useState(0);
+
+  const consulta = useRef<AbortController | null>(null);
+  const anteriores = useRef<AbortController | null>(null);
+  /** El último mensaje que trajo la ruta 40. El de un envío no cuenta, porque puede haber uno anterior que todavía no llegó. */
+  const ultimoRecibido = useRef<number | null>(null);
+  /** El último mensaje de la otra parte que trajo la ruta 40, y hasta cuál salió ya la ruta 42. */
+  const ultimoAjeno = useRef(0);
+  const marcado = useRef(0);
+  const montada = useRef(false);
+  const perdida = useRef(false);
+  const enCurso = useRef(false);
+  const envio = useRef<string | null>(null);
+  const alLeerRef = useRef(alLeer);
+  alLeerRef.current = alLeer;
+  const destinoRef = useRef(destino);
+  destinoRef.current = destino;
+  const inicial = useRef({ lado, sinLeer });
+
+  const perderElAcceso = useCallback((detail: string) => {
+    perdida.current = true;
+    consulta.current?.abort();
+    anteriores.current?.abort();
+    envio.current = null;
+    setMensajes([]);
+    setTexto("");
+    setErrorDeEnvio(null);
+    setSinAcceso(detail);
+  }, []);
+
+  /** FR-379. Marca lo que se ve, si trae algo de la otra parte que falta marcar. Con la pestaña oculta o tras una falla queda para la próxima. */
+  const marcar = useCallback(() => {
+    const hasta = ultimoRecibido.current;
+    if (hasta === null || document.visibilityState !== "visible" || ultimoAjeno.current <= marcado.current) return;
+    const antes = marcado.current;
+    marcado.current = hasta;
+    marcarLeida(destinoRef.current, hasta)
+      .then(() => {
+        // Aunque la conversación ya se cerró, la lectura quedó anotada y la campana tiene que bajar.
+        void pedirAvisosDeNuevo();
+        alLeerRef.current?.();
+        if (montada.current) setLeidoHasta(hasta);
+      })
+      .catch((e: unknown) => {
+        if (marcado.current === hasta) marcado.current = antes;
+        if (montada.current && e instanceof ErrorApi && e.status === 403) perderElAcceso(e.detail);
+      });
+  }, [perderElAcceso]);
+
+  /** Pide lo nuevo a la ruta 40, en una sola consulta a la vez: la que estaba en curso se cancela. */
+  const consultar = useCallback(async () => {
+    if (perdida.current) return;
+    consulta.current?.abort();
+    const control = new AbortController();
+    consulta.current = control;
+    try {
+      let hayMas = true;
+      while (hayMas) {
+        const desde = ultimoRecibido.current;
+        const pagina = await leerMensajes(destinoRef.current, desde === null ? {} : { desde }, control.signal);
+        if (control.signal.aborted) return;
+        const ultimo = pagina.mensajes.at(-1)?.mensaje_id ?? null;
+        if (desde === null) {
+          setHayAnteriores(pagina.hay_mas);
+          const { sinLeer } = inicial.current;
+          const ajenos = pagina.mensajes.filter((m) => m.lado !== inicial.current.lado);
+          const primero = sinLeer > 0 ? ajenos.at(-Math.min(sinLeer, ajenos.length)) : undefined;
+          setLeidoHasta(primero === undefined ? (ultimo ?? 0) : primero.mensaje_id - 1);
+        }
+        if (ultimo !== null) ultimoRecibido.current = ultimo;
+        setMensajes((m) => unir(m, pagina.mensajes));
+        setEscribible(pagina.puede_escribir);
+        if (pagina.puede_escribir) setMotivo(null);
+        ultimoAjeno.current = pagina.mensajes.filter((m) => m.lado !== inicial.current.lado).at(-1)?.mensaje_id ?? ultimoAjeno.current;
+        marcar();
+        // Sin `desde`, `hay_mas` habla de los anteriores, que los pide la persona.
+        hayMas = desde !== null && pagina.hay_mas && ultimo !== null;
+      }
+      setCargada(true);
+      setFalla(null);
+    } catch (e) {
+      if (control.signal.aborted) return;
+      if (e instanceof ErrorApi && e.status === 403) perderElAcceso(e.detail);
+      else setFalla("nuevos");
+    }
+  }, [marcar, perderElAcceso]);
+
+  useEffect(() => {
+    montada.current = true;
+    void consultar();
+    return () => {
+      montada.current = false;
+      consulta.current?.abort();
+      anteriores.current?.abort();
+    };
+  }, [consultar, periodo, asignatura, profesor]);
+
+  /** «Ver mensajes anteriores». `antesDeSumar` mide la lista para que el mensaje que se leía siga en su lugar. */
+  async function verAnteriores(antesDeSumar: () => void) {
+    if (anteriores.current !== null || mensajes.length === 0) return;
+    const control = new AbortController();
+    anteriores.current = control;
+    setCargandoAnteriores(true);
+    try {
+      const pagina = await leerMensajes(destino, { antes: mensajes[0].mensaje_id }, control.signal);
+      if (control.signal.aborted) return;
+      antesDeSumar();
+      setMensajes((m) => unir(pagina.mensajes, m));
+      setHayAnteriores(pagina.hay_mas);
+      setFalla(null);
+    } catch (e) {
+      if (control.signal.aborted) return;
+      if (e instanceof ErrorApi && e.status === 403) perderElAcceso(e.detail);
+      else setFalla("anteriores");
+    } finally {
+      if (anteriores.current === control) anteriores.current = null;
+      setCargandoAnteriores(false);
+    }
+  }
+
+  function escribir(valor: string) {
+    // Un texto editado es otro mensaje, así que lleva otra clave de envío.
+    envio.current = null;
+    setTexto(valor);
+  }
+
+  async function enviar() {
+    if (enCurso.current || !cargada) return;
+    if (texto.trim() === "" || largoDe(texto) > TOPE_DEL_MENSAJE) {
+      setErrorDeEnvio(LARGO_DEL_MENSAJE);
+      return;
+    }
+    enCurso.current = true;
+    setEnviando(true);
+    setErrorDeEnvio(null);
+    envio.current ??= crypto.randomUUID();
+    try {
+      const enviado = await enviarMensaje(destino, texto, envio.current);
+      if (!montada.current || perdida.current) return;
+      envio.current = null;
+      setTexto("");
+      setMensajes((m) => unir(m, [enviado]));
+      void consultar();
+    } catch (e) {
+      if (!montada.current) return;
+      if (!(e instanceof ErrorApi)) setErrorDeEnvio(MSG_NO_RESPONDE);
+      else if (e.status === 403) perderElAcceso(e.detail);
+      else if (e.status === 409 && e.detail !== CLAVE_YA_USADA) {
+        setMotivo(e.detail);
+        setEscribible(false);
+      } else {
+        if (e.status === 409) envio.current = null;
+        setErrorDeEnvio(e.detail || MSG_NO_RESPONDE);
+      }
+    } finally {
+      enCurso.current = false;
+      setEnviando(false);
+    }
+  }
+
+  const primerNuevo = mensajes.find((m) => m.lado !== lado && m.mensaje_id > leidoHasta)?.mensaje_id ?? null;
+  return { mensajes, primerNuevo, cargada, hayAnteriores, cargandoAnteriores, falla, sinAcceso, escribible, motivo, texto, errorDeEnvio, enviando, consultar, verAnteriores, escribir, enviar };
+}

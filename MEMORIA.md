@@ -13,7 +13,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-24
-- **ABET-18**: la rama `docs/028-ABET-18-contrato-de-mensajes` escribe, solo en documentos, el contrato y el diseño de la entrega 2 de la spec 028 «Avisos y mensajes» (T982). `docs/03-api/contrato.md` suma las rutas 39 a 42 (sección 27) y el campo `conversaciones_sin_leer` de la ruta 34, con su Back sin estas rutas tolerado. `design-system/abet-ulima/pages/mensajes.md` es la página de P15, de la conversación en P3, P4 y P7 con «Enviar mensaje» como único Primary button, y de la tarjeta «Mensajes nuevos» de P13, con sus estados a 375 y 1100 px. El código (T990 a T993) viene después, con otro brief. Los campos que la spec no fijaba siguen la decisión del Gerente ABET del 2026-12-24, y los textos de la maqueta que la spec no traía los aprobó el Gerente ABET el 2026-12-24 con ID R28-036 a R28-044, con otras cuatro decisiones en la sección 10 de esa página. La entrega 2 no se publica hasta que Jefferson lo pida (SC-186).
+- **ABET-18**: la rama `feat/028-mensajes` construye en el Front la entrega 2 de la spec 028 «Avisos y mensajes» (T990 a T993), con el contrato de la sección 27 y `pages/mensajes.md`, que ya están en `develop` (PR #211). T990 suma P15 «Mensajes» con su entrada en el menú y la misma conversación en P3, P4 y la fila de P7. Siguen T991 (consulta periódica), T992 (campana, panel y P13) y T993 (pruebas que falten). El Back todavía no publica las rutas 39 a 42, y sin ellas el Front se ve como hoy. La entrega 2 no se publica hasta que Jefferson lo pida.
 - **ABET-15**: el [PR #205 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/205), con el filtro de curso de la coordinación en P8 y P9 (US-399), está en `develop` (`416e8dd`), igual que el PR #206 (`345a318`), que corrige el curso de la dirección que la carrera elegida no trae. El [PR #207](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/207), `fix/ABET-15-carrera-elegida`, también está fusionado, en `6b279cc`, y QA ABET comprobó en el navegador que la carrera elegida se conserva cuando la API responde `carrera` en null.
 - **ABET-17**: la rama `feat/028-avisos` construye en el Front la entrega 1 de la spec 028 «Avisos y mensajes» (T970 a T973), con el contrato de la sección 26 de `docs/03-api/contrato.md` y `design-system/abet-ulima/pages/avisos.md` ya en `develop` (PR #208). T970 suma la campana con su contador en la cabecera de toda pantalla con sesión, con una sola lectura compartida de la ruta 34 (`src/servicios/avisos.ts`). T971 suma el panel, la unión de la llegada con la ruta 34 (`unirLosAvisos`), la fecha y el recordatorio en P13, la línea de lo vencido y la lectura de la ruta 35. T972 suma P7: el envío del recordatorio, su lectura, el filtro y la fecha límite para la coordinación del curso, y la tarjeta de la fecha con su formulario por carrera para la de la carrera. Sigue T973 (pruebas que falten y la comparación de SC-180).
 - **ABET-16**: el [PR #203 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/203) reúne el refuerzo de la precarga de FR-095 y T153 y la prueba de Atrás de P4 a P7 de US-65. La prueba aporta la constancia del Front para T060 de la spec 007, documentada en el [PR #224 del Back](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/224).
@@ -42,6 +42,18 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-24 14:09 (Lima) · feat/028-mensajes · «Mensajes» y la conversación en la sección y en P7 (ABET-18, T990)
+
+- Quién: Frontend ABET, sin subagentes.
+- Qué cambió: `src/servicios/mensajes.ts` (rutas 39 a 42 y sus textos), `src/componentes/useConversacion.ts`, `useConversaciones.ts`, `Conversacion.tsx`, `JuntoALaConversacion.tsx` y `EsqueletoDeFilas.tsx`, y `src/pantallas/Mensajes.tsx` (P15). Los usan `App.tsx`, `SubirExport.tsx`, `ResultadoCarga.tsx`, `Avance.tsx`, `RecordatoriosDelCurso.tsx` y `TarjetaDeLaFecha.tsx`. `avisos.ts` lee `conversaciones_sin_leer` y dice si el Back tiene chat, y `Mensaje.tsx` admite un texto fijo con `role="note"`.
+- Por qué: T990 de la spec 028 (US-394 y US-397, FR-374 a FR-381, FR-383 y FR-386).
+- Lo que debe hacer, cómo se probó: `tests/spec028/pantalla_mensajes.test.tsx` lleva el título de cada escenario y `reglas_de_la_conversacion.test.tsx` cubre el envío, la lectura y los estados. 54 de las 60 pruebas fallan antes del código. Las otras 6 son casos negativos, que ya pasan sin él. La suite completa pasa (2633 pruebas en 177 archivos), igual que `npm run build`.
+- Lo que no debe hacer, cómo se probó: un 401 de cada ruta 39 a 42 lleva al ingreso con un solo aviso y sin repetir la petición. Con la ruta 34 sin `conversaciones_sin_leer` o en 404 no hay entrada, ni «Escribir», ni petición a la ruta 39. El navegador no guarda mensajes, y el docente no lee el nombre de la coordinación aunque la respuesta lo traiga.
+- En el navegador: con una API simulada, P15, P3 y P7 no se desbordan a 375 ni a 1100 px, y el foco va al título de la conversación.
+- Correcciones: la prueba de contraste lee `before:bg-linea` como fondo de texto, y el divisor usa ahora dos trazos propios.
+- Cómo se reporta: PR hacia `develop` con `(ABET-18)` en el título, y este registro.
+- Pendiente y siguiente paso: T991, la consulta cada 30 segundos con sus pausas.
 
 ### 2026-12-24 21:00 (Lima) · docs/028-ABET-18-contrato-de-mensajes · Contrato y diseño del chat (ABET-18, T982)
 

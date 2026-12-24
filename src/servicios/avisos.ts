@@ -26,6 +26,8 @@ export interface RecordatorioRecibido {
 export interface Avisos {
   periodo: string;
   sin_leer: number;
+  /** Contrato, sección 27.2. Ausente en un Back sin chat, donde vale 0. */
+  conversaciones_sin_leer?: number;
   fechas_limite: FechaLimiteDelCurso[];
   recordatorios: RecordatorioRecibido[];
 }
@@ -47,6 +49,8 @@ function avisosDe(valor: unknown): Avisos | null {
   if (typeof valor !== "object" || valor === null) return null;
   const a = valor as Record<string, unknown>;
   if (typeof a.periodo !== "string" || !entero(a.sin_leer) || a.sin_leer < 0 || !Array.isArray(a.fechas_limite) || !Array.isArray(a.recordatorios)) return null;
+  const conversaciones = a.conversaciones_sin_leer;
+  if (conversaciones !== undefined && (!entero(conversaciones) || conversaciones < 0)) return null;
   const fechas: FechaLimiteDelCurso[] = [];
   for (const f of a.fechas_limite as unknown[]) {
     const asignatura = (f as { asignatura?: unknown } | null)?.asignatura;
@@ -60,7 +64,7 @@ function avisosDe(valor: unknown): Avisos | null {
     if (!entero(x.recordatorio_id) || !entero(x.seccion_id) || typeof x.enviado_en !== "string" || typeof x.leido !== "boolean") return null;
     recordatorios.push({ recordatorio_id: x.recordatorio_id, seccion_id: x.seccion_id, enviado_en: x.enviado_en, leido: x.leido });
   }
-  return { periodo: a.periodo, sin_leer: a.sin_leer, fechas_limite: fechas, recordatorios };
+  return { periodo: a.periodo, sin_leer: a.sin_leer, ...(conversaciones === undefined ? {} : { conversaciones_sin_leer: conversaciones }), fechas_limite: fechas, recordatorios };
 }
 
 /** Spec 028, ruta 34. Callada: un 401 lo avisa la pantalla, y la campana no es el lugar para un error. */
@@ -93,11 +97,11 @@ const anotados = new Set<number>();
 /** Los que la ruta 35 ya anotó con 204. Una lectura de la ruta 34 que salió antes del 204 no los devuelve a sin leer. */
 const confirmados = new Set<number>();
 
-/** Los avisos con las lecturas que esta sesión ya confirmó, y `sin_leer` contado otra vez sobre ellos. */
+/** Los avisos con las lecturas que esta sesión ya confirmó, y `sin_leer` contado otra vez sobre ellos y las conversaciones (contrato 27.2). */
 function conLasLecturas(avisos: Avisos): Avisos {
   if (!avisos.recordatorios.some((r) => !r.leido && confirmados.has(r.recordatorio_id))) return avisos;
   const recordatorios = avisos.recordatorios.map((r) => (confirmados.has(r.recordatorio_id) ? { ...r, leido: true } : r));
-  return { ...avisos, recordatorios, sin_leer: recordatorios.filter((r) => !r.leido).length };
+  return { ...avisos, recordatorios, sin_leer: recordatorios.filter((r) => !r.leido).length + (avisos.conversaciones_sin_leer ?? 0) };
 }
 
 const avisar = () => oyentes.forEach((o) => o());
@@ -105,6 +109,18 @@ const avisar = () => oyentes.forEach((o) => o());
 /** True si la última lectura de la ruta 34 de esta sesión fue un 401. Su propia invalidación no debe pedirla otra vez en un ciclo. */
 let ultimoFue401: { generacion: number } | null = null;
 export const laRuta34Dio401 = () => ultimoFue401 !== null && ultimoFue401.generacion === generacionDeLaSesion();
+
+/**
+ * FR-383. Si el Back de esta sesión tiene chat: false antes de la primera respuesta de la ruta 34 y con un 200 sin `conversaciones_sin_leer`
+ * o un 404. Ante otra falla vale lo que ya se sabía y, si no se sabía nada, true.
+ */
+let chat: { generacion: number; hay: boolean } | null = null;
+export const hayChat = () => chat !== null && chat.generacion === generacionDeLaSesion() && chat.hay;
+
+function anotarElChat(generacion: number, hay: boolean | null): void {
+  const sabido = chat !== null && chat.generacion === generacion ? chat.hay : null;
+  chat = { generacion, hay: hay ?? sabido ?? true };
+}
 
 /** Registra quien dibuja los avisos. Devuelve la función que lo quita. */
 export function alCambiarLosAvisos(oyente: () => void): () => void {
@@ -128,13 +144,15 @@ export function pedirAvisos(): Promise<void> {
   if (enCurso !== null && enCurso.generacion === generacion) return enCurso.promesa;
   const promesa = obtenerAvisos()
     .then((avisos) => {
-      if (generacion !== generacionDeLaSesion()) return;
+      if (generacion !== generacionDeLaSesion() || enCurso?.promesa !== promesa) return;
       ultimoFue401 = null;
+      anotarElChat(generacion, avisos.conversaciones_sin_leer !== undefined);
       actuales = { generacion, avisos: conLasLecturas(avisos) };
       avisar();
     })
     .catch((e) => {
-      if (generacion !== generacionDeLaSesion()) return;
+      if (generacion !== generacionDeLaSesion() || enCurso?.promesa !== promesa) return;
+      anotarElChat(generacion, e instanceof ErrorApi && e.status === 404 ? false : null);
       ultimoFue401 = e instanceof ErrorApi && e.status === 401 ? { generacion } : null;
       actuales = null;
       avisar();
@@ -146,9 +164,16 @@ export function pedirAvisos(): Promise<void> {
   return promesa;
 }
 
+/** Pide la ruta 34 aunque haya otra en curso, que pudo salir antes de lo que se acaba de leer y se descarta. */
+export function pedirAvisosDeNuevo(): Promise<void> {
+  enCurso = null;
+  return pedirAvisos();
+}
+
 /** Al salir, al vencer la sesión o al entrar otra cuenta, la pestaña olvida los avisos. */
 export function olvidarAvisos(): void {
   actuales = null;
+  chat = null;
   enCurso = null;
   anotados.clear();
   confirmados.clear();

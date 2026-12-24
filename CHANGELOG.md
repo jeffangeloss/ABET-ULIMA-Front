@@ -14,6 +14,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Agregado
 
+- La pantalla «Mensajes» reúne las conversaciones de la coordinación de un curso con cada uno de sus docentes. La misma conversación se abre con «Escribir» en «Subir export», en «Resultado de la carga» y en cada fila de «Avance del registro». El campo recuerda no escribir datos de estudiantes, y el navegador no guarda los mensajes. Con un Back sin estas rutas todo queda como hoy (ABET-18, T990, US-394 y US-397).
 - El contrato de la API suma las rutas 39 a 42 de «Mensajes» entre la coordinación de un curso y sus docentes (sección 27) y el campo `conversaciones_sin_leer` de la ruta 34. El sistema de diseño suma `pages/mensajes.md` con P15, la conversación en P3, P4 y P7 y la tarjeta «Mensajes nuevos» de P13. Solo documentos, sin cambio de código ni de pantalla (ABET-18, T982).
 - El humo con navegador de los avisos y los recordatorios (`e2e/humo_028.spec.ts`) recorre la fecha, el envío, la lectura y la declaración con la API real, a 375 y a 1100 px (ABET-17, T974). El humo de «Mi siguiente paso» (SC-158) admite en P13 las líneas de la fecha límite y del recordatorio
 - Una prueba compara el panel de avisos con «Mi siguiente paso» en los casos de la llegada y en uno con cuatro pendientes: mismos documentos, mismo orden, misma fecha y mismo recordatorio (ABET-17, T973, SC-180).

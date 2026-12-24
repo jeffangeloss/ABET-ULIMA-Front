@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent } from "react";
+import { JuntoALaConversacion } from "../componentes/JuntoALaConversacion";
 import { Mensaje } from "../componentes/Mensaje";
 import { Titulo } from "../componentes/Titulo";
 import { CaminoDePasos, LineaDelPaso } from "../componentes/CaminoDePasos";
@@ -16,6 +17,8 @@ interface Props {
   alVolver: () => void;
   /** Corte 2. Modo reemplazo desde P5, con la carga publicada que la subida reemplaza. */
   reemplaza?: number;
+  /** Spec 028, FR-386. El periodo vigente si la cuenta tiene «Mensajes», para ofrecer la conversación del curso. */
+  chat?: string;
 }
 
 /** Pregunta pendiente del corte 2, con las opciones de la subida que la provocó. */
@@ -24,7 +27,7 @@ type Pregunta =
   | { tipo: "seccion"; detail: string; opciones: OpcionesSubida };
 
 /** P3. La sección viene fija desde P2 o P5 y la API decide qué pasa con el archivo. */
-export function SubirExport({ seccion, alResultado, alVerResultado, alVolver, reemplaza }: Props) {
+export function SubirExport({ seccion, alResultado, alVerResultado, alVolver, reemplaza, chat }: Props) {
   const [archivo, setArchivo] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [yaCargada, setYaCargada] = useState<{ constancia: Constancia; aviso: string | null } | null>(null);
@@ -76,12 +79,15 @@ export function SubirExport({ seccion, alResultado, alVerResultado, alVolver, re
   }
 
   return (
+    <JuntoALaConversacion periodo={chat} seccion={{ asignatura: seccion.asignatura.codigo, numero: seccion.numero, periodo: seccion.periodo }}>
+      {(escribir) => (
     <>
       <Titulo>Subir export</Titulo>
       {/* Spec 025, FR-294. P3 es el paso 1 del R-17 de la sección, también en modo reemplazo. */}
       <LineaDelPaso texto={lineaDelPaso("R17", seccion.numero, 1)} />
       <CaminoDePasos tipo="R17" marcas={marcasDelCamino(1, true)} />
       <p className="mb-5 font-titulo text-seccion font-semibold text-tinta">{etiquetaSeccion(seccion)}</p>
+      {escribir !== null && <div className="mb-5">{escribir}</div>}
       {reemplaza !== undefined && (
         <>
           <p className="mb-1 font-medium text-tinta">Reemplaza a la carga {reemplaza}, la publicada de esta sección.</p>
@@ -163,5 +169,7 @@ export function SubirExport({ seccion, alResultado, alVerResultado, alVolver, re
         </div>
       </form>
     </>
+      )}
+    </JuntoALaConversacion>
   );
 }
