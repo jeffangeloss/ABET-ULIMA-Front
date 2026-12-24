@@ -6,6 +6,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Corregido
 
+- Con la sesión vencida a mitad de «Avance del registro», enviar un recordatorio o guardar la fecha límite lleva al ingreso, en vez de «No pudimos cargar el avance del curso» o de un aviso sin salida (ABET-17).
 - En «Avance del registro» de la coordinación del curso, el bloque del .zip ya no salta de arriba a abajo mientras carga el avance (ABET-17).
 - Revisión visual de los avisos: la campana no suma alto a la cabecera, el panel abre bajo la campana a 375 px, «Avance del registro» del curso reemplaza el casillero por su filtro, deja el .zip después de las filas, dice el resultado de un envío en su fila, y la tarjeta de la fecha marca sus errores con foco y `aria-invalid` (ABET-17).
 - «Avance del registro»: una cuenta con carrera y curso envía recordatorios en los cursos que coordina; en un periodo que no es el vigente se ve la fecha y la lectura sin botones de envío ni de cambio de fecha; y mientras responde la lista de recordatorios se ve un esqueleto de 4 filas (ABET-17).
@@ -13,6 +14,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Agregado
 
+- El humo con navegador de los avisos y los recordatorios (`e2e/humo_028.spec.ts`) recorre la fecha, el envío, la lectura y la declaración con la API real, a 375 y a 1100 px (ABET-17, T974). El humo de «Mi siguiente paso» (SC-158) admite en P13 las líneas de la fecha límite y del recordatorio
 - Una prueba compara el panel de avisos con «Mi siguiente paso» en los casos de la llegada y en uno con cuatro pendientes: mismos documentos, mismo orden, misma fecha y mismo recordatorio (ABET-17, T973, SC-180).
 - «Avance del registro» de la coordinación del curso suma la fecha límite del registro en lectura, «Enviar recordatorio» por sección y a todas las que esperan al docente, con su confirmación, el estado de lectura del último recordatorio y un filtro «Todas, Faltan, Sin leer». La coordinación de la carrera suma una tarjeta de la fecha límite por cada carrera de su cuenta, con «Fijar fecha límite», «Cambiar fecha límite» y «Quitar fecha». Con un Back sin estas rutas la pantalla queda como hoy (ABET-17, T972, US-388 y US-389).
 - La campana abre el panel de avisos con los mismos pasos de «Mi siguiente paso», cada uno con su botón, su fecha límite y el recordatorio de la coordinación. «Mi siguiente paso» suma la fecha y el recordatorio debajo del botón de cada documento, y una franja bajo la cabecera avisa los pasos vencidos en las demás pantallas (ABET-17, T971, US-385, US-387 y US-390).
