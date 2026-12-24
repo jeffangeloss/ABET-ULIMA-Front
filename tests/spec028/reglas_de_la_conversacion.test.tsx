@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 import { botonLegible } from "../../src/componentes/estilos";
 import { epocaDeLosDatos } from "../../src/servicios/api";
 import {
+  AJENA,
+  tarjetaDelCurso,
   abrir,
   abrirP15,
   abrirP3,
@@ -65,12 +67,17 @@ describe("La sesión vencida en las rutas 39 a 42 lleva al ingreso", () => {
   });
 });
 
-describe("Con un Back sin estas rutas todo se ve como hoy", () => {
+describe("US-394 · Con un Back sin estas rutas todo se ve como hoy (FR-383)", () => {
   it.each([
-    ["la ruta 34 responde 200 sin conversaciones_sin_leer", () => respuestaJson(200, AVISOS_VACIOS)],
-    ["la ruta 34 responde 404", () => errorJson(404, "Not Found")],
-  ])("Sin entrada en el menú, sin «Escribir» y sin pedir la ruta 39 · %s", async (_caso, r34) => {
-    const { de } = await abrirP3({ usuario: profesor902, rutas: { "GET /api/avisos": r34 } });
+    ["200 sin conversaciones_sin_leer · Subir export", () => respuestaJson(200, AVISOS_VACIOS), "P3"],
+    ["200 sin conversaciones_sin_leer · P7", () => respuestaJson(200, AVISOS_VACIOS), "P7"],
+    ["404 · Subir export", () => errorJson(404, "Not Found"), "P3"],
+    ["404 · P7", () => errorJson(404, "Not Found"), "P7"],
+  ])("Un Back sin mensajes no muestra la entrada ni los botones · %s", async (_caso, r34, lugar) => {
+    const rutas = { "GET /api/avisos": r34 };
+    const { de } = lugar === "P3" ? await abrirP3({ usuario: profesor902, rutas }) : abrirP7ConChat([conDocente(42, ["902"])], rutas);
+    if (lugar === "P7") await tarjetaDelCurso();
+    await waitFor(() => expect(de("GET", "/api/avisos").length).toBeGreaterThan(0));
     await reposo();
     expect(entradaMensajes()).toBeNull();
     expect(screen.queryByRole("button", { name: /^Escribir/ })).toBeNull();
@@ -78,7 +85,7 @@ describe("Con un Back sin estas rutas todo se ve como hoy", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("Con un 500 de la ruta 34 la entrada se queda", async () => {
+  it("Una falla de la ruta 34 no esconde la entrada", async () => {
     abrir({ usuario: profesor902, secciones: [sinExport("999001/902")], rutas: { ...chat({ conversaciones: [delDocente()] }), "GET /api/avisos": errorJson(500, "Falla inventada.") } });
     await esperarP13();
     await waitFor(() => expect(entradaMensajes()).not.toBeNull());
@@ -133,6 +140,24 @@ describe("Los estados de P15 y de la conversación", () => {
     await reposo();
     expect(epocaDeLosDatos()).toBe(epoca);
     expect(de("POST", R42)).toHaveLength(1);
+  });
+
+  it.each([422, 500])("Un %i de la ruta 42 no se dice, conserva lo leído y no se repite en un ciclo", async (estado) => {
+    const { de } = await conversacionDelDocente({ [`POST ${R42}`]: errorJson(estado, "Falla inventada.") });
+    await waitFor(() => expect(de("POST", R42)).toHaveLength(1));
+    await reposo();
+    expect(de("POST", R42)).toHaveLength(1);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByText("¿Puede revisar la sección 902?")).toBeInTheDocument();
+  });
+
+  it("Un 403 de la ruta 42 limpia la conversación", async () => {
+    // El 403 llega enseguida y quita la lista de mensajes, así que aquí no se espera por ella.
+    const { de } = abrirP15({ usuario: profesor902, rutas: { ...chat({ conversaciones: [delDocente()], hilos: { mia: DOS_MENSAJES() } }), [`POST ${R42}`]: errorJson(403, AJENA) } });
+    fireEvent.click(await filaDeLaLista("Coordinación del curso 999001"));
+    expect(await screen.findByRole("alert")).toHaveTextContent(AJENA);
+    expect(de("POST", R42)).toHaveLength(1);
+    expect(screen.queryByText("¿Puede revisar la sección 902?")).toBeNull();
   });
 
   it("Una conversación sin mensajes lo dice y ofrece el campo", async () => {

@@ -13,7 +13,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-24
-- **ABET-18**: la rama `feat/028-mensajes` construye en el Front la entrega 2 de la spec 028 «Avisos y mensajes» (T990 a T993), con el contrato de la sección 27 y `pages/mensajes.md`, que ya están en `develop` (PR #211). T990 suma P15 «Mensajes» con su entrada en el menú y la misma conversación en P3, P4 y la fila de P7. T991 suma la consulta periódica con sus pausas. T992 suma las conversaciones sin leer en el panel de la campana y en la tarjeta «Mensajes nuevos» de P13. Sigue T993 (pruebas que falten). El Back todavía no publica las rutas 39 a 42, y sin ellas el Front se ve como hoy. La entrega 2 no se publica hasta que Jefferson lo pida.
+- **ABET-18**: la rama `feat/028-mensajes` trae en el Front la entrega 2 completa de la spec 028 «Avisos y mensajes» (T990 a T993), con el contrato de la sección 27 y `pages/mensajes.md`. Son P15 «Mensajes», la misma conversación en P3, P4 y la fila de P7, su consulta periódica, y los mensajes sin leer en el panel y en P13. El PR #212 espera la revisión y la fusión. El Back todavía no publica las rutas 39 a 42, y sin ellas el Front se ve como hoy. Falta el humo con el Back real (T988). La entrega 2 no se publica hasta que Jefferson lo pida.
 - **ABET-15**: el [PR #205 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/205), con el filtro de curso de la coordinación en P8 y P9 (US-399), está en `develop` (`416e8dd`), igual que el PR #206 (`345a318`), que corrige el curso de la dirección que la carrera elegida no trae. El [PR #207](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/207), `fix/ABET-15-carrera-elegida`, también está fusionado, en `6b279cc`, y QA ABET comprobó en el navegador que la carrera elegida se conserva cuando la API responde `carrera` en null.
 - **ABET-17**: la rama `feat/028-avisos` construye en el Front la entrega 1 de la spec 028 «Avisos y mensajes» (T970 a T973), con el contrato de la sección 26 de `docs/03-api/contrato.md` y `design-system/abet-ulima/pages/avisos.md` ya en `develop` (PR #208). T970 suma la campana con su contador en la cabecera de toda pantalla con sesión, con una sola lectura compartida de la ruta 34 (`src/servicios/avisos.ts`). T971 suma el panel, la unión de la llegada con la ruta 34 (`unirLosAvisos`), la fecha y el recordatorio en P13, la línea de lo vencido y la lectura de la ruta 35. T972 suma P7: el envío del recordatorio, su lectura, el filtro y la fecha límite para la coordinación del curso, y la tarjeta de la fecha con su formulario por carrera para la de la carrera. Sigue T973 (pruebas que falten y la comparación de SC-180).
 - **ABET-16**: el [PR #203 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/203) reúne el refuerzo de la precarga de FR-095 y T153 y la prueba de Atrás de P4 a P7 de US-65. La prueba aporta la constancia del Front para T060 de la spec 007, documentada en el [PR #224 del Back](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/224).
@@ -42,6 +42,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-24 14:23 (Lima) · feat/028-mensajes · Pruebas que faltaban de los escenarios de Vitest (ABET-18, T993)
+
+- Quién: Frontend ABET, sin subagentes.
+- Qué cambió: `tests/spec028/mensajes_sin_leer.test.tsx` y `tests/spec028/reglas_de_la_conversacion.test.tsx`. No cambia el código de `src/`.
+- Por qué: T993 de la spec 028 (US-394 a US-397).
+- Lo que debe hacer, cómo se probó: cada escenario `@corte2` con `@delegado_a_vitest` tiene su prueba con el título exacto, comprobado contra los `.feature` de la rama `feat/028-mensajes` del Back. Entran los dos ejemplos que faltaban de «El docente no ve el nombre de la coordinación en ningún lugar» y los dos escenarios de FR-383 que el coordinador pide por mensaje, cuyo texto aún no está en esa rama. La suite completa pasa (2679 pruebas en 179 archivos), igual que `tsc` y `npm run build`.
+- Lo que no debe hacer, cómo se probó: un 422 o un 500 de la ruta 42 no se dice ni se repite en un ciclo, y un 403 limpia la conversación. Como el código ya existe, se comprueba que estas pruebas fallan al quitarle por un momento lo que cubren. «Una falla de la ruta 34 no esconde la entrada» ya existía desde T990 y solo cambia de título.
+- Correcciones: la prueba del 403 de la ruta 42 esperaba una lista que ese 403 ya había quitado. Fallaba también con el código correcto, la suite completa lo descubre y se corrige la prueba.
+- Cómo se reporta: PR #212 hacia `develop` con `(ABET-18)` en el título, y este registro.
+- Pendiente y siguiente paso: la revisión del PR #212 y el humo de T988 con el Back real.
 
 ### 2026-12-24 14:19 (Lima) · feat/028-mensajes · Mensajes sin leer en el panel y en «Mi siguiente paso» (ABET-18, T992)
 

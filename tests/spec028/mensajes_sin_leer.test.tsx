@@ -166,7 +166,25 @@ describe("US-396 · Con quién es cada conversación sin leer", () => {
   });
 });
 
+describe("US-394 · El nombre de la coordinación, en los dos lugares de US-396", () => {
+  it.each(["el panel de avisos", "la tarjeta «Mensajes nuevos»"])("El docente no ve el nombre de la coordinación en ningún lugar · %s", async (lugar) => {
+    const conNombre = { ...delDocente({ sin_leer: 1 }), docente: "Coordinadora Inventada", profesor: 77, nombre: "Coordinadora Inventada", correo: "coordinacion.curso@example.invalid" } as Conversacion39;
+    enP13(profesor902, [conNombre], 1);
+    const raiz = lugar === "el panel de avisos" ? await abrirElPanel() : await screen.findByRole("region", { name: "Mensajes nuevos" });
+    expect(await within(raiz).findByRole("link", { name: "Coordinación del curso 999001, 1 mensaje sin leer" })).toBeInTheDocument();
+    expect(document.body.innerHTML).not.toMatch(/Coordinadora Inventada|coordinacion\.curso@/);
+  });
+});
+
 describe("Reglas del conteo que no tienen escenario propio", () => {
+  it("Con los documentos caídos el panel igual dice los mensajes sin leer", async () => {
+    enP13(profesor902, [delDocente({ sin_leer: 1 })], 1, { "GET /api/secciones": errorJson(500, "Falla inventada.") });
+    const region = await abrirElPanel();
+    expect(await within(region).findByText("No pudimos cargar sus avisos.")).toBeInTheDocument();
+    expect(within(region).getByRole("link", { name: "Coordinación del curso 999001, 1 mensaje sin leer" })).toBeInTheDocument();
+    expect(tarjetaDeMensajes()).toBeNull();
+  });
+
   it("Un conteo que sigue viejo tras corregirlo no se pide en un ciclo", async () => {
     const { de } = enP13(profesor902, [delDocente()], 1);
     await esperarP13();
