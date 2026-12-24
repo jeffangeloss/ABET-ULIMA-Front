@@ -11,6 +11,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 ### Cambiado
 
 - Las pruebas de la spec 019 comprueban que una lectura anterior a una subida no reemplaza una respuesta vigente ya guardada (ABET-16, T153).
+- La prueba de navegación de la spec 007 comprueba que Atrás desde P4 vuelve a P7, vuelve a pedir el avance y conserva esa pantalla al recargar (ABET-16, US-65).
 - Las pruebas de humo comparten la lectura de la columna y la fila de las celdas de Excel y declaran en una constante el tamaño de ventana predeterminado del humo del R-18 oficial (ABET-14, S8786 y S7737).
 - El humo 017 comprueba qué secciones tienen el R-17 pendiente. El humo 022 comprueba los conteos de «Resumen por categorías» con un curso completo y verifica los rótulos de los reportes de Excel. Los escenarios del curso de una sección y del ancho de pantalla abren P12 desde P7 (ABET-14).
 

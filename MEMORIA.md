@@ -13,7 +13,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-23
-- **ABET-16**: la revisión independiente de FR-095 y T153 añade una prueba que protege una respuesta vigente frente a la llegada tardía de una lectura anterior a la subida. La rama `test/ABET-16-mutantes-019` parte de `eb39521`.
+- **ABET-16**: el [PR #203 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/203) reúne el refuerzo de la precarga de FR-095 y T153 y la prueba de Atrás de P4 a P7 de US-65. La prueba aporta la constancia del Front para T060 de la spec 007, documentada en el [PR #224 del Back](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/224).
 - **ABET-14**: los PR #200 y #201 del Front ya están fusionados en `develop`. El humo 017 verifica las secciones pendientes de P12. El humo 022 comprueba los conteos del R-18 oficial y recorre desde P7 los escenarios del curso de una sección y del ancho de pantalla.
 - **Rama de trabajo**: `docs/ABET-11-datos-inventados`, desde `origin/develop` en `bbda796`.
 - **Versión publicada**: Back y Front 0.23.1 en Production desde el 2026-12-21, con «Trabajos de los alumnos» (spec 027) y la entrega 2 de «Mi siguiente paso» (T750 de la spec 025). En el Front, `main` y la etiqueta `v0.23.1` apuntan a `37dd2fd` (PR #193). La versión anterior fue 0.21.1 (`0f966fb`, PR #180), en Production desde el 2026-12-18.
@@ -39,6 +39,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-23 23:12 (Lima) · test/ABET-16-mutantes-019 · Atrás de P4 a P7
+
+- Quién: Codex.
+- Qué cambió: `tests/pantallas/Avance.test.tsx` convierte el caso pendiente de Atrás de US-65 en una prueba ejecutable con su título Gherkin. `CHANGELOG.md` registra la cobertura.
+- Por qué: la auditoría de la spec 007 del [PR #224 del Back](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/224), en «Pendientes y cierre de T060», identifica el hueco de navegación y la constancia pendiente del Front.
+- Lo que debe hacer, cómo se probó: «Ver resultado» abre la carga 7 desde P7. Atrás recupera `#/avance`, pide otra vez la ruta 17 y muestra el resumen. La prueba simula la recarga montando App con ese fragmento y la memoria vacía. `npm test -- tests/pantallas/Avance.test.tsx tests/spec005/navegacion.test.tsx`: 21 aprobadas.
+- Lo que no debe hacer, cómo se probó: volver a P7 debe pedir datos aunque el resumen esté en memoria. Con un mutante que reutiliza una respuesta consumida de `avance`, `npm test -- tests/pantallas/Avance.test.tsx -t 'Atrás desde P4 abierta'` falla con `expected 1 to be 2`. El mutante se revierte.
+- Correcciones: se retira el `it.todo` que todavía citaba US-52 como dependencia pendiente.
+- Cómo se reporta: [PR #203 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/203).
+- Pendiente y siguiente paso: integrar el registro del Front para completar la constancia cruzada de T060.
 
 ### 2026-12-23 23:08 (Lima) · test/ABET-16-mutantes-019 · Respuesta vigente ante una lectura tardía
 
