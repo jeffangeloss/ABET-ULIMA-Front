@@ -6,6 +6,8 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Corregido
 
+- En «Avance del registro» de la coordinación del curso, el bloque del .zip ya no salta de arriba a abajo mientras carga el avance (ABET-17).
+- Revisión visual de los avisos: la campana no suma alto a la cabecera, el panel abre bajo la campana a 375 px, «Avance del registro» del curso reemplaza el casillero por su filtro, deja el .zip después de las filas, dice el resultado de un envío en su fila, y la tarjeta de la fecha marca sus errores con foco y `aria-invalid` (ABET-17).
 - «Avance del registro»: una cuenta con carrera y curso envía recordatorios en los cursos que coordina; en un periodo que no es el vigente se ve la fecha y la lectura sin botones de envío ni de cambio de fecha; y mientras responde la lista de recordatorios se ve un esqueleto de 4 filas (ABET-17).
 - Un 401 de la ruta de avisos ya no la vuelve a pedir en un ciclo, el formulario de la fecha límite lleva el foco al día al abrirse y de vuelta a su botón al cancelar, y la marca «Sin leer» de «Avance del registro» no se parte en dos líneas a 375 px (ABET-17).
 

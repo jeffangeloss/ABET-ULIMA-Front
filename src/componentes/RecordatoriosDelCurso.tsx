@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { botonLegible, botonSecundarioLegible } from "./estilos";
 import { Esqueleto } from "./Esqueleto";
 import { Mensaje } from "./Mensaje";
@@ -59,7 +59,7 @@ export function RecordatoriosDelCurso({
   periodo,
   curso,
   seccionesDelCurso,
-  visibles,
+  alTerminar,
   estadoDe,
   trabajosDe,
   alVerCarga,
@@ -69,7 +69,8 @@ export function RecordatoriosDelCurso({
   periodo: string;
   curso: { codigo: string; nombre: string };
   seccionesDelCurso: SeccionDeAvance[];
-  visibles: ReadonlySet<number>;
+  /** Avisa cuando la ruta 36 termina si el curso quedó con la tabla de hoy (404, falla o sin secciones), para que el casillero de P7 actúe solo sobre esos cursos. */
+  alTerminar: (periodo: string, codigo: string, conLaTabla: boolean) => void;
   estadoDe: (s: SeccionDeAvance) => string;
   trabajosDe: (s: SeccionDeAvance) => string;
   alVerCarga: (cargaId: number) => void;
@@ -83,7 +84,6 @@ export function RecordatoriosDelCurso({
   const [confirmando, setConfirmando] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [resultado, setResultado] = useState<Resultado | null>(null);
-  const aviso = useRef<HTMLDivElement>(null);
   const botonDelCurso = useRef<HTMLButtonElement>(null);
   const prefijo = useId();
 
@@ -101,10 +101,16 @@ export function RecordatoriosDelCurso({
     };
   }, [periodo, curso.codigo, vuelta]);
 
-  // Tras enviar, el foco va a lo que se dijo (pages/avisos.md, sección 4).
-  useEffect(() => {
-    if (resultado !== null) aviso.current?.focus();
-  }, [resultado]);
+  // Mientras la ruta 36 responde el curso no cuenta como tabla de hoy, así que el casillero no aparece y desaparece. Al reintentar se conserva lo último.
+  const terminada = estado.tipo !== "cargando";
+  const conLaTabla = estado.tipo === "ausente" || estado.tipo === "falla" || (estado.tipo === "lista" && estado.datos.secciones.length === 0);
+  // En el efecto de diseño, para que el .zip pase arriba en el mismo dibujo en que la tabla de hoy reemplaza al esqueleto y no salte después.
+  useLayoutEffect(() => {
+    if (terminada) alTerminar(periodo, curso.codigo, conLaTabla);
+  }, [alTerminar, periodo, curso.codigo, terminada, conLaTabla]);
+
+  // Tras enviar, el foco va a lo que se dijo (pages/avisos.md, sección 4): se enfoca el aviso cuando se dibuja, en su fila o bajo el botón del curso.
+  const alDibujarseElAviso = useCallback((el: HTMLDivElement | null) => el?.focus(), []);
 
   if (estado.tipo === "cargando") return <Esqueleto forma="p7-filas" texto="Cargando el avance del registro" />;
   if (estado.tipo === "ausente") return <>{tablaDeHoy}</>;
@@ -146,7 +152,7 @@ export function RecordatoriosDelCurso({
   // Una opción en 0 queda deshabilitada, y si era la elegida la lista vuelve a mostrarlas todas.
   const activa: OpcionDelFiltro = cuentas[filtro] === 0 ? "Todas" : filtro;
   const deAvance = new Map(seccionesDelCurso.map((s) => [s.seccion_id, s]));
-  const filas = secciones.filter((s) => cumpleElFiltro(s, activa) && (!deAvance.has(s.seccion_id) || visibles.has(s.seccion_id)));
+  const filas = secciones.filter((s) => cumpleElFiltro(s, activa));
   const numeroDe = (id: number) => datos.secciones.find((s) => s.seccion_id === id)?.numero ?? "";
   const varias = confirmando && n >= 2;
 
@@ -157,7 +163,7 @@ export function RecordatoriosDelCurso({
     try {
       const r = await enviarRecordatorios(periodo, curso.codigo, ids);
       setConfirmando(false);
-      setResultado({ tipo: "confirmacion", texto: resultadoDelEnvio(r, ids.length, numeroDe), seccion: null });
+      setResultado({ tipo: "confirmacion", texto: resultadoDelEnvio(r, ids.length, numeroDe), seccion: dondeSeDice });
     } catch (e) {
       setConfirmando(false);
       setResultado({ tipo: "error", texto: e instanceof ErrorApi && e.detail !== "" ? e.detail : MSG_NO_RESPONDE, seccion: dondeSeDice });
@@ -168,9 +174,11 @@ export function RecordatoriosDelCurso({
     }
   }
 
+  // Si la fila donde se iba a decir el resultado ya no se ve (el filtro la dejó fuera), se dice bajo el botón del curso.
+  const filaVisible = (id: number | null) => id !== null && filas.some((f) => f.seccion_id === id);
   const dichoEn = (id: number | null) =>
-    resultado !== null && resultado.seccion === id ? (
-      <div ref={aviso} tabIndex={-1} data-componente="resultado-del-envio">
+    resultado !== null && (id === null ? !filaVisible(resultado.seccion) : resultado.seccion === id && filaVisible(id)) ? (
+      <div ref={alDibujarseElAviso} tabIndex={-1} data-componente="resultado-del-envio">
         <Mensaje tipo={resultado.tipo}>{resultado.texto}</Mensaje>
       </div>
     ) : null;
@@ -285,7 +293,7 @@ function Fila({
   const idHoy = `${idFila}-hoy`;
   return (
     <li data-seccion={s.numero} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-start sm:justify-between">
-      <div className="min-w-0 space-y-1">
+      <div className="min-w-0 space-y-1 sm:flex-1">
         <h3 id={idFila} className="font-medium text-tinta">{`Sección ${s.numero}`}</h3>
         {deAvance && <p data-estado="" className="text-base text-tinta">{estadoDe(deAvance)}</p>}
         {lectura !== null && (
@@ -294,7 +302,7 @@ function Fila({
             {lectura.marca !== null && (
               <>
                 {" "}
-                <span className="whitespace-nowrap rounded-full border border-borde-campo bg-superficie px-2 py-0.5 text-tinta">{lectura.marca}</span>
+                <span className={`whitespace-nowrap rounded-full border px-2 py-0.5 font-semibold ${lectura.marca === "Leído" ? "border-confirmacion-borde bg-confirmacion-fondo text-confirmacion-texto" : "border-aviso-borde bg-aviso-fondo text-aviso-texto"}`}>{lectura.marca}</span>
                 <span className="sr-only">.</span>
               </>
             )}
@@ -313,7 +321,7 @@ function Fila({
         )}
         {dicho}
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:flex-nowrap sm:justify-end">
         {puedeRecordar && (
           <button
             type="button"

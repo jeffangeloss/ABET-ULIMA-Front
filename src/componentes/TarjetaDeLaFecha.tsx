@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { botonLegible, botonSecundarioLegible, campo, tarjeta } from "./estilos";
+import { botonLegible, botonSecundarioLegible, tarjeta } from "./estilos";
 import { Mensaje } from "./Mensaje";
 import { ErrorApi } from "../servicios/api";
 import { fechaEscrita } from "../servicios/avisos";
@@ -19,7 +19,11 @@ import {
 } from "../servicios/recordatorios";
 
 const MSG_NO_RESPONDE = "El servicio no respondió. Intente de nuevo.";
-const PILDORA = "rounded-full border px-2 py-0.5 text-base";
+const PILDORA = "font-semibold rounded-full border px-2 py-0.5 text-base";
+/** El selector de la fecha: el campo del sistema con letra de 16 px y 44 px de alto, escrito completo para que un cambio de `campo` no lo rompa en silencio. */
+const CAMPO =
+  "mt-1 block min-h-11 w-full rounded-sm border border-borde-campo bg-superficie px-3 py-2 text-base text-tinta " +
+  "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foco";
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
 /**
@@ -85,6 +89,7 @@ export function FechaDeLaCarrera({ periodo, carrera, conCodigo, soloLectura = fa
   const idDia = useId();
   const idMes = useId();
   const idAnio = useId();
+  const idError = useId();
   const enCurso = useRef(0);
   const primerCampo = useRef<HTMLSelectElement>(null);
   const botonDeAbrir = useRef<HTMLButtonElement>(null);
@@ -119,7 +124,15 @@ export function FechaDeLaCarrera({ periodo, carrera, conCodigo, soloLectura = fa
       </div>
     );
   }
-  if (vista.tipo === "error") return <Mensaje tipo="error">{vista.detalle}</Mensaje>;
+  if (vista.tipo === "error") {
+    return (
+      <div className="mb-4">
+        <TarjetaDeLaFecha titulo={nombre} fecha={null}>
+          <Mensaje tipo="error">{vista.detalle}</Mensaje>
+        </TarjetaDeLaFecha>
+      </div>
+    );
+  }
 
   const fecha = vista.fecha;
   // Las opciones del año salen del año del día de hoy y del siguiente, porque la fecha cabe en 180 días, y del año de la fecha guardada.
@@ -153,6 +166,7 @@ export function FechaDeLaCarrera({ periodo, carrera, conCodigo, soloLectura = fa
       if (llamada !== enCurso.current) return;
       setError(detalleDe(e));
       setGuardando(false);
+      setTimeout(() => (abierto ? primerCampo : botonDeAbrir).current?.focus(), 0);
     }
   }
 
@@ -192,7 +206,7 @@ export function FechaDeLaCarrera({ periodo, carrera, conCodigo, soloLectura = fa
               <label htmlFor={idDia} className="text-sm font-medium text-tinta">
                 Día
               </label>
-              <select id={idDia} ref={primerCampo} className={campo} value={dia} onChange={(e) => setDia(e.target.value)}>
+              <select id={idDia} ref={primerCampo} className={CAMPO} aria-invalid={error !== null} aria-describedby={error !== null ? idError : undefined} value={dia} onChange={(e) => setDia(e.target.value)}>
                 <option value="">—</option>
                 {Array.from({ length: 31 }, (_, i) => (
                   <option key={i + 1} value={String(i + 1)}>
@@ -205,7 +219,7 @@ export function FechaDeLaCarrera({ periodo, carrera, conCodigo, soloLectura = fa
               <label htmlFor={idMes} className="text-sm font-medium text-tinta">
                 Mes
               </label>
-              <select id={idMes} className={campo} value={mes} onChange={(e) => setMes(e.target.value)}>
+              <select id={idMes} className={CAMPO} aria-invalid={error !== null} aria-describedby={error !== null ? idError : undefined} value={mes} onChange={(e) => setMes(e.target.value)}>
                 <option value="">—</option>
                 {MESES.map((m, i) => (
                   <option key={m} value={String(i + 1)}>
@@ -218,7 +232,7 @@ export function FechaDeLaCarrera({ periodo, carrera, conCodigo, soloLectura = fa
               <label htmlFor={idAnio} className="text-sm font-medium text-tinta">
                 Año
               </label>
-              <select id={idAnio} className={campo} value={anio} onChange={(e) => setAnio(e.target.value)}>
+              <select id={idAnio} className={CAMPO} aria-invalid={error !== null} aria-describedby={error !== null ? idError : undefined} value={anio} onChange={(e) => setAnio(e.target.value)}>
                 <option value="">—</option>
                 {anios.map((a) => (
                   <option key={a} value={String(a)}>
@@ -235,6 +249,7 @@ export function FechaDeLaCarrera({ periodo, carrera, conCodigo, soloLectura = fa
             <button type="button" className={botonSecundarioLegible} disabled={guardando}
               onClick={() => {
                 moverFoco.current = "al botón";
+                setError(null);
                 setAbierto(false);
               }}
             >
@@ -243,7 +258,7 @@ export function FechaDeLaCarrera({ periodo, carrera, conCodigo, soloLectura = fa
           </div>
         </form>
       )}
-      {error !== null && <Mensaje tipo="error">{error}</Mensaje>}
+      <div id={idError}>{error !== null && <Mensaje tipo="error">{error}</Mensaje>}</div>
     </>
   );
 

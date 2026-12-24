@@ -61,6 +61,24 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Lo que no debe hacer, cómo se probó: con 404 en la ruta 36 vuelve la tabla de hoy.
 - Pendiente y siguiente paso: QA ABET en el navegador; el casillero «Mostrar solo las secciones que faltan» no se tocó.
 
+### 2026-12-24 15:30 (Lima) · feat/028-avisos · Revisión visual de UX/UI ABET aplicada (ABET-17)
+
+- Quién: Frontend ABET, sin subagentes.
+- Qué cambió: el parche `notas_gerente/revisiones/028/visual/propuesta.patch` (cabecera, panel bajo la campana, botones de la fila de P7, foco y errores de la tarjeta de la fecha, alto de 44 px, marcas de lectura con color) con cuatro cambios del Gerente: el casillero de P7 solo actúa sobre los cursos con la tabla de hoy y no parpadea, el .zip va después de las filas solo con la vista de recordatorios, el resultado de un envío cuya fila ya no se ve se dice bajo el botón del curso con el foco, y el selector de la fecha lleva su estilo escrito completo. `design-system/abet-ulima/pages/avisos.md` recoge las decisiones. Pruebas en `tests/spec028/revision_visual.test.tsx`; en `tests/spec012/zip_en_p7.test.tsx` y `tests/spec025/r18_desde_p7.test.tsx` el casillero se espera con `findByRole`, porque ahora aparece al terminar la ruta 36.
+- Por qué: informe de UX/UI ABET sobre `f9e6d4b` y decisión del Gerente del 2026-12-24.
+- Lo que debe hacer, cómo se probó: seis de las nueve pruebas nuevas se vieron fallar sin el código; las otras tres ya pasaban y fijan el comportamiento. En el navegador a 375x812 y 1100 px: la campana suma 0 px a la cabecera, el panel abre en y=106 a 375 (campana hasta 102) y termina en 715, a 1100 termina en 704 de 800, los dos botones de la sección 903 quedan en una fila a la derecha, los selectores miden 44 px con letra de 16 px, el enlace de lo vencido mide 44 px y no hay desborde horizontal.
+- Lo que no debe hacer, cómo se probó: sin la ruta 36 (404) el curso conserva la tabla y el .zip donde estaban, y el casillero actúa sobre él.
+- Pendiente y siguiente paso: no se probó el cambio de periodo del casillero (empieza de cero porque el estado va con su periodo) ni Safari, un teléfono real o un lector de pantalla.
+
+### 2026-12-24 15:30 (Lima) · feat/028-avisos · El .zip sin salto y cinco reglas con prueba (ABET-17)
+
+- Quién: Frontend ABET, sin subagentes.
+- Qué cambió: `Avance.tsx` y `RecordatoriosDelCurso.tsx` (el .zip va después del esqueleto mientras responde la ruta 36 y pasa arriba solo si el curso termina con la tabla de hoy; el aviso de término va en un efecto de diseño para que no salte después), `tests/spec028/reglas_de_los_avisos.test.tsx` (nuevo), una prueba en `revision_visual.test.tsx`, y los ayudantes de `tests/spec024/` y `tests/spec025/` que ahora esperan el esqueleto.
+- Por qué: la coordinación del curso veía el bloque del .zip arriba del esqueleto y luego abajo en cada carga; QA ABET dañó cinco reglas (M06, M08, M09, M11 y M18) sin que ninguna prueba fallara.
+- Lo que debe hacer, cómo se probó: la prueba del .zip se vio fallar antes del código. Cada una de las cinco reglas se vio fallar aplicando su daño a `src/` (una prueba en rojo por daño) y se restauró el archivo. M06 era además un comentario que contradecía al código, y quedó corregido.
+- Lo que no debe hacer, cómo se probó: con 404, falla o sin secciones el .zip queda donde está hoy.
+- Pendiente y siguiente paso: ninguno de este ajuste.
+
 ### 2026-12-24 13:10 (Lima) · feat/028-avisos · Correcciones de la revisión de la entrega 1 (ABET-17)
 
 - Quién: Frontend ABET, con una lectura de OpenCode en solo lectura cuyos hallazgos se comprobaron uno a uno.
