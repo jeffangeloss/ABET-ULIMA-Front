@@ -13,7 +13,8 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-24
-- **ABET-15**: el [PR #205 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/205), con el filtro de curso de la coordinación en P8 y P9 (US-399), ya está en `develop` (`416e8dd`). El PR #206 (`345a318`) corrige el curso de la dirección que la carrera elegida no trae. La rama `fix/ABET-15-carrera-elegida` conserva la carrera elegida cuando la API responde `carrera` en null y espera que QA ABET repita el caso en el navegador.
+- **ABET-15**: el [PR #205 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/205), con el filtro de curso de la coordinación en P8 y P9 (US-399), está en `develop` (`416e8dd`), igual que el PR #206 (`345a318`), que corrige el curso de la dirección que la carrera elegida no trae. El [PR #207](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/207), `fix/ABET-15-carrera-elegida`, también está fusionado, en `6b279cc`, y QA ABET comprobó en el navegador que la carrera elegida se conserva cuando la API responde `carrera` en null.
+- **ABET-17**: la rama `docs/028-ABET-17-contrato-de-avisos` escribe el contrato y el diseño de la entrega 1 de la spec 028 «Avisos y mensajes» (T963), sin código de `src/`. Fija las rutas 34 a 38 en `docs/03-api/contrato.md` (sección 26), la página `design-system/abet-ulima/pages/avisos.md` y las reglas de P13, de la campana y de la línea de lo vencido en `MASTER.md`. Jefferson cerró D-132 el 2026-12-24 con «La carrera una sola para todos», así que la fecha límite del registro es de la carrera y la coordinación del curso solo la lee. La sección 26.8 del contrato lista lo que la spec todavía no fija (P-1 a P-4), y la rama de la spec del Back no recoge aún la regla de la carrera. El código de T970 a T973 va después en `feat/028-avisos`.
 - **ABET-16**: el [PR #203 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/203) reúne el refuerzo de la precarga de FR-095 y T153 y la prueba de Atrás de P4 a P7 de US-65. La prueba aporta la constancia del Front para T060 de la spec 007, documentada en el [PR #224 del Back](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/224).
 - **ABET-14**: los PR #200 y #201 del Front ya están fusionados en `develop`. El humo 017 verifica las secciones pendientes de P12. El humo 022 comprueba los conteos del R-18 oficial y recorre desde P7 los escenarios del curso de una sección y del ancho de pantalla.
 - **ABET-20**: fusionado en `develop` con el PR #204. Corrige el aviso de vencimiento, la entrega de respuestas de otro periodo y la actualización del vigente tras el cambio de sesión.
@@ -40,6 +41,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-24 08:20 (Lima) · docs/028-ABET-17-contrato-de-avisos · Contrato y diseño de los avisos (T963 de la spec 028)
+
+- Quién: Frontend ABET, sin subagentes. Leyó la spec 028 en `origin/docs/028-ABET-17-avisos-y-mensajes` del Back con `git show`, sin tocarla, y la maqueta final de UX/UI ABET.
+- Qué cambió: `docs/03-api/contrato.md` suma la sección 26 con las rutas 34 a 38, la tabla de la sección 2 y una nota al comienzo. `design-system/abet-ulima/pages/avisos.md` es nueva. `design-system/abet-ulima/MASTER.md` cambia tres reglas de «Lo que no se hace» y la fila de P13. `MEMORIA.md` corrige «Punto actual» y `CHANGELOG.md` anota el cambio. Ningún archivo de `src/` ni de `tests/`.
+- Por qué: T963 de la spec 028 (ABET-17), con US-384 a US-391, y la respuesta de Jefferson del 2026-12-24 sobre D-132, que pasa la fecha límite a la carrera y cambia la ruta 38.
+- Lo que debe hacer, cómo se probó: cada clave y cada código de las rutas 34 a 38 lleva su requisito o su escenario en la columna «Respaldo» del contrato. `npm run build` compila y `npm test` aprueba 2425 pruebas en 161 archivos en la segunda y la tercera corrida.
+- Lo que no debe hacer, cómo se probó: el contrato no decide lo que la spec no fija. Cuatro puntos (la forma de cada elemento del cuerpo de la ruta 35, `ultimo` en una sección nunca recordada, si el 409 de la ruta 37 trae más que `detail` y la ruta 38 con la carrera) quedan en la sección 26.8 sin escribir. Nada de la entrega 2 entra, y los textos que la maqueta trae sin identificador R28 van marcados «maqueta» en la página de diseño.
+- Correcciones: la primera corrida de `npm test` dio una prueba fallida y 2424 aprobadas, y las dos corridas siguientes dieron 2425 aprobadas sin cambiar nada. No se identificó cuál falló ni por qué, y se anota como intermitente sin comprobar. «Punto actual» decía que el PR 207 de ABET-15 esperaba a QA ABET, y ya está fusionado en `6b279cc` y comprobado en el navegador.
+- Cómo se reporta: PR hacia `develop` con `(ABET-17)` en el título, y el informe al Gerente ABET con las diferencias entre la maqueta y la spec.
+- Pendiente y siguiente paso: QA ABET actualiza la rama de la spec con D-132 y D-131, y antes de cerrar el PR se compara el contrato con ella. Después sigue `feat/028-avisos` con T970 a T973 y otro brief.
 
 ### 2026-12-24 03:00 (Lima) · fix/ABET-15-carrera-elegida · La carrera elegida se conserva con `carrera` en null
 
