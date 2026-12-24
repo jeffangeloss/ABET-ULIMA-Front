@@ -2,7 +2,7 @@
 
 > **Origen (2026-12-24, spec 028 del Back, ABET-17, T963).** La entrega 1 suma a la cabecera de toda pantalla con sesión una campana con su panel de avisos, una línea de lo vencido bajo la cabecera, la fecha límite del registro y el recordatorio en P13, y en P7 el envío del recordatorio, su lectura y la fecha límite. Esta página manda sobre `MASTER.md` solo en lo que dice aquí, y lo demás lo toma de él. La maqueta aprobada por Jefferson el 2026-12-24 es `prototipos_navegacion/avisos_y_mensajes/final.html` con su `especificacion.md`, y cuando la maqueta y la spec difieren manda la spec (sección 8). Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`, reglas de accesibilidad, de interacción táctil y de formularios).
 >
-> **Cambio del 2026-12-24, la fecha es de la carrera (D-132).** Jefferson cierra D-132 con «La carrera una sola para todos». La fecha límite del registro es una por carrera y periodo, la fija la coordinación de la carrera y la coordinación del curso la lee sin poder cambiarla. Por eso P7 tiene dos vistas (sección 4) y los textos que decían «fecha límite del curso» dicen «fecha límite del registro». La spec todavía no recoge esta regla, y el contrato la deja en `docs/03-api/contrato.md`, sección 26.6.
+> **Cambio del 2026-12-24, la fecha es de la carrera (D-132).** Jefferson cierra D-132 con «La carrera una sola para todos». La fecha límite del registro es una por carrera y periodo, la fija la coordinación de la carrera y la coordinación del curso la lee sin poder cambiarla. Por eso P7 tiene dos vistas (sección 4) y los textos que decían «fecha límite del curso» dicen «fecha límite del registro». La spec la recoge en FR-361 (`df67b4f`) y el contrato la escribe en `docs/03-api/contrato.md`, sección 26.6.
 >
 > **No entra la entrega 2.** La conversación, P15 «Mensajes», la línea por conversación del panel, la tarjeta «Mensajes nuevos» de P13, el botón «Escribir» de la fila de P7 y la regla que pasa el Primary button de «Ahora» a Secondary button con una conversación abierta llegan con T982. La maqueta las dibuja y esta página no las reglamenta.
 
@@ -73,7 +73,7 @@ La fila dice el estado del R-17 sin nombres ni pasos de otro nivel, con «R-17 d
 
 ### P7, vista de la coordinación de la carrera
 
-La coordinación de la carrera gana una tarjeta de la fecha del registro por cada carrera de la cuenta, con la misma tarjeta de la vista del curso y su formulario, sin rediseñarla. Lleva «Fijar fecha límite» si no hay fecha y «Cambiar fecha límite» si la hay, «Quitar fecha» y «Guardar fecha». No gana el envío de recordatorios, el filtro, el estado de lectura ni la ruta 36, y el resto de P7 queda como está (escenario «La carrera ve P7 sin los controles del recordatorio»).
+La coordinación de la carrera gana una tarjeta de la fecha del registro por cada carrera de `alcance.carreras` de `GET /api/sesion`, y con esa lista vacía no se dibuja, con la misma tarjeta de la vista del curso y su formulario, sin rediseñarla. Lleva «Fijar fecha límite» si no hay fecha y «Cambiar fecha límite» si la hay, «Quitar fecha» y «Guardar fecha». No gana el envío de recordatorios, el filtro, el estado de lectura ni la ruta 36, y el resto de P7 queda como está (escenario «La carrera ve P7 sin los controles del recordatorio»).
 
 Se abre una cosa a la vez entre el formulario de la fecha y la confirmación del envío, y mientras una está abierta el único Primary button es el de esa acción. Tras guardar la fecha el foco va al título de la tarjeta, y tras enviar un recordatorio va a su confirmación.
 
@@ -83,13 +83,13 @@ Cada pantalla tiene su estado cargando, vacío, de falla y sin permiso, y se pru
 
 | Estado | Panel de avisos | P7, coordinación del curso | P7, coordinación de la carrera |
 | --- | --- | --- | --- |
-| Cargando | Esqueleto de lista de 3 filas, con `role="status"`, `aria-busy` y el texto de espera solo para el lector | Esqueleto de 4 filas, con el mismo `role` | Esqueleto de la tarjeta de la fecha |
-| Vacío | «No tiene avisos.» (R28-002) | «El curso {curso} no tiene secciones este periodo.» (maqueta) | Sin fecha, la tarjeta dice «Fijar fecha límite» y no hay texto de vacío |
-| Falla | `Mensaje` con `role="alert"`, «No pudimos cargar sus avisos.» y «Volver a cargar los avisos» (maqueta). Una falla de la ruta 34 sola no se dice, y el panel dibuja los pasos | `Mensaje` con `role="alert"`, «No pudimos cargar el avance del curso {curso}.» y «Volver a cargar el avance» (maqueta) | El `detail` del error de la ruta 38, sin reescribirlo, con el borrador de la fecha conservado |
-| Sin permiso | No existe. La ruta 34 no responde 403, y una cuenta sin avisos recibe listas vacías | El `detail` del 403 de las rutas 36 y 37, «Esta página es de la Coordinación.» o «El curso no está a su cargo.» | El `detail` del 403 de la ruta 38 (texto sin fijar, contrato 26.8) |
+| Cargando | Esqueleto de lista de 3 filas, con `role="status"`, `aria-busy` y el texto de espera solo para el lector | Esqueleto de 4 filas, con el mismo `role` y el «Cargando el avance del registro» de hoy | Esqueleto de la tarjeta de la fecha |
+| Vacío | «No tiene avisos.» (R28-002) | «El curso no tiene secciones en este periodo.», el texto que P7 usa hoy (`rotulos.ts`) | Sin fecha, la tarjeta dice «Fijar fecha límite» y no hay texto de vacío |
+| Falla | `Mensaje` con `role="alert"`, «No pudimos cargar sus avisos.» y «Volver a cargar los avisos» (R28-031). Una falla de la ruta 34 sola no se dice, y el panel dibuja los pasos | El `Mensaje` de error que P7 muestra hoy, con el `detail` de la ruta 17 o de la 36. «No pudimos cargar el avance del curso {curso}.» y «Volver a cargar el avance» (R28-032) solo se usan si P7 no dice nada hoy en ese caso | El `detail` del error de la ruta 38, sin reescribirlo, con el borrador de la fecha conservado |
+| Sin permiso | No existe. La ruta 34 no responde 403, y una cuenta sin avisos recibe listas vacías | El `detail` del 403 de las rutas 36 y 37, «Esta página es de la Coordinación.» o «El curso no está a su cargo.» | «Esta página es de la Coordinación.» o «La carrera no está a su cargo.», el `detail` del 403 de la ruta 38 |
 | Envío con 409 o 422 | No aplica | R28-011 o R28-012 junto a la sección, y R28-024 si alguna se omitió | R28-014 junto al formulario, sin repetir el valor |
 
-Los textos marcados «maqueta» están en la especificación visual y no tienen todavía su identificador R28. T962 los pasa a `specs/020-textos-sin-ia/textos.md`.
+Donde P7 ya dice algo hoy manda el texto de hoy. Los identificadores R28-031 a R28-035 son nuevos, siguen al último de la spec (R28-030) y T962 los pasa a `specs/020-textos-sin-ia/textos.md`.
 
 ## 6. Textos
 
@@ -114,9 +114,15 @@ Los textos de pantalla salen de la tabla «Textos» de `plan.md` de la spec 028,
 | R28-024 | P7, resultado | «Se envió un recordatorio a los docentes de {n} secciones.», «Se envió un recordatorio al docente de la sección {numero}.», «Se envió un recordatorio a los docentes de la sección {numero}.» y «Se envió a {e} de {n} secciones.» |
 | R28-025 | P7, fecha vencida, coordinación | «La fecha límite del registro venció. Los docentes todavía pueden registrar.» junto a la fecha |
 | R28-026 | Línea de lo vencido | «Tiene 1 paso vencido, el R-17 de la sección {numero}. La fecha límite del registro venció el {fecha}.», «Ir al paso vencido de la sección {numero}», con otros por vencer «Otro vence el {fecha}, el de la sección {numero}.» u «Otros {n} pasos vencen pronto.», y con varios «Tiene {n} pasos vencidos.» y «Ver los {n} pasos vencidos» |
+| R28-031 | Panel, falla | «No pudimos cargar sus avisos.» y «Volver a cargar los avisos» |
+| R28-032 | P7, falla, si hoy no dice nada | «No pudimos cargar el avance del curso {curso}.» y «Volver a cargar el avance» |
+| R28-033 | P7, curso sin secciones, si hoy no dice nada | «El curso {curso} no tiene secciones este periodo.» |
+| R28-034 | P7, estado del R-17 en la fila, si hoy no dice nada | «R-17 declarado», «Sin export» y «Falta declarar el R-17» |
+| R28-035 | P7, nombre accesible del botón de fila | «Enviar recordatorio a la sección {n}» |
+| R28-036 | P7, tarjeta de la fecha | «La fecha límite solo recuerda. No bloquea ninguna carga ni declaración.» |
 | R28-027 | P7, filtro | «Mostrar secciones», «Todas ({n})», «Faltan ({n})» y «Sin leer ({n})» |
 
-Los textos de la tabla «Estados» marcados «maqueta» y el nombre accesible de cada botón de fila, «Enviar recordatorio a la sección {n}», salen de la especificación visual. El texto de R28-010 va en dos partes en pantalla, la frase y la marca «Sin leer» o «Leído», con un punto oculto que hace que el lector oiga la frase entera. Las formas con «Lo leyó 1 de {n} docentes.» van como una sola frase, sin marca.
+Los textos de R28-031 a R28-036 salen de la especificación visual y el Gerente ABET los aprueba el 2026-12-24, con la frase de la tarjeta sin dos puntos. El texto de R28-010 va en dos partes en pantalla, la frase y la marca «Sin leer» o «Leído», con un punto oculto que hace que el lector oiga la frase entera. Las formas con «Lo leyó 1 de {n} docentes.» van como una sola frase, sin marca.
 
 ## 7. Teclado, foco, lector de pantalla y contraste
 
@@ -138,11 +144,11 @@ Manda la spec. Lo que la maqueta propone y la spec no recoge no se construye has
 | --- | --- | --- |
 | Quién fija la fecha | La tarjeta con formulario está en la coordinación del curso | Pasa a la coordinación de la carrera (D-132, 2026-12-24). El curso la lee |
 | Texto de la fecha | «fecha límite del curso» | «fecha límite del registro», por la misma respuesta |
-| Fecha vencida de la coordinación | La fecha va en negrita junto a R28-025 | R28-025 solo dice «junto a la fecha», y `MASTER.md` prohíbe la negrita en la prosa (T14). La fecha va sin negrita |
-| Frase de la tarjeta de la fecha | «La fecha límite solo recuerda: no bloquea ninguna carga ni declaración.» | No está en `plan.md` y tiene dos puntos, que T01 no admite. No se construye hasta que T962 la agregue o la cambie |
-| Estados de falla, de vacío y del R-17 en P7 | Textos propios de la maqueta | No están en `plan.md`. Se usan con la marca «maqueta» hasta que T962 les dé identificador |
-| R28-010 en pantalla | Frase y marca en dos partes, y no dibuja «Lo leyó 1 de {n} docentes.» | La spec exige las cuatro formas. Las dos con cuenta van como una frase sin marca |
-| Fila de sección | Reemplaza a la tabla | FR-371 no lo pide ni lo prohíbe. Vale en la vista de la coordinación del curso y la de la carrera conserva su tabla |
+| Fecha vencida de la coordinación | La fecha va en negrita junto a R28-025 | La fecha va sin negrita (T14 y cierre del Gerente ABET) |
+| Frase de la tarjeta de la fecha | «La fecha límite solo recuerda: no bloquea ninguna carga ni declaración.» | Sin dos puntos, R28-036 |
+| Estados de falla, de vacío y del R-17 | Textos propios de la maqueta | R28-031 a R28-035, y manda el texto que P7 usa hoy |
+| R28-010 en pantalla | Frase y marca en dos partes, y no dibuja «Lo leyó 1 de {n} docentes.» | La spec exige las cuatro formas. Las dos con cuenta van como una frase sin marca, y esta diferencia sigue sin respuesta |
+| Fila de sección | Reemplaza a la tabla | Vale en la vista de la coordinación del curso y la de la carrera conserva su tabla (cierre del Gerente ABET) |
 | Lectura del recordatorio | Se anota al quedar a la vista | FR-370 dice lo mismo. La frase «abrir el panel la anota» de la especificación visual quedó vieja |
 | «Otros {n} pasos sin fecha cercana» en P13 | La primera maqueta lo traía | No entra. P13 conserva su lista y su orden |
 | Fechas como «11 de enero» | Las primeras maquetas | No entran. El contrato las escribe 30/12/2026 |
@@ -165,5 +171,4 @@ Manda la spec. Lo que la maqueta propone y la spec no recoge no se construye has
 
 - La lectura con un lector de pantalla real y el uso con docentes. Las medidas de la maqueta son de un guion y no de personas.
 - Si la coordinación prefiere confirmar también el envío a una sola sección. Con el límite de uno por día, un error no se repite hasta el día siguiente.
-- La forma de la ruta 38 con la carrera, y cómo P7 sabe qué carreras tiene la cuenta, que el contrato deja en la sección 26.8.
 - La pantalla construida en el navegador a 375 y a 1100 px. Esta página fija el diseño y el humo con Playwright de T974 lo comprueba.
