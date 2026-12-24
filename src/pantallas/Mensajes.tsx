@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Conversacion } from "../componentes/Conversacion";
 import { EsqueletoDeFilas } from "../componentes/EsqueletoDeFilas";
 import { Mensaje } from "../componentes/Mensaje";
@@ -16,15 +16,20 @@ import {
   seccionesDe,
   SIN_CONVERSACIONES,
   VOLVER_A_CARGAR_LAS_CONVERSACIONES,
+  type Pedida,
 } from "../servicios/mensajes";
 
 /**
  * Spec 028, US-394. P15 «Mensajes»: las conversaciones de la cuenta en el periodo vigente, en el orden de la ruta 39, y la elegida debajo a
  * 375 px o a su lado desde 900 px. Una sola abierta a la vez. Sin el nombre, el correo ni el identificador de ninguna cuenta.
+ * `pedida` es la conversación que eligió la línea del panel o de P13, y llega por memoria (FR-387).
  */
-export function Mensajes({ periodo }: { periodo: string | undefined }) {
+export function Mensajes({ periodo, pedida }: { periodo: string | undefined; pedida?: Pedida }) {
   const { lista, recargar, alLeer } = useConversaciones(periodo);
   const [abierta, setAbierta] = useState<{ clave: string; vez: number } | null>(null);
+  useEffect(() => {
+    if (pedida !== undefined) setAbierta((a) => ({ clave: claveDe(pedida), vez: (a?.vez ?? 0) + 1 }));
+  }, [pedida]);
   const filas = useRef(new Map<string, HTMLButtonElement | null>());
   const prefijo = useId();
   const conversaciones = lista.tipo === "lista" ? lista.conversaciones : [];

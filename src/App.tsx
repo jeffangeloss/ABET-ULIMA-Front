@@ -25,7 +25,7 @@ import { haySesionMarcada } from "./servicios/cookie_companera";
 import { memoriaVacia, olvidarParaUnCurso, olvidarTodo } from "./servicios/memoria_tablero";
 import { alSesionVencida, cerrarSesion, epocaDeLosDatos, generacionDeLaSesion, listarPeriodos, sesionActual } from "./servicios/api";
 import { avisosActuales, olvidarAvisos } from "./servicios/avisos";
-import { MENSAJES } from "./servicios/mensajes";
+import { MENSAJES, type Pedida } from "./servicios/mensajes";
 import { contarLoPendiente } from "./servicios/pendientes";
 import { fijarVigente, olvidarPrecarga, pantallaInicial, precargar, recursosDeLlegada, recursosDelFragmento, recursosDelMenu } from "./servicios/precarga";
 import { puedeVerCompetencias, ROTULO_COMPETENCIAS_EN_EL_PLAN, rotuloDeAvance, rotuloDeHistorico, rotuloDeLogros, rotuloDeResumen, rotuloDeSecciones, vistaDelTablero } from "./servicios/rotulos";
@@ -64,7 +64,7 @@ type Vista =
   /** Spec 027, US-368. P14 «Trabajos de los alumnos», del profesor y de la coordinación que dicta la sección. Pide sus datos con el id del fragmento. */
   | { pantalla: "trabajos"; seccionId: number }
   /** Spec 028, US-394. P15 «Mensajes», de quien dicta o coordina un curso en el periodo vigente. */
-  | { pantalla: "mensajes" };
+  | { pantalla: "mensajes"; pedida?: Pedida };
 
 type Pantalla = Vista["pantalla"];
 
@@ -281,6 +281,9 @@ export function App() {
     else window.history.pushState(estado, "", ruta);
     fragmentoRef.current = ruta;
   }
+
+  /** Spec 028, FR-387. La conversación elegida va en la vista y no en la dirección ni en el historial. */
+  const abrirMensajes = (pedida?: Pedida) => ir({ pantalla: "mensajes", pedida });
 
   /** Un ingreso nuevo, con su marca, en la pantalla del fragmento si la hay o en la de llegada. */
   function abrirSesion(u: Usuario, conFragmento: boolean) {
@@ -631,7 +634,7 @@ export function App() {
               <div className="flex w-full items-center gap-x-3 text-sm sm:w-auto sm:flex-wrap sm:gap-y-2">
                 {/* Spec 028, FR-366. La campana es el primer control de la cuenta y su panel va después en el DOM. */}
                 <Campana abierto={panelAbierto} setAbierto={setPanelAbierto}>
-                  <PanelDeAvisos usuario={usuario} vigente={vigente} listo={periodoListo} alIr={irAlPaso} />
+                  <PanelDeAvisos usuario={usuario} vigente={vigente} listo={periodoListo} alIr={irAlPaso} chat={chat} alAbrirMensajes={abrirMensajes} />
                 </Campana>
                 <span className="min-w-0 flex-1 break-all text-tinta-suave sm:flex-initial">{usuario.correo}</span>
                 <button type="button" className={botonSecundario} onClick={salir}>
@@ -767,7 +770,7 @@ export function App() {
             <Ingreso aviso={aviso} alIngresar={alIngresar} />
           )}
           {usuario && periodoListo && vista.pantalla === "siguiente" && (
-            <MiSiguientePaso key={usuario.correo} usuario={usuario} vigente={vigente} alIrAlPaso={irAlPaso} alVerR18={verR18DesdeP13} />
+            <MiSiguientePaso key={usuario.correo} usuario={usuario} vigente={vigente} alIrAlPaso={irAlPaso} alVerR18={verR18DesdeP13} chat={chat} alAbrirMensajes={abrirMensajes} />
           )}
           {usuario && periodoListo && vista.pantalla === "avance" && (
             <Avance
@@ -782,7 +785,7 @@ export function App() {
               chat={chat}
             />
           )}
-          {usuario && periodoListo && vista.pantalla === "mensajes" && <Mensajes key={usuario.correo} periodo={periodoDelChat} />}
+          {usuario && periodoListo && vista.pantalla === "mensajes" && <Mensajes key={usuario.correo} periodo={periodoDelChat} pedida={vista.pedida} />}
           {usuario && periodoListo && vista.pantalla === "resumen" && (
             // El periodo de la cabecera no remonta P8: cambia su segmentador de periodo sin pedir otra vez la ruta 28.
             <ResumenCurso key={vista.asignatura ?? ""} vista={vistaDelTablero(usuario)} periodo={periodo} asignaturaInicial={vista.asignatura} memoria={memoriaDelTablero.current} alVerR18={verR18} />

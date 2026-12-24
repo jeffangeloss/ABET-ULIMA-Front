@@ -129,7 +129,11 @@ export const seActualizaSola = (hora: string) => `Se actualiza sola cada 30 segu
 export const DEJO_DE_ACTUALIZARSE = "La conversación dejó de actualizarse.";
 export const ACTUALIZAR = "Actualizar";
 export const TODAVIA_NO_HAY = "Todavía no hay mensajes.";
+/** R28-040 en el divisor y R28-029 en la tarjeta de P13. */
 export const MENSAJES_NUEVOS = "Mensajes nuevos";
+export const ABRIR_MENSAJES = "Abrir Mensajes";
+/** R28-023. */
+export const conversacionesSinLeer = (n: number) => `Tiene ${n === 1 ? "1 conversación" : `${n} conversaciones`} con mensajes sin leer.`;
 export const MENSAJE_NUEVO = "Mensaje nuevo";
 export const USTED = "Usted";
 export const FALLA_DE_LOS_MENSAJES = "No pudimos cargar los mensajes.";
@@ -140,8 +144,11 @@ export const VOLVER_A_CARGAR_LAS_CONVERSACIONES = "Volver a cargar las conversac
 /** El largo como lo cuenta el Back: NFC, saltos de línea `\n` y puntos de código (contrato, sección 27.5). */
 export const largoDe = (texto: string) => [...texto.replace(/\r\n?/g, "\n").normalize("NFC")].length;
 
+/** La conversación con la que se abre P15 desde el panel o P13. */
+export type Pedida = { asignatura: string; profesor?: number };
+
 /** La pareja de una conversación, para reconocerla dentro de la lista de la ruta 39. */
-export const claveDe = (c: { asignatura: string; profesor?: number }) => `${c.asignatura}#${c.profesor ?? ""}`;
+export const claveDe = (c: Pedida) => `${c.asignatura}#${c.profesor ?? ""}`;
 
 const nombreDe = (c: ResumenDeConversacion) => c.docente?.trim() ?? "";
 

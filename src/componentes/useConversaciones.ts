@@ -6,10 +6,10 @@ export type Lista = { tipo: "cargando" } | { tipo: "falla" } | { tipo: "lista"; 
 const CARGANDO: Lista = { tipo: "cargando" };
 
 /**
- * Spec 028, FR-374 y AD-509. La ruta 39 del periodo, pedida al abrir la pantalla y nunca por reloj. Vive en la pantalla que la pide y no en
+ * Spec 028, FR-374 y AD-509. La ruta 39 del periodo, pedida al abrir la pantalla, si cambia `conteo`, y nunca por reloj. Vive en la pantalla que la pide y no en
  * la memoria del Front. Sin periodo no se pide.
  */
-export function useConversaciones(periodo: string | undefined) {
+export function useConversaciones(periodo: string | undefined, conteo = 0) {
   const [estado, setEstado] = useState<{ de: string | undefined; lista: Lista }>({ de: periodo, lista: CARGANDO });
   const [vuelta, setVuelta] = useState(0);
 
@@ -23,7 +23,7 @@ export function useConversaciones(periodo: string | undefined) {
     return () => {
       vigente = false;
     };
-  }, [periodo, vuelta]);
+  }, [periodo, conteo, vuelta]);
 
   /** Con el 204 de la ruta 42 la conversación deja de tener mensajes sin leer, sin pedir la lista otra vez. */
   const alLeer = useCallback((clave: string) => {

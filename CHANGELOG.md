@@ -14,6 +14,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Agregado
 
+- El panel de avisos dice con quién es cada conversación con mensajes sin leer, y la tarjeta «Mensajes nuevos» lo repite al final de «Mi siguiente paso». Cada línea abre esa conversación en «Mensajes» (ABET-18, T992, US-396).
 - La conversación abierta se actualiza sola cada 30 segundos. Se detiene con la pestaña oculta o tras cinco minutos sin actividad, y «Actualizar» la reanuda (ABET-18, T991, US-395).
 - La pantalla «Mensajes» reúne las conversaciones de la coordinación de un curso con cada uno de sus docentes. La misma conversación se abre con «Escribir» en «Subir export», en «Resultado de la carga» y en cada fila de «Avance del registro». El campo recuerda no escribir datos de estudiantes, y el navegador no guarda los mensajes. Con un Back sin estas rutas todo queda como hoy (ABET-18, T990, US-394 y US-397).
 - El contrato de la API suma las rutas 39 a 42 de «Mensajes» entre la coordinación de un curso y sus docentes (sección 27) y el campo `conversaciones_sin_leer` de la ruta 34. El sistema de diseño suma `pages/mensajes.md` con P15, la conversación en P3, P4 y P7 y la tarjeta «Mensajes nuevos» de P13. Solo documentos, sin cambio de código ni de pantalla (ABET-18, T982).
