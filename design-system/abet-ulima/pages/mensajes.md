@@ -88,7 +88,7 @@ Cada pieza tiene su estado cargando, vacío, de falla, solo lectura y sin permis
 | Sin permiso | No existe. La ruta 39 no responde 403, y una cuenta sin pareja recibe la lista vacía | `Mensaje` con `role="alert"` y «La conversación no está a su cargo.», que quita los mensajes y el texto a medio escribir y detiene la consulta (FR-381) | No existe |
 | Pausa | No aplica | `Mensaje` con `role="status"`, «La conversación dejó de actualizarse.» y «Actualizar» (R28-022), a los 5 minutos sin actividad | No aplica |
 
-Un error de envío no mueve el foco a un lugar nuevo, se queda en el campo de texto. Un mensaje vacío o de más de 1000 puntos de código lleva el foco al campo con su error. Si un 409 cierra la escritura, el campo se va y el foco pasa al motivo. Al pasar de 1000 puntos de código el envío dice R28-019 junto al campo y conserva el texto. Una respuesta tardía de otra conversación o de otra sesión se descarta.
+Un error de envío no mueve el foco a un lugar nuevo, se queda en el campo de texto. Un mensaje vacío o de más de 1000 puntos de código lleva el foco al campo con su error. Si un 409 cierra la escritura, el campo se va y el foco pasa al motivo. Si un 403 limpia la conversación con el foco dentro de ella, el foco pasa al título h2, que sigue en pantalla, y el motivo se anuncia con `role="alert"`. Con el foco fuera de la conversación no se mueve. Al pasar de 1000 puntos de código el envío dice R28-019 junto al campo y conserva el texto. Una respuesta tardía de otra conversación o de otra sesión se descarta.
 
 ## 7. Textos
 

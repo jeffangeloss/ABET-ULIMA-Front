@@ -43,6 +43,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-24 15:17 (Lima) · feat/028-mensajes · El foco va al título tras un 403 de la conversación (ABET-18)
+
+- Quién: Frontend ABET, sin subagentes, por encargo del Gerente ABET del 2026-12-24.
+- Qué cambió: si un 403 limpia la conversación con el foco dentro de ella, `Conversacion.tsx` lleva el foco al título h2. La sección 6 de `pages/mensajes.md` lo dice junto al foco del 409.
+- Por qué: el 403 quita el formulario y los mensajes, y el foco no quedaba en ningún lugar definido.
+- Lo que debe hacer, cómo se probó: dos pruebas nuevas, un 403 de la ruta 41 en pleno envío y uno de la ruta 40 con el foco en el campo, fallan sin el cambio y pasan con él. La suite da 2710 de 2710 en 180 archivos, y `tsc` y `npm run build` terminan sin fallas.
+- Lo que no debe hacer, cómo se probó: con el foco en la fila de la lista, un 403 de la ruta 40 no lo mueve.
+- Correcciones: el foco perdido tras el 403.
+- Cómo se reporta: PR #212 hacia `develop` y este registro.
+- Pendiente y siguiente paso: la fusión del PR #212 y el humo de T988 con el Back real.
+
 ### 2026-12-24 15:11 (Lima) · feat/028-mensajes · Correcciones de la revisión visual del chat (ABET-18)
 
 - Quién: Frontend ABET, sin subagentes, por encargo del Gerente ABET del 2026-12-24. Parte de la propuesta de UX/UI ABET.

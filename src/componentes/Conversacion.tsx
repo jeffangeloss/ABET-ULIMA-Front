@@ -120,6 +120,11 @@ function Abierta({ clave, periodo, conversacion, contraparte, borradores, vez = 
     if (!c.escribible && document.activeElement === document.body) motivoRef.current?.focus();
   }, [c.escribible]);
 
+  // Un 403 quita el formulario y los mensajes. Si el foco estaba en ellos va al título, que sigue; el motivo ya se anuncia como alerta.
+  useLayoutEffect(() => {
+    if (c.sinAcceso !== null && document.activeElement === document.body) titulo.current?.focus();
+  }, [c.sinAcceso]);
+
   // El botón deshabilitado mientras responde la ruta 41 pierde el foco, que vuelve al campo con el envío hecho o rechazado, salvo que la
   // persona ya lo haya puesto fuera de la conversación. Va con el dibujo, para que ninguna tecla caiga entre el botón de vuelta y el foco.
   const enviaba = useRef(false);

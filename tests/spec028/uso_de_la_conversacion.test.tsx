@@ -259,6 +259,34 @@ describe("El foco y el botón del envío", () => {
     expect(document.activeElement).not.toBe(document.body);
   });
 
+  it("Un 403 de la ruta 41 en pleno envío lleva el foco al título", async () => {
+    const lenta = tardia<Response>();
+    await conversacionDelDocente({ [`POST ${R40}`]: () => lenta.promesa });
+    escribir("Mensaje inventado");
+    screen.getByRole("button", { name: "Enviar mensaje" }).focus();
+    pulsarEnviar();
+    await screen.findByRole("button", { name: "Enviando" });
+    lenta.soltar(errorJson(403, AJENA));
+    expect(await screen.findByRole("alert")).toHaveTextContent(AJENA);
+    expect(screen.getByRole("heading", { level: 2, name: "Coordinación del curso 999001" })).toHaveFocus();
+  });
+
+  it.each([
+    ["en el campo pasa al título", campoDelMensaje, () => screen.getByRole("heading", { level: 2, name: "Coordinación del curso 999001" })],
+    ["en la fila de la lista se queda ahí", () => screen.getByRole("button", { name: "Coordinación del curso 999001" }), () => screen.getByRole("button", { name: "Coordinación del curso 999001" })],
+  ])("Tras un 403 de la ruta 40, el foco %s", async (_caso, antes, despues) => {
+    let sinAcceso = false;
+    const base = chat({ conversaciones: [delDocente()], hilos: { mia: DOS_MENSAJES() } });
+    await conversacionDelDocente({ [`GET ${R40}`]: (url, init) => (sinAcceso ? errorJson(403, AJENA) : (base[`GET ${R40}`] as Manejador)(url, init)) });
+    await screen.findByText("Sí, la reviso hoy.");
+    antes().focus();
+    sinAcceso = true;
+    // Volver a la pestaña consulta en ese momento, sin mover el foco.
+    fireEvent(document, new Event("visibilitychange"));
+    expect(await screen.findByRole("alert")).toHaveTextContent(AJENA);
+    expect(despues()).toHaveFocus();
+  });
+
   it("Una conversación que se abre sin permiso de escribir deja el foco en el título", async () => {
     abrirP15({ usuario: profesor902, rutas: { ...chat({ conversaciones: [delDocente({ puede_escribir: false })] }), [`GET ${R40}`]: respuestaJson(200, { mensajes: DOS_MENSAJES(), hay_mas: false, puede_escribir: false }) } });
     await abrirFila("Coordinación del curso 999001");
