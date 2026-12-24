@@ -152,6 +152,8 @@ describe("US-194 · Tras la llegada, las otras pantallas de lista del menú se p
         "GET /api/secciones?periodo=2026-2",
         "GET /api/cargas?periodo=2026-2",
         RESULTADOS,
+        // Spec 028, FR-367. La ruta 34 de la campana, al iniciar la sesión.
+        "GET /api/avisos",
       ]),
     );
     expect(claves(llamadas).filter((c) => /tablero|resumen-curso|historico|competencias|r18/.test(c))).toEqual([]);

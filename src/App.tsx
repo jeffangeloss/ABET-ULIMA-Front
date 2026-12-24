@@ -14,11 +14,14 @@ import { ResultadoCarga } from "./pantallas/ResultadoCarga";
 import { ResumenCurso } from "./pantallas/ResumenCurso";
 import { SubirExport } from "./pantallas/SubirExport";
 import { TrabajosDeLosAlumnos } from "./pantallas/TrabajosDeLosAlumnos";
+import { Campana } from "./componentes/Campana";
 import { botonSecundario } from "./componentes/estilos";
+import { usePedidosDeAvisos } from "./componentes/useAvisos";
 import { useConteoDelMenu } from "./componentes/useConteoDelMenu";
 import { haySesionMarcada } from "./servicios/cookie_companera";
 import { memoriaVacia, olvidarParaUnCurso, olvidarTodo } from "./servicios/memoria_tablero";
 import { alSesionVencida, cerrarSesion, epocaDeLosDatos, generacionDeLaSesion, listarPeriodos, sesionActual } from "./servicios/api";
+import { olvidarAvisos } from "./servicios/avisos";
 import { contarLoPendiente } from "./servicios/pendientes";
 import { fijarVigente, olvidarPrecarga, pantallaInicial, precargar, recursosDeLlegada, recursosDelFragmento, recursosDelMenu } from "./servicios/precarga";
 import { puedeVerCompetencias, ROTULO_COMPETENCIAS_EN_EL_PLAN, rotuloDeAvance, rotuloDeHistorico, rotuloDeLogros, rotuloDeResumen, rotuloDeSecciones, vistaDelTablero } from "./servicios/rotulos";
@@ -317,6 +320,7 @@ export function App() {
       setEstadoPeriodo(null);
       olvidarTodo(memoriaDelTablero.current);
       olvidarPrecarga();
+      olvidarAvisos();
       // AD-22. Con texto sin guardar en P4 o en P12 (spec 022), la pantalla queda oculta bajo el ingreso en vez de desmontarse.
       const pantalla = vistaRef.current.pantalla;
       if (actual && (pantalla === "resultado" || pantalla === "r18") && pendienteRef.current) {
@@ -407,6 +411,7 @@ export function App() {
     usuarioRef.current = null;
     olvidarTodo(memoriaDelTablero.current);
     olvidarPrecarga();
+    olvidarAvisos();
     setAviso(undefined);
     setUsuario(null);
     setRetenido(null);
@@ -421,6 +426,7 @@ export function App() {
 
   function alIngresar(u: Usuario) {
     usuarioRef.current = u;
+    olvidarAvisos();
     setAviso(undefined);
     setUsuario(u);
     // AD-22. El mismo usuario recupera P4 con su texto y el guardado se reintenta. Otro usuario lo descarta.
@@ -441,6 +447,7 @@ export function App() {
   function alActivar(u: Usuario) {
     usuarioRef.current = u;
     olvidarPrecarga();
+    olvidarAvisos();
     setEstadoPeriodo(null);
     setEnlace(null);
     setAviso(undefined);
@@ -509,6 +516,7 @@ export function App() {
   const vigente = periodoListo ? estadoPeriodo!.vigente : undefined;
   const conEntrada = usuario ? conSiguientePaso(usuario) : false;
   const conteo = useConteoDelMenu(usuario, vigente, conEntrada && periodoListo);
+  usePedidosDeAvisos(usuario);
   /** FR-296. Si a la cuenta le queda otro pendiente después de declarar el R-17 de una sección, con la ruta 4 nueva. */
   const hayOtroPendiente = (excluir: number | string) =>
     usuario && conEntrada ? contarLoPendiente(usuario, vigente, excluir).then((n) => (n ?? 0) > 0) : Promise.resolve(false);
@@ -585,12 +593,14 @@ export function App() {
       {/* La cuenta va junto al logo y al nombre del sistema y el menú con el periodo en la fila de abajo, como en un portal
           universitario. A 375 px cada grupo baja entero a su propia fila. */}
       {!enIngreso && (
-      <header className="border-b border-linea bg-superficie">
+      <header className="relative border-b border-linea bg-superficie">
         <div className="mx-auto max-w-[1920px] px-pagina py-4">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <MarcaDelSistema />
             {usuario && (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+                {/* Spec 028, FR-366. La campana es el primer control de la cuenta y su panel va después en el DOM. */}
+                <Campana>{() => null}</Campana>
                 <span className="break-all text-tinta-suave">{usuario.correo}</span>
                 <button type="button" className={botonSecundario} onClick={salir}>
                   Salir

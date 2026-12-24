@@ -6,6 +6,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Agregado
 
+- La cabecera de toda pantalla con sesión lleva la campana «Avisos» con el número de recordatorios sin leer. Sin novedades, o si la ruta 34 no responde, la campana sale sin número y sin mensaje de error (ABET-17, T970, US-384).
 - El contrato de la API suma las rutas 34 a 38 de la entrega 1 de «Avisos y mensajes» (sección 26), con su forma, sus códigos y sus textos de error. El sistema de diseño suma la página `pages/avisos.md` con la campana, el panel, la línea de lo vencido, la fecha límite del registro y el recordatorio en P13, y su envío en P7. No hay cambios en la interfaz todavía (ABET-17, T963).
 - P1 permite pedir un código por correo e ingresar con sus seis dígitos. La solicitud muestra el mismo aviso para cualquier correo (ABET-4, US-20, T085).
 - La coordinación con más de un curso elige uno en «Resumen del curso» y en «Histórico por profesor», ve solo sus cifras y abre su R-18 desde el resumen. Con un solo curso las dos pantallas no cambian (ABET-15, US-399).
