@@ -2617,7 +2617,7 @@ Lo que comparten las cuatro rutas.
 
 - Exigen sesión y responden 401 «La sesión venció. Ingrese otra vez.» sin ella. Toda respuesta, también el 204 de la ruta 42, lleva `Cache-Control: no-store` (FR-364).
 - El orden de los errores es 401, 422 de la dirección, 403 de la conversación, 422 del cuerpo, 409 y 429, el de las rutas 29 a 31 (FR-364). Ninguna ruta tiene 403 de rol, porque el papel de la cuenta en el curso lo decide `parte_de_la_conversacion()` en cada petición (FR-373 y AD-505).
-- El periodo, el curso y el docente van en la consulta y no en el cuerpo, y se declaran opcionales para que el 422 lo dé la ruta después del 401. Sin `periodo` las rutas usan el vigente. Los textos de un `periodo` o una `asignatura` mal formados son los de la sección 22.1, «El periodo no tiene la forma AAAA-C.» y «La asignatura no tiene la forma de un código de 4 o 6 cifras.».
+- El periodo, el curso y el docente van en la consulta y no en el cuerpo, y se declaran opcionales en FastAPI para que el 422 lo dé la ruta después del 401. `periodo` es opcional solo en la ruta 39, donde vale el vigente. En las rutas 40 a 42 es obligatorio, y su ausencia da el 422 del periodo, como en la ruta 36 (decisión del Gerente ABET, 2026-12-24). Los textos de un `periodo` o una `asignatura` mal formados son los de la sección 22.1, «El periodo no tiene la forma AAAA-C.» y «La asignatura no tiene la forma de un código de 4 o 6 cifras.».
 - `profesor` es el identificador entero de la cuenta del docente, que solo la coordinación manda y solo la ruta 39 entrega (AD-500). Una cuenta que es docente en un curso y coordinación en otro elige el lado por ese campo, y sin él actúa como docente. El número no da ningún permiso por sí solo.
 - Un cuerpo de otra forma recibe el 422 genérico de la sección 3.1, «La petición no tiene la forma esperada.», sin repetir la entrada.
 - El 403 de las rutas 40 a 42 es uno solo, «La conversación no está a su cargo.». Lo reciben quien no es parte, el Director que no dicta, la coordinación de otro curso, la coordinación de una carrera, un docente retirado que nunca conversó y una conversación que no existe, sin distinguir cuál (FR-375 y escenarios «Una conversación ajena y una que no existe responden lo mismo» y «Un docente retirado que nunca conversó responde como una conversación ajena»).
@@ -2747,7 +2747,7 @@ Reglas y por qué existen.
 | --- | --- | --- | --- |
 | 401 | Sin sesión o con la sesión vencida | El de la sección 4 | SC-179 |
 | 422 | `periodo` o `asignatura` mal formados o ausentes | Los de la sección 27.1 | FR-364 |
-| 422 | `profesor`, `desde` o `antes` que no son enteros positivos, o `desde` y `antes` a la vez | «La petición no tiene la forma esperada.» (propuesta) | Plan, «Rutas y errores» |
+| 422 | `profesor`, `desde` o `antes` que no son enteros positivos, o `desde` y `antes` a la vez | «La petición no tiene la forma esperada.» | Plan, «Rutas y errores», y decisión del Gerente ABET, 2026-12-24 |
 | 403 | La cuenta no es parte de la conversación, o la conversación no existe | «La conversación no está a su cargo.» | FR-375 y escenarios de `leer_la_conversacion` |
 
 Reglas y por qué existen.
@@ -2777,22 +2777,22 @@ Reglas y por qué existen.
 | Código | Cuándo | `detail` | Respaldo |
 | --- | --- | --- | --- |
 | 401 | Sin sesión o con la sesión vencida | El de la sección 4 | SC-179 |
-| 422 | `periodo` o `asignatura` mal formados o ausentes, o `profesor` que no es un entero positivo | Los de la sección 27.1 y, para `profesor`, «La petición no tiene la forma esperada.» (propuesta) | FR-364 |
+| 422 | `periodo` o `asignatura` mal formados o ausentes, o `profesor` que no es un entero positivo | Los de la sección 27.1 y, para `profesor`, «La petición no tiene la forma esperada.» | FR-364 |
 | 403 | La cuenta no es parte de la conversación, o la conversación no existe, o es un docente retirado que nunca conversó | «La conversación no está a su cargo.» | FR-373, FR-375 y escenario «Nadie escribe en una conversación ajena» |
 | 422 | El cuerpo no es JSON, le falta `texto` o `clave_envio`, o `clave_envio` no es un UUID | «La petición no tiene la forma esperada.» | Decisión del Gerente ABET, 2026-12-24, y plan, «Rutas y errores» |
 | 422 | `texto` vacío, de solo blancos (los 29 de `str.isspace()`) o de más de 1000 caracteres | «Escriba un mensaje de 1 a 1000 caracteres.» | R28-019 y escenario «El largo del mensaje tiene límites» |
 | 422 | `texto` con 8 cifras ASCII seguidas, también pegadas a letras, o con forma de correo. No repite el valor | «El mensaje no puede llevar códigos ni correos. Escríbalo sin datos de estudiantes.» | FR-377, R28-019 y escenario «Un código o un correo rechaza el mensaje sin repetir el valor» |
 | 422 | `texto` con un carácter de control distinto del salto de línea y la tabulación | «El texto trae caracteres que no se pueden guardar.», el de la ruta 15 | R28-019 |
 | 409 | Con `clave_envio` ya usada por la cuenta con otro destino u otro texto normalizado. No devuelve ningún mensaje | «Ese envío ya se usó con otro mensaje. Escriba el mensaje otra vez.» | FR-376, R28-020 y escenario «Una clave ya usada con otro envío se rechaza sin devolver el mensaje» |
+| 409 | El periodo no es el vigente | «La conversación es de un periodo anterior y solo se puede leer.» | FR-378, R28-020 |
 | 409 | El docente ya no dicta el curso en el periodo | «El docente ya no dicta este curso en el periodo.» | FR-378, R28-020 |
 | 409 | El curso no tiene coordinación activa en el periodo | «El curso no tiene coordinación en este periodo.» | FR-378, R28-020 |
-| 409 | El periodo no es el vigente | «La conversación es de un periodo anterior y solo se puede leer.» | FR-378, R28-020 |
 | 429 | Desde el mensaje 11 de la cuenta en un minuto, contado entre todas sus conversaciones | «Envió muchos mensajes seguidos. Espere un minuto.» | FR-378, J-225, R28-021 y escenario «Demasiados mensajes seguidos esperan» |
 | 500 | Falla del servidor. El detalle no lleva el texto | «Ocurrió un error interno. Intente de nuevo.» | FR-377 y SC-181 |
 
 Reglas y por qué existen.
 
-- El orden es 401, 422 de la dirección, 403 de la conversación, 422 del cuerpo, `clave_envio` ya usada, 409 del periodo o de las personas, 429 e inserción (plan, «Cómo se escribe sin choques»). La spec no fija cuál de los tres 409 de personas y de periodo sale cuando se cumplen dos a la vez.
+- El orden es 401, 422 de la dirección, 403 de la conversación, 422 del cuerpo, 409 y 429 (plan, «Cómo se escribe sin choques»). Entre los 409 sale el primero que se cumpla de esta lista, `clave_envio` ya usada, periodo que no es el vigente, docente que ya no dicta el curso y curso sin coordinación (decisión del Gerente ABET, 2026-12-24).
 - El mismo autor con la misma `clave_envio`, el mismo destino y el mismo texto normalizado recibe 200 con el mensaje ya guardado, también con el cupo del minuto agotado, y no gasta cupo ni duplica (FR-376 y escenario «Un reintento no duplica el mensaje»).
 - El primer mensaje abre la conversación. Dos primeros mensajes a la vez abren una sola (escenarios «El primer mensaje abre la conversación» y «Dos primeros mensajes a la vez abren una sola conversación»).
 - La API y la base juzgan igual cada texto. Un CHECK con el mismo patrón rechaza en la base un texto con código o correo aunque la API se salte la validación (FR-377 y escenarios «La API y la base juzgan igual cada texto» y «La base rechaza un código aunque la API se salte la validación»).
@@ -2836,16 +2836,16 @@ Reglas y por qué existen.
 | Descarta la respuesta de otra conversación o de otra sesión | La conversación | FR-381 y escenario «Una respuesta tardía de otra conversación se descarta» |
 | Un 403 de la ruta 40 o de la 41 quita los mensajes y el texto a medio escribir, detiene la consulta y dice «La conversación no está a su cargo.» | La conversación | FR-381 y escenario «Perder el acceso limpia la conversación» |
 | El botón «Escribir» de P3, P4 y P7 sale solo si la ruta 39 trae esa pareja en el periodo vigente. Si la ruta falla, no sale y la pantalla sigue igual. Antes de pulsarlo no sale ninguna petición a la ruta 40 | P3, P4 y P7 | FR-386 y escenarios de `pantalla_mensajes.feature` |
-| El menú trae «Mensajes» solo si la cuenta dicta o coordina un curso en el periodo vigente | Menú | FR-383 |
+| El menú trae «Mensajes» solo si la cuenta dicta o coordina un curso en el periodo vigente, y no si la ruta 34 respondió 200 sin `conversaciones_sin_leer` o 404, porque ese Back no tiene chat. Ante otra falla de la ruta 34 la entrada se queda. Los botones «Escribir» siguen la misma condición | Menú, P3, P4 y P7 | FR-383 y decisión del Gerente ABET, 2026-12-24 |
 
 Tolerancia a un Back sin estas rutas (Edge Cases de la spec, «Un Back anterior a la 028 responde 404 a la ruta 34», y AD-504).
 
-- Una ruta 34 sin `conversaciones_sin_leer` se lee con ese campo en 0. La campana sigue con `sin_leer` y el Front no pide la ruta 39.
+- Una ruta 34 sin `conversaciones_sin_leer` se lee con ese campo en 0. La campana sigue con `sin_leer` y el Front no pide la ruta 39. Como ese Back no tiene chat, el menú no trae «Mensajes» y las pantallas no ofrecen «Escribir». Lo mismo con un 404 de la ruta 34. Con un 500 u otra falla de la ruta 34 la entrada se queda, porque no se sabe si el Back tiene chat.
 - Una ruta 39 con 404 o con otra falla deja las pantallas completas y sin el botón «Escribir». En el panel y en P13 queda R28-023 con su «Abrir Mensajes», sin mensaje de error (FR-387 y escenario «Si la lista de conversaciones falla se dice solo cuántas son»).
-- Las rutas 40 a 42 con 404 se tratan como una falla de la conversación. Se dice la falla, se conserva el texto escrito y no se reintenta por reloj.
+- Las rutas 40 a 42 con 404, que un Back con la ruta 34 completa no da, se tratan como una falla de la conversación. Se dice la falla, se conserva el texto escrito y no se reintenta por reloj.
 - P15 con la ruta 39 en 404 o en falla no inventa conversaciones ni un cero. Dice la falla de su lista y permite pedirla otra vez (propuesta, sin texto fijado por la spec).
 - Ningún dato de estas rutas se guarda en `localStorage` ni en `sessionStorage`, ni antes ni después de cerrar la sesión (FR-381).
 
 ### 27.8 Lo que esta sección no cubre
 
-Los textos de pantalla de P15 y de la conversación que la spec 028 no trae en R28-015 a R28-023 y R28-028 a R28-030, que quedan en `design-system/abet-ulima/pages/mensajes.md` como propuestas de la maqueta hasta que la spec los fije. La publicación de la entrega 2, que solo Jefferson pide (SC-186). El correo, el borrado por antigüedad y la lectura de conversaciones por el Director, que son del alcance excluido de la spec. El índice corto de `docs/specs/api-contracts.md`, que se actualiza con el código de las rutas.
+Los textos de pantalla de P15 y de la conversación, que están en `design-system/abet-ulima/pages/mensajes.md` con sus ID R28-015 a R28-023 y R28-028 a R28-044. La publicación de la entrega 2, que solo Jefferson pide (SC-186). El correo, el borrado por antigüedad y la lectura de conversaciones por el Director, que son del alcance excluido de la spec. El índice corto de `docs/specs/api-contracts.md`, que se actualiza con el código de las rutas.

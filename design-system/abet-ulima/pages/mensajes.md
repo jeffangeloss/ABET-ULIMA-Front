@@ -19,15 +19,15 @@ Se reutilizan Primary button y Secondary button (`botonLegible` y `botonSecundar
 
 | Pieza | Nombre en el sistema | Regla |
 | --- | --- | --- |
-| Lista de conversaciones | List row, una por conversación | Elemento de lista de 1 px con la contraparte en `text-base` y `font-semibold` (R28-016), las secciones, la hora del último mensaje en `tinta-suave` y la marca «Mensaje nuevo» si `sin_leer` es mayor que 0. Cada fila es un `button` de 44 px de alto como mínimo que abre la conversación, con el nombre accesible «{contraparte}, {n} mensajes sin leer» (R28-028) o solo la contraparte si no hay sin leer. El orden es el de la ruta 39 y no cambia al llegar un mensaje |
+| Lista de conversaciones | List row, una por conversación | Elemento de lista de 1 px con la contraparte en `text-base` y `font-semibold` (R28-016), las secciones, la hora del último mensaje en `tinta-suave` y la marca «Mensaje nuevo» (R28-041) si `sin_leer` es mayor que 0. Cada fila es un `button` de 44 px de alto como mínimo que abre la conversación, con el nombre accesible «{contraparte}, {n} mensajes sin leer» (R28-028) o solo la contraparte si no hay sin leer. El orden es el de la ruta 39 y no cambia al llegar un mensaje |
 | Conversación | Chat thread | Un solo componente que usan P15, P3, P4 y la fila de P7 (FR-386). Lleva, en este orden, el título h2 con la contraparte, R28-018, la lista de mensajes, el divisor de lo nuevo, la línea de actualización, el aviso fijo R28-017, el campo y «Enviar mensaje». Los mismos textos y el mismo orden de Tab en los cuatro lugares |
-| Lista de mensajes | `ol` con `role="log"` y `aria-live="polite"` | Es la única región viva del chat. Cada mensaje es un `li` con el lado, la hora y el texto. El lado se dice con el nombre de la contraparte y con «Usted», y no solo con el color ni con la posición |
+| Lista de mensajes | `ol` con `role="log"` y `aria-live="polite"` | Es la única región viva del chat. Cada mensaje es un `li` con el lado, la hora y el texto. El lado se dice con el nombre de la contraparte y con «Usted» (R28-042), y no solo con el color ni con la posición |
 | Mensaje | Message bubble sin cola, caja plana de 1 px | El del propio lado en `superficie` con borde `borde-campo`, el de la otra parte en `papel` con borde `linea`, los dos con `text-base`. El texto se dibuja como texto (`white-space: pre-wrap`, sin HTML ni enlaces), con `break-words` para que una palabra larga no desborde a 375 px. No lleva marca de «leído», porque la otra parte no ve si su mensaje se leyó (FR-375) |
 | Divisor de lo nuevo | Separator con texto | Línea de 1 px en `linea` con la frase «Mensajes nuevos» en `tinta-suave` antes del primer mensaje sin leer de la otra parte. Desaparece al marcar la lectura |
 | Ver mensajes anteriores | Secondary button | Va arriba de la lista, solo si `hay_mas`. Suma los anteriores encima y el mensaje que se leía sigue a la vista. Desaparece cuando no hay más (R28-015) |
-| Línea de actualización | Helper text, `role="status"` | En `text-sm` y `tinta-suave`, dice R28-022. Al pausarse cambia por «La conversación dejó de actualizarse.» con el Secondary button «Actualizar», dentro de un `Mensaje` con `role="status"` |
+| Línea de actualización | Helper text, sin región viva | En `text-sm` y `tinta-suave`, dice R28-022 con la hora de la última revisión. Se actualiza cada 30 segundos y por eso no es `role="status"` ni `aria-live`, porque el lector la leería cada vez y la lista de mensajes dejaría de ser la única región viva. Al pausarse se cambia por un `Mensaje` con `role="status"` que dice «La conversación dejó de actualizarse.» con el Secondary button «Actualizar». Solo la pausa es región de estado |
 | Aviso fijo | `Mensaje` con `role="note"` | R28-017, siempre a la vista junto al campo y fuera del campo de texto. Lo anuncia el campo con `aria-describedby`. No es un placeholder, porque desaparece al escribir. Va en `text-base`, `font-semibold` y `tinta`, como la nota de datos de P12 |
-| Campo del mensaje | Textarea con label visible | Label «Escriba su mensaje» encima, la clase `campo`, alto mínimo de 3 renglones y `maxLength` 1000, y a su lado un contador «{n} de 1000» en `text-sm` y `tinta-suave`, que no es región viva. Enter hace salto de línea y «Enviar mensaje» envía. Ctrl o Cmd con Enter también envía |
+| Campo del mensaje | Textarea con label visible | Label «Escriba su mensaje» encima, la clase `campo`, y alto mínimo de 3 renglones, sin `maxLength`, porque cortaría en silencio un texto pegado y contaría distinto que el Back. A su lado un contador «{n} de 1000» en `text-sm` y `tinta-suave`, que no es región viva y cuenta puntos de código, como el Back. Al pasar de 1000 el envío dice R28-019 junto al campo y conserva el texto. Enter hace salto de línea y «Enviar mensaje» envía. Ctrl o Cmd con Enter también envía |
 | Enviar mensaje | Primary button | El único Primary button de la conversación (sección 4). Mientras la ruta 41 responde dice «Enviando» y queda `disabled`, y un segundo clic no envía nada. Nunca queda deshabilitado de antemano, y un campo vacío al pulsarlo dice R28-019 junto al campo |
 | Error del envío | `Mensaje` con `role="alert"`, pegado al campo | Escribe el `detail` de la ruta 41 sin reescribirlo (R28-019, R28-020 y R28-021) y conserva el texto en el campo. No repite el valor rechazado. El mensaje no aparece como enviado |
 | Botón «Escribir» | Secondary button | Abre la conversación en P3, P4 y en la fila de P7, con R28-030. Sale solo si la ruta 39 trae esa pareja en el periodo vigente, y antes de pulsarlo no sale ninguna petición a la ruta 40 |
@@ -39,13 +39,13 @@ Un botón con el texto en dos líneas lleva 10 px de relleno vertical y 44 px de
 
 ## 3. P15 «Mensajes»
 
-Ruta `#/mensajes`, con su entrada en el menú, que sale solo si la cuenta dicta o coordina un curso en el periodo vigente (FR-383). Una cuenta sin pareja posible ve la entrada y la lista vacía con su texto, y quien no tiene ni cursos ni secciones llega a su pantalla de llegada si escribe la dirección.
+Ruta `#/mensajes`, con su entrada en el menú, que sale solo si la cuenta dicta o coordina un curso en el periodo vigente y la ruta 34 no respondió 200 sin `conversaciones_sin_leer` ni 404, porque ese Back no tiene chat. Ante otra falla de la ruta 34 la entrada se queda (FR-383 y decisión del Gerente ABET, 2026-12-24). Los botones «Escribir» siguen la misma condición. Una cuenta sin pareja posible ve la entrada y la lista vacía con su texto, y quien no tiene ni cursos ni secciones llega a su pantalla de llegada si escribe la dirección.
 
 1. Título h1 «Mensajes» (R28-015), en `max-w-3xl` como las demás pantallas de lectura. Sin saludo, sin el nombre ni el correo de la persona.
 2. La lista de conversaciones, con una fila por pareja en el orden de la ruta 39.
 3. La conversación elegida, debajo de la lista a 375 px y a su lado desde 900 px, con la lista de 18 rem y la conversación de 26 rem como mínimo. Solo hay una conversación abierta a la vez (FR-386).
 4. La lista nombra a la contraparte sin correos ni identificadores de cuenta (R28-016). La coordinación lee el nombre del docente, y si no hay nombre «Docente de la sección {numero}», con la menor de sus secciones, y «Docente {k} de la sección {numero}» si hay dos sin nombre en ella. Un docente que dejó el curso se lee «Docente que ya no dicta el curso». El docente lee siempre «Coordinación del curso {codigo}» y no se lee otro dato de la respuesta (J-224).
-5. Con una conversación pasada desde el panel o desde P13 como entrada, P15 la abre sola y lleva el foco al campo de texto.
+5. Con una conversación pasada desde el panel o desde P13 como entrada, P15 la abre sola y lleva el foco al título h2 de la conversación.
 6. P15 muestra solo el periodo vigente en esta entrega, y una conversación de otro periodo se lee con la ruta 40 y su `periodo` (Edge Cases de la spec).
 
 Orden de lectura y del tabulador, de arriba abajo. Cabecera, línea de lo vencido, h1, la lista, y dentro de la conversación abierta el título, «Ver mensajes anteriores», la lista de mensajes, la línea de actualización, el campo, «Enviar mensaje» y «Cerrar la conversación».
@@ -64,7 +64,7 @@ Un solo control fuerte por vista.
 1. El único Primary button de la conversación es «Enviar mensaje», que no se repite ni se duplica. «Escribir», «Cerrar la conversación», «Ver mensajes anteriores» y «Actualizar» son Secondary button.
 2. En P7, mientras hay una conversación abierta, «Enviar recordatorio a {n} secciones» pasa a Secondary button y «Enviar mensaje» es el único Primary button de la pantalla. Se abre una sola cosa a la vez entre el formulario de la fecha, la confirmación del envío y una conversación, como dice `pages/avisos.md` sección 4.
 3. En P3 y P4 el botón de la pantalla no cambia de nivel. La regla del sistema es un Primary button por tarjeta o pantalla (`MASTER.md`, «Botón principal»), la conversación es su propia tarjeta y lleva el suyo, y la spec no pide demover el del documento. QA ABET comprueba en T988 que a 375 px los dos no compiten a la vista. La única excepción de P13 que la maqueta propone, pasar el Primary button de «Ahora» a Secondary con una conversación abierta, no entra, porque en P13 las líneas de mensajes llevan a P15 y no abren la conversación en la tarjeta (sección 9).
-4. Abrir otra conversación, ocultar su fila o ir a otra pantalla cierra la anterior y cancela su consulta pendiente de la ruta 40 antes de pedir la nueva. Al abrirla el foco va al campo de texto.
+4. Abrir otra conversación, ocultar su fila o ir a otra pantalla cierra la anterior y cancela su consulta pendiente de la ruta 40 antes de pedir la nueva. Al abrirla el foco va al título h2 de la conversación, con `tabindex="-1"`.
 
 ## 5. El panel y «Mi siguiente paso» con mensajes sin leer
 
@@ -76,22 +76,22 @@ Un solo control fuerte por vista.
 
 ## 6. Estados
 
-Cada pieza tiene su estado cargando, vacío, de falla, solo lectura y sin permiso, y se prueba a 375 y a 1100 px. Un texto marcado «(maqueta)» es el de la maqueta y no está en la tabla «Textos» de `plan.md`, así que la spec debe fijarlo (sección 10).
+Cada pieza tiene su estado cargando, vacío, de falla, solo lectura y sin permiso, y se prueba a 375 y a 1100 px. Los textos que la maqueta traía y la spec no tenía tienen ID desde R28-036, aprobados por el Gerente ABET el 2026-12-24.
 
 | Estado | Lista de conversaciones (P15) | Conversación (P15, P3, P4 y P7) | Línea del panel y tarjeta de P13 |
 | --- | --- | --- | --- |
 | Cargando | Esqueleto de lista de 3 filas con `role="status"`, `aria-busy` y el texto de espera solo para el lector | Esqueleto de 3 filas con el mismo `role`, dentro de la conversación, y el campo ya visible pero sin enviar hasta que responda la primera lectura | R28-023, «Tiene {n} conversaciones con mensajes sin leer.» con «Abrir Mensajes», mientras la ruta 39 responde |
-| Vacío | «No tiene conversaciones en este periodo.» (R28-015) | «Todavía no hay mensajes.» (maqueta) y el campo para escribir el primero. Una pareja sin mensajes abre una conversación vacía, y la base no la crea hasta que se envía | Sin mensajes sin leer no se pide la ruta 39 y no sale la línea ni la tarjeta |
-| Falla | `Mensaje` con `role="alert"` y un Secondary button que pide la ruta 39 otra vez. El texto lo fija la spec (sección 10). Un 404 de un Back anterior se trata igual y no inventa conversaciones ni un cero | `Mensaje` con `role="alert"`, «No pudimos cargar los mensajes.» y «Volver a cargar los mensajes» (maqueta). Conserva lo ya leído y el texto a medio escribir. Un 422, 429 o 500 al enviar dice su `detail` junto al campo, sin repetir el valor | R28-023, sin mensaje de error, y el panel dibuja igualmente los pasos |
+| Vacío | «No tiene conversaciones en este periodo.» (R28-015) | «Todavía no hay mensajes.» (R28-039) y el campo para escribir el primero. Una pareja sin mensajes abre una conversación vacía, y la base no la crea hasta que se envía | Sin mensajes sin leer no se pide la ruta 39 y no sale la línea ni la tarjeta |
+| Falla | `Mensaje` con `role="alert"` y un Secondary button que pide la ruta 39 otra vez. R28-044, «No pudimos cargar sus conversaciones.» con «Volver a cargar las conversaciones». Un 404 de un Back anterior se trata igual y no inventa conversaciones ni un cero | `Mensaje` con `role="alert"`, «No pudimos cargar los mensajes.» y «Volver a cargar los mensajes» (R28-043). Conserva lo ya leído y el texto a medio escribir. Un 422, 429 o 500 al enviar dice su `detail` junto al campo, sin repetir el valor | R28-023, sin mensaje de error, y el panel dibuja igualmente los pasos |
 | Solo lectura | La fila de un periodo anterior o de una conversación con `puede_escribir` falso se lee sin marca de envío | `Mensaje` con `role="note"` y el texto del 409 que corresponde (R28-020), sin campo ni «Enviar mensaje». «La conversación es de un periodo anterior y solo se puede leer.» en un periodo cerrado, «El curso no tiene coordinación en este periodo.» al docente de un curso sin coordinación y «El docente ya no dicta este curso en el periodo.» a la coordinación con quien dejó el curso | No aplica |
 | Sin permiso | No existe. La ruta 39 no responde 403, y una cuenta sin pareja recibe la lista vacía | `Mensaje` con `role="alert"` y «La conversación no está a su cargo.», que quita los mensajes y el texto a medio escribir y detiene la consulta (FR-381) | No existe |
 | Pausa | No aplica | `Mensaje` con `role="status"`, «La conversación dejó de actualizarse.» y «Actualizar» (R28-022), a los 5 minutos sin actividad | No aplica |
 
-Un error de envío no mueve el foco a un lugar nuevo, se queda en el campo de texto. Una respuesta tardía de otra conversación o de otra sesión se descarta.
+Un error de envío no mueve el foco a un lugar nuevo, se queda en el campo de texto. Al pasar de 1000 puntos de código el envío dice R28-019 junto al campo y conserva el texto. Una respuesta tardía de otra conversación o de otra sesión se descarta.
 
 ## 7. Textos
 
-Los textos salen de la tabla «Textos» de `plan.md` de la spec 028 y de la maqueta cuando la tabla calla. Ninguno se inventa en esta página.
+Los textos salen de la tabla «Textos» de `plan.md` de la spec 028. Los de R28-036 a R28-044 los aprobó el Gerente ABET el 2026-12-24 y vienen de la maqueta, y su numeración la confirma Backend ABET en `plan.md`. Ninguno se inventa en esta página.
 
 | ID | Dónde | Texto |
 | --- | --- | --- |
@@ -107,20 +107,23 @@ Los textos salen de la tabla «Textos» de `plan.md` de la spec 028 y de la maqu
 | R28-028 | Panel y P13, una línea por conversación | «{contraparte}, {n} mensajes sin leer» y «{contraparte}, 1 mensaje sin leer». A la coordinación se le suma «curso {codigo}» después de la contraparte |
 | R28-029 | P13, tarjeta | «Mensajes nuevos» |
 | R28-030 | P3, P4 y P7 | «Escribir a la coordinación del curso», «Escribir a {nombre}», «Escribir al docente de la sección {numero}», «Escribir al docente {k} de la sección {numero}» y «Cerrar la conversación» |
-| Maqueta | Botón del campo | «Enviar mensaje», con «Enviando» mientras responde la ruta 41 |
-| Maqueta | Label del campo | «Escriba su mensaje» |
-| Maqueta | Contador del campo | «{n} de 1000» |
-| Maqueta | Conversación vacía | «Todavía no hay mensajes.» |
-| Maqueta | Divisor de lo nuevo | «Mensajes nuevos» |
-| Maqueta | Falla de la conversación | «No pudimos cargar los mensajes.» y «Volver a cargar los mensajes» |
+| R28-036 | Botón del campo | «Enviar mensaje», con «Enviando» mientras responde la ruta 41 |
+| R28-037 | Label del campo | «Escriba su mensaje» |
+| R28-038 | Contador del campo | «{n} de 1000» |
+| R28-039 | Conversación vacía | «Todavía no hay mensajes.». No lleva otro texto |
+| R28-040 | Divisor de lo nuevo | «Mensajes nuevos» |
+| R28-041 | Marca de la lista | «Mensaje nuevo» |
+| R28-042 | Lado propio del mensaje | «Usted» |
+| R28-043 | Falla de la conversación | «No pudimos cargar los mensajes.» y «Volver a cargar los mensajes» |
+| R28-044 | Falla de la lista de P15 | «No pudimos cargar sus conversaciones.» y «Volver a cargar las conversaciones» |
 
 El nombre accesible de la línea del panel y de P13 es el mismo texto de R28-028, y el de cada botón «Escribir» lleva su contraparte y su sección. El 403 de las rutas 40 a 42 se escribe sin reescribirlo, «La conversación no está a su cargo.». Ningún texto de pantalla trae un correo, un código ni el identificador de una cuenta.
 
 ## 8. Teclado, foco, lector de pantalla y contraste
 
 - Orden del tabulador. Cabecera (campana, «Salir» y menú), línea de lo vencido, contenido. Dentro de la conversación, el orden es el visual de la sección 3, y las regiones de estado quedan fuera de él. Un `button` de la lista abre la conversación con Enter y con espacio.
-- Foco visible. Anillo de 2 px `foco` con 2 px de separación en todo control, como en todo el sistema. Al abrir una conversación en P15, en una fila de P7 o desde la línea del panel el foco va al campo de texto, y «Abrir Mensajes» y las líneas del panel cambian de pantalla con el foco en el h1. «Cerrar la conversación» devuelve el foco a su botón «Escribir». Tras enviar, el foco se queda en el campo, ya vacío, y los botones de abrir conservan el foco al redibujar (`data-foco`).
-- Lector de pantalla. La lista de mensajes es `role="log"` con `aria-live="polite"` y es la única región viva del chat, así que anuncia un mensaje nuevo sin repetir los anteriores. El aviso fijo es `role="note"`, el estado de pausa y la hora de la última revisión `role="status"` y los errores de carga y de envío `role="alert"`. El contador de la campana y el «{n} de 1000» no son regiones vivas. Cada botón «Escribir» y cada fila de la lista llevan su contraparte en el nombre accesible, y la lista de la coordinación no lee correos ni identificadores.
+- Foco visible. Anillo de 2 px `foco` con 2 px de separación en todo control, como en todo el sistema. Al abrir una conversación en P15, en una fila de P7 o desde la línea del panel el foco va al título h2 de la conversación (`tabindex="-1"`) y no al campo, porque en el teléfono el teclado taparía el mensaje que la persona vino a leer. «Abrir Mensajes» y las líneas del panel cambian de pantalla con el foco en el h1, y P15 abre la conversación con el foco en su h2. «Cerrar la conversación» devuelve el foco a su botón «Escribir». Tras enviar, el foco se queda en el campo, ya vacío, y los botones de abrir conservan el foco al redibujar (`data-foco`).
+- Lector de pantalla. La lista de mensajes es `role="log"` con `aria-live="polite"` y es la única región viva del chat, así que anuncia un mensaje nuevo sin repetir los anteriores. El aviso fijo es `role="note"`, el estado de pausa `role="status"`, la hora de la última revisión sin región viva y los errores de carga y de envío `role="alert"`. El contador de la campana y el «{n} de 1000» no son regiones vivas. Cada botón «Escribir» y cada fila de la lista llevan su contraparte en el nombre accesible, y la lista de la coordinación no lee correos ni identificadores.
 - Escritura. El texto de un mensaje rechazado o fallido sigue en el campo. El campo no tiene autocompletado de nombres (`autoComplete="off"`), porque el aviso pide no escribir datos de estudiantes.
 - Objetivos táctiles. Todo control mide 44 px de alto como mínimo, y el contador de la campana 28 px de ancho fijo.
 - Contraste medido en la maqueta con los tokens, sobre WCAG 2.2. Los pares de `pages/avisos.md` valen aquí, y la marca «Mensaje nuevo» usa `tinta` sobre `superficie` con borde `borde-campo`, igual que «Recordatorio de la coordinación». La prueba de contraste del Front recorre los pares nuevos cuando se construyen.
@@ -143,19 +146,19 @@ Manda la spec. Lo que la maqueta propone y la spec no recoge no se construye has
 | Conversación en la pantalla de la sección | Siempre a la vista, en dos columnas | FR-386. Se abre con «Escribir» y antes de pulsarlo no sale ninguna petición a la ruta 40 |
 | Pausa de la consulta | A los 10 minutos en una primera maqueta, y cada 20 segundos | La final ya dice 5 minutos y 30 segundos. Vale la spec (FR-382 y R28-022) |
 | Conversación sin coordinación activa y docente que ya no dicta el curso | Error de envío, sin pantalla propia | El 409 de R28-020 se dice como estado de solo lectura sin campo (sección 6). El texto es el mismo |
-| Textos de la conversación que la tabla de `plan.md` no trae | «Enviar mensaje», «Escriba su mensaje», «{n} de 1000», «Todavía no hay mensajes.», «Mensajes nuevos» como divisor y «No pudimos cargar los mensajes.» con «Volver a cargar los mensajes» | Se usan como propuesta marcada «(maqueta)» y la spec debe fijarlos (sección 10) |
+| Textos de la conversación que la tabla de `plan.md` no traía | «Enviar mensaje», «Escriba su mensaje», «{n} de 1000», «Todavía no hay mensajes.», «Mensajes nuevos» como divisor y «No pudimos cargar los mensajes.» con «Volver a cargar los mensajes» | Aprobados con ID R28-036 a R28-044 el 2026-12-24 (sección 7) |
 
-## 10. Lo que la spec no fija y queda como propuesta
+## 10. Decisiones del Gerente ABET del 2026-12-24
 
-Estos puntos los lleva el Gerente ABET a la spec, en T981. La página usa el valor de la maqueta mientras tanto.
+Cierran lo que la spec dejaba abierto en la primera versión de esta página. Backend ABET las pasa a `plan.md` y a la spec (T981).
 
-| Punto | Propuesta de esta página |
+| Punto | Decisión |
 | --- | --- |
-| Texto del botón de envío, del label del campo, del contador, de la conversación vacía, del divisor de lo nuevo y de la falla de la conversación | Los de la maqueta de la sección 7 |
-| Texto de la falla de la lista de P15 | «No pudimos cargar sus conversaciones.» y «Volver a cargar las conversaciones», con la forma de R28-031 y R28-032. No está en la maqueta ni en la spec |
-| Si la invitación a escribir de la conversación vacía lleva un texto propio | La maqueta la menciona sin escribirla. Sin texto fijado, el campo con su label «Escriba su mensaje» ya invita, y no se escribe otro |
-| Qué hace el menú con la entrada «Mensajes» si la ruta 39 responde 404 en esa sesión | Se queda y P15 dice su falla. FR-383 define la entrada por lo que la cuenta dicta o coordina y no por la respuesta de una ruta |
-| Qué 409 sale si se cumplen dos a la vez, como periodo anterior y docente que ya no dicta | El orden de R28-020 de arriba abajo. La spec no lo dice |
+| Textos de la conversación y de la lista | Aprobados con ID R28-036 a R28-044 (sección 7). La conversación vacía no lleva otro texto |
+| 422 de `profesor`, `desde` o `antes` | El genérico «La petición no tiene la forma esperada.» para los que no son enteros positivos y para `desde` y `antes` a la vez |
+| Orden de los 409 de la ruta 41 | Clave ya usada, periodo que no es el vigente, docente que ya no dicta el curso y curso sin coordinación |
+| `periodo` | Opcional solo en la ruta 39, donde vale el vigente. En las rutas 40 a 42 es obligatorio y su ausencia da el 422 del periodo |
+| Entrada «Mensajes» y botones «Escribir» (FR-383) | No salen si la ruta 34 responde 200 sin `conversaciones_sin_leer` o 404, porque ese Back no tiene chat. Ante otra falla de la ruta 34 la entrada se queda |
 
 ## 11. Lo que no se hace
 
