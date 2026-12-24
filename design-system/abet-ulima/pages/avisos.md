@@ -2,7 +2,7 @@
 
 > **Origen (2026-12-24, spec 028 del Back, ABET-17, T963).** La entrega 1 suma a la cabecera de toda pantalla con sesión una campana con su panel de avisos, una línea de lo vencido bajo la cabecera, la fecha límite del registro y el recordatorio en P13, y en P7 el envío del recordatorio, su lectura y la fecha límite. Esta página manda sobre `MASTER.md` solo en lo que dice aquí, y lo demás lo toma de él. La maqueta aprobada por Jefferson el 2026-12-24 es `prototipos_navegacion/avisos_y_mensajes/final.html` con su `especificacion.md`, y cuando la maqueta y la spec difieren manda la spec (sección 8). Revisión hecha con `ui-con-nombre` y con `ui-ux-pro-max` (dominio `ux`, reglas de accesibilidad, de interacción táctil y de formularios).
 >
-> **Cambio del 2026-12-24, la fecha es de la carrera (D-132).** Jefferson cierra D-132 con «La carrera una sola para todos». La fecha límite del registro es una por carrera y periodo, la fija la coordinación de la carrera y la coordinación del curso la lee sin poder cambiarla. Por eso P7 tiene dos vistas (sección 4) y los textos que decían «fecha límite del curso» dicen «fecha límite del registro». La spec la recoge en FR-361 (`df67b4f`) y el contrato la escribe en `docs/03-api/contrato.md`, sección 26.6.
+> **Cambio del 2026-12-24, la fecha es de la carrera (D-132).** Jefferson cierra D-132 con «La carrera una sola para todos». La fecha límite del registro es una por carrera y periodo, la fija la coordinación de la carrera y la coordinación del curso la lee sin poder cambiarla. Por eso P7 tiene dos vistas (sección 4) y los textos que decían «fecha límite del curso» dicen «fecha límite del registro». La spec la recoge en FR-361 (`8bd2229`) y el contrato la escribe en `docs/03-api/contrato.md`, sección 26.6.
 >
 > **No entra la entrega 2.** La conversación, P15 «Mensajes», la línea por conversación del panel, la tarjeta «Mensajes nuevos» de P13, el botón «Escribir» de la fila de P7 y la regla que pasa el Primary button de «Ahora» a Secondary button con una conversación abierta llegan con T982. La maqueta las dibuja y esta página no las reglamenta.
 
@@ -69,7 +69,7 @@ Orden de lectura y del tabulador, de arriba abajo.
 5. Filtro «Todas ({n})», «Faltan ({n})» y «Sin leer ({n})».
 6. Lista de filas de sección, con «Enviar recordatorio» en cada fila enviable. El envío a una sola sección sale con un clic.
 
-La fila dice el estado del R-17 sin nombres ni pasos de otro nivel, con «R-17 declarado», «Sin export» o «Falta declarar el R-17». No dice «descargado» ni muestra cambios sin declarar, porque la coordinación no recibe el borrador (BR-MEJORA-05). La lectura del último recordatorio usa R28-010. Una sección recordada hoy deja el botón deshabilitado con R28-011 al lado, y una sin otro docente dice R28-012 y no lleva botón. El resultado del envío se escribe en pasado con R28-024.
+La fila dice el estado del R-17 sin nombres ni pasos de otro nivel, con «R-17 declarado» (R28-033) y, para los demás estados, el rótulo que P7 usa hoy. No dice «descargado» ni muestra cambios sin declarar, porque la coordinación no recibe el borrador (BR-MEJORA-05). La lectura del último recordatorio usa R28-010. Una sección recordada hoy deja el botón deshabilitado con R28-011 al lado, y una sin otro docente dice R28-012 y no lleva botón. El resultado del envío se escribe en pasado con R28-024.
 
 ### P7, vista de la coordinación de la carrera
 
@@ -85,11 +85,11 @@ Cada pantalla tiene su estado cargando, vacío, de falla y sin permiso, y se pru
 | --- | --- | --- | --- |
 | Cargando | Esqueleto de lista de 3 filas, con `role="status"`, `aria-busy` y el texto de espera solo para el lector | Esqueleto de 4 filas, con el mismo `role` y el «Cargando el avance del registro» de hoy | Esqueleto de la tarjeta de la fecha |
 | Vacío | «No tiene avisos.» (R28-002) | «El curso no tiene secciones en este periodo.», el texto que P7 usa hoy (`rotulos.ts`) | Sin fecha, la tarjeta dice «Fijar fecha límite» y no hay texto de vacío |
-| Falla | `Mensaje` con `role="alert"`, «No pudimos cargar sus avisos.» y «Volver a cargar los avisos» (R28-031). Una falla de la ruta 34 sola no se dice, y el panel dibuja los pasos | El `Mensaje` de error que P7 muestra hoy, con el `detail` de la ruta 17 o de la 36. «No pudimos cargar el avance del curso {curso}.» y «Volver a cargar el avance» (R28-032) solo se usan si P7 no dice nada hoy en ese caso | El `detail` del error de la ruta 38, sin reescribirlo, con el borrador de la fecha conservado |
+| Falla | `Mensaje` con `role="alert"`, «No pudimos cargar sus avisos.» y «Volver a cargar los avisos» (R28-031). Una falla de la ruta 34 sola no se dice, y el panel dibuja los pasos | `Mensaje` de error con el `detail` de la ruta 17 que P7 muestra hoy. Si falla la ruta 36, la tarjeta dice «No pudimos cargar el avance del curso {curso}.» con «Volver a cargar el avance» (R28-032) y permite pedirla otra vez | El `detail` del error de la ruta 38, sin reescribirlo, con el borrador de la fecha conservado |
 | Sin permiso | No existe. La ruta 34 no responde 403, y una cuenta sin avisos recibe listas vacías | El `detail` del 403 de las rutas 36 y 37, «Esta página es de la Coordinación.» o «El curso no está a su cargo.» | «Esta página es de la Coordinación.» o «La carrera no está a su cargo.», el `detail` del 403 de la ruta 38 |
 | Envío con 409 o 422 | No aplica | R28-011 o R28-012 junto a la sección, y R28-024 si alguna se omitió | R28-014 junto al formulario, sin repetir el valor |
 
-Donde P7 ya dice algo hoy manda el texto de hoy. Los identificadores R28-031 a R28-035 son nuevos, siguen al último de la spec (R28-030) y T962 los pasa a `specs/020-textos-sin-ia/textos.md`.
+Donde P7 ya dice algo hoy manda el texto de hoy. Los identificadores R28-031 a R28-035 son los de la tabla «Textos» de `plan.md` y T962 los pasa a `specs/020-textos-sin-ia/textos.md`.
 
 ## 6. Textos
 
@@ -109,20 +109,19 @@ Los textos de pantalla salen de la tabla «Textos» de `plan.md` de la spec 028,
 | R28-010 | P7, lectura | «Recordatorio enviado el {fecha}. Sin leer.», «Recordatorio enviado el {fecha}. Leído.», «Recordatorio enviado el {fecha}. Lo leyó 1 de {n} docentes.» y «Recordatorio enviado el {fecha}. Lo leyeron {l} de {n} docentes.» |
 | R28-011 | P7 y 409 de la ruta 37 | «Ya envió un recordatorio a esta sección hoy. Puede enviar otro mañana.» |
 | R28-012 | P7 y los demás 409 | «La sección no tiene pasos pendientes que recordar.», «La sección no tiene otro docente a quien recordar.» y «Solo se envían recordatorios del periodo vigente.» |
-| R28-013 | Fecha en P7 | «Fecha límite del registro», «Fijar fecha límite», «Cambiar fecha límite», «Guardar fecha» y «Quitar fecha» |
-| R28-014 | Errores de la ruta 38 | «Elija una fecha desde hoy hasta dentro de 180 días.» y «Solo se fija la fecha del periodo vigente.» |
+| R28-013 | Fecha en P7 | «Fecha límite del registro» y, si la cuenta tiene más de una carrera, «Fecha límite del registro, {carrera}» con el código de la carrera. Solo para la coordinación de la carrera, «Fijar fecha límite», «Cambiar fecha límite», «Guardar fecha» y «Quitar fecha» |
+| R28-014 | Errores de la ruta 38 | «Elija una fecha desde hoy hasta dentro de 180 días.», «Solo se fija la fecha del periodo vigente.» y «La carrera no está a su cargo.» |
 | R28-024 | P7, resultado | «Se envió un recordatorio a los docentes de {n} secciones.», «Se envió un recordatorio al docente de la sección {numero}.», «Se envió un recordatorio a los docentes de la sección {numero}.» y «Se envió a {e} de {n} secciones.» |
 | R28-025 | P7, fecha vencida, coordinación | «La fecha límite del registro venció. Los docentes todavía pueden registrar.» junto a la fecha |
 | R28-026 | Línea de lo vencido | «Tiene 1 paso vencido, el R-17 de la sección {numero}. La fecha límite del registro venció el {fecha}.», «Ir al paso vencido de la sección {numero}», con otros por vencer «Otro vence el {fecha}, el de la sección {numero}.» u «Otros {n} pasos vencen pronto.», y con varios «Tiene {n} pasos vencidos.» y «Ver los {n} pasos vencidos» |
-| R28-031 | Panel, falla | «No pudimos cargar sus avisos.» y «Volver a cargar los avisos» |
-| R28-032 | P7, falla, si hoy no dice nada | «No pudimos cargar el avance del curso {curso}.» y «Volver a cargar el avance» |
-| R28-033 | P7, curso sin secciones, si hoy no dice nada | «El curso {curso} no tiene secciones este periodo.» |
-| R28-034 | P7, estado del R-17 en la fila, si hoy no dice nada | «R-17 declarado», «Sin export» y «Falta declarar el R-17» |
-| R28-035 | P7, nombre accesible del botón de fila | «Enviar recordatorio a la sección {n}» |
-| R28-036 | P7, tarjeta de la fecha | «La fecha límite solo recuerda. No bloquea ninguna carga ni declaración.» |
+| R28-031 | Panel, falla al leer los pasos | «No pudimos cargar sus avisos.» y «Volver a cargar los avisos» |
+| R28-032 | P7 del curso, falla de la ruta 36 | «No pudimos cargar el avance del curso {curso}.» y «Volver a cargar el avance» |
+| R28-033 | P7 del curso, sección con el R-17 declarado | «R-17 declarado» |
+| R28-034 | P7, nombre accesible del botón de una sección | «Enviar recordatorio a la sección {numero}» |
+| R28-035 | P7, tarjeta de la fecha de la carrera | «La fecha límite solo recuerda. No bloquea ninguna carga ni declaración.» |
 | R28-027 | P7, filtro | «Mostrar secciones», «Todas ({n})», «Faltan ({n})» y «Sin leer ({n})» |
 
-Los textos de R28-031 a R28-036 salen de la especificación visual y el Gerente ABET los aprueba el 2026-12-24, con la frase de la tarjeta sin dos puntos. El texto de R28-010 va en dos partes en pantalla, la frase y la marca «Sin leer» o «Leído», con un punto oculto que hace que el lector oiga la frase entera. Las formas con «Lo leyó 1 de {n} docentes.» van como una sola frase, sin marca.
+Los textos de R28-031 a R28-035 salen de la especificación visual, con la frase de la tarjeta sin dos puntos. Para el curso sin secciones y los demás estados del R-17 manda el texto que P7 usa hoy, sin número nuevo. El texto de R28-010 va en dos partes en pantalla, la frase y la marca «Sin leer» o «Leído», con un punto oculto que hace que el lector oiga la frase entera. Las formas con «Lo leyó 1 de {n} docentes.» van como una sola frase, sin marca.
 
 ## 7. Teclado, foco, lector de pantalla y contraste
 
@@ -145,9 +144,9 @@ Manda la spec. Lo que la maqueta propone y la spec no recoge no se construye has
 | Quién fija la fecha | La tarjeta con formulario está en la coordinación del curso | Pasa a la coordinación de la carrera (D-132, 2026-12-24). El curso la lee |
 | Texto de la fecha | «fecha límite del curso» | «fecha límite del registro», por la misma respuesta |
 | Fecha vencida de la coordinación | La fecha va en negrita junto a R28-025 | La fecha va sin negrita (T14 y cierre del Gerente ABET) |
-| Frase de la tarjeta de la fecha | «La fecha límite solo recuerda: no bloquea ninguna carga ni declaración.» | Sin dos puntos, R28-036 |
-| Estados de falla, de vacío y del R-17 | Textos propios de la maqueta | R28-031 a R28-035, y manda el texto que P7 usa hoy |
-| R28-010 en pantalla | Frase y marca en dos partes, y no dibuja «Lo leyó 1 de {n} docentes.» | La spec exige las cuatro formas. Las dos con cuenta van como una frase sin marca, y esta diferencia sigue sin respuesta |
+| Frase de la tarjeta de la fecha | «La fecha límite solo recuerda: no bloquea ninguna carga ni declaración.» | Sin dos puntos, R28-035 |
+| Estados de falla, de vacío y del R-17 | Textos propios de la maqueta | R28-031 a R28-035, y para el curso sin secciones y los otros estados del R-17 manda el texto que P7 usa hoy |
+| R28-010 en pantalla | Frase y marca en dos partes, y no dibuja «Lo leyó 1 de {n} docentes.» | Se construyen las cuatro formas de la spec. Las dos con cuenta van como una frase sin marca |
 | Fila de sección | Reemplaza a la tabla | Vale en la vista de la coordinación del curso y la de la carrera conserva su tabla (cierre del Gerente ABET) |
 | Lectura del recordatorio | Se anota al quedar a la vista | FR-370 dice lo mismo. La frase «abrir el panel la anota» de la especificación visual quedó vieja |
 | «Otros {n} pasos sin fecha cercana» en P13 | La primera maqueta lo traía | No entra. P13 conserva su lista y su orden |

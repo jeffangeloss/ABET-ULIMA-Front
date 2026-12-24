@@ -2550,9 +2550,9 @@ Reglas y por qué existen.
 - Quien envía no es destinatario de su propio recordatorio (escenario «Quien envía no se recuerda a sí mismo»). La respuesta no trae el texto del recordatorio, que es fijo (J-226).
 - El 409 de una sola sección enviada y los textos de P7 son los mismos R28-011 y R28-012 (spec 028, «Textos»).
 
-### 26.6 `GET` y `PUT /api/fecha-limite`, la fecha límite del registro de una carrera (FR-361 y FR-363, enmendados)
+### 26.6 `GET` y `PUT /api/fecha-limite`, la fecha límite del registro de una carrera (FR-361 y FR-363)
 
-Jefferson cierra D-132 el 2026-12-24 con «La carrera una sola para todos». La fecha límite es entonces una por carrera y periodo, y la coordinación del curso ya no la fija. La spec la recoge en FR-361 y el Gerente ABET cierra sus puntos el mismo día.
+Jefferson cierra D-132 el 2026-12-24 con «La carrera una sola para todos». La fecha límite es entonces una por carrera y periodo, y la coordinación del curso ya no la fija. La spec lo recoge en FR-361 y FR-362 (`8bd2229`).
 
 ```jsonc
 // PUT /api/fecha-limite?periodo=2026-2&carrera=AMB, de una cuenta COORDINADOR de la carrera, con datos inventados.
@@ -2568,11 +2568,11 @@ Jefferson cierra D-132 el 2026-12-24 con «La carrera una sola para todos». La 
 | --- | --- | --- |
 | Alcance | Una fecha por carrera y periodo, en la tabla `abet.fecha_limite_carrera` de V1_25, con clave `periodo_id` y `carrera_id` y las columnas `fecha`, `fijada_por` y `fijada_en` | Respuesta de Jefferson del 2026-12-24 |
 | Quién la fija, la cambia o la quita | Una cuenta COORDINADOR activa con la fila de esa carrera en `acceso.coordinacion_alcance`. El profesor, la coordinación del curso, la coordinación de otra carrera y una cuenta COORDINADOR sin filas reciben 403 | Respuesta de Jefferson del 2026-12-24 |
-| Quién la lee | La coordinación de la carrera, con `GET` en la misma dirección, para P7. El `GET` responde 200 con lo mismo que el `PUT`, `{ "fecha_limite": { … } }` o `{ "fecha_limite": null }`. P7 lee las carreras de la cuenta de `alcance.carreras` de `GET /api/sesion`, sin rutas ni claves nuevas, y con la lista vacía no dibuja la tarjeta | FR-361 y cierre del Gerente ABET del 2026-12-24 |
+| Quién la lee | La coordinación de la carrera, con `GET` en la misma dirección, para P7. El `GET` responde 200 con lo mismo que el `PUT`, `{ "fecha_limite": { … } }` o `{ "fecha_limite": null }`. P7 lee las carreras de la cuenta de `alcance.carreras` de `GET /api/sesion`, sin rutas ni claves nuevas, y con la lista vacía no dibuja la tarjeta | FR-361 y plan, «Notas» |
 | Rango y día | De hoy a 180 días después, con el día de Lima. El último día permitido se acepta | FR-361 y escenarios «Una fecha que no sirve se rechaza sin guardar nada», «Hoy es el día de Lima y no el del servidor» y «El último día permitido se acepta» |
 | Periodo | Solo el vigente. Otro periodo responde 409 | FR-361 y escenario «Un periodo que no es el vigente no admite fecha» |
 | Dos cambios a la vez | Las dos responden 200, la base conserva una sola fila y queda el último confirmado | FR-361 y escenario «Dos cambios a la vez dejan el último confirmado» |
-| Quitar la fecha | `fecha` en `null`. La fila se conserva sin fecha y no queda historial | FR-361, AD-498 y escenario «La coordinación fija, cambia y quita la fecha de su curso» |
+| Quitar la fecha | `fecha` en `null`. La fila se conserva sin fecha y no queda historial | FR-361, AD-498 y escenario «La coordinación fija, cambia y quita la fecha de su carrera» |
 | Cómo llega a un curso | La fecha de una sección es la de la carrera cuyo plan de estudios vigente en el periodo trae su curso, con la relación de BR-ACCESO-13. Si el curso está en más de una carrera con fecha, vale la menor, la más temprana, aunque ya esté vencida. Si ninguna tiene fecha, `fecha_limite` es `null` | Respuesta de Jefferson del 2026-12-24 |
 | Lo que ven las demás rutas | Las rutas 34 y 36 siguen dando `fecha_limite` por curso, ya resuelta. El Back calcula `estado` y `dias`, y el Front no los recalcula | FR-356, FR-358 y FR-363 |
 | Qué no hace | La fecha vencida no bloquea ninguna carga ni declaración, y ninguna ruta de carga ni de declaración la lee | FR-363 y escenario «La fecha vencida no bloquea ninguna carga ni declaración» |
@@ -2581,9 +2581,9 @@ Errores.
 
 | Código | Cuándo | `detail` | Respaldo |
 | --- | --- | --- | --- |
-| 401 | Sin sesión o con la sesión vencida | El de la sección 4 | FR-364 y escenario «Solo la coordinación del curso fija su fecha» |
-| 403 | La cuenta no es COORDINADOR | «Esta página es de la Coordinación.» | Cierre del Gerente ABET del 2026-12-24 |
-| 403 | La cuenta no coordina esa carrera, también si la carrera no existe | «La carrera no está a su cargo.» | Cierre del Gerente ABET del 2026-12-24 |
+| 401 | Sin sesión o con la sesión vencida | El de la sección 4 | FR-364 y escenario «Solo la coordinación de la carrera fija y lee su fecha» |
+| 403 | La cuenta es un profesor | «Esta página es de la Coordinación.» | FR-362 y plan, «Notas» |
+| 403 | La cuenta no coordina esa carrera, como la coordinación del curso, la de otra carrera o una cuenta COORDINADOR sin filas, también si la carrera no existe | «La carrera no está a su cargo.» | FR-362 y plan, «Notas» |
 | 422 | Falta el periodo o la carrera, o no tienen la forma esperada | «El periodo no tiene la forma AAAA-C.» y, para la carrera ausente o mal formada, el de la ruta 28, «La carrera no tiene la forma de un código de 2 a 10 letras mayúsculas.» | FR-364 y cierre del Gerente ABET del 2026-12-24 |
 | 422 | La fecha es anterior a hoy, pasa de hoy más 180 días, no existe o no es una fecha | «Elija una fecha desde hoy hasta dentro de 180 días.» | R28-014 y escenario «Una fecha que no sirve se rechaza sin guardar nada» |
 | 409 | El periodo no es el vigente | «Solo se fija la fecha del periodo vigente.» | R28-014 y escenario «Un periodo que no es el vigente no admite fecha» |
