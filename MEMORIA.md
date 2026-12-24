@@ -12,10 +12,11 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-23
+- **Fecha**: 2026-12-24
+- **ABET-15**: rama `feat/ABET-15-filtro-de-curso`, desde `origin/develop` en `eeb9855`, con el filtro de curso de la coordinación en P8 y P9 (US-399, T998 a T1000 de la spec 026). Espera la revisión del Gerente ABET.
 - **ABET-16**: el [PR #203 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/203) reúne el refuerzo de la precarga de FR-095 y T153 y la prueba de Atrás de P4 a P7 de US-65. La prueba aporta la constancia del Front para T060 de la spec 007, documentada en el [PR #224 del Back](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/224).
 - **ABET-14**: los PR #200 y #201 del Front ya están fusionados en `develop`. El humo 017 verifica las secciones pendientes de P12. El humo 022 comprueba los conteos del R-18 oficial y recorre desde P7 los escenarios del curso de una sección y del ancho de pantalla.
-- **Rama de trabajo**: `fix/ABET-20-carga-inicial-desorden`, desde `origin/develop` en `d76693c`. ABET-20 corrige el aviso de vencimiento, la entrega de respuestas de otro periodo y la actualización del vigente tras el cambio de sesión.
+- **ABET-20**: fusionado en `develop` con el PR #204. Corrige el aviso de vencimiento, la entrega de respuestas de otro periodo y la actualización del vigente tras el cambio de sesión.
 - **Versión publicada**: Back y Front 0.23.1 en Production desde el 2026-12-21, con «Trabajos de los alumnos» (spec 027) y la entrega 2 de «Mi siguiente paso» (T750 de la spec 025). En el Front, `main` y la etiqueta `v0.23.1` apuntan a `37dd2fd` (PR #193). La versión anterior fue 0.21.1 (`0f966fb`, PR #180), en Production desde el 2026-12-18.
 - **Ingreso con código**: P1 permite pedir un código por correo e ingresar con él en `develop` (ABET-4, T085, US-20, PR #199 del Front). El [PR #220 del Back](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/220) registra que el código de la prueba del 2026-12-22 llega y permite iniciar sesión. El PR #192 incorpora a `develop` la versión 0.23.1 con la guía del profesor de Ambiental 0.4.4, el README, la regla 6 y la actualización de la integración continua.
 - **En curso**: el PR #204 del Back cierra D-122 y registra el ajuste de P2 del PR #189 del Front. D-129 sigue abierta (T940 y T941 de la spec 027). El registro del Back en el PR #220 consigna la autorización de Jefferson para publicar mientras se espera la respuesta de D-129. Solo Jefferson pide publicaciones. De la spec 026, publicada, J-209 y J-210 siguen provisionales y esperan a Jefferson (T850 del Back).
@@ -39,6 +40,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-24 01:00 (Lima) · feat/ABET-15-filtro-de-curso · Filtro de curso de la coordinación
+
+- Quién: Claude, sin subagentes.
+- Qué cambió: `mosaicosDe()` de `src/servicios/piezas_del_tablero.ts` pone CURSO primero en P8 y P9 de la vista CURSO si `secciones[]` trae más de una asignatura. `src/componentes/tablero/TableroPorRol.tsx` limpia profesor y sección al quitar el curso en esa vista. Se actualizan `pages/tableros.md`, la nota de la sección 17.5 del contrato y `CHANGELOG.md`.
+- Por qué: ABET-15, US-399, FR-388 a FR-390 y AD-510 a AD-512 de la spec 026.
+- Lo que debe hacer, cómo se probó: `tests/tablero/curso_elegido_de_la_coordinacion.test.tsx` trae los 18 escenarios con su título exacto y 4 pruebas más de la memoria, la cuenta y la carrera. Antes del cambio fallan 14 de los 18, y los otros 4 describen lo que ya se cumplía. `npm run build && npm test` compila y aprueba 2417 pruebas en 161 archivos. P8 con dos cursos se revisa en Chromium con la API simulada a 375 y 1440 px, sin desplazamiento lateral.
+- Lo que no debe hacer, cómo se probó: con un solo curso el riel no trae CURSO, y un curso ajeno en la dirección no dibuja riel ni datos. Un profesor elegido sin curso no se limpia; con el mutante que limpia siempre que no hay curso, esa prueba falla. El mutante se revierte.
+- Correcciones: la limpieza solo corría en la vista CARRERA. El Gerente ABET autoriza `TableroPorRol.tsx`, que no estaba en el encargo.
+- Cómo se reporta: PR de ABET-15 hacia `develop`.
+- Pendiente y siguiente paso: revisión del Gerente ABET. Queda sin corregir un caso anterior a este cambio. Con cursos de dos carreras, se abre `#/historico?asignatura=999202`, se elige en «Resumen del curso» la carrera que no trae ese curso y se vuelve con Atrás. P9 dice «No hay datos para lo elegido.» sin mosaico CURSO para quitarlo.
 
 ### 2026-12-23 23:23 (Lima) · fix/ABET-20-carga-inicial-desorden · Respuestas en desorden al arrancar
 
