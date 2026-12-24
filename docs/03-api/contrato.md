@@ -2703,6 +2703,8 @@ Reglas y por qué existen.
 - La ruta responde siempre sobre la cuenta de la sesión y no tiene 403. La coordinación de la carrera, el Director que no dicta y cualquier cuenta sin pareja reciben `conversaciones` vacía (plan, «Quién puede qué», y escenario «El Director que dicta una sección lee solo su propia conversación»).
 - El Director o la coordinación que dicta una sección entra por el lado `PROFESOR` de su propia conversación, y la coordinación que dicta en su curso no recibe una conversación consigo misma (escenarios «La coordinación que dicta en su curso no conversa consigo misma» y «El docente que pasa a coordinar el curso no conserva una conversación consigo mismo»).
 - El docente conserva su conversación existente aunque el curso quede sin coordinación, con `puede_escribir` en `false` (FR-374 y escenario «El docente conserva su conversación en la lista cuando el curso queda sin coordinación»).
+- En un curso con dos coordinaciones activas en el que una también dicta una sección, esa cuenta es coordinación y no sale como pareja de la otra. Si conversó antes como docente, la otra ve ese hilo como el de quien dejó el curso, con `secciones` vacía y `puede_escribir` en `false` (decisión del Gerente ABET, 2026-12-24).
+- El docente de un curso sin coordinación activa y sin mensajes no recibe ese curso en la lista. La ruta 40 le responde 200 con `mensajes` vacía y `puede_escribir` en `false`, y la 41 le responde 409 «El curso no tiene coordinación en este periodo.» (decisión del Gerente ABET, 2026-12-24).
 - Una cuenta COORDINADOR con una fila docente fuera de su alcance no recibe ese curso (escenario «Una fila docente fuera del alcance de la coordinación no abre conversaciones»).
 - Ni esta ruta ni ninguna del chat trae al docente el nombre, el correo o el identificador de la coordinación. El Front le escribe siempre «Coordinación del curso {codigo}» y no lee otro dato de la respuesta (FR-387 y escenario «El docente no ve el nombre de la coordinación en ningún lugar»).
 - Una conversación de un periodo anterior se lee con `periodo` y las filas de ese periodo. P15 muestra solo el vigente en esta entrega (Edge Cases de la spec).
@@ -2771,18 +2773,18 @@ Reglas y por qué existen.
 
 | Clave del cuerpo | Qué lleva | Respaldo |
 | --- | --- | --- |
-| `texto` | Cadena de 1 a 1000 caracteres después de normalizar (NFC, saltos de línea `\n`, largo en puntos de código). Acepta el salto de línea y la tabulación y rechaza otro carácter de control | FR-376, J-221 y plan, «Qué texto se acepta» |
-| `clave_envio` | UUID en su forma canónica de 36 caracteres, uno por mensaje, que el Front genera con `crypto.randomUUID()` y repite solo al reintentar ese mismo mensaje. En la base es de tipo `uuid`. Una cadena libre dejaría entrar un código de estudiante por un campo que ni el filtro ni Q30 miran. Si falta o está mal formada, 422. Decisión del Gerente ABET, 2026-12-24 | FR-376, AD-501 y escenario «Un reintento no duplica el mensaje» |
+| `texto` | Cadena de 1 a 1000 caracteres después de normalizar (NFC, saltos de línea `\n`, largo en puntos de código). Acepta el salto de línea y la tabulación y rechaza otro carácter de control y medio carácter Unicode suelto | FR-376, J-221 y plan, «Qué texto se acepta» |
+| `clave_envio` | UUID en su forma canónica de 36 caracteres y en minúsculas, como lo da `crypto.randomUUID()`, uno por mensaje, que el Front genera y repite solo al reintentar ese mismo mensaje. En la base es de tipo `uuid`. Una cadena libre dejaría entrar un código de estudiante por un campo que ni el filtro ni Q30 miran. Si falta, está mal formada o lleva mayúsculas, 422 genérico. Decisión del Gerente ABET, 2026-12-24 | FR-376, AD-501 y escenario «Un reintento no duplica el mensaje» |
 
 | Código | Cuándo | `detail` | Respaldo |
 | --- | --- | --- | --- |
 | 401 | Sin sesión o con la sesión vencida | El de la sección 4 | SC-179 |
 | 422 | `periodo` o `asignatura` mal formados o ausentes, o `profesor` que no es un entero positivo | Los de la sección 27.1 y, para `profesor`, «La petición no tiene la forma esperada.» | FR-364 |
 | 403 | La cuenta no es parte de la conversación, o la conversación no existe, o es un docente retirado que nunca conversó | «La conversación no está a su cargo.» | FR-373, FR-375 y escenario «Nadie escribe en una conversación ajena» |
-| 422 | El cuerpo no es JSON, le falta `texto` o `clave_envio`, o `clave_envio` no es un UUID | «La petición no tiene la forma esperada.» | Decisión del Gerente ABET, 2026-12-24, y plan, «Rutas y errores» |
+| 422 | El cuerpo no es JSON, le falta `texto` o `clave_envio`, o `clave_envio` no es un UUID en minúsculas | «La petición no tiene la forma esperada.» | Decisión del Gerente ABET, 2026-12-24, y plan, «Rutas y errores» |
 | 422 | `texto` vacío, de solo blancos (los 29 de `str.isspace()`) o de más de 1000 caracteres | «Escriba un mensaje de 1 a 1000 caracteres.» | R28-019 y escenario «El largo del mensaje tiene límites» |
 | 422 | `texto` con 8 cifras ASCII seguidas, también pegadas a letras, o con forma de correo. No repite el valor | «El mensaje no puede llevar códigos ni correos. Escríbalo sin datos de estudiantes.» | FR-377, R28-019 y escenario «Un código o un correo rechaza el mensaje sin repetir el valor» |
-| 422 | `texto` con un carácter de control distinto del salto de línea y la tabulación | «El texto trae caracteres que no se pueden guardar.», el de la ruta 15 | R28-019 |
+| 422 | `texto` con un carácter de control distinto del salto de línea y la tabulación, o con medio carácter Unicode suelto, como `\ud800` | «El texto trae caracteres que no se pueden guardar.», el de la ruta 15 | R28-019 y decisión del Gerente ABET, 2026-12-24 |
 | 409 | Con `clave_envio` ya usada por la cuenta con otro destino u otro texto normalizado. No devuelve ningún mensaje | «Ese envío ya se usó con otro mensaje. Escriba el mensaje otra vez.» | FR-376, R28-020 y escenario «Una clave ya usada con otro envío se rechaza sin devolver el mensaje» |
 | 409 | El periodo no es el vigente | «La conversación es de un periodo anterior y solo se puede leer.» | FR-378, R28-020 |
 | 409 | El docente ya no dicta el curso en el periodo | «El docente ya no dicta este curso en el periodo.» | FR-378, R28-020 |

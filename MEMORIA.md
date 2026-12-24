@@ -49,8 +49,8 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Qué cambió: las secciones 27.3 y 27.5 de `docs/03-api/contrato.md`. Precisan el 422 de medio carácter Unicode suelto, `clave_envio` en minúsculas, el curso con dos coordinaciones en el que una dicta, y el docente sin coordinación ni mensajes. No cambia ninguna ruta ni clave.
 - Por qué: el Back las encuentra al construir las rutas 39 a 42.
 - Lo que debe hacer, cómo se probó: se lee el código del Front contra cada precisión y ya la cumple. La clave sale de `crypto.randomUUID()`, que la da en minúsculas, y la pantalla muestra el `detail` del 422 y del 409 sin reescribirlo.
-- Lo que no debe hacer, cómo se probó: el cambio es solo de documentación y no toca `src/` ni `tests/`. La suite de la entrada anterior sigue vigente y la CI la repite.
-- Correcciones: ninguna.
+- Lo que no debe hacer, cómo se probó: el cambio es solo de documentación y no toca `src/` ni `tests/`. Como varias pruebas leen `contrato.md`, la suite completa se repite y pasa (2681 pruebas en 179 archivos).
+- Correcciones: el commit `7d30bfe` lleva solo esta entrada, porque el guion que edita el contrato falla antes de escribir. El contrato entra en el commit siguiente.
 - Cómo se reporta: PR #212 hacia `develop`, y este registro.
 - Pendiente y siguiente paso: la confirmación de los puntos abiertos, la revisión del PR #212 y el humo de T988 con el Back real.
 
