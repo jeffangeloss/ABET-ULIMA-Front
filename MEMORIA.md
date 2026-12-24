@@ -49,6 +49,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - Por qué: el 401 invalidaba lo recordado y esa invalidación volvía a pedir la ruta 34; el botón enfocado se desmontaba sin devolver el foco; la captura a 375 px mostró «Sin / leer» en dos líneas.
 - Lo que debe hacer, cómo se probó: las dos pruebas se vieron fallar antes del código (la del 401 pedía la ruta 34 sin parar; la del foco dejaba el foco en el h1). La marca se corrigió con `whitespace-nowrap`, sin prueba de Vitest porque jsdom no mide el ancho; queda para QA ABET en el navegador.
 - Lo que no debe hacer, cómo se probó: el 401 de otra ruta y volver a la pestaña siguen pidiendo la ruta 34.
+- También: `LineaDeLoVencido.tsx` ordena los códigos de curso con `localeCompare`, porque SonarCloud marcó el orden por omisión como defecto de fiabilidad del PR 209.
 - Pendiente y siguiente paso: quedan sin cambiar tres hallazgos menores (el año del selector sale del reloj del navegador, la ruta 34 se pide tras descargas y borradores como el conteo del menú, y la ruta 36 se pide otra vez al marcar el casillero «Mostrar solo las secciones que faltan»).
 
 ### 2026-12-24 12:20 (Lima) · feat/028-avisos · Comparación del panel con P13 (T973 de la spec 028)

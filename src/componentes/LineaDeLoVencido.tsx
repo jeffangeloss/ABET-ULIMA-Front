@@ -30,7 +30,7 @@ export function LineaDeLoVencido({
   const avisos = useAvisos();
   const [llegada, setLlegada] = useState<LaLlegada | null>(null);
   const [vuelta, setVuelta] = useState(0);
-  const vencidas = (avisos?.fechas_limite ?? []).filter((f) => f.estado === "VENCIDA").map((f) => f.asignatura).sort().join(",");
+  const vencidas = (avisos?.fechas_limite ?? []).filter((f) => f.estado === "VENCIDA").map((f) => f.asignatura).sort((a, b) => a.localeCompare(b)).join(",");
 
   useEffect(() => alInvalidar(() => setVuelta((v) => v + 1)), []);
 
