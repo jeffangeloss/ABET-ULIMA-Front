@@ -4,6 +4,10 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## Sin publicar
 
+### Corregido
+
+- Un 401 de la ruta de avisos ya no la vuelve a pedir en un ciclo, el formulario de la fecha límite lleva el foco al día al abrirse y de vuelta a su botón al cancelar, y la marca «Sin leer» de «Avance del registro» no se parte en dos líneas a 375 px (ABET-17).
+
 ### Agregado
 
 - Una prueba compara el panel de avisos con «Mi siguiente paso» en los casos de la llegada y en uno con cuatro pendientes: mismos documentos, mismo orden, misma fecha y mismo recordatorio (ABET-17, T973, SC-180).

@@ -86,6 +86,16 @@ export function FechaDeLaCarrera({ periodo, carrera, conCodigo }: { periodo: str
   const idMes = useId();
   const idAnio = useId();
   const enCurso = useRef(0);
+  const primerCampo = useRef<HTMLSelectElement>(null);
+  const botonDeAbrir = useRef<HTMLButtonElement>(null);
+  /** Qué hacer con el foco cuando el formulario se abre o se cierra por la persona. Guardar lo manda al título. */
+  const moverFoco = useRef<"al formulario" | "al botón" | null>(null);
+
+  useEffect(() => {
+    if (moverFoco.current === "al formulario") primerCampo.current?.focus();
+    if (moverFoco.current === "al botón") botonDeAbrir.current?.focus();
+    moverFoco.current = null;
+  }, [abierto]);
 
   useEffect(() => {
     let vigente = true;
@@ -123,6 +133,7 @@ export function FechaDeLaCarrera({ periodo, carrera, conCodigo }: { periodo: str
     setMes(m === "" ? "" : String(Number(m)));
     setDia(d === "" ? "" : String(Number(d)));
     setError(null);
+    moverFoco.current = "al formulario";
     setAbierto(true);
   }
 
@@ -158,7 +169,7 @@ export function FechaDeLaCarrera({ periodo, carrera, conCodigo }: { periodo: str
       <p className="mt-2 max-w-prose text-base text-tinta-suave">{LA_FECHA_SOLO_RECUERDA}</p>
       {!abierto && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <button type="button" className={botonSecundarioLegible} onClick={abrir} disabled={guardando}>
+          <button type="button" ref={botonDeAbrir} className={botonSecundarioLegible} onClick={abrir} disabled={guardando}>
             {fecha ? CAMBIAR_FECHA : FIJAR_FECHA}
           </button>
           {fecha && (
@@ -181,7 +192,7 @@ export function FechaDeLaCarrera({ periodo, carrera, conCodigo }: { periodo: str
               <label htmlFor={idDia} className="text-sm font-medium text-tinta">
                 Día
               </label>
-              <select id={idDia} className={campo} value={dia} onChange={(e) => setDia(e.target.value)}>
+              <select id={idDia} ref={primerCampo} className={campo} value={dia} onChange={(e) => setDia(e.target.value)}>
                 <option value="">—</option>
                 {Array.from({ length: 31 }, (_, i) => (
                   <option key={i + 1} value={String(i + 1)}>
@@ -221,7 +232,12 @@ export function FechaDeLaCarrera({ periodo, carrera, conCodigo }: { periodo: str
             <button type="submit" className={botonLegible} disabled={guardando}>
               {GUARDAR_FECHA}
             </button>
-            <button type="button" className={botonSecundarioLegible} disabled={guardando} onClick={() => setAbierto(false)}>
+            <button type="button" className={botonSecundarioLegible} disabled={guardando}
+              onClick={() => {
+                moverFoco.current = "al botón";
+                setAbierto(false);
+              }}
+            >
               {CANCELAR}
             </button>
           </div>

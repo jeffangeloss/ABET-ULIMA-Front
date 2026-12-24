@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { alInvalidar } from "../servicios/api";
-import { alCambiarLosAvisos, avisosActuales, pedirAvisos, type Avisos } from "../servicios/avisos";
+import { alCambiarLosAvisos, avisosActuales, laRuta34Dio401, pedirAvisos, type Avisos } from "../servicios/avisos";
 import { alOlvidarLoPendiente } from "../servicios/precarga";
 import type { Usuario } from "../servicios/tipos";
 
@@ -20,7 +20,10 @@ export function usePedidosDeAvisos(usuario: Usuario | null | undefined): void {
     const alVolver = () => {
       if (document.visibilityState === "visible") otraVuelta();
     };
-    const quitarA = alInvalidar(otraVuelta);
+    // Un 401 de la ruta 34 invalida lo recordado y esa invalidación no la vuelve a pedir: otro ingreso o volver a la pestaña sí.
+    const quitarA = alInvalidar(() => {
+      if (!laRuta34Dio401()) otraVuelta();
+    });
     const quitarB = alOlvidarLoPendiente(otraVuelta);
     document.addEventListener("visibilitychange", alVolver);
     return () => {

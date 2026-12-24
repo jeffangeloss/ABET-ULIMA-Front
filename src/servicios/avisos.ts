@@ -102,6 +102,10 @@ function conLasLecturas(avisos: Avisos): Avisos {
 
 const avisar = () => oyentes.forEach((o) => o());
 
+/** True si la última lectura de la ruta 34 de esta sesión fue un 401. Su propia invalidación no debe pedirla otra vez en un ciclo. */
+let ultimoFue401: { generacion: number } | null = null;
+export const laRuta34Dio401 = () => ultimoFue401 !== null && ultimoFue401.generacion === generacionDeLaSesion();
+
 /** Registra quien dibuja los avisos. Devuelve la función que lo quita. */
 export function alCambiarLosAvisos(oyente: () => void): () => void {
   oyentes.add(oyente);
@@ -125,11 +129,13 @@ export function pedirAvisos(): Promise<void> {
   const promesa = obtenerAvisos()
     .then((avisos) => {
       if (generacion !== generacionDeLaSesion()) return;
+      ultimoFue401 = null;
       actuales = { generacion, avisos: conLasLecturas(avisos) };
       avisar();
     })
-    .catch(() => {
+    .catch((e) => {
       if (generacion !== generacionDeLaSesion()) return;
+      ultimoFue401 = e instanceof ErrorApi && e.status === 401 ? { generacion } : null;
       actuales = null;
       avisar();
     })

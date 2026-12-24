@@ -286,7 +286,7 @@ function Fila({
             {lectura.marca !== null && (
               <>
                 {" "}
-                <span className="rounded-full border border-borde-campo bg-superficie px-2 py-0.5 text-tinta">{lectura.marca}</span>
+                <span className="whitespace-nowrap rounded-full border border-borde-campo bg-superficie px-2 py-0.5 text-tinta">{lectura.marca}</span>
                 <span className="sr-only">.</span>
               </>
             )}

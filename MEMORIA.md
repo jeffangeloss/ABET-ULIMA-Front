@@ -42,6 +42,15 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-24 13:10 (Lima) · feat/028-avisos · Correcciones de la revisión de la entrega 1 (ABET-17)
+
+- Quién: Frontend ABET, con una lectura de OpenCode en solo lectura cuyos hallazgos se comprobaron uno a uno.
+- Qué cambió: `src/servicios/avisos.ts` y `src/componentes/useAvisos.ts` (un 401 de la ruta 34 ya no la pide en un ciclo), `src/componentes/TarjetaDeLaFecha.tsx` (el foco va al día al abrir el formulario y al botón al cancelar), `src/componentes/RecordatoriosDelCurso.tsx` (la marca «Sin leer» no se parte a 375 px) y las pruebas `avisos_con_401` y `foco_de_la_fecha` de `tests/spec028/`.
+- Por qué: el 401 invalidaba lo recordado y esa invalidación volvía a pedir la ruta 34; el botón enfocado se desmontaba sin devolver el foco; la captura a 375 px mostró «Sin / leer» en dos líneas.
+- Lo que debe hacer, cómo se probó: las dos pruebas se vieron fallar antes del código (la del 401 pedía la ruta 34 sin parar; la del foco dejaba el foco en el h1). La marca se corrigió con `whitespace-nowrap`, sin prueba de Vitest porque jsdom no mide el ancho; queda para QA ABET en el navegador.
+- Lo que no debe hacer, cómo se probó: el 401 de otra ruta y volver a la pestaña siguen pidiendo la ruta 34.
+- Pendiente y siguiente paso: quedan sin cambiar tres hallazgos menores (el año del selector sale del reloj del navegador, la ruta 34 se pide tras descargas y borradores como el conteo del menú, y la ruta 36 se pide otra vez al marcar el casillero «Mostrar solo las secciones que faltan»).
+
 ### 2026-12-24 12:20 (Lima) · feat/028-avisos · Comparación del panel con P13 (T973 de la spec 028)
 
 - Quién: Frontend ABET, sin subagentes.
