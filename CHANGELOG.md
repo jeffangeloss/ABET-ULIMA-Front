@@ -14,6 +14,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Agregado
 
+- El contrato de la API suma las rutas 39 a 42 de «Mensajes» entre la coordinación de un curso y sus docentes (sección 27) y el campo `conversaciones_sin_leer` de la ruta 34. El sistema de diseño suma `pages/mensajes.md` con P15, la conversación en P3, P4 y P7 y la tarjeta «Mensajes nuevos» de P13. Solo documentos, sin cambio de código ni de pantalla (ABET-18, T982).
 - El humo con navegador de los avisos y los recordatorios (`e2e/humo_028.spec.ts`) recorre la fecha, el envío, la lectura y la declaración con la API real, a 375 y a 1100 px (ABET-17, T974). El humo de «Mi siguiente paso» (SC-158) admite en P13 las líneas de la fecha límite y del recordatorio
 - Una prueba compara el panel de avisos con «Mi siguiente paso» en los casos de la llegada y en uno con cuatro pendientes: mismos documentos, mismo orden, misma fecha y mismo recordatorio (ABET-17, T973, SC-180).
 - «Avance del registro» de la coordinación del curso suma la fecha límite del registro en lectura, «Enviar recordatorio» por sección y a todas las que esperan al docente, con su confirmación, el estado de lectura del último recordatorio y un filtro «Todas, Faltan, Sin leer». La coordinación de la carrera suma una tarjeta de la fecha límite por cada carrera de su cuenta, con «Fijar fecha límite», «Cambiar fecha límite» y «Quitar fecha». Con un Back sin estas rutas la pantalla queda como hoy (ABET-17, T972, US-388 y US-389).
