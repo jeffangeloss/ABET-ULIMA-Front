@@ -119,6 +119,15 @@ describe("Los estados de P15 y de la conversación", () => {
     await waitFor(() => expect(fila).not.toHaveTextContent("Mensaje nuevo"));
   });
 
+  it.each([
+    ["con nombre", "Docente Inventado Tres", "Docente Inventado Tres"],
+    ["sin nombre", null, "Docente que ya no dicta el curso"],
+  ])("El docente que ya no dicta el curso sale con su nombre si la ruta 39 lo trae · %s", async (_caso, docente, contraparte) => {
+    abrirP15({ usuario: coordinacionCurso(), rutas: chat({ conversaciones: [conDocente(43, [], { docente, puede_escribir: false })] }) });
+    fireEvent.click(await filaDeLaLista(contraparte));
+    expect(await screen.findByRole("heading", { level: 2, name: contraparte })).toBeInTheDocument();
+  });
+
   it("El divisor «Mensajes nuevos» va antes del primero sin leer y desaparece al marcar la lectura", async () => {
     const lectura = tardia<Response>();
     abrirP15({ usuario: profesor902, rutas: { ...chat({ conversaciones: [delDocente({ sin_leer: 1 })], hilos: { mia: [mensaje(201, "COORDINACION"), mensaje(202, "PROFESOR"), mensaje(203, "COORDINACION")] } }), [`POST ${R42}`]: () => lectura.promesa } });

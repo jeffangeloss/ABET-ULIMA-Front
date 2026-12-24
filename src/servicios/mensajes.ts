@@ -162,8 +162,7 @@ function docenteSinNombre(c: ResumenDeConversacion, seccion: string, todas: read
 /** R28-016. Con quién es la conversación, sin correos ni identificadores de cuenta. */
 export function contraparteDe(c: ResumenDeConversacion, todas: readonly ResumenDeConversacion[]): string {
   if (c.lado === "PROFESOR") return `Coordinación del curso ${c.asignatura}`;
-  if (c.secciones.length === 0) return "Docente que ya no dicta el curso";
-  return nombreDe(c) || `D${docenteSinNombre(c, c.secciones[0], todas)}`;
+  return nombreDe(c) || (c.secciones.length === 0 ? "Docente que ya no dicta el curso" : `D${docenteSinNombre(c, c.secciones[0], todas)}`);
 }
 
 /** R28-030. El botón de la fila de una sección de P7. */
