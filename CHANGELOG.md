@@ -7,6 +7,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 ### Agregado
 
 - P1 permite pedir un código por correo e ingresar con sus seis dígitos. La solicitud muestra el mismo aviso para cualquier correo (ABET-4, US-20, T085).
+- La coordinación con más de un curso elige uno en «Resumen del curso» y en «Histórico por profesor», ve solo sus cifras y abre su R-18 desde el resumen. Con un solo curso las dos pantallas no cambian (ABET-15, US-399).
 
 ### Cambiado
 

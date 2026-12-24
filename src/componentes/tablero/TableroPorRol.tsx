@@ -52,8 +52,13 @@ export function TableroPorRol({ vista, pantalla, datos, nombreDelLienzo, estadoI
   // Sin un curso elegido, la carrera no ofrece profesor ni sección, y lo que quedara elegido de un curso anterior no se queda filtrando a ciegas.
   const hayCurso = estado.elegidos.curso.length === 1;
   const quedaDeUnCurso = estado.elegidos.profesor.length > 0 || estado.elegidos.seccion.length > 0;
+  // US-399. La coordinación del curso sí los ofrece sin curso elegido, así que ahí solo se limpian al quitar el curso.
+  const habiaCurso = useRef(hayCurso);
   useEffect(() => {
-    if (vista === "CARRERA" && !hayCurso && quedaDeUnCurso) limpiar(["profesor", "seccion"]);
+    const seQuitoElCurso = habiaCurso.current && !hayCurso;
+    habiaCurso.current = hayCurso;
+    const sobran = vista === "CARRERA" ? !hayCurso : vista === "CURSO" && seQuitoElCurso;
+    if (sobran && quedaDeUnCurso) limpiar(["profesor", "seccion"]);
   }, [vista, hayCurso, quedaDeUnCurso, limpiar]);
 
   const modelo = useMemo(() => armarPantalla({ vista, pantalla, respuesta: datos, estado, enVista }), [vista, pantalla, datos, estado, enVista]);

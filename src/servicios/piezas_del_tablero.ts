@@ -901,7 +901,7 @@ function tituloDeLaPantalla(vista: VistaDelTablero, pantalla: PantallaDelModelo,
 }
 
 /** El riel de mosaicos de cada vista (tabla «Qué ve cada cuenta» de pages/tableros.md). El del profesor solo aparece si hay más de uno. */
-function mosaicosDe(vista: VistaDelTablero, pantalla: PantallaDelModelo, conCurso: boolean, registros: readonly Registro[], estado: Estado): Segmentador[] {
+function mosaicosDe(vista: VistaDelTablero, pantalla: PantallaDelModelo, conCurso: boolean, respuesta: RespuestaTablero, registros: readonly Registro[], estado: Estado): Segmentador[] {
   if (pantalla === "P10") return vista === "CARRERA" ? ["periodo", "nivel", "competencia"] : [];
   if (vista === "PROFESOR") return ["periodo", "pi"];
   const ofreceProfesor = (): boolean => {
@@ -911,7 +911,11 @@ function mosaicosDe(vista: VistaDelTablero, pantalla: PantallaDelModelo, conCurs
   };
   const profesor: Segmentador[] = ofreceProfesor() ? ["profesor"] : [];
   const seccion: Segmentador[] = pantalla === "P8" ? ["seccion"] : [];
-  if (vista === "CURSO") return ["periodo", "pi", ...profesor, ...seccion];
+  if (vista === "CURSO") {
+    // US-399 y AD-510. Mira la respuesta y no el periodo a la vista: con un solo curso no hay nada que elegir.
+    const variosCursos = new Set(respuesta.secciones.map((s) => s.asignatura)).size > 1;
+    return [...(variosCursos ? (["curso"] as const) : []), "periodo", "pi", ...profesor, ...seccion];
+  }
   const base: Segmentador[] = pantalla === "P8" ? ["curso", "periodo", "pi", "nivel", "competencia"] : ["curso", "periodo", "pi"];
   return conCurso ? [...base, ...profesor, ...seccion] : base;
 }
@@ -940,7 +944,7 @@ export function armarPantalla(entrada: EntradaDeLaPantalla): ModeloDeLaPantalla 
     contexto: null,
     leyenda: null,
     leyendaDeCompetencias: false,
-    mosaicos: mosaicosDe(vista, pantalla, conCurso, registros, estado),
+    mosaicos: mosaicosDe(vista, pantalla, conCurso, respuesta, registros, estado),
     piezas: [] as Pieza[],
   };
   // R26-028. Las competencias son de la coordinación de la carrera: el profesor y la coordinación del curso no piden nada.
