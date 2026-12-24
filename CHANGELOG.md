@@ -15,6 +15,11 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 - Las pruebas de humo comparten la lectura de la columna y la fila de las celdas de Excel y declaran en una constante el tamaño de ventana predeterminado del humo del R-18 oficial (ABET-14, S8786 y S7737).
 - El humo 017 comprueba qué secciones tienen el R-17 pendiente. El humo 022 comprueba los conteos de «Resumen por categorías» con un curso completo y verifica los rótulos de los reportes de Excel. Los escenarios del curso de una sección y del ancho de pantalla abren P12 desde P7 (ABET-14).
 
+### Corregido
+
+- Se muestra una sola vez el aviso de sesión vencida si la precarga recibe un 401 antes de que se abra la pantalla (ABET-20, US-190).
+- Las listas que reciben un periodo en la respuesta descartan los datos de otro y vuelven a pedir el periodo elegido. Los periodos de una sesión anterior ya no cambian el vigente de la nueva (ABET-20, FR-083, FR-086 y FR-088).
+
 ## [0.23.1] - 2026-12-21
 
 Esta versión de `develop` reúne los cambios de 0.22.0 y 0.23.0, ambas sin etiqueta de Git, e incluye «Trabajos de los alumnos» (spec 027) y el registro de descargas de «Mi siguiente paso» (spec 025).

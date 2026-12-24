@@ -5,6 +5,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { App } from "../../src/App";
+import { alSesionVencida } from "../../src/servicios/api";
 import { leer } from "../../src/servicios/precarga";
 import { abrirMisSecciones, json, ponerCookieCompanera, quitarCookieCompanera, type Respuesta, simularApi } from "../ayudas";
 import { avanceAmbiental, cargaRechazada410, constanciaConError, resultados410, seccionPublicada, usuarioProfesor } from "../respuestas";
@@ -15,11 +16,13 @@ import {
   contar,
   coordinacion,
   deLaMemoria,
+  docente411,
   FALTA_SUBIR,
   ingresar,
   ingresoQuePoneLaCookie,
   P2_410,
   P2_411,
+  pegarEnlace,
   seccion411,
   sinCarga410,
   tardia,
@@ -414,5 +417,98 @@ describe("US-190 · Al abrir la aplicación o al ingresar, los datos de la prime
     // Ninguna ruta de la memoria salió tras el ingreso: ni la llegada ni el menú. La excepción es la ruta 4 del conteo de «Mi siguiente paso»,
     // que el menú calcula otra vez con la época nueva del ingreso (spec 025, FR-290).
     expect(deLaMemoria(llamadas)).toEqual([...antes, "GET /api/secciones?periodo=2026-2"]);
+  });
+});
+
+describe("ABET-20 · Respuestas de arranque en desorden", () => {
+  it("F1 avisa una sola vez si el 401 llega antes de montar P2", async () => {
+    window.history.replaceState(null, "", "#/secciones");
+    const sesion = tardia();
+    const { llamadas } = simularApi({
+      [SESION]: sesion.ruta,
+      [PERIODOS]: json(200, UN_PERIODO),
+      [SECCIONES]: json(401, VENCIDA),
+      [CARGAS]: json(401, VENCIDA),
+      "GET /api/secciones?periodo=2026-2": json(200, [seccionPublicada]),
+      "GET /api/cargas?periodo=2026-2": json(200, []),
+      "GET /api/resultados?periodo=2026-2": json(200, resultados410),
+    });
+    const aviso = vi.fn();
+    const quitar = alSesionVencida(aviso);
+    try {
+      render(<App />);
+      await unTurno();
+      expect(aviso).not.toHaveBeenCalled();
+      await act(async () => sesion.soltar(json(200, usuarioProfesor)));
+      expect(aviso).toHaveBeenCalledExactlyOnceWith(VENCIDA.detail);
+      expect(screen.getByRole("heading", { level: 1, name: "Ingreso" })).toBeInTheDocument();
+      expect(screen.getAllByText(VENCIDA.detail)).toHaveLength(1);
+      expect(contar(llamadas, "GET /api/secciones?periodo=2026-2")).toBe(0);
+    } finally {
+      quitar();
+    }
+  });
+
+  it("F1 no lleva a otra cuenta el 401 del arranque", async () => {
+    window.history.replaceState(null, "", "#/secciones");
+    const sesion = tardia();
+    const secciones = tardia();
+    const { llamadas } = simularApi({
+      [SESION]: () => (sesion.pedidas === 0 ? sesion.ruta() : json(200, docente411)),
+      [PERIODOS]: json(200, UN_PERIODO),
+      [SECCIONES]: secciones.ruta,
+      [CARGAS]: () => (secciones.pedidas === 1 ? json(401, VENCIDA) : json(200, [])),
+      "GET /api/secciones?periodo=2026-2": json(200, [seccion411]),
+      "GET /api/cargas?periodo=2026-2": json(200, []),
+      "GET /api/resultados?periodo=2026-2": json(200, resultados410),
+      "POST /api/activacion/consulta": json(200, { correo: docente411.correo }),
+      "POST /api/activacion": ingresoQuePoneLaCookie(docente411),
+    });
+    render(<App />);
+    await unTurno();
+    pegarEnlace("#/activar/T2");
+    await screen.findByText(docente411.correo);
+    await activar();
+    await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" });
+    await act(async () => {
+      sesion.soltar(json(200, usuarioProfesor), 0);
+      secciones.soltar(json(401, VENCIDA), 0);
+    });
+    expect(contar(llamadas, SECCIONES)).toBeGreaterThan(1);
+    await act(async () => secciones.soltar(json(200, [seccion411]), 1));
+    expect(screen.getByRole("heading", { level: 1, name: "Mi siguiente paso" })).toBeInTheDocument();
+    expect(screen.queryByText(VENCIDA.detail)).toBeNull();
+  });
+
+  it.each([docente411, usuarioProfesor])("F3 los periodos tardíos no cambian el alias tras activar $correo", async (cuenta) => {
+    window.history.replaceState(null, "", "#/secciones");
+    const periodosA = tardia();
+    let sesiones = 0;
+    let periodos = 0;
+    let secciones = 0;
+    simularApi({
+      [SESION]: () => json(200, ++sesiones === 1 ? usuarioProfesor : cuenta),
+      [PERIODOS]: () => (++periodos === 1 ? periodosA.ruta() : json(200, { vigente: "2026-2", periodos: ["2026-2", "2026-1"] })),
+      [SECCIONES]: () => json(200, ++secciones === 1 ? [] : [seccion411]),
+      [CARGAS]: json(200, []),
+      "GET /api/secciones?periodo=2026-2": json(200, [seccion411]),
+      "GET /api/cargas?periodo=2026-2": json(200, []),
+      "GET /api/resultados?periodo=2026-2": json(200, resultados410),
+      "POST /api/activacion/consulta": json(200, { correo: cuenta.correo }),
+      "POST /api/activacion": ingresoQuePoneLaCookie(cuenta),
+    });
+    render(<App />);
+    await unTurno();
+    pegarEnlace("#/activar/T2");
+    await screen.findByText(cuenta.correo);
+    await activar();
+    expect(periodos).toBe(2);
+    await screen.findByRole("heading", { level: 1, name: "Mi siguiente paso" });
+    expect(leer("secciones", "2026-2")).toEqual([seccion411]);
+    expect(leer("secciones", "2026-1")).toBeUndefined();
+    await act(async () => periodosA.soltar(json(200, { vigente: "2026-1", periodos: ["2026-1"] })));
+    expect(leer("secciones", "2026-1")).toBeUndefined();
+    expect(leer("secciones", "2026-2")).toEqual([seccion411]);
+    expect(screen.getByRole("combobox", { name: "Periodo" })).toHaveValue("2026-2");
   });
 });
