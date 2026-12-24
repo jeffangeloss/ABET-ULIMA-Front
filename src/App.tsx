@@ -297,7 +297,7 @@ export function App() {
     periodosRef.current = periodos;
     // Spec 019, US-190. Los datos de la pantalla del fragmento salen a la vez, sin periodo y callados como la ruta 18. La limpieza
     // no los cancela: el segundo efecto de StrictMode se une a ellos, y P2 también al montarse.
-    void precargar(recursosDelFragmento(window.location.hash), undefined, { avisar: false });
+    void precargar(recursosDelFragmento(window.location.hash), undefined, { avisar: false, recordar401: true });
     return () => {
       vigente = false;
       // Si P11 aparece antes de que vuelva la sesión, los periodos pedidos con ella no son de la cuenta que active el
@@ -311,6 +311,7 @@ export function App() {
       const actual = usuarioRef.current;
       // Sin usuario la sesión ya estaba vencida o cerrada: un 401 tardío ni pone el aviso ni desmonta la P4 retenida.
       if (!actual) return;
+      usuarioRef.current = null;
       setAviso(detail);
       setUsuario(null);
       setEstadoPeriodo(null);
@@ -377,22 +378,25 @@ export function App() {
   // Si falla, P2 sigue como hoy y sin mensaje.
   // El catch maneja el rechazo de listarPeriodos y el último then no rechaza, así que void solo marca la cadena.
   useEffect(() => {
-    if (!correo) return;
+    if (!usuario) return;
     let vigente = true;
+    const generacion = generacionDeLaSesion();
+    const { correo } = usuario;
     const pedido = periodosRef.current ?? listarPeriodos();
     periodosRef.current = null;
     void pedido
-      .then((p): EstadoPeriodo => {
-        // Spec 019. El vigente se registra antes de montar la pantalla, que así encuentra lo pedido sin periodo.
-        fijarVigente(p.vigente);
-        return { correo, periodos: p.periodos, elegido: periodoInicial(p), vigente: p.vigente };
-      })
+      .then((p): EstadoPeriodo => ({ correo, periodos: p.periodos, elegido: periodoInicial(p), vigente: p.vigente }))
       .catch((): EstadoPeriodo => ({ correo, periodos: [], elegido: undefined, vigente: undefined }))
-      .then((e) => vigente && setEstadoPeriodo(e));
+      .then((e) => {
+        if (!vigente || usuarioRef.current !== usuario || generacionDeLaSesion() !== generacion) return;
+        // Spec 019. Registra el alias antes de montar la pantalla de esta sesión.
+        fijarVigente(e.vigente);
+        setEstadoPeriodo(e);
+      });
     return () => {
       vigente = false;
     };
-  }, [correo]);
+  }, [usuario]);
 
   async function salir() {
     const generacion = generacionDeLaSesion();
@@ -416,6 +420,7 @@ export function App() {
   }
 
   function alIngresar(u: Usuario) {
+    usuarioRef.current = u;
     setAviso(undefined);
     setUsuario(u);
     // AD-22. El mismo usuario recupera P4 con su texto y el guardado se reintenta. Otro usuario lo descarta.
@@ -434,6 +439,9 @@ export function App() {
 
   /** Spec 018. La ruta 27 abrió la sesión y P11 ya pidió la ruta 2: se llega con reemplazo a la pantalla de llegada. */
   function alActivar(u: Usuario) {
+    usuarioRef.current = u;
+    olvidarPrecarga();
+    setEstadoPeriodo(null);
     setEnlace(null);
     setAviso(undefined);
     setRetenido(null);

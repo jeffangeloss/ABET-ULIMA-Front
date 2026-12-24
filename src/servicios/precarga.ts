@@ -61,6 +61,8 @@ export const VIGENCIA_DEL_DIBUJO_MS = 600_000;
 
 const enCurso = new Map<string, EnCurso>();
 const guardadas = new Map<string, Guardada>();
+// El 401 del arranque se entrega al primer consumidor aunque la época ya haya vaciado los datos.
+const vencidasDelArranque = new Map<Recurso, EnCurso>();
 /** El vigente de la ruta 18: pedir sin periodo es pedir el vigente. */
 let vigente: string | undefined;
 /** Sube con cada olvidarPrecarga(), para que una lectura que salió antes de vaciar tampoco se guarde. */
@@ -104,6 +106,7 @@ export function olvidarLoPendiente(): void {
 /** Vacía los dos mapas y descarta también las lecturas que salieron antes. */
 function olvidarLoRecordado(): void {
   vaciados += 1;
+  vencidasDelArranque.clear();
   vaciar();
 }
 
@@ -161,7 +164,7 @@ function pedirRecurso(r: Recurso, periodo: string | undefined, avisar: boolean):
   }
 }
 
-function lanzar(r: Recurso, periodo: string | undefined, silenciosa: boolean, consumida: boolean): EnCurso {
+function lanzar(r: Recurso, periodo: string | undefined, silenciosa: boolean, consumida: boolean, recordar401 = false): EnCurso {
   const k = clave(r, periodo);
   const epoca = epocaDeLosDatos();
   const vaciado = vaciados;
@@ -182,8 +185,10 @@ function lanzar(r: Recurso, periodo: string | undefined, silenciosa: boolean, co
       return valor;
     },
     (e: unknown) => {
-      // Un error nunca se guarda: la pantalla siguiente vuelve a pedir.
       quitar();
+      if (recordar401 && !entrada.consumida && mismaSesion(entrada) && e instanceof ErrorApi && e.status === 401) {
+        vencidasDelArranque.set(r, entrada);
+      }
       throw e;
     },
   );
@@ -194,9 +199,19 @@ function lanzar(r: Recurso, periodo: string | undefined, silenciosa: boolean, co
   return entrada;
 }
 
-function enCursoVigente(r: Recurso, periodo: string | undefined): EnCurso | undefined {
+function mismaSesion(c: EnCurso): boolean {
+  return c.generacion === generacionDeLaSesion() && c.vaciado === vaciados;
+}
+
+function vencidaDelArranque(r: Recurso): EnCurso | undefined {
+  const c = vencidasDelArranque.get(r);
+  return c && mismaSesion(c) ? c : undefined;
+}
+
+function enCursoVigente(r: Recurso, periodo: string | undefined, conAlias = true): EnCurso | undefined {
   const epoca = epocaDeLosDatos();
-  for (const k of candidatas(r, periodo)) {
+  const claves = conAlias ? candidatas(r, periodo) : [clave(r, periodo)];
+  for (const k of claves) {
     const c = enCurso.get(k);
     if (c && c.epoca === epoca && c.vaciado === vaciados) return c;
   }
@@ -225,38 +240,58 @@ export function leer<R extends Recurso>(r: R, periodo: string | undefined): Valo
  * la pantalla la dibuja mientras tanto con leer() (regla de frescura). Si la lectura a la que se une salió callada y vuelve con
  * 401, el vencimiento se avisa aquí.
  */
-export function obtener<R extends Recurso>(r: R, periodo: string | undefined, { avisar = true }: { avisar?: boolean } = {}): Promise<ValorDe[R]> {
-  const unida = enCursoVigente(r, periodo);
+export async function obtener<R extends Recurso>(r: R, periodo: string | undefined, { avisar = true }: { avisar?: boolean } = {}): Promise<ValorDe[R]> {
+  const vencida = avisar ? vencidaDelArranque(r) : undefined;
+  const unida = vencida ?? enCursoVigente(r, periodo);
   const g = unida ? undefined : guardadaVigente(r, periodo);
   if (g && !g.consumida && Date.now() - g.llegada <= FRESCURA_SIN_PEDIR_MS) {
     // Se marca consumida después del turno, para que el segundo efecto de StrictMode también la reciba sin pedir otra vez.
-    return Promise.resolve().then(() => {
-      g.consumida = true;
-      return g.valor as ValorDe[R];
-    });
+    await Promise.resolve();
+    g.consumida = true;
+    return g.valor as ValorDe[R];
   }
-  const c = unida ?? lanzar(r, periodo, !avisar, true);
-  c.consumida = true;
-  return c.promesa.then(
-    (v) => v as ValorDe[R],
-    (e: unknown) => {
-      if (avisar && c.silenciosa && e instanceof ErrorApi && e.status === 401) avisarVencimiento(e.detail, c.generacion);
+
+  const consumir = async (c: EnCurso) => {
+    c.consumida = true;
+    try {
+      return await c.promesa;
+    } catch (e) {
+      if (avisar && c.silenciosa && mismaSesion(c) && e instanceof ErrorApi && e.status === 401) {
+        if (c === vencidaDelArranque(r)) vencidasDelArranque.delete(r);
+        avisarVencimiento(e.detail, c.generacion);
+      }
       throw e;
-    },
-  );
+    }
+  };
+
+  const c = unida ?? lanzar(r, periodo, !avisar, true);
+  let valor = await consumir(c);
+  if (cuadra(r, periodo, valor)) return valor as ValorDe[R];
+
+  // Una lectura unida al alias puede traer otro periodo. Reintenta la clave exacta una vez y comparte la petición.
+  if (mismaSesion(c) && c.epoca === epocaDeLosDatos()) {
+    const reintento = enCursoVigente(r, periodo, false) ?? lanzar(r, periodo, !avisar, true);
+    valor = await consumir(reintento);
+    if (cuadra(r, periodo, valor)) return valor as ValorDe[R];
+  }
+  throw new Error("La respuesta no corresponde al periodo pedido");
 }
 
 /**
  * Pide en segundo plano lo que todavía no está recordado ni en curso, sin consumirlo. Nunca rechaza. Termina cuando todas sus
  * lecturas volvieron, para que App sepa cuándo resolvió la llegada.
  */
-export async function precargar(recursos: readonly Recurso[], periodo: string | undefined, { avisar }: { avisar: boolean }): Promise<void> {
+export async function precargar(
+  recursos: readonly Recurso[],
+  periodo: string | undefined,
+  { avisar, recordar401 = false }: { avisar: boolean; recordar401?: boolean },
+): Promise<void> {
   await Promise.allSettled(
     recursos.map((r) => {
-      const c = enCursoVigente(r, periodo);
+      const c = vencidaDelArranque(r) ?? enCursoVigente(r, periodo);
       if (c) return c.promesa;
       if (guardadaVigente(r, periodo)) return undefined;
-      return lanzar(r, periodo, !avisar, false).promesa;
+      return lanzar(r, periodo, !avisar, false, recordar401).promesa;
     }),
   );
 }

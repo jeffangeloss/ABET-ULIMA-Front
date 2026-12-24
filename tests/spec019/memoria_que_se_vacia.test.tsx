@@ -13,6 +13,7 @@ import {
   declarar,
   guardarBorrador,
   listarPeriodos,
+  pedir,
   subirExport,
 } from "../../src/servicios/api";
 import { leer, obtener, precargar } from "../../src/servicios/precarga";
@@ -315,6 +316,28 @@ describe("US-193 · Casos del diseño de la memoria que se vacía", () => {
     document.dispatchEvent(new Event("visibilitychange"));
   }
 
+  it("P1 descarta lo que llega tras recuperar la visibilidad", async () => {
+    const resultado = tardia();
+    simularApi({ "GET /api/resultados": resultado.ruta });
+    const enVuelo = precargar(["resultados"], undefined, { avisar: true });
+    const descriptor = Object.getOwnPropertyDescriptor(document, "visibilityState");
+    try {
+      verPestana("hidden");
+      verPestana("visible");
+      resultado.soltar(json(200, resultados410));
+      await enVuelo;
+      expect(leer("resultados", undefined)).toBeUndefined();
+
+      const nueva = obtener("resultados", undefined);
+      expect(resultado.pedidas).toBe(2);
+      resultado.soltar(json(200, resultados410));
+      expect(await nueva).toEqual(resultados410);
+    } finally {
+      if (descriptor) Object.defineProperty(document, "visibilityState", descriptor);
+      else Reflect.deleteProperty(document, "visibilityState");
+    }
+  });
+
   it("Volver a la pestaña tras tenerla oculta vacía la memoria", async () => {
     try {
       const { llamadas } = simularApi({ "GET /api/resultados": json(200, resultados410) });
@@ -369,5 +392,27 @@ describe("US-193 · Casos del diseño de la memoria que se vacía", () => {
     } finally {
       verPestana("visible");
     }
+  });
+});
+
+describe("ABET-20 · Lecturas concurrentes", () => {
+  it("P3 conserva la lectura nueva en curso al acabar la antigua", async () => {
+    const anterior = tardia();
+    const nueva = tardia();
+    let lecturas = 0;
+    simularApi({
+      "GET /api/secciones": () => (++lecturas === 1 ? anterior.ruta() : nueva.ruta()),
+      "POST /api/sesion": json(204),
+    });
+    const precargaAnterior = precargar(["secciones"], undefined, { avisar: true });
+    await pedir("/api/sesion", { method: "POST" });
+    const precargaNueva = precargar(["secciones"], undefined, { avisar: true });
+    anterior.soltar(json(200, [seccionPublicada]));
+    await precargaAnterior;
+    const consumo = obtener("secciones", undefined);
+    for (let n = 0; n < nueva.pedidas; n++) nueva.soltar(json(200, []), n);
+    await precargaNueva;
+    expect(await consumo).toEqual([]);
+    expect(lecturas).toBe(2);
   });
 });

@@ -388,3 +388,86 @@ describe("US-192 · Límites de antigüedad de la memoria de la pestaña", () =>
     }
   });
 });
+
+describe("ABET-20 · Periodo de la respuesta", () => {
+  it("P2 rechaza un periodo distinto al leer por alias", async () => {
+    const anterior = { ...resultados410, periodo: "2026-1" };
+    simularApi({ "GET /api/resultados": json(200, anterior) });
+    await precargar(["resultados"], undefined, { avisar: true });
+    expect(leer("resultados", undefined)).toEqual(anterior);
+
+    fijarVigente("2026-2");
+    expect(leer("resultados", "2026-2")).toBeUndefined();
+  });
+
+  it("F2 mantiene el esqueleto hasta recibir los logros del periodo elegido", async () => {
+    window.history.replaceState(null, "", "#/logros");
+    const anterior = tardia();
+    const vigente = tardia();
+    simularApi({
+      "GET /api/sesion": json(200, usuarioProfesor),
+      "GET /api/periodos": json(200, UN_PERIODO),
+      "GET /api/resultados": anterior.ruta,
+      "GET /api/resultados?periodo=2026-2": vigente.ruta,
+      "GET /api/secciones?periodo=2026-2": json(200, []),
+      "GET /api/cargas?periodo=2026-2": json(200, []),
+    });
+    const periodoAnterior = vigilarTexto("Periodo 2026-1");
+    try {
+      render(<App />);
+      expect(await screen.findByText("Cargando sus logros…")).toBeInTheDocument();
+      await act(async () => anterior.soltar(json(200, { ...resultados410, periodo: "2026-1" })));
+      expect(periodoAnterior.visto).toBe(false);
+      expect(screen.getByRole("status")).toHaveAttribute("data-componente", "esqueleto");
+      expect(leer("resultados", "2026-2")).toBeUndefined();
+      expect(vigente.pedidas).toBe(1);
+      await act(async () => vigente.soltar(json(200, resultados410)));
+      expect(await within(screen.getByRole("main")).findByText("Periodo 2026-2", { exact: false })).toBeInTheDocument();
+      expect(periodoAnterior.visto).toBe(false);
+    } finally {
+      periodoAnterior.parar();
+    }
+  });
+
+  it("F2 comparte el reintento de avance y descarta también un segundo periodo incorrecto", async () => {
+    const anterior = { ...avanceAmbiental, periodo: "2026-1" };
+    const reintento = tardia();
+    let peticiones = 0;
+    simularApi({
+      "GET /api/avance?periodo=2026-2": () => (++peticiones === 1 ? json(200, anterior) : reintento.ruta()),
+    });
+    const lecturas = Promise.allSettled([obtener("avance", "2026-2"), obtener("avance", "2026-2")]);
+    await unTurno();
+    expect(reintento.pedidas).toBe(1);
+    reintento.soltar(json(200, anterior));
+    expect((await lecturas).map(({ status }) => status)).toEqual(["rejected", "rejected"]);
+    expect(leer("avance", "2026-2")).toBeUndefined();
+    expect(peticiones).toBe(2);
+  });
+
+  it("F3 conserva lo dibujado al cambiar de periodo con una respuesta en vuelo", async () => {
+    window.history.replaceState(null, "", "#/logros");
+    const anterior = tardia();
+    const vigente = { vigente: "2026-2", periodos: ["2026-2", "2026-1"] };
+    const { llamadas } = simularApi({
+      "GET /api/sesion": json(200, usuarioProfesor),
+      "GET /api/periodos": json(200, vigente),
+      "GET /api/resultados": anterior.ruta,
+      "GET /api/resultados?periodo=2026-1": json(200, { ...resultados410, periodo: "2026-1" }),
+      "GET /api/secciones?periodo=2026-2": json(200, []),
+      "GET /api/cargas?periodo=2026-2": json(200, []),
+      "GET /api/secciones?periodo=2026-1": json(200, []),
+      "GET /api/cargas?periodo=2026-1": json(200, []),
+    });
+    render(<App />);
+    expect(await screen.findByText("Cargando sus logros…")).toBeInTheDocument();
+    const selector = screen.getByRole("combobox", { name: "Periodo" });
+    await userEvent.setup().selectOptions(selector, "2026-1");
+    expect(await screen.findByText("Periodo 2026-1", { exact: false })).toBeInTheDocument();
+    await act(async () => anterior.soltar(json(200, resultados410)));
+    expect(screen.getByText("Periodo 2026-1", { exact: false })).toBeInTheDocument();
+    expect(screen.queryByText("Periodo 2026-2", { exact: false })).toBeNull();
+    expect(selector).toHaveValue("2026-1");
+    expect(contar(llamadas, "GET /api/periodos")).toBe(1);
+  });
+});

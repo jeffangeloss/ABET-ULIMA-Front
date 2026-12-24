@@ -15,7 +15,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 - **Fecha**: 2026-12-23
 - **ABET-16**: el [PR #203 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/203) reúne el refuerzo de la precarga de FR-095 y T153 y la prueba de Atrás de P4 a P7 de US-65. La prueba aporta la constancia del Front para T060 de la spec 007, documentada en el [PR #224 del Back](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/224).
 - **ABET-14**: los PR #200 y #201 del Front ya están fusionados en `develop`. El humo 017 verifica las secciones pendientes de P12. El humo 022 comprueba los conteos del R-18 oficial y recorre desde P7 los escenarios del curso de una sección y del ancho de pantalla.
-- **Rama de trabajo**: `docs/ABET-11-datos-inventados`, desde `origin/develop` en `bbda796`.
+- **Rama de trabajo**: `fix/ABET-20-carga-inicial-desorden`, desde `origin/develop` en `d76693c`. ABET-20 corrige el aviso de vencimiento, la entrega de respuestas de otro periodo y la actualización del vigente tras el cambio de sesión.
 - **Versión publicada**: Back y Front 0.23.1 en Production desde el 2026-12-21, con «Trabajos de los alumnos» (spec 027) y la entrega 2 de «Mi siguiente paso» (T750 de la spec 025). En el Front, `main` y la etiqueta `v0.23.1` apuntan a `37dd2fd` (PR #193). La versión anterior fue 0.21.1 (`0f966fb`, PR #180), en Production desde el 2026-12-18.
 - **Ingreso con código**: P1 permite pedir un código por correo e ingresar con él en `develop` (ABET-4, T085, US-20, PR #199 del Front). El [PR #220 del Back](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/220) registra que el código de la prueba del 2026-12-22 llega y permite iniciar sesión. El PR #192 incorpora a `develop` la versión 0.23.1 con la guía del profesor de Ambiental 0.4.4, el README, la regla 6 y la actualización de la integración continua.
 - **En curso**: el PR #204 del Back cierra D-122 y registra el ajuste de P2 del PR #189 del Front. D-129 sigue abierta (T940 y T941 de la spec 027). El registro del Back en el PR #220 consigna la autorización de Jefferson para publicar mientras se espera la respuesta de D-129. Solo Jefferson pide publicaciones. De la spec 026, publicada, J-209 y J-210 siguen provisionales y esperan a Jefferson (T850 del Back).
@@ -39,6 +39,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-23 23:23 (Lima) · fix/ABET-20-carga-inicial-desorden · Respuestas en desorden al arrancar
+
+- Quién: Codex.
+- Qué cambió: `precarga.ts` conserva el rechazo 401 del arranque hasta que lo consume la sesión activa y valida el periodo de las rutas 12 y 17 antes de entregar los datos. `App.tsx` comprueba que la ruta 18 corresponde a la sesión activa antes de actualizar el alias. Las pruebas de la spec 019 cubren las carreras de sesión y periodo.
+- Por qué: ABET-20, US-190 escenario 9 y FR-083, FR-086, FR-088. Los casos F1, F2 y F3 proceden del informe de revisión de mutantes de la spec 019.
+- Lo que debe hacer, cómo se probó: `npm test -- tests/spec019/ --reporter=verbose` registra 109 aprobadas. Las pruebas preexistentes de P2 y del ingreso conservan los conteos de las rutas 4, 8 y 18. `npm run build && npm test` compila y aprueba 2395 pruebas en 160 archivos.
+- Lo que no debe hacer, cómo se probó: `npm test -- tests/spec019/ -t 'F[123] ' --reporter=verbose` registra 5 fallas y 2 controles aprobados antes del arreglo. Con cada mutante aplicado por separado, el control P1 recibe una respuesta anterior al vaciado, el P2 recibe 2026-1 en la consulta de 2026-2 y el P3 cuenta 3 lecturas en vez de 2. Se restauran las tres guardas.
+- Correcciones: se ajusta solo la respuesta simulada de la ruta 17 en `tests/spec025/revision_codex_entrega2.test.tsx` para que corresponda al periodo de la consulta. La prueba conserva su título y sus aserciones.
+- Cómo se reporta: PR de ABET-20 hacia `develop` y sección «Sin publicar» de `CHANGELOG.md`. `bash scripts/probar_preflight.sh` registra 79 casos correctos y 0 fallas.
+- Pendiente y siguiente paso: revisión e integración del PR por el Gerente ABET.
 
 ### 2026-12-23 23:12 (Lima) · test/ABET-16-mutantes-019 · Atrás de P4 a P7
 
