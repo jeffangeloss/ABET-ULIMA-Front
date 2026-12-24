@@ -43,6 +43,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-24 15:04 (Lima) · feat/028-mensajes · La prueba de P8 espera la petición del tablero (ABET-18)
+
+- Quién: Frontend ABET, sin subagentes, por encargo del Gerente ABET del 2026-12-24.
+- Qué cambió: `tests/spec009/resumen_del_curso.test.tsx` espera con `waitFor` la petición del tablero, que antes leía apenas aparecía el título. No cambia `src/`.
+- Por qué: la prueba falla una vez en una suite completa y pasa 12 de 12 veces sola, porque el título de P8 puede dibujarse antes de que salga la petición.
+- Lo que debe hacer, cómo se probó: el archivo pasa tres veces seguidas, 3 de 3 pruebas en cada una.
+- Lo que no debe hacer, cómo se probó: si la petición del tablero nunca sale, `waitFor` vence y la prueba falla, así que la comprobación conserva su alcance.
+- Correcciones: la lectura sin espera.
+- Cómo se reporta: PR #212 hacia `develop`, en un commit aparte, y este registro.
+- Pendiente y siguiente paso: las correcciones de la revisión visual del chat.
+
 ### 2026-12-24 14:28 (Lima) · feat/028-mensajes · Cuatro precisiones del contrato de los mensajes (ABET-18)
 
 - Quién: Frontend ABET, sin subagentes, por decisión del Gerente ABET del 2026-12-24.
