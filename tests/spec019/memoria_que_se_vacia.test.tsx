@@ -192,6 +192,24 @@ describe("US-193 · La memoria de la pestaña se vacía cuando algo la contradic
     expect(screen.queryByText("Sin carga")).toBeNull();
   });
 
+  it("Una lectura anterior a la subida no reemplaza una respuesta nueva ya guardada", async () => {
+    const anterior = tardia();
+    simularApi({ "GET /api/secciones": anterior.ruta, [SUBIDA]: json(201, constanciaConError) });
+    const anteriorEnVuelo = precargar(["secciones"], undefined, { avisar: true });
+    expect(anterior.pedidas).toBe(1);
+    await subirExport(1, archivo());
+
+    const { llamadas } = simularApi({ "GET /api/secciones": json(200, [seccionPublicada]) });
+    await precargar(["secciones"], undefined, { avisar: true });
+    expect(leer("secciones", undefined)).toEqual([seccionPublicada]);
+
+    anterior.soltar(json(200, [sinCarga410]));
+    await anteriorEnVuelo;
+    expect(leer("secciones", undefined)).toEqual([seccionPublicada]);
+    expect(await obtener("secciones", undefined)).toEqual([seccionPublicada]);
+    expect(contar(llamadas, "GET /api/secciones")).toBe(1);
+  });
+
   it.each([
     { respuesta: "201 con la carga PUBLICADA", ruta: (): Respuesta => json(201, constanciaConError) },
     { respuesta: "201 con la carga RECHAZADA", ruta: (): Respuesta => json(201, constanciaOtraSeccion) },

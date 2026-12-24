@@ -13,6 +13,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-23
+- **ABET-16**: la revisión independiente de FR-095 y T153 añade una prueba que protege una respuesta vigente frente a la llegada tardía de una lectura anterior a la subida. La rama `test/ABET-16-mutantes-019` parte de `eb39521`.
 - **ABET-14**: los PR #200 y #201 del Front ya están fusionados en `develop`. El humo 017 verifica las secciones pendientes de P12. El humo 022 comprueba los conteos del R-18 oficial y recorre desde P7 los escenarios del curso de una sección y del ancho de pantalla.
 - **Rama de trabajo**: `docs/ABET-11-datos-inventados`, desde `origin/develop` en `bbda796`.
 - **Versión publicada**: Back y Front 0.23.1 en Production desde el 2026-12-21, con «Trabajos de los alumnos» (spec 027) y la entrega 2 de «Mi siguiente paso» (T750 de la spec 025). En el Front, `main` y la etiqueta `v0.23.1` apuntan a `37dd2fd` (PR #193). La versión anterior fue 0.21.1 (`0f966fb`, PR #180), en Production desde el 2026-12-18.
@@ -38,6 +39,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-23 23:08 (Lima) · test/ABET-16-mutantes-019 · Respuesta vigente ante una lectura tardía
+
+- Quién: Codex.
+- Qué cambió: `tests/spec019/memoria_que_se_vacia.test.tsx` comprueba que la lectura anterior a la subida no reemplaza lo guardado en la época nueva. `CHANGELOG.md` registra el refuerzo.
+- Por qué: ABET-16, T153 y FR-095. El control de época al leer oculta una entrada vieja, pero quitar el sello al guardar permite que esa entrada reemplace una respuesta vigente.
+- Lo que debe hacer, cómo se probó: tras la subida, la precarga guarda la respuesta nueva y el primer consumo la usa con una sola petición. `npm test -- tests/spec019/`: 99 aprobadas. `npm run build`: correcto. `npm test`: 160 archivos, 2384 aprobadas y 1 pendiente.
+- Lo que no debe hacer, cómo se probó: la lectura vieja no debe pisar la respuesta vigente. Con el sello de época quitado al guardar, `npm test -- tests/spec019/` da 1 falla y 98 aprobadas. La nueva prueba recibe `undefined` al volver a leer. El sello se restaura tras la corrida.
+- Correcciones: se añade la prueba con la lectura nueva resuelta antes que la vieja. El informe para el Gerente ABET registra las fallas de producto reproducidas con la API simulada.
+- Cómo se reporta: PR de ABET-16 a `develop` e informe `revision-mutantes-front.md`.
+- Pendiente y siguiente paso: revisión del PR y decisión del Gerente ABET sobre los hallazgos de producto.
 
 ### 2026-12-23 09:01 (Lima) · docs/ABET-11-datos-inventados · Datos inventados y estado del Front
 
