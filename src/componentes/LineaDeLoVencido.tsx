@@ -6,7 +6,7 @@ import { cargarLaLlegada, type LaLlegada } from "../servicios/pendientes";
 import { nombreDeLaSeccion, type DocumentoR17 } from "../servicios/siguiente_paso";
 import type { Usuario } from "../servicios/tipos";
 
-const ENLACE = "font-bold underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco";
+const ENLACE = "inline-flex min-h-11 items-center text-left font-bold underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco";
 
 /**
  * Spec 028, FR-385 y R28-026. La franja bajo la cabecera con los R-17 de los pasos 1 a 3 cuya fecha venció, dentro del flujo, sin flotar
@@ -57,23 +57,23 @@ export function LineaDeLoVencido({
 
   return (
     <div data-componente="linea-de-lo-vencido" className="border-b border-error-borde bg-error-fondo text-error-texto">
-      <p className="mx-auto max-w-[1920px] px-pagina py-2 text-base">
+      <div className="mx-auto flex max-w-[1920px] flex-wrap items-center gap-x-4 px-pagina py-1 text-base">
         {unico !== null ? (
           <>
-            {textoDeUnVencido(numero(unico), vencidos[0].fecha!.fecha, porVencer)}{" "}
+            <p>{textoDeUnVencido(numero(unico), vencidos[0].fecha!.fecha, porVencer)}</p>
             <button type="button" className={ENLACE} onClick={() => alIrAlPaso(unico)}>
               {irAlPasoVencido(numero(unico))}
             </button>
           </>
         ) : (
           <>
-            {textoDeVariosVencidos(vencidos.length)}{" "}
+            <p>{textoDeVariosVencidos(vencidos.length)}</p>
             <button type="button" className={ENLACE} onClick={alVerLosPasos}>
               {verLosPasosVencidos(vencidos.length)}
             </button>
           </>
         )}
-      </p>
+      </div>
     </div>
   );
 }

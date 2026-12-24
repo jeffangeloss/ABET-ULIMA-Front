@@ -611,12 +611,12 @@ export function App() {
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <MarcaDelSistema />
             {usuario && (
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+              <div className="flex w-full items-center gap-x-3 text-sm sm:w-auto sm:flex-wrap sm:gap-y-2">
                 {/* Spec 028, FR-366. La campana es el primer control de la cuenta y su panel va después en el DOM. */}
                 <Campana abierto={panelAbierto} setAbierto={setPanelAbierto}>
                   <PanelDeAvisos usuario={usuario} vigente={vigente} listo={periodoListo} alIr={irAlPaso} />
                 </Campana>
-                <span className="break-all text-tinta-suave">{usuario.correo}</span>
+                <span className="min-w-0 flex-1 break-all text-tinta-suave sm:flex-initial">{usuario.correo}</span>
                 <button type="button" className={botonSecundario} onClick={salir}>
                   Salir
                 </button>

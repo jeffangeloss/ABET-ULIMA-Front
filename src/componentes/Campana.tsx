@@ -13,7 +13,7 @@ const BOTON_CAMPANA =
   `text-tinta hover:bg-papel sm:px-4 ${foco}`;
 
 /** Non-modal popover de `pages/avisos.md`. No oscurece el fondo ni atrapa el foco, y a 640 px o menos ocupa el ancho menos 8 px a cada lado. */
-const PANEL = "absolute left-2 right-2 top-full z-10 mt-1 max-h-[75vh] overflow-y-auto border-2 border-tinta bg-papel p-4 text-left sm:left-auto sm:w-[30rem]";
+const PANEL = "absolute left-2 right-2 z-10 mt-1 max-h-[75vh] overflow-y-auto border-2 border-tinta bg-papel p-4 text-left sm:left-auto sm:top-full sm:max-h-[min(75vh,calc(100vh-14.5rem))] sm:w-[30rem]";
 
 /** El icono de la campana, la única figura de la cabecera que `pages/avisos.md` autoriza junto a su palabra. */
 function IconoDeCampana() {
@@ -62,7 +62,7 @@ export function Campana({ abierto, setAbierto, children }: { abierto: boolean; s
   }, [abierto, setAbierto]);
 
   return (
-    <>
+    <div className="-my-0.5 shrink-0">
       <button ref={boton} type="button" className={BOTON_CAMPANA} aria-expanded={abierto} aria-controls={id} aria-label={nombreDeLaCampana(sinLeer)} onClick={() => setAbierto(!abierto)}>
         <IconoDeCampana />
         <span aria-hidden="true">Avisos</span>
@@ -80,6 +80,6 @@ export function Campana({ abierto, setAbierto, children }: { abierto: boolean; s
           {children}
         </section>
       )}
-    </>
+    </div>
   );
 }
