@@ -42,6 +42,15 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-24 19:00 (Lima) · test/028-humo-avisos · Sesión vencida en «Avance del registro» (ABET-17, D-1 del humo)
+
+- Quién: Frontend ABET, sin subagentes.
+- Qué cambió: `src/servicios/recordatorios.ts` (las rutas 36, 37 y 38 ya no se piden con `avisar: false`), `tests/spec028/sesion_vencida_en_p7.test.tsx` (nuevo) y `e2e/humo_028.spec.ts` (el escenario 3e pierde su `test.fail` y exige el ingreso).
+- Por qué: `pedir` solo avisa a `alSesionVencida` cuando `avisar` no es false, así que un 401 de esas rutas nunca llegaba a `App`. P7 mostraba «No pudimos cargar el avance del curso» con un reintento que repetía el 401, y la tarjeta de la fecha decía «La sesión venció» sin llevar al ingreso. La ruta 34 no cambia.
+- Lo que debe hacer, cómo se probó: un 401 de la 36, la 37, la 38 por GET y la 38 por PUT (fijar y quitar) lleva al ingreso. Con 36 y 38 fallando a la vez hay un solo aviso y no más de dos pedidos por ruta. Cuatro de las pruebas por ruta y la del aviso único se vieron en rojo antes del cambio.
+- Lo que no debe hacer, cómo se probó: un 401 tardío de la cuenta anterior no cierra la sesión de la actual (una prueba por ruta, con `iniciarSesion` entre el pedido y la respuesta), y 403, 404, 409, 422 y 500 de la ruta 36 no llevan al ingreso.
+- Pendiente y siguiente paso: el escenario 3e contra la API real no se corrió desde esta copia; lo corre QA ABET en su clúster desechable.
+
 ### 2026-12-24 17:30 (Lima) · test/028-humo-avisos · Humo de los avisos con la API real (ABET-17, T974)
 
 - Quién: QA ABET; un agente de API (Sonnet) hizo el muestreo de mutaciones de T972 en su propia copia.

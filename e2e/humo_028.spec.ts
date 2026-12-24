@@ -795,17 +795,16 @@ test.describe("T974 · Humo de los avisos y los recordatorios (entrega 1)", () =
     }, ESCRITORIO);
   });
 
-  // HALLAZGO D-1 (humo T974). Las rutas 36 a 38 se piden con `avisar: false`, así que un 401 a mitad de P7 no lleva al ingreso. El envío dice «La sesión venció.»
-  // un instante y la recarga de la ruta 36 (otro 401) lo reemplaza por «No pudimos cargar el avance del curso 999003.» con un «Volver a cargar el avance» que
-  // siempre falla. Se espera que la persona siga viendo que su sesión venció; el escenario está marcado como fallo esperado hasta que se arregle.
-  test("3e · Un 401 al enviar un recordatorio desde P7 dice que la sesión venció (D-1)", async ({ browser, baseURL }) => {
-    test.fail(true, "D-1: el 401 de la ruta 37 y de la recarga de la 36 termina en «No pudimos cargar el avance del curso»");
+  // D-1 (humo T974), corregido: las rutas 36 a 38 avisan el vencimiento y un 401 a mitad de P7 lleva al ingreso.
+  test("3e · Un 401 al enviar un recordatorio desde P7 lleva al ingreso (D-1)", async ({ browser, baseURL }) => {
     await comoUsuario(browser, baseURL, COORDINACION_OTRA, "Mi siguiente paso", async (page) => {
       await irAlAvance(page);
       await page.context().clearCookies();
       await page.getByRole("region", { name: /^999003 / }).getByRole("button", { name: "Enviar recordatorio a la sección 902", exact: true }).click();
       await capturar(page, "3e_401_envio_375.png");
+      await expect(page.getByRole("heading", { level: 1, name: "Ingreso" })).toBeVisible();
       await expect(page.getByText("La sesión venció. Ingrese otra vez.").first()).toBeVisible();
+      await expect(page.getByText(/No pudimos cargar el avance del curso/)).toHaveCount(0);
     }, CELULAR);
   });
 

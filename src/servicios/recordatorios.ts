@@ -73,9 +73,9 @@ export function recordatoriosDelCursoDe(valor: unknown): RecordatoriosDelCurso |
   return { fecha_limite: fecha, secciones };
 }
 
-/** Spec 028, ruta 36. Calla el aviso de vencimiento, porque P7 ya pide la ruta 17 con él. */
+/** Spec 028, ruta 36. Un 401 avisa el vencimiento como en el resto del sistema (D-1 del humo de T974). */
 export async function obtenerRecordatorios(periodo: string, asignatura: string): Promise<RecordatoriosDelCurso> {
-  const r = recordatoriosDelCursoDe(await leer<unknown>(await pedir(conConsulta("/api/recordatorios", { periodo, asignatura }), {}, { avisar: false })));
+  const r = recordatoriosDelCursoDe(await leer<unknown>(await pedir(conConsulta("/api/recordatorios", { periodo, asignatura }), {})));
   if (r === null) throw new ErrorApi(0, "");
   return r;
 }
@@ -87,7 +87,7 @@ export async function enviarRecordatorios(periodo: string, asignatura: string, s
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ secciones }),
-    }, { avisar: false, invalida: false }),
+    }, { invalida: false }),
   );
   const x = (r ?? {}) as Record<string, unknown>;
   const enviados = Array.isArray(x.enviados) ? (x.enviados as { seccion_id?: unknown; destinatarios?: unknown }[]) : null;
@@ -107,7 +107,7 @@ function fechaDeLaCarrera(valor: unknown): FechaDelRegistro | null {
 
 /** Spec 028, ruta 38 por GET. */
 export async function obtenerFechaDeLaCarrera(periodo: string, carrera: string): Promise<FechaDelRegistro | null> {
-  return fechaDeLaCarrera(await leer<unknown>(await pedir(conConsulta("/api/fecha-limite", { periodo, carrera }), {}, { avisar: false })));
+  return fechaDeLaCarrera(await leer<unknown>(await pedir(conConsulta("/api/fecha-limite", { periodo, carrera }), {})));
 }
 
 /** Spec 028, ruta 38 por PUT. `null` quita la fecha. Un 403, 409 o 422 llegan como ErrorApi con su `detail`. */
@@ -115,7 +115,7 @@ export async function fijarFechaDeLaCarrera(periodo: string, carrera: string, fe
   const r = await pedir(
     conConsulta("/api/fecha-limite", { periodo, carrera }),
     { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fecha }) },
-    { avisar: false, invalida: false },
+    { invalida: false },
   );
   return fechaDeLaCarrera(await leer<unknown>(r));
 }
