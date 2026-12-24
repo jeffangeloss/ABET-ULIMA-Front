@@ -6,7 +6,7 @@ import type { VistaDelTablero } from "../../servicios/rotulos";
 import { ErrorApi } from "../../servicios/api";
 import { memoriaVacia, type Guardado, type MemoriaDelTablero, type PantallaDelTablero as Pantalla } from "../../servicios/memoria_tablero";
 import type { Estado } from "../../servicios/segmentadores";
-import { CursoSinCargas, obtenerTablero, obtenerTableroDelCurso, type RespuestaTablero } from "../../servicios/tablero";
+import { CursoSinCargas, obtenerTablero, obtenerTableroDelCurso, tieneElCurso, type RespuestaTablero } from "../../servicios/tablero";
 import { botonSecundario } from "../estilos";
 import { Espera } from "../Espera";
 import { Mensaje } from "../Mensaje";
@@ -81,13 +81,15 @@ export function PantallaDelTablero({
         if (!vigente) return;
         const guardado = recuerdo.pantallas[pantalla];
         const repuesto = !manual && guardado !== undefined && guardado.carrera === datos.carrera.codigo ? guardado : undefined;
+        // US-399. En la vista del curso, un curso de la dirección que la carrera ya elegida no trae dejaría la pantalla vacía y sin mosaico para quitarlo.
+        const sinElCurso = vista === "CURSO" && asignaturaInicial !== undefined && !tieneElCurso(datos, asignaturaInicial);
         recuerdo.carrera = datos.carrera.codigo ?? undefined;
         setUltima({ carreras: datos.carreras, codigo: datos.carrera.codigo });
         setCarga({
           tipo: "listo",
           datos,
           contexto: {
-            asignaturaInicial: manual ? undefined : asignaturaInicial,
+            asignaturaInicial: manual || sinElCurso ? undefined : asignaturaInicial,
             repuesto,
             guardar: (estado, periodoDeCabecera) => {
               recuerdo.pantallas[pantalla] = { carrera: datos.carrera.codigo, estado, periodoDeCabecera };

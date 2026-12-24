@@ -18,6 +18,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Corregido
 
+- «Resumen del curso» e «Histórico por profesor» ya no quedan vacías para la coordinación del curso si la dirección trae un curso que la carrera elegida no tiene. Abren sin curso elegido y con los datos de esa carrera (ABET-15, US-399).
 - Se muestra una sola vez el aviso de sesión vencida si la precarga recibe un 401 antes de que se abra la pantalla (ABET-20, US-190).
 - Las listas que reciben un periodo en la respuesta descartan los datos de otro y vuelven a pedir el periodo elegido. Los periodos de una sesión anterior ya no cambian el vigente de la nueva (ABET-20, FR-083, FR-086 y FR-088).
 
