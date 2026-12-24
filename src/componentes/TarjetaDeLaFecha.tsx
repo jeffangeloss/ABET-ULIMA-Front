@@ -73,7 +73,7 @@ const detalleDe = (e: unknown) => (e instanceof ErrorApi && e.detail !== "" ? e.
  * por GET, la fija o la quita por PUT y dice el `detail` de un rechazo sin reescribirlo y sin perder lo elegido. Con un 404 la ruta no
  * existe en ese Back y la tarjeta no se dibuja.
  */
-export function FechaDeLaCarrera({ periodo, carrera, conCodigo }: { periodo: string; carrera: string; conCodigo: boolean }) {
+export function FechaDeLaCarrera({ periodo, carrera, conCodigo, soloLectura = false }: { periodo: string; carrera: string; conCodigo: boolean; soloLectura?: boolean }) {
   const [vista, setVista] = useState<Vista>({ tipo: "cargando" });
   const [abierto, setAbierto] = useState(false);
   const [dia, setDia] = useState("");
@@ -167,7 +167,7 @@ export function FechaDeLaCarrera({ periodo, carrera, conCodigo }: { periodo: str
   const cuerpo = (
     <>
       <p className="mt-2 max-w-prose text-base text-tinta-suave">{LA_FECHA_SOLO_RECUERDA}</p>
-      {!abierto && (
+      {!abierto && !soloLectura && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <button type="button" ref={botonDeAbrir} className={botonSecundarioLegible} onClick={abrir} disabled={guardando}>
             {fecha ? CAMBIAR_FECHA : FIJAR_FECHA}
@@ -179,7 +179,7 @@ export function FechaDeLaCarrera({ periodo, carrera, conCodigo }: { periodo: str
           )}
         </div>
       )}
-      {abierto && (
+      {abierto && !soloLectura && (
         <form
           className="mt-3"
           onSubmit={(e) => {

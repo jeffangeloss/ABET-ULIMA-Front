@@ -71,6 +71,14 @@ Orden de lectura y del tabulador, de arriba abajo.
 
 La fila dice el estado del R-17 sin nombres ni pasos de otro nivel, con «R-17 declarado» (R28-033) y, para los demás estados, el rótulo que P7 usa hoy. No dice «descargado» ni muestra cambios sin declarar, porque la coordinación no recibe el borrador (BR-MEJORA-05). La lectura del último recordatorio usa R28-010. Una sección recordada hoy deja el botón deshabilitado con R28-011 al lado, y una sin otro docente dice R28-012 y no lleva botón. El resultado del envío se escribe en pasado con R28-024.
 
+### P7, cuenta con carrera y curso, y periodo que no es el vigente
+
+Decisión del Gerente ABET, 2026-12-24, que él lleva a la spec. Una cuenta con filas de carrera y de curso recibe el tipo CARRERA (BR-ACCESO-13) y conserva los dos permisos. En el periodo vigente P7 le dibuja la tarjeta de la fecha de cada carrera y, en los cursos de `coordina_en_periodo_vigente`, la vista del curso con la ruta 36, el envío y las filas. Los demás cursos de la cuenta conservan la tabla de hoy y no piden la ruta 36.
+
+En un periodo que no es el vigente las rutas 37 y 38 responden 409, así que P7 no ofrece botones que solo fallan. Se ven la fecha y la lectura de los recordatorios, sin «Enviar recordatorio» ni su confirmación, y sin «Fijar fecha límite», «Cambiar fecha límite» ni «Quitar fecha». Un periodo es el vigente si coincide con el de la ruta 18.
+
+Mientras responde la ruta 36 la vista del curso dibuja el Esqueleto de 4 filas, no la tabla de hoy. Con un 404 de esa ruta vuelve la tabla de hoy, y con otra falla se dice R28-032 sobre la tabla.
+
 ### P7, vista de la coordinación de la carrera
 
 La coordinación de la carrera gana una tarjeta de la fecha del registro por cada carrera de `alcance.carreras` de `GET /api/sesion`, y con esa lista vacía no se dibuja, con la misma tarjeta de la vista del curso y su formulario, sin rediseñarla. Lleva «Fijar fecha límite» si no hay fecha y «Cambiar fecha límite» si la hay, «Quitar fecha» y «Guardar fecha». No gana el envío de recordatorios, el filtro, el estado de lectura ni la ruta 36, y el resto de P7 queda como está (escenario «La carrera ve P7 sin los controles del recordatorio»).

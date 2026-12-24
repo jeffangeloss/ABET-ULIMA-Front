@@ -6,6 +6,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Corregido
 
+- «Avance del registro»: una cuenta con carrera y curso envía recordatorios en los cursos que coordina; en un periodo que no es el vigente se ve la fecha y la lectura sin botones de envío ni de cambio de fecha; y mientras responde la lista de recordatorios se ve un esqueleto de 4 filas (ABET-17).
 - Un 401 de la ruta de avisos ya no la vuelve a pedir en un ciclo, el formulario de la fecha límite lleva el foco al día al abrirse y de vuelta a su botón al cancelar, y la marca «Sin leer» de «Avance del registro» no se parte en dos líneas a 375 px (ABET-17).
 
 ### Agregado

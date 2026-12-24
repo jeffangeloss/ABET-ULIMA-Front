@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { botonLegible, botonSecundarioLegible } from "./estilos";
+import { Esqueleto } from "./Esqueleto";
 import { Mensaje } from "./Mensaje";
 import { TarjetaDeLaFecha } from "./TarjetaDeLaFecha";
 import { ErrorApi } from "../servicios/api";
@@ -63,6 +64,7 @@ export function RecordatoriosDelCurso({
   trabajosDe,
   alVerCarga,
   tablaDeHoy,
+  soloLectura = false,
 }: {
   periodo: string;
   curso: { codigo: string; nombre: string };
@@ -72,6 +74,8 @@ export function RecordatoriosDelCurso({
   trabajosDe: (s: SeccionDeAvance) => string;
   alVerCarga: (cargaId: number) => void;
   tablaDeHoy: ReactNode;
+  /** FR-371. En un periodo que no es el vigente las rutas 37 y 38 responden 409: se ve la lectura y no se ofrece enviar. */
+  soloLectura?: boolean;
 }) {
   const [estado, setEstado] = useState<Estado>({ tipo: "cargando" });
   const [vuelta, setVuelta] = useState(0);
@@ -102,7 +106,8 @@ export function RecordatoriosDelCurso({
     if (resultado !== null) aviso.current?.focus();
   }, [resultado]);
 
-  if (estado.tipo === "cargando" || estado.tipo === "ausente") return <>{tablaDeHoy}</>;
+  if (estado.tipo === "cargando") return <Esqueleto forma="p7-filas" texto="Cargando el avance del registro" />;
+  if (estado.tipo === "ausente") return <>{tablaDeHoy}</>;
   if (estado.tipo === "falla") {
     return (
       <>
@@ -132,7 +137,7 @@ export function RecordatoriosDelCurso({
   if (datos.secciones.length === 0) return <>{tablaDeHoy}</>;
   const secciones = [...datos.secciones].sort(porNumero);
   const enviables = enviablesDe(secciones);
-  const n = enviables.length;
+  const n = soloLectura ? 0 : enviables.length;
   const cuentas: Record<OpcionDelFiltro, number> = {
     Todas: secciones.length,
     Faltan: secciones.filter((s) => cumpleElFiltro(s, "Faltan")).length,
@@ -240,6 +245,7 @@ export function RecordatoriosDelCurso({
             estadoDe={estadoDe}
             trabajosDe={trabajosDe}
             alVerCarga={alVerCarga}
+            soloLectura={soloLectura}
             alEnviar={() => void enviar([s.seccion_id], s.seccion_id)}
             dicho={dichoEn(s.seccion_id)}
           />
@@ -260,6 +266,7 @@ function Fila({
   alVerCarga,
   alEnviar,
   dicho,
+  soloLectura,
 }: {
   s: SeccionDeRecordatorios;
   deAvance: SeccionDeAvance | undefined;
@@ -270,10 +277,11 @@ function Fila({
   alVerCarga: (cargaId: number) => void;
   alEnviar: () => void;
   dicho: ReactNode;
+  soloLectura: boolean;
 }) {
   const lectura = s.ultimo === null ? null : lecturaDelUltimo(s.ultimo);
   const trabajos = deAvance?.trabajos != null ? trabajosDe(deAvance) : "";
-  const puedeRecordar = s.pendiente && s.docentes > 0;
+  const puedeRecordar = !soloLectura && s.pendiente && s.docentes > 0;
   const idHoy = `${idFila}-hoy`;
   return (
     <li data-seccion={s.numero} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-start sm:justify-between">
@@ -292,7 +300,7 @@ function Fila({
             )}
           </p>
         )}
-        {s.pendiente && s.docentes === 0 && <p className="text-base text-tinta-suave">{SIN_DOCENTE}</p>}
+        {!soloLectura && s.pendiente && s.docentes === 0 && <p className="text-base text-tinta-suave">{SIN_DOCENTE}</p>}
         {puedeRecordar && s.recordada_hoy && (
           <p id={idHoy} className="text-base text-tinta-suave">
             {RECIENTE}

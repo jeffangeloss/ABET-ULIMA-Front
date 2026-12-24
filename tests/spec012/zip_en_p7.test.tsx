@@ -132,7 +132,10 @@ function p7(usuario: Usuario = usuarioCoordinacionCurso) {
 }
 
 async function bloque(nombre = "5643 Química General") {
-  return within(await screen.findByRole("region", { name: nombre }));
+  const region = await screen.findByRole("region", { name: nombre });
+  // Spec 028. La coordinación del curso ve el esqueleto de las filas mientras responde la ruta 36, y la tabla de hoy cuando responde 404.
+  await waitFor(() => expect(region.querySelector("[data-forma='p7-filas']")).toBeNull());
+  return within(region);
 }
 
 describe("US-112 · P7 ofrece el .zip y dice dónde subirlo", () => {

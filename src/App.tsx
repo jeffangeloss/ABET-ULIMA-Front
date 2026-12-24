@@ -756,6 +756,7 @@ export function App() {
               alVerResumen={verResumen}
               alVerHistorico={verHistorico}
               alVerR18={verR18}
+              vigente={vigente}
             />
           )}
           {usuario && periodoListo && vista.pantalla === "resumen" && (

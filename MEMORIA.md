@@ -42,6 +42,15 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-24 15:30 (Lima) · feat/028-avisos · Tres ajustes de P7 pedidos por el Gerente ABET (ABET-17)
+
+- Quién: Frontend ABET, sin subagentes.
+- Qué cambió: `Avance.tsx`, `RecordatoriosDelCurso.tsx`, `TarjetaDeLaFecha.tsx`, `Esqueleto.tsx` (forma `p7-filas`), `App.tsx` (pasa `vigente`), `pages/avisos.md` sección 4, `tests/spec028/ajustes_de_p7.test.tsx` y `tests/spec012/zip_en_p7.test.tsx` (espera a que acabe el esqueleto).
+- Por qué: una cuenta con carrera y curso no podía enviar recordatorios; en otro periodo las rutas 37 y 38 dan 409 y P7 ofrecía botones que solo fallan; la tabla de hoy cambiaba por las filas al llegar la ruta 36.
+- Lo que debe hacer, cómo se probó: en el periodo vigente la cuenta con carrera y curso envía en los cursos de `coordina_en_periodo_vigente` y los demás conservan la tabla sin pedir la ruta 36; en otro periodo se ve la fecha y la lectura sin botones; con la ruta 36 en espera se ven 4 filas de esqueleto. Los cinco casos se vieron fallar antes del código.
+- Lo que no debe hacer, cómo se probó: con 404 en la ruta 36 vuelve la tabla de hoy.
+- Pendiente y siguiente paso: QA ABET en el navegador; el casillero «Mostrar solo las secciones que faltan» no se tocó.
+
 ### 2026-12-24 13:10 (Lima) · feat/028-avisos · Correcciones de la revisión de la entrega 1 (ABET-17)
 
 - Quién: Frontend ABET, con una lectura de OpenCode en solo lectura cuyos hallazgos se comprobaron uno a uno.

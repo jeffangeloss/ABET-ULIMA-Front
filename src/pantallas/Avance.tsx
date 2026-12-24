@@ -30,6 +30,8 @@ interface Props {
    * estados del curso. Sin esta función, P7 no ofrece el botón. Reemplaza al botón bajo el error del .zip de FR-269 (AD-476).
    */
   alVerR18?: (asignatura: string) => void;
+  /** Spec 028, FR-371. El periodo vigente de la ruta 18. Sin él, P7 trata el periodo de la ruta 17 como vigente. */
+  vigente?: string;
 }
 
 /** Texto de cada etapa de J-48 (propuestas de US-65 de la spec 007). Una etapa que la API sume después se muestra tal cual. */
@@ -169,7 +171,7 @@ function estadoDeLaFila(s: SeccionDeAvance): string {
  * coordinación, con un resumen y un filtro que viven solo en el estado de React, sin el almacenamiento del navegador
  * (FR-012 de la spec 007). No muestra los correos del campo profesores, que esperan a D-47 y a D-51.
  */
-export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistorico, alVerR18 }: Props) {
+export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistorico, alVerR18, vigente }: Props) {
   // Spec 019, US-192. La ruta 17 sale de la memoria de la pestaña. Si la actualización cambia el conteo, su región de estado lo
   // anuncia otra vez, y se acepta (AD de la spec 019).
   const { datos: avance, error } = useDatosRecordados<RespuestaAvance>(["avance"], periodo, ({ avance }) => avance!);
@@ -232,7 +234,12 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
   const visibles = avance ? avance.secciones.filter((s) => !soloFaltan || s.etapa !== "PUBLICADA" || s.r17?.listo === false) : [];
   // Spec 028, FR-371. La coordinación del curso envía recordatorios y lee la fecha, y la de la carrera fija la fecha de cada carrera de su
   // alcance. Una cuenta de la carrera sin filas de carrera no ve la tarjeta, y ninguna de las dos vistas toca el resto de P7.
-  const esDelCurso = usuario.rol === "COORDINADOR" && usuario.alcance?.tipo === "CURSO";
+  const esCoordinacion = usuario.rol === "COORDINADOR";
+  const esDelCurso = esCoordinacion && usuario.alcance?.tipo === "CURSO";
+  // FR-371. Una cuenta con filas de carrera y de curso trae el tipo CARRERA (BR-ACCESO-13) y recuerda en los cursos de `coordina_en_periodo_vigente`.
+  const cursosQueCoordina = esCoordinacion ? usuario.coordina_en_periodo_vigente ?? [] : [];
+  // En un periodo que no es el vigente las rutas 37 y 38 responden 409: P7 dice la lectura y no ofrece enviar ni cambiar la fecha.
+  const esVigente = avance === null || vigente === undefined || avance.periodo === vigente;
   const carreras = usuario.rol === "COORDINADOR" && usuario.alcance?.tipo === "CARRERA" ? usuario.alcance.carreras : [];
   const periodoDeLaFecha = avance?.periodo ?? periodo;
 
@@ -240,7 +247,7 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
     <>
       <Titulo>{rotuloDeAvance(usuario)}</Titulo>
       {error && <Mensaje tipo="error">{error}</Mensaje>}
-      {periodoDeLaFecha !== undefined && carreras.map((c) => <FechaDeLaCarrera key={`${periodoDeLaFecha}#${c}`} periodo={periodoDeLaFecha} carrera={c} conCodigo={carreras.length > 1} />)}
+      {periodoDeLaFecha !== undefined && carreras.map((c) => <FechaDeLaCarrera key={`${periodoDeLaFecha}#${c}`} periodo={periodoDeLaFecha} carrera={c} conCodigo={carreras.length > 1} soloLectura={!esVigente} />)}
       {!error && avance === null && <Esqueleto forma="p7" texto="Cargando el avance del registro" />}
       {avance !== null && avance.secciones.length === 0 && (
         <div className="rounded-tarjeta border border-dashed border-borde-campo bg-superficie p-tarjeta">
@@ -404,7 +411,7 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
                       })}
                     </ul>
                     );
-                    return esDelCurso && avance !== null ? (
+                    return avance !== null && (esDelCurso || (esVigente && cursosQueCoordina.includes(codigo))) ? (
                       <RecordatoriosDelCurso
                         key={`${avance.periodo}#${codigo}`}
                         periodo={avance.periodo}
@@ -415,6 +422,7 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
                         trabajosDe={(x) => lineaDeTrabajos(x.trabajos!)}
                         alVerCarga={alVerCarga}
                         tablaDeHoy={tabla}
+                        soloLectura={!esVigente}
                       />
                     ) : (
                       tabla
