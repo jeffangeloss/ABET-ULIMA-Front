@@ -15,6 +15,8 @@ import { ResumenCurso } from "./pantallas/ResumenCurso";
 import { SubirExport } from "./pantallas/SubirExport";
 import { TrabajosDeLosAlumnos } from "./pantallas/TrabajosDeLosAlumnos";
 import { Campana } from "./componentes/Campana";
+import { LineaDeLoVencido } from "./componentes/LineaDeLoVencido";
+import { PanelDeAvisos } from "./componentes/PanelDeAvisos";
 import { botonSecundario } from "./componentes/estilos";
 import { usePedidosDeAvisos } from "./componentes/useAvisos";
 import { useConteoDelMenu } from "./componentes/useConteoDelMenu";
@@ -25,7 +27,7 @@ import { olvidarAvisos } from "./servicios/avisos";
 import { contarLoPendiente } from "./servicios/pendientes";
 import { fijarVigente, olvidarPrecarga, pantallaInicial, precargar, recursosDeLlegada, recursosDelFragmento, recursosDelMenu } from "./servicios/precarga";
 import { puedeVerCompetencias, ROTULO_COMPETENCIAS_EN_EL_PLAN, rotuloDeAvance, rotuloDeHistorico, rotuloDeLogros, rotuloDeResumen, rotuloDeSecciones, vistaDelTablero } from "./servicios/rotulos";
-import { MI_SIGUIENTE_PASO, nombreDelMenu, type Documento } from "./servicios/siguiente_paso";
+import { MI_SIGUIENTE_PASO, nombreDelMenu, type Documento, type DocumentoR17 } from "./servicios/siguiente_paso";
 import type { Constancia, Periodos, Seccion, Usuario } from "./servicios/tipos";
 
 type Vista =
@@ -237,6 +239,8 @@ export function App() {
   const [periodoRetenido, setPeriodoRetenido] = useState<string | null>(null);
   /** Sube cada vez que vuelve el mismo usuario, para que P4 reintente el guardado que recibió el 401. */
   const [sesion, setSesion] = useState(0);
+  /** Spec 028. El panel de la campana, que se abre desde ella o desde la línea de lo vencido. */
+  const [panelAbierto, setPanelAbierto] = useState(false);
   const correo = usuario?.correo;
 
   const usuarioRef = useRef(usuario);
@@ -257,6 +261,7 @@ export function App() {
 
   /** Muestra una pantalla y la guarda en el fragmento, con una entrada nueva o en lugar de la actual. */
   function ir(v: Vista, reemplazar = false) {
+    setPanelAbierto(false);
     vistaRef.current = v;
     setVista(v);
     const ruta = fragmentoDe(v);
@@ -321,6 +326,7 @@ export function App() {
       olvidarTodo(memoriaDelTablero.current);
       olvidarPrecarga();
       olvidarAvisos();
+      setPanelAbierto(false);
       // AD-22. Con texto sin guardar en P4 o en P12 (spec 022), la pantalla queda oculta bajo el ingreso en vez de desmontarse.
       const pantalla = vistaRef.current.pantalla;
       if (actual && (pantalla === "resultado" || pantalla === "r18") && pendienteRef.current) {
@@ -412,6 +418,7 @@ export function App() {
     olvidarTodo(memoriaDelTablero.current);
     olvidarPrecarga();
     olvidarAvisos();
+    setPanelAbierto(false);
     setAviso(undefined);
     setUsuario(null);
     setRetenido(null);
@@ -498,6 +505,12 @@ export function App() {
     if (d.tipo === "R18") verR18DesdeP13(d.curso.asignatura);
     else if (d.paso === 1 || d.seccion.carga_id === null) subir(d.seccion);
     else ir({ pantalla: "resultado", cargaId: d.seccion.carga_id, paso: d.paso });
+  };
+  /** Spec 028, FR-385. La pantalla a la que lleva el único paso vencido, donde la línea de lo vencido no sale. */
+  const enSuPantalla = (d: DocumentoR17) => {
+    const v = vista;
+    if (d.paso === 1 || d.seccion.carga_id === null) return v.pantalla === "subir" && v.seccion.seccion_id === d.seccion.seccion_id;
+    return v.pantalla === "resultado" && v.cargaId === d.seccion.carga_id;
   };
   const subir = (seccion: Seccion, reemplaza?: number) => {
     seccionesRef.current.set(seccion.seccion_id, seccion);
@@ -600,7 +613,9 @@ export function App() {
             {usuario && (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
                 {/* Spec 028, FR-366. La campana es el primer control de la cuenta y su panel va después en el DOM. */}
-                <Campana>{() => null}</Campana>
+                <Campana abierto={panelAbierto} setAbierto={setPanelAbierto}>
+                  <PanelDeAvisos usuario={usuario} vigente={vigente} listo={periodoListo} alIr={irAlPaso} />
+                </Campana>
                 <span className="break-all text-tinta-suave">{usuario.correo}</span>
                 <button type="button" className={botonSecundario} onClick={salir}>
                   Salir
@@ -713,6 +728,9 @@ export function App() {
           )}
         </div>
       </header>
+      )}
+      {usuario && periodoListo && vista.pantalla !== "siguiente" && (
+        <LineaDeLoVencido usuario={usuario} vigente={vigente} enSuPantalla={enSuPantalla} alIrAlPaso={irAlPaso} alVerLosPasos={() => setPanelAbierto(true)} />
       )}
       <div className={enIngreso ? "flex min-h-screen items-center justify-center px-pagina py-8" : "mx-auto max-w-[1920px] px-pagina pb-12 pt-8"}>
         {/* Mientras responden la ruta 2 o la 18, main no muestra nada; solo el lector de pantalla oye «Cargando» (ADR-004, enmienda del 2026-12-07). */}

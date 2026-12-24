@@ -2,6 +2,7 @@
 // textos de la fecha límite y del recordatorio (R28-001 a R28-007). El Front no calcula plazos con el reloj del navegador: el estado y
 // los días los da el Back (contrato, sección 26.1). Ningún dato de personas viaja ni vuelve.
 import { generacionDeLaSesion, pedir, leer, ErrorApi } from "./api";
+import type { Documento, DocumentoR17 } from "./siguiente_paso";
 
 export type EstadoDeLaFecha = "EN_PLAZO" | "CERCA" | "VENCIDA";
 
@@ -86,6 +87,15 @@ let enCurso: { generacion: number; promesa: Promise<void> } | null = null;
 const oyentes = new Set<() => void>();
 /** Los recordatorios cuya lectura ya salió en esta sesión, para que la ruta 35 se pida una sola vez por recordatorio. */
 const anotados = new Set<number>();
+/** Los que la ruta 35 ya anotó con 204. Una lectura de la ruta 34 que salió antes del 204 no los devuelve a sin leer. */
+const confirmados = new Set<number>();
+
+/** Los avisos con las lecturas que esta sesión ya confirmó, y `sin_leer` contado otra vez sobre ellos. */
+function conLasLecturas(avisos: Avisos): Avisos {
+  if (!avisos.recordatorios.some((r) => !r.leido && confirmados.has(r.recordatorio_id))) return avisos;
+  const recordatorios = avisos.recordatorios.map((r) => (confirmados.has(r.recordatorio_id) ? { ...r, leido: true } : r));
+  return { ...avisos, recordatorios, sin_leer: recordatorios.filter((r) => !r.leido).length };
+}
 
 const avisar = () => oyentes.forEach((o) => o());
 
@@ -112,7 +122,7 @@ export function pedirAvisos(): Promise<void> {
   const promesa = obtenerAvisos()
     .then((avisos) => {
       if (generacion !== generacionDeLaSesion()) return;
-      actuales = { generacion, avisos };
+      actuales = { generacion, avisos: conLasLecturas(avisos) };
       avisar();
     })
     .catch(() => {
@@ -132,6 +142,7 @@ export function olvidarAvisos(): void {
   actuales = null;
   enCurso = null;
   anotados.clear();
+  confirmados.clear();
   avisar();
 }
 
@@ -147,9 +158,10 @@ export function anotarLosDibujados(ids: readonly number[]): void {
   nuevos.forEach((id) => anotados.add(id));
   anotarLectura(nuevos)
     .then(() => {
-      if (generacion !== generacionDeLaSesion() || actuales === null) return;
-      const recordatorios = actuales.avisos.recordatorios.map((r) => (nuevos.includes(r.recordatorio_id) ? { ...r, leido: true } : r));
-      actuales = { generacion, avisos: { ...actuales.avisos, recordatorios, sin_leer: recordatorios.filter((r) => !r.leido).length } };
+      if (generacion !== generacionDeLaSesion()) return;
+      nuevos.forEach((id) => confirmados.add(id));
+      if (actuales === null) return;
+      actuales = { generacion, avisos: conLasLecturas(actuales.avisos) };
       avisar();
     })
     .catch(() => {
@@ -161,3 +173,90 @@ export function anotarLosDibujados(ids: readonly number[]): void {
 
 /** R28-001. El nombre accesible de la campana. */
 export const nombreDeLaCampana = (sinLeer: number) => (sinLeer > 0 ? `Avisos, ${sinLeer} sin leer` : "Avisos");
+
+// --- La unión con la llegada (FR-369) --------------------------------------------------------------------------------------------
+
+/** Un documento de la llegada con la fecha de su curso y el recordatorio de su sección, o null en cada uno. */
+export interface PasoConAviso {
+  documento: Documento;
+  fecha: FechaLimiteDelCurso | null;
+  recordatorio: RecordatorioRecibido | null;
+}
+
+/** Los pasos 1 a 3 de un R-17, los únicos que esperan al docente y llevan fecha y recordatorio. */
+const esperaAlDocente = (d: Documento): d is DocumentoR17 => d.tipo === "R17" && d.paso <= 3;
+
+/**
+ * FR-369 y AD-508. La única función que une los documentos de `cargarLaLlegada` con la ruta 34: la fecha por el código del curso y el
+ * recordatorio por `seccion_id`, solo en los pasos 1 a 3 del R-17. Conserva el orden de la llegada. Sin la ruta 34 los pasos salen solos.
+ */
+export function unirLosAvisos(documentos: readonly Documento[], avisos: Avisos | null): PasoConAviso[] {
+  const fechas = new Map((avisos?.fechas_limite ?? []).map((f) => [f.asignatura, f]));
+  const recordatorios = new Map((avisos?.recordatorios ?? []).map((r) => [r.seccion_id, r]));
+  return documentos.map((documento) =>
+    esperaAlDocente(documento)
+      ? { documento, fecha: fechas.get(documento.seccion.asignatura.codigo) ?? null, recordatorio: recordatorios.get(documento.seccion.seccion_id) ?? null }
+      : { documento, fecha: null, recordatorio: null },
+  );
+}
+
+/** El primer paso con recordatorio, el único que lleva R28-004 en el panel o en la pantalla, o -1. */
+export const primeroRecordado = (pasos: readonly PasoConAviso[]) => pasos.findIndex((p) => p.recordatorio !== null);
+
+/** Los recordatorios que se dibujan, para anotar su lectura. */
+export const recordatoriosDe = (pasos: readonly PasoConAviso[]) => pasos.flatMap((p) => (p.recordatorio === null ? [] : [p.recordatorio.recordatorio_id]));
+
+// --- Textos de la fecha y del recordatorio ---------------------------------------------------------------------------------------
+
+/** El día de `AAAA-MM-DD` o de una hora ISO con el desfase de Lima, escrito 30/12/2026 (contrato, sección 26.2). Sin reloj del navegador. */
+export function fechaEscrita(valor: string): string {
+  const [anio, mes, dia] = valor.slice(0, 10).split("-");
+  return `${dia}/${mes}/${anio}`;
+}
+
+/** R28-005 a R28-007, la fecha del docente según el estado y los días que da el Back. */
+export function textoDeLaFecha(f: Pick<FechaLimiteDelCurso, "fecha" | "estado" | "dias">): string {
+  const fecha = fechaEscrita(f.fecha);
+  if (f.estado === "VENCIDA") return `La fecha límite del registro venció el ${fecha}. Todavía puede registrar.`;
+  if (f.estado === "EN_PLAZO") return `La fecha límite del registro es el ${fecha}.`;
+  if (f.dias <= 0) return "La fecha límite del registro es hoy.";
+  if (f.dias === 1) return `Falta 1 día para la fecha límite del registro, el ${fecha}.`;
+  return `Faltan ${f.dias} días para la fecha límite del registro, el ${fecha}.`;
+}
+
+/** R28-003. */
+export const textoDelRecordatorio = (r: RecordatorioRecibido) => `La coordinación del curso le recordó este paso el ${fechaEscrita(r.enviado_en)}.`;
+
+/** R28-004, una sola vez por panel o pantalla. */
+export const CONSTANCIA_DE_LECTURA = "La coordinación del curso ve si abrió este recordatorio.";
+
+/** R28-002. */
+export const SIN_AVISOS = "No tiene avisos.";
+
+/** R28-031. */
+export const FALLA_DE_LOS_AVISOS = "No pudimos cargar sus avisos.";
+export const VOLVER_A_CARGAR_LOS_AVISOS = "Volver a cargar los avisos";
+
+/** Las marcas de tono de `pages/avisos.md`. El color nunca es la única señal. */
+export type Tono = "Vencido" | "Por vencer" | "Recordatorio de la coordinación";
+
+/** La marca del aviso: la fecha vencida, la fecha cerca o el recordatorio, en ese orden, o null. */
+export function tonoDe(p: PasoConAviso): Tono | null {
+  if (p.fecha?.estado === "VENCIDA") return "Vencido";
+  if (p.fecha?.estado === "CERCA") return "Por vencer";
+  return p.recordatorio === null ? null : "Recordatorio de la coordinación";
+}
+
+// --- La línea de lo vencido (FR-385, R28-026) ------------------------------------------------------------------------------------
+
+/** R28-026 con un solo paso vencido, y lo que suma con otros por vencer. */
+export function textoDeUnVencido(numero: string, fecha: string, porVencer: readonly { numero: string; fecha: string }[]): string {
+  const base = `Tiene 1 paso vencido, el R-17 de la sección ${numero}. La fecha límite del registro venció el ${fechaEscrita(fecha)}.`;
+  if (porVencer.length === 1) return `${base} Otro vence el ${fechaEscrita(porVencer[0].fecha)}, el de la sección ${porVencer[0].numero}.`;
+  if (porVencer.length > 1) return `${base} Otros ${porVencer.length} pasos vencen pronto.`;
+  return base;
+}
+
+export const irAlPasoVencido = (numero: string) => `Ir al paso vencido de la sección ${numero}`;
+export const textoDeVariosVencidos = (n: number) => `Tiene ${n} pasos vencidos.`;
+export const verLosPasosVencidos = (n: number) => `Ver los ${n} pasos vencidos`;

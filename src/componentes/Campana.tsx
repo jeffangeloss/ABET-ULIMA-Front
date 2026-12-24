@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { nombreDeLaCampana, pedirAvisos } from "../servicios/avisos";
 import { useAvisos } from "./useAvisos";
 
@@ -26,13 +26,12 @@ function IconoDeCampana() {
 }
 
 /**
- * Spec 028, FR-366. La campana de la cabecera con `sin_leer` de la ruta 34 y su panel. Con 0 o con una falla no lleva número, y el
- * contador no es región viva (R28-001). Abrir el panel pide la ruta 34 otra vez (FR-367). Escape lo cierra y devuelve el foco a la
- * campana, y pulsar fuera lo cierra sin mover el foco.
+ * Spec 028, FR-366. La campana de la cabecera con `sin_leer` de la ruta 34 y su panel, que se abre desde ella o desde la línea de lo
+ * vencido. Con 0 o con una falla no lleva número, y el contador no es región viva (R28-001). Abrir el panel pide la ruta 34 otra vez
+ * (FR-367). Escape lo cierra y devuelve el foco a la campana, y pulsar fuera lo cierra sin mover el foco.
  */
-export function Campana({ children }: { children: (cerrar: () => void) => ReactNode }) {
+export function Campana({ abierto, setAbierto, children }: { abierto: boolean; setAbierto: (abierto: boolean) => void; children: ReactNode }) {
   const avisos = useAvisos();
-  const [abierto, setAbierto] = useState(false);
   const id = useId();
   const tituloId = useId();
   const boton = useRef<HTMLButtonElement>(null);
@@ -42,6 +41,7 @@ export function Campana({ children }: { children: (cerrar: () => void) => ReactN
 
   useEffect(() => {
     if (!abierto) return;
+    void pedirAvisos();
     titulo.current?.focus();
     const alTeclear = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
@@ -59,16 +59,11 @@ export function Campana({ children }: { children: (cerrar: () => void) => ReactN
       document.removeEventListener("keydown", alTeclear);
       document.removeEventListener("pointerdown", alPulsar);
     };
-  }, [abierto]);
-
-  const alternar = () => {
-    if (!abierto) void pedirAvisos();
-    setAbierto(!abierto);
-  };
+  }, [abierto, setAbierto]);
 
   return (
     <>
-      <button ref={boton} type="button" className={BOTON_CAMPANA} aria-expanded={abierto} aria-controls={id} aria-label={nombreDeLaCampana(sinLeer)} onClick={alternar}>
+      <button ref={boton} type="button" className={BOTON_CAMPANA} aria-expanded={abierto} aria-controls={id} aria-label={nombreDeLaCampana(sinLeer)} onClick={() => setAbierto(!abierto)}>
         <IconoDeCampana />
         <span aria-hidden="true">Avisos</span>
         {sinLeer > 0 && (
@@ -82,7 +77,7 @@ export function Campana({ children }: { children: (cerrar: () => void) => ReactN
           <h2 ref={titulo} id={tituloId} tabIndex={-1} className={`font-titulo text-seccion font-semibold text-tinta ${foco}`}>
             Avisos
           </h2>
-          {children(() => setAbierto(false))}
+          {children}
         </section>
       )}
     </>
