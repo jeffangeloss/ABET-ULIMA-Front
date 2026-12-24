@@ -43,6 +43,15 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-24 16:40 (Lima) · feat/028-mensajes · Humo del chat con el Back real (ABET-18, T988)
+
+- Quién: QA ABET, con un clúster desechable de PostgreSQL 18 (solo socket) y cuentas inventadas de `--humo-025`.
+- Qué cambió: `e2e/humo_028_mensajes.spec.ts` (nuevo), `CHANGELOG.md` y este registro. Ningún archivo de `src/`.
+- Por qué: T988 de la spec 028. Con el Back `f653881` y el Front `77cb856`, `HUMO_028_MENSAJES=1 npx playwright test e2e/humo_028_mensajes.spec.ts --project=otros` da 12 aprobadas (11 escenarios y D-1 como fallo esperado). Con el Back de develop y `HUMO_028_MENSAJES_VIEJO=1`, 6 aprobadas. `e2e/humo_028.spec.ts` da 31 aprobadas y `e2e/humo_025.spec.ts`, 22, cada una en una base recién arrancada.
+- Lo que debe hacer, cómo se probó: la coordinación y el docente conversan con dos sesiones a la vez y la coordinación recibe sin recargar; el docente ve el aviso al abrir el panel; el Director y otra coordinación reciben 403 en las rutas 40 a 42; P3, P4 (también a 1280 px) y P7 abren el chat sin desplazamiento lateral; un envío cuya respuesta se pierde se reintenta sin duplicarse; el borrador se conserva por conversación; la pausa a los 5 minutos y «Actualizar»; el foco tras un 409 y un 403; el 401 de cada ruta del chat lleva al ingreso.
+- Lo que no debe hacer, cómo se probó: D-1 (Back). Un texto de U+200B, U+FEFF, U+2060, U+3164 o U+2800 se guarda y se dibuja en blanco; el escenario `D-1` lo marca con `test.fail`.
+- Pendiente y siguiente paso: reparto de D-1 al Back. Sin Neon, sin Safari ni Firefox y sin cuentas reales.
+
 ### 2026-12-24 15:17 (Lima) · feat/028-mensajes · El foco va al título tras un 403 de la conversación (ABET-18)
 
 - Quién: Frontend ABET, sin subagentes, por encargo del Gerente ABET del 2026-12-24.

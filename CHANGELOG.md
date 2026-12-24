@@ -15,6 +15,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Agregado
 
+- Humo de la entrega 2 de «Avisos y mensajes» con el Back real (`e2e/humo_028_mensajes.spec.ts`, T988, ABET-18): ida y vuelta con dos sesiones, negativos de las rutas 39 a 42, el chat en P3, P4 y P7, el reintento de un envío fallido, el borrador, la pausa, el foco tras un 403 y un 409, la sesión vencida en cada ruta y un Back sin mensajes. Deja a la vista con `test.fail` el defecto D-1 del Back (un texto de solo caracteres invisibles se guarda).
 - Pruebas con el título exacto de cada escenario de «Mensajes» que la spec delega a Vitest (ABET-18, T993).
 - El panel de avisos dice con quién es cada conversación con mensajes sin leer, y la tarjeta «Mensajes nuevos» lo repite al final de «Mi siguiente paso». Cada línea abre esa conversación en «Mensajes» (ABET-18, T992, US-396).
 - La conversación abierta se actualiza sola cada 30 segundos. Se detiene con la pestaña oculta o tras cinco minutos sin actividad, y «Actualizar» la reanuda (ABET-18, T991, US-395).
