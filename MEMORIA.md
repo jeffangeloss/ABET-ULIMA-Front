@@ -42,6 +42,15 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-24 12:20 (Lima) · feat/028-avisos · Comparación del panel con P13 (T973 de la spec 028)
+
+- Quién: Frontend ABET, sin subagentes.
+- Qué cambió: `tests/spec028/panel_igual_a_p13.test.tsx` (nuevo), sin cambios en `src/`.
+- Por qué: SC-180 de la spec 028 (ABET-17), FR-368 y FR-369.
+- Lo que debe hacer, cómo se probó: con la ruta 34 simulada con la forma del contrato, con fecha y recordatorios, los documentos R-17 de «Mi siguiente paso» son los primeros del panel, en el mismo orden y con las mismas frases de fecha y recordatorio, en cinco mundos de `tests/spec025` (profesor, cuatro pasos, coordinación que dicta, Director con tres papeles y la carrera) y en uno con cuatro pendientes, donde el cuarto sale solo en el panel. Sin la ruta 34 los dos dicen los mismos pasos. Se vio fallar quitando la fecha del panel en una copia temporal: fallaron cinco casos, y volvieron a pasar al restaurar el archivo.
+- Lo que no debe hacer, cómo se probó: los R-18 que la carrera solo ve no entran en la comparación.
+- Pendiente y siguiente paso: las capturas a 375x812 y 1100 px en `notas_gerente/revisiones/028/front/` y el PR listo.
+
 ### 2026-12-24 11:50 (Lima) · feat/028-avisos · P7 con el recordatorio y la fecha límite (T972 de la spec 028)
 
 - Quién: Frontend ABET, sin subagentes.
