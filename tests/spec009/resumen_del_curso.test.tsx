@@ -72,7 +72,8 @@ describe("US-92 · El menú y P7 llevan a P8 solo para la coordinación", () => 
     expect(document.querySelector('[data-componente="linea-de-contexto"]')).toHaveTextContent(/^Química General, /);
     // Spec 019, 2026-12-10: tras la llegada, las rutas 4, 8 y 12 salen en segundo plano para el menú (US-194), así que la lista se
     // compara sin ellas. La ruta 28 sigue saliendo una sola vez.
-    const sinPrecargaDelMenu = llamadas.map((l) => l.clave).filter((c) => !/^GET \/api\/(secciones|cargas|resultados)\?/.test(c));
+    // Spec 028, FR-367. La ruta 34 de la campana sale al iniciar la sesión en un momento que la prueba no fija, así que se compara sin ella. La ruta 36 de P7 de la coordinación del curso (US-388) tampoco cuenta.
+    const sinPrecargaDelMenu = llamadas.map((l) => l.clave).filter((c) => !/^GET \/api\/(secciones|cargas|resultados)\?/.test(c) && c !== "GET /api/avisos" && !c.startsWith("GET /api/recordatorios?"));
     expect(sinPrecargaDelMenu).toEqual([SESION, PERIODOS, AVANCE, TABLERO]);
     // Cambio del 2026-12-19 (spec 025, entrega 2, FR-353): la llegada de la coordinación del curso es P13, que pide la 4 y la 8 sin esperar la
     // ruta 17, porque solo la cuenta con la carrera la pide en la llegada. La espera de esas rutas por la 17 ya no existe.

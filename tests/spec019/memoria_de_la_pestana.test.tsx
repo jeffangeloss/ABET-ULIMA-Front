@@ -124,7 +124,8 @@ describe("US-192 · Una pantalla ya vista aparece al instante y se actualiza en 
     render(vista() as ReactElement);
     expect(screen.getAllByText(texto, { exact: false }).length).toBeGreaterThan(0);
     expect(document.querySelector(ESQUELETO)).toBeNull();
-    await waitFor(() => expect(llamadas.map((l) => l.clave)).toEqual(rutas));
+    // Spec 028, US-388 y US-389. La ruta 36 de P7 del curso y la 38 de la carrera salen con la 17 y no son de las sostenidas.
+    await waitFor(() => expect(llamadas.map((l) => l.clave).filter((c) => !/^GET \/api\/(recordatorios|fecha-limite)\?/.test(c))).toEqual(rutas));
   });
 
   it("La respuesta nueva reemplaza lo dibujado sin mover el foco", async () => {

@@ -16,7 +16,7 @@
 import type { ReactNode } from "react";
 import { tarjeta } from "./estilos";
 
-export type FormaDelEsqueleto = "p2-profesor" | "p2-coordinacion" | "p5" | "p6" | "p7";
+export type FormaDelEsqueleto = "p2-profesor" | "p2-coordinacion" | "p5" | "p6" | "p7" | "p7-filas";
 
 /** Dónde va la caja: sobre la superficie de una tarjeta o sobre el papel de la página. */
 type Fondo = "tarjeta" | "pagina";
@@ -278,6 +278,23 @@ function FormaP7() {
   );
 }
 
+/** Spec 028, pages/avisos.md sección 5. Las 4 filas de sección de P7 mientras responde la ruta 36, con el mismo alto de las filas reales. */
+function FormaP7Filas() {
+  return (
+    <div className="mt-2 divide-y divide-linea">
+      {[0, 1, 2, 3].map((k) => (
+        <div key={k} data-reserva="seccion" className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3">
+          <div className="flex items-center gap-3">
+            <div className={`size-3 shrink-0 rounded-full ${caja("tarjeta")}`} />
+            <Linea alto="h-6" ancho="w-32" />
+          </div>
+          {k === 0 && <Boton ancho="w-28" />}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /**
  * La espera de P2, P5, P6 y P7. Lleva role="status" y dice a quien usa un lector de pantalla el mismo texto de antes («Cargando
  * secciones», «Cargando las cargas»…), que no se ve; las cajas quedan ocultas para él. Enmienda del 2026-12-10 (AD-269
@@ -298,6 +315,7 @@ export function Esqueleto({ forma, texto }: { forma: FormaDelEsqueleto; texto: s
         {forma === "p5" && <FormaP5 />}
         {forma === "p6" && <FormaP6 />}
         {forma === "p7" && <FormaP7 />}
+        {forma === "p7-filas" && <FormaP7Filas />}
       </div>
     </div>
   );

@@ -1,12 +1,15 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Esqueleto } from "../componentes/Esqueleto";
 import { Mensaje } from "../componentes/Mensaje";
+import { RecordatoriosDelCurso } from "../componentes/RecordatoriosDelCurso";
+import { FechaDeLaCarrera } from "../componentes/TarjetaDeLaFecha";
 import { Titulo } from "../componentes/Titulo";
 import { botonSecundario, tarjeta } from "../componentes/estilos";
 import { useDatosRecordados } from "../componentes/useDatosRecordados";
 import { descargarZipDelCurso, ErrorApi } from "../servicios/api";
 import { guardarArchivo } from "../servicios/archivo";
 import { conteoR17 } from "../servicios/siguiente_paso";
+import { R17_DECLARADO } from "../servicios/recordatorios";
 import { rotuloDeAvance, sinSecciones } from "../servicios/rotulos";
 import type { Avance as RespuestaAvance, Etapa, SeccionDeAvance, TrabajosDeAvance, Usuario } from "../servicios/tipos";
 
@@ -27,6 +30,8 @@ interface Props {
    * estados del curso. Sin esta función, P7 no ofrece el botón. Reemplaza al botón bajo el error del .zip de FR-269 (AD-476).
    */
   alVerR18?: (asignatura: string) => void;
+  /** Spec 028, FR-371. El periodo vigente de la ruta 18. Sin él, P7 trata el periodo de la ruta 17 como vigente. */
+  vigente?: string;
 }
 
 /** Texto de cada etapa de J-48 (propuestas de US-65 de la spec 007). Una etapa que la API sume después se muestra tal cual. */
@@ -150,15 +155,41 @@ function lineaDeTrabajos(t: TrabajosDeAvance): string {
 }
 
 /**
+ * Spec 028, FR-371 y R28-033. Lo que dice la fila de la coordinación del curso de una sección: «R-17 declarado» si su R-17 está listo, el
+ * motivo de hoy si falta la declaración y el rótulo de la etapa en los demás casos. Sin el campo r17 es la etapa, como la tabla de hoy.
+ */
+function estadoDeLaFila(s: SeccionDeAvance): string {
+  if (s.etapa === "PUBLICADA" && s.r17) {
+    if (s.r17.listo) return R17_DECLARADO;
+    if (s.r17.motivo !== null) return MOTIVO[s.r17.motivo] ?? s.r17.motivo;
+  }
+  return TEXTO[s.etapa] ?? s.etapa;
+}
+
+/**
  * P7 Avance del registro (US-65 de la spec 007 y US-79 de la spec 008). La etapa de cada sección al alcance de la
  * coordinación, con un resumen y un filtro que viven solo en el estado de React, sin el almacenamiento del navegador
  * (FR-012 de la spec 007). No muestra los correos del campo profesores, que esperan a D-47 y a D-51.
  */
-export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistorico, alVerR18 }: Props) {
+export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistorico, alVerR18, vigente }: Props) {
   // Spec 019, US-192. La ruta 17 sale de la memoria de la pestaña. Si la actualización cambia el conteo, su región de estado lo
   // anuncia otra vez, y se acepta (AD de la spec 019).
   const { datos: avance, error } = useDatosRecordados<RespuestaAvance>(["avance"], periodo, ({ avance }) => avance!);
   const [soloFaltan, setSoloFaltan] = useState(false);
+  /**
+   * Cómo terminó la ruta 36 de cada curso de un periodo: con la tabla de hoy (404, falla o sin secciones, true) o con sus filas (false). El
+   * casillero actúa solo sobre los cursos con la tabla de hoy y sobre los que no tienen la vista de recordatorios; un curso que aún espera a
+   * la ruta 36 no cuenta, para que el casillero no parpadee. Se guarda con su periodo, así que al cambiar de periodo empieza de cero.
+   */
+  const [terminados, setTerminados] = useState<{ periodo: string; cursos: ReadonlyMap<string, boolean> }>({ periodo: "", cursos: new Map() });
+  const alTerminarLaRuta36 = useCallback((periodoDelCurso: string, codigo: string, tabla: boolean) => {
+    setTerminados((actual) => {
+      if (actual.periodo === periodoDelCurso && actual.cursos.get(codigo) === tabla) return actual;
+      const cursos = new Map(actual.periodo === periodoDelCurso ? actual.cursos : []);
+      cursos.set(codigo, tabla);
+      return { periodo: periodoDelCurso, cursos };
+    });
+  }, []);
   /**
    * Spec 012 y spec 024. Los .zip que se están armando, por la clave del botón: el código del curso para el botón de hoy y
    * «código#so» para cada botón por SO, y el detalle del último error y el aviso del R-18 de cada clave.
@@ -214,12 +245,31 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
 
   // Spec 013. Una sección publicada cuyo R-17 no está listo todavía falta (declaración pendiente o fuera de la plantilla).
   // Sin el campo r17, que es un Back anterior, falta solo la que no está publicada.
-  const visibles = avance ? avance.secciones.filter((s) => !soloFaltan || s.etapa !== "PUBLICADA" || s.r17?.listo === false) : [];
+  // Spec 028, FR-371. La coordinación del curso envía recordatorios y lee la fecha, y la de la carrera fija la fecha de cada carrera de su
+  // alcance. Una cuenta de la carrera sin filas de carrera no ve la tarjeta, y ninguna de las dos vistas toca el resto de P7.
+  const esCoordinacion = usuario.rol === "COORDINADOR";
+  const esDelCurso = esCoordinacion && usuario.alcance?.tipo === "CURSO";
+  // FR-371. Una cuenta con filas de carrera y de curso trae el tipo CARRERA (BR-ACCESO-13) y recuerda en los cursos de `coordina_en_periodo_vigente`.
+  const cursosQueCoordina = esCoordinacion ? usuario.coordina_en_periodo_vigente ?? [] : [];
+  // En un periodo que no es el vigente las rutas 37 y 38 responden 409: P7 dice la lectura y no ofrece enviar ni cambiar la fecha.
+  const esVigente = avance === null || vigente === undefined || avance.periodo === vigente;
+  const carreras = usuario.rol === "COORDINADOR" && usuario.alcance?.tipo === "CARRERA" ? usuario.alcance.carreras : [];
+  const periodoDeLaFecha = avance?.periodo ?? periodo;
+  /** La vista con recordatorios (ruta 36) de un curso, y si de verdad la dibuja o terminó con la tabla de hoy. */
+  const conRecordatoriosDe = (codigo: string) => esDelCurso || (esVigente && cursosQueCoordina.includes(codigo));
+  const resultadoDeLaRuta36 = (codigo: string) => (avance !== null && terminados.periodo === avance.periodo ? terminados.cursos.get(codigo) : undefined);
+  const terminoConLaTabla = (codigo: string) => resultadoDeLaRuta36(codigo) === true;
+  /** Los cursos sobre los que actúa el casillero: sin la vista de recordatorios o que terminaron con la tabla de hoy. */
+  const conTablaDeHoy = (codigo: string) => !conRecordatoriosDe(codigo) || terminoConLaTabla(codigo);
+  // Spec 013. Una sección publicada cuyo R-17 no está listo todavía falta (declaración pendiente o fuera de la plantilla).
+  // Sin el campo r17, que es un Back anterior, falta solo la que no está publicada.
+  const visibles = avance ? avance.secciones.filter((s) => !soloFaltan || !conTablaDeHoy(s.asignatura.codigo) || s.etapa !== "PUBLICADA" || s.r17?.listo === false) : [];
 
   return (
     <>
       <Titulo>{rotuloDeAvance(usuario)}</Titulo>
       {error && <Mensaje tipo="error">{error}</Mensaje>}
+      {periodoDeLaFecha !== undefined && carreras.map((c) => <FechaDeLaCarrera key={`${periodoDeLaFecha}#${c}`} periodo={periodoDeLaFecha} carrera={c} conCodigo={carreras.length > 1} soloLectura={!esVigente} />)}
       {!error && avance === null && <Esqueleto forma="p7" texto="Cargando el avance del registro" />}
       {avance !== null && avance.secciones.length === 0 && (
         <div className="rounded-tarjeta border border-dashed border-borde-campo bg-superficie p-tarjeta">
@@ -236,7 +286,7 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
               <p className="mt-1 text-sm text-tinta-suave">{lineaSinPlan(avance.conteo.SIN_PLAN)}</p>
             )}
           </div>
-          <label className="my-4 flex min-h-10 items-center gap-2 text-sm font-medium">
+          {avance.secciones.some((s) => conTablaDeHoy(s.asignatura.codigo)) ? <label className="my-4 flex min-h-10 items-center gap-2 text-sm font-medium">
             <input
               type="checkbox"
               className="size-6 shrink-0 accent-institucional focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco"
@@ -244,7 +294,7 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
               onChange={(e) => setSoloFaltan(e.target.checked)}
             />
             Mostrar solo las secciones que faltan
-          </label>
+          </label> : <div className="mt-4" />}
           {visibles.length === 0 && <p className="text-sm text-tinta-suave">No falta ninguna sección.</p>}
           <div className="space-y-4">
             {porAsignatura(visibles).map((grupo) => {
@@ -256,34 +306,10 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
               const r17 = avance === null ? null : r17DelCurso(delCurso);
               // Spec 024, FR-253. Con el campo so en las secciones, un botón por SO en lugar del botón del curso.
               const sos = sosDelCurso(delCurso);
-              return (
-                <section key={codigo} aria-labelledby={idTitulo} className={tarjeta}>
-                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                    <h2 id={idTitulo} className="font-titulo text-seccion font-semibold text-tinta">
-                      {`${codigo} ${nombre}`}
-                    </h2>
-                    {(alVerResumen || alVerHistorico || alVerR18) && (
-                      <div className="flex flex-wrap items-center gap-2">
-                        {alVerResumen && (
-                          <button type="button" className={botonSecundario} aria-describedby={idTitulo} onClick={() => alVerResumen(codigo)}>
-                            Ver el resumen del curso
-                          </button>
-                        )}
-                        {alVerHistorico && (
-                          <button type="button" className={botonSecundario} aria-describedby={idTitulo} onClick={() => alVerHistorico(codigo)}>
-                            Ver el histórico por profesor
-                          </button>
-                        )}
-                        {/* FR-347. Fijo en todos los estados del curso y sin pedir la ruta 29 hasta que se pulsa. */}
-                        {alVerR18 && (
-                          <button type="button" className={botonSecundario} aria-describedby={idTitulo} onClick={() => alVerR18(codigo)}>
-                            Ver el R-18 del curso
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                  {r17 !== null && (
+              // La vista con recordatorios lleva el .zip después de las filas, para que el envío y las filas queden arriba. Un curso que termina con la tabla de hoy lo deja donde está hoy; mientras la ruta 36 responde ya va después, para que no salte al cargar.
+              const conRecordatorios = conRecordatoriosDe(codigo);
+              const zipDespues = conRecordatorios && resultadoDeLaRuta36(codigo) !== true;
+              const descargas = r17 !== null && (
                     <div className="mt-3">
                       {r17.listas === 0 ? (
                         <p className="text-sm text-tinta-suave">Ninguna sección del curso tiene R-17 listo.</p>
@@ -344,42 +370,91 @@ export function Avance({ usuario, periodo, alVerCarga, alVerResumen, alVerHistor
                         </>
                       )}
                     </div>
-                  )}
-                  <ul className="mt-2 divide-y divide-linea">
-                    {grupo.map((s) => {
-                      const idFila = `${prefijo}-seccion-${s.seccion_id}`;
-                      return (
-                        <li key={s.seccion_id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3">
-                          <span className="flex items-center gap-3">
-                            <span
-                              aria-hidden="true"
-                              data-etapa={s.etapa}
-                              className={`size-3 shrink-0 rounded-full border-2 ${MARCA[s.etapa] ?? MARCA.SIN_PLAN}`}
-                            />
-                            <span id={idFila} className="font-medium text-tinta">
-                              {`${s.numero} · ${TEXTO[s.etapa] ?? s.etapa}`}
+                  );
+              return (
+                <section key={codigo} aria-labelledby={idTitulo} className={tarjeta}>
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                    <h2 id={idTitulo} className="font-titulo text-seccion font-semibold text-tinta">
+                      {`${codigo} ${nombre}`}
+                    </h2>
+                    {(alVerResumen || alVerHistorico || alVerR18) && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        {alVerResumen && (
+                          <button type="button" className={botonSecundario} aria-describedby={idTitulo} onClick={() => alVerResumen(codigo)}>
+                            Ver el resumen del curso
+                          </button>
+                        )}
+                        {alVerHistorico && (
+                          <button type="button" className={botonSecundario} aria-describedby={idTitulo} onClick={() => alVerHistorico(codigo)}>
+                            Ver el histórico por profesor
+                          </button>
+                        )}
+                        {/* FR-347. Fijo en todos los estados del curso y sin pedir la ruta 29 hasta que se pulsa. */}
+                        {alVerR18 && (
+                          <button type="button" className={botonSecundario} aria-describedby={idTitulo} onClick={() => alVerR18(codigo)}>
+                            Ver el R-18 del curso
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  {!zipDespues && descargas}
+                  {(() => {
+                    const tabla = (
+                    <ul className="mt-2 divide-y divide-linea">
+                      {grupo.map((s) => {
+                        const idFila = `${prefijo}-seccion-${s.seccion_id}`;
+                        return (
+                          <li key={s.seccion_id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3">
+                            <span className="flex items-center gap-3">
+                              <span
+                                aria-hidden="true"
+                                data-etapa={s.etapa}
+                                className={`size-3 shrink-0 rounded-full border-2 ${MARCA[s.etapa] ?? MARCA.SIN_PLAN}`}
+                              />
+                              <span id={idFila} className="font-medium text-tinta">
+                                {`${s.numero} · ${TEXTO[s.etapa] ?? s.etapa}`}
+                              </span>
                             </span>
-                          </span>
-                          {s.r17?.listo === false && s.r17.motivo !== null && (
-                            <span className="basis-full pl-6 text-sm text-tinta-suave">{MOTIVO[s.r17.motivo] ?? s.r17.motivo}</span>
-                          )}
-                          {s.trabajos != null && (
-                            <span data-componente="trabajos" className="basis-full pl-6 text-sm text-tinta-suave">{lineaDeTrabajos(s.trabajos)}</span>
-                          )}
-                          {s.carga_id !== null && (
-                            <button
-                              type="button"
-                              className={botonSecundario}
-                              aria-describedby={idFila}
-                              onClick={() => alVerCarga(s.carga_id!)}
-                            >
-                              Ver resultado
-                            </button>
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
+                            {s.r17?.listo === false && s.r17.motivo !== null && (
+                              <span className="basis-full pl-6 text-sm text-tinta-suave">{MOTIVO[s.r17.motivo] ?? s.r17.motivo}</span>
+                            )}
+                            {s.trabajos != null && (
+                              <span data-componente="trabajos" className="basis-full pl-6 text-sm text-tinta-suave">{lineaDeTrabajos(s.trabajos)}</span>
+                            )}
+                            {s.carga_id !== null && (
+                              <button
+                                type="button"
+                                className={botonSecundario}
+                                aria-describedby={idFila}
+                                onClick={() => alVerCarga(s.carga_id!)}
+                              >
+                                Ver resultado
+                              </button>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    );
+                    return avance !== null && conRecordatorios ? (
+                      <RecordatoriosDelCurso
+                        key={`${avance.periodo}#${codigo}`}
+                        periodo={avance.periodo}
+                        curso={{ codigo, nombre }}
+                        seccionesDelCurso={delCurso}
+                        alTerminar={alTerminarLaRuta36}
+                        estadoDe={estadoDeLaFila}
+                        trabajosDe={(x) => lineaDeTrabajos(x.trabajos!)}
+                        alVerCarga={alVerCarga}
+                        tablaDeHoy={tabla}
+                        soloLectura={!esVigente}
+                      />
+                    ) : (
+                      tabla
+                    );
+                  })()}
+                  {zipDespues && descargas}
                 </section>
               );
             })}

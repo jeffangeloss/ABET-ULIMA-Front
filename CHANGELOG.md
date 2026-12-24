@@ -4,8 +4,19 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## Sin publicar
 
+### Corregido
+
+- En «Avance del registro» de la coordinación del curso, el bloque del .zip ya no salta de arriba a abajo mientras carga el avance (ABET-17).
+- Revisión visual de los avisos: la campana no suma alto a la cabecera, el panel abre bajo la campana a 375 px, «Avance del registro» del curso reemplaza el casillero por su filtro, deja el .zip después de las filas, dice el resultado de un envío en su fila, y la tarjeta de la fecha marca sus errores con foco y `aria-invalid` (ABET-17).
+- «Avance del registro»: una cuenta con carrera y curso envía recordatorios en los cursos que coordina; en un periodo que no es el vigente se ve la fecha y la lectura sin botones de envío ni de cambio de fecha; y mientras responde la lista de recordatorios se ve un esqueleto de 4 filas (ABET-17).
+- Un 401 de la ruta de avisos ya no la vuelve a pedir en un ciclo, el formulario de la fecha límite lleva el foco al día al abrirse y de vuelta a su botón al cancelar, y la marca «Sin leer» de «Avance del registro» no se parte en dos líneas a 375 px (ABET-17).
+
 ### Agregado
 
+- Una prueba compara el panel de avisos con «Mi siguiente paso» en los casos de la llegada y en uno con cuatro pendientes: mismos documentos, mismo orden, misma fecha y mismo recordatorio (ABET-17, T973, SC-180).
+- «Avance del registro» de la coordinación del curso suma la fecha límite del registro en lectura, «Enviar recordatorio» por sección y a todas las que esperan al docente, con su confirmación, el estado de lectura del último recordatorio y un filtro «Todas, Faltan, Sin leer». La coordinación de la carrera suma una tarjeta de la fecha límite por cada carrera de su cuenta, con «Fijar fecha límite», «Cambiar fecha límite» y «Quitar fecha». Con un Back sin estas rutas la pantalla queda como hoy (ABET-17, T972, US-388 y US-389).
+- La campana abre el panel de avisos con los mismos pasos de «Mi siguiente paso», cada uno con su botón, su fecha límite y el recordatorio de la coordinación. «Mi siguiente paso» suma la fecha y el recordatorio debajo del botón de cada documento, y una franja bajo la cabecera avisa los pasos vencidos en las demás pantallas (ABET-17, T971, US-385, US-387 y US-390).
+- La cabecera de toda pantalla con sesión lleva la campana «Avisos» con el número de recordatorios sin leer. Sin novedades, o si la ruta 34 no responde, la campana sale sin número y sin mensaje de error (ABET-17, T970, US-384).
 - El contrato de la API suma las rutas 34 a 38 de la entrega 1 de «Avisos y mensajes» (sección 26), con su forma, sus códigos y sus textos de error. El sistema de diseño suma la página `pages/avisos.md` con la campana, el panel, la línea de lo vencido, la fecha límite del registro y el recordatorio en P13, y su envío en P7. No hay cambios en la interfaz todavía (ABET-17, T963).
 - P1 permite pedir un código por correo e ingresar con sus seis dígitos. La solicitud muestra el mismo aviso para cualquier correo (ABET-4, US-20, T085).
 - La coordinación con más de un curso elige uno en «Resumen del curso» y en «Histórico por profesor», ve solo sus cifras y abre su R-18 desde el resumen. Con un solo curso las dos pantallas no cambian (ABET-15, US-399).
@@ -19,6 +30,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Corregido
 
+- La campana anota la lectura de los recordatorios en tandas de 50, como pide la API, y una cuenta con más de 50 recordatorios sin leer ya no los deja sin anotar (ABET-17, T971).
 - La coordinación de cursos y el profesor con más de una carrera conservan la carrera elegida al pasar de una pantalla a otra y al volver con Atrás. «Todas» la quita (ABET-15).
 - «Resumen del curso» e «Histórico por profesor» ya no quedan vacías para la coordinación del curso si la dirección trae un curso que la carrera elegida no tiene. Abren sin curso elegido y con los datos de esa carrera (ABET-15, US-399).
 - Se muestra una sola vez el aviso de sesión vencida si la precarga recibe un 401 antes de que se abra la pantalla (ABET-20, US-190).

@@ -234,7 +234,8 @@ describe("US-59, siguiente paso de cada sección", () => {
     // Spec 008, US-73. App.tsx pide la ruta 18 antes de P2, y aquí no está simulada, así que P2 sigue sin periodo.
     // Spec 019, 2026-12-10: tras la llegada, la ruta 12 de P6 sale en segundo plano (US-194) en un momento que la prueba no fija,
     // así que la lista se compara sin ella.
-    const sinPrecargaDelMenu = llamadas.map((l) => l.clave).filter((c) => c !== "GET /api/resultados");
+    // Spec 028, FR-367. La ruta 34 de la campana sale al iniciar la sesión en un momento que la prueba no fija, así que se compara sin ella.
+    const sinPrecargaDelMenu = llamadas.map((l) => l.clave).filter((c) => c !== "GET /api/resultados" && c !== "GET /api/avisos");
     // P13 lee las rutas 4 y 8 en la llegada y P2, al abrirla desde el menú, las actualiza (spec 025, FR-291 y FR-301).
     expect(sinPrecargaDelMenu).toEqual([
       "GET /api/sesion",

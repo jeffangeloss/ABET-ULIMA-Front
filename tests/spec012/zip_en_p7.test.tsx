@@ -132,7 +132,10 @@ function p7(usuario: Usuario = usuarioCoordinacionCurso) {
 }
 
 async function bloque(nombre = "5643 Química General") {
-  return within(await screen.findByRole("region", { name: nombre }));
+  const region = await screen.findByRole("region", { name: nombre });
+  // Spec 028. La coordinación del curso ve el esqueleto de las filas mientras responde la ruta 36, y la tabla de hoy cuando responde 404.
+  await waitFor(() => expect(region.querySelector("[data-forma='p7-filas']")).toBeNull());
+  return within(region);
 }
 
 describe("US-112 · P7 ofrece el .zip y dice dónde subirlo", () => {
@@ -144,7 +147,7 @@ describe("US-112 · P7 ofrece el .zip y dice dónde subirlo", () => {
     expect(curso.getByText("2 de 4 secciones con R-17 listo.")).toBeInTheDocument();
     expect(curso.getByRole("button", { name: BOTON })).toBeEnabled();
     // Las cifras son las de la ruta 17 y no cambian con el filtro, que oculta las secciones ya publicadas.
-    await u.click(screen.getByRole("checkbox", { name: "Mostrar solo las secciones que faltan" }));
+    await u.click(await screen.findByRole("checkbox", { name: "Mostrar solo las secciones que faltan" }));
     expect(curso.getByText("2 de 4 secciones con R-17 listo.")).toBeInTheDocument();
     expect(curso.getByRole("button", { name: BOTON })).toBeInTheDocument();
     // Abrir P7 no pide el .zip: solo el botón lo pide.
@@ -303,7 +306,7 @@ describe("US-112 · P7 ofrece el .zip y dice dónde subirlo", () => {
     p7();
     const curso = await bloque();
     expect(curso.getByText(FRANJA)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("checkbox", { name: "Mostrar solo las secciones que faltan" }));
+    await userEvent.click(await screen.findByRole("checkbox", { name: "Mostrar solo las secciones que faltan" }));
     expect(curso.getAllByRole("listitem")).toHaveLength(1);
     expect(curso.getByRole("listitem")).toHaveTextContent("702");
     expect(curso.getByRole("button", { name: BOTON })).toBeEnabled();
