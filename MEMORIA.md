@@ -43,6 +43,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-25 00:30 (Lima) · fix/028-un-solo-boton · Un solo botón cuando falla la actualización (ABET-18)
+
+- Quién: Frontend ABET.
+- Qué cambió: `src/componentes/Conversacion.tsx` («Volver a cargar los mensajes» solo al abrir y en «Ver mensajes anteriores»; el foco pasa al título al reintentar), `tests/spec028/uso_de_la_conversacion.test.tsx`, `design-system/abet-ulima/pages/mensajes.md` y `CHANGELOG.md`.
+- Por qué: QA ABET halló en el humo del PR #213 un botón repetido y el foco perdido en `body`.
+- Lo que no se verificó: el humo con navegador, que corre QA ABET.
+
 ### 2026-12-24 23:30 (Lima) · feat/028-sin-reloj · La conversación sin consulta por reloj (ABET-18, J-222)
 
 - Quién: Frontend ABET.

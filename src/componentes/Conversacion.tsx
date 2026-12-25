@@ -161,6 +161,11 @@ function Abierta({ clave, periodo, conversacion, contraparte, borradores, vez = 
     alFinal.current = true;
     void c.enviar(() => campoRef.current?.focus());
   };
+  // El botón se va con el reintento que sale bien, así que el foco pasa al título en vez de caer en `body`.
+  const reintentar = (pedir: () => void) => {
+    titulo.current?.focus();
+    pedir();
+  };
   const verAnteriores = () =>
     void c.verAnteriores(() => {
       const el = lista.current;
@@ -236,9 +241,12 @@ function Abierta({ clave, periodo, conversacion, contraparte, borradores, vez = 
       {c.falla !== null && (
         <Mensaje tipo="error">
           <p>{FALLA_DE_LOS_MENSAJES}</p>
-          <button type="button" className={`mt-2 ${botonSecundarioLegible}`} onClick={c.falla === "anteriores" ? verAnteriores : () => void actualizar()}>
-            {VOLVER_A_CARGAR_LOS_MENSAJES}
-          </button>
+          {/* Con la conversación cargada, lo nuevo se reintenta con «Actualizar», que ya está a la vista. */}
+          {(c.falla === "anteriores" || !c.cargada) && (
+            <button type="button" className={`mt-2 ${botonSecundarioLegible}`} onClick={() => reintentar(c.falla === "anteriores" ? verAnteriores : () => void actualizar())}>
+              {VOLVER_A_CARGAR_LOS_MENSAJES}
+            </button>
+          )}
         </Mensaje>
       )}
       {c.escribible ? (
