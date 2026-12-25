@@ -2801,7 +2801,7 @@ Reglas y por qué existen.
 - El filtro reconoce solo 8 cifras seguidas y formas de correo. Un nombre, una nota o un código partido con espacios se guardan, y por eso el campo lleva siempre el aviso fijo R28-017. Jefferson acepta ese riesgo (D-131, 2026-12-24 y escenario «Lo que el filtro no reconoce se guarda»).
 - Un mensaje enviado no se edita ni se borra. El rol de la aplicación recibe 42501 al intentarlo y la API no tiene una ruta para hacerlo (AD-506 y escenario «Un mensaje enviado no se edita ni se borra»).
 - Una falla o un rechazo deja el texto en el campo y el mensaje no aparece como enviado. El Front conserva la misma `clave_envio` solo si reintenta ese mismo texto sin cambios, y genera otra si la persona lo edita (escenario «Un mensaje rechazado conserva el texto en el campo»).
-- Después de enviar, el Front pone al día la conversación con una consulta a la ruta 40 y vuelve a contar los 30 segundos (FR-382).
+- Después de enviar, el Front pone al día la conversación con una consulta a la ruta 40 (FR-382, decisión 028 sin reloj).
 
 ### 27.6 `POST /api/conversaciones/lectura`, marcar la conversación como leída (FR-379)
 
@@ -2830,10 +2830,10 @@ Reglas y por qué existen.
 
 | Regla | Dónde se dice | Respaldo |
 | --- | --- | --- |
-| Con la conversación abierta y la pestaña visible, consulta la ruta 40 con `desde` cada 30 segundos, una a la vez. Siempre consulta al abrir, al volver a la pestaña y al enviar, y desde ahí cuenta de nuevo. Dice la hora de la última revisión | P15, P3, P4 y P7 | FR-382, J-222 y `consulta_periodica.feature` |
-| Se pausa a los 5 minutos sin actividad de la cuenta y lo dice con «La conversación dejó de actualizarse.» y «Actualizar». Escribir o «Actualizar» la reanudan | La conversación | FR-382 y R28-022 |
-| Ante una falla de la ruta 40 duplica la espera hasta 2 minutos, y conserva lo ya leído | La conversación | FR-382 y escenario «Una falla espacia las consultas y conserva lo leído» |
-| No consulta con la pestaña oculta, en otra pantalla, con la conversación cerrada ni tras un 401 | La conversación | Escenario «La consulta se detiene cuando nadie mira» |
+| Con la conversación abierta consulta la ruta 40 con `desde` al abrirla, al volver a la pestaña, después de enviar y al pulsar «Actualizar», una a la vez: la consulta nueva cancela la que seguía en curso. Ninguna consulta sale por reloj. Dice la hora de la última revisión con «Pulse «Actualizar» para ver si hay mensajes nuevos.» | P15, P3, P4 y P7 | FR-382, J-222, decisión 028 sin reloj y `consulta_periodica.feature` |
+| «Actualizar» está siempre a la vista en la conversación cargada, como botón secundario. «Enviar mensaje» sigue siendo el principal | La conversación | Decisión 028 sin reloj y R28-022 |
+| Ante una falla de la ruta 40 conserva lo ya leído, dice la falla y no reintenta sola | La conversación | Escenario «Una falla conserva lo leído y no se reintenta sola» |
+| No consulta en otra pantalla, con la conversación cerrada ni tras un 401. Al desmontarla cancela su consulta pendiente | La conversación | Decisión 028 sin reloj |
 | Una pestaña tiene como máximo una conversación abierta. Abrir otra, ocultar su fila o ir a otra pantalla cierra la anterior y cancela su consulta pendiente de la ruta 40 antes de pedir la nueva | P7, P3 y P4 | FR-386 y escenario «Solo una conversación está abierta a la vez» |
 | Descarta la respuesta de otra conversación o de otra sesión | La conversación | FR-381 y escenario «Una respuesta tardía de otra conversación se descarta» |
 | Un 403 de la ruta 40 o de la 41 quita los mensajes y el texto a medio escribir, detiene la consulta y dice «La conversación no está a su cargo.» | La conversación | FR-381 y escenario «Perder el acceso limpia la conversación» |

@@ -43,6 +43,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Registro
 
+### 2026-12-24 23:30 (Lima) · feat/028-sin-reloj · La conversación sin consulta por reloj (ABET-18, J-222)
+
+- Quién: Frontend ABET.
+- Qué cambió: `src/componentes/useConversacion.ts` (sin reloj, pausa, espera doble, `programar`, `anotarActividad`, `quitarLaPausa` ni `pausada`; `reanudar` pasa a `actualizar`), `src/componentes/Conversacion.tsx` («Actualizar» siempre a la vista con el botón secundario que ya existe), `src/servicios/mensajes.ts` (R28-022 nueva), `tests/spec028/consulta_periodica.test.tsx` y `uso_de_la_conversacion.test.tsx`, `e2e/humo_028_mensajes.spec.ts`, `docs/03-api/contrato.md` (27.5 y 27.7), `design-system/abet-ulima/pages/mensajes.md` y `CHANGELOG.md`.
+- Por qué: decisión 028 del Gerente ABET del 2026-12-24: la consulta por reloj no cabe en los planes gratuitos.
+- Lo que no se verificó: el humo con navegador, que corre QA ABET.
+
 ### 2026-12-24 18:00 (Lima) · feat/028-mensajes · D-1 corregido en el Back, el humo del chat sin fallos esperados (ABET-18)
 
 - Quién: QA ABET, con un clúster desechable de PostgreSQL 18 (solo socket) y cuentas inventadas de `--humo-025`.

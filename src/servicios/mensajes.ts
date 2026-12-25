@@ -124,9 +124,8 @@ export const ENVIANDO = "Enviando";
 export const ESCRIBA_SU_MENSAJE = "Escriba su mensaje";
 export const TOPE_DEL_MENSAJE = 1000;
 export const contadorDe = (n: number) => `${n} de ${TOPE_DEL_MENSAJE}`;
-/** R28-022. La línea de una conversación al día, con la hora de Lima de su última revisión, y la de una en pausa. */
-export const seActualizaSola = (hora: string) => `Se actualiza sola cada 30 segundos mientras esta conversación está abierta. Última revisión: ${hora}.`;
-export const DEJO_DE_ACTUALIZARSE = "La conversación dejó de actualizarse.";
+/** R28-022. La línea de una conversación al día, con la hora de Lima de su última revisión. */
+export const ultimaRevision = (hora: string) => `Última revisión: ${hora}. Pulse «Actualizar» para ver si hay mensajes nuevos.`;
 export const ACTUALIZAR = "Actualizar";
 export const TODAVIA_NO_HAY = "Todavía no hay mensajes.";
 /** R28-040 en el divisor y R28-029 en la tarjeta de P13. */

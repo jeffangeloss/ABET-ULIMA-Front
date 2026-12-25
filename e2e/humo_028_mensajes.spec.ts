@@ -136,10 +136,11 @@ test.describe("T988 · Humo del chat entre la coordinación y el docente (entreg
       await expect.poll(() => nombreDeLaCampana(prof)).toBe("Avisos");
       await expect(lista(prof).getByText("Mensajes nuevos")).toBeVisible();
 
-      // El docente responde y la coordinación lo recibe sin recargar, dentro de la ventana de 30 segundos.
+      // El docente responde y la coordinación lo recibe sin recargar al pulsar «Actualizar»: ninguna consulta sale por reloj.
       await escribir(prof, "Listo, lo corrijo hoy.");
       await expect(lista(prof).getByText("Listo, lo corrijo hoy.")).toBeVisible();
-      await expect(lista(coord).getByText("Listo, lo corrijo hoy.")).toBeVisible({ timeout: 40_000 });
+      await coord.getByRole("button", { name: "Actualizar" }).click();
+      await expect(lista(coord).getByText("Listo, lo corrijo hoy.")).toBeVisible();
       await expect(coord.getByText(/Última revisión: \d{2}:\d{2}/)).toBeVisible();
       await capturar(coord, "m1f_coord_recibe_1100.png");
       // El mensaje ajeno no sube la campana de quien tiene la conversación abierta y a la vista.
@@ -371,7 +372,7 @@ test.describe("T988 · Humo del chat entre la coordinación y el docente (entreg
     }
   });
 
-  test("6 · La conversación se pausa a los 5 minutos sin actividad y «Actualizar» la reanuda", async ({ browser, baseURL }) => {
+  test("6 · La conversación no consulta por reloj y «Actualizar» la pone al día", async ({ browser, baseURL }) => {
     const c = await contexto(browser, baseURL, ESCRITORIO);
     try {
       const page = await c.newPage();
@@ -379,22 +380,17 @@ test.describe("T988 · Humo del chat entre la coordinación y el docente (entreg
       await ingresar(page, COORDINACION_CURSO);
       await irAMensajes(page);
       await abrirFila(page, new RegExp(`^${NOMBRE_999002}`), "last");
-      await expect(page.getByText(/Se actualiza sola cada 30 segundos/)).toBeVisible();
-      // Un mensaje de la otra parte llega por la consulta periódica, en un reloj que avanza 31 segundos.
-      sql("insert into acceso.mensaje (conversacion_id, autor_id, lado, texto, clave_envio) select c.conversacion_id, c.profesor_id, 'PROFESOR', 'Respuesta que llega sola.', gen_random_uuid() from acceso.conversacion c join abet.asignatura a using (asignatura_id) where a.codigo = '999002'");
-      await page.clock.fastForward(31_000);
-      await expect(lista(page).getByText("Respuesta que llega sola.")).toBeVisible();
-      await page.clock.fastForward("05:10");
-      await expect(page.getByRole("status").filter({ hasText: "La conversación dejó de actualizarse." })).toBeVisible();
-      await expect(page.getByText(/Se actualiza sola cada 30 segundos/)).toHaveCount(0);
-      await capturar(page, "m6a_pausa_1100.png");
-      sql("insert into acceso.mensaje (conversacion_id, autor_id, lado, texto, clave_envio) select c.conversacion_id, c.profesor_id, 'PROFESOR', 'Llega con Actualizar.', gen_random_uuid() from acceso.conversacion c join abet.asignatura a using (asignatura_id) where a.codigo = '999002'");
-      await page.clock.fastForward(60_000);
-      await expect(lista(page).getByText("Llega con Actualizar.")).toHaveCount(0); // en pausa no consulta
-      await page.getByRole("button", { name: "Actualizar" }).click();
-      await expect(lista(page).getByText("Llega con Actualizar.")).toBeVisible();
-      await expect(page.getByText(/Se actualiza sola cada 30 segundos/)).toBeVisible();
-      await capturar(page, "m6b_reanuda_1100.png");
+      await expect(page.getByText(/Última revisión: \d{2}:\d{2}\. Pulse «Actualizar»/)).toBeVisible();
+      const boton = page.getByRole("button", { name: "Actualizar" });
+      await expect(boton).toBeVisible();
+      sql("insert into acceso.mensaje (conversacion_id, autor_id, lado, texto, clave_envio) select c.conversacion_id, c.profesor_id, 'PROFESOR', 'Respuesta que no llega sola.', gen_random_uuid() from acceso.conversacion c join abet.asignatura a using (asignatura_id) where a.codigo = '999002'");
+      await page.clock.fastForward("10:00");
+      await expect(lista(page).getByText("Respuesta que no llega sola.")).toHaveCount(0);
+      await expect(page.getByText("La conversación dejó de actualizarse.")).toHaveCount(0);
+      await capturar(page, "m6a_sin_reloj_1100.png");
+      await boton.click();
+      await expect(lista(page).getByText("Respuesta que no llega sola.")).toBeVisible();
+      await capturar(page, "m6b_actualizar_1100.png");
     } finally {
       await c.close();
     }

@@ -10,7 +10,6 @@ import {
   CERRAR_LA_CONVERSACION,
   claveDe,
   contadorDe,
-  DEJO_DE_ACTUALIZARSE,
   ENVIANDO,
   ENVIAR_MENSAJE,
   ESCRIBA_SU_MENSAJE,
@@ -18,11 +17,11 @@ import {
   largoDe,
   MENSAJES_NUEVOS,
   QUIEN_LA_LEE,
-  seActualizaSola,
   SIN_COORDINACION,
   SIN_DOCENTE_EN_EL_CURSO,
   TODAVIA_NO_HAY,
   TOPE_DEL_MENSAJE,
+  ultimaRevision,
   USTED,
   VER_ANTERIORES,
   VOLVER_A_CARGAR_LOS_MENSAJES,
@@ -81,16 +80,16 @@ function Abierta({ clave, periodo, conversacion, contraparte, borradores, vez = 
   /** Lo que medía la lista antes de sumar los anteriores encima. */
   const antesDeSumar = useRef<{ alto: number; arriba: number } | null>(null);
 
-  const { reanudar } = c;
+  const { actualizar } = c;
   const vezAnterior = useRef(vez);
   // La página se mueve lo justo para que la conversación entera quede a la vista, o su comienzo si no cabe. `focus()` solo mueve lo que no
   // se ve, y con el título asomado abajo no movía nada.
   useEffect(() => {
     titulo.current?.focus({ preventScroll: true });
     seccion.current?.scrollIntoView?.({ block: "nearest" });
-    if (vezAnterior.current !== vez) reanudar();
+    if (vezAnterior.current !== vez) actualizar();
     vezAnterior.current = vez;
-  }, [vez, reanudar]);
+  }, [vez, actualizar]);
   // La lista mide más que su esqueleto: al llegar los mensajes se acomoda otra vez, si la persona sigue en el título.
   useEffect(() => {
     if (c.cargada && document.activeElement === titulo.current) seccion.current?.scrollIntoView?.({ block: "nearest" });
@@ -174,9 +173,6 @@ function Abierta({ clave, periodo, conversacion, contraparte, borradores, vez = 
       data-componente="conversacion"
       aria-labelledby={`${prefijo}-titulo`}
       className={`${marco} min-h-0 scroll-my-5`}
-      onPointerDown={c.anotarActividad}
-      onKeyDown={c.anotarActividad}
-      onWheel={c.anotarActividad}
     >
       {encabezado}
       <p className="text-base text-tinta">{QUIEN_LA_LEE}</p>
@@ -229,29 +225,18 @@ function Abierta({ clave, periodo, conversacion, contraparte, borradores, vez = 
           </div>
         </>
       )}
-      {c.pausada ? (
-        <Mensaje tipo="aviso">
-          <p>{DEJO_DE_ACTUALIZARSE}</p>
-          <button
-            type="button"
-            className={`mt-2 ${botonSecundarioLegible}`}
-            onClick={() => {
-              // El botón se va con la pausa, así que el foco vuelve al título.
-              titulo.current?.focus();
-              reanudar();
-            }}
-          >
+      {c.cargada && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <button type="button" className={botonSecundarioLegible} onClick={() => void actualizar()}>
             {ACTUALIZAR}
           </button>
-        </Mensaje>
-      ) : (
-        c.ultimaRevision !== null &&
-        c.falla !== "nuevos" && <p className="text-sm text-tinta-suave">{seActualizaSola(c.ultimaRevision)}</p>
+          {c.ultimaRevision !== null && c.falla !== "nuevos" && <p className="text-sm text-tinta-suave">{ultimaRevision(c.ultimaRevision)}</p>}
+        </div>
       )}
       {c.falla !== null && (
         <Mensaje tipo="error">
           <p>{FALLA_DE_LOS_MENSAJES}</p>
-          <button type="button" className={`mt-2 ${botonSecundarioLegible}`} onClick={c.falla === "anteriores" ? verAnteriores : reanudar}>
+          <button type="button" className={`mt-2 ${botonSecundarioLegible}`} onClick={c.falla === "anteriores" ? verAnteriores : () => void actualizar()}>
             {VOLVER_A_CARGAR_LOS_MENSAJES}
           </button>
         </Mensaje>

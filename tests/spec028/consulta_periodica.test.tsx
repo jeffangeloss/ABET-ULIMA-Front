@@ -28,8 +28,7 @@ import type { Manejador } from "../spec022/comun";
 
 const SEG = 1000;
 const MIN = 60 * SEG;
-const PAUSA = "La conversación dejó de actualizarse.";
-const linea = (hora: string) => `Se actualiza sola cada 30 segundos mientras esta conversación está abierta. Última revisión: ${hora}.`;
+const linea = (hora: string) => `Última revisión: ${hora}. Pulse «Actualizar» para ver si hay mensajes nuevos.`;
 
 let visibilidad: DocumentVisibilityState;
 beforeEach(() => {
@@ -68,96 +67,61 @@ function despuesDeLaPrimera(luego: Manejador, hilos = { mia: DOS_MENSAJES() }): 
   return { [`GET ${R40}`]: (url, init) => (++n === 1 ? leer(url, init) : luego(url, init)) };
 }
 
-describe("US-395 · La conversación abierta se pone al día sola", () => {
-  it("Con la conversación a la vista se consulta cada 30 segundos", async () => {
+describe("US-395 · La conversación abierta se pone al día al abrirla, al volver, al enviar y con «Actualizar»", () => {
+  it("Con la conversación a la vista no sale ninguna consulta por reloj", async () => {
     const { consultas, hilos } = await abierta();
     expect(consultas()).toHaveLength(1);
-    await avanzar(30 * SEG);
-    hilos.mia.push(mensaje(203, "COORDINACION", "Llegó sola."));
-    await avanzar(30 * SEG);
-    expect(screen.getByText("Llegó sola.")).toBeInTheDocument();
-    await avanzar(30 * SEG);
-    expect(consultas().slice(1).map((l) => parametro(l, "desde"))).toEqual(["202", "202", "203"]);
+    hilos.mia.push(mensaje(203, "COORDINACION", "No llega sola."));
+    await avanzar(10 * MIN);
+    expect(consultas()).toHaveLength(1);
+    expect(screen.queryByText("No llega sola.")).toBeNull();
+    expect(screen.queryByText("La conversación dejó de actualizarse.")).toBeNull();
   });
 
-  it.each([
-    ["la pestaña queda oculta", () => cambiarPestana("hidden")],
-    ["la cuenta va a otra pantalla", async () => void fireEvent.click(boton("Mis secciones"))],
-    ["la cuenta cierra la conversación", async () => void fireEvent.click(boton("Cerrar la conversación"))],
-    ["la sesión vence con un 401", null],
-  ])("La consulta se detiene cuando nadie mira · %s", async (_caso, situacion) => {
-    const { consultas } = await abierta(situacion === null ? despuesDeLaPrimera(() => errorJson(401, VENCIDA)) : {});
-    if (situacion === null) await avanzar(30 * SEG);
-    else await situacion();
-    const antes = consultas().length;
-    await avanzar(4 * MIN);
-    expect(consultas()).toHaveLength(antes);
-    if (situacion === null) {
-      expect(screen.getByRole("heading", { level: 1, name: "Ingreso" })).toBeInTheDocument();
-      expect(screen.getAllByText(VENCIDA)).toHaveLength(1);
-    }
-  });
-
-  it.each([
-    ["escribir", () => escribir("a")],
-    ["«Actualizar»", () => void fireEvent.click(boton("Actualizar"))],
-  ])("Tras 5 minutos sin actividad la consulta se pausa y lo dice · reanuda %s", async (_caso, reanudar) => {
-    const { consultas } = await abierta();
-    await avanzar(5 * MIN - SEG);
-    expect(screen.queryByText(PAUSA)).toBeNull();
-    await avanzar(SEG);
-    expect(screen.getByRole("status")).toHaveTextContent(PAUSA);
-    const enPausa = consultas().length;
-    await avanzar(5 * MIN);
-    expect(consultas()).toHaveLength(enPausa);
-    reanudar();
-    await avanzar(0);
-    expect(consultas()).toHaveLength(enPausa + 1);
-    expect(screen.queryByText(PAUSA)).toBeNull();
-    await avanzar(30 * SEG);
-    expect(consultas()).toHaveLength(enPausa + 2);
-  });
-
-  it("Una consulta lenta no se encima con la siguiente", async () => {
-    let enCurso = 0;
+  it("Pulsar «Actualizar» dos veces no deja dos consultas a la vez", async () => {
+    let vivas = 0;
     let maximo = 0;
     const { consultas } = await abierta(
-      despuesDeLaPrimera(async () => {
-        maximo = Math.max(maximo, ++enCurso);
-        await new Promise((ok) => setTimeout(ok, 45 * SEG));
-        enCurso -= 1;
-        return respuestaJson(200, { mensajes: [], hay_mas: false, puede_escribir: true });
+      despuesDeLaPrimera((_url, init) => {
+        vivas += 1;
+        maximo = Math.max(maximo, vivas);
+        return new Promise<Response>((ok, mal) => {
+          let viva = true;
+          const fin = () => {
+            if (viva) vivas -= 1;
+            viva = false;
+          };
+          init!.signal!.addEventListener("abort", () => {
+            fin();
+            mal(new DOMException("Cancelada", "AbortError"));
+          });
+          setTimeout(() => {
+            fin();
+            ok(respuestaJson(200, { mensajes: [], hay_mas: false, puede_escribir: true }));
+          }, 45 * SEG);
+        });
       }),
     );
-    await avanzar(90 * SEG);
+    fireEvent.click(boton("Actualizar"));
+    await avanzar(0);
+    fireEvent.click(boton("Actualizar"));
+    await avanzar(0);
     expect(maximo).toBe(1);
-    // La segunda sale a los 30 s y termina a los 75 s, así que la tercera espera hasta los 105 s.
-    expect(consultas()).toHaveLength(2);
-    await avanzar(15 * SEG);
+    await avanzar(50 * SEG);
+    expect(vivas).toBe(0);
     expect(consultas()).toHaveLength(3);
   });
 
-  it("Una falla espacia las consultas y conserva lo leído", async () => {
-    const horas: number[] = [];
-    let fallas = 0;
-    await abierta(
-      despuesDeLaPrimera(() => {
-        horas.push(Date.now());
-        return ++fallas <= 4 ? errorJson(500, "Ocurrió un error interno. Intente de nuevo.") : respuestaJson(200, { mensajes: [], hay_mas: false, puede_escribir: true });
-      }),
-    );
-    const inicio = Date.now();
-    for (let i = 0; i < 9; i++) {
-      await avanzar(MIN);
-      // Tocar la conversación evita la pausa sin pedir nada.
-      fireEvent.keyDown(screen.getByRole("log"), { key: "ArrowUp" });
-      expect(screen.getByText("Sí, la reviso hoy.")).toBeInTheDocument();
-      if (i === 0) expect(screen.getByRole("alert")).toHaveTextContent("No pudimos cargar los mensajes.");
-    }
-    const esperas = horas.map((h, i) => Math.round((h - (horas[i - 1] ?? inicio)) / SEG));
-    // Tras cuatro fallas la quinta responde y la espera vuelve a 30 segundos.
-    expect(esperas.slice(0, 6)).toEqual([30, 60, 120, 120, 120, 30]);
-    expect(screen.queryByRole("alert")).toBeNull();
+  it("Una falla conserva lo leído y no se reintenta sola", async () => {
+    const { consultas } = await abierta(despuesDeLaPrimera(() => errorJson(500, "Ocurrió un error interno. Intente de nuevo.")));
+    fireEvent.click(boton("Actualizar"));
+    await avanzar(0);
+    expect(consultas()).toHaveLength(2);
+    expect(screen.getByRole("alert")).toHaveTextContent("No pudimos cargar los mensajes.");
+    expect(screen.getByText("Sí, la reviso hoy.")).toBeInTheDocument();
+    await avanzar(10 * MIN);
+    expect(consultas()).toHaveLength(2);
+    expect(screen.getByText("Sí, la reviso hoy.")).toBeInTheDocument();
   });
 
   it.each([
@@ -175,45 +139,65 @@ describe("US-395 · La conversación abierta se pone al día sola", () => {
         pulsarEnviar();
       },
     ],
-  ])("Abrir, volver a la pestaña y enviar ponen al día la conversación · %s", async (caso, accion) => {
-    const { consultas } = await abierta();
+    ["pulsa «Actualizar»", async () => void fireEvent.click(boton("Actualizar"))],
+  ])("Abrir, volver a la pestaña, enviar y «Actualizar» ponen al día la conversación · %s", async (caso, accion) => {
+    const { consultas, hilos } = await abierta();
     if (caso === "envía un mensaje") escribir("Texto inventado");
-    await avanzar(5 * MIN + 10 * SEG);
-    expect(screen.getByText(PAUSA)).toBeInTheDocument();
+    await avanzar(10 * MIN);
     const antes = consultas().length;
+    hilos.mia.push(mensaje(203, "COORDINACION", "Llegó al pedirlo."));
     await accion();
     await avanzar(0);
     expect(consultas()).toHaveLength(antes + 1);
-    expect(screen.queryByText(PAUSA)).toBeNull();
-    await avanzar(30 * SEG - 1);
+    expect(screen.getByText("Llegó al pedirlo.")).toBeInTheDocument();
+    await avanzar(10 * MIN);
     expect(consultas()).toHaveLength(antes + 1);
-    await avanzar(1);
-    expect(consultas()).toHaveLength(antes + 2);
+  });
+
+  it("«Actualizar» está a la vista en la conversación cargada y «Enviar mensaje» sigue siendo el principal", async () => {
+    await abierta();
+    expect(boton("Actualizar")).toHaveClass("bg-superficie");
+    expect(boton("Enviar mensaje")).not.toHaveClass("bg-superficie");
   });
 
   it("La conversación dice cuándo se revisó por última vez", async () => {
     vi.setSystemTime(new Date("2026-12-24T10:14:31-05:00"));
     await abierta();
-    expect(screen.getByText(linea("10:14"))).toBeInTheDocument();
-    await avanzar(31 * SEG);
-    const dicha = screen.getByText(linea("10:15"));
+    const dicha = screen.getByText(linea("10:14"));
     expect(dicha.closest("[aria-live], [role='status'], [role='log']")).toBeNull();
-    await avanzar(5 * MIN);
-    expect(screen.queryByText(/Última revisión/)).toBeNull();
-    expect(screen.getByText(PAUSA)).toBeInTheDocument();
+    await avanzar(31 * SEG);
+    vi.setSystemTime(new Date("2026-12-24T10:15:05-05:00"));
+    fireEvent.click(boton("Actualizar"));
+    await avanzar(0);
+    expect(screen.getByText(linea("10:15"))).toBeInTheDocument();
+    expect(screen.queryByText(/Se actualiza sola/)).toBeNull();
+  });
+
+  it("Un 401 de la consulta lleva al ingreso y no se reintenta", async () => {
+    const { consultas } = await abierta(despuesDeLaPrimera(() => errorJson(401, VENCIDA)));
+    fireEvent.click(boton("Actualizar"));
+    await avanzar(0);
+    const antes = consultas().length;
+    await avanzar(4 * MIN);
+    expect(consultas()).toHaveLength(antes);
+    expect(screen.getByRole("heading", { level: 1, name: "Ingreso" })).toBeInTheDocument();
+    expect(screen.getAllByText(VENCIDA)).toHaveLength(1);
   });
 
   it("Con más de 50 mensajes nuevos se pide el resto enseguida", async () => {
     const { consultas, hilos } = await abierta();
     hilos.mia.push(...Array.from({ length: 70 }, (_, i) => mensaje(300 + i, "COORDINACION")));
-    await avanzar(30 * SEG);
+    fireEvent.click(boton("Actualizar"));
+    await avanzar(0);
     expect(consultas().map((l) => parametro(l, "desde"))).toEqual([null, "202", "349"]);
     expect(screen.getByText("Texto inventado 369.")).toBeInTheDocument();
   });
 
-  it("Un 404 de la ruta 40 no se reintenta por reloj y conserva lo leído y lo escrito", async () => {
+  it("Un 404 de la ruta 40 no se reintenta y conserva lo leído y lo escrito", async () => {
     const { consultas } = await abierta(despuesDeLaPrimera(() => errorJson(404, "Not Found")));
     escribir("Borrador inventado");
+    fireEvent.click(boton("Actualizar"));
+    await avanzar(0);
     await avanzar(4 * MIN);
     expect(consultas()).toHaveLength(2);
     expect(screen.getByRole("alert")).toHaveTextContent("No pudimos cargar los mensajes.");
@@ -221,8 +205,10 @@ describe("US-395 · La conversación abierta se pone al día sola", () => {
     expect(campoDelMensaje()).toHaveValue("Borrador inventado");
   });
 
-  it("Un 403 de una consulta por reloj limpia la conversación y la detiene", async () => {
+  it("Un 403 de una consulta limpia la conversación y la detiene", async () => {
     const { consultas } = await abierta(despuesDeLaPrimera(() => errorJson(403, "La conversación no está a su cargo.")));
+    fireEvent.click(boton("Actualizar"));
+    await avanzar(0);
     await avanzar(4 * MIN);
     expect(consultas()).toHaveLength(2);
     expect(screen.getByRole("alert")).toHaveTextContent("La conversación no está a su cargo.");
@@ -234,7 +220,8 @@ describe("US-395 · La conversación abierta se pone al día sola", () => {
     const { de } = await abierta(despuesDeLaPrimera(() => new Promise<Response>((ok) => (pendiente.soltar = ok))));
     const lecturas = () => de("POST", "/api/conversaciones/lectura");
     expect(lecturas()).toHaveLength(1);
-    await avanzar(30 * SEG);
+    fireEvent.click(boton("Actualizar"));
+    await avanzar(0);
     visibilidad = "hidden";
     await act(async () => pendiente.soltar(respuestaJson(200, { mensajes: [mensaje(203, "COORDINACION")], hay_mas: false, puede_escribir: true })));
     await avanzar(0);
@@ -257,11 +244,14 @@ describe("US-394 · La consulta pendiente al cambiar de conversación", () => {
     fireEvent.click(boton("Escribir al docente de la sección 902"));
     await avanzar(0);
     fireEvent.click(boton("Escribir al docente de la sección 903"));
-    await avanzar(60 * SEG);
+    await avanzar(0);
+    await cambiarPestana("hidden");
+    await cambiarPestana("visible");
+    await avanzar(0);
     expect(document.querySelectorAll("[data-componente='conversacion']")).toHaveLength(1);
     expect(within(conversacionAbierta()!).getByRole("heading", { level: 2, name: "Docente de la sección 903" })).toBeInTheDocument();
-    // Una al abrir cada una y las dos por reloj, que son solo de la 903.
-    expect(de("GET", R40).map(profesorDe)).toEqual(["42", "43", "43", "43"]);
+    // Una al abrir cada una, y al volver a la pestaña sale una sola, la de la 903.
+    expect(de("GET", R40).map(profesorDe)).toEqual(["42", "43", "43"]);
   });
 
   it.each([
@@ -296,10 +286,10 @@ describe("US-394 · La consulta pendiente al cambiar de conversación", () => {
   });
 });
 
-it("Escribir sin pausa no agrega consultas", async () => {
+it("Escribir no agrega consultas", async () => {
   const { consultas } = await abierta();
   for (const t of ["a", "ab", "abc"]) escribir(t);
-  await avanzar(29 * SEG);
+  await avanzar(10 * MIN);
   expect(consultas()).toHaveLength(1);
   expect(campoDelMensaje()).toHaveValue("abc");
 });

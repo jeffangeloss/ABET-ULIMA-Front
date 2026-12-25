@@ -6,6 +6,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Corregido
 
+- La conversación de «Mensajes» ya no consulta cada 30 segundos, ni se pausa a los 5 minutos, ni espacia las consultas tras una falla. Se pone al día al abrirla, al volver a la pestaña, al enviar y con «Actualizar», que queda siempre a la vista. La línea dice «Última revisión: {hora}. Pulse «Actualizar» para ver si hay mensajes nuevos.» (ABET-18, J-222, decisión 028 sin reloj).
 - Revisión visual de «Mensajes»: la conversación entra a la vista al abrirse y empieza en lo que falta leer; «Mensajes nuevos» se queda hasta cerrarla o enviar; lo escrito se conserva al cambiar de conversación o cerrarla, sin salir de la pantalla; el foco va al campo o al motivo que hay que leer; «Enviar mensaje» no cambia de ancho; en «Subir export» y «Resultado de la carga» la conversación va al lado solo desde 1280 px; y el título en «Avance del registro» nombra la sección de su fila (ABET-18).
 - Con la sesión vencida a mitad de «Avance del registro», enviar un recordatorio o guardar la fecha límite lleva al ingreso, en vez de «No pudimos cargar el avance del curso» o de un aviso sin salida (ABET-17).
 - En «Avance del registro» de la coordinación del curso, el bloque del .zip ya no salta de arriba a abajo mientras carga el avance (ABET-17).

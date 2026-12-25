@@ -316,16 +316,16 @@ describe("El foco y el botón del envío", () => {
   });
 });
 
-it("Mientras dura la falla de la ruta 40 no se dice que la conversación se actualiza sola", async () => {
+it("Mientras dura la falla de la ruta 40 no se dice la hora de la última revisión", async () => {
   let falla = false;
   const base = chat({ conversaciones: [delDocente()], hilos: { mia: DOS_MENSAJES() } });
   await conversacionDelDocente({ ...base, [`GET ${R40}`]: (url, init) => (falla ? errorJson(500, "Falla inventada.") : (base[`GET ${R40}`] as Manejador)(url, init)) });
-  await screen.findByText(/^Se actualiza sola/);
+  await screen.findByText(/^Última revisión/);
   falla = true;
   fireEvent.click(await filaDeLaLista("Coordinación del curso 999001"));
   expect(await screen.findByRole("alert")).toHaveTextContent("No pudimos cargar los mensajes.");
-  expect(screen.queryByText(/^Se actualiza sola/)).toBeNull();
+  expect(screen.queryByText(/^Última revisión/)).toBeNull();
   falla = false;
   fireEvent.click(screen.getByRole("button", { name: "Volver a cargar los mensajes" }));
-  expect(await screen.findByText(/^Se actualiza sola/)).toBeInTheDocument();
+  expect(await screen.findByText(/^Última revisión/)).toBeInTheDocument();
 });
