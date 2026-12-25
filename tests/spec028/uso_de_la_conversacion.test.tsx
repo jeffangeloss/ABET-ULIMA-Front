@@ -326,6 +326,66 @@ it("Mientras dura la falla de la ruta 40 no se dice la hora de la última revisi
   expect(await screen.findByRole("alert")).toHaveTextContent("No pudimos cargar los mensajes.");
   expect(screen.queryByText(/^Última revisión/)).toBeNull();
   falla = false;
-  fireEvent.click(screen.getByRole("button", { name: "Volver a cargar los mensajes" }));
+  fireEvent.click(screen.getByRole("button", { name: "Actualizar" }));
   expect(await screen.findByText(/^Última revisión/)).toBeInTheDocument();
+});
+
+describe("Un solo botón cuando falla la actualización de la conversación", () => {
+  const VOLVER = { name: "Volver a cargar los mensajes" };
+  const titulo = () => screen.getByRole("heading", { level: 2, name: "Coordinación del curso 999001" });
+  const rutasCon = (falla: (url: URL) => boolean, hilo: Mensaje40[] = DOS_MENSAJES()) => {
+    const base = chat({ conversaciones: [delDocente()], hilos: { mia: hilo } });
+    const leer = base[`GET ${R40}`] as Manejador;
+    return { ...base, [`GET ${R40}`]: ((url, init) => (falla(url) ? errorJson(500, "Falla inventada.") : leer(url, init))) as Manejador };
+  };
+
+  it("Con la conversación cargada, la falla de lo nuevo no trae botón propio y «Actualizar» reintenta con el foco", async () => {
+    let falla = false;
+    await conversacionDelDocente(rutasCon(() => falla));
+    await screen.findByText("Sí, la reviso hoy.");
+    falla = true;
+    const actualizar = screen.getByRole("button", { name: "Actualizar" });
+    actualizar.focus();
+    fireEvent.click(actualizar);
+    expect(await screen.findByRole("alert")).toHaveTextContent("No pudimos cargar los mensajes.");
+    expect(screen.queryByRole("button", VOLVER)).toBeNull();
+    expect(screen.getByRole("button", { name: "Actualizar" })).toHaveFocus();
+    falla = false;
+    fireEvent.click(screen.getByRole("button", { name: "Actualizar" }));
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+    expect(screen.getByRole("button", { name: "Actualizar" })).toHaveFocus();
+  });
+
+  it("La falla al abrir sigue con «Volver a cargar los mensajes» y el foco pasa al título al reintentar", async () => {
+    let falla = true;
+    abrirP15({ usuario: profesor902, rutas: rutasCon(() => falla) });
+    fireEvent.click(await filaDeLaLista("Coordinación del curso 999001"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("No pudimos cargar los mensajes.");
+    expect(screen.queryByRole("button", { name: "Actualizar" })).toBeNull();
+    screen.getByRole("button", VOLVER).focus();
+    falla = false;
+    fireEvent.click(screen.getByRole("button", VOLVER));
+    expect(await screen.findByText("Sí, la reviso hoy.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", VOLVER)).toBeNull();
+    expect(document.body).not.toHaveFocus();
+    expect(titulo()).toHaveFocus();
+  });
+
+  it("La falla de «Ver mensajes anteriores» sigue con «Volver a cargar los mensajes» y el foco pasa al título al reintentar", async () => {
+    let falla = false;
+    const hilo = Array.from({ length: 70 }, (_, i) => mensaje(i + 1, i % 2 === 0 ? "COORDINACION" : "PROFESOR"));
+    await conversacionDelDocente(rutasCon((url) => falla && url.searchParams.has("antes"), hilo), { mia: hilo });
+    await screen.findByText("Texto inventado 70.");
+    falla = true;
+    fireEvent.click(screen.getByRole("button", { name: "Ver mensajes anteriores" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("No pudimos cargar los mensajes.");
+    expect(screen.getByRole("button", { name: "Actualizar" })).toBeInTheDocument();
+    screen.getByRole("button", VOLVER).focus();
+    falla = false;
+    fireEvent.click(screen.getByRole("button", VOLVER));
+    expect(await screen.findByText("Texto inventado 1.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", VOLVER)).toBeNull();
+    expect(document.body).not.toHaveFocus();
+    expect(titulo()).toHaveFocus();
+  });
 });
