@@ -4,10 +4,10 @@ Aplicación web del sistema de medición ABET de la Universidad de Lima. El prof
 
 El Front se ejecuta con React, TypeScript y Vite y consume la API de [ABET-ULIMA-Back](https://github.com/jeffangeloss/ABET-ULIMA-Back). La [documentación del sistema](docs/README.md) reúne la arquitectura y el contrato de la API. Las especificaciones de cada funcionalidad viven en `specs/` del Back.
 
-## Versiones al 2026-12-20
+## Versiones al 2026-12-26
 
-- **Production y `main`.** El Front 0.21.1 está publicado desde el 2026-12-18 con el Back 0.21.0. Incluye el acceso al R-18 desde «Mi siguiente paso» y «Avance del registro».
-- **`develop`.** El Front 0.23.0 incluye la entrega 2 de la spec 025 «Mi siguiente paso», sin etiqueta de versión ni Release. La publicación espera el cierre de T941 de la spec 027 y T750 de la spec 025 del Back.
+- **Production y `main`.** El Front 0.23.1 está publicado desde el 2026-12-21 con el Back 0.23.1. Incluye «Trabajos de los alumnos» y la entrega 2 de «Mi siguiente paso».
+- **`develop`.** El Front 0.24.0 suma el ingreso con código por correo, los avisos con la fecha límite y los recordatorios, y «Mensajes» con la coordinación del curso. Jefferson pidió publicarlo el 2026-12-26.
 
 Cada rama registra su versión en [VERSION](VERSION) y sus cambios en [CHANGELOG.md](CHANGELOG.md). El «Punto actual» de [MEMORIA.md](MEMORIA.md) registra la versión publicada y el estado del trabajo en curso.
 
