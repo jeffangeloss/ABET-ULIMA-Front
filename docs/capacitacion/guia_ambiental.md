@@ -207,9 +207,9 @@ Si el código no llega, «Pedir otro código» envía uno nuevo. «Usar contrase
 
 ## 8. Avisos, fecha límite y recordatorios
 
-La campana «Avisos» está en la cabecera de toda pantalla con sesión. Su número cuenta los recordatorios que el profesor todavía no leyó, y sin número no hay novedades. El panel que abre repite los pasos pendientes de «Mi siguiente paso», cada uno con su botón.
+La campana «Avisos» está en la cabecera de toda pantalla con sesión. Su número cuenta los recordatorios que el profesor todavía no leyó, y sin número no hay recordatorios sin leer. El panel que abre repite los pasos pendientes de «Mi siguiente paso», cada uno con su botón.
 
-Debajo de cada documento pendiente, el panel y «Mi siguiente paso» muestran dos líneas cuando existen. La primera es la fecha límite del registro que fija la coordinación del curso, que se acerca o venció, y la segunda es el recordatorio que la coordinación envía a esa sección. Vencida la fecha, el registro sigue abierto. Con un recordatorio a la vista, la pantalla dice «La coordinación del curso ve si abrió este recordatorio.». Si no hay nada pendiente, el panel dice «No tiene avisos.».
+Debajo de cada documento pendiente, el panel y «Mi siguiente paso» muestran dos líneas cuando existen. La primera es la fecha límite del registro, que fija la coordinación de la carrera y vale por igual para todos los cursos de la carrera en el periodo. La segunda es el recordatorio que la coordinación del curso envía a esa sección. Vencida la fecha, el registro sigue abierto. Con un recordatorio a la vista, la pantalla dice «La coordinación del curso ve si abrió este recordatorio.». Si no hay nada pendiente, el panel dice «No tiene avisos.».
 
 ## 9. Mensajes con la coordinación del curso
 
