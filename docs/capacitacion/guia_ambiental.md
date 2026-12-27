@@ -1,7 +1,7 @@
 # Guía del profesor de un curso de Ambiental
 
 - Cursos de Ingeniería Ambiental, periodo 2026-2.
-- Página oficial, versión 0.4.4.
+- Página oficial, versión 0.4.5.
 - Los resultados que salen son PROVISIONALES.
 
 Esta guía explica al profesor de un curso de Ambiental cómo armar en Blackboard la columna de cada indicador de desempeño (performance indicator, PI) de su curso, cómo descargar el export del Centro de calificaciones, cómo subirlo al sistema de medición ABET (Accreditation Board for Engineering and Technology) y cómo declarar el análisis, que debe hacerse antes de descargar el formato R-17, que registra la medición de la sección. A diferencia de Química, donde la Oficina de Calidad prepara el archivo, en Ambiental el profesor arma su propia columna, así que el nombre y la escala de la columna deciden si la carga sale bien a la primera.
@@ -193,3 +193,30 @@ Cuando esta función esté disponible, la cuenta de coordinación abre «Avance 
 | «Trabajos de los alumnos por revisar de nuevo, el export o la plantilla cambió.» | La revisión guardada corresponde a un export o a una plantilla anterior. El profesor revisa los trabajos y guarda el avance otra vez. |
 
 P7 muestra las cuentas por sección. Si la coordinación también dicta una sección con export publicado, puede abrir «Trabajos de los alumnos» desde su tarjeta en «Secciones del curso» y seguir los mismos pasos que el profesor.
+
+## 7. Ingresar con un código por correo
+
+Además de la contraseña, el profesor puede ingresar con un código de seis dígitos que llega a su correo institucional.
+
+1. En «Ingreso», se pulsa «Usar código por correo».
+2. En «Correo institucional» se escribe el correo de la cuenta y se pulsa «Pedir código».
+3. La pantalla responde igual para cualquier correo y dice «Si el correo está autorizado, recibirá un código en unos minutos.».
+4. Cuando llega el correo, se escribe el código en «Código de acceso» y se pulsa «Ingresar».
+
+Si el código no llega, «Pedir otro código» envía uno nuevo. «Usar contraseña» devuelve al ingreso de la sección 3.1.
+
+## 8. Avisos, fecha límite y recordatorios
+
+La campana «Avisos» está en la cabecera de toda pantalla con sesión. Su número cuenta los recordatorios que el profesor todavía no leyó, y sin número no hay novedades. El panel que abre repite los pasos pendientes de «Mi siguiente paso», cada uno con su botón.
+
+Debajo de cada documento pendiente, el panel y «Mi siguiente paso» muestran dos líneas cuando existen. La primera es la fecha límite del registro que fija la coordinación del curso, que se acerca o venció, y la segunda es el recordatorio que la coordinación envía a esa sección. Vencida la fecha, el registro sigue abierto. Con un recordatorio a la vista, la pantalla dice «La coordinación del curso ve si abrió este recordatorio.». Si no hay nada pendiente, el panel dice «No tiene avisos.».
+
+## 9. Mensajes con la coordinación del curso
+
+La pantalla «Mensajes» reúne las conversaciones del profesor con la coordinación de cada curso que dicta en el periodo vigente. La misma conversación se abre con «Escribir a la coordinación del curso» desde «Subir export» y desde «Resultado de la carga».
+
+1. Se elige la conversación y se escribe en «Escriba su mensaje», con un máximo de 1000 caracteres.
+2. Se pulsa «Enviar mensaje». «Ver mensajes anteriores» muestra los más antiguos.
+3. La conversación no cambia sola. Se pone al día al abrirla, al volver a la pestaña y al enviar, y con «Actualizar» en cualquier momento.
+
+El campo recuerda «No escriba nombres, códigos ni notas de estudiantes.». La coordinación del curso lee los mensajes aunque cambie la persona que la ejerce, y el navegador no los guarda.

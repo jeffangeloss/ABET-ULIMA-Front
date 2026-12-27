@@ -12,13 +12,14 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-24
+- **Fecha**: 2026-12-26
 - **ABET-18**: la rama `feat/028-mensajes` trae en el Front la entrega 2 completa de la spec 028 «Avisos y mensajes» (T990 a T993), con el contrato de la sección 27 y `pages/mensajes.md`. Son P15 «Mensajes», la misma conversación en P3, P4 y la fila de P7, su consulta periódica, y los mensajes sin leer en el panel y en P13. Las correcciones de la revisión visual y las decisiones del Gerente ABET ya están en la rama. El PR #212 espera la fusión. El Back todavía no publica las rutas 39 a 42, y sin ellas el Front se ve como hoy. Falta el humo con el Back real (T988). La entrega 2 no se publica hasta que Jefferson lo pida.
 - **ABET-15**: el [PR #205 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/205), con el filtro de curso de la coordinación en P8 y P9 (US-399), está en `develop` (`416e8dd`), igual que el PR #206 (`345a318`), que corrige el curso de la dirección que la carrera elegida no trae. El [PR #207](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/207), `fix/ABET-15-carrera-elegida`, también está fusionado, en `6b279cc`, y QA ABET comprobó en el navegador que la carrera elegida se conserva cuando la API responde `carrera` en null.
 - **ABET-17**: la rama `feat/028-avisos` construye en el Front la entrega 1 de la spec 028 «Avisos y mensajes» (T970 a T973), con el contrato de la sección 26 de `docs/03-api/contrato.md` y `design-system/abet-ulima/pages/avisos.md` ya en `develop` (PR #208). T970 suma la campana con su contador en la cabecera de toda pantalla con sesión, con una sola lectura compartida de la ruta 34 (`src/servicios/avisos.ts`). T971 suma el panel, la unión de la llegada con la ruta 34 (`unirLosAvisos`), la fecha y el recordatorio en P13, la línea de lo vencido y la lectura de la ruta 35. T972 suma P7: el envío del recordatorio, su lectura, el filtro y la fecha límite para la coordinación del curso, y la tarjeta de la fecha con su formulario por carrera para la de la carrera. Sigue T973 (pruebas que falten y la comparación de SC-180).
 - **ABET-16**: el [PR #203 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/203) reúne el refuerzo de la precarga de FR-095 y T153 y la prueba de Atrás de P4 a P7 de US-65. La prueba aporta la constancia del Front para T060 de la spec 007, documentada en el [PR #224 del Back](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/224).
 - **ABET-14**: los PR #200 y #201 del Front ya están fusionados en `develop`. El humo 017 verifica las secciones pendientes de P12. El humo 022 comprueba los conteos del R-18 oficial y recorre desde P7 los escenarios del curso de una sección y del ancho de pantalla.
 - **ABET-20**: fusionado en `develop` con el PR #204. Corrige el aviso de vencimiento, la entrega de respuestas de otro periodo y la actualización del vigente tras el cambio de sesión.
+- **Versión 0.24.0**: la rama `chore/version-0.24.0` deja `develop` listo para publicarse como 0.24.0 por pedido de Jefferson del 2026-12-26, con el CHANGELOG, el README, la guía de Ambiental 0.4.5 y `package.json`. Production sigue en 0.23.1 hasta que el Gerente ABET publique.
 - **Versión publicada**: Back y Front 0.23.1 en Production desde el 2026-12-21, con «Trabajos de los alumnos» (spec 027) y la entrega 2 de «Mi siguiente paso» (T750 de la spec 025). En el Front, `main` y la etiqueta `v0.23.1` apuntan a `37dd2fd` (PR #193). La versión anterior fue 0.21.1 (`0f966fb`, PR #180), en Production desde el 2026-12-18.
 - **Ingreso con código**: P1 permite pedir un código por correo e ingresar con él en `develop` (ABET-4, T085, US-20, PR #199 del Front). El [PR #220 del Back](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/220) registra que el código de la prueba del 2026-12-22 llega y permite iniciar sesión. El PR #192 incorpora a `develop` la versión 0.23.1 con la guía del profesor de Ambiental 0.4.4, el README, la regla 6 y la actualización de la integración continua.
 - **En curso**: el PR #204 del Back cierra D-122 y registra el ajuste de P2 del PR #189 del Front. D-129 sigue abierta (T940 y T941 de la spec 027). El registro del Back en el PR #220 consigna la autorización de Jefferson para publicar mientras se espera la respuesta de D-129. Solo Jefferson pide publicaciones. De la spec 026, publicada, J-209 y J-210 siguen provisionales y esperan a Jefferson (T850 del Back).
@@ -42,6 +43,13 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-26 12:00 (Lima) · chore/version-0.24.0 · Versión 0.24.0 del Front y guía del profesor 0.4.5
+
+- Quién: Frontend ABET.
+- Qué cambió: `VERSION`, `package.json` y `package-lock.json` pasan de 0.23.1 a 0.24.0; `CHANGELOG.md` cierra «Sin publicar» como `[0.24.0] - 2026-12-26`, con una introducción para profesores y coordinación, los títulos unidos y la línea de la consulta cada 30 segundos corregida, porque la versión sale sin ella; `docs/capacitacion/guia_ambiental.md` pasa a 0.4.5 con los apartados 7 (ingreso con código), 8 («Avisos», fecha límite y recordatorios) y 9 («Mensajes»); `README.md` corrige las versiones de `develop` y de Production.
+- Por qué: pedido de Jefferson del 2026-12-26 («publica todo») por medio del Gerente ABET, tamaño chico.
+- Lo que no se verificó: la prueba de la guía y `pruebas` se corren en la integración continua, sin `npm install` en la Mac.
 
 ### 2026-12-25 00:30 (Lima) · fix/028-un-solo-boton · Un solo botón cuando falla la actualización (ABET-18)
 

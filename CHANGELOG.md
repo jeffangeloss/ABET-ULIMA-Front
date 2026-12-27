@@ -4,27 +4,20 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## Sin publicar
 
-### Corregido
+## [0.24.0] - 2026-12-26
 
-- En «Mensajes», con la conversación cargada, la falla de lo nuevo ya no repite un botón: se reintenta con «Actualizar». «Volver a cargar los mensajes» queda en la falla al abrir y en la de «Ver mensajes anteriores», y en los dos el foco pasa al título al reintentar (ABET-18).
-- La conversación de «Mensajes» ya no consulta cada 30 segundos, ni se pausa a los 5 minutos, ni espacia las consultas tras una falla. Se pone al día al abrirla, al volver a la pestaña, al enviar y con «Actualizar», que queda siempre a la vista. La línea dice «Última revisión: {hora}. Pulse «Actualizar» para ver si hay mensajes nuevos.» (ABET-18, J-222, decisión 028 sin reloj).
-- Revisión visual de «Mensajes»: la conversación entra a la vista al abrirse y empieza en lo que falta leer; «Mensajes nuevos» se queda hasta cerrarla o enviar; lo escrito se conserva al cambiar de conversación o cerrarla, sin salir de la pantalla; el foco va al campo o al motivo que hay que leer; «Enviar mensaje» no cambia de ancho; en «Subir export» y «Resultado de la carga» la conversación va al lado solo desde 1280 px; y el título en «Avance del registro» nombra la sección de su fila (ABET-18).
-- Con la sesión vencida a mitad de «Avance del registro», enviar un recordatorio o guardar la fecha límite lleva al ingreso, en vez de «No pudimos cargar el avance del curso» o de un aviso sin salida (ABET-17).
-- En «Avance del registro» de la coordinación del curso, el bloque del .zip ya no salta de arriba a abajo mientras carga el avance (ABET-17).
-- Revisión visual de los avisos: la campana no suma alto a la cabecera, el panel abre bajo la campana a 375 px, «Avance del registro» del curso reemplaza el casillero por su filtro, deja el .zip después de las filas, dice el resultado de un envío en su fila, y la tarjeta de la fecha marca sus errores con foco y `aria-invalid` (ABET-17).
-- «Avance del registro»: una cuenta con carrera y curso envía recordatorios en los cursos que coordina; en un periodo que no es el vigente se ve la fecha y la lectura sin botones de envío ni de cambio de fecha; y mientras responde la lista de recordatorios se ve un esqueleto de 4 filas (ABET-17).
-- Un 401 de la ruta de avisos ya no la vuelve a pedir en un ciclo, el formulario de la fecha límite lleva el foco al día al abrirse y de vuelta a su botón al cancelar, y la marca «Sin leer» de «Avance del registro» no se parte en dos líneas a 375 px (ABET-17).
+Esta versión suma el ingreso con un código que llega por correo, la campana «Avisos» con la fecha límite del registro y los recordatorios, y «Mensajes», donde cada docente y la coordinación de su curso conversan dentro del sistema. La coordinación de varios cursos elige uno en «Resumen del curso» y en «Histórico por profesor». La guía del profesor de Ambiental explica estas novedades.
 
 ### Agregado
 
-- Humo de la entrega 2 de «Avisos y mensajes» con el Back real (`e2e/humo_028_mensajes.spec.ts`, T988, ABET-18): ida y vuelta con dos sesiones, negativos de las rutas 39 a 42, el chat en P3, P4 y P7, el reintento de un envío fallido, el borrador, la pausa, el foco tras un 403 y un 409, la sesión vencida en cada ruta y un Back sin mensajes. Deja a la vista con `test.fail` el defecto D-1 del Back (un texto de solo caracteres invisibles se guarda).
+- Humo de la entrega 2 de «Avisos y mensajes» con el Back real (`e2e/humo_028_mensajes.spec.ts`, T988, ABET-18): ida y vuelta con dos sesiones, negativos de las rutas 39 a 42, el chat en P3, P4 y P7, el reintento de un envío fallido, el borrador, el foco tras un 403 y un 409, la sesión vencida en cada ruta y un Back sin mensajes. Deja a la vista con `test.fail` el defecto D-1 del Back (un texto de solo caracteres invisibles se guarda).
 - Con el Back `e300a8b`, el escenario D-1 del humo del chat (un mensaje de solo caracteres invisibles) deja de ser un fallo esperado y exige el 422 «Escriba un mensaje de 1 a 1000 caracteres.». La fila 422 de la sección 27.5 del contrato lo dice (ABET-18).
 - Pruebas con el título exacto de cada escenario de «Mensajes» que la spec delega a Vitest (ABET-18, T993).
 - El panel de avisos dice con quién es cada conversación con mensajes sin leer, y la tarjeta «Mensajes nuevos» lo repite al final de «Mi siguiente paso». Cada línea abre esa conversación en «Mensajes» (ABET-18, T992, US-396).
-- La conversación abierta se actualiza sola cada 30 segundos. Se detiene con la pestaña oculta o tras cinco minutos sin actividad, y «Actualizar» la reanuda (ABET-18, T991, US-395).
+- La conversación abierta se pone al día al abrirla, al volver a la pestaña, al enviar y con «Actualizar», sin consultas por reloj (ABET-18, T991, US-395).
 - La pantalla «Mensajes» reúne las conversaciones de la coordinación de un curso con cada uno de sus docentes. La misma conversación se abre con «Escribir» en «Subir export», en «Resultado de la carga» y en cada fila de «Avance del registro». El campo recuerda no escribir datos de estudiantes, y el navegador no guarda los mensajes. Con un Back sin estas rutas todo queda como hoy (ABET-18, T990, US-394 y US-397).
 - El contrato de la API suma las rutas 39 a 42 de «Mensajes» entre la coordinación de un curso y sus docentes (sección 27) y el campo `conversaciones_sin_leer` de la ruta 34. El sistema de diseño suma `pages/mensajes.md` con P15, la conversación en P3, P4 y P7 y la tarjeta «Mensajes nuevos» de P13. Solo documentos, sin cambio de código ni de pantalla (ABET-18, T982).
-- El humo con navegador de los avisos y los recordatorios (`e2e/humo_028.spec.ts`) recorre la fecha, el envío, la lectura y la declaración con la API real, a 375 y a 1100 px (ABET-17, T974). El humo de «Mi siguiente paso» (SC-158) admite en P13 las líneas de la fecha límite y del recordatorio
+- El humo con navegador de los avisos y los recordatorios (`e2e/humo_028.spec.ts`) recorre la fecha, el envío, la lectura y la declaración con la API real, a 375 y a 1100 px (ABET-17, T974). El humo de «Mi siguiente paso» (SC-158) admite en P13 las líneas de la fecha límite y del recordatorio.
 - Una prueba compara el panel de avisos con «Mi siguiente paso» en los casos de la llegada y en uno con cuatro pendientes: mismos documentos, mismo orden, misma fecha y mismo recordatorio (ABET-17, T973, SC-180).
 - «Avance del registro» de la coordinación del curso suma la fecha límite del registro en lectura, «Enviar recordatorio» por sección y a todas las que esperan al docente, con su confirmación, el estado de lectura del último recordatorio y un filtro «Todas, Faltan, Sin leer». La coordinación de la carrera suma una tarjeta de la fecha límite por cada carrera de su cuenta, con «Fijar fecha límite», «Cambiar fecha límite» y «Quitar fecha». Con un Back sin estas rutas la pantalla queda como hoy (ABET-17, T972, US-388 y US-389).
 - La campana abre el panel de avisos con los mismos pasos de «Mi siguiente paso», cada uno con su botón, su fecha límite y el recordatorio de la coordinación. «Mi siguiente paso» suma la fecha y el recordatorio debajo del botón de cada documento, y una franja bajo la cabecera avisa los pasos vencidos en las demás pantallas (ABET-17, T971, US-385, US-387 y US-390).
@@ -35,6 +28,7 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Cambiado
 
+- La guía del profesor de Ambiental 0.4.5 explica el ingreso con código por correo, la campana «Avisos» con la fecha límite y los recordatorios, y «Mensajes» con la coordinación del curso.
 - Las pruebas de la spec 019 comprueban que una lectura anterior a una subida no reemplaza una respuesta vigente ya guardada (ABET-16, T153).
 - La prueba de navegación de la spec 007 comprueba que Atrás desde P4 vuelve a P7, vuelve a pedir el avance y conserva esa pantalla al recargar (ABET-16, US-65).
 - Las pruebas de humo comparten la lectura de la columna y la fila de las celdas de Excel y declaran en una constante el tamaño de ventana predeterminado del humo del R-18 oficial (ABET-14, S8786 y S7737).
@@ -42,6 +36,14 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Corregido
 
+- En «Mensajes», con la conversación cargada, la falla de lo nuevo ya no repite un botón: se reintenta con «Actualizar». «Volver a cargar los mensajes» queda en la falla al abrir y en la de «Ver mensajes anteriores», y en los dos el foco pasa al título al reintentar (ABET-18).
+- En «Mensajes», la línea de la conversación dice «Última revisión: {hora}. Pulse «Actualizar» para ver si hay mensajes nuevos.» y «Actualizar» queda siempre a la vista (ABET-18, J-222, decisión 028 sin reloj).
+- Revisión visual de «Mensajes»: la conversación entra a la vista al abrirse y empieza en lo que falta leer; «Mensajes nuevos» se queda hasta cerrarla o enviar; lo escrito se conserva al cambiar de conversación o cerrarla, sin salir de la pantalla; el foco va al campo o al motivo que hay que leer; «Enviar mensaje» no cambia de ancho; en «Subir export» y «Resultado de la carga» la conversación va al lado solo desde 1280 px; y el título en «Avance del registro» nombra la sección de su fila (ABET-18).
+- Con la sesión vencida a mitad de «Avance del registro», enviar un recordatorio o guardar la fecha límite lleva al ingreso, en vez de «No pudimos cargar el avance del curso» o de un aviso sin salida (ABET-17).
+- En «Avance del registro» de la coordinación del curso, el bloque del .zip ya no salta de arriba a abajo mientras carga el avance (ABET-17).
+- Revisión visual de los avisos: la campana no suma alto a la cabecera, el panel abre bajo la campana a 375 px, «Avance del registro» del curso reemplaza el casillero por su filtro, deja el .zip después de las filas, dice el resultado de un envío en su fila, y la tarjeta de la fecha marca sus errores con foco y `aria-invalid` (ABET-17).
+- «Avance del registro»: una cuenta con carrera y curso envía recordatorios en los cursos que coordina; en un periodo que no es el vigente se ve la fecha y la lectura sin botones de envío ni de cambio de fecha; y mientras responde la lista de recordatorios se ve un esqueleto de 4 filas (ABET-17).
+- Un 401 de la ruta de avisos ya no la vuelve a pedir en un ciclo, el formulario de la fecha límite lleva el foco al día al abrirse y de vuelta a su botón al cancelar, y la marca «Sin leer» de «Avance del registro» no se parte en dos líneas a 375 px (ABET-17).
 - La campana anota la lectura de los recordatorios en tandas de 50, como pide la API, y una cuenta con más de 50 recordatorios sin leer ya no los deja sin anotar (ABET-17, T971).
 - La coordinación de cursos y el profesor con más de una carrera conservan la carrera elegida al pasar de una pantalla a otra y al volver con Atrás. «Todas» la quita (ABET-15).
 - «Resumen del curso» e «Histórico por profesor» ya no quedan vacías para la coordinación del curso si la dirección trae un curso que la carrera elegida no tiene. Abren sin curso elegido y con los datos de esa carrera (ABET-15, US-399).
