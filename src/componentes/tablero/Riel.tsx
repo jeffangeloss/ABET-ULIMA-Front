@@ -19,7 +19,7 @@ interface Props {
   plegable: boolean;
 }
 
-const CAJA = "flex max-h-72 min-h-0 min-w-0 flex-col rounded-sm border border-tablero-borde bg-tablero-fondo p-3";
+const CAJA = "flex min-h-0 min-w-0 flex-col rounded-sm border border-tablero-borde bg-tablero-fondo p-3";
 
 function Mosaico({ segmentador, s, descripcionesDePi }: { segmentador: Segmentador; s: Segmentadores; descripcionesDePi: ReadonlyMap<string, string> }) {
   const titulo = ROTULOS_DE_MOSAICOS[segmentador];
@@ -67,7 +67,11 @@ export function Riel({ mosaicos, s, descripcionesDePi, plegable }: Props) {
       className="flex flex-col gap-3 focus:outline-none @min-[768px]:grid @min-[768px]:grid-cols-[repeat(auto-fill,minmax(240px,1fr))] @min-[1180px]:flex @min-[1180px]:flex-col"
     >
       {mosaicos.map((m) => (
-        <div key={m} ref={recordarFoco} className={CAJA}>
+        <div
+          key={m}
+          ref={recordarFoco}
+          className={`${CAJA} ${m === "pi" ? "[&_.tablero-mosaicos]:overflow-visible" : "max-h-72"}`}
+        >
           <Mosaico segmentador={m} s={s} descripcionesDePi={descripcionesDePi} />
         </div>
       ))}

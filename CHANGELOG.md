@@ -36,6 +36,7 @@ Esta versión suma el ingreso con un código que llega por correo, la campana «
 
 ### Corregido
 
+- En «Histórico por profesor» y «Resumen del curso», los PI pasan a otra fila si hace falta y su descripción completa se abre con el puntero, el teclado o el toque (ABET-21).
 - En «Mensajes», con la conversación cargada, la falla de lo nuevo ya no repite un botón: se reintenta con «Actualizar». «Volver a cargar los mensajes» queda en la falla al abrir y en la de «Ver mensajes anteriores», y en los dos el foco pasa al título al reintentar (ABET-18).
 - En «Mensajes», la línea de la conversación dice «Última revisión: {hora}. Pulse «Actualizar» para ver si hay mensajes nuevos.» y «Actualizar» queda siempre a la vista (ABET-18, J-222, decisión 028 sin reloj).
 - Revisión visual de «Mensajes»: la conversación entra a la vista al abrirse y empieza en lo que falta leer; «Mensajes nuevos» se queda hasta cerrarla o enviar; lo escrito se conserva al cambiar de conversación o cerrarla, sin salir de la pantalla; el foco va al campo o al motivo que hay que leer; «Enviar mensaje» no cambia de ancho; en «Subir export» y «Resultado de la carga» la conversación va al lado solo desde 1280 px; y el título en «Avance del registro» nombra la sección de su fila (ABET-18).
