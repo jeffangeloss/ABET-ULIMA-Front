@@ -13,7 +13,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-28
-- **ABET-21**: `fix/ABET-21-descripcion-del-indicador` corrige el recorte de la descripción del PI en P9 y el recuadro compartido con P8. El cambio entra por PR a `develop` y espera la revisión del gerente.
+- **ABET-21**: el [PR #222 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/222) corrige en `develop` el recorte de la descripción del PI en P9 y el alto del recuadro compartido con P8. El globo usa la misma familia tipográfica que el tablero.
 - **ABET-18**: la rama `feat/028-mensajes` trae en el Front la entrega 2 completa de la spec 028 «Avisos y mensajes» (T990 a T993), con el contrato de la sección 27 y `pages/mensajes.md`. Son P15 «Mensajes», la misma conversación en P3, P4 y la fila de P7, su consulta periódica, y los mensajes sin leer en el panel y en P13. Las correcciones de la revisión visual y las decisiones del Gerente ABET ya están en la rama. El PR #212 espera la fusión. El Back todavía no publica las rutas 39 a 42, y sin ellas el Front se ve como hoy. Falta el humo con el Back real (T988). La entrega 2 no se publica hasta que Jefferson lo pida.
 - **ABET-15**: el [PR #205 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/205), con el filtro de curso de la coordinación en P8 y P9 (US-399), está en `develop` (`416e8dd`), igual que el PR #206 (`345a318`), que corrige el curso de la dirección que la carrera elegida no trae. El [PR #207](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/207), `fix/ABET-15-carrera-elegida`, también está fusionado, en `6b279cc`, y QA ABET comprobó en el navegador que la carrera elegida se conserva cuando la API responde `carrera` en null.
 - **ABET-17**: la rama `feat/028-avisos` construye en el Front la entrega 1 de la spec 028 «Avisos y mensajes» (T970 a T973), con el contrato de la sección 26 de `docs/03-api/contrato.md` y `design-system/abet-ulima/pages/avisos.md` ya en `develop` (PR #208). T970 suma la campana con su contador en la cabecera de toda pantalla con sesión, con una sola lectura compartida de la ruta 34 (`src/servicios/avisos.ts`). T971 suma el panel, la unión de la llegada con la ruta 34 (`unirLosAvisos`), la fecha y el recordatorio en P13, la línea de lo vencido y la lectura de la ruta 35. T972 suma P7: el envío del recordatorio, su lectura, el filtro y la fecha límite para la coordinación del curso, y la tarjeta de la fecha con su formulario por carrera para la de la carrera. Sigue T973 (pruebas que falten y la comparación de SC-180).
@@ -44,6 +44,18 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-28 18:30 (Lima) · fix/ABET-21-descripcion-del-indicador · Fuente del globo del indicador
+
+- Quién: Frontend ABET.
+- Qué cambió: `EtiquetaConGlobo.tsx` aplica `font-tablero` al globo. `e2e/descripcion_del_indicador.spec.ts` compara su `font-family` calculado con el de `.tablero-contenedor` y registra los estilos calculados junto a las medidas.
+- Por qué: ajuste del gerente para ABET-21, US-360 y AD-451 de la spec 026. El portal en `document.body` deja de heredar `--font-tablero` y toma la familia de la página.
+- Lo que debe hacer, cómo se probó: `npx playwright test e2e/descripcion_del_indicador.spec.ts e2e/p8_cajas_pi_y_profesor.spec.ts e2e/p9_p10_cajas_pi.spec.ts --project otros --workers 2` pasa 38 casos con la API simulada. La fuente calculada del globo coincide con `Verdana, Tahoma, "DejaVu Sans", sans-serif`. Se conservan los 12 px, el peso 400, el interlineado de 16,8 px, las mayúsculas del texto original, el espaciado normal entre letras y palabras y la alineación al inicio.
+- Lo que no debe hacer, cómo se probó: `npx playwright test e2e/descripcion_del_indicador.spec.ts --project otros --workers 2 --grep ABET-21` falla por la familia DIN en los seis casos de `e89b9fa` con la nueva aserción. Con el arreglo, a 1440, 768 y 390 px al 100 % y 200 %, la caja, la rejilla y el globo igualan sus dimensiones visibles y desplazables y la descripción cabe en la ventana.
+- Comprobaciones locales: `npm run build` completa la compilación, `npm test -- --maxWorkers=2` pasa 2710 pruebas en 180 archivos y `bash scripts/probar_preflight.sh` pasa 79 casos. `npx playwright test e2e/tablero_segmentadores.spec.ts --project otros --workers 1` pasa 21 casos y conserva los seis fallos de la petición `GET /api/avisos` sin mock.
+- Correcciones: la entrada del 2026-12-28 a las 18:23, «Descripción del PI en el tablero», da por conservada la tipografía. El portal de `e89b9fa` toma la familia de `body`. Este ajuste restituye la familia de la spec 026.
+- Cómo se reporta: PR #222 hacia `develop`, con las seis medidas y los estilos calculados.
+- Pendiente y siguiente paso: fusión del PR #222.
 
 ### 2026-12-28 18:23 (Lima) · fix/ABET-21-descripcion-del-indicador · Descripción del PI en el tablero
 

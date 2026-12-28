@@ -119,7 +119,7 @@ export function EtiquetaConGlobo({ etiqueta, descripcion, children, focoPropio =
           ref={globoRef}
           id={idDelGlobo}
           role="tooltip"
-          className="fixed z-50 block w-max overflow-auto [overflow-wrap:anywhere] whitespace-pre-line rounded-sm border border-tablero-tinta bg-tablero-mosaico px-2 py-1 text-[12px] font-normal leading-[1.4] text-tablero-tinta"
+          className="fixed z-50 block w-max overflow-auto [overflow-wrap:anywhere] whitespace-pre-line rounded-sm border border-tablero-tinta bg-tablero-mosaico px-2 py-1 font-tablero text-[12px] font-normal leading-[1.4] text-tablero-tinta"
         >
           {texto}
         </span>,

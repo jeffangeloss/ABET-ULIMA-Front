@@ -92,7 +92,15 @@ async function medirGlobo(globo: Locator, texto = descripcion) {
     const visible = [[left + 2, top + 2], [right - 2, bottom - 2]].every(([x, y]) =>
       e.contains(document.elementFromPoint(x, y)),
     );
-    return { rect, limites: limites.map(Math.round), visible, ancho: [e.scrollWidth, e.clientWidth], alto: [e.scrollHeight, e.clientHeight] };
+    const { fontFamily, fontSize, fontWeight, lineHeight, textTransform, letterSpacing, wordSpacing, textAlign } = getComputedStyle(e);
+    return {
+      rect,
+      limites: limites.map(Math.round),
+      visible,
+      ancho: [e.scrollWidth, e.clientWidth],
+      alto: [e.scrollHeight, e.clientHeight],
+      tipografia: { fontFamily, fontSize, fontWeight, lineHeight, textTransform, letterSpacing, wordSpacing, textAlign },
+    };
   });
 }
 
@@ -115,6 +123,8 @@ for (const ancho of [1440, 768, 390]) {
       await botones.nth(pis.length - 2).hover();
       const abierto = { caja: await desborde(caja), rejilla: await desborde(rejilla), globo: await medirGlobo(globo) };
       console.log(JSON.stringify({ ancho, zoom, cerrado, abierto }));
+      const fuenteDelTablero = await page.locator(".tablero-contenedor").evaluate((e) => getComputedStyle(e).fontFamily);
+      await expect.soft(globo).toHaveCSS("font-family", fuenteDelTablero);
       for (const medida of [cerrado.caja, cerrado.rejilla, abierto.caja, abierto.rejilla, abierto.globo]) {
         expect.soft(medida.ancho[0], "sin desborde horizontal").toBe(medida.ancho[1]);
         expect.soft(medida.alto[0], "sin desborde vertical").toBe(medida.alto[1]);
