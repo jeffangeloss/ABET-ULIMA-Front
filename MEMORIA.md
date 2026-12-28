@@ -12,7 +12,8 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-26
+- **Fecha**: 2026-12-28
+- **ABET-21**: `fix/ABET-21-descripcion-del-indicador` corrige el recorte de la descripción del PI en P9 y el recuadro compartido con P8. El cambio entra por PR a `develop` y espera la revisión del gerente.
 - **ABET-18**: la rama `feat/028-mensajes` trae en el Front la entrega 2 completa de la spec 028 «Avisos y mensajes» (T990 a T993), con el contrato de la sección 27 y `pages/mensajes.md`. Son P15 «Mensajes», la misma conversación en P3, P4 y la fila de P7, su consulta periódica, y los mensajes sin leer en el panel y en P13. Las correcciones de la revisión visual y las decisiones del Gerente ABET ya están en la rama. El PR #212 espera la fusión. El Back todavía no publica las rutas 39 a 42, y sin ellas el Front se ve como hoy. Falta el humo con el Back real (T988). La entrega 2 no se publica hasta que Jefferson lo pida.
 - **ABET-15**: el [PR #205 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/205), con el filtro de curso de la coordinación en P8 y P9 (US-399), está en `develop` (`416e8dd`), igual que el PR #206 (`345a318`), que corrige el curso de la dirección que la carrera elegida no trae. El [PR #207](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/207), `fix/ABET-15-carrera-elegida`, también está fusionado, en `6b279cc`, y QA ABET comprobó en el navegador que la carrera elegida se conserva cuando la API responde `carrera` en null.
 - **ABET-17**: la rama `feat/028-avisos` construye en el Front la entrega 1 de la spec 028 «Avisos y mensajes» (T970 a T973), con el contrato de la sección 26 de `docs/03-api/contrato.md` y `design-system/abet-ulima/pages/avisos.md` ya en `develop` (PR #208). T970 suma la campana con su contador en la cabecera de toda pantalla con sesión, con una sola lectura compartida de la ruta 34 (`src/servicios/avisos.ts`). T971 suma el panel, la unión de la llegada con la ruta 34 (`unirLosAvisos`), la fecha y el recordatorio en P13, la línea de lo vencido y la lectura de la ruta 35. T972 suma P7: el envío del recordatorio, su lectura, el filtro y la fecha límite para la coordinación del curso, y la tarjeta de la fecha con su formulario por carrera para la de la carrera. Sigue T973 (pruebas que falten y la comparación de SC-180).
@@ -43,6 +44,18 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-28 18:23 (Lima) · fix/ABET-21-descripcion-del-indicador · Descripción del PI en el tablero
+
+- Quién: Frontend ABET.
+- Qué cambió: `Riel.tsx` deja que el recuadro PI crezca con sus filas. `EtiquetaConGlobo.tsx` monta la descripción fuera de la región de desplazamiento, la ajusta a los bordes de la ventana y permite abrirla con toque. `e2e/descripcion_del_indicador.spec.ts` cubre ambos usos y el CHANGELOG registra el arreglo en 0.24.0.
+- Por qué: ABET-21, US-360 y AD-451 de la spec 026. En `734252e`, el globo absoluto queda dentro de la rejilla desplazable y amplía su área de desplazamiento. A menor ancho la rejilla también esconde filas por su tope de alto.
+- Lo que debe hacer, cómo se probó: Playwright local con API simulada y 21 PI inventados. La regresión falla en los seis casos de la base y pasa con el arreglo. La caja y su rejilla tienen el mismo tamaño visible y desplazable, con o sin globo. El texto completo queda dentro de la ventana y se lee con el puntero, el foco o el toque.
+- Comprobaciones locales: `npm run build` completa la compilación, `npm test -- --maxWorkers=2` pasa 2710 pruebas en 180 archivos y `bash scripts/probar_preflight.sh` pasa sus 79 casos. `npx playwright test e2e/descripcion_del_indicador.spec.ts e2e/p8_cajas_pi_y_profesor.spec.ts e2e/p9_p10_cajas_pi.spec.ts --project otros --workers 2` cubre la regresión y los filtros compartidos.
+- Lo que no debe hacer, cómo se probó: Escape cierra el globo y conserva el foco. El toque mantiene la selección del PI y tocar fuera cierra la descripción. El PI sin descripción queda sin globo. En P8 se revisan el filtro PI y las etiquetas de las barras. En P10 se comprueba que el riel conserva sus filtros y sigue sin PI.
+- Correcciones: el globo conserva los colores y la tipografía de la spec 026. Los mosaicos conservan el orden, el foco visible de 2 px y los gestos de selección de MASTER y `pages/tableros.md`. Se comprobó que los seis fallos de `e2e/tablero_segmentadores.spec.ts` ya ocurren en la base porque el mock no responde a `GET /api/avisos`.
+- Cómo se reporta: PR de ABET-21 a `develop` y CHANGELOG 0.24.0.
+- Pendiente y siguiente paso: revisión del gerente.
 
 ### 2026-12-26 23:20 (Lima) · chore/version-0.24.0 · Versión 0.24.0 del Front y guía del profesor 0.4.5
 
