@@ -111,6 +111,8 @@ export async function marcarLeida(destino: Destino, hasta: number): Promise<void
 export const MENSAJES = "Mensajes";
 export const VER_ANTERIORES = "Ver mensajes anteriores";
 export const SIN_CONVERSACIONES = "No tiene conversaciones en este periodo.";
+export const AYUDA_SIN_CONVERSACIONES_COORDINACION = "Aquí aparece cada docente que dicta una sección de sus cursos y tiene su cuenta activa. Las secciones que dicta usted no abren una conversación.";
+export const AYUDA_SIN_CONVERSACIONES_DOCENTE = "Cuando su curso tenga coordinación, podrá escribirle desde aquí.";
 export const AVISO_FIJO = "No escriba nombres, códigos ni notas de estudiantes.";
 export const QUIEN_LA_LEE = "La lee la coordinación del curso, también si cambia la persona.";
 export const LARGO_DEL_MENSAJE = "Escriba un mensaje de 1 a 1000 caracteres.";
