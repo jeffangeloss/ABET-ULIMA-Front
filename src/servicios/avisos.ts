@@ -28,6 +28,7 @@ export interface Avisos {
   sin_leer: number;
   /** Contrato, sección 27.2. Ausente en un Back sin chat, donde vale 0. */
   conversaciones_sin_leer?: number;
+  sin_leer_con_la_carrera?: number;
   fechas_limite: FechaLimiteDelCurso[];
   recordatorios: RecordatorioRecibido[];
 }
@@ -49,8 +50,9 @@ function avisosDe(valor: unknown): Avisos | null {
   if (typeof valor !== "object" || valor === null) return null;
   const a = valor as Record<string, unknown>;
   if (typeof a.periodo !== "string" || !entero(a.sin_leer) || a.sin_leer < 0 || !Array.isArray(a.fechas_limite) || !Array.isArray(a.recordatorios)) return null;
-  const conversaciones = a.conversaciones_sin_leer;
-  if (conversaciones !== undefined && (!entero(conversaciones) || conversaciones < 0)) return null;
+  const { conversaciones_sin_leer, sin_leer_con_la_carrera } = a;
+  if (conversaciones_sin_leer !== undefined && (!entero(conversaciones_sin_leer) || conversaciones_sin_leer < 0)) return null;
+  if (sin_leer_con_la_carrera !== undefined && (!entero(sin_leer_con_la_carrera) || sin_leer_con_la_carrera < 0)) return null;
   const fechas: FechaLimiteDelCurso[] = [];
   for (const f of a.fechas_limite as unknown[]) {
     const asignatura = (f as { asignatura?: unknown } | null)?.asignatura;
@@ -64,7 +66,8 @@ function avisosDe(valor: unknown): Avisos | null {
     if (!entero(x.recordatorio_id) || !entero(x.seccion_id) || typeof x.enviado_en !== "string" || typeof x.leido !== "boolean") return null;
     recordatorios.push({ recordatorio_id: x.recordatorio_id, seccion_id: x.seccion_id, enviado_en: x.enviado_en, leido: x.leido });
   }
-  return { periodo: a.periodo, sin_leer: a.sin_leer, ...(conversaciones === undefined ? {} : { conversaciones_sin_leer: conversaciones }), fechas_limite: fechas, recordatorios };
+  return { periodo: a.periodo, sin_leer: a.sin_leer, ...(conversaciones_sin_leer === undefined ? {} : { conversaciones_sin_leer }),
+    ...(sin_leer_con_la_carrera === undefined ? {} : { sin_leer_con_la_carrera }), fechas_limite: fechas, recordatorios };
 }
 
 /** Spec 028, ruta 34. Callada: un 401 lo avisa la pantalla, y la campana no es el lugar para un error. */
@@ -114,12 +117,18 @@ export const laRuta34Dio401 = () => ultimoFue401 !== null && ultimoFue401.genera
  * FR-383. Si el Back de esta sesión tiene chat: false antes de la primera respuesta de la ruta 34 y con un 200 sin `conversaciones_sin_leer`
  * o un 404. Ante otra falla vale lo que ya se sabía y, si no se sabía nada, true.
  */
-let chat: { generacion: number; hay: boolean } | null = null;
-export const hayChat = () => chat !== null && chat.generacion === generacionDeLaSesion() && chat.hay;
+let chat: { generacion: number; hay: boolean; conCarrera: boolean } | null = null;
+const chatDeLaSesion = () => chat?.generacion === generacionDeLaSesion() ? chat : null;
+export const hayChat = () => chatDeLaSesion()?.hay ?? false;
+export const hayChatConCarrera = () => chatDeLaSesion()?.conCarrera ?? null;
 
-function anotarElChat(generacion: number, hay: boolean | null): void {
-  const sabido = chat !== null && chat.generacion === generacion ? chat.hay : null;
-  chat = { generacion, hay: hay ?? sabido ?? true };
+function anotarElChat(generacion: number, capacidades: { hay: boolean; conCarrera: boolean } | null): void {
+  const sabido = chatDeLaSesion();
+  chat = {
+    generacion,
+    hay: capacidades?.hay ?? sabido?.hay ?? true,
+    conCarrera: capacidades?.conCarrera ?? sabido?.conCarrera ?? true,
+  };
 }
 
 /** Registra quien dibuja los avisos. Devuelve la función que lo quita. */
@@ -146,13 +155,16 @@ export function pedirAvisos(): Promise<void> {
     .then((avisos) => {
       if (generacion !== generacionDeLaSesion() || enCurso?.promesa !== promesa) return;
       ultimoFue401 = null;
-      anotarElChat(generacion, avisos.conversaciones_sin_leer !== undefined);
+      anotarElChat(generacion, {
+        hay: avisos.conversaciones_sin_leer !== undefined,
+        conCarrera: avisos.sin_leer_con_la_carrera !== undefined,
+      });
       actuales = { generacion, avisos: conLasLecturas(avisos) };
       avisar();
     })
     .catch((e) => {
       if (generacion !== generacionDeLaSesion() || enCurso?.promesa !== promesa) return;
-      anotarElChat(generacion, e instanceof ErrorApi && e.status === 404 ? false : null);
+      anotarElChat(generacion, e instanceof ErrorApi && e.status === 404 ? { hay: false, conCarrera: false } : null);
       ultimoFue401 = e instanceof ErrorApi && e.status === 401 ? { generacion } : null;
       actuales = null;
       avisar();

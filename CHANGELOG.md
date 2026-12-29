@@ -6,6 +6,8 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Agregado
 
+- Las coordinaciones de curso y carrera pueden iniciar y leer su hilo desde «Mensajes» (ABET-23, T1011).
+
 - La sección 27 del contrato y el diseño de «Mensajes» describen el hilo entre las coordinaciones del curso y de la carrera (ABET-23, T1010).
 
 ### Corregido

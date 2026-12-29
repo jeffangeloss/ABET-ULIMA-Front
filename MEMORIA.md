@@ -13,7 +13,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-29
-- **ABET-23**: T1010 documenta el hilo con la carrera de la entrega 4 de la spec 028. Siguen T1011 para P15 y T1012 para avisos.
+- **ABET-23**: T1010 documenta el contrato y T1011 abre el hilo con la carrera en P15. Sigue T1012 para la campana, su panel y Mi siguiente paso.
 - **ABET-22**: la rama `fix/ABET-22-mensajes-vacio` explica en P15 quién aparece en «Mensajes» cuando la lista del periodo vigente está vacía. Queda para revisión del Gerente ABET.
 - **ABET-21**: el [PR #222 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/222) corrige en `develop` el recorte de la descripción del PI en P9 y el alto del recuadro compartido con P8. El globo usa la misma familia tipográfica que el tablero.
 - **ABET-18**: La entrega 2 de la spec 028 «Avisos y mensajes» está publicada en 0.24.0. P15 «Mensajes» y las conversaciones de P3, P4 y P7 usan las rutas 39 a 42. El panel de avisos y P13 muestran las conversaciones sin leer.
@@ -45,6 +45,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-29 14:23 (Lima) · feat/028-ABET-23-hilo-con-la-carrera · T1011 abre el hilo en Mensajes
+- Quién: Jefferson.
+- Qué cambió: P15 lista y abre hilos con la carrera. El menú distingue las capacidades de la ruta 34. Las rutas 40 a 42 dirigen el hilo por carrera.
+- Por qué: US-402, FR-399 a FR-402 y R28-045 a R28-052.
+- Lo que debe hacer, cómo se probó: antes del código, `npm test -- tests/spec028/pantalla_del_hilo_con_la_carrera.test.tsx` da 24 fallas y 1 caso de compatibilidad conforme. Con el código, `npm test -- tests/spec028` da 315 pruebas conformes y `npm run build` termina correctamente.
+- Lo que no debe hacer, cómo se probó: en la misma suite, los hilos no abren desde P3, P4 ni P7, la cuenta sin filas no ve la entrada, el docente conserva su ayuda, y un 401 de envío deja un único aviso.
+- Correcciones: el nombre de cada mensaje del hilo sale de su lado. La lista vacía conserva el texto de ABET-22 si la ruta 39 omite la clave nueva.
+- Cómo se reporta: CHANGELOG y evidencia de Vitest en la revisión local de ABET-23.
+- Pendiente y siguiente paso: T1012 y las capturas a 375 y 1100 px.
 
 ### 2026-12-29 14:24 (Lima) · feat/028-ABET-23-hilo-con-la-carrera · T1010 documenta la entrega 4
 - Quién: Jefferson.
