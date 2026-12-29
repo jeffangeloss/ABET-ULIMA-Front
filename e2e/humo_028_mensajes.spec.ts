@@ -151,16 +151,18 @@ test.describe("T988 · Humo del chat entre la coordinación y el docente (entreg
     }
   });
   test("2 · Negativos de las rutas 39 a 42 con el Director y con otra coordinación", async ({ browser, baseURL }) => {
-    // El Director de la carrera no es parte: sin entrada en el menú, lista vacía y 403 en las tres rutas del curso. Otra coordinación, igual en un curso ajeno.
+    // El Director de la carrera no es parte de las conversaciones con docentes: 403 en las tres rutas del curso. Otra coordinación, igual en un curso ajeno.
+    // Desde la entrega 4 (US-402, ABET-23) ve «Mensajes» por sus hilos con la carrera, y su lista no trae ninguna conversación con un docente.
     const cDir = await contexto(browser, baseURL, ESCRITORIO);
     const cOtra = await contexto(browser, baseURL, CELULAR);
     try {
       const dir = await cDir.newPage();
       await ingresar(dir, DIRECCION_AMB, /^(Avance del registro( del curso)?|Secciones (de la carrera|del curso)|Mi siguiente paso)$/);
-      await expect(menu(dir).getByRole("button", { name: /^Mensajes/ })).toHaveCount(0);
-      await dir.goto("/#/mensajes");
-      await expect(principal(dir).getByRole("heading", { level: 1, name: "Mensajes" })).toHaveCount(0);
-      await capturar(dir, "m2a_director_sin_entrada_1100.png");
+      await irAMensajes(dir);
+      await expect(principal(dir).getByRole("button", { name: /^Coordinación del curso 999002/ })).toHaveCount(1);
+      await expect(principal(dir).getByRole("button", { name: new RegExp(`^(${NOMBRE_999002}|Docente)`) })).toHaveCount(0);
+      expect(((await (await dir.request.get(`/api/conversaciones?${P}`)).json()) as { conversaciones: unknown[] }).conversaciones, "Director: ninguna conversación con docentes").toEqual([]);
+      await capturar(dir, "m2a_director_solo_hilos_1100.png");
       const otra = await cOtra.newPage();
       await ingresar(otra, COORDINACION_OTRA);
       for (const [nombre, pagina] of [["Director", dir], ["otra coordinación", otra]] as const) {

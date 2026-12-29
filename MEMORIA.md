@@ -13,7 +13,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-29
-- **ABET-23**: La revisión de T1012 restablece la consulta silenciosa de la ruta 34 en el PR #225. Un 401 de las rutas 39 a 42 lleva al ingreso con un aviso. Queda el humo oficial de QA ABET.
+- **ABET-23**: La revisión de T1012 restablece la consulta silenciosa de la ruta 34 en el PR #225. Un 401 de las rutas 39 a 42 lleva al ingreso con un aviso. El humo de T1013 pasa en local con el Back `ade3677`.
 - **ABET-22**: la rama `fix/ABET-22-mensajes-vacio` explica en P15 quién aparece en «Mensajes» cuando la lista del periodo vigente está vacía. Queda para revisión del Gerente ABET.
 - **ABET-21**: el [PR #222 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/222) corrige en `develop` el recorte de la descripción del PI en P9 y el alto del recuadro compartido con P8. El globo usa la misma familia tipográfica que el tablero.
 - **ABET-18**: La entrega 2 de la spec 028 «Avisos y mensajes» está publicada en 0.24.0. P15 «Mensajes» y las conversaciones de P3, P4 y P7 usan las rutas 39 a 42. El panel de avisos y P13 muestran las conversaciones sin leer.
@@ -45,6 +45,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-29 14:52 (Lima) · feat/028-ABET-23-hilo-con-la-carrera · Humo del hilo con la carrera con el Back real (T1013)
+
+- Quién: QA ABET.
+- Qué cambió: `e2e/humo_028_carrera.spec.ts`, `e2e/humo_028_carrera_siembra.sql` y `e2e/humo_028_carrera_preparar.sh` son nuevos. La prueba 2 de `e2e/humo_028_mensajes.spec.ts` espera ahora la entrada «Mensajes» en la cuenta que solo coordina la carrera. Ningún archivo de `src/`.
+- Por qué: T1013 de la spec 028, US-400 a US-405 (ABET-23). La siembra copia la forma de Production con datos inventados, que son cinco cursos de una sección dictada por su coordinación y dos de esas cuentas también con la fila de la carrera.
+- Lo que debe hacer, cómo se probó: sobre `bash scripts/api_local.sh --sin-https --humo-025` del Back `ade3677` y el `vite build` de `3c63f8b`, `HUMO_028_CARRERA=1` da 8 aprobadas a 375 y 1100 px. En bases aparte, `humo_028.spec.ts` da 31 aprobadas y 6 omitidas, `humo_028_mensajes.spec.ts` 12 aprobadas y 6 omitidas, y `humo_025.spec.ts` 22 aprobadas en dos corridas sobre la misma base (16 y las 6 de SC-177).
+- Lo que no debe hacer, cómo se probó: un docente del curso recibe las mismas respuestas de las rutas 34, 39 y 40 antes y después de que las coordinaciones conversan. `HUMO_028_CARRERA=front-viejo` (Front 0.24.0 con el Back nuevo) y `HUMO_028_CARRERA=back-viejo` (Front nuevo con el Back 0.24.0) dan 4 aprobadas cada uno, sin el hilo y sin fallas a la vista. El escenario 5 del guion falla contra el Front 0.24.0, como debe.
+- Correcciones: la prueba 2 de `humo_028_mensajes.spec.ts` exigía que la dirección no viera «Mensajes», regla que US-402 cambia. La primera corrida de SC-177 falló porque faltaba `DUENO_LOCAL_025` en el entorno.
+- Cómo se reporta: PR Front #225, `CHANGELOG.md` y `audit.md` de la spec 028 en el Back.
+- Pendiente y siguiente paso: revisión del Gerente ABET. El humo con cuentas reales queda para Jefferson, y la medida en Neon espera a V1_27.
 
 ### 2026-12-29 14:35 (Lima) · feat/028-ABET-23-hilo-con-la-carrera · Revisión de T1012 conserva la consulta silenciosa de avisos
 - Quién: Jefferson.

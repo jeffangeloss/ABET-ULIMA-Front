@@ -6,6 +6,8 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ### Agregado
 
+- Humo del hilo con la carrera con el Back real (`e2e/humo_028_carrera.spec.ts`, ABET-23, T1013), con el caso de cinco cursos dictados por su propia coordinación, la reserva ante el docente y los cruces con la versión 0.24.0.
+
 - La campana, su panel y «Mi siguiente paso» muestran los hilos con la carrera que tienen mensajes sin leer (ABET-23, T1012).
 
 - Las coordinaciones de curso y carrera pueden iniciar y leer su hilo desde «Mensajes» (ABET-23, T1011).
