@@ -85,15 +85,15 @@ En local, `scripts/api_local.sh --sin-https` del Back define `ABET_COOKIE_SIN_SE
 | 31 | POST | `/api/r18/declaracion?periodo=2026-2&asignatura=999001` | Sí | 201 | Declara la versión del borrador del análisis del curso, sección 22.4 (propuesta hasta su código) | US-264 y US-284 (spec 022) | BR-R18-20 y BR-ACCESO-28 (propuestas) | spec 022 |
 | 32 | GET | `/api/secciones/{seccion_id}/trabajos` | Sí | 200 | Entrega al profesor de la sección, o a la coordinación que la dicta, los evaluados de la carga PUBLICADA con su nivel por PI, la plantilla del curso y la última revisión, sección 25.2 (propuesta hasta su código) | US-362 a US-364 (spec 027) | BR-TRABAJOS-01 a BR-TRABAJOS-04 y BR-TRABAJOS-08 (propuestas) | spec 027 |
 | 33 | POST | `/api/secciones/{seccion_id}/trabajos/revision` | Sí | 201 | Guarda el avance de los trabajos de la sección como cuentas, sin códigos, sección 25.3 (propuesta hasta su código) | US-365 (spec 027) | BR-TRABAJOS-05 a BR-TRABAJOS-08 (propuestas) | spec 027 |
-| 34 | GET | `/api/avisos` | Sí | 200 | Devuelve a toda cuenta, solo de lo suyo, los recordatorios que le enviaron, las fechas límite del registro de los cursos que dicta y cuántos recordatorios tiene sin leer, sección 26.2 (propuesta hasta su código) | US-384, US-385, US-387 y US-390 (spec 028) | FR-356, FR-363 y FR-367 (propuestas) | spec 028 |
-| 35 | POST | `/api/avisos/lectura` | Sí | 204 | Anota la primera lectura de los recordatorios que el panel o P13 dibuja, sección 26.3 (propuesta hasta su código) | US-387 (spec 028) | FR-357 y FR-370 (propuestas) | spec 028 |
-| 36 | GET | `/api/recordatorios?periodo=2026-2&asignatura=999001` | Sí | 200 | Entrega a la coordinación del curso, por sección, si espera al docente, a cuántos docentes llegaría el recordatorio, si ya se recordó hoy y cuántos leyeron el último, más la fecha límite que vale para el curso, sección 26.4 (propuesta hasta su código) | US-388 (spec 028) | FR-358 y FR-371 (propuestas) | spec 028 |
-| 37 | POST | `/api/recordatorios?periodo=2026-2&asignatura=999001` | Sí | 201 | Envía el recordatorio a las secciones pedidas, de 1 a 100, y dice cuáles se enviaron y cuáles se omitieron, sección 26.5 (propuesta hasta su código) | US-386 (spec 028) | FR-359 y FR-360 (propuestas) | spec 028 |
-| 38 | GET y PUT | `/api/fecha-limite?periodo=2026-2&carrera=AMB` | Sí | 200 | La coordinación de la carrera lee, fija, cambia o quita la fecha límite del registro de su carrera y periodo, sección 26.6 (propuesta hasta su código; D-132 cerrada por Jefferson el 2026-12-24) | US-389 (spec 028) | FR-361 y FR-363 (enmendadas, propuestas) | spec 028 |
-| 39 | GET | `/api/conversaciones?periodo=2026-2` | Sí | 200 | Lista las conversaciones de la cuenta, con la contraparte, las secciones, los mensajes sin leer y si puede escribir, sección 27.3 (propuesta hasta su código) | US-392, US-394, US-396 y US-397 (spec 028) | FR-374 y FR-387 (propuestas) | spec 028 |
-| 40 | GET | `/api/conversaciones/mensajes?periodo=2026-2&asignatura=999001&profesor=41` | Sí | 200 | Lee hasta 50 mensajes de una conversación, los últimos, los siguientes a `desde` o los anteriores a `antes`, sección 27.4 (propuesta hasta su código) | US-392, US-394 y US-395 (spec 028) | FR-375 y FR-382 (propuestas) | spec 028 |
-| 41 | POST | `/api/conversaciones/mensajes?periodo=2026-2&asignatura=999001&profesor=41` | Sí | 201 o 200 | Guarda un mensaje de solo texto de 1 a 1000 caracteres con su `clave_envio` UUID, sección 27.5 (propuesta hasta su código) | US-393 (spec 028) | FR-376 a FR-378 (propuestas) | spec 028 |
-| 42 | POST | `/api/conversaciones/lectura?periodo=2026-2&asignatura=999001&profesor=41` | Sí | 204 | Anota hasta qué mensaje de la conversación leyó la cuenta, sin retroceder, sección 27.6 (propuesta hasta su código) | US-396 (spec 028) | FR-379 (propuesta) | spec 028 |
+| 34 | GET | `/api/avisos` | Sí | 200 | Devuelve a toda cuenta, solo de lo suyo, los recordatorios que le enviaron, las fechas límite del registro de los cursos que dicta y cuántos recordatorios tiene sin leer, sección 26.2 | US-384, US-385, US-387 y US-390 (spec 028) | FR-356, FR-363 y FR-367 (propuestas) | spec 028 |
+| 35 | POST | `/api/avisos/lectura` | Sí | 204 | Anota la primera lectura de los recordatorios que el panel o P13 dibuja, sección 26.3 | US-387 (spec 028) | FR-357 y FR-370 (propuestas) | spec 028 |
+| 36 | GET | `/api/recordatorios?periodo=2026-2&asignatura=999001` | Sí | 200 | Entrega a la coordinación del curso, por sección, si espera al docente, a cuántos docentes llegaría el recordatorio, si ya se recordó hoy y cuántos leyeron el último, más la fecha límite que vale para el curso, sección 26.4 | US-388 (spec 028) | FR-358 y FR-371 (propuestas) | spec 028 |
+| 37 | POST | `/api/recordatorios?periodo=2026-2&asignatura=999001` | Sí | 201 | Envía el recordatorio a las secciones pedidas, de 1 a 100, y dice cuáles se enviaron y cuáles se omitieron, sección 26.5 | US-386 (spec 028) | FR-359 y FR-360 (propuestas) | spec 028 |
+| 38 | GET y PUT | `/api/fecha-limite?periodo=2026-2&carrera=AMB` | Sí | 200 | La coordinación de la carrera lee, fija, cambia o quita la fecha límite del registro de su carrera y periodo, sección 26.6 (D-132 cerrada por Jefferson el 2026-12-24) | US-389 (spec 028) | FR-361 y FR-363 (enmendadas, propuestas) | spec 028 |
+| 39 | GET | `/api/conversaciones?periodo=2026-2` | Sí | 200 | Lista las conversaciones de la cuenta, con la contraparte, las secciones, los mensajes sin leer y si puede escribir, sección 27.3 | US-392, US-394, US-396 y US-397 (spec 028) | FR-374 y FR-387 (propuestas) | spec 028 |
+| 40 | GET | `/api/conversaciones/mensajes?periodo=2026-2&asignatura=999001&profesor=41` | Sí | 200 | Lee hasta 50 mensajes de una conversación, los últimos, los siguientes a `desde` o los anteriores a `antes`, sección 27.4 | US-392, US-394 y US-395 (spec 028) | FR-375 y FR-382 (propuestas) | spec 028 |
+| 41 | POST | `/api/conversaciones/mensajes?periodo=2026-2&asignatura=999001&profesor=41` | Sí | 201 o 200 | Guarda un mensaje de solo texto de 1 a 1000 caracteres con su `clave_envio` UUID, sección 27.5 | US-393 (spec 028) | FR-376 a FR-378 (propuestas) | spec 028 |
+| 42 | POST | `/api/conversaciones/lectura?periodo=2026-2&asignatura=999001&profesor=41` | Sí | 204 | Anota hasta qué mensaje de la conversación leyó la cuenta, sin retroceder, sección 27.6 | US-396 (spec 028) | FR-379 (propuesta) | spec 028 |
 
 ## 3. Convenciones
 
@@ -2380,11 +2380,11 @@ La coordinación de Ambiental se inclinó el 2026-12-18 por que el sistema arme 
 - Cada libro es un .xlsx mínimo escrito con zip.js, con `[Content_Types].xml`, `_rels/.rels`, `xl/workbook.xml`, `xl/_rels/workbook.xml.rels` y su hoja, y los códigos como texto.
 - `indice.csv` suma la columna `rubricas` con la rúbrica de medición de cada trabajo del evaluado, sin huella, porque se vuelve a armar en cada descarga. Las rúbricas no cuentan en la ruta 33 ni en «completa», y un archivo con su nombre se rechaza al leerlo con «La arma el sistema al descargar.» (AD-471).
 
-## 26. Avisos y recordatorios (spec 028, entrega 1, propuesta hasta su código)
+## 26. Avisos y recordatorios (spec 028, entrega 1)
 
 ### 26.1 Resumen
 
-La spec 028 del Back suma una campana en la cabecera de toda pantalla con sesión, con su contador y su panel de avisos, el recordatorio que la coordinación del curso envía desde P7 y la fecha límite del registro. Su entrega 1 fija cinco rutas, de la 34 a la 38. Las rutas 39 a 42, la pantalla P15 y la clave `conversaciones_sin_leer` son de la entrega 2 (ABET-18) y están en la sección 27.
+La spec 028 del Back suma una campana en la cabecera de toda pantalla con sesión, con su contador y su panel de avisos, el recordatorio que la coordinación del curso envía desde P7 y la fecha límite del registro. Su entrega 1 fija cinco rutas, de la 34 a la 38, publicadas en 0.24.0. Las rutas 39 a 42, la pantalla P15 y la clave `conversaciones_sin_leer` son de la entrega 2 (ABET-18) y están en la sección 27.
 
 | # | Método y camino | Quién | Éxito | Respaldo |
 | --- | --- | --- | --- | --- |
@@ -2598,11 +2598,11 @@ Errores.
 
 La entrega 2 de la spec 028 (ABET-18), que suma `conversaciones_sin_leer` a la ruta 34, las rutas 39 a 42 y P15, y que está en la sección 27. Mientras un Back no la traiga, la ruta 34 no trae esa clave y `sin_leer` cuenta solo recordatorios. El correo del recordatorio, que queda como entrega 3 sin historias, y el índice corto de `docs/specs/api-contracts.md`, que se actualiza con el código de las rutas.
 
-## 27. Mensajes entre la coordinación del curso y sus docentes (spec 028, entrega 2, propuesta hasta su código)
+## 27. Mensajes entre la coordinación del curso y sus docentes (spec 028, entrega 2)
 
 ### 27.1 Resumen
 
-La entrega 2 de la spec 028 del Back (ABET-18) abre una conversación de solo texto entre la coordinación de un curso y cada docente de ese curso. Fija cuatro rutas, de la 39 a la 42, y suma el campo `conversaciones_sin_leer` a la ruta 34. La pantalla P15 «Mensajes» y la misma conversación en P3, P4 y P7 las consumen sin rutas ni claves nuevas (FR-386). La entrega 2 se publica solo cuando Jefferson lo pida (SC-186).
+La entrega 2 de la spec 028 del Back (ABET-18) abre una conversación de solo texto entre la coordinación de un curso y cada docente de ese curso. Fija cuatro rutas, de la 39 a la 42, y suma el campo `conversaciones_sin_leer` a la ruta 34. La pantalla P15 «Mensajes» y la misma conversación en P3, P4 y P7 las consumen sin rutas ni claves nuevas (FR-386). La entrega 2 se publicó en 0.24.0 por pedido de Jefferson (SC-186).
 
 La forma de los campos que la spec no fija sale de la decisión del Gerente ABET del 2026-12-24 sobre `clave_envio`, `secciones`, `profesor`, `docente`, `ultimo_en`, el orden de la ruta 39 y la respuesta de la ruta 41, que Backend ABET pasa a `plan.md`. Cada fila que depende de esa decisión lleva «Decisión del Gerente ABET, 2026-12-24» en su respaldo.
 
@@ -2850,4 +2850,4 @@ Tolerancia a un Back sin estas rutas (Edge Cases de la spec, «Un Back anterior 
 
 ### 27.8 Lo que esta sección no cubre
 
-Los textos de pantalla de P15 y de la conversación, que están en `design-system/abet-ulima/pages/mensajes.md` con sus ID R28-015 a R28-023 y R28-028 a R28-044. La publicación de la entrega 2, que solo Jefferson pide (SC-186). El correo, el borrado por antigüedad y la lectura de conversaciones por el Director, que son del alcance excluido de la spec. El índice corto de `docs/specs/api-contracts.md`, que se actualiza con el código de las rutas.
+Los textos de pantalla de P15 y de la conversación, que están en `design-system/abet-ulima/pages/mensajes.md` con sus ID R28-015 a R28-023 y R28-028 a R28-044. El correo, el borrado por antigüedad y la lectura de conversaciones por el Director, que son del alcance excluido de la spec. El índice corto de `docs/specs/api-contracts.md`, que se actualiza con el código de las rutas.

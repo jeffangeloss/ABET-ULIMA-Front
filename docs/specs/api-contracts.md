@@ -99,8 +99,9 @@ Las reglas que no pertenecen a una sola ruta viven en las mismas specs vivas. BR
 
 Los escenarios de aceptación de estas rutas viven en `specs/001-mvp-carga-r17/aceptacion/*.feature` del Back, para los exports .csv y .xls y la constancia sin hoja en `specs/003-exports-blackboard/aceptacion/exports_blackboard.feature`, y para la ruta 12 en `specs/004-reportes-docente/aceptacion/*.feature`, y sus pasos en `tests/aceptacion/pasos/`, que los leen desde esa carpeta. La prueba de humo (recorrido mínimo de punta a punta que confirma que el sistema desplegado responde) con Playwright recorre `POST /api/sesion`, `GET /api/secciones`, `POST /api/secciones/{seccion_id}/cargas` y `GET /api/cargas/{carga_id}/r17.xlsx` con el export que trae el 5 en la fila 3, contra el entorno Preview (vista previa) de Vercel y nunca en Production (producción), como valor provisional de J-09. La spec 004 suma a esa prueba de humo la pantalla P6, que lee `GET /api/resultados` después de la subida de la 410 (T043). La sección 10 de `docs/03-api/contrato.md` comprueba en los dos sentidos que los mensajes literales del contrato y los de los escenarios de las specs 001, 003, 004 y 008 coinciden.
 
+Desde la versión 0.24.0, `POST /api/sesion/codigo` está disponible en Production. El envío real del código por correo sigue pendiente de comprobación en ese entorno.
+
 ## Lo que todavía NO está
 
 1. **La revisión del contrato.** Las reglas numeradas y este índice esperan la auditoría de la fase 1 (T019) y la revisión de Jefferson en sus PR.
 2. **Los casos que `docs/03-api/contrato.md` deja abiertos** en su sección «Lo que el contrato no cubre todavía», entre ellos las respuestas 403 y 404 para un recurso ajeno (BR-ACCESO-08) y el plazo del reemplazo (D-11).
-3. **El código de acceso por correo.** BR-CARGA-18 a BR-CARGA-20 quedan definitivas con T080 (2026-11-17), y BR-ACCESO-09 espera a T018, el dominio y la cuenta de Resend de Jefferson, así que `POST /api/sesion/codigo` todavía no existe.
