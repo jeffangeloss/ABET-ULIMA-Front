@@ -8,7 +8,7 @@ Cada feature es la carpeta de su spec viva en `specs/features/` de ABET-ULIMA-Ba
 
 | Feature | Reglas | Pantallas que sirve | Estado | Spec |
 | --- | --- | --- | --- | --- |
-| acceso | BR-ACCESO-01 a BR-ACCESO-10 | P1 Ingreso (`Ingreso.tsx`) y la regla de visibilidad de todas | en revisión (contrato escrito para US-04, US-05 y US-06; US-20 del corte 2 en BR-ACCESO-09, que completa T080) | `specs/features/acceso/acceso.spec.md` |
+| acceso | BR-ACCESO-01 a BR-ACCESO-10 | P1 Ingreso (`Ingreso.tsx`) y la regla de visibilidad de todas | Contrato de US-04, US-05 y US-06 en revisión. El ingreso con código (US-20, BR-ACCESO-09) está publicado en 0.24.0. | `specs/features/acceso/acceso.spec.md` |
 | periodo | BR-PERIODO-01 a BR-PERIODO-04 | P2 Mis secciones (`MisSecciones.tsx`) | en revisión (contrato escrito para US-03 y el listado de US-06) | `specs/features/periodo/periodo.spec.md` |
 | carga-export | BR-CARGA-01 a BR-CARGA-20 | P3 Subir export (`SubirExport.tsx`), P4 Resultado de la carga (`ResultadoCarga.tsx`) y P5 Cargas (`Cargas.tsx`) | en revisión (contrato escrito para US-07 a US-14; US-18, US-19 y US-21 del corte 2 en BR-CARGA-18 a BR-CARGA-20, que completa T080) | `specs/features/carga-export/carga-export.spec.md` |
 | r17 | BR-R17-01 a BR-R17-10 | P4 Resultado de la carga (`ResultadoCarga.tsx`) | en revisión (contrato escrito para US-15 y US-16) | `specs/features/r17/r17.spec.md` |
@@ -47,5 +47,5 @@ Una feature de una spec sin aprobar lleva el estado «propuesta» antes de entra
 ## Lo que todavía NO está
 
 1. **La verificación a mano.** Las cuatro specs vivas traen su línea `Verification` con fecha del 2026-10-30, y queda abierta T062, la prueba en el navegador que Jefferson cumple con la guía de `audit.md`.
-2. **Las reglas definitivas del corte 2.** BR-ACCESO-09 y BR-CARGA-18 a BR-CARGA-20 recogen los escenarios del corte 2, y T080 las completa antes de implementarlas.
+2. **Las reglas definitivas del corte 2.** BR-CARGA-18 a BR-CARGA-20 recogen los escenarios de carga del corte 2, y T080 las completa antes de implementarlas.
 3. **Las pantallas del corte 2.** Las pantallas P1 a P4 del corte 1 ya existen en `src/`, y las del corte 2 se escriben con T080 y siguientes.

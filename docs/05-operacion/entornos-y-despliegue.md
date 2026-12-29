@@ -119,4 +119,4 @@ El piloto en Vercel Hobby vale solo con datos inventados. Para datos reales, el 
 2. **La decisión J-07.** La versión 0.1.0 corre en Vercel Hobby desde el 2026-11-17, y la consulta a soporte sobre el uso no comercial todavía no consta (T070 del Back).
 3. **La decisión J-09.** El valor provisional de esta página (prueba de humo contra Preview, nunca en Production) espera su confirmación.
 4. **El respaldo diario de Neon.** `respaldo_neon.yml` del Back corre solo a pedido y pasa a diario cuando Jefferson cargue sus cinco secretos en GitHub.
-5. **El correo saliente del corte 2** (US-20, decisión J-04), con dominio propio y Resend en el piloto o Amazon SES en `sa-east-1` para datos reales.
+5. **La comprobación del envío real del código por correo en Production** (US-20). El informe de QA ABET del 2026-12-28 registra `RESEND_API_KEY` y `RESEND_FROM_EMAIL` en Production. La decisión J-04 prevé un dominio propio y Resend en el piloto o Amazon SES en `sa-east-1` para datos reales.
