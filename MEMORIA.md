@@ -12,7 +12,8 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-28
+- **Fecha**: 2026-12-29
+- **ABET-22**: la rama `fix/ABET-22-mensajes-vacio` explica en P15 quién aparece en «Mensajes» cuando la lista del periodo vigente está vacía. Queda para revisión del Gerente ABET.
 - **ABET-21**: el [PR #222 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/222) corrige en `develop` el recorte de la descripción del PI en P9 y el alto del recuadro compartido con P8. El globo usa la misma familia tipográfica que el tablero.
 - **ABET-18**: La entrega 2 de la spec 028 «Avisos y mensajes» está publicada en 0.24.0. P15 «Mensajes» y las conversaciones de P3, P4 y P7 usan las rutas 39 a 42. El panel de avisos y P13 muestran las conversaciones sin leer.
 - **ABET-15**: el [PR #205 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/205), con el filtro de curso de la coordinación en P8 y P9 (US-399), está en `develop` (`416e8dd`), igual que el PR #206 (`345a318`), que corrige el curso de la dirección que la carrera elegida no trae. El [PR #207](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/207), `fix/ABET-15-carrera-elegida`, también está fusionado, en `6b279cc`, y QA ABET comprobó en el navegador que la carrera elegida se conserva cuando la API responde `carrera` en null.
@@ -43,6 +44,17 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-29 08:38 (Lima) · fix/ABET-22-mensajes-vacio · Ayuda en la lista vacía de Mensajes
+
+- Quién: Frontend ABET.
+- Qué cambió: `App.tsx` pasa a P15 si la cuenta coordina algún curso en el periodo vigente. `Mensajes.tsx` agrega debajo del estado vacío el párrafo que corresponde, con los textos de `mensajes.ts` y la regla R28-015 de `pages/mensajes.md`.
+- Por qué: ABET-22, US-394 y AD-505 de la spec 028. Una coordinación que dicta su propia sección necesita saber por qué la lista puede estar vacía.
+- Lo que debe hacer, cómo se probó: `npm test -- tests/spec028` pasa 290 pruebas en 19 archivos. Incluye cuentas que solo dictan, solo coordinan y combinan ambos papeles. Chrome con datos inventados confirmó ambos textos a 1440 y 375 px sin desborde lateral.
+- Lo que no debe hacer, cómo se probó: las pruebas cubren la ausencia de los textos durante la carga, en la falla y con conversaciones. El estado vacío conserva una sola petición a la ruta 39 y carece de botón de escritura.
+- Correcciones: antes del arreglo, los tres casos del párrafo de ayuda fallaban. Con el arreglo pasan y `npm run build` completa TypeScript y Vite. El repo no define `npm run lint`. Oxlint 1.100.0 revisó los cuatro archivos TypeScript modificados con 0 errores y 0 avisos.
+- Cómo se reporta: PR de ABET-22 a `develop`, con el cambio visible en `CHANGELOG.md`.
+- Pendiente y siguiente paso: revisión del diff y fusión por el Gerente ABET.
 
 ### 2026-12-28 20:08 (Lima) · docs/publicacion-0.24.0 · Publicación de la versión 0.24.0
 

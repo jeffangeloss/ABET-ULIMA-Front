@@ -93,9 +93,44 @@ describe("US-394 · Con un Back sin estas rutas todo se ve como hoy (FR-383)", (
 });
 
 describe("Los estados de P15 y de la conversación", () => {
-  it("La lista vacía lo dice", async () => {
-    abrirP15({ usuario: profesor902, rutas: chat({ conversaciones: [] }) });
-    expect(await screen.findByText("No tiene conversaciones en este periodo.")).toBeInTheDocument();
+  const sinConversaciones = "No tiene conversaciones en este periodo.";
+  const ayudaDocente = "Cuando su curso tenga coordinación, podrá escribirle desde aquí.";
+  const ayudaCoordinacion = "Aquí aparece cada docente que dicta una sección de sus cursos y tiene su cuenta activa. Las secciones que dicta usted no abren una conversación.";
+
+  it.each([
+    ["solo dicta", profesor902, ayudaDocente, ayudaCoordinacion],
+    ["solo coordina", coordinacionCurso(["999001"], false), ayudaCoordinacion, ayudaDocente],
+    ["coordina y dicta", coordinacionCurso(["999001"], true), ayudaCoordinacion, ayudaDocente],
+  ])("La lista vacía explica quién aparece si la cuenta %s", async (_cuenta, usuario, ayuda, otraAyuda) => {
+    const { de } = abrirP15({ usuario, rutas: chat({ conversaciones: [] }) });
+    const principal = await screen.findByText(sinConversaciones);
+    expect(principal.nextElementSibling).toHaveTextContent(ayuda);
+    expect(principal.nextElementSibling?.tagName).toBe("P");
+    expect(screen.queryByText(otraAyuda)).toBeNull();
+    expect(within(screen.getByRole("main")).queryByRole("button")).toBeNull();
+    expect(de("GET", R39)).toHaveLength(1);
+  });
+
+  it.each([
+    ["docente", profesor902, delDocente()],
+    ["coordinación", coordinacionCurso(), conDocente(42, ["902"])],
+  ])("La lista con conversaciones no muestra los textos del estado vacío · %s", async (_cuenta, usuario, conversacion) => {
+    abrirP15({ usuario, rutas: chat({ conversaciones: [conversacion] }) });
+    await screen.findByRole("list", { name: "Mensajes" });
+    for (const texto of [sinConversaciones, ayudaDocente, ayudaCoordinacion]) {
+      expect(screen.queryByText(texto)).toBeNull();
+    }
+  });
+
+  it("La lista no muestra los textos del estado vacío mientras carga", async () => {
+    const respuesta = tardia<Response>();
+    abrirP15({ usuario: profesor902, rutas: { ...chat({ conversaciones: [] }), [`GET ${R39}`]: () => respuesta.promesa } });
+    await within(await screen.findByRole("main")).findByRole("status", { busy: true });
+    for (const texto of [sinConversaciones, ayudaDocente, ayudaCoordinacion]) {
+      expect(screen.queryByText(texto)).toBeNull();
+    }
+    respuesta.soltar(respuestaJson(200, { conversaciones: [] }));
+    await screen.findByText(sinConversaciones);
   });
 
   it.each([404, 500])("Un %i de la ruta 39 dice la falla y permite pedirla otra vez", async (estado) => {
@@ -103,6 +138,9 @@ describe("Los estados de P15 y de la conversación", () => {
     const base = chat({ conversaciones: [delDocente()] });
     const { de } = abrirP15({ usuario: profesor902, rutas: { ...base, [`GET ${R39}`]: () => (falla ? errorJson(estado, "Falla inventada.") : respuestaJson(200, { conversaciones: [delDocente()] })) } });
     expect(await screen.findByRole("alert")).toHaveTextContent("No pudimos cargar sus conversaciones.");
+    for (const texto of [sinConversaciones, ayudaDocente, ayudaCoordinacion]) {
+      expect(screen.queryByText(texto)).toBeNull();
+    }
     falla = false;
     fireEvent.click(screen.getByRole("button", { name: "Volver a cargar las conversaciones" }));
     expect(await filaDeLaLista("Coordinación del curso 999001")).toBeInTheDocument();

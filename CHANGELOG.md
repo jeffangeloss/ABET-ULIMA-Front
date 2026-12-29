@@ -4,6 +4,10 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## Sin publicar
 
+### Corregido
+
+- El estado vacío de «Mensajes» explica qué docentes aparecen para la coordinación y cuándo un docente puede escribirle a la coordinación de su curso (ABET-22).
+
 ## [0.24.0] - 2026-12-26
 
 Esta versión suma el ingreso con un código que llega por correo, la campana «Avisos» con la fecha límite del registro y los recordatorios, y «Mensajes», donde cada docente y la coordinación de su curso conversan dentro del sistema. La coordinación de varios cursos elige uno en «Resumen del curso» y en «Histórico por profesor». La guía del profesor de Ambiental explica estas novedades.

@@ -8,6 +8,8 @@ import type { Borradores } from "../componentes/useConversacion";
 import { useConversaciones } from "../componentes/useConversaciones";
 import { horaDeLima } from "../servicios/formato";
 import {
+  AYUDA_SIN_CONVERSACIONES_COORDINACION,
+  AYUDA_SIN_CONVERSACIONES_DOCENTE,
   claveDe,
   contraparteDe,
   FALLA_DE_LAS_CONVERSACIONES,
@@ -25,7 +27,7 @@ import {
  * 375 px o a su lado desde 56,25 rem (900 px con la letra de siempre). Una sola abierta a la vez. Sin el nombre, el correo ni el identificador de ninguna cuenta.
  * `pedida` es la conversación que eligió la línea del panel o de P13, y llega por memoria (FR-387).
  */
-export function Mensajes({ periodo, pedida }: { periodo: string | undefined; pedida?: Pedida }) {
+export function Mensajes({ periodo, pedida, coordina }: { periodo: string | undefined; pedida?: Pedida; coordina: boolean }) {
   const { lista, recargar, alLeer } = useConversaciones(periodo);
   const [abierta, setAbierta] = useState<{ clave: string; vez: number } | null>(null);
   useEffect(() => {
@@ -49,7 +51,12 @@ export function Mensajes({ periodo, pedida }: { periodo: string | undefined; ped
           </button>
         </Mensaje>
       )}
-      {lista.tipo === "lista" && conversaciones.length === 0 && <p className="text-base text-tinta">{SIN_CONVERSACIONES}</p>}
+      {lista.tipo === "lista" && conversaciones.length === 0 && (
+        <>
+          <p className="text-base text-tinta">{SIN_CONVERSACIONES}</p>
+          <p className="mt-2 text-base text-tinta">{coordina ? AYUDA_SIN_CONVERSACIONES_COORDINACION : AYUDA_SIN_CONVERSACIONES_DOCENTE}</p>
+        </>
+      )}
       {conversaciones.length > 0 && (
         <div className="grid grid-cols-1 items-start gap-6 min-[56.25rem]:grid-cols-[18rem_minmax(26rem,1fr)]">
           <ul aria-label={MENSAJES} className="flex min-w-0 flex-col gap-2">

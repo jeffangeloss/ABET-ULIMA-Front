@@ -785,7 +785,9 @@ export function App() {
               chat={chat}
             />
           )}
-          {usuario && periodoListo && vista.pantalla === "mensajes" && <Mensajes key={usuario.correo} periodo={periodoDelChat} pedida={vista.pedida} />}
+          {usuario && periodoListo && vista.pantalla === "mensajes" && (
+            <Mensajes key={usuario.correo} periodo={periodoDelChat} pedida={vista.pedida} coordina={(usuario.coordina_en_periodo_vigente ?? []).length > 0} />
+          )}
           {usuario && periodoListo && vista.pantalla === "resumen" && (
             // El periodo de la cabecera no remonta P8: cambia su segmentador de periodo sin pedir otra vez la ruta 28.
             <ResumenCurso key={vista.asignatura ?? ""} vista={vistaDelTablero(usuario)} periodo={periodo} asignaturaInicial={vista.asignatura} memoria={memoriaDelTablero.current} alVerR18={verR18} />
