@@ -13,7 +13,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-29
-- **ABET-23**: La entrega 4 reúne el hilo de P15 y sus avisos en la campana, el panel y Mi siguiente paso. La suite local pasa y queda el humo oficial de QA ABET.
+- **ABET-23**: La revisión de T1012 restablece la consulta silenciosa de la ruta 34 en el PR #225. Un 401 de las rutas 39 a 42 lleva al ingreso con un aviso. Queda el humo oficial de QA ABET.
 - **ABET-22**: la rama `fix/ABET-22-mensajes-vacio` explica en P15 quién aparece en «Mensajes» cuando la lista del periodo vigente está vacía. Queda para revisión del Gerente ABET.
 - **ABET-21**: el [PR #222 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/222) corrige en `develop` el recorte de la descripción del PI en P9 y el alto del recuadro compartido con P8. El globo usa la misma familia tipográfica que el tablero.
 - **ABET-18**: La entrega 2 de la spec 028 «Avisos y mensajes» está publicada en 0.24.0. P15 «Mensajes» y las conversaciones de P3, P4 y P7 usan las rutas 39 a 42. El panel de avisos y P13 muestran las conversaciones sin leer.
@@ -45,6 +45,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-29 14:35 (Lima) · feat/028-ABET-23-hilo-con-la-carrera · Revisión de T1012 conserva la consulta silenciosa de avisos
+- Quién: Jefferson.
+- Qué cambió: la ruta 34 recupera `avisar: false`, `laRuta34Dio401()` y la guarda de `useAvisos.ts`. El contrato 27.9 atribuye el aviso de sesión a las rutas 39 a 42.
+- Por qué: la revisión del Gerente ABET pide conservar el comportamiento de `develop` cuando la pestaña vuelve a consultar avisos.
+- Lo que debe hacer, cómo se probó: `npm test -- tests/spec028/pantalla_del_hilo_con_la_carrera.test.tsx -t 'cuando también vence la ruta 34'` falla antes del ajuste. Al llegar el 401 de la ruta 34, P15 se cierra y aparece un aviso mientras la ruta 39 sigue pendiente. Con el ajuste, `npm test -- tests/spec028/pantalla_del_hilo_con_la_carrera.test.tsx tests/spec028/avisos_con_401.test.tsx tests/spec028/sin_leer_del_hilo_con_la_carrera.test.tsx` pasa 35 pruebas y `npm run build` termina correctamente.
+- Lo que no debe hacer, cómo se probó: el caso nuevo conserva P15 al recibir el 401 de fondo y llega a Ingreso con un aviso al recibir el 401 de la ruta 39. Cuenta dos consultas a la ruta 34, la inicial y la que sale al volver a la pestaña, y una a la ruta 39. La prueba original de la ruta 34 vuelve a comprobar que la consulta termina sin ciclo.
+- Correcciones: esta entrada rectifica el comportamiento del 401 de la ruta 34 que registra «T1012 muestra los hilos con mensajes sin leer», del 2026-12-29 a las 14:28. Se conservan la clave de hilos sin leer y la corrección compartida del conteo.
+- Cómo se reporta: PR #225 y evidencia local de la revisión en `notas_gerente/revisiones/028/front-carrera/revision-401-rojo.log` y `revision-401-verde.log`.
+- Pendiente y siguiente paso: confirmar el check pruebas del SHA de revisión y seguir con el humo oficial de QA ABET.
 
 ### 2026-12-29 14:28 (Lima) · feat/028-ABET-23-hilo-con-la-carrera · T1012 muestra los hilos con mensajes sin leer
 - Quién: Jefferson.

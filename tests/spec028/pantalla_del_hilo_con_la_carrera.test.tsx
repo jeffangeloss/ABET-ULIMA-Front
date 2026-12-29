@@ -1,7 +1,7 @@
 // US-402, @corte4. La API simulada usa la sección 27 del contrato y datos inventados.
-import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import type { Manejador } from "../spec022/comun";
+import { tardia, type Manejador } from "../spec022/comun";
 import {
   abrir, abrirP15, abrirP3, abrirP4Rechazada, abrirP7ConChat, AJENA, AVISO_DE_PRIVACIDAD,
   avisosConChat, campoDelMensaje, delDocente, direccionAmb, entradaMensajes, errorJson, escribir,
@@ -87,6 +87,41 @@ describe("@corte4 · US-402", () => {
     fireEvent.click(await esperarEntrada());
     expect(await screen.findByRole("heading", { level: 1, name: "Mensajes" })).toBeInTheDocument();
     expect(window.location.hash).toBe("#/mensajes");
+  });
+
+  it("Un 401 de la ruta 39 lleva al ingreso con un solo aviso y sin ciclo cuando también vence la ruta 34", async () => {
+    const avisos = tardia<Response>();
+    const conversaciones = tardia<Response>();
+    let primeraConsulta = true;
+    const { de } = await sesion(carrera, {
+      ...rutas("CARRERA"),
+      "GET /api/avisos": () => {
+        if (!primeraConsulta) return avisos.promesa;
+        primeraConsulta = false;
+        return respuestaJson(200, conEntrega4());
+      },
+      [`GET ${R39}`]: () => conversaciones.promesa,
+    });
+    fireEvent.click(await esperarEntrada());
+    await screen.findByRole("heading", { level: 1, name: "Mensajes" });
+    await waitFor(() => expect(de("GET", R39)).toHaveLength(1));
+
+    fireEvent(document, new Event("visibilitychange"));
+    await waitFor(() => expect(de("GET", "/api/avisos")).toHaveLength(2));
+    await act(async () => avisos.soltar(errorJson(401, VENCIDA)));
+    const permanecioEnMensajes = screen.queryByRole("heading", { level: 1, name: "Mensajes" }) !== null;
+    const avisosAntesDeLaLista = screen.queryAllByText(VENCIDA).length;
+
+    await act(async () => conversaciones.soltar(errorJson(401, VENCIDA)));
+    await screen.findByRole("heading", { level: 1, name: "Ingreso" });
+    await reposo();
+    expect(screen.getAllByText(VENCIDA)).toHaveLength(1);
+    expect(de("GET", "/api/avisos")).toHaveLength(2);
+    expect(de("GET", R39)).toHaveLength(1);
+    expect({ permanecioEnMensajes, avisosAntesDeLaLista }).toEqual({
+      permanecioEnMensajes: true,
+      avisosAntesDeLaLista: 0,
+    });
   });
 
   it.each([() => respuestaJson(200, avisosConChat()), () => errorJson(404, "Not Found")])(

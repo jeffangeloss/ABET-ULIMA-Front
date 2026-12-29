@@ -70,9 +70,9 @@ function avisosDe(valor: unknown): Avisos | null {
     ...(sin_leer_con_la_carrera === undefined ? {} : { sin_leer_con_la_carrera }), fechas_limite: fechas, recordatorios };
 }
 
-/** Ruta 34. Un 401 lo atiende el aviso de sesión de la aplicación. */
+/** Spec 028, ruta 34. Callada: un 401 lo avisa la pantalla, y la campana no es el lugar para un error. */
 export async function obtenerAvisos(): Promise<Avisos> {
-  const avisos = avisosDe(await leer<unknown>(await pedir("/api/avisos")));
+  const avisos = avisosDe(await leer<unknown>(await pedir("/api/avisos", {}, { avisar: false })));
   if (avisos === null) throw new ErrorApi(0, "");
   return avisos;
 }
@@ -109,6 +109,10 @@ function conLasLecturas(avisos: Avisos): Avisos {
 }
 
 const avisar = () => oyentes.forEach((o) => o());
+
+/** True si la última lectura de la ruta 34 de esta sesión fue un 401. Su propia invalidación no debe pedirla otra vez en un ciclo. */
+let ultimoFue401: { generacion: number } | null = null;
+export const laRuta34Dio401 = () => ultimoFue401 !== null && ultimoFue401.generacion === generacionDeLaSesion();
 
 /**
  * FR-383. Si el Back de esta sesión tiene chat: false antes de la primera respuesta de la ruta 34 y con un 200 sin `conversaciones_sin_leer`
@@ -151,6 +155,7 @@ export function pedirAvisos(): Promise<void> {
   const promesa = obtenerAvisos()
     .then((avisos) => {
       if (generacion !== generacionDeLaSesion() || enCurso?.promesa !== promesa) return;
+      ultimoFue401 = null;
       anotarElChat(generacion, {
         hay: avisos.conversaciones_sin_leer !== undefined,
         conCarrera: avisos.sin_leer_con_la_carrera !== undefined,
@@ -161,6 +166,7 @@ export function pedirAvisos(): Promise<void> {
     .catch((e) => {
       if (generacion !== generacionDeLaSesion() || enCurso?.promesa !== promesa) return;
       anotarElChat(generacion, e instanceof ErrorApi && e.status === 404 ? { hay: false, conCarrera: false } : null);
+      ultimoFue401 = e instanceof ErrorApi && e.status === 401 ? { generacion } : null;
       actuales = null;
       avisar();
     })
