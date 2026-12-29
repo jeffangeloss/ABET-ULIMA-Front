@@ -50,7 +50,7 @@ export function useConversacion({
   clave: string;
   alLeer?: () => void;
 }) {
-  const { periodo, asignatura, profesor } = destino;
+  const { periodo, asignatura, profesor, carrera } = destino;
   const [mensajes, setMensajes] = useState<MensajeDeTexto[]>([]);
   const [cargada, setCargada] = useState(false);
   const [hayAnteriores, setHayAnteriores] = useState(false);
@@ -168,7 +168,7 @@ export function useConversacion({
       consulta.current?.abort();
       anteriores.current?.abort();
     };
-  }, [consultar, periodo, asignatura, profesor]);
+  }, [consultar, periodo, asignatura, profesor, carrera]);
 
   /** «Ver mensajes anteriores». `antesDeSumar` mide la lista para que el mensaje que se leía siga en su lugar. */
   async function verAnteriores(antesDeSumar: () => void) {

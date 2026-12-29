@@ -26,7 +26,7 @@ function IconoDeCampana() {
 }
 
 /**
- * Spec 028, FR-366. La campana de la cabecera con `sin_leer` de la ruta 34 y su panel, que se abre desde ella o desde la línea de lo
+ * Spec 028, FR-366 y FR-401. La campana suma los dos conteos de la ruta 34 y su panel, que se abre desde ella o desde la línea de lo
  * vencido. Con 0 o con una falla no lleva número, y el contador no es región viva (R28-001). Abrir el panel pide la ruta 34 otra vez
  * (FR-367). Escape lo cierra y devuelve el foco a la campana, y pulsar fuera lo cierra sin mover el foco.
  */
@@ -37,7 +37,7 @@ export function Campana({ abierto, setAbierto, children }: { abierto: boolean; s
   const boton = useRef<HTMLButtonElement>(null);
   const region = useRef<HTMLElement>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
-  const sinLeer = avisos?.sin_leer ?? 0;
+  const sinLeer = (avisos?.sin_leer ?? 0) + (avisos?.sin_leer_con_la_carrera ?? 0);
 
   useEffect(() => {
     if (!abierto) return;

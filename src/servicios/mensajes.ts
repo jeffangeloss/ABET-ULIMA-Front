@@ -2,18 +2,37 @@
 // la memoria de la pantalla que los pide: este servicio no guarda ninguno. El docente nunca lee otro dato de la coordinación que el curso.
 import { asignaturaCerrada, conConsulta, ErrorApi, leer, pedir, periodoCerrado } from "./api";
 
-export type Lado = "PROFESOR" | "COORDINACION";
+type LadoDocente = "PROFESOR" | "COORDINACION";
+export type Lado = LadoDocente | "CARRERA";
 
 /** Contrato, sección 27.3. `profesor` y `docente` existen solo con `lado` en COORDINACION. */
 export interface ResumenDeConversacion {
   asignatura: string;
-  lado: Lado;
+  lado: LadoDocente;
   secciones: string[];
   sin_leer: number;
   ultimo_en: string | null;
   puede_escribir: boolean;
   profesor?: number;
   docente?: string | null;
+}
+
+/** Contrato, sección 27.9. El hilo con la carrera no trae datos de personas. */
+export interface ResumenDeHilo {
+  asignatura: string;
+  carrera: string;
+  carrera_nombre: string;
+  lado: "COORDINACION" | "CARRERA";
+  sin_leer: number;
+  ultimo_en: string | null;
+  puede_escribir: boolean;
+}
+
+export type Resumen = ResumenDeConversacion | ResumenDeHilo;
+
+export interface ConversacionesDelPeriodo {
+  conversaciones: ResumenDeConversacion[];
+  con_la_carrera?: ResumenDeHilo[];
 }
 
 /** Contrato, sección 27.4. */
@@ -30,15 +49,17 @@ export interface PaginaDeMensajes {
   puede_escribir: boolean;
 }
 
-/** La conversación que piden las rutas 40 a 42. Solo la coordinación manda `profesor`. */
-export interface Destino {
-  periodo: string;
-  asignatura: string;
-  profesor?: number;
-}
+/** La conversación con la que se abre P15 desde el panel o P13. */
+export type Pedida = { asignatura: string } & (
+  | { profesor?: number; carrera?: never }
+  | { carrera: string; profesor?: never }
+);
+
+/** La conversación que piden las rutas 40 a 42. */
+export type Destino = Pedida & { periodo: string };
 
 const entero = (x: unknown): x is number => Number.isSafeInteger(x);
-const esLado = (x: unknown): x is Lado => x === "PROFESOR" || x === "COORDINACION";
+const esLadoDocente = (x: unknown): x is LadoDocente => x === "PROFESOR" || x === "COORDINACION";
 const objeto = (x: unknown) => (typeof x === "object" && x !== null ? (x as Record<string, unknown>) : {});
 /** Una respuesta de otra forma se trata como una falla y no inventa una lista vacía. */
 const deOtraForma = () => new ErrorApi(0, "");
@@ -47,7 +68,7 @@ function resumenDe(valor: unknown): ResumenDeConversacion {
   const c = objeto(valor);
   const bien =
     typeof c.asignatura === "string" &&
-    esLado(c.lado) &&
+    esLadoDocente(c.lado) &&
     Array.isArray(c.secciones) &&
     c.secciones.every((s) => typeof s === "string") &&
     entero(c.sin_leer) &&
@@ -62,25 +83,44 @@ function resumenDe(valor: unknown): ResumenDeConversacion {
   return lado === "PROFESOR" ? comun : { ...comun, profesor: c.profesor as number, docente: c.docente as string | null };
 }
 
-function mensajeDe(valor: unknown): MensajeDeTexto {
-  const m = objeto(valor);
-  if (!entero(m.mensaje_id) || !esLado(m.lado) || typeof m.texto !== "string" || typeof m.enviado_en !== "string") throw deOtraForma();
-  return { mensaje_id: m.mensaje_id, lado: m.lado, texto: m.texto, enviado_en: m.enviado_en };
+function hiloDe(valor: unknown): ResumenDeHilo {
+  const { asignatura, carrera, carrera_nombre, lado, sin_leer, ultimo_en, puede_escribir } = objeto(valor);
+  if (
+    typeof asignatura !== "string" ||
+    typeof carrera !== "string" ||
+    !/^[A-Z]{2,10}$/.test(carrera) ||
+    typeof carrera_nombre !== "string" ||
+    (lado !== "COORDINACION" && lado !== "CARRERA") ||
+    !entero(sin_leer) ||
+    sin_leer < 0 ||
+    (ultimo_en !== null && typeof ultimo_en !== "string") ||
+    typeof puede_escribir !== "boolean"
+  ) throw deOtraForma();
+  return { asignatura, carrera, carrera_nombre, lado, sin_leer, ultimo_en, puede_escribir };
 }
 
-const consultaDe = ({ periodo, asignatura, profesor }: Destino): Record<string, string> => ({
+function mensajeDe(valor: unknown, destino: Destino): MensajeDeTexto {
+  const m = objeto(valor);
+  const lado = m.lado;
+  const otroLado = destino.carrera === undefined ? "PROFESOR" : "CARRERA";
+  if (!entero(m.mensaje_id) || (lado !== "COORDINACION" && lado !== otroLado) || typeof m.texto !== "string" || typeof m.enviado_en !== "string") throw deOtraForma();
+  return { mensaje_id: m.mensaje_id, lado: lado === "COORDINACION" ? lado : otroLado, texto: m.texto, enviado_en: m.enviado_en };
+}
+
+const consultaDe = ({ periodo, asignatura, profesor, carrera }: Destino): Record<string, string> => ({
   periodo: periodoCerrado(periodo),
   asignatura: asignaturaCerrada(asignatura),
-  ...(profesor === undefined ? {} : { profesor: String(profesor) }),
+  ...(carrera !== undefined ? { carrera } : profesor !== undefined ? { profesor: String(profesor) } : {}),
 });
 
 const cuerpoJson = (cuerpo: object): RequestInit => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
 
 /** Ruta 39. Las conversaciones de la cuenta en el periodo, en el orden del Back. */
-export async function listarConversaciones(periodo: string): Promise<ResumenDeConversacion[]> {
+export async function listarConversaciones(periodo: string): Promise<ConversacionesDelPeriodo> {
   const cuerpo = objeto(await leer<unknown>(await pedir(conConsulta("/api/conversaciones", { periodo: periodoCerrado(periodo) }))));
-  if (!Array.isArray(cuerpo.conversaciones)) throw deOtraForma();
-  return cuerpo.conversaciones.map(resumenDe);
+  const { conversaciones, con_la_carrera } = cuerpo;
+  if (!Array.isArray(conversaciones) || (con_la_carrera !== undefined && !Array.isArray(con_la_carrera))) throw deOtraForma();
+  return { conversaciones: conversaciones.map(resumenDe), con_la_carrera: con_la_carrera?.map(hiloDe) };
 }
 
 /** Ruta 40. Los últimos 50, los posteriores a `desde` o los anteriores a `antes`. */
@@ -92,13 +132,13 @@ export async function leerMensajes(destino: Destino, tramo: { desde?: number; an
   };
   const cuerpo = objeto(await leer<unknown>(await pedir(conConsulta("/api/conversaciones/mensajes", consulta), { signal })));
   if (!Array.isArray(cuerpo.mensajes) || typeof cuerpo.hay_mas !== "boolean" || typeof cuerpo.puede_escribir !== "boolean") throw deOtraForma();
-  return { mensajes: cuerpo.mensajes.map(mensajeDe), hay_mas: cuerpo.hay_mas, puede_escribir: cuerpo.puede_escribir };
+  return { mensajes: cuerpo.mensajes.map((m) => mensajeDe(m, destino)), hay_mas: cuerpo.hay_mas, puede_escribir: cuerpo.puede_escribir };
 }
 
 /** Ruta 41. No cambia lo que otras pantallas recuerdan, así que no vacía su memoria. */
 export async function enviarMensaje(destino: Destino, texto: string, clave_envio: string): Promise<MensajeDeTexto> {
   const ruta = conConsulta("/api/conversaciones/mensajes", consultaDe(destino));
-  return mensajeDe(await leer<unknown>(await pedir(ruta, cuerpoJson({ texto, clave_envio }), { invalida: false })));
+  return mensajeDe(await leer<unknown>(await pedir(ruta, cuerpoJson({ texto, clave_envio }), { invalida: false })), destino);
 }
 
 /** Ruta 42. Anota la lectura sin vaciar la memoria del Front (AD-503). */
@@ -112,12 +152,15 @@ export const MENSAJES = "Mensajes";
 export const VER_ANTERIORES = "Ver mensajes anteriores";
 export const SIN_CONVERSACIONES = "No tiene conversaciones en este periodo.";
 export const AYUDA_SIN_CONVERSACIONES_COORDINACION = "Aquí aparece cada docente que dicta una sección de sus cursos y tiene su cuenta activa. Las secciones que dicta usted no abren una conversación.";
+export const AYUDA_SIN_CONVERSACIONES_CURSO_Y_CARRERA = "Aquí aparecen los docentes con cuenta activa que dictan una sección de sus cursos y la coordinación de la carrera, si es otra cuenta. Las secciones que dicta usted no abren una conversación.";
+export const AYUDA_SIN_CONVERSACIONES_CARRERA = "Aquí aparece la coordinación de cada curso del plan de su carrera, cuando es una cuenta activa distinta de la suya.";
 export const AYUDA_SIN_CONVERSACIONES_DOCENTE = "Cuando su curso tenga coordinación, podrá escribirle desde aquí.";
 export const AVISO_FIJO = "No escriba nombres, códigos ni notas de estudiantes.";
 export const QUIEN_LA_LEE = "La lee la coordinación del curso, también si cambia la persona.";
 export const LARGO_DEL_MENSAJE = "Escriba un mensaje de 1 a 1000 caracteres.";
 export const SIN_DOCENTE_EN_EL_CURSO = "El docente ya no dicta este curso en el periodo.";
 export const SIN_COORDINACION = "El curso no tiene coordinación en este periodo.";
+export const SIN_OTRA_COORDINACION_DE_CARRERA = "La carrera no tiene otra coordinación activa.";
 export const CLAVE_YA_USADA = "Ese envío ya se usó con otro mensaje. Escriba el mensaje otra vez.";
 export const ESCRIBIR_A_LA_COORDINACION = "Escribir a la coordinación del curso";
 export const CERRAR_LA_CONVERSACION = "Cerrar la conversación";
@@ -145,11 +188,27 @@ export const VOLVER_A_CARGAR_LAS_CONVERSACIONES = "Volver a cargar las conversac
 /** El largo como lo cuenta el Back: NFC, saltos de línea `\n` y puntos de código (contrato, sección 27.5). */
 export const largoDe = (texto: string) => [...texto.replace(/\r\n?/g, "\n").normalize("NFC")].length;
 
-/** La conversación con la que se abre P15 desde el panel o P13. */
-export type Pedida = { asignatura: string; profesor?: number };
+export const claveDe = (c: Pedida) => `${c.asignatura}#${c.carrera ?? c.profesor ?? ""}`;
 
-/** La pareja de una conversación, para reconocerla dentro de la lista de la ruta 39. */
-export const claveDe = (c: Pedida) => `${c.asignatura}#${c.profesor ?? ""}`;
+export function parejaDe(c: Resumen): Pedida {
+  return "carrera" in c ? { asignatura: c.asignatura, carrera: c.carrera } : { asignatura: c.asignatura, profesor: c.profesor };
+}
+
+/** R28-045 y R28-049. El nombre de cada lado es el mismo para quien lee y quien escribe. */
+export const nombreDelLado = (c: ResumenDeHilo, lado: Lado) =>
+  lado === "CARRERA" ? `Coordinación de la carrera ${c.carrera_nombre}` : `Coordinación del curso ${c.asignatura}`;
+
+export const contraparteDelHilo = (c: ResumenDeHilo) => nombreDelLado(c, c.lado === "CARRERA" ? "COORDINACION" : "CARRERA");
+
+export const quienesLeenElHilo = (c: ResumenDeHilo) =>
+  `Leen y escriben aquí todas las cuentas que coordinan el curso ${c.asignatura} o la carrera ${c.carrera_nombre}, también si cambian las personas.`;
+
+export const detalleDelHilo = (c: ResumenDeHilo) => c.lado === "CARRERA" ? `Carrera ${c.carrera_nombre}` : `Curso ${c.asignatura}`;
+
+export const lineaSinLeerDelHilo = (c: ResumenDeHilo) => {
+  const detalle = c.lado === "CARRERA" ? `carrera ${c.carrera_nombre}` : `curso ${c.asignatura}`;
+  return `${contraparteDelHilo(c)}, ${detalle}, ${c.sin_leer === 1 ? "1 mensaje" : `${c.sin_leer} mensajes`} sin leer`;
+};
 
 const nombreDe = (c: ResumenDeConversacion) => c.docente?.trim() ?? "";
 

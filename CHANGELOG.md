@@ -4,6 +4,16 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## Sin publicar
 
+### Agregado
+
+- Humo del hilo con la carrera con el Back real (`e2e/humo_028_carrera.spec.ts`, ABET-23, T1013), con el caso de cinco cursos dictados por su propia coordinación, la reserva ante el docente y los cruces con la versión 0.24.0.
+
+- La campana, su panel y «Mi siguiente paso» muestran los hilos con la carrera que tienen mensajes sin leer (ABET-23, T1012).
+
+- Las coordinaciones de curso y carrera pueden iniciar y leer su hilo desde «Mensajes» (ABET-23, T1011).
+
+- La sección 27 del contrato y el diseño de «Mensajes» describen el hilo entre las coordinaciones del curso y de la carrera (ABET-23, T1010).
+
 ### Corregido
 
 - El estado vacío de «Mensajes» explica qué docentes aparecen para la coordinación y cuándo un docente puede escribirle a la coordinación de su curso (ABET-22).

@@ -1,30 +1,35 @@
 import { useEffect } from "react";
-import { pedirAvisosDeNuevo } from "../servicios/avisos";
-import { ABRIR_MENSAJES, claveDe, conversacionesSinLeer, lineaSinLeer, type Pedida, type ResumenDeConversacion } from "../servicios/mensajes";
+import { corregirConteoDeAvisos } from "../servicios/avisos";
+import { ABRIR_MENSAJES, claveDe, conversacionesSinLeer, lineaSinLeer, lineaSinLeerDelHilo, parejaDe, type Pedida, type Resumen, type ResumenDeConversacion } from "../servicios/mensajes";
 import { useAvisos } from "./useAvisos";
 import { useConversaciones } from "./useConversaciones";
 
 /** Cuántas son mientras la ruta 39 responde o si falla, o cuáles son. */
-export type SinLeer = { cuantas: number } | { nuevas: ResumenDeConversacion[]; todas: ResumenDeConversacion[] };
+export type SinLeer = { cuantas: number } | { nuevas: Resumen[]; docentes: ResumenDeConversacion[] };
 
 /**
- * Spec 028, US-396 y AD-509. Lo que el panel y P13 dicen de los mensajes sin leer, o null si no hay nada que decir. La ruta 39 sale solo si
- * la 34 cuenta alguna, y otra vez solo si ese conteo cambia. Si responde sin mensajes sin leer, el conteo era viejo: la ruta 34 se pide una
- * vez más. `periodo` es undefined para una cuenta sin «Mensajes».
+ * US-396 y US-403. El panel y P13 consultan la ruta 39 cuando cualquiera de los conteos de la ruta 34 es positivo.
+ * Si alguna lista trae menos conversaciones sin leer de las anunciadas, se vuelve a pedir la ruta 34 y se muestran las que sí llegaron.
  */
 export function useSinLeer(periodo: string | undefined): SinLeer | null {
   const avisos = useAvisos();
-  const cuantas = periodo === undefined ? 0 : (avisos?.conversaciones_sin_leer ?? 0);
-  const { lista } = useConversaciones(cuantas > 0 ? periodo : undefined, cuantas);
-  const todas = lista.tipo === "lista" ? lista.conversaciones : null;
-  const conteoViejo = cuantas > 0 && todas !== null && !todas.some((c) => c.sin_leer > 0);
+  const nDocentes = avisos?.conversaciones_sin_leer ?? 0;
+  const nCarrera = avisos?.sin_leer_con_la_carrera ?? 0;
+  const cuantas = periodo === undefined ? 0 : nDocentes + nCarrera;
+  const conteos = `${nDocentes}:${nCarrera}`;
+  const { lista } = useConversaciones(cuantas > 0 ? periodo : undefined, conteos);
+  const docentes = lista.tipo === "lista" ? lista.conversaciones.filter((c) => c.sin_leer > 0) : [];
+  const hilos = lista.tipo === "lista" ? (lista.con_la_carrera ?? []).filter((c) => c.sin_leer > 0) : [];
+  const conteoViejo = cuantas > 0 && lista.tipo === "lista" && (docentes.length < nDocentes || hilos.length < nCarrera);
 
   useEffect(() => {
-    if (conteoViejo) void pedirAvisosDeNuevo();
-  }, [conteoViejo]);
+    if (conteoViejo) corregirConteoDeAvisos();
+  }, [conteoViejo, periodo, conteos]);
 
-  if (cuantas === 0 || conteoViejo) return null;
-  return todas === null ? { cuantas } : { nuevas: todas.filter((c) => c.sin_leer > 0), todas };
+  if (cuantas === 0) return null;
+  if (lista.tipo !== "lista") return { cuantas };
+  const nuevas = [...docentes, ...hilos];
+  return nuevas.length === 0 ? null : { nuevas, docentes: lista.conversaciones };
 }
 
 const ENLACE = "inline-flex min-h-11 items-center text-left text-base text-institucional underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco";
@@ -59,7 +64,7 @@ export function LineasSinLeer({ sinLeer, alAbrir }: { sinLeer: SinLeer; alAbrir:
   return (
     <ul className="mt-3 flex flex-col">
       {sinLeer.nuevas.map((c) => (
-        <li key={claveDe(c)}>{enlace(lineaSinLeer(c, sinLeer.todas), { asignatura: c.asignatura, profesor: c.profesor })}</li>
+        <li key={claveDe(c)}>{enlace("carrera" in c ? lineaSinLeerDelHilo(c) : lineaSinLeer(c, sinLeer.docentes), parejaDe(c))}</li>
       ))}
     </ul>
   );

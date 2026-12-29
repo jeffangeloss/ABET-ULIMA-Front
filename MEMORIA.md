@@ -13,6 +13,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-29
+- **ABET-23**: La revisión de T1012 restablece la consulta silenciosa de la ruta 34 en el PR #225. Un 401 de las rutas 39 a 42 lleva al ingreso con un aviso. El humo de T1013 pasa en local con el Back `ade3677`.
 - **ABET-22**: la rama `fix/ABET-22-mensajes-vacio` explica en P15 quién aparece en «Mensajes» cuando la lista del periodo vigente está vacía. Queda para revisión del Gerente ABET.
 - **ABET-21**: el [PR #222 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/222) corrige en `develop` el recorte de la descripción del PI en P9 y el alto del recuadro compartido con P8. El globo usa la misma familia tipográfica que el tablero.
 - **ABET-18**: La entrega 2 de la spec 028 «Avisos y mensajes» está publicada en 0.24.0. P15 «Mensajes» y las conversaciones de P3, P4 y P7 usan las rutas 39 a 42. El panel de avisos y P13 muestran las conversaciones sin leer.
@@ -44,6 +45,57 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-29 14:52 (Lima) · feat/028-ABET-23-hilo-con-la-carrera · Humo del hilo con la carrera con el Back real (T1013)
+
+- Quién: QA ABET.
+- Qué cambió: `e2e/humo_028_carrera.spec.ts`, `e2e/humo_028_carrera_siembra.sql` y `e2e/humo_028_carrera_preparar.sh` son nuevos. La prueba 2 de `e2e/humo_028_mensajes.spec.ts` espera ahora la entrada «Mensajes» en la cuenta que solo coordina la carrera. Ningún archivo de `src/`.
+- Por qué: T1013 de la spec 028, US-400 a US-405 (ABET-23). La siembra copia la forma de Production con datos inventados, que son cinco cursos de una sección dictada por su coordinación y dos de esas cuentas también con la fila de la carrera.
+- Lo que debe hacer, cómo se probó: sobre `bash scripts/api_local.sh --sin-https --humo-025` del Back `ade3677` y el `vite build` de `3c63f8b`, `HUMO_028_CARRERA=1` da 10 aprobadas a 375 y 1100 px, con el escenario de `@playwright` «Las dos coordinaciones conversan en teléfono y en computadora» en sus dos filas. En bases aparte, `humo_028.spec.ts` da 31 aprobadas y 6 omitidas, `humo_028_mensajes.spec.ts` 12 aprobadas y 6 omitidas, y `humo_025.spec.ts` 22 aprobadas en dos corridas sobre la misma base (16 y las 6 de SC-177).
+- Lo que no debe hacer, cómo se probó: un docente del curso recibe las mismas respuestas de las rutas 34, 39 y 40 antes y después de que las coordinaciones conversan. `HUMO_028_CARRERA=front-viejo` (Front 0.24.0 con el Back nuevo) y `HUMO_028_CARRERA=back-viejo` (Front nuevo con el Back 0.24.0) dan 4 aprobadas cada uno, sin el hilo y sin fallas a la vista. El escenario 5 del guion falla contra el Front 0.24.0, como debe.
+- Correcciones: la prueba 2 de `humo_028_mensajes.spec.ts` exigía que la dirección no viera «Mensajes», regla que US-402 cambia. La primera corrida de SC-177 falló porque faltaba `DUENO_LOCAL_025` en el entorno.
+- Cómo se reporta: PR Front #225, `CHANGELOG.md` y `audit.md` de la spec 028 en el Back.
+- Pendiente y siguiente paso: revisión del Gerente ABET. El humo con cuentas reales queda para Jefferson, y la medida en Neon espera a V1_27.
+
+### 2026-12-29 14:35 (Lima) · feat/028-ABET-23-hilo-con-la-carrera · Revisión de T1012 conserva la consulta silenciosa de avisos
+- Quién: Jefferson.
+- Qué cambió: la ruta 34 recupera `avisar: false`, `laRuta34Dio401()` y la guarda de `useAvisos.ts`. El contrato 27.9 atribuye el aviso de sesión a las rutas 39 a 42.
+- Por qué: la revisión del Gerente ABET pide conservar el comportamiento de `develop` cuando la pestaña vuelve a consultar avisos.
+- Lo que debe hacer, cómo se probó: `npm test -- tests/spec028/pantalla_del_hilo_con_la_carrera.test.tsx -t 'cuando también vence la ruta 34'` falla antes del ajuste. Al llegar el 401 de la ruta 34, P15 se cierra y aparece un aviso mientras la ruta 39 sigue pendiente. Con el ajuste, `npm test -- tests/spec028/pantalla_del_hilo_con_la_carrera.test.tsx tests/spec028/avisos_con_401.test.tsx tests/spec028/sin_leer_del_hilo_con_la_carrera.test.tsx` pasa 35 pruebas y `npm run build` termina correctamente.
+- Lo que no debe hacer, cómo se probó: el caso nuevo conserva P15 al recibir el 401 de fondo y llega a Ingreso con un aviso al recibir el 401 de la ruta 39. Cuenta dos consultas a la ruta 34, la inicial y la que sale al volver a la pestaña, y una a la ruta 39. La prueba original de la ruta 34 vuelve a comprobar que la consulta termina sin ciclo.
+- Correcciones: esta entrada rectifica el comportamiento del 401 de la ruta 34 que registra «T1012 muestra los hilos con mensajes sin leer», del 2026-12-29 a las 14:28. Se conservan la clave de hilos sin leer y la corrección compartida del conteo.
+- Cómo se reporta: PR #225 y evidencia local de la revisión en `notas_gerente/revisiones/028/front-carrera/revision-401-rojo.log` y `revision-401-verde.log`.
+- Pendiente y siguiente paso: confirmar el check pruebas del SHA de revisión y seguir con el humo oficial de QA ABET.
+
+### 2026-12-29 14:28 (Lima) · feat/028-ABET-23-hilo-con-la-carrera · T1012 muestra los hilos con mensajes sin leer
+- Quién: Jefferson.
+- Qué cambió: la campana suma los conteos de la ruta 34, el panel y P13 abren el hilo en P15, y la sesión vencida en la ruta 34 vuelve al ingreso.
+- Por qué: US-403, FR-401 y SC-191 de la entrega 4.
+- Lo que debe hacer, cómo se probó: T1012 da 9 fallas antes del código. `npm test -- tests/spec028 -t @corte4` da 33 pruebas conformes, `npm test` da 2748 en 182 archivos y `npm run build` termina correctamente.
+- Lo que no debe hacer, cómo se probó: los negativos de Vitest cubren Back anterior, ruta 39 en 404 y 500, conteo viejo, orden de P13, ausencia de texto de los mensajes fuera del hilo y 401 con un solo aviso y una única petición a la ruta 34.
+- Correcciones: se vuelve a pedir la ruta 34 tras detectar un conteo viejo, aunque el panel ya la esté consultando. El panel y P13 comparten esa corrección. Las 27 pruebas enfocadas y la suite completa pasan.
+- Cómo se reporta: PR ABET-23 y CHANGELOG. Diez capturas de Chromium con API simulada y datos inventados a 375 y 1100 px en `notas_gerente/revisiones/028/front-carrera/`. Se comprueba foco al abrir el hilo, controles de al menos 44 px y ausencia de desplazamiento horizontal.
+- Pendiente y siguiente paso: check pruebas del PR y humo oficial de QA ABET.
+
+### 2026-12-29 14:23 (Lima) · feat/028-ABET-23-hilo-con-la-carrera · T1011 abre el hilo en Mensajes
+- Quién: Jefferson.
+- Qué cambió: P15 lista y abre hilos con la carrera. El menú distingue las capacidades de la ruta 34. Las rutas 40 a 42 dirigen el hilo por carrera.
+- Por qué: US-402, FR-399 a FR-402 y R28-045 a R28-052.
+- Lo que debe hacer, cómo se probó: antes del código, `npm test -- tests/spec028/pantalla_del_hilo_con_la_carrera.test.tsx` da 24 fallas y 1 caso de compatibilidad conforme. Con el código, `npm test -- tests/spec028` da 315 pruebas conformes y `npm run build` termina correctamente.
+- Lo que no debe hacer, cómo se probó: en la misma suite, los hilos no abren desde P3, P4 ni P7, la cuenta sin filas no ve la entrada, el docente conserva su ayuda, y un 401 de envío deja un único aviso.
+- Correcciones: el nombre de cada mensaje del hilo sale de su lado. La lista vacía conserva el texto de ABET-22 si la ruta 39 omite la clave nueva.
+- Cómo se reporta: CHANGELOG y evidencia de Vitest en la revisión local de ABET-23.
+- Pendiente y siguiente paso: T1012 y las capturas a 375 y 1100 px.
+
+### 2026-12-29 14:24 (Lima) · feat/028-ABET-23-hilo-con-la-carrera · T1010 documenta la entrega 4
+- Quién: Jefferson.
+- Qué cambió: la sección 27 del contrato y la página de diseño de Mensajes describen las claves, la consulta del hilo y sus textos.
+- Por qué: US-402 y US-403, según la enmienda del Back en 9fe67fa y el ajuste de R28-052 del Gerente ABET.
+- Lo que debe hacer, cómo se probó: cotejo con el plan y las reglas del Back. `git diff --check` termina sin observaciones.
+- Lo que no debe hacer, cómo se probó: la revisión de `git diff --name-only` confirma que el cambio solo toca documentación.
+- Correcciones: R28-052 usa el texto del brief aprobado.
+- Cómo se reporta: rama compartida con el Back y CHANGELOG.
+- Pendiente y siguiente paso: implementar y probar P15 en T1011.
 
 ### 2026-12-29 08:38 (Lima) · fix/ABET-22-mensajes-vacio · Ayuda en la lista vacía de Mensajes
 

@@ -16,16 +16,20 @@ import {
   FALLA_DE_LOS_MENSAJES,
   largoDe,
   MENSAJES_NUEVOS,
+  nombreDelLado,
+  parejaDe,
   QUIEN_LA_LEE,
+  quienesLeenElHilo,
   SIN_COORDINACION,
   SIN_DOCENTE_EN_EL_CURSO,
+  SIN_OTRA_COORDINACION_DE_CARRERA,
   TODAVIA_NO_HAY,
   TOPE_DEL_MENSAJE,
   ultimaRevision,
   USTED,
   VER_ANTERIORES,
   VOLVER_A_CARGAR_LOS_MENSAJES,
-  type ResumenDeConversacion,
+  type Resumen,
 } from "../servicios/mensajes";
 
 /** A cuántos píxeles del final la lista cuenta como «al final» y sigue al mensaje nuevo. */
@@ -37,7 +41,7 @@ const ALTO_DE_LA_LISTA = "max-h-[clamp(9rem,100svh_-_35rem,20rem)] min-[56.25rem
 
 interface Props {
   periodo: string;
-  conversacion: ResumenDeConversacion;
+  conversacion: Resumen;
   /** R28-016. Con quién es, ya escrita con la lista de la ruta 39. */
   contraparte: string;
   /** Los de la pantalla que la abre. */
@@ -59,9 +63,10 @@ export function Conversacion(props: Props) {
 }
 
 function Abierta({ clave, periodo, conversacion, contraparte, borradores, vez = 0, alLeer, alCerrar }: Props & { clave: string }) {
-  const { asignatura, lado, profesor } = conversacion;
+  const { lado } = conversacion;
+  const hilo = "carrera" in conversacion ? conversacion : undefined;
   const c = useConversacion({
-    destino: { periodo, asignatura, profesor },
+    destino: { periodo, ...parejaDe(conversacion) },
     lado,
     sinLeer: conversacion.sin_leer,
     puedeEscribir: conversacion.puede_escribir,
@@ -157,6 +162,9 @@ function Abierta({ clave, periodo, conversacion, contraparte, borradores, vez = 
   }
 
   const largo = largoDe(c.texto);
+  const sinContraparte = lado === "COORDINACION"
+    ? (hilo === undefined ? SIN_DOCENTE_EN_EL_CURSO : SIN_OTRA_COORDINACION_DE_CARRERA)
+    : SIN_COORDINACION;
   const enviar = () => {
     alFinal.current = true;
     void c.enviar(() => campoRef.current?.focus());
@@ -180,7 +188,7 @@ function Abierta({ clave, periodo, conversacion, contraparte, borradores, vez = 
       className={`${marco} min-h-0 scroll-my-5`}
     >
       {encabezado}
-      <p className="text-base text-tinta">{QUIEN_LA_LEE}</p>
+      <p className="text-base text-tinta">{hilo === undefined ? QUIEN_LA_LEE : quienesLeenElHilo(hilo)}</p>
       {c.hayAnteriores && (
         <div>
           <button type="button" className={botonSecundarioLegible} aria-disabled={c.cargandoAnteriores} onClick={verAnteriores}>
@@ -218,7 +226,7 @@ function Abierta({ clave, periodo, conversacion, contraparte, borradores, vez = 
                       )}
                       <div className={`rounded-sm border p-3 text-tinta ${propio ? "ml-8 border-borde-campo bg-superficie sm:ml-16" : "mr-8 border-linea bg-papel sm:mr-16"}`}>
                         <p className="text-sm">
-                          <span className="font-semibold">{propio ? USTED : contraparte}</span> <span className="inline-block">{horaDeLima(m.enviado_en)}</span>
+                          <span className="font-semibold">{hilo === undefined ? (propio ? USTED : contraparte) : nombreDelLado(hilo, m.lado)}</span> <span className="inline-block">{horaDeLima(m.enviado_en)}</span>
                         </p>
                         <p className="mt-1 text-base break-words whitespace-pre-wrap">{m.texto}</p>
                       </div>
@@ -301,7 +309,7 @@ function Abierta({ clave, periodo, conversacion, contraparte, borradores, vez = 
         <>
           <div ref={motivoRef} tabIndex={-1} className="outline-none">
             <Mensaje tipo="aviso" nota>
-              {c.motivo ?? (lado === "PROFESOR" ? SIN_COORDINACION : SIN_DOCENTE_EN_EL_CURSO)}
+              {c.motivo ?? sinContraparte}
             </Mensaje>
           </div>
           <div>{cerrar}</div>

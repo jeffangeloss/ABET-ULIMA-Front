@@ -19,7 +19,7 @@ import { Campana } from "./componentes/Campana";
 import { LineaDeLoVencido } from "./componentes/LineaDeLoVencido";
 import { PanelDeAvisos } from "./componentes/PanelDeAvisos";
 import { botonSecundario } from "./componentes/estilos";
-import { useHayChat, usePedidosDeAvisos } from "./componentes/useAvisos";
+import { useHayChat, useHayChatConCarrera, usePedidosDeAvisos } from "./componentes/useAvisos";
 import { useConteoDelMenu } from "./componentes/useConteoDelMenu";
 import { haySesionMarcada } from "./servicios/cookie_companera";
 import { memoriaVacia, olvidarParaUnCurso, olvidarTodo } from "./servicios/memoria_tablero";
@@ -63,7 +63,7 @@ type Vista =
   | { pantalla: "r18"; asignatura: string }
   /** Spec 027, US-368. P14 «Trabajos de los alumnos», del profesor y de la coordinación que dicta la sección. Pide sus datos con el id del fragmento. */
   | { pantalla: "trabajos"; seccionId: number }
-  /** Spec 028, US-394. P15 «Mensajes», de quien dicta o coordina un curso en el periodo vigente. */
+  /** Spec 028, US-394 y US-402. P15 «Mensajes», para docentes y coordinaciones. */
   | { pantalla: "mensajes"; pedida?: Pedida };
 
 type Pantalla = Vista["pantalla"];
@@ -123,7 +123,7 @@ function vistaDe(fragmento: string, usuario: Usuario, secciones: Map<number, Sec
   const fija = RUTAS_FIJAS[fragmento];
   // Spec 025, FR-288 y FR-353. P13 es de quien la tiene en el menú, que desde la entrega 2 es toda cuenta con sesión.
   if (fija?.pantalla === "siguiente") return conSiguientePaso(usuario) ? fija : null;
-  if (fija?.pantalla === "mensajes") return puedeConversar(usuario) ? fija : null;
+  if (fija?.pantalla === "mensajes") return puedeConversar(usuario) || coordinaCarrera(usuario) ? fija : null;
   if (fija) return fija.pantalla === "avance" && usuario.rol !== "COORDINADOR" ? null : fija;
   const resumen = RUTA_RESUMEN.exec(fragmento);
   if (resumen) return { pantalla: "resumen", asignatura: resumen[1] };
@@ -179,6 +179,10 @@ function conSiguientePaso(usuario: Usuario): boolean {
 /** Spec 028, FR-383. Quien dicta o coordina un curso en el periodo vigente puede tener una conversación. */
 function puedeConversar(usuario: Usuario): boolean {
   return usuario.dicta_en_periodo_vigente === true || (usuario.coordina_en_periodo_vigente ?? []).length > 0;
+}
+
+function coordinaCarrera(usuario: Usuario): boolean {
+  return usuario.rol === "COORDINADOR" && (usuario.alcance?.carreras.length ?? 0) > 0;
 }
 
 /** J-46 de la spec 007, enmendada por J-201 de la spec 025. Destino al ingresar o al resolver un fragmento vacío o desconocido (US-52). */
@@ -544,12 +548,22 @@ export function App() {
   const conEntrada = usuario ? conSiguientePaso(usuario) : false;
   const conteo = useConteoDelMenu(usuario, vigente, conEntrada && periodoListo);
   usePedidosDeAvisos(usuario);
-  // Spec 028, FR-383. La entrada del menú y los botones «Escribir» salen con la misma condición. El chat vive en el periodo vigente aunque la
-  // cabecera muestre otro, y si la ruta 18 falló vale el de la ruta 34.
+  // FR-383 y FR-399. Los botones «Escribir» dependen del chat con docentes. El menú, el panel y P13 admiten también los hilos con la carrera.
+  // El chat usa el periodo vigente y, si falla la ruta 18, toma el de la ruta 34.
   const hayChat = useHayChat();
-  const conMensajes = usuario ? hayChat && puedeConversar(usuario) : false;
+  const hayChatConCarrera = useHayChatConCarrera();
+  const conChatDocente = usuario ? hayChat && puedeConversar(usuario) : false;
+  const soloCarrera = usuario ? coordinaCarrera(usuario) && !puedeConversar(usuario) : false;
+  const conMensajes = conChatDocente || (usuario !== null && usuario !== undefined && coordinaCarrera(usuario) && hayChatConCarrera === true);
   const periodoDelChat = vigente ?? avisosActuales()?.periodo;
   const chat = conMensajes && periodoListo ? periodoDelChat : undefined;
+  const chatDocente = conChatDocente && periodoListo ? periodoDelChat : undefined;
+  // Una entrada directa de quien solo coordina carrera espera el dato de la ruta 34.
+  useEffect(() => {
+    if (soloCarrera && hayChatConCarrera === false && vistaRef.current.pantalla === "mensajes" && usuarioRef.current) {
+      ir(pantallaDeLlegada(usuarioRef.current), true);
+    }
+  }, [soloCarrera, hayChatConCarrera, vista.pantalla]);
   /** FR-296. Si a la cuenta le queda otro pendiente después de declarar el R-17 de una sección, con la ruta 4 nueva. */
   const hayOtroPendiente = (excluir: number | string) =>
     usuario && conEntrada ? contarLoPendiente(usuario, vigente, excluir).then((n) => (n ?? 0) > 0) : Promise.resolve(false);
@@ -782,11 +796,17 @@ export function App() {
               alVerHistorico={verHistorico}
               alVerR18={verR18}
               vigente={vigente}
-              chat={chat}
+              chat={chatDocente}
             />
           )}
-          {usuario && periodoListo && vista.pantalla === "mensajes" && (
-            <Mensajes key={usuario.correo} periodo={periodoDelChat} pedida={vista.pedida} coordina={(usuario.coordina_en_periodo_vigente ?? []).length > 0} />
+          {usuario && periodoListo && vista.pantalla === "mensajes" && (!soloCarrera || hayChatConCarrera === true) && (
+            <Mensajes
+              key={usuario.correo}
+              periodo={periodoDelChat}
+              pedida={vista.pedida}
+              coordinaCurso={(usuario.coordina_en_periodo_vigente ?? []).length > 0}
+              coordinaCarrera={coordinaCarrera(usuario)}
+            />
           )}
           {usuario && periodoListo && vista.pantalla === "resumen" && (
             // El periodo de la cabecera no remonta P8: cambia su segmentador de periodo sin pedir otra vez la ruta 28.
@@ -845,7 +865,7 @@ export function App() {
               key={`${vista.seccion.seccion_id}-${vista.reemplaza ?? "nueva"}`}
               seccion={vista.seccion}
               reemplaza={vista.reemplaza}
-              chat={chat}
+              chat={chatDocente}
               alVolver={volver}
               alVerResultado={verCarga}
               alResultado={(constancia) => alSubirConResultado(vista.seccion, vista.reemplaza, constancia)}
@@ -859,7 +879,7 @@ export function App() {
                 cargaId={vista.cargaId}
                 rol={quien.rol}
                 // Tras un 401 P4 sigue oculta sin usuario, y su conversación se cierra.
-                chat={chat}
+                chat={chatDocente}
                 pasoPedido={vista.paso}
                 hayOtroPendiente={hayOtroPendiente}
                 alIrAMiSiguientePaso={() => ir({ pantalla: "siguiente" })}

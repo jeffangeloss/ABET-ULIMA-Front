@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { alInvalidar } from "../servicios/api";
-import { alCambiarLosAvisos, avisosActuales, hayChat, laRuta34Dio401, pedirAvisos, type Avisos } from "../servicios/avisos";
+import { alCambiarLosAvisos, avisosActuales, hayChat, hayChatConCarrera, laRuta34Dio401, pedirAvisos, type Avisos } from "../servicios/avisos";
 import { alOlvidarLoPendiente } from "../servicios/precarga";
 import type { Usuario } from "../servicios/tipos";
 
@@ -12,6 +12,11 @@ export function useAvisos(): Avisos | null {
 /** Spec 028, FR-383. Si el Back de esta sesión tiene «Mensajes», según la ruta 34. */
 export function useHayChat(): boolean {
   return useSyncExternalStore(alCambiarLosAvisos, hayChat);
+}
+
+/** FR-399. Null mientras la ruta 34 todavía no responde. */
+export function useHayChatConCarrera(): boolean | null {
+  return useSyncExternalStore(alCambiarLosAvisos, hayChatConCarrera);
 }
 
 /**

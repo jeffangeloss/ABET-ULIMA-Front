@@ -183,3 +183,17 @@ Cierran lo que la spec dejaba abierto en la primera versión de esta página. Ba
 - La pantalla construida contra el Back real. Con una API simulada y datos inventados se mide en Chromium a 375x812, 1100x800, 1280x800 y 1280x600. El humo con Playwright de T988 la comprueba con las rutas 39 a 42, con dos sesiones, coordinación y docente.
 - La columna fija con la pausa, la falla de la ruta 40 y un error de envío a la vez, que juntos piden más alto que el medido. Con la falla y el error, a 1280x800, la lista queda en 94 px y «Enviar mensaje» a la vista.
 - El costo de la consulta periódica contra el presupuesto de `plan.md`, que mide T989. Si no cabe, la conversación sale sin la consulta por reloj (J-222).
+
+## 13. Hilo con la carrera (spec 028, entrega 4)
+
+Se aplican primero los tokens, los controles y las reglas de foco de `MASTER.md`. P15 usa las piezas de las secciones 2 y 3. A 375 px la conversación queda debajo de la lista. A 1100 px queda a su lado.
+
+| Pieza | Aplicación |
+| --- | --- |
+| Fila de conversación | Va después de las conversaciones con docentes, incluso sin mensajes. La contraparte dice «Coordinación de la carrera {nombre}» o «Coordinación del curso {codigo}» (R28-045). La segunda línea dice «Curso {codigo}» o «Carrera {nombre}», respectivamente (R28-047). Conserva hora y marca de mensaje nuevo cuando corresponda |
+| Cabecera de la conversación | El h2 nombra a la contraparte y recibe el foco al abrir. Antes del campo, también sin mensajes, dice «Leen y escriben aquí todas las cuentas que coordinan el curso {codigo} o la carrera {nombre}, también si cambian las personas.» (R28-046). Junto al campo sigue «No escriba nombres, códigos ni notas de estudiantes.» |
+| Mensaje en la lista | Dice «Coordinación del curso {codigo}» o «Coordinación de la carrera {nombre}» por lado, incluso si el mensaje pertenece al lado de la cuenta (R28-049) |
+| Lista vacía | Debajo de «No tiene conversaciones en este periodo.», a quien coordina un curso le dice «Aquí aparecen los docentes con cuenta activa que dictan una sección de sus cursos y la coordinación de la carrera, si es otra cuenta. Las secciones que dicta usted no abren una conversación.» (R28-052, ajuste del Gerente ABET). A quien coordina una carrera y ningún curso le dice «Aquí aparece la coordinación de cada curso del plan de su carrera, cuando es una cuenta activa distinta de la suya.» (R28-051). El docente y el Back sin `con_la_carrera` conservan las ayudas de ABET-22 |
+| Panel y tarjeta «Mensajes nuevos» | Un enlace por hilo con mensajes sin leer. Dice «Coordinación de la carrera {nombre}, curso {codigo}, {n} mensajes sin leer» o «Coordinación del curso {codigo}, carrera {nombre}, {n} mensajes sin leer», con «1 mensaje sin leer» en singular (R28-048). Abre ese hilo en P15 y el destino viaja en memoria. La tarjeta conserva su lugar en P13 |
+
+«Enviar mensaje» es el único botón principal. La lista de mensajes conserva su `role="log"`, y los enlaces de avisos solo muestran la contraparte y el conteo.
