@@ -2851,3 +2851,52 @@ Tolerancia a un Back sin estas rutas (Edge Cases de la spec, «Un Back anterior 
 ### 27.8 Lo que esta sección no cubre
 
 Los textos de pantalla de P15 y de la conversación, que están en `design-system/abet-ulima/pages/mensajes.md` con sus ID R28-015 a R28-023 y R28-028 a R28-044. El correo, el borrado por antigüedad y la lectura de conversaciones por el Director, que son del alcance excluido de la spec. El índice corto de `docs/specs/api-contracts.md`, que se actualiza con el código de las rutas.
+
+### 27.9 Hilo con la carrera (spec 028, entrega 4, ABET-23)
+
+La enmienda del Back `9fe67fa` (PR 241) amplía las rutas 34 y 39 a 42. Las secciones 27.1 a 27.8 siguen vigentes para las conversaciones con docentes.
+
+| Ruta | Cambio | Respaldo |
+| --- | --- | --- |
+| 34 | `sin_leer_con_la_carrera` es un entero desde 0 que cuenta hilos con algún mensaje sin leer. `sin_leer` conserva el conteo de recordatorios y conversaciones con docentes. La campana suma ambos campos, y el panel y P13 consultan la ruta 39 si `conversaciones_sin_leer` o `sin_leer_con_la_carrera` es positivo | FR-396, FR-401 |
+| 39 | `con_la_carrera` es una lista ordenada por asignatura y carrera, aparte de `conversaciones`. Incluye los hilos disponibles aunque tengan `ultimo_en: null`. Si deja de haber otra cuenta activa, incluye solo los hilos que tienen mensajes, con `puede_escribir: false` | FR-392 a FR-394, FR-399 |
+| 40 a 42 | El hilo se dirige por `periodo`, `asignatura` y `carrera` en la consulta. El campo `carrera` reemplaza a `profesor`. Los cuerpos conservan su forma y el lado de los mensajes del hilo es `COORDINACION` o `CARRERA` | FR-392 a FR-396 |
+
+Ejemplo de la ruta 34 para una coordinación con un hilo y una conversación con un docente sin leer.
+
+```json
+{
+  "periodo": "2026-2",
+  "sin_leer": 1,
+  "conversaciones_sin_leer": 1,
+  "sin_leer_con_la_carrera": 1,
+  "fechas_limite": [],
+  "recordatorios": []
+}
+```
+
+Ejemplo de la ruta 39 para la coordinación de un curso con un hilo que aún no tiene mensajes.
+
+```json
+{
+  "conversaciones": [],
+  "con_la_carrera": [
+    {
+      "asignatura": "999001",
+      "carrera": "AMB",
+      "carrera_nombre": "Ingeniería Inventada",
+      "lado": "COORDINACION",
+      "sin_leer": 0,
+      "ultimo_en": null,
+      "puede_escribir": true
+    }
+  ]
+}
+```
+
+- En las rutas 40 a 42, enviar `carrera` y `profesor` juntos da 422 «La petición no tiene la forma esperada.». Una carrera mal formada da 422 «La carrera no tiene la forma de un código de 2 a 10 letras mayúsculas.». El 403 sigue siendo «La conversación no está a su cargo.», también para una carrera que no existe, un curso fuera de su plan vigente o un hilo sin mensajes al que le falta la otra parte.
+- La ruta 40 devuelve `{"mensajes":[],"hay_mas":false,"puede_escribir":true}` para un hilo disponible sin mensajes. La 41 devuelve el mensaje guardado con 201, o el mismo objeto con 200 al reintentar el mismo envío. El cupo y la clave de envío se comparten con las conversaciones con docentes.
+- La ruta 41 evalúa los 409 en orden de clave ya usada, periodo anterior y falta de la otra parte. En el último caso, para el lado del curso dice «La carrera no tiene otra coordinación activa.» y para el de la carrera «El curso no tiene coordinación en este periodo.». El 429 y el 500 conservan los detalles de 27.5.
+- La ruta 42 devuelve 204 sin cuerpo. Un `hasta` inexistente o de otro hilo o conversación da 422 genérico. Cada cuenta guarda su propia lectura y los mensajes de su lado no cuentan como sin leer.
+- Las claves nuevas siempre salen en el Back de la entrega 4. Para un PROFESOR valen 0 y `[]`. Si el Back anterior las omite, el Front conserva el conteo, el menú y las ayudas de la entrega anterior. Para una cuenta que solo coordina carrera, un 200 de la ruta 34 con la nueva clave habilita «Mensajes», incluso con cero. Un 200 sin la clave o un 404 la ocultan. Otras fallas siguen FR-383.
+- El hilo se abre solo en P15. La elección del panel y P13 llega por memoria y los textos de los mensajes viven únicamente en la pantalla que los lee.

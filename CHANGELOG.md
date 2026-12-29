@@ -4,6 +4,10 @@ Los cambios visibles de este repositorio quedan aquí. El formato sigue [Keep a 
 
 ## Sin publicar
 
+### Agregado
+
+- La sección 27 del contrato y el diseño de «Mensajes» describen el hilo entre las coordinaciones del curso y de la carrera (ABET-23, T1010).
+
 ### Corregido
 
 - El estado vacío de «Mensajes» explica qué docentes aparecen para la coordinación y cuándo un docente puede escribirle a la coordinación de su curso (ABET-22).

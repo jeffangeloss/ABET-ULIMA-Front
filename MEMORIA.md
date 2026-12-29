@@ -13,6 +13,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-29
+- **ABET-23**: T1010 documenta el hilo con la carrera de la entrega 4 de la spec 028. Siguen T1011 para P15 y T1012 para avisos.
 - **ABET-22**: la rama `fix/ABET-22-mensajes-vacio` explica en P15 quién aparece en «Mensajes» cuando la lista del periodo vigente está vacía. Queda para revisión del Gerente ABET.
 - **ABET-21**: el [PR #222 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/222) corrige en `develop` el recorte de la descripción del PI en P9 y el alto del recuadro compartido con P8. El globo usa la misma familia tipográfica que el tablero.
 - **ABET-18**: La entrega 2 de la spec 028 «Avisos y mensajes» está publicada en 0.24.0. P15 «Mensajes» y las conversaciones de P3, P4 y P7 usan las rutas 39 a 42. El panel de avisos y P13 muestran las conversaciones sin leer.
@@ -44,6 +45,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-29 14:24 (Lima) · feat/028-ABET-23-hilo-con-la-carrera · T1010 documenta la entrega 4
+- Quién: Jefferson.
+- Qué cambió: la sección 27 del contrato y la página de diseño de Mensajes describen las claves, la consulta del hilo y sus textos.
+- Por qué: US-402 y US-403, según la enmienda del Back en 9fe67fa y el ajuste de R28-052 del Gerente ABET.
+- Lo que debe hacer, cómo se probó: cotejo con el plan y las reglas del Back. `git diff --check` termina sin observaciones.
+- Lo que no debe hacer, cómo se probó: la revisión de `git diff --name-only` confirma que el cambio solo toca documentación.
+- Correcciones: R28-052 usa el texto del brief aprobado.
+- Cómo se reporta: rama compartida con el Back y CHANGELOG.
+- Pendiente y siguiente paso: implementar y probar P15 en T1011.
 
 ### 2026-12-29 08:38 (Lima) · fix/ABET-22-mensajes-vacio · Ayuda en la lista vacía de Mensajes
 
