@@ -197,6 +197,27 @@ test.describe("T1013 · Humo del hilo con la carrera (entrega 4)", () => {
     });
   }
 
+  for (const [ancho, viewport, curso, correo] of [["375", CELULAR, "999014", cuenta("cuatro")], ["1100", ESCRITORIO, "999015", cuenta("cinco")]] as const) {
+    test(`Las dos coordinaciones conversan en teléfono y en computadora, a ${ancho} px`, async ({ browser, baseURL }) => {
+      await conSesion(browser, baseURL, DOS, viewport, async (carrera) => {
+        await irAMensajes(carrera);
+        await principal(carrera).getByRole("button", { name: new RegExp(`^Coordinación del curso ${curso}`) }).click();
+        await escribir(carrera, `La carrera escribe primero al ${curso}`);
+        await conSesion(browser, baseURL, correo, viewport, async (page) => {
+          await irAMensajes(page);
+          await principal(page).getByRole("button", { name: new RegExp(`^${CARRERA}`) }).click();
+          await expect(hilo(page).getByText(`La carrera escribe primero al ${curso}`)).toBeVisible();
+          await escribir(page, `El ${curso} responde`);
+          await sinDesborde(page, `el curso a ${ancho} px`);
+        });
+        await carrera.getByRole("button", { name: "Actualizar" }).click();
+        await expect(hilo(carrera).getByText(`El ${curso} responde`)).toBeVisible();
+        await expect(hilo(carrera).getByText(`La carrera escribe primero al ${curso}`)).toBeVisible();
+        await sinDesborde(carrera, `la carrera a ${ancho} px`);
+      });
+    });
+  }
+
   test("6 · Un docente del curso recibe lo mismo antes y después de que las coordinaciones conversan", async ({ browser, baseURL }) => {
     let antes: unknown;
     await conSesion(browser, baseURL, PROFESOR, ESCRITORIO, async (page) => {
