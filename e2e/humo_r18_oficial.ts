@@ -10,6 +10,7 @@ export const PERIODO = "2026-2";
 export const ENTRADA_R18 = "Ver el R-18 del curso";
 export const BOTON_R18 = "Descargar el R-18";
 export const ESPERA = 30_000;
+const VIEWPORT_POR_DEFECTO = { width: 1100, height: 900 };
 /**
  * Las pantallas a las que llega la coordinación, P7 o P2. Cambio del 2026-12-17 (spec 025, FR-291): la coordinación que dicta en el
  * periodo vigente llega a P13 «Mi siguiente paso», así que también vale ese título.
@@ -33,7 +34,7 @@ export async function comoUsuario<T>(
   correo: string,
   llegada: string | RegExp,
   paso: (page: Page) => Promise<T>,
-  viewport = { width: 1100, height: 900 },
+  viewport = VIEWPORT_POR_DEFECTO,
 ): Promise<T> {
   const contexto = await browser.newContext({ baseURL, viewport });
   try {

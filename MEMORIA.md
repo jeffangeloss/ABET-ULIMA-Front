@@ -12,14 +12,22 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 
 ## Punto actual
 
-- **Fecha**: 2026-12-21
-- **Rama de trabajo**: `chore/version-0.23.1`, desde `origin/develop` en `1860e862b25ba225a9851463959d49bdbd038c39` (PR #191).
-- **Versión publicada**: 0.21.1, con el Release `v0.21.1` en `main` (0f966fb, PR #180 fusionado a las 18:33) y en Production desde el 2026-12-18 18:33, con el Back 0.21.0 (79f1ee6), comprobada con `herramientas_neon/comprobar_produccion_sin_claves.sh "Ver también el R-18 del curso"`. Antes, la 0.21.0 (5507669, PR #174) desde el 2026-12-18 13:10, y antes la 0.20.0 (e8cdb95, PR #167) desde el 2026-12-17 09:28
-- **Último cambio**: Esta rama prepara la versión 0.23.1 para `develop`. Las notas incluyen la guía del profesor de Ambiental 0.4.4 con P14 y P7 (PR #191), el README y la regla 6 (PR #190), y la actualización de la integración continua (PR #188).
-- **En curso**: el cierre del hallazgo 3 de la revisión de T745 y de D-122 de la spec 025, con el ajuste de P2 del PR #189 ya en `develop` y la enmienda en el PR #204 del Back. La entrega 2 está en `develop` desde el 2026-12-19 (PR #186 y #187, y #202 del Back), con la versión 0.23.0 sin tag. La spec 027 «Trabajos de los alumnos» (P14, rutas 32 y 33) está en `develop` desde el 2026-12-18 a las 20:38. `develop` lleva la spec 027 sin la aprobación de Production, así que ninguna versión sale de `develop` a `main` hasta que Claudia León responda D-129 (T940 y T941 de la spec 027). De la spec 026, publicada, J-209 y J-210 siguen provisionales y esperan a Jefferson (T850 del Back).
-- **Siguiente paso**: Revisar el PR de la versión 0.23.1 hacia `develop` tras el check `pruebas`. Cotejar los cambios que resulten de T940 antes de publicar la guía con P14. Para la spec 025 sigue la revisión del PR #204 del Back con la enmienda del 2026-12-20 y su `audit.md`. La publicación de la entrega 2 (T750) espera a T941 de la spec 027. D-120 de la spec 024 sigue esperando a Claudia León.
-- **Bloqueos**: `develop` lleva la spec 027 sin la aprobación de Production, así que ninguna versión sale de `develop` a `main` hasta que Claudia León responda D-129 (T940 y T941 de la spec 027); US-20 (código de acceso por correo en P1) espera a T018, el dominio y la cuenta de Resend de Jefferson; D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad; Snyk espera que Jefferson importe los repos en su consola (`docs/devops.md` del Back); el entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Teams
-- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (0.21.0 en `main` y en Production desde el 2026-12-18 13:10, 79f1ee6, PR #190; la enmienda del acceso al R-18 de la spec 025 con el PR #194, solo documentos).
+- **Fecha**: 2026-12-28
+- **ABET-21**: el [PR #222 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/222) corrige en `develop` el recorte de la descripción del PI en P9 y el alto del recuadro compartido con P8. El globo usa la misma familia tipográfica que el tablero.
+- **ABET-18**: la rama `feat/028-mensajes` trae en el Front la entrega 2 completa de la spec 028 «Avisos y mensajes» (T990 a T993), con el contrato de la sección 27 y `pages/mensajes.md`. Son P15 «Mensajes», la misma conversación en P3, P4 y la fila de P7, su consulta periódica, y los mensajes sin leer en el panel y en P13. Las correcciones de la revisión visual y las decisiones del Gerente ABET ya están en la rama. El PR #212 espera la fusión. El Back todavía no publica las rutas 39 a 42, y sin ellas el Front se ve como hoy. Falta el humo con el Back real (T988). La entrega 2 no se publica hasta que Jefferson lo pida.
+- **ABET-15**: el [PR #205 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/205), con el filtro de curso de la coordinación en P8 y P9 (US-399), está en `develop` (`416e8dd`), igual que el PR #206 (`345a318`), que corrige el curso de la dirección que la carrera elegida no trae. El [PR #207](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/207), `fix/ABET-15-carrera-elegida`, también está fusionado, en `6b279cc`, y QA ABET comprobó en el navegador que la carrera elegida se conserva cuando la API responde `carrera` en null.
+- **ABET-17**: la rama `feat/028-avisos` construye en el Front la entrega 1 de la spec 028 «Avisos y mensajes» (T970 a T973), con el contrato de la sección 26 de `docs/03-api/contrato.md` y `design-system/abet-ulima/pages/avisos.md` ya en `develop` (PR #208). T970 suma la campana con su contador en la cabecera de toda pantalla con sesión, con una sola lectura compartida de la ruta 34 (`src/servicios/avisos.ts`). T971 suma el panel, la unión de la llegada con la ruta 34 (`unirLosAvisos`), la fecha y el recordatorio en P13, la línea de lo vencido y la lectura de la ruta 35. T972 suma P7: el envío del recordatorio, su lectura, el filtro y la fecha límite para la coordinación del curso, y la tarjeta de la fecha con su formulario por carrera para la de la carrera. Sigue T973 (pruebas que falten y la comparación de SC-180).
+- **ABET-16**: el [PR #203 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/203) reúne el refuerzo de la precarga de FR-095 y T153 y la prueba de Atrás de P4 a P7 de US-65. La prueba aporta la constancia del Front para T060 de la spec 007, documentada en el [PR #224 del Back](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/224).
+- **ABET-14**: los PR #200 y #201 del Front ya están fusionados en `develop`. El humo 017 verifica las secciones pendientes de P12. El humo 022 comprueba los conteos del R-18 oficial y recorre desde P7 los escenarios del curso de una sección y del ancho de pantalla.
+- **ABET-20**: fusionado en `develop` con el PR #204. Corrige el aviso de vencimiento, la entrega de respuestas de otro periodo y la actualización del vigente tras el cambio de sesión.
+- **Versión 0.24.0**: la rama `chore/version-0.24.0` deja `develop` listo para publicarse como 0.24.0 por pedido de Jefferson del 2026-12-26, con el CHANGELOG, el README, la guía de Ambiental 0.4.5 y `package.json`. Production sigue en 0.23.1 hasta que el Gerente ABET publique.
+- **Versión publicada**: Back y Front 0.23.1 en Production desde el 2026-12-21, con «Trabajos de los alumnos» (spec 027) y la entrega 2 de «Mi siguiente paso» (T750 de la spec 025). En el Front, `main` y la etiqueta `v0.23.1` apuntan a `37dd2fd` (PR #193). La versión anterior fue 0.21.1 (`0f966fb`, PR #180), en Production desde el 2026-12-18.
+- **Ingreso con código**: P1 permite pedir un código por correo e ingresar con él en `develop` (ABET-4, T085, US-20, PR #199 del Front). El [PR #220 del Back](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/220) registra que el código de la prueba del 2026-12-22 llega y permite iniciar sesión. El PR #192 incorpora a `develop` la versión 0.23.1 con la guía del profesor de Ambiental 0.4.4, el README, la regla 6 y la actualización de la integración continua.
+- **En curso**: el PR #204 del Back cierra D-122 y registra el ajuste de P2 del PR #189 del Front. D-129 sigue abierta (T940 y T941 de la spec 027). El registro del Back en el PR #220 consigna la autorización de Jefferson para publicar mientras se espera la respuesta de D-129. Solo Jefferson pide publicaciones. De la spec 026, publicada, J-209 y J-210 siguen provisionales y esperan a Jefferson (T850 del Back).
+- **Siguiente paso**: según el registro del Back, para habilitar US-20 en Production primero se aplican los permisos de `acceso.codigo_acceso` con `crear_rol_app.sql`, luego se configuran la clave y el remitente de Resend en Vercel y finalmente se despliega. Se cotejan los cambios de T940 antes de publicar la guía con P14. D-120 de la spec 024 sigue a la espera de respuesta.
+- **Bloqueos**: D-32 a D-34 de la spec 004 y D-35 a D-37 de la spec 005 esperan a la Coordinación de Ambiental o a la Oficina de Calidad. El entrenamiento de IA del equipo de Vercel lo apaga Jefferson en Teams.
+- **Snyk**: el brief de ABET-11 informa que ambos repositorios están importados, que el Front muestra 0 vulnerabilidades y que el conteo del Back está por confirmar.
+- **Repos relacionados**: `jeffangeloss/ABET-ULIMA-Back` (0.23.1 en `main` y en Production desde el 2026-12-21, `8fc90ac`, PR #209 y etiqueta `v0.23.1`). El PR #194 documenta la enmienda del acceso al R-18 de la spec 025.
 
 ## Plantilla de una entrada
 
@@ -36,6 +44,413 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-28 18:30 (Lima) · fix/ABET-21-descripcion-del-indicador · Fuente del globo del indicador
+
+- Quién: Frontend ABET.
+- Qué cambió: `EtiquetaConGlobo.tsx` aplica `font-tablero` al globo. `e2e/descripcion_del_indicador.spec.ts` compara su `font-family` calculado con el de `.tablero-contenedor` y registra los estilos calculados junto a las medidas.
+- Por qué: ajuste del gerente para ABET-21, US-360 y AD-451 de la spec 026. El portal en `document.body` deja de heredar `--font-tablero` y toma la familia de la página.
+- Lo que debe hacer, cómo se probó: `npx playwright test e2e/descripcion_del_indicador.spec.ts e2e/p8_cajas_pi_y_profesor.spec.ts e2e/p9_p10_cajas_pi.spec.ts --project otros --workers 2` pasa 38 casos con la API simulada. La fuente calculada del globo coincide con `Verdana, Tahoma, "DejaVu Sans", sans-serif`. Se conservan los 12 px, el peso 400, el interlineado de 16,8 px, las mayúsculas del texto original, el espaciado normal entre letras y palabras y la alineación al inicio.
+- Lo que no debe hacer, cómo se probó: `npx playwright test e2e/descripcion_del_indicador.spec.ts --project otros --workers 2 --grep ABET-21` falla por la familia DIN en los seis casos de `e89b9fa` con la nueva aserción. Con el arreglo, a 1440, 768 y 390 px al 100 % y 200 %, la caja, la rejilla y el globo igualan sus dimensiones visibles y desplazables y la descripción cabe en la ventana.
+- Comprobaciones locales: `npm run build` completa la compilación, `npm test -- --maxWorkers=2` pasa 2710 pruebas en 180 archivos y `bash scripts/probar_preflight.sh` pasa 79 casos. `npx playwright test e2e/tablero_segmentadores.spec.ts --project otros --workers 1` pasa 21 casos y conserva los seis fallos de la petición `GET /api/avisos` sin mock.
+- Correcciones: la entrada del 2026-12-28 a las 18:23, «Descripción del PI en el tablero», da por conservada la tipografía. El portal de `e89b9fa` toma la familia de `body`. Este ajuste restituye la familia de la spec 026.
+- Cómo se reporta: PR #222 hacia `develop`, con las seis medidas y los estilos calculados.
+- Pendiente y siguiente paso: fusión del PR #222.
+
+### 2026-12-28 18:23 (Lima) · fix/ABET-21-descripcion-del-indicador · Descripción del PI en el tablero
+
+- Quién: Frontend ABET.
+- Qué cambió: `Riel.tsx` deja que el recuadro PI crezca con sus filas. `EtiquetaConGlobo.tsx` monta la descripción fuera de la región de desplazamiento, la ajusta a los bordes de la ventana y permite abrirla con toque. `e2e/descripcion_del_indicador.spec.ts` cubre ambos usos y el CHANGELOG registra el arreglo en 0.24.0.
+- Por qué: ABET-21, US-360 y AD-451 de la spec 026. En `734252e`, el globo absoluto queda dentro de la rejilla desplazable y amplía su área de desplazamiento. A menor ancho la rejilla también esconde filas por su tope de alto.
+- Lo que debe hacer, cómo se probó: Playwright local con API simulada y 21 PI inventados. La regresión falla en los seis casos de la base y pasa con el arreglo. La caja y su rejilla tienen el mismo tamaño visible y desplazable, con o sin globo. El texto completo queda dentro de la ventana y se lee con el puntero, el foco o el toque.
+- Comprobaciones locales: `npm run build` completa la compilación, `npm test -- --maxWorkers=2` pasa 2710 pruebas en 180 archivos y `bash scripts/probar_preflight.sh` pasa sus 79 casos. `npx playwright test e2e/descripcion_del_indicador.spec.ts e2e/p8_cajas_pi_y_profesor.spec.ts e2e/p9_p10_cajas_pi.spec.ts --project otros --workers 2` cubre la regresión y los filtros compartidos.
+- Lo que no debe hacer, cómo se probó: Escape cierra el globo y conserva el foco. El toque mantiene la selección del PI y tocar fuera cierra la descripción. El PI sin descripción queda sin globo. En P8 se revisan el filtro PI y las etiquetas de las barras. En P10 se comprueba que el riel conserva sus filtros y sigue sin PI.
+- Correcciones: el globo conserva los colores y la tipografía de la spec 026. Los mosaicos conservan el orden, el foco visible de 2 px y los gestos de selección de MASTER y `pages/tableros.md`. Se comprobó que los seis fallos de `e2e/tablero_segmentadores.spec.ts` ya ocurren en la base porque el mock no responde a `GET /api/avisos`.
+- Cómo se reporta: PR de ABET-21 a `develop` y CHANGELOG 0.24.0.
+- Pendiente y siguiente paso: revisión del gerente.
+
+### 2026-12-26 23:20 (Lima) · chore/version-0.24.0 · Versión 0.24.0 del Front y guía del profesor 0.4.5
+
+- Quién: Frontend ABET.
+- Qué cambió: `VERSION`, `package.json` y `package-lock.json` pasan de 0.23.1 a 0.24.0; `CHANGELOG.md` cierra «Sin publicar» como `[0.24.0] - 2026-12-26`, con una introducción para profesores y coordinación, los títulos unidos y la línea de la consulta cada 30 segundos corregida, porque la versión sale sin ella; `docs/capacitacion/guia_ambiental.md` pasa a 0.4.5 con los apartados 7 (ingreso con código), 8 («Avisos», fecha límite y recordatorios) y 9 («Mensajes»); `README.md` corrige las versiones de `develop` y de Production.
+- Por qué: pedido de Jefferson del 2026-12-26 («publica todo») por medio del Gerente ABET, tamaño chico.
+- Correcciones: la revisión del Gerente ABET halló que la guía atribuía la fecha límite a la coordinación del curso, y la fija la coordinación de la carrera, una por carrera y periodo (D-132, contrato 26.6); que el CHANGELOG aún decía que D-1 seguía a la vista; y que esta entrada decía 12:00 en vez de la hora de `date`.
+- Correcciones posteriores: la campana suma también las conversaciones con mensajes sin leer (`avisos.ts`, contrato 27.2), el panel las lista y abre cada una en «Mensajes», y «No tiene avisos.» sale solo sin pasos pendientes ni conversaciones sin leer (`PanelDeAvisos.tsx`).
+- Lo que no se verificó: la prueba de la guía y `pruebas` se corren en la integración continua, sin `npm install` en la Mac.
+
+### 2026-12-25 00:30 (Lima) · fix/028-un-solo-boton · Un solo botón cuando falla la actualización (ABET-18)
+
+- Quién: Frontend ABET.
+- Qué cambió: `src/componentes/Conversacion.tsx` («Volver a cargar los mensajes» solo al abrir y en «Ver mensajes anteriores»; el foco pasa al título al reintentar), `tests/spec028/uso_de_la_conversacion.test.tsx`, `design-system/abet-ulima/pages/mensajes.md` y `CHANGELOG.md`.
+- Por qué: QA ABET halló en el humo del PR #213 un botón repetido y el foco perdido en `body`.
+- Lo que no se verificó: el humo con navegador, que corre QA ABET.
+
+### 2026-12-24 23:30 (Lima) · feat/028-sin-reloj · La conversación sin consulta por reloj (ABET-18, J-222)
+
+- Quién: Frontend ABET.
+- Qué cambió: `src/componentes/useConversacion.ts` (sin reloj, pausa, espera doble, `programar`, `anotarActividad`, `quitarLaPausa` ni `pausada`; `reanudar` pasa a `actualizar`), `src/componentes/Conversacion.tsx` («Actualizar» siempre a la vista con el botón secundario que ya existe), `src/servicios/mensajes.ts` (R28-022 nueva), `tests/spec028/consulta_periodica.test.tsx` y `uso_de_la_conversacion.test.tsx`, `e2e/humo_028_mensajes.spec.ts`, `docs/03-api/contrato.md` (27.5 y 27.7), `design-system/abet-ulima/pages/mensajes.md` y `CHANGELOG.md`.
+- Por qué: decisión 028 del Gerente ABET del 2026-12-24: la consulta por reloj no cabe en los planes gratuitos.
+- Lo que no se verificó: el humo con navegador, que corre QA ABET.
+
+### 2026-12-24 18:00 (Lima) · feat/028-mensajes · D-1 corregido en el Back, el humo del chat sin fallos esperados (ABET-18)
+
+- Quién: QA ABET, con un clúster desechable de PostgreSQL 18 (solo socket) y cuentas inventadas de `--humo-025`.
+- Qué cambió: `e2e/humo_028_mensajes.spec.ts` (D-1 pasa de `test.fail` a prueba normal), `docs/03-api/contrato.md` (la fila 422 de la sección 27.5), `CHANGELOG.md` y este registro. Ningún archivo de `src/`.
+- Por qué: el Back `e300a8b` rechaza con 422 un mensaje sin ningún carácter visible (D-1), guarda la hora con `clock_timestamp()` y ordena las secciones por su número (D-2). Con ese Back, `HUMO_028_MENSAJES=1 npx playwright test e2e/humo_028_mensajes.spec.ts --project=otros` da 12 aprobadas y 6 omitidas (las del Back sin mensajes), sin fallos esperados.
+- Lo que debe hacer, cómo se probó: con la API real, U+200B, U+FEFF más U+2060, U+2800, U+3164, una mezcla de blancos e invisibles y U+E0041 dan 422 «Escriba un mensaje de 1 a 1000 caracteres.» y no suben la campana de la coordinación. Un emoji compuesto con U+200D, «a», U+200B y «b», y «Hola» con U+200B a los lados se guardan con 201 y sin cambios.
+- Lo que no debe hacer, cómo se probó: la base rechaza la misma fila con `ck_mensaje_texto` si se la inserta directo. Un INSERT de U+200B y U+2800 falla y no deja fila.
+- Corrección en la documentación: la sección 27.5 del contrato decía «de solo blancos» y ahora dice sin ningún carácter visible.
+
+### 2026-12-24 16:40 (Lima) · feat/028-mensajes · Humo del chat con el Back real (ABET-18, T988)
+
+- Quién: QA ABET, con un clúster desechable de PostgreSQL 18 (solo socket) y cuentas inventadas de `--humo-025`.
+- Qué cambió: `e2e/humo_028_mensajes.spec.ts` (nuevo), `CHANGELOG.md` y este registro. Ningún archivo de `src/`.
+- Por qué: T988 de la spec 028. Con el Back `f653881` y el Front `77cb856`, `HUMO_028_MENSAJES=1 npx playwright test e2e/humo_028_mensajes.spec.ts --project=otros` da 12 aprobadas (11 escenarios y D-1 como fallo esperado). Con el Back de develop y `HUMO_028_MENSAJES_VIEJO=1`, 6 aprobadas. `e2e/humo_028.spec.ts` da 31 aprobadas y `e2e/humo_025.spec.ts`, 22, cada una en una base recién arrancada.
+- Lo que debe hacer, cómo se probó: la coordinación y el docente conversan con dos sesiones a la vez y la coordinación recibe sin recargar; el docente ve el aviso al abrir el panel; el Director y otra coordinación reciben 403 en las rutas 40 a 42; P3, P4 (también a 1280 px) y P7 abren el chat sin desplazamiento lateral; un envío cuya respuesta se pierde se reintenta sin duplicarse; el borrador se conserva por conversación; la pausa a los 5 minutos y «Actualizar»; el foco tras un 409 y un 403; el 401 de cada ruta del chat lleva al ingreso.
+- Lo que no debe hacer, cómo se probó: D-1 (Back). Un texto de U+200B, U+FEFF, U+2060, U+3164 o U+2800 se guarda y se dibuja en blanco; el escenario `D-1` lo marca con `test.fail`.
+- Pendiente y siguiente paso: reparto de D-1 al Back. Sin Neon, sin Safari ni Firefox y sin cuentas reales.
+
+### 2026-12-24 15:17 (Lima) · feat/028-mensajes · El foco va al título tras un 403 de la conversación (ABET-18)
+
+- Quién: Frontend ABET, sin subagentes, por encargo del Gerente ABET del 2026-12-24.
+- Qué cambió: si un 403 limpia la conversación con el foco dentro de ella, `Conversacion.tsx` lleva el foco al título h2. La sección 6 de `pages/mensajes.md` lo dice junto al foco del 409.
+- Por qué: el 403 quita el formulario y los mensajes, y el foco no quedaba en ningún lugar definido.
+- Lo que debe hacer, cómo se probó: dos pruebas nuevas, un 403 de la ruta 41 en pleno envío y uno de la ruta 40 con el foco en el campo, fallan sin el cambio y pasan con él. La suite da 2710 de 2710 en 180 archivos, y `tsc` y `npm run build` terminan sin fallas.
+- Lo que no debe hacer, cómo se probó: con el foco en la fila de la lista, un 403 de la ruta 40 no lo mueve.
+- Correcciones: el foco perdido tras el 403.
+- Cómo se reporta: PR #212 hacia `develop` y este registro.
+- Pendiente y siguiente paso: la fusión del PR #212 y el humo de T988 con el Back real.
+
+### 2026-12-24 15:11 (Lima) · feat/028-mensajes · Correcciones de la revisión visual del chat (ABET-18)
+
+- Quién: Frontend ABET, sin subagentes, por encargo del Gerente ABET del 2026-12-24. Parte de la propuesta de UX/UI ABET.
+- Qué cambió: entran los hallazgos 1 a 10, 12 y 13 de la revisión y las decisiones del Gerente. La conversación entra a la vista al abrirse y empieza en el divisor. El divisor se queda hasta cerrar o enviar. El borrador de cada conversación vive en la memoria de la pantalla, con su clave de envío. El título en P7 nombra la sección de su fila. El foco va al motivo tras un 409 y al campo con un error local. P3 y P4 usan dos columnas desde 80 rem y P15 desde 56,25 rem. La columna queda fija solo con 50 rem de alto o más (variante `alta` de `src/index.css`).
+- Por qué: la revisión visual encuentra que la conversación se abre fuera de la vista, que el foco se pierde y que lo escrito se borra al cambiar de conversación. El hallazgo 11 no entra por decisión del Gerente.
+- Lo que debe hacer, cómo se probó: `tests/spec028/uso_de_la_conversacion.test.tsx` suma 26 pruebas, de las que 17 fallan antes del código. La suite da 2707 de 2707 en 180 archivos, y `tsc` y `npm run build` terminan sin fallas. En Chromium, con API simulada y datos inventados, P15, P4 y P7 se miden a 375x812, 1100x800, 1280x800 y 1280x600.
+- Lo que no debe hacer, cómo se probó: el 204 de la ruta 42 no quita el divisor. El borrador no sobrevive a un 403, a un envío ni a la salida de la pantalla, y no llega a `localStorage` ni a `sessionStorage`. Un envío rechazado conserva el divisor. Una conversación que se abre sin permiso de escribir no mueve el foco del título. A 1280x600 la columna no queda fija, y ningún tamaño medido se desborda a lo ancho.
+- Correcciones: el foco vuelve al campo con `useLayoutEffect`. Con `useEffect` falta en 15 de 15 envíos medidos en Chromium al volver el botón, hasta 1,2 ms, y con el cambio en 0 de 15. La prueba «Mientras responde dice «Enviando»…» pasa 50 de 50 veces sin `waitFor`. El umbral de la columna fija sube de 45 a 50 rem, porque a 720 px de alto dos errores dejaban la lista en 14 px.
+- Cómo se reporta: PR #212 hacia `develop`, CHANGELOG y este registro.
+- Pendiente y siguiente paso: la fusión del PR #212 y el humo de T988 con el Back real.
+
+### 2026-12-24 15:04 (Lima) · feat/028-mensajes · La prueba de P8 espera la petición del tablero (ABET-18)
+
+- Quién: Frontend ABET, sin subagentes, por encargo del Gerente ABET del 2026-12-24.
+- Qué cambió: `tests/spec009/resumen_del_curso.test.tsx` espera con `waitFor` la petición del tablero, que antes leía apenas aparecía el título. No cambia `src/`.
+- Por qué: la prueba falla una vez en una suite completa y pasa 12 de 12 veces sola, porque el título de P8 puede dibujarse antes de que salga la petición.
+- Lo que debe hacer, cómo se probó: el archivo pasa tres veces seguidas, 3 de 3 pruebas en cada una.
+- Lo que no debe hacer, cómo se probó: si la petición del tablero nunca sale, `waitFor` vence y la prueba falla, así que la comprobación conserva su alcance.
+- Correcciones: la lectura sin espera.
+- Cómo se reporta: PR #212 hacia `develop`, en un commit aparte, y este registro.
+- Pendiente y siguiente paso: las correcciones de la revisión visual del chat.
+
+### 2026-12-24 14:28 (Lima) · feat/028-mensajes · Cuatro precisiones del contrato de los mensajes (ABET-18)
+
+- Quién: Frontend ABET, sin subagentes, por decisión del Gerente ABET del 2026-12-24.
+- Qué cambió: las secciones 27.3 y 27.5 de `docs/03-api/contrato.md`. Precisan el 422 de medio carácter Unicode suelto, `clave_envio` en minúsculas, el curso con dos coordinaciones en el que una dicta, y el docente sin coordinación ni mensajes. No cambia ninguna ruta ni clave.
+- Por qué: el Back las encuentra al construir las rutas 39 a 42.
+- Lo que debe hacer, cómo se probó: se lee el código del Front contra cada precisión y ya la cumple. La clave sale de `crypto.randomUUID()`, que la da en minúsculas, y la pantalla muestra el `detail` del 422 y del 409 sin reescribirlo.
+- Lo que no debe hacer, cómo se probó: el cambio es solo de documentación y no toca `src/` ni `tests/`. Como varias pruebas leen `contrato.md`, la suite completa se repite y pasa (2681 pruebas en 179 archivos).
+- Correcciones: el commit `7d30bfe` lleva solo esta entrada, porque el guion que edita el contrato falla antes de escribir. El contrato entra en el commit siguiente.
+- Cómo se reporta: PR #212 hacia `develop`, y este registro.
+- Pendiente y siguiente paso: la confirmación de los puntos abiertos, la revisión del PR #212 y el humo de T988 con el Back real.
+
+### 2026-12-24 14:27 (Lima) · feat/028-mensajes · El docente que dejó el curso sale con su nombre si lo hay (ABET-18, T990)
+
+- Quién: Frontend ABET, sin subagentes.
+- Qué cambió: `contraparteDe` en `src/servicios/mensajes.ts` y su prueba en `tests/spec028/reglas_de_la_conversacion.test.tsx`.
+- Por qué: respuesta del Frontend ABET a los huecos del chat. «Docente que ya no dicta el curso» queda solo para quien no tiene nombre.
+- Lo que debe hacer, cómo se probó: con las secciones vacías y un nombre en la ruta 39, la lista y el título de la conversación dicen ese nombre. La prueba falla antes del cambio. La suite completa pasa (2681 pruebas en 179 archivos), igual que `tsc` y `npm run build`.
+- Lo que no debe hacer, cómo se probó: sin nombre no sale un texto vacío ni un identificador, sino R28-016.
+- Correcciones: ninguna. En una de las dos corridas de la suite falla «El fragmento #/resumen abre P8…» de la spec 009, que esta rama no toca. La prueba lee las peticiones apenas aparece el título, sin esperarlas. Sola pasa 12 de 12 veces.
+- Cómo se reporta: PR #212 hacia `develop`, con los cinco puntos abiertos en su descripción, y este registro.
+- Pendiente y siguiente paso: la confirmación de esos puntos, la revisión del PR #212 y el humo de T988 con el Back real.
+
+### 2026-12-24 14:23 (Lima) · feat/028-mensajes · Pruebas que faltaban de los escenarios de Vitest (ABET-18, T993)
+
+- Quién: Frontend ABET, sin subagentes.
+- Qué cambió: `tests/spec028/mensajes_sin_leer.test.tsx` y `tests/spec028/reglas_de_la_conversacion.test.tsx`. No cambia el código de `src/`.
+- Por qué: T993 de la spec 028 (US-394 a US-397).
+- Lo que debe hacer, cómo se probó: cada escenario `@corte2` con `@delegado_a_vitest` tiene su prueba con el título exacto, comprobado contra los `.feature` de la rama `feat/028-mensajes` del Back. Entran los dos ejemplos que faltaban de «El docente no ve el nombre de la coordinación en ningún lugar» y los dos escenarios de FR-383 que el coordinador pide por mensaje, cuyo texto aún no está en esa rama. La suite completa pasa (2679 pruebas en 179 archivos), igual que `tsc` y `npm run build`.
+- Lo que no debe hacer, cómo se probó: un 422 o un 500 de la ruta 42 no se dice ni se repite en un ciclo, y un 403 limpia la conversación. Como el código ya existe, se comprueba que estas pruebas fallan al quitarle por un momento lo que cubren. «Una falla de la ruta 34 no esconde la entrada» ya existía desde T990 y solo cambia de título.
+- Correcciones: la prueba del 403 de la ruta 42 esperaba una lista que ese 403 ya había quitado. Fallaba también con el código correcto, la suite completa lo descubre y se corrige la prueba.
+- Cómo se reporta: PR #212 hacia `develop` con `(ABET-18)` en el título, y este registro.
+- Pendiente y siguiente paso: la revisión del PR #212 y el humo de T988 con el Back real.
+
+### 2026-12-24 14:19 (Lima) · feat/028-mensajes · Mensajes sin leer en el panel y en «Mi siguiente paso» (ABET-18, T992)
+
+- Quién: Frontend ABET, sin subagentes.
+- Qué cambió: `src/componentes/MensajesSinLeer.tsx` decide qué se dice de los mensajes sin leer y dibuja sus enlaces. Lo usan `PanelDeAvisos.tsx` y la tarjeta «Mensajes nuevos» de `MiSiguientePaso.tsx`. `Mensajes.tsx` abre la conversación que llega de `App.tsx` por memoria, `useConversaciones.ts` repite la ruta 39 si cambia el conteo y `mensajes.ts` trae los textos R28-023 y R28-029.
+- Por qué: T992 de la spec 028 (US-396, FR-387).
+- Lo que debe hacer, cómo se probó: `tests/spec028/mensajes_sin_leer.test.tsx` lleva el título de cada escenario. 11 de sus 15 pruebas fallan antes del código. Las otras 4 pasan sin él, porque dos son casos negativos y dos cubren lo que T990 ya trae. La suite completa pasa (2671 pruebas en 179 archivos), igual que `tsc` y `npm run build`.
+- Lo que no debe hacer, cómo se probó: sin conversaciones sin leer no sale la ruta 39. Un conteo que sigue viejo no se pide en un ciclo. La dirección y el historial no llevan el identificador de ninguna cuenta. Los pasos de P13, su orden, «Ahora», el botón principal y el conteo del menú son iguales con la tarjeta y sin ella.
+- En el navegador: con una API simulada, el panel y P13 no se desbordan a 375x812 ni a 1100 px, y cada enlace mide al menos 44 px de alto.
+- Correcciones: la prueba del conteo viejo en el panel simulaba una ruta 34 que ya venía al día, y se corrige la simulación.
+- Cómo se reporta: PR #212 hacia `develop` con `(ABET-18)` en el título, y este registro.
+- Pendiente y siguiente paso: T993, las pruebas que falten de los escenarios delegados a Vitest.
+
+### 2026-12-24 14:14 (Lima) · feat/028-mensajes · Consulta periódica de la conversación abierta (ABET-18, T991)
+
+- Quién: Frontend ABET, sin subagentes.
+- Qué cambió: `src/componentes/useConversacion.ts` lleva el reloj de la ruta 40, `Conversacion.tsx` muestra la línea de actualización y la pausa con «Actualizar», y `src/servicios/mensajes.ts` trae sus textos.
+- Por qué: T991 de la spec 028 (US-395).
+- Lo que debe hacer, cómo se probó: `tests/spec028/consulta_periodica.test.tsx` usa tiempo simulado, sin esperas reales. La consulta sale 30 segundos después de la anterior, se alarga hasta 120 segundos con fallas seguidas y vuelve al regresar a la pestaña, al escribir, al enviar o con «Actualizar». 13 de las 21 pruebas iniciales fallan antes del código. La suite completa pasa (2656 pruebas en 178 archivos), igual que `tsc` y `npm run build`.
+- Lo que no debe hacer, cómo se probó: con la pestaña oculta, tras cinco minutos sin actividad y tras un 401 o un 404 no sale ninguna consulta más. Un borrador a medio escribir no se pierde cuando llega un mensaje.
+- Correcciones: una prueba esperaba la consulta fallida a una hora equivocada, y se corrige la prueba.
+- Cómo se reporta: PR #212 hacia `develop` con `(ABET-18)` en el título, y este registro.
+- Pendiente y siguiente paso: T992, los mensajes sin leer en la campana, el panel y «Mi siguiente paso».
+
+### 2026-12-24 14:09 (Lima) · feat/028-mensajes · «Mensajes» y la conversación en la sección y en P7 (ABET-18, T990)
+
+- Quién: Frontend ABET, sin subagentes.
+- Qué cambió: `src/servicios/mensajes.ts` (rutas 39 a 42 y sus textos), `src/componentes/useConversacion.ts`, `useConversaciones.ts`, `Conversacion.tsx`, `JuntoALaConversacion.tsx` y `EsqueletoDeFilas.tsx`, y `src/pantallas/Mensajes.tsx` (P15). Los usan `App.tsx`, `SubirExport.tsx`, `ResultadoCarga.tsx`, `Avance.tsx`, `RecordatoriosDelCurso.tsx` y `TarjetaDeLaFecha.tsx`. `avisos.ts` lee `conversaciones_sin_leer` y dice si el Back tiene chat, y `Mensaje.tsx` admite un texto fijo con `role="note"`.
+- Por qué: T990 de la spec 028 (US-394 y US-397, FR-374 a FR-381, FR-383 y FR-386).
+- Lo que debe hacer, cómo se probó: `tests/spec028/pantalla_mensajes.test.tsx` lleva el título de cada escenario y `reglas_de_la_conversacion.test.tsx` cubre el envío, la lectura y los estados. 54 de las 60 pruebas fallan antes del código. Las otras 6 son casos negativos, que ya pasan sin él. La suite completa pasa (2633 pruebas en 177 archivos), igual que `npm run build`.
+- Lo que no debe hacer, cómo se probó: un 401 de cada ruta 39 a 42 lleva al ingreso con un solo aviso y sin repetir la petición. Con la ruta 34 sin `conversaciones_sin_leer` o en 404 no hay entrada, ni «Escribir», ni petición a la ruta 39. El navegador no guarda mensajes, y el docente no lee el nombre de la coordinación aunque la respuesta lo traiga.
+- En el navegador: con una API simulada, P15, P3 y P7 no se desbordan a 375 ni a 1100 px, y el foco va al título de la conversación.
+- Correcciones: la prueba de contraste lee `before:bg-linea` como fondo de texto, y el divisor usa ahora dos trazos propios.
+- Cómo se reporta: PR hacia `develop` con `(ABET-18)` en el título, y este registro.
+- Pendiente y siguiente paso: T991, la consulta cada 30 segundos con sus pausas.
+
+### 2026-12-24 21:00 (Lima) · docs/028-ABET-18-contrato-de-mensajes · Contrato y diseño del chat (ABET-18, T982)
+
+- Quién: Frontend ABET, sin subagentes. El Gerente ABET respondió el 2026-12-24 los campos que la spec no fijaba (`clave_envio` como UUID, `secciones`, `profesor`, `docente`, `ultimo_en`, el orden de la ruta 39 y la respuesta de la ruta 41).
+- Qué cambió: `docs/03-api/contrato.md` (filas 39 a 42, sección 27, `sin_leer` de la sección 26.2 y fila 429), `design-system/abet-ulima/pages/mensajes.md` (nuevo) y `design-system/abet-ulima/MASTER.md` (nota del cambio y tres reglas de «Lo que no se hace»). Ningún archivo de `src/`.
+- Por qué: T982 de la spec 028 (US-394 a US-396, FR-374 a FR-387) y el encargo ABET-18 del Gerente ABET.
+- Lo que debe hacer, cómo se probó: cada clave y código de las rutas 39 a 42 cita su requisito o escenario de la spec en la columna «Respaldo». La suite y `npm run build` corren sobre el árbol sin cambios de código (resultado en el PR).
+- Lo que no debe hacer, cómo se probó: el contrato no inventa textos de pantalla, y los de la maqueta que la tabla de `plan.md` no trae van marcados «(maqueta)» o «(propuesta)». Reglas de `MASTER.md` aplicadas: Primary button uno por tarjeta, la conversación como su propia tarjeta, región viva solo en la lista de mensajes, estados por texto y sin color nuevo.
+- Correcciones: ninguna. Diferencias entre la maqueta y la spec, resueltas a favor de la spec, en la sección 9 de `pages/mensajes.md`.
+- Cómo se reporta: PR hacia `develop` con `(ABET-18)` en el título, y este registro.
+- Correcciones del mismo día: el Gerente ABET aprobó los textos R28-036 a R28-044 y cinco decisiones (422 genérico, orden de los 409, `periodo` obligatorio en las rutas 40 a 42, entrada «Mensajes» según la ruta 34), y pidió tres cambios en la página. La hora de R28-022 va sin región viva, el foco al abrir una conversación va a su h2 y el campo no lleva `maxLength`, con el contador en puntos de código.
+- Pendiente y siguiente paso: Backend ABET pasa las decisiones de la sección 10 de `pages/mensajes.md` a `plan.md` y a la spec (T981). T990 a T993 construyen P15 y la conversación con otro brief. No se comprobó nada en el navegador.
+
+### 2026-12-24 19:00 (Lima) · test/028-humo-avisos · Sesión vencida en «Avance del registro» (ABET-17, D-1 del humo)
+
+- Quién: Frontend ABET, sin subagentes.
+- Qué cambió: `src/servicios/recordatorios.ts` (las rutas 36, 37 y 38 ya no se piden con `avisar: false`), `tests/spec028/sesion_vencida_en_p7.test.tsx` (nuevo) y `e2e/humo_028.spec.ts` (el escenario 3e pierde su `test.fail` y exige el ingreso).
+- Por qué: `pedir` solo avisa a `alSesionVencida` cuando `avisar` no es false, así que un 401 de esas rutas nunca llegaba a `App`. P7 mostraba «No pudimos cargar el avance del curso» con un reintento que repetía el 401, y la tarjeta de la fecha decía «La sesión venció» sin llevar al ingreso. La ruta 34 no cambia.
+- Lo que debe hacer, cómo se probó: un 401 de la 36, la 37, la 38 por GET y la 38 por PUT (fijar y quitar) lleva al ingreso. Con 36 y 38 fallando a la vez hay un solo aviso y no más de dos pedidos por ruta. Cuatro de las pruebas por ruta y la del aviso único se vieron en rojo antes del cambio.
+- Lo que no debe hacer, cómo se probó: un 401 tardío de la cuenta anterior no cierra la sesión de la actual (una prueba por ruta, con `iniciarSesion` entre el pedido y la respuesta), y 403, 404, 409, 422 y 500 de la ruta 36 no llevan al ingreso.
+- Pendiente y siguiente paso: el escenario 3e contra la API real no se corrió desde esta copia; lo corre QA ABET en su clúster desechable.
+
+### 2026-12-24 17:30 (Lima) · test/028-humo-avisos · Humo de los avisos con la API real (ABET-17, T974)
+
+- Quién: QA ABET; un agente de API (Sonnet) hizo el muestreo de mutaciones de T972 en su propia copia.
+- Qué cambió: `e2e/humo_028.spec.ts`, `e2e/humo_028_siembra.sql` y `e2e/humo_028_preparar.sh`. Ningún archivo de `src/`.
+- Por qué: T974, recorrido completo de los avisos y de los recordatorios con la API del Back sobre un clúster desechable.
+- Lo que debe hacer, cómo se probó: `HUMO_028=1` sobre `api_local.sh --humo-025` recién arrancada y `humo_028_preparar.sh`; el informe está en `notas_gerente/revisiones/028/humo/informe.md`.
+- Lo que no debe hacer, cómo se probó: la fecha vencida no bloquea subir ni declarar (escenario 1h).
+- Correcciones: D-1 queda como fallo esperado (`test.fail`) hasta que se arregle.
+- Pendiente y siguiente paso: informe del Gerente ABET. Probado sobre la punta `fd42166` del PR 209 fusionada en esta rama, con el Back `5ecd190` y, sin las rutas, `6e9d1c4`. `e2e/humo_025.spec.ts` ya no cuenta como fecha las líneas de la fecha límite y del recordatorio de P13 (R28-003 a R28-007).
+
+### 2026-12-24 15:30 (Lima) · feat/028-avisos · Tres ajustes de P7 pedidos por el Gerente ABET (ABET-17)
+
+- Quién: Frontend ABET, sin subagentes.
+- Qué cambió: `Avance.tsx`, `RecordatoriosDelCurso.tsx`, `TarjetaDeLaFecha.tsx`, `Esqueleto.tsx` (forma `p7-filas`), `App.tsx` (pasa `vigente`), `pages/avisos.md` sección 4, `tests/spec028/ajustes_de_p7.test.tsx` y `tests/spec012/zip_en_p7.test.tsx` (espera a que acabe el esqueleto).
+- Por qué: una cuenta con carrera y curso no podía enviar recordatorios; en otro periodo las rutas 37 y 38 dan 409 y P7 ofrecía botones que solo fallan; la tabla de hoy cambiaba por las filas al llegar la ruta 36.
+- Lo que debe hacer, cómo se probó: en el periodo vigente la cuenta con carrera y curso envía en los cursos de `coordina_en_periodo_vigente` y los demás conservan la tabla sin pedir la ruta 36; en otro periodo se ve la fecha y la lectura sin botones; con la ruta 36 en espera se ven 4 filas de esqueleto. Los cinco casos se vieron fallar antes del código.
+- Lo que no debe hacer, cómo se probó: con 404 en la ruta 36 vuelve la tabla de hoy.
+- Pendiente y siguiente paso: QA ABET en el navegador; el casillero «Mostrar solo las secciones que faltan» no se tocó.
+
+### 2026-12-24 15:30 (Lima) · feat/028-avisos · Revisión visual de UX/UI ABET aplicada (ABET-17)
+
+- Quién: Frontend ABET, sin subagentes.
+- Qué cambió: el parche `notas_gerente/revisiones/028/visual/propuesta.patch` (cabecera, panel bajo la campana, botones de la fila de P7, foco y errores de la tarjeta de la fecha, alto de 44 px, marcas de lectura con color) con cuatro cambios del Gerente: el casillero de P7 solo actúa sobre los cursos con la tabla de hoy y no parpadea, el .zip va después de las filas solo con la vista de recordatorios, el resultado de un envío cuya fila ya no se ve se dice bajo el botón del curso con el foco, y el selector de la fecha lleva su estilo escrito completo. `design-system/abet-ulima/pages/avisos.md` recoge las decisiones. Pruebas en `tests/spec028/revision_visual.test.tsx`; en `tests/spec012/zip_en_p7.test.tsx` y `tests/spec025/r18_desde_p7.test.tsx` el casillero se espera con `findByRole`, porque ahora aparece al terminar la ruta 36.
+- Por qué: informe de UX/UI ABET sobre `f9e6d4b` y decisión del Gerente del 2026-12-24.
+- Lo que debe hacer, cómo se probó: seis de las nueve pruebas nuevas se vieron fallar sin el código; las otras tres ya pasaban y fijan el comportamiento. En el navegador a 375x812 y 1100 px: la campana suma 0 px a la cabecera, el panel abre en y=106 a 375 (campana hasta 102) y termina en 715, a 1100 termina en 704 de 800, los dos botones de la sección 903 quedan en una fila a la derecha, los selectores miden 44 px con letra de 16 px, el enlace de lo vencido mide 44 px y no hay desborde horizontal.
+- Lo que no debe hacer, cómo se probó: sin la ruta 36 (404) el curso conserva la tabla y el .zip donde estaban, y el casillero actúa sobre él.
+- Pendiente y siguiente paso: no se probó el cambio de periodo del casillero (empieza de cero porque el estado va con su periodo) ni Safari, un teléfono real o un lector de pantalla.
+
+### 2026-12-24 15:30 (Lima) · feat/028-avisos · El .zip sin salto y cinco reglas con prueba (ABET-17)
+
+- Quién: Frontend ABET, sin subagentes.
+- Qué cambió: `Avance.tsx` y `RecordatoriosDelCurso.tsx` (el .zip va después del esqueleto mientras responde la ruta 36 y pasa arriba solo si el curso termina con la tabla de hoy; el aviso de término va en un efecto de diseño para que no salte después), `tests/spec028/reglas_de_los_avisos.test.tsx` (nuevo), una prueba en `revision_visual.test.tsx`, y los ayudantes de `tests/spec024/` y `tests/spec025/` que ahora esperan el esqueleto.
+- Por qué: la coordinación del curso veía el bloque del .zip arriba del esqueleto y luego abajo en cada carga; QA ABET dañó cinco reglas (M06, M08, M09, M11 y M18) sin que ninguna prueba fallara.
+- Lo que debe hacer, cómo se probó: la prueba del .zip se vio fallar antes del código. Cada una de las cinco reglas se vio fallar aplicando su daño a `src/` (una prueba en rojo por daño) y se restauró el archivo. M06 era además un comentario que contradecía al código, y quedó corregido.
+- Lo que no debe hacer, cómo se probó: con 404, falla o sin secciones el .zip queda donde está hoy.
+- Pendiente y siguiente paso: ninguno de este ajuste.
+
+### 2026-12-24 13:10 (Lima) · feat/028-avisos · Correcciones de la revisión de la entrega 1 (ABET-17)
+
+- Quién: Frontend ABET, con una lectura de OpenCode en solo lectura cuyos hallazgos se comprobaron uno a uno.
+- Qué cambió: `src/servicios/avisos.ts` y `src/componentes/useAvisos.ts` (un 401 de la ruta 34 ya no la pide en un ciclo), `src/componentes/TarjetaDeLaFecha.tsx` (el foco va al día al abrir el formulario y al botón al cancelar), `src/componentes/RecordatoriosDelCurso.tsx` (la marca «Sin leer» no se parte a 375 px) y las pruebas `avisos_con_401` y `foco_de_la_fecha` de `tests/spec028/`.
+- Por qué: el 401 invalidaba lo recordado y esa invalidación volvía a pedir la ruta 34; el botón enfocado se desmontaba sin devolver el foco; la captura a 375 px mostró «Sin / leer» en dos líneas.
+- Lo que debe hacer, cómo se probó: las dos pruebas se vieron fallar antes del código (la del 401 pedía la ruta 34 sin parar; la del foco dejaba el foco en el h1). La marca se corrigió con `whitespace-nowrap`, sin prueba de Vitest porque jsdom no mide el ancho; queda para QA ABET en el navegador.
+- Lo que no debe hacer, cómo se probó: el 401 de otra ruta y volver a la pestaña siguen pidiendo la ruta 34.
+- También: `LineaDeLoVencido.tsx` ordena los códigos de curso con `localeCompare`, porque SonarCloud marcó el orden por omisión como defecto de fiabilidad del PR 209.
+- Pendiente y siguiente paso: quedan sin cambiar tres hallazgos menores (el año del selector sale del reloj del navegador, la ruta 34 se pide tras descargas y borradores como el conteo del menú, y la ruta 36 se pide otra vez al marcar el casillero «Mostrar solo las secciones que faltan»).
+
+### 2026-12-24 12:20 (Lima) · feat/028-avisos · Comparación del panel con P13 (T973 de la spec 028)
+
+- Quién: Frontend ABET, sin subagentes.
+- Qué cambió: `tests/spec028/panel_igual_a_p13.test.tsx` (nuevo), sin cambios en `src/`.
+- Por qué: SC-180 de la spec 028 (ABET-17), FR-368 y FR-369.
+- Lo que debe hacer, cómo se probó: con la ruta 34 simulada con la forma del contrato, con fecha y recordatorios, los documentos R-17 de «Mi siguiente paso» son los primeros del panel, en el mismo orden y con las mismas frases de fecha y recordatorio, en cinco mundos de `tests/spec025` (profesor, cuatro pasos, coordinación que dicta, Director con tres papeles y la carrera) y en uno con cuatro pendientes, donde el cuarto sale solo en el panel. Sin la ruta 34 los dos dicen los mismos pasos. Se vio fallar quitando la fecha del panel en una copia temporal: fallaron cinco casos, y volvieron a pasar al restaurar el archivo.
+- Lo que no debe hacer, cómo se probó: los R-18 que la carrera solo ve no entran en la comparación.
+- Pendiente y siguiente paso: las capturas a 375x812 y 1100 px en `notas_gerente/revisiones/028/front/` y el PR listo.
+
+### 2026-12-24 11:50 (Lima) · feat/028-avisos · P7 con el recordatorio y la fecha límite (T972 de la spec 028)
+
+- Quién: Frontend ABET, sin subagentes.
+- Qué cambió: `src/servicios/recordatorios.ts` (nuevo) trae las rutas 36 a 38 con su lectura estricta, los textos R28-008 a R28-014, R28-024, R28-025 y R28-032 a R28-035, la regla de qué sección es enviable (`pendiente`, con docentes y sin recordatorio de hoy, hasta 100 por número) y el filtro. `src/componentes/RecordatoriosDelCurso.tsx` (nuevo) dibuja, por curso de la coordinación del curso, la fecha en lectura, el botón del curso, la confirmación en línea, el filtro «Todas, Faltan, Sin leer» y las filas que reemplazan a la tabla de hoy, con la lectura de R28-010, el estado de la sección, «Ver resultado» y la línea de los trabajos. `src/componentes/TarjetaDeLaFecha.tsx` (nuevo) dibuja la tarjeta de la fecha y, para la coordinación de la carrera, su formulario de Día, Mes y Año con «Fijar o Cambiar fecha límite», «Guardar fecha» y «Quitar fecha», una tarjeta por código de `alcance.carreras`. `src/pantallas/Avance.tsx` elige la vista por `alcance.tipo` (CURSO o CARRERA) y no cambia el resto de P7. Las dos escrituras van con `invalida: false`, porque no cambian los pasos de nadie.
+- Por qué: T972 de la spec 028 (ABET-17), US-388 y US-389, FR-358 a FR-361 y FR-371.
+- Lo que debe hacer, cómo se probó: `tests/spec028/recordar_desde_p7.test.tsx` y `fijar_fecha_limite.test.tsx` cubren los escenarios `@delegado_a_vitest` de sus dos `.feature` con el título exacto, y las simulaciones copian la forma de `app/rutas/avisos.py` (claves cerradas, `ultimo` en null, 409 solo con `detail`, 404 y 500). Antes del código fallaron todas las que se probaron una por una. Con el código `npm test` aprueba 2528 pruebas en 168 archivos, `tsc --noEmit` y `npm run build` terminan sin errores.
+- Lo que no debe hacer, cómo se probó: la coordinación del curso no ve «Fijar», «Cambiar» ni «Quitar» y no sale ninguna petición a la ruta 38, la de la carrera no pide la ruta 36 ni ve el envío, una cuenta de la carrera sin carreras no ve la tarjeta, una fecha vencida no va en negrita y no dice «Todavía puede registrar.», y la fila de la coordinación no dice «descargado» ni borradores.
+- Decisiones que quedan abiertas: con la ruta 36 en 404 o mientras responde, P7 dibuja la tabla de hoy, y con otro error dice R28-032 y conserva la tabla. «Sin leer» cuenta las secciones cuyo último recordatorio nadie abrió (`leidos` en 0), y una lectura parcial no cuenta. El casillero «Mostrar solo las secciones que faltan» de P7 sigue arriba y también filtra las filas. Las opciones del año del formulario salen del año de hoy y del siguiente, con el reloj del navegador solo para ofrecerlas, porque el Back juzga el rango.
+- Correcciones a pruebas de hoy: `tests/ayudas.ts` y `tests/spec022/comun.tsx` responden 404 a las rutas 36 y 38 no simuladas, como un Back sin ellas, y cuatro pruebas que comparaban la lista exacta de peticiones ignoran ahora esas dos rutas.
+- Pendiente y siguiente paso: T973 (pruebas que falten y la comparación de SC-180), las capturas a 375x812 y 1100 px en `notas_gerente/revisiones/028/front/` y el PR listo.
+
+### 2026-12-24 11:25 (Lima) · feat/028-avisos · La ruta 35 en tandas de 50 (corrección a T971)
+
+- Quién: Frontend ABET, en la revisión de T970 y T971 que pidió el Gerente ABET antes de seguir con T972.
+- Qué cambió: `anotarLosDibujados` de `src/servicios/avisos.ts` mandaba todos los recordatorios sin leer a la ruta 35 en una sola petición, y el contrato (sección 26.3) y el Back (`TOPE_DE_LECTURAS = 50`) la rechazan con 422 si trae más de 50. Ahora los manda en tandas de 50, cada una con su confirmación.
+- Por qué: una cuenta con más de 50 secciones sin declarar y recordadas no habría anotado nunca su lectura y la campana habría conservado el número.
+- Cómo se probó: `tests/spec028/lectura_por_tandas.test.tsx` simula 55 recordatorios y espera dos peticiones, de 50 y de 5, y la campana en 0. Falló antes del código con `[55]` en lugar de `[50, 5]`.
+- Lo que no se revisó: lo demás de T970 y T971 coincide con el contrato y con `app/rutas/avisos.py`, sin otro defecto hallado.
+
+### 2026-12-24 09:02 (Lima) · feat/028-avisos · Panel, P13 y línea de lo vencido (T971 de la spec 028)
+
+- Quién: front-avisos-028 (agente de Frontend ABET), sin subagentes.
+- Qué cambió: `src/servicios/avisos.ts` suma `unirLosAvisos`, la única unión de la llegada con la ruta 34 (fecha por código de curso y recordatorio por `seccion_id`, solo en los pasos 1 a 3 del R-17), los textos R28-002 a R28-007, R28-026 y R28-031, las marcas de tono y una lectura confirmada que una ruta 34 anterior al 204 no devuelve a sin leer. `src/componentes/FechaYRecordatorio.tsx` (nuevo) dibuja la fecha y el recordatorio debajo del botón y anota la lectura con la ruta 35 una vez, con la pestaña a la vista. `src/componentes/PanelDeAvisos.tsx` (nuevo) lista los documentos de `cargarLaLlegada` sin tope y sin los R-18 de la carrera, con su esqueleto, su vacío y su falla. `src/componentes/LineaDeLoVencido.tsx` (nuevo) dibuja la franja bajo la cabecera y pide la llegada solo si la ruta 34 trae una fecha vencida. `src/componentes/Campana.tsx` pasa a ser controlada por `src/App.tsx`, que monta el panel y la línea y la quita en P13 y en la pantalla del único paso vencido. `src/pantallas/MiSiguientePaso.tsx` dibuja la fecha y el recordatorio en «Ahora» y en «Después le toca» y marca cada documento con `data-documento`.
+- Por qué: T971 de la spec 028 (ABET-17), US-385, US-387 y US-390, FR-368 a FR-370 y FR-385.
+- Lo que debe hacer, cómo se probó: `tests/spec028/panel_con_los_pasos.test.tsx`, `recibir_recordatorio.test.tsx` y `tono_por_fecha.test.tsx` cubren los escenarios `@delegado_a_vitest` de sus tres `.feature` con los títulos exactos. Antes del código fallaron 40 de 44. Pasaban «El panel se maneja con el teclado», escrito después del panel de T970, y tres casos de «La línea de lo vencido no sale donde no hace falta». Con el código `npm run build` compila y `npm test` aprueba 2481 pruebas en 165 archivos.
+- Lo que no debe hacer, cómo se probó: la fecha no sale en el paso 4, en la espera, en el fin ni en un R-18, P13 conserva el orden, una marca «Ahora», un Primary button y el conteo del menú, el cuarto pendiente no anota su lectura en P13, la ruta 35 no sube la época de los datos y una lectura con 500 deja el número. Cinco mutantes (sin foco en el título del panel, línea en P13, línea en la pantalla de su paso, fecha en el paso 4 y fecha cerca como vencida) se aplicaron por separado. Los cuatro primeros hacen fallar una prueba. El quinto sobrevive porque la línea no pide la llegada sin una fecha vencida en la ruta 34, así que es equivalente. Todos se revirtieron.
+- Correcciones: dos pruebas del paso 4 no simulaban la ruta 13 de la carga, que la llegada pide para los SO, y el panel mostraba R28-031. Se simula como en la spec 025.
+- Cómo se reporta: PR en borrador hacia `develop` y «Sin publicar» de `CHANGELOG.md`.
+- Pendiente y siguiente paso: T972 (P7). Queda abierta la forma de «de qué sección o curso es» del aviso del panel: se escribe con la línea de R25-006 con el curso (`R-17 de la sección 902 del curso 999001 · Paso 1 de 4`), sin texto nuevo, y el botón con el título del paso de P13.
+
+### 2026-12-24 08:45 (Lima) · feat/028-avisos · La campana con su contador en la cabecera (T970 de la spec 028)
+
+- Quién: front-avisos-028 (agente de Frontend ABET), sin subagentes. Leyó la spec 028 de `origin/develop` del Back con `git show`, sin tocarla.
+- Qué cambió: `src/servicios/avisos.ts` (nuevo) lee la ruta 34 con su forma cerrada, guarda una sola respuesta por sesión, une los pedidos en curso, descarta la respuesta de otra sesión y trae `anotarLectura` (ruta 35, con `invalida: false`) para T971. `src/componentes/useAvisos.ts` (nuevo) comparte esa lectura y la pide al iniciar la sesión, al volver a ver la pestaña y tras una escritura que sube la época de los datos o olvida la ruta 4. `src/componentes/Campana.tsx` (nuevo) dibuja la campana con el icono, la palabra y el contador de ancho fijo, y abre el panel no modal (Escape y pulsar fuera lo cierran) que pide la ruta 34 otra vez. `src/App.tsx` pone la campana como primer control de la cuenta y olvida los avisos al salir, al vencer la sesión y al ingresar. `tests/preparar.ts` olvida los avisos entre pruebas.
+- Por qué: T970 de la spec 028 (ABET-17), US-384, FR-366 y FR-367, y la sección 26.2 del contrato.
+- Lo que debe hacer, cómo se probó: `tests/spec028/campana_en_la_cabecera.test.tsx` cubre los siete escenarios `@delegado_a_vitest` de `campana_en_la_cabecera.feature` con sus títulos exactos. Antes del código fallaron 10 de 12 y con el código pasan 12. `npm run build` compila y `npm test` aprueba 2437 pruebas en 162 archivos.
+- Lo que no debe hacer, cómo se probó: sin sesión, en P1 y en P11, no hay campana ni sale la ruta 34. Con 404, 500 o 0 sin leer la campana no lleva número ni la cabecera muestra un error. En 30 minutos de reloj simulado la ruta 34 sale una sola vez. Un mutante que guarda la respuesta tardía de la sesión anterior hace fallar «La respuesta tardía de otra sesión se descarta», y se revirtió.
+- Correcciones: seis pruebas anteriores comparaban la lista exacta de peticiones y fallaron por la ruta 34 nueva (`tests/pantallas/MisSecciones.test.tsx`, `tests/spec008/avance_del_curso.test.tsx`, `tests/spec008/periodo_elegido.test.tsx` en dos lugares, `tests/spec009/resumen_del_curso.test.tsx` y `tests/spec019/precarga_del_menu.test.tsx`). Las cinco primeras la dejan fuera de la comparación, como ya hacían con la precarga del menú, y la última la suma a lo que debe salir. Dos pruebas de identidad visual piden `dist/` y pasan después de `npm run build`.
+- Cómo se reporta: PR en borrador hacia `develop` tras T971 y «Sin publicar» de `CHANGELOG.md`.
+- Pendiente y siguiente paso: T971, con el contenido del panel, la unión con `cargarLaLlegada`, la fecha y el recordatorio en P13, la línea de lo vencido y la lectura de la ruta 35.
+
+### 2026-12-24 08:20 (Lima) · docs/028-ABET-17-contrato-de-avisos · Contrato y diseño de los avisos (T963 de la spec 028)
+
+- Quién: Frontend ABET, sin subagentes. Leyó la spec 028 en `origin/docs/028-ABET-17-avisos-y-mensajes` del Back con `git show`, sin tocarla, y la maqueta final de UX/UI ABET.
+- Qué cambió: `docs/03-api/contrato.md` suma la sección 26 con las rutas 34 a 38, la tabla de la sección 2 y una nota al comienzo. `design-system/abet-ulima/pages/avisos.md` es nueva. `design-system/abet-ulima/MASTER.md` cambia tres reglas de «Lo que no se hace» y la fila de P13. `MEMORIA.md` corrige «Punto actual» y `CHANGELOG.md` anota el cambio. Ningún archivo de `src/` ni de `tests/`.
+- Por qué: T963 de la spec 028 (ABET-17), con US-384 a US-391, y la respuesta de Jefferson del 2026-12-24 sobre D-132, que pasa la fecha límite a la carrera y cambia la ruta 38.
+- Lo que debe hacer, cómo se probó: cada clave y cada código de las rutas 34 a 38 lleva su requisito o su escenario en la columna «Respaldo» del contrato. `npm run build` compila y `npm test` aprueba 2425 pruebas en 161 archivos en la segunda y la tercera corrida.
+- Lo que no debe hacer, cómo se probó: el contrato no decide lo que la spec no fija. Los cuatro puntos que quedaron abiertos los cierra el Gerente ABET el 2026-12-24 y se escriben en la sección 26 sin la antigua 26.8, junto con el orden de errores de la ruta 37 (422 del cuerpo antes del 403 de la sección). Nada de la entrega 2 entra, y los textos que la maqueta trae sin identificador pasan a R28-031 a R28-036, con el texto de hoy de P7 por encima.
+- Correcciones: la primera corrida de `npm test` dio una prueba fallida y 2424 aprobadas, y las dos corridas siguientes dieron 2425 aprobadas sin cambiar nada. No se identificó cuál falló ni por qué, y se anota como intermitente sin comprobar. «Punto actual» decía que el PR 207 de ABET-15 esperaba a QA ABET, y ya está fusionado en `6b279cc` y comprobado en el navegador.
+- Correcciones del 2026-12-24 (tarde): la numeración de los textos pasa a la de `plan.md` en `8bd2229` (R28-031 a R28-035, sin R28-036), R28-010 queda con sus cuatro formas, y los títulos de escenarios citados en la sección 26 se comprobaron contra los `.feature` de esa rama, con dos corregidos («fecha de su carrera» y «la coordinación de la carrera fija y lee su fecha»). Mis números R28-032 a R28-036 de la entrada anterior eran propios y no coincidían.
+- Cómo se reporta: PR hacia `develop` con `(ABET-17)` en el título, y el informe al Gerente ABET con las diferencias entre la maqueta y la spec.
+- Pendiente y siguiente paso: QA ABET suma los puntos cerrados a `spec.md`, `plan.md` y los `.feature`, y el contrato se compara con esa rama al cerrar. Después sigue `feat/028-avisos` con T970 a T973 y otro brief.
+
+### 2026-12-24 03:00 (Lima) · fix/ABET-15-carrera-elegida · La carrera elegida se conserva con `carrera` en null
+
+- Quién: Claude, sin subagentes.
+- Qué cambió: `carreraDe()` de `src/componentes/tablero/PantallaDelTablero.tsx` toma la carrera de la respuesta y, si viene en null, la pedida, siempre que esté en `carreras`. Esa carrera se recuerda, se guarda con lo elegido en cada pantalla y decide si se repone. «Todas» sigue en el selector y borra la carrera recordada al elegirla. Se precisa el comentario de `src/servicios/memoria_tablero.ts`.
+- Por qué: ABET-15, hallazgo 3 de QA ABET en la revisión en navegador de la 026 y regla del Gerente ABET del 2026-12-24. Con alcance CURSO o SECCIONES la ruta 28 responde `carrera` en null también con `?carrera=IND` (FR-017 de la spec 011 y FR-309 de la 026), y la pantalla perdía la carrera al salir.
+- Lo que debe hacer, cómo se probó: las respuestas simuladas de esas cuentas llevan `carrera` en null, como `app/rutas/tablero.py` del Back. Sin el arreglo, `npx vitest run tests/tablero tests/spec026` registra 5 fallas y 587 aprobadas. Fallan dos pruebas que ya existían, entre ellas «Un curso de la dirección que la carrera elegida no trae abre sin curso elegido y con los datos de esa carrera», y tres nuevas (P8, P9 y Atrás con la coordinación, lo mismo con el profesor, y lo elegido en P8 que se repone). Con el arreglo, `npm run build` compila y `npm test` aprueba 2425 pruebas en 161 archivos.
+- Lo que no debe hacer, cómo se probó: volver a «Todas» y cambiar de pantalla pide la ruta sin carrera, aunque la respuesta no llegue antes, y una carrera que la respuesta no lista no queda elegida. Esas dos pruebas pasan sin el arreglo y lo vigilan. Con cinco mutantes aplicados por separado falla al menos una prueba en cada caso. Los mutantes se revierten.
+- Correcciones: las pruebas anteriores de ABET-15 no veían el defecto porque su API simulada respondía `carrera` con IND. La prueba del curso que la carrera recordada sí trae elige ahora IND a mano, porque la respuesta ya no la recuerda por sí sola.
+- Cómo se reporta: PR de ABET-15 hacia `develop` y sección «Sin publicar» de `CHANGELOG.md`.
+- Pendiente y siguiente paso: QA ABET repite el caso en el navegador con esta rama antes de fusionar. Queda un caso leído en el código y sin probar. Si un profesor con una carrera elegida escribe a mano en la dirección un curso suyo de otra carrera, la pantalla dice que no hay resultados hasta que elige «Todas», porque la regla de AD-512 no cambia la vista del profesor.
+
+### 2026-12-24 01:00 (Lima) · fix/ABET-15-curso-fuera-de-la-carrera · Curso de la dirección fuera de la carrera elegida
+
+- Quién: Claude, sin subagentes.
+- Qué cambió: en la vista CURSO, `src/componentes/tablero/PantallaDelTablero.tsx` pasa el curso de la dirección al tablero solo si la respuesta lo trae (`tieneElCurso`). Si no lo trae, P8 y P9 abren sin curso elegido y con los datos de la carrera.
+- Por qué: ABET-15, US-399 y regla del Gerente ABET del 2026-12-24. Cierra el caso pendiente de la entrada «Filtro de curso de la coordinación» del 2026-12-24.
+- Lo que debe hacer, cómo se probó: `tests/tablero/curso_elegido_de_la_coordinacion.test.tsx` suma 3 pruebas, cada una en P8 y P9. La primera recorre el caso con Atrás y comprueba que el título de la carga y el final coinciden. Sin el arreglo fallan 2 de las 3, y la tercera describe lo que ya se cumplía. `npm run build` compila y `npm test` aprueba 2420 pruebas en 161 archivos.
+- Lo que no debe hacer, cómo se probó: un curso ajeno (999299) con una carrera recordada no muestra su código ni sale en ninguna petición. Un curso que la respuesta sí trae nace elegido, y lo que repone la memoria manda sobre la dirección. Con un mutante que descarta siempre el curso de la dirección fallan 2 pruebas. El mutante se revierte.
+- Correcciones: la prueba del curso ajeno pasaba sin el arreglo, porque la memoria de la misma pantalla reponía su estado. Ahora la carrera se elige en la otra pantalla.
+- Cómo se reporta: PR de ABET-15 hacia `develop` y sección «Sin publicar» de `CHANGELOG.md`.
+- Pendiente y siguiente paso: revisión del Gerente ABET. Si la carrera trae un solo curso con un solo profesor, P9 dice «Histórico por profesor» mientras carga y «Histórico del curso» al terminar, con o sin curso en la dirección. Es anterior a este cambio y no se toca.
+
+### 2026-12-24 01:00 (Lima) · feat/ABET-15-filtro-de-curso · Filtro de curso de la coordinación
+
+- Quién: Claude, sin subagentes.
+- Qué cambió: `mosaicosDe()` de `src/servicios/piezas_del_tablero.ts` pone CURSO primero en P8 y P9 de la vista CURSO si `secciones[]` trae más de una asignatura. `src/componentes/tablero/TableroPorRol.tsx` limpia profesor y sección al quitar el curso en esa vista. Se actualizan `pages/tableros.md`, la nota de la sección 17.5 del contrato y `CHANGELOG.md`.
+- Por qué: ABET-15, US-399, FR-388 a FR-390 y AD-510 a AD-512 de la spec 026.
+- Lo que debe hacer, cómo se probó: `tests/tablero/curso_elegido_de_la_coordinacion.test.tsx` trae los 18 escenarios con su título exacto y 4 pruebas más de la memoria, la cuenta y la carrera. Antes del cambio fallan 14 de los 18, y los otros 4 describen lo que ya se cumplía. `npm run build && npm test` compila y aprueba 2417 pruebas en 161 archivos. P8 con dos cursos se revisa en Chromium con la API simulada a 375 y 1440 px, sin desplazamiento lateral.
+- Lo que no debe hacer, cómo se probó: con un solo curso el riel no trae CURSO, y un curso ajeno en la dirección no dibuja riel ni datos. Un profesor elegido sin curso no se limpia; con el mutante que limpia siempre que no hay curso, esa prueba falla. El mutante se revierte.
+- Correcciones: la limpieza solo corría en la vista CARRERA. El Gerente ABET autoriza `TableroPorRol.tsx`, que no estaba en el encargo.
+- Cómo se reporta: PR de ABET-15 hacia `develop`.
+- Pendiente y siguiente paso: revisión del Gerente ABET. Queda sin corregir un caso anterior a este cambio. Con cursos de dos carreras, se abre `#/historico?asignatura=999202`, se elige en «Resumen del curso» la carrera que no trae ese curso y se vuelve con Atrás. P9 dice «No hay datos para lo elegido.» sin mosaico CURSO para quitarlo.
+
+### 2026-12-23 23:23 (Lima) · fix/ABET-20-carga-inicial-desorden · Respuestas en desorden al arrancar
+
+- Quién: Codex.
+- Qué cambió: `precarga.ts` conserva el rechazo 401 del arranque hasta que lo consume la sesión activa y valida el periodo de las rutas 12 y 17 antes de entregar los datos. `App.tsx` comprueba que la ruta 18 corresponde a la sesión activa antes de actualizar el alias. Las pruebas de la spec 019 cubren las carreras de sesión y periodo.
+- Por qué: ABET-20, US-190 escenario 9 y FR-083, FR-086, FR-088. Los casos F1, F2 y F3 proceden del informe de revisión de mutantes de la spec 019.
+- Lo que debe hacer, cómo se probó: `npm test -- tests/spec019/ --reporter=verbose` registra 109 aprobadas. Las pruebas preexistentes de P2 y del ingreso conservan los conteos de las rutas 4, 8 y 18. `npm run build && npm test` compila y aprueba 2395 pruebas en 160 archivos.
+- Lo que no debe hacer, cómo se probó: `npm test -- tests/spec019/ -t 'F[123] ' --reporter=verbose` registra 5 fallas y 2 controles aprobados antes del arreglo. Con cada mutante aplicado por separado, el control P1 recibe una respuesta anterior al vaciado, el P2 recibe 2026-1 en la consulta de 2026-2 y el P3 cuenta 3 lecturas en vez de 2. Se restauran las tres guardas.
+- Correcciones: se ajusta solo la respuesta simulada de la ruta 17 en `tests/spec025/revision_codex_entrega2.test.tsx` para que corresponda al periodo de la consulta. La prueba conserva su título y sus aserciones.
+- Cómo se reporta: PR de ABET-20 hacia `develop` y sección «Sin publicar» de `CHANGELOG.md`. `bash scripts/probar_preflight.sh` registra 79 casos correctos y 0 fallas.
+- Pendiente y siguiente paso: revisión e integración del PR por el Gerente ABET.
+
+### 2026-12-23 23:12 (Lima) · test/ABET-16-mutantes-019 · Atrás de P4 a P7
+
+- Quién: Codex.
+- Qué cambió: `tests/pantallas/Avance.test.tsx` convierte el caso pendiente de Atrás de US-65 en una prueba ejecutable con su título Gherkin. `CHANGELOG.md` registra la cobertura.
+- Por qué: la auditoría de la spec 007 del [PR #224 del Back](https://github.com/jeffangeloss/ABET-ULIMA-Back/pull/224), en «Pendientes y cierre de T060», identifica el hueco de navegación y la constancia pendiente del Front.
+- Lo que debe hacer, cómo se probó: «Ver resultado» abre la carga 7 desde P7. Atrás recupera `#/avance`, pide otra vez la ruta 17 y muestra el resumen. La prueba simula la recarga montando App con ese fragmento y la memoria vacía. `npm test -- tests/pantallas/Avance.test.tsx tests/spec005/navegacion.test.tsx`: 21 aprobadas.
+- Lo que no debe hacer, cómo se probó: volver a P7 debe pedir datos aunque el resumen esté en memoria. Con un mutante que reutiliza una respuesta consumida de `avance`, `npm test -- tests/pantallas/Avance.test.tsx -t 'Atrás desde P4 abierta'` falla con `expected 1 to be 2`. El mutante se revierte.
+- Correcciones: se retira el `it.todo` que todavía citaba US-52 como dependencia pendiente.
+- Cómo se reporta: [PR #203 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/203).
+- Pendiente y siguiente paso: integrar el registro del Front para completar la constancia cruzada de T060.
+
+### 2026-12-23 23:08 (Lima) · test/ABET-16-mutantes-019 · Respuesta vigente ante una lectura tardía
+
+- Quién: Codex.
+- Qué cambió: `tests/spec019/memoria_que_se_vacia.test.tsx` comprueba que la lectura anterior a la subida no reemplaza lo guardado en la época nueva. `CHANGELOG.md` registra el refuerzo.
+- Por qué: ABET-16, T153 y FR-095. El control de época al leer oculta una entrada vieja, pero quitar el sello al guardar permite que esa entrada reemplace una respuesta vigente.
+- Lo que debe hacer, cómo se probó: tras la subida, la precarga guarda la respuesta nueva y el primer consumo la usa con una sola petición. `npm test -- tests/spec019/`: 99 aprobadas. `npm run build`: correcto. `npm test`: 160 archivos, 2384 aprobadas y 1 pendiente.
+- Lo que no debe hacer, cómo se probó: la lectura vieja no debe pisar la respuesta vigente. Con el sello de época quitado al guardar, `npm test -- tests/spec019/` da 1 falla y 98 aprobadas. La nueva prueba recibe `undefined` al volver a leer. El sello se restaura tras la corrida.
+- Correcciones: se añade la prueba con la lectura nueva resuelta antes que la vieja. El informe para el Gerente ABET registra las fallas de producto reproducidas con la API simulada.
+- Cómo se reporta: PR de ABET-16 a `develop` e informe `revision-mutantes-front.md`.
+- Pendiente y siguiente paso: revisión del PR y decisión del Gerente ABET sobre los hallazgos de producto.
+
+### 2026-12-23 09:01 (Lima) · docs/ABET-11-datos-inventados · Datos inventados y estado del Front
+
+- Quién: Frontend ABET.
+- Qué cambió: la regla 6 de `AGENTS.md` y el `README.md` usan «datos inventados». El «Punto actual» de `MEMORIA.md` registra la publicación, los PR fusionados, el ingreso US-20 y Snyk.
+- Por qué: ABET-11 pide alinear la terminología con el Back y actualizar el estado del Front.
+- Lo que debe hacer, cómo se probó: `git` y `gh` identifican los dos releases 0.23.1 y las fusiones citadas. `bash scripts/preflight.sh` termina con «Revisión previa sin fallas (todo)».
+- Lo que no debe hacer, cómo se probó: `git grep -n "datos sintéticos" -- AGENTS.md README.md` devuelve 1 sin coincidencias. `bash scripts/probar_preflight.sh` da 79 casos correctos y 0 fallas. El diff se limita a los tres documentos.
+- Correcciones: la publicación de 0.23.1 reemplaza el bloqueo atribuido a D-129. La decisión permanece abierta y la autorización de publicación consta en el registro del Back.
+- Cómo se reporta: un PR ABET-11 hacia `develop` con el resultado del check `pruebas`.
+- Pendiente y siguiente paso: el preflight local avisa que faltan las huellas para revisar la regla del correo real. El PR #220 del Back documenta la autorización de publicación, el resultado de la prueba de US-20 y los pasos para Production. Las listas de tareas del Back aún muestran T750 y T086 pendientes. El estado de Snyk procede del brief y queda pendiente el conteo del Back.
+
+### 2026-12-23 00:16 (Lima) · test/ABET-14-humos-al-dia · Humos 017 y 022 del R-18
+
+- Quién: Codex.
+- Qué cambió: `e2e/humo.spec.ts` verifica que la 410 está lista y que P12 indica el motivo de las secciones 411, 412 y 413. `e2e/humo_r18.spec.ts` comprueba los conteos con el curso completo y usa el botón de cada curso de P7 para abrir P12 en los escenarios de una sección y del ancho. `e2e/comun.ts` lee los cuatro rótulos de conteo con dos puntos. `CHANGELOG.md` registra el cambio. `git` y `gh` confirman `37dd2fd` para Front 0.23.1 en `main`, con el Release y el despliegue del 2026-12-21.
+- Por qué: ABET-14, US-156 y US-287. El R-18 oficial requiere que las secciones tengan los R-17 listos.
+- Lo que debe hacer, cómo se probó: `npm run build` compila, `tsc --noEmit --strict` comprueba los tres archivos E2E y `npm test -- --maxWorkers=4` aprueba 2383 casos, con 0 fallos y 1 `todo`. Con Back `6098e50` y PostgreSQL desechable, `HUMO_017=1 playwright test --project=humo e2e/humo.spec.ts --grep US-156` aprueba 5 casos con `EXIGIR_CLASIFICACION=1` y 4 con `EXIGIR_CLASIFICACION=0`, con 1 omisión prevista en el segundo modo. El cotejo en Chromium comprueba los puntos medios en P4 y los dos puntos de los cuadros A y B del R-17 descargado.
+- Lo que no debe hacer, cómo se probó: US-156 verifica que P12 omite el botón de descarga con secciones pendientes. Con la exigencia activa, el botón de declaración queda deshabilitado si falta una categoría y la API no recibe la petición. El conteo del R-18 oficial excluye las categorías del análisis del curso, y la guarda detiene el humo con direcciones ajenas a localhost.
+- Correcciones: el curso 450002 tiene cuatro secciones. La 413 tiene carga publicada y declaración pendiente. P8 reserva «CURSO» para la coordinación de carrera (spec 009, US-93), y la cuenta de prueba de curso tiene dos asignaturas. P7 ofrece «Ver el R-18 del curso» para cada una. La prueba conserva las comprobaciones de `/api/r18`, periodo, asignatura, título, URL y fin de carga. Las corridas posteriores al `ERR_ABORTED` comprobaron HTTP 200 del Front con los puertos libres. La navegación de US-156 pasó con cargas de un minuto de 5,85 y 4,65 en una máquina de 10 núcleos.
+- Cómo se reporta: `HUMO_022=1 EXIGIR_CLASIFICACION=1 playwright test --project=otros e2e/humo_r18.spec.ts --grep-invert 'US-141 · Con la cuenta del Director'` aprueba 6 casos con el Back `bad55d1` y PostgreSQL desechable, incluidos el curso de una sección, los tres anchos y la guarda. La carga de un minuto fue 6,92 al iniciar Playwright. Los dos casos del Director quedan fuera por indicación del Gerente ABET. El PR hacia `develop` registra los resultados junto con `CHANGELOG.md`.
+- Pendiente y siguiente paso: revisión del PR por el Gerente ABET. El alcance del segmentador de P8 para cuentas de curso con más de una asignatura queda para otro ticket.
+
+### 2026-12-22 23:12 (Lima) · chore/ABET-14-avisos-sonar · Lectura de referencias en las pruebas de humo
+
+- Quién: Codex.
+- Qué cambió: `e2e/lectura_del_libro.ts` lee la columna y la fila con una expresión anclada. `e2e/comun.ts` reutiliza esa lectura al buscar los conteos. `e2e/humo_r18_oficial.ts` toma de una constante el tamaño predeterminado de 1100 × 900 px.
+- Por qué: ABET-14 pide atender los avisos S8786 y S7737 de SonarQube en las pruebas que cubren T056 de la spec 017 y T356 de la spec 022.
+- Lo que debe hacer, cómo se probó: `npm run build && npm test` compila y registra 2383 pruebas aprobadas y una `todo`. La verificación estricta con `tsc` cubre los tres archivos de humo. Una prueba temporal con `node` compara 7398 referencias antes y después del cambio, incluidas `A12` y `AB105`, y comprueba el tamaño de ventana predeterminado y el explícito.
+- Lo que no debe hacer, cómo se probó: la prueba comparativa confirma que sin dígitos finales la columna conserva la clave completa y la fila vale `NaN`. También verifica claves numéricas, prefijos no canónicos y errores por rótulos ausentes. `bash scripts/probar_preflight.sh` registra 79 casos aprobados y 0 fallos.
+- Humos: `npx playwright test --project=otros e2e/p12_entrada.spec.ts` aprueba 5 casos con la API simulada. Con PostgreSQL desechable y el Back `0d7dbbf`, `HUMO_025=1 npx playwright test --project=otros e2e/humo_025.spec.ts` aprueba 22 casos. `HUMO_017=1 EXIGIR_CLASIFICACION=1 npx playwright test --project=humo e2e/humo.spec.ts --grep US-156` aprueba 4 y falla en la espera del botón «Descargar el R-18» en P12, también en `develop`. `HUMO_022=1 npx playwright test --project=otros e2e/humo_r18.spec.ts` aprueba 3 y falla en el rótulo del PI en el renglón de la causa, también en `develop`. Se omiten 2 casos que requieren las variables del Director y el fallo interrumpe los 2 casos siguientes. El caso de una sección pasa en una corrida filtrada con base nueva. La prueba de ancho requiere que el escenario previo prepare el análisis del curso de dos secciones.
+- Correcciones: la expresión conserva los prefijos que ya aceptaba la lectura, incluidas minúsculas y claves que solo contienen dígitos. `npm run lint` informa que el repositorio carece de ese script.
+- Cómo se reporta: PR hacia `develop` y sección «Sin publicar» de `CHANGELOG.md`.
+- Pendiente y siguiente paso: revisión del Gerente ABET tras los checks de CI.
+
+### 2026-12-22 07:07 (Lima) · feat/abet-4-codigo-correo · Ingreso con código por correo en P1
+
+- Quién: Codex. El Gerente ABET confirmó el contrato de canje para T083 y T085.
+- Qué cambió: `Ingreso.tsx` permite pedir un código por correo, pegar sus seis dígitos e ingresar. `api.ts` usa la ruta 10 para pedirlo y la ruta 1 para abrir la sesión con `codigo`. El contrato documenta ambos cuerpos de la ruta 1. P1 usa la tarjeta centrada y la franja de marca, los campos con rótulo y controles de 44 px, un botón principal por estado, mensajes dentro de la tarjeta y el retorno del foco al botón tras la espera.
+- Por qué: ABET-4, T085 y US-20 de la spec 001, BR-ACCESO-09 y los escenarios de `acceso.feature`.
+- Lo que debe hacer, cómo se probó: `npm run build && npm test` compiló y dejó 2383 pruebas aprobadas y una marcada `todo` en 160 archivos. Con la API simulada, el código conserva su cero inicial, abre la sesión y consulta el usuario por la ruta 2.
+- Lo que no debe hacer, cómo se probó: los 14 casos de `IngresoConCodigo.test.tsx` fallaron antes de implementar. Ahora comprueban el mismo aviso para los cinco casos de solicitud, el bloqueo del envío duplicado, la ausencia de sesión ante errores, el rechazo de códigos mal formados y la ausencia de datos en el almacenamiento del navegador. `bash scripts/probar_preflight.sh` dio 79 casos correctos y 0 fallas.
+- Correcciones: se actualizaron las listas de controles de P1 para que conserven el orden de los campos de contraseña y comprueben el nuevo botón después de «Ingresar». El repositorio carece de un script de lint y `git diff --check` pasó.
+- Cómo se reporta: PR de ABET-4 a `develop` y sección «Sin publicar» de `CHANGELOG.md`.
+- Pendiente y siguiente paso: QA ABET corre el humo y verifica la entrega con T083. `npx playwright test --list --project=otros e2e/p1_tarjeta_de_ingreso.spec.ts` enumeró dos casos. Backend ABET actualiza T085 en el `tasks.md` del Back con el enlace del PR Front.
 
 ### 2026-12-21 00:44 (Lima) · chore/version-0.23.1 · Preparación de la versión 0.23.1
 

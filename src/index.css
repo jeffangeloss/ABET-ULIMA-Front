@@ -8,6 +8,9 @@
  * sección. Las fuentes son las del sistema (J-59 y J-88), así que ninguna hoja ni fuente llega de otro dominio. Cada par
  * de texto y fondo vive en paresDeTexto y cada marca gráfica en paresDeComponente, de src/componentes/estilos.ts.
  */
+/* Spec 028. La ventana donde cabe la conversación entera, con su error y su aviso: solo ahí su columna queda fija al desplazar la página. */
+@custom-variant alta (@media (min-height: 50rem));
+
 @theme {
   --color-papel: #f4f4f4;
   --color-superficie: #ffffff;

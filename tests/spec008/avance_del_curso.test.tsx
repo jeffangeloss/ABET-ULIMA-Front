@@ -70,7 +70,8 @@ describe("US-79 · La ruta 17 y P7 alcanzan a la coordinación del curso", () =>
     expect(screen.queryByText(/sin plan de medición/)).toBeNull();
     // Spec 019, 2026-12-10: la llegada no pide P2 para dibujarse, pero después las rutas 4, 8 y 12 salen en segundo plano para el
     // menú (US-194), en un momento que la prueba no fija, así que la lista se compara sin ellas.
-    const sinPrecargaDelMenu = llamadas.map((l) => l.clave).filter((c) => !/^GET \/api\/(secciones|cargas|resultados)\?/.test(c));
+    // Spec 028, FR-367. La ruta 34 de la campana sale al iniciar la sesión en un momento que la prueba no fija, así que se compara sin ella. La ruta 36 de P7 de la coordinación del curso (US-388) tampoco cuenta.
+    const sinPrecargaDelMenu = llamadas.map((l) => l.clave).filter((c) => !/^GET \/api\/(secciones|cargas|resultados)\?/.test(c) && c !== "GET /api/avisos" && !c.startsWith("GET /api/recordatorios?"));
     expect(sinPrecargaDelMenu).toEqual(["GET /api/sesion", "GET /api/periodos", AVANCE_2026_1]);
     // Cambio del 2026-12-19 (spec 025, entrega 2, FR-353): la llegada es P13, que pide la 4 y la 8 sin esperar la ruta 17, así que esa espera ya no existe.
   });

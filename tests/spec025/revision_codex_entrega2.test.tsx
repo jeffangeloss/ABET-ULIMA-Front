@@ -112,11 +112,18 @@ describe("El periodo de la cabecera al ir de P13 a P12", () => {
   });
 
   it("El enlace al R-18 de P7 abre P12 con el periodo de la cabecera y no lo cambia", async () => {
+    const avance = avanceConR17({
+      "999001/901": ["PUBLICADA", R17_LISTO],
+      "999001/902": ["PUBLICADA", R17_LISTO],
+      "999001/903": ["PUBLICADA", R17_LISTO],
+    });
     const api = abrir(
       conDosPeriodos({
         usuario: coordinacionCurso(["999001"], false),
         fragmento: "#/avance",
-        avance: avanceConR17({ "999001/901": ["PUBLICADA", R17_LISTO], "999001/902": ["PUBLICADA", R17_LISTO], "999001/903": ["PUBLICADA", R17_LISTO] }),
+        rutas: {
+          "GET /api/avance": (url) => respuestaJson(200, { ...avance, periodo: url.searchParams.get("periodo") ?? PERIODO }),
+        },
         cursos: { "999001": cursoCon(TODOS) },
       }),
     );

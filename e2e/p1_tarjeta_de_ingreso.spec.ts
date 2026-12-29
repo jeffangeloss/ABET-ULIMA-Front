@@ -46,7 +46,7 @@ for (const { ancho, alto } of [
     expect(Math.max(...m.fila.arriba)).toBeLessThan(Math.min(...m.fila.abajo));
     expect(m.fila.derecha).toBeLessThanOrEqual(m.tarjetaDerecha);
     expect(m.franja).toEqual({ ancho: m.anchoInterior, alto: 4, color: NARANJA_MARCA });
-    expect(m.controles.map(([nombre]) => nombre)).toEqual(["correo", "contrasena", "Mostrar", "Ingresar"]);
+    expect(m.controles.map(([nombre]) => nombre)).toEqual(["correo", "contrasena", "Mostrar", "Ingresar", "Usar código por correo"]);
     for (const [nombre, altura] of m.controles) expect(altura, String(nombre)).toBeGreaterThanOrEqual(44);
     // Lo que no debe pasar: el desplazamiento de lado, la cabecera común o una ruta sin respuesta.
     expect(m.desborde).toBe(0);

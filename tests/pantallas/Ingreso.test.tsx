@@ -70,13 +70,12 @@ describe("P1 Ingreso", () => {
     soltar();
   });
 
-  it("no ofrece registro, recuperación, Microsoft ni recordar el usuario", () => {
+  it("ofrece ingreso con código sin agregar enlaces ni casillas", () => {
     render(<Ingreso alIngresar={vi.fn()} />);
     expect(screen.queryByText(/regist|recuper|microsoft|recordar/i)).toBeNull();
-    // Spec 013. Una línea de texto manda a la coordinación de la carrera, pero no hay ningún enlace ni botón para olvidos.
+    // Spec 013, D-85. La orientación para activar la cuenta sigue dentro de la tarjeta.
     expect(screen.queryAllByRole("link")).toEqual([]);
-    // Spec 014, US-288. «Mostrar» solo deja ver la contraseña escrita.
-    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Mostrar", "Ingresar"]);
+    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Mostrar", "Ingresar", "Usar código por correo"]);
     expect(screen.queryByRole("checkbox")).toBeNull();
   });
 

@@ -1,5 +1,9 @@
 # Contrato de la API
 
+> **Cambio del 2026-12-24 (spec 028 del Back, entrega 2, ABET-18, T982, propuesta hasta su código).** La sección 27 fija las rutas 39 a 42 de «Mensajes» entre la coordinación de un curso y cada uno de sus docentes. La 39 lista las conversaciones de la cuenta, la 40 lee los mensajes de una, la 41 envía un mensaje de solo texto con una `clave_envio` UUID y la 42 anota hasta qué mensaje leyó la cuenta. La ruta 34 suma el campo aditivo `conversaciones_sin_leer`, que entra en `sin_leer` (sección 27.2). Los campos que la spec no fijaba (`clave_envio`, `secciones`, `profesor`, `docente`, `ultimo_en`, el orden de la ruta 39 y la respuesta de la ruta 41) siguen la decisión del Gerente ABET del 2026-12-24. El Front tolera un Back sin estas rutas y una ruta 34 sin el campo nuevo (sección 27.7). Ninguna otra ruta, clave ni código de estado cambia. Las rutas 1 a 38 quedan como están.
+
+> **Cambio del 2026-12-24 (spec 028 del Back, entrega 1, propuesta hasta su código).** La sección 26 fija las rutas 34 a 38 de «Avisos y recordatorios». La 34 entrega a toda cuenta sus recordatorios y las fechas límite de los cursos que dicta, la 35 anota la lectura de un recordatorio, la 36 y la 37 dejan a la coordinación del curso ver y enviar recordatorios por sección, y la 38 deja a la coordinación de la carrera fijar la fecha límite del registro, una por carrera y periodo (D-132, cerrada por Jefferson el 2026-12-24). Las cinco rutas responden `Cache-Control: no-store` y traen listas cerradas de claves, sin correos, códigos de estudiante ni nombres. La clave `conversaciones_sin_leer` de la ruta 34 y las rutas 39 a 42 son de la entrega 2 y entran con T982.
+
 > **Cambio del 2026-12-19 (entrega 2 de la spec 025 del Back, propuesta hasta su código).** Las rutas 7 y 22 anotan cada descarga entregada en la tabla `abet.descarga` de V1_24, en la misma transacción en que arman el archivo, que pasa a `REPEATABLE READ` de lectura y escritura (sección 24.6). El campo `r17` de las rutas 4 y 17 suma `declarada` y `descargado`, y la ruta 29 suma `descargado` (sección 24.7). Con esas claves, P13 trata la descarga que falta como un paso propio y es la llegada de toda cuenta COORDINADOR (sección 24.8). Ninguna ruta nace, ningún código de error cambia y la ruta 19 (.zip) sigue sin escribir. Sin las claves nuevas, como frente a un Back anterior a la 0.23.0, el Front sigue la regla de la entrega 1 (AD-492).
 
 > **Cambio del 2026-12-18 (spec 027 del Back, propuesta hasta su código).** Nacen la ruta 32 `GET /api/secciones/{seccion_id}/trabajos`, que entrega al profesor los evaluados de su sección con su nivel por PI y la plantilla del curso, y la ruta 33 `POST /api/secciones/{seccion_id}/trabajos/revision`, que guarda el avance de los trabajos como cuentas. La ruta 17 suma el campo aditivo `trabajos` por sección. La ruta 32 es la única que trae códigos de estudiante, con la excepción de la sección 25.5 a las reglas de las secciones 3.1 y 13.1. Todo está en la sección 25, y ninguna otra ruta, clave ni código de estado cambia.
@@ -49,7 +53,7 @@ En local, `scripts/api_local.sh --sin-https` del Back define `ABET_COOKIE_SIN_SE
 
 | # | Método | Ruta | Sesión | Éxito | Qué hace | Historia | Reglas | Corte |
 |---|---|---|---|---|---|---|---|---|
-| 1 | POST | `/api/sesion` | No | 200 | Valida correo y contraseña y fija la cookie `abet_sesion` y su compañera `abet_hay_sesion`; desde la spec 025 suma `coordina_en_periodo_vigente` (sección 24.3) | US-05 | BR-ACCESO-02 a BR-ACCESO-05 | 1 |
+| 1 | POST | `/api/sesion` | No | 200 | Valida el correo con la contraseña o con un código de acceso y fija las cookies `abet_sesion` y `abet_hay_sesion`. Desde la spec 025 incluye `coordina_en_periodo_vigente` (sección 24.3) | US-05 y US-20 | BR-ACCESO-02 a BR-ACCESO-05 y BR-ACCESO-09 | 1 y 2 |
 | 2 | GET | `/api/sesion` | Sí | 200 | Devuelve el usuario actual (correo, rol y, desde la spec 008, `alcance`, sección 15.3; desde la spec 025, `coordina_en_periodo_vigente`, sección 24.3) | US-05 y US-71 (spec 008) | BR-ACCESO-06 y BR-ACCESO-13 | 1 |
 | 3 | DELETE | `/api/sesion` | Opcional (propuesta) | 204 | Cierra la sesión y vence las dos cookies | US-05 | BR-ACCESO-06 | 1 |
 | 4 | GET | `/api/secciones?periodo=2026-2` | Sí | 200 | Lista las secciones al alcance del usuario con el estado de su carga, desde la spec 016 el campo aditivo `puede_subir` (sección 19.3) y desde la spec 025 los campos aditivos `r17` y `cambios_sin_declarar` (sección 24.2), y desde la entrega 2 de la spec 025 `r17` suma `declarada` y `descargado` (sección 24.7) | US-06, US-320 (spec 025) y US-337 (spec 025) | BR-PERIODO-01, BR-PERIODO-04, BR-PERIODO-09, BR-ACCESO-07 y BR-R17-19 | 1 |
@@ -81,6 +85,15 @@ En local, `scripts/api_local.sh --sin-https` del Back define `ABET_COOKIE_SIN_SE
 | 31 | POST | `/api/r18/declaracion?periodo=2026-2&asignatura=999001` | Sí | 201 | Declara la versión del borrador del análisis del curso, sección 22.4 (propuesta hasta su código) | US-264 y US-284 (spec 022) | BR-R18-20 y BR-ACCESO-28 (propuestas) | spec 022 |
 | 32 | GET | `/api/secciones/{seccion_id}/trabajos` | Sí | 200 | Entrega al profesor de la sección, o a la coordinación que la dicta, los evaluados de la carga PUBLICADA con su nivel por PI, la plantilla del curso y la última revisión, sección 25.2 (propuesta hasta su código) | US-362 a US-364 (spec 027) | BR-TRABAJOS-01 a BR-TRABAJOS-04 y BR-TRABAJOS-08 (propuestas) | spec 027 |
 | 33 | POST | `/api/secciones/{seccion_id}/trabajos/revision` | Sí | 201 | Guarda el avance de los trabajos de la sección como cuentas, sin códigos, sección 25.3 (propuesta hasta su código) | US-365 (spec 027) | BR-TRABAJOS-05 a BR-TRABAJOS-08 (propuestas) | spec 027 |
+| 34 | GET | `/api/avisos` | Sí | 200 | Devuelve a toda cuenta, solo de lo suyo, los recordatorios que le enviaron, las fechas límite del registro de los cursos que dicta y cuántos recordatorios tiene sin leer, sección 26.2 (propuesta hasta su código) | US-384, US-385, US-387 y US-390 (spec 028) | FR-356, FR-363 y FR-367 (propuestas) | spec 028 |
+| 35 | POST | `/api/avisos/lectura` | Sí | 204 | Anota la primera lectura de los recordatorios que el panel o P13 dibuja, sección 26.3 (propuesta hasta su código) | US-387 (spec 028) | FR-357 y FR-370 (propuestas) | spec 028 |
+| 36 | GET | `/api/recordatorios?periodo=2026-2&asignatura=999001` | Sí | 200 | Entrega a la coordinación del curso, por sección, si espera al docente, a cuántos docentes llegaría el recordatorio, si ya se recordó hoy y cuántos leyeron el último, más la fecha límite que vale para el curso, sección 26.4 (propuesta hasta su código) | US-388 (spec 028) | FR-358 y FR-371 (propuestas) | spec 028 |
+| 37 | POST | `/api/recordatorios?periodo=2026-2&asignatura=999001` | Sí | 201 | Envía el recordatorio a las secciones pedidas, de 1 a 100, y dice cuáles se enviaron y cuáles se omitieron, sección 26.5 (propuesta hasta su código) | US-386 (spec 028) | FR-359 y FR-360 (propuestas) | spec 028 |
+| 38 | GET y PUT | `/api/fecha-limite?periodo=2026-2&carrera=AMB` | Sí | 200 | La coordinación de la carrera lee, fija, cambia o quita la fecha límite del registro de su carrera y periodo, sección 26.6 (propuesta hasta su código; D-132 cerrada por Jefferson el 2026-12-24) | US-389 (spec 028) | FR-361 y FR-363 (enmendadas, propuestas) | spec 028 |
+| 39 | GET | `/api/conversaciones?periodo=2026-2` | Sí | 200 | Lista las conversaciones de la cuenta, con la contraparte, las secciones, los mensajes sin leer y si puede escribir, sección 27.3 (propuesta hasta su código) | US-392, US-394, US-396 y US-397 (spec 028) | FR-374 y FR-387 (propuestas) | spec 028 |
+| 40 | GET | `/api/conversaciones/mensajes?periodo=2026-2&asignatura=999001&profesor=41` | Sí | 200 | Lee hasta 50 mensajes de una conversación, los últimos, los siguientes a `desde` o los anteriores a `antes`, sección 27.4 (propuesta hasta su código) | US-392, US-394 y US-395 (spec 028) | FR-375 y FR-382 (propuestas) | spec 028 |
+| 41 | POST | `/api/conversaciones/mensajes?periodo=2026-2&asignatura=999001&profesor=41` | Sí | 201 o 200 | Guarda un mensaje de solo texto de 1 a 1000 caracteres con su `clave_envio` UUID, sección 27.5 (propuesta hasta su código) | US-393 (spec 028) | FR-376 a FR-378 (propuestas) | spec 028 |
+| 42 | POST | `/api/conversaciones/lectura?periodo=2026-2&asignatura=999001&profesor=41` | Sí | 204 | Anota hasta qué mensaje de la conversación leyó la cuenta, sin retroceder, sección 27.6 (propuesta hasta su código) | US-396 (spec 028) | FR-379 (propuesta) | spec 028 |
 
 ## 3. Convenciones
 
@@ -117,7 +130,7 @@ Toda respuesta de `/api`, de éxito o de error, lleva `Cache-Control: no-store`,
 | 410 | El enlace de activación no sirve, sea por vencido, usado, anulado, desconocido o de una cuenta dada de baja (rutas 26 y 27, sección 21, propuesta) | Responde al correo que trajo el enlace para pedir uno nuevo, o ingresa con su contraseña si ya activó su cuenta |
 | 413 | El .zip de los R-17 de un curso supera el tamaño que el servidor puede entregar (sección 18.2, propuesta) | Descarga los R-17 de cada sección en Cargas |
 | 422 | El archivo no se puede cargar o espera la confirmación de su sección (corte 2), la sección no tiene plan de medición, el cuerpo o el periodo de la petición no tienen la forma esperada o el R-17 no cabe en la plantilla. No se guarda nada | Lee el `detail` y corrige el archivo o la petición |
-| 429 | Demasiados intentos de ingreso | Espera y vuelve a intentar |
+| 429 | Demasiados intentos de ingreso, o desde el mensaje 11 de una cuenta en un minuto en la ruta 41 (sección 27.5, propuesta) | Espera y vuelve a intentar |
 | 500 | Error interno, con la transacción deshecha | Intenta de nuevo |
 
 ### 3.3 Identificadores
@@ -134,22 +147,26 @@ La sesión es una cookie `abet_sesion` de primera parte, sin atributo Domain, co
 
 Desde el 2026-12-07 (ADR-004, enmienda del 2026-12-07), la API acompaña `abet_sesion` con la cookie compañera `abet_hay_sesion`, de valor `1`, sin HttpOnly y con los mismos Secure, SameSite=Lax, `Path=/` y Max-Age. No lleva el token ni datos personales y no da acceso a ninguna ruta, porque solo le dice al Front, al abrir la página, si hay una sesión que preguntar. El Front la lee y nunca la escribe.
 
-#### `POST /api/sesion`: iniciar sesión con contraseña asignada (BR-ACCESO-02 a BR-ACCESO-05)
+#### `POST /api/sesion`: iniciar sesión con contraseña o código (BR-ACCESO-02 a BR-ACCESO-05 y BR-ACCESO-09)
 
 La respuesta 200 incluye `dicta_en_periodo_vigente` según la sección 15.3 y, desde la spec 025, `coordina_en_periodo_vigente` según la sección 24.3.
 
-Cuerpo `IngresoEntrada` (propuesta).
+Cuerpo `IngresoEntrada`. La petición incluye exactamente uno de los campos `contrasena` y `codigo`.
 
 | Campo | Tipo | Obl. |
 |---|---|---|
 | `correo` | texto, se normaliza a minúsculas sin espacios | Sí |
-| `contrasena` | texto | Sí |
+| `contrasena` | texto | Si ingresa con contraseña |
+| `codigo` | cadena de 6 dígitos | Si ingresa con el código de US-20 |
 
 ```jsonc
-// Petición
+// Petición con contraseña
 { "correo": "docente410@example.invalid", "contrasena": "<la que asigna Jefferson>" }
 
-// Respuesta 200, con las cabeceras Set-Cookie de abet_sesion y de abet_hay_sesion
+// Petición con código
+{ "correo": "docente410@example.invalid", "codigo": "012304" }
+
+// Respuesta 200 de ambos métodos, con las cabeceras Set-Cookie de abet_sesion y de abet_hay_sesion
 { "correo": "docente410@example.invalid", "rol": "PROFESOR", "dicta_en_periodo_vigente": true }
 ```
 
@@ -160,6 +177,7 @@ Reglas y por qué existen.
 - La contraseña se compara contra el hash Argon2id de `acceso.credencial` y nunca aparece en el registro de la aplicación (BR-ACCESO-02).
 - Cinco intentos fallidos seguidos de un mismo correo en 15 minutos hacen que el sexto responda 429 con «Demasiados intentos. Espere 15 minutos.», aunque traiga la contraseña correcta, y no bloquean a otro correo (valor provisional, BR-ACCESO-05). La cuenta vive en `acceso.intento_fallido`, que guarda de cada fallo el código de autenticación de mensajes basado en hash (hash-based message authentication code, HMAC) con SHA-256 del correo normalizado, exista o no el usuario. Así, un correo desconocido, un usuario sin contraseña, uno inactivo y una contraseña errada reciben el mismo 429 en el sexto intento, y un ingreso correcto deja fuera de la cuenta los fallos anteriores del mismo usuario sin UPDATE ni DELETE.
 - Un usuario marcado inactivo en `acceso.usuario_autorizado` pierde sus sesiones abiertas, que responden 401 (BR-ACCESO-06).
+- Un código incorrecto y un correo inexistente reciben el mismo 401 con «Correo o contraseña incorrectos.», sin cabecera Set-Cookie. Si el código venció, ya se usó o agotó sus 5 intentos fallidos, el 401 dice «El código venció. Pida uno nuevo.», «El código ya se usó. Pida uno nuevo.» o «El código ya no es válido. Pida uno nuevo.», respectivamente (BR-ACCESO-09).
 
 Errores 401, 422 (cuerpo mal formado) y 429.
 
@@ -430,7 +448,7 @@ Dos reemplazos a la vez de la misma carga dejan una sola carga nueva PUBLICADA. 
 
 Cuerpo `{ "correo": "..." }`. Responde 202 con `{ "detail": "Si el correo está autorizado, recibirá un código en unos minutos." }` exista o no el correo, esté activo o no, y aunque no tenga forma de correo. Más de 3 pedidos de un mismo correo en 15 minutos reciben la misma respuesta y no envían otro mensaje. El código tiene 6 dígitos, vale 10 minutos, se usa una vez y admite 5 intentos, y la base guarda solo su hash en `acceso.codigo_acceso` (valores provisionales).
 
-El código se verifica en `POST /api/sesion` con el correo y el código (propuesta). Un código que ya no sirve responde 401 con «El código venció. Pida uno nuevo.», «El código ya se usó. Pida uno nuevo.» o «El código ya no es válido. Pida uno nuevo.».
+Para canjear el código se envía `{ "correo": "...", "codigo": "012304" }` a la ruta 1, `POST /api/sesion` (sección 4). La ruta 1 define la respuesta 200 y los mensajes 401 de ambas formas de ingreso.
 
 ## 8. Errores que no son JSON
 
@@ -1262,6 +1280,7 @@ La spec 026 del Back (`specs/026-tablero-por-rol/`, US-343 y US-344, FR-308 a FR
 - **Profesores vacía.** Para el PROFESOR, cada `secciones[].profesores` va vacía, también en la sección que comparte con otro docente, porque su vista no nombra profesores (AD-437). La coordinación sigue recibiendo los nombres de su alcance.
 - **Indicadores.** La respuesta suma `indicadores`, una entrada por combinación de carrera de la carga, versión de catálogo, SO y PI presente en `filas`, y cada fila suma `indicador`, la posición de su entrada desde 0 (AD-438). El mismo código de PI en AMB y en IND da dos entradas, cada una con la descripción de su catálogo. `filas[].so_descripcion` se retiró el 2026-12-18 con el cuarto PR, cuando el Front ya lee `indicadores`.
 - **Tope.** Un cuerpo serializado de más de 4,0 MB (4 000 000 bytes) responde 413 con «El tablero supera el tamaño que el servidor puede entregar.», en lugar del tope de 10 000 filas, porque con las descripciones reales 10 000 filas pesan unos 5,8 MB, por encima de los 4,5 MB de Vercel (AD-439). Las pruebas bajan el tope.
+- **Filtro de curso de la coordinación (cambio del 2026-12-24, US-399).** P8 y P9 ofrecen el mosaico CURSO a la coordinación del curso cuando `secciones[]` trae más de una `asignatura`. El Front lo decide con la respuesta que ya lee, sin ruta, campo ni permiso nuevos (AD-510 y AD-511).
 - **Lo que no cambia.** El alcance de la coordinación, la forma compacta, la transacción READ ONLY con REPEATABLE READ, el 422 de la carrera mal formada, `Cache-Control: no-store` y la línea `evento=consulta_tablero`, que suma la del PROFESOR sin nombres ni correos.
 
 ```jsonc
@@ -2360,3 +2379,475 @@ La coordinación de Ambiental se inclinó el 2026-12-18 por que el sistema arme 
 - Una sola rúbrica general por paquete, `NNN/<sección>_Rubrica_general.xlsx`, con la hoja «Rúbrica general» y las columnas de `abet_carga/rubrica.py` del Back más el estadío: SO, PI, Descripción del PI, Estadío, Nivel y Descriptor. Desde que Claudia León cerró D-128 el 2026-12-18 («Bastan las rúbricas de cada SO… El SO según el estadío asignado»), un PI con estadío trae sus cuatro niveles, del 1 al 4, con el descriptor de la hoja de su estadío según la equivalencia de AD-473, y un PI con `estadio` en `null` trae los niveles de la Base (-1 y 1 a 5) con el estadío vacío (AD-474). Un PI sin descriptores lleva una fila con el nivel vacío y «Sin rúbrica en el sistema».
 - Cada libro es un .xlsx mínimo escrito con zip.js, con `[Content_Types].xml`, `_rels/.rels`, `xl/workbook.xml`, `xl/_rels/workbook.xml.rels` y su hoja, y los códigos como texto.
 - `indice.csv` suma la columna `rubricas` con la rúbrica de medición de cada trabajo del evaluado, sin huella, porque se vuelve a armar en cada descarga. Las rúbricas no cuentan en la ruta 33 ni en «completa», y un archivo con su nombre se rechaza al leerlo con «La arma el sistema al descargar.» (AD-471).
+
+## 26. Avisos y recordatorios (spec 028, entrega 1, propuesta hasta su código)
+
+### 26.1 Resumen
+
+La spec 028 del Back suma una campana en la cabecera de toda pantalla con sesión, con su contador y su panel de avisos, el recordatorio que la coordinación del curso envía desde P7 y la fecha límite del registro. Su entrega 1 fija cinco rutas, de la 34 a la 38. Las rutas 39 a 42, la pantalla P15 y la clave `conversaciones_sin_leer` son de la entrega 2 (ABET-18) y están en la sección 27.
+
+| # | Método y camino | Quién | Éxito | Respaldo |
+| --- | --- | --- | --- | --- |
+| 34 | `GET /api/avisos` | Toda cuenta con sesión, solo lo suyo | 200 | FR-356 y US-384, US-387 y US-390 |
+| 35 | `POST /api/avisos/lectura` | El destinatario que sigue dictando la sección | 204 | FR-357 y US-387 |
+| 36 | `GET /api/recordatorios?periodo=2026-2&asignatura=999001` | La coordinación del curso | 200 | FR-358 y US-388 |
+| 37 | `POST /api/recordatorios?periodo=2026-2&asignatura=999001` | La coordinación del curso | 201 | FR-359, FR-360 y US-386 |
+| 38 | `GET` y `PUT /api/fecha-limite?periodo=2026-2&carrera=AMB` | La coordinación de la carrera | 200 | FR-361, FR-363 y US-389, con la respuesta de Jefferson del 2026-12-24 (sección 26.6) |
+
+Lo que comparten las cinco rutas.
+
+- Exigen sesión y responden 401 «La sesión venció. Ingrese otra vez.» sin ella. Toda respuesta, también el 204 de la ruta 35, lleva `Cache-Control: no-store` (FR-364 y T966).
+- Las listas de claves de cada respuesta son cerradas. Ninguna trae correos, códigos de estudiante ni nombres de personas (FR-364, SC-181 y escenario «Las respuestas de los avisos traen solo sus claves»). El periodo, el curso y la carrera van en la consulta y no en el cuerpo, y se declaran opcionales para que el 422 lo dé la ruta después del 401 y del 403 de rol (plan, «Rutas y errores»).
+- El orden de los errores es 401, 403 de rol, 422 de la dirección, 403 del curso o de la carrera, 422 del cuerpo, 403 de la sección en la ruta 37, 409 y 429. La ruta 35, que no tiene consulta, da el 422 del cuerpo antes del 403 (FR-364).
+- Un cuerpo de otra forma recibe el 422 genérico de la sección 3.1, «La petición no tiene la forma esperada.», sin repetir la entrada.
+- Cada ruta anota una línea de registro con `usuario_id`, el curso o la carrera y conteos o motivo, sin nombres, correos ni textos. Los nombres de las líneas son `aviso_leido` (ruta 35), `recordatorio_enviado` (ruta 37) y `fecha_limite_fijada` (ruta 38). Un 500 deja solo `error_interno` (FR-364).
+- El Front no calcula ningún plazo con el reloj del navegador. El estado de la fecha lo dice el Back con el día de Lima (FR-363 y AD-498).
+
+### 26.2 `GET /api/avisos`, lo guardado que la campana y el panel unen a los pasos (FR-356)
+
+```jsonc
+// Respuesta 200 para profesor.902@example.invalid el 2026-12-27, con datos inventados.
+// El curso 999001 tiene la fecha límite 2026-12-30, que el 27 ya está CERCA, y la sección 902 tiene un recordatorio sin leer.
+{
+  "periodo": "2026-2",
+  "sin_leer": 1,
+  "fechas_limite": [
+    { "asignatura": "999001", "fecha": "2026-12-30", "estado": "CERCA", "dias": 3 }
+  ],
+  "recordatorios": [
+    { "recordatorio_id": 14, "seccion_id": 12, "enviado_en": "2026-12-27T08:00:00-05:00", "leido": false }
+  ]
+}
+```
+
+| Clave | Qué trae | Respaldo |
+| --- | --- | --- |
+| `periodo` | El periodo vigente, como texto `AAAA-C` | FR-356 |
+| `sin_leer` | Entero. Cuenta los elementos de `recordatorios` con `leido` en `false` y, desde la entrega 2, suma `conversaciones_sin_leer` (sección 27.2). No suma los pasos pendientes, que el menú ya cuenta | FR-356, J-218 y escenario «El contador cuenta los recordatorios sin leer y no repite el conteo del menú» |
+| `fechas_limite[]` | Una fecha por cada curso que la cuenta dicta y que tiene fecha. Un curso sin fecha no sale | FR-356 y escenarios de `fijar_fecha_limite` |
+| `fechas_limite[].asignatura` | El código del curso, como texto. El Front une la fecha a cada sección por ese código | FR-369 |
+| `fechas_limite[].fecha` | La fecha del registro que vale para ese curso, en `AAAA-MM-DD`. El Front la escribe como 30/12/2026 | FR-356 y plan, «Pantallas que tocan» |
+| `fechas_limite[].estado` | `EN_PLAZO`, `CERCA` desde 3 días antes o `VENCIDA` desde el día siguiente a la fecha | FR-363, J-220 y escenario «La ruta 34 dice el estado de la fecha con el día de Lima» |
+| `fechas_limite[].dias` | Entero con los días que faltan desde hoy en Lima hasta `fecha`, 0 el último día y negativo cuando venció | FR-363 y escenario «El aviso escribe la fecha según su estado» (7, 2, 1, 0 y -1) |
+| `recordatorios[]` | Solo los recordatorios de la cuenta, de secciones que todavía esperan al docente y que la cuenta sigue dictando, el último de cada sección | FR-356 y escenario «La ruta 34 trae solo los recordatorios de la cuenta» |
+| `recordatorios[].recordatorio_id` | Entero, el que la ruta 35 recibe | FR-357 |
+| `recordatorios[].seccion_id` | Entero. El Front une el recordatorio a su documento por esta clave | FR-369 |
+| `recordatorios[].enviado_en` | Hora ISO 8601 con el desfase de Lima (sección 3.4). El Front la escribe como fecha, 27/12/2026 | FR-356 y R28-003 |
+| `recordatorios[].leido` | Booleano. Dice si la cuenta ya anotó la lectura con la ruta 35 | FR-356, FR-357 y escenario «Leer dos veces conserva la primera hora» |
+
+Reglas y por qué existen.
+
+- Una cuenta sin nada que mostrar recibe 200 con las dos listas vacías y `sin_leer` en 0 (FR-356). La coordinación de la carrera que no dicta y cualquier otra cuenta sin fila docente reciben lo mismo (plan, «Quién puede qué»).
+- Una cuenta COORDINADOR con una fila docente fuera de su alcance no es docente de ese curso, así que su respuesta no trae el recordatorio ni la fecha del curso (escenario «Una fila docente fuera del alcance de la coordinación no da avisos»).
+- La respuesta no dice quién envió el recordatorio ni trae texto, porque el recordatorio lleva un texto fijo (J-226 y escenario «La ruta 34 trae solo los recordatorios de la cuenta»).
+- Una sección recordada en dos días distintos sale una sola vez, con la fecha del último recordatorio. El anterior queda sin leer en la base y no cuenta en `sin_leer` (Edge Cases de la spec).
+- El recordatorio sale de la lista cuando la sección deja de esperar al docente, y también cuando la cuenta deja de dictarla (escenarios «El recordatorio se retira cuando la sección ya no lo necesita» y «Quien deja la sección deja de recibir y de anotar su recordatorio»).
+- La ruta no trae los pasos pendientes. Los calcula el Front con `cargarLaLlegada`, la misma función de P13, porque el Back no distingue los pasos 2 y 3 (AD-494 y AD-415 de la spec 025).
+- El orden de las listas no es parte del contrato. El Front une por `asignatura` y por `seccion_id` (AD-508).
+- El Front pide la ruta una vez al iniciar la sesión, al volver a ver la pestaña, al abrir el panel y después de una escritura que cambia los pasos. No hay consulta por reloj y una respuesta de otra sesión se descarta (FR-367, AD-495 y escenarios de `campana_en_la_cabecera`).
+- Con un 404, como el de un Back anterior a la spec 028, o con un 500, la campana sale sin número, la cabecera no muestra un mensaje de error y el panel y P13 dibujan solo los pasos (Edge Cases y escenario «Una falla de la ruta 34 no tapa la pantalla ni inventa un cero»).
+
+Errores. Solo el 401 de la sección 4, porque la ruta no recibe consulta ni cuerpo y siempre responde sobre la cuenta de la sesión (SC-179).
+
+### 26.3 `POST /api/avisos/lectura`, anotar la primera lectura (FR-357)
+
+```jsonc
+// Cuerpo de la petición de profesor.902@example.invalid, de 1 a 50 `recordatorio_id` enteros sin repetir.
+{ "recordatorios": [14, 15] }
+// Respuesta 204, sin cuerpo y con Cache-Control: no-store.
+```
+
+| Código | Cuándo | `detail` | Respaldo |
+| --- | --- | --- | --- |
+| 401 | Sin sesión o con la sesión vencida | El de la sección 4 | Escenario «Sin sesión no se leen ni se anotan avisos» |
+| 422 | La lista está vacía, trae más de 50, repite un `recordatorio_id`, trae algo que no es un entero o el cuerpo tiene otra forma | «La petición no tiene la forma esperada.» | FR-364 y plan, «Rutas y errores» |
+| 403 | Alguno no es de la cuenta, no existe o es de una sección que ya no dicta. No se anota ninguno | «El aviso no está a su cargo.» | FR-357 y escenarios «Nadie anota la lectura de otra persona» y «Un pedido con un aviso ajeno no anota ninguno» |
+
+Reglas y por qué existen.
+
+- Anota solo la primera lectura. Una segunda llamada responde 204 y conserva la hora de la primera (escenario «Leer dos veces conserva la primera hora»).
+- Responde 204 también si la sección ya se resolvió entre las dos peticiones o si hay un recordatorio más nuevo, para que la pantalla no repita la petición (FR-357 y escenario «Un aviso resuelto entre las dos peticiones se anota igual»).
+- Una coordinación del curso o de la carrera que no es destinataria recibe el mismo 403 que el profesor de otra sección (escenario «Nadie anota la lectura de otra persona»).
+- El Front la pide una sola vez, cuando el panel o P13 dibuja el recordatorio con la pestaña a la vista, sin exigir que la persona desplace la página, y no vacía la memoria de las otras pantallas (`invalida: false` de `src/servicios/api.ts`, FR-370 y AD-503). Si la ruta falla, el recordatorio queda sin leer y el panel sigue a la vista (escenario «Una lectura que falla deja el recordatorio sin leer»).
+- La base guarda cuándo se dibujó el recordatorio a cada persona, y por eso el docente lee «La coordinación del curso ve si abrió este recordatorio.» (J-227 y R28-004).
+
+### 26.4 `GET /api/recordatorios`, lo que la coordinación del curso ve de sus secciones (FR-358)
+
+```jsonc
+// Respuesta 200 para coordinacion.curso@example.invalid el 2026-12-27, con datos inventados.
+// La 901 ya declaró, la 902 espera su carga y se recordó hoy, y la 903 espera su declaración y tiene dos docentes.
+{
+  "fecha_limite": { "fecha": "2026-12-30", "estado": "CERCA", "dias": 3 },
+  "secciones": [
+    { "seccion_id": 11, "numero": "901", "pendiente": false, "docentes": 1, "recordada_hoy": false,
+      "ultimo": { "enviado_en": "2026-12-20T09:00:00-05:00", "destinatarios": 1, "leidos": 1 } },
+    { "seccion_id": 12, "numero": "902", "pendiente": true, "docentes": 1, "recordada_hoy": true,
+      "ultimo": { "enviado_en": "2026-12-27T08:00:00-05:00", "destinatarios": 1, "leidos": 0 } },
+    { "seccion_id": 13, "numero": "903", "pendiente": true, "docentes": 2, "recordada_hoy": false,
+      "ultimo": { "enviado_en": "2026-12-26T09:00:00-05:00", "destinatarios": 2, "leidos": 1 } }
+  ]
+}
+```
+
+| Clave | Qué trae | Respaldo |
+| --- | --- | --- |
+| `fecha_limite` | La fecha del registro que vale para el curso, con `fecha`, `estado` y `dias` como en la ruta 34, o `null` si ninguna carrera con el curso tiene fecha. La clave va siempre. La coordinación del curso la lee en P7 y no la cambia (sección 26.6) | FR-358, FR-363 y respuesta de Jefferson del 2026-12-24 |
+| `secciones[]` | Una entrada por sección del curso en el periodo vigente | FR-358 |
+| `seccion_id` y `numero` | El entero de la sección y su número como texto. El Front ordena por `numero` | FR-358 y FR-371 |
+| `pendiente` | Booleano. Es verdadero si la sección está sin carga, con la carga rechazada o con una carga publicada sin declarar. Una sección sin plan o sin profesor no lo es, y un borrador posterior a la declaración tampoco | AD-496, FR-355 y escenarios «Los cambios sin declarar no se revelan a la coordinación» y «Una sección que no espera al profesor no recibe recordatorio» |
+| `docentes` | Entero con los docentes activos que recibirían el recordatorio, sin contar a quien lo envía | FR-358 y escenarios «Quien envía no se recuerda a sí mismo» y «Una sección compartida llega a cada docente activo» |
+| `recordada_hoy` | Booleano. Es verdadero si la sección tiene un recordatorio del día de Lima de hoy | FR-358 y FR-360 |
+| `ultimo` | El último recordatorio de la sección, con `enviado_en`, `destinatarios` y `leidos`. `null` en una sección que nunca se recordó. La clave va siempre | FR-358 y escenario «P7 dice si se leyó el último recordatorio» |
+| `ultimo.destinatarios` y `ultimo.leidos` | Enteros del envío, no de las cuentas de hoy. Son los mismos para una coordinación nueva | FR-358 |
+
+Reglas y por qué existen.
+
+- Una sección es enviable cuando `pendiente` es verdadero, `docentes` es mayor que 0 y `recordada_hoy` es falso (AD-496 y FR-371). P7 manda a la ruta 37 solo las enviables, hasta 100 por número de sección, y el botón cuenta las que manda (R28-008 y escenario «Con más de 100 secciones enviables P7 envía las 100 primeras»).
+- La descarga no cuenta como pendiente, porque `descargado` de la ruta 17 habla de la cuenta de la sesión y no del docente (spec 028, «Clarifications»).
+- La respuesta no trae nombres, correos, `usuario_id` ni datos de estudiantes. La coordinación recibe cuántos docentes leyeron, no quiénes (escenario «La ruta 36 no nombra a los docentes ni trae correos»).
+- La coordinación de la carrera no pide esta ruta. Su vista de P7 no trae el recordatorio (escenario «La carrera ve P7 sin los controles del recordatorio»).
+
+Errores, en el orden 401, 403 de rol, 422 de la consulta y 403 del curso.
+
+| Código | Cuándo | `detail` | Respaldo |
+| --- | --- | --- | --- |
+| 401 | Sin sesión o con la sesión vencida | El de la sección 4 | Escenario «El estado de los recordatorios es solo de la coordinación del curso» |
+| 403 | La cuenta no es COORDINADOR | «Esta página es de la Coordinación.» | FR-364, plan y el mismo escenario |
+| 422 | Falta el periodo o el curso, o no tienen la forma esperada | «El periodo no tiene la forma AAAA-C.» o «La asignatura no tiene la forma de un código de 4 o 6 cifras.», como en la sección 22.1 | FR-364, que remite al orden de las rutas 29 a 31 |
+| 403 | El curso no está a cargo de la cuenta, como la coordinación de la carrera o la de otro curso | «El curso no está a su cargo.» | FR-362 y el mismo escenario |
+
+### 26.5 `POST /api/recordatorios`, enviar el recordatorio a una o a varias secciones (FR-359 y FR-360)
+
+```jsonc
+// Cuerpo de la petición de coordinacion.curso@example.invalid, con las secciones enviables que dio la ruta 36.
+{ "secciones": [12, 13] }
+// Respuesta 201. La 903 se envió a sus dos docentes y la 902 ya se había recordado hoy. Las dos listas van por número de sección.
+{
+  "enviados": [ { "seccion_id": 13, "destinatarios": 2 } ],
+  "omitidas": [ { "seccion_id": 12, "motivo": "RECIENTE" } ]
+}
+```
+
+| Clave | Qué trae | Respaldo |
+| --- | --- | --- |
+| `secciones[]` del cuerpo | De 1 a 100 `seccion_id` sin repetir | FR-359 y escenario «Una lista de secciones mal formada no envía nada» |
+| `enviados[]` | Cada sección que guardó recordatorio, con `seccion_id` y `destinatarios`, el número de filas que ese envío guarda. De ahí salen el singular y el plural de R28-024 | FR-359 y escenarios «El recordatorio de una sección llega a quien la dicta» y «Una sección compartida llega a cada docente activo» |
+| `omitidas[]` | Cada sección que no guardó, con `seccion_id` y `motivo`, el primero que se cumple de `SIN_PENDIENTE`, `SIN_DESTINATARIO` y `RECIENTE` | FR-359, AD-496 y escenarios «El envío a todas alcanza solo a las secciones con pasos pendientes» y «Quien envía no se recuerda a sí mismo» |
+
+Errores, en el orden 401, 403 de rol, 422 de la consulta, 403 del curso, 422 del cuerpo, 403 de la sección y 409. El 422 del cuerpo va antes del 403 de la sección porque sin un cuerpo válido no hay sección que comprobar.
+
+| Código | Cuándo | `detail` | Respaldo |
+| --- | --- | --- | --- |
+| 401 | Sin sesión o con la sesión vencida | El de la sección 4 | Escenario «Solo la coordinación del curso envía recordatorios» |
+| 403 | La cuenta no es COORDINADOR | «Esta página es de la Coordinación.» | El mismo escenario |
+| 422 | Falta el periodo o el curso, o no tienen la forma esperada | Los de la sección 22.1 | FR-364 |
+| 403 | El curso no está a cargo de la cuenta, o es la coordinación anterior de un curso que pasó a otra cuenta | «El curso no está a su cargo.» | FR-362 y escenarios «Solo la coordinación del curso envía recordatorios» y «La coordinación anterior pierde el envío en su petición siguiente» |
+| 422 | La lista está vacía, repite una sección o trae más de 100 | «La petición no tiene la forma esperada.» | FR-359 y escenario «Una lista de secciones mal formada no envía nada» |
+| 403 | Alguna sección no es del curso. No se envía ninguna | «La sección no está a su cargo.» | FR-359 y escenario «Una sección de otro curso rechaza el envío entero» |
+| 409 | El periodo no es el vigente | «Solo se envían recordatorios del periodo vigente.» | Escenario «Un periodo que no es el vigente no recibe recordatorios» |
+| 409 | Ninguna sección se envía. El texto es el de la sección de menor número, `SIN_PENDIENTE` «La sección no tiene pasos pendientes que recordar.», `SIN_DESTINATARIO` «La sección no tiene otro docente a quien recordar.» o `RECIENTE` «Ya envió un recordatorio a esta sección hoy. Puede enviar otro mañana.» | Ese texto. El cuerpo trae solo `detail` | FR-359, R28-011, R28-012 y escenarios «Una sección recibe un recordatorio por día como máximo» y «Dos envíos a la vez dejan un solo recordatorio» |
+| 500 | Falla a mitad del envío. No queda ningún recordatorio ni destinatario | «Ocurrió un error interno. Intente de nuevo.» | FR-359 y escenario «Una falla a mitad del envío no deja nada guardado» |
+
+Reglas y por qué existen.
+
+- Todo el envío va en una transacción, con sus destinatarios. Una sola sección que no es del curso rechaza el pedido entero, y una que no se puede enviar sale en `omitidas` sin detener las demás (FR-359).
+- El límite es un recordatorio por sección y día de Lima, garantizado por un índice único y no solo por la API. De dos envíos a la vez de la misma sección, uno responde 201 y el otro 409 (FR-360, J-219, AD-497 y escenario «Dos envíos a la vez dejan un solo recordatorio»). Al día siguiente se puede recordar otra vez (escenario «Al día siguiente se puede recordar otra vez»).
+- Un envío puede omitir una sección que la ruta 36 dio como enviable, porque algo cambió entre la lectura y el envío. P7 lo dice con «Se envió a {e} de {n} secciones.» y vuelve a pedir la ruta 36 (FR-371, R28-024 y escenario «P7 dice qué secciones no recibieron el recordatorio»).
+- Quien envía no es destinatario de su propio recordatorio (escenario «Quien envía no se recuerda a sí mismo»). La respuesta no trae el texto del recordatorio, que es fijo (J-226).
+- El 409 de una sola sección enviada y los textos de P7 son los mismos R28-011 y R28-012 (spec 028, «Textos»).
+
+### 26.6 `GET` y `PUT /api/fecha-limite`, la fecha límite del registro de una carrera (FR-361 y FR-363)
+
+Jefferson cierra D-132 el 2026-12-24 con «La carrera una sola para todos». La fecha límite es entonces una por carrera y periodo, y la coordinación del curso ya no la fija. La spec lo recoge en FR-361 y FR-362 (`8bd2229`).
+
+```jsonc
+// PUT /api/fecha-limite?periodo=2026-2&carrera=AMB, de una cuenta COORDINADOR de la carrera, con datos inventados.
+// Cuerpo, para fijarla o cambiarla.
+{ "fecha": "2026-12-30" }
+// Cuerpo, para quitarla.
+{ "fecha": null }
+// Respuesta 200, con la única clave fecha_limite, igual que en la ruta 36. Quitarla da "fecha_limite": null.
+{ "fecha_limite": { "fecha": "2026-12-30", "estado": "CERCA", "dias": 3 } }
+```
+
+| Parte | Qué fija | Respaldo |
+| --- | --- | --- |
+| Alcance | Una fecha por carrera y periodo, en la tabla `abet.fecha_limite_carrera` de V1_25, con clave `periodo_id` y `carrera_id` y las columnas `fecha`, `fijada_por` y `fijada_en` | Respuesta de Jefferson del 2026-12-24 |
+| Quién la fija, la cambia o la quita | Una cuenta COORDINADOR activa con la fila de esa carrera en `acceso.coordinacion_alcance`. El profesor, la coordinación del curso, la coordinación de otra carrera y una cuenta COORDINADOR sin filas reciben 403 | Respuesta de Jefferson del 2026-12-24 |
+| Quién la lee | La coordinación de la carrera, con `GET` en la misma dirección, para P7. El `GET` responde 200 con lo mismo que el `PUT`, `{ "fecha_limite": { … } }` o `{ "fecha_limite": null }`. P7 lee las carreras de la cuenta de `alcance.carreras` de `GET /api/sesion`, sin rutas ni claves nuevas, y con la lista vacía no dibuja la tarjeta | FR-361 y plan, «Notas» |
+| Rango y día | De hoy a 180 días después, con el día de Lima. El último día permitido se acepta | FR-361 y escenarios «Una fecha que no sirve se rechaza sin guardar nada», «Hoy es el día de Lima y no el del servidor» y «El último día permitido se acepta» |
+| Periodo | Solo el vigente. Otro periodo responde 409 | FR-361 y escenario «Un periodo que no es el vigente no admite fecha» |
+| Dos cambios a la vez | Las dos responden 200, la base conserva una sola fila y queda el último confirmado | FR-361 y escenario «Dos cambios a la vez dejan el último confirmado» |
+| Quitar la fecha | `fecha` en `null`. La fila se conserva sin fecha y no queda historial | FR-361, AD-498 y escenario «La coordinación fija, cambia y quita la fecha de su carrera» |
+| Cómo llega a un curso | La fecha de una sección es la de la carrera cuyo plan de estudios vigente en el periodo trae su curso, con la relación de BR-ACCESO-13. Si el curso está en más de una carrera con fecha, vale la menor, la más temprana, aunque ya esté vencida. Si ninguna tiene fecha, `fecha_limite` es `null` | Respuesta de Jefferson del 2026-12-24 |
+| Lo que ven las demás rutas | Las rutas 34 y 36 siguen dando `fecha_limite` por curso, ya resuelta. El Back calcula `estado` y `dias`, y el Front no los recalcula | FR-356, FR-358 y FR-363 |
+| Qué no hace | La fecha vencida no bloquea ninguna carga ni declaración, y ninguna ruta de carga ni de declaración la lee | FR-363 y escenario «La fecha vencida no bloquea ninguna carga ni declaración» |
+
+Errores.
+
+| Código | Cuándo | `detail` | Respaldo |
+| --- | --- | --- | --- |
+| 401 | Sin sesión o con la sesión vencida | El de la sección 4 | FR-364 y escenario «Solo la coordinación de la carrera fija y lee su fecha» |
+| 403 | La cuenta es un profesor | «Esta página es de la Coordinación.» | FR-362 y plan, «Notas» |
+| 403 | La cuenta no coordina esa carrera, como la coordinación del curso, la de otra carrera o una cuenta COORDINADOR sin filas, también si la carrera no existe | «La carrera no está a su cargo.» | FR-362 y plan, «Notas» |
+| 422 | Falta el periodo o la carrera, o no tienen la forma esperada | «El periodo no tiene la forma AAAA-C.» y, para la carrera ausente o mal formada, el de la ruta 28, «La carrera no tiene la forma de un código de 2 a 10 letras mayúsculas.» | FR-364 y cierre del Gerente ABET del 2026-12-24 |
+| 422 | La fecha es anterior a hoy, pasa de hoy más 180 días, no existe o no es una fecha | «Elija una fecha desde hoy hasta dentro de 180 días.» | R28-014 y escenario «Una fecha que no sirve se rechaza sin guardar nada» |
+| 409 | El periodo no es el vigente | «Solo se fija la fecha del periodo vigente.» | R28-014 y escenario «Un periodo que no es el vigente no admite fecha» |
+
+### 26.7 Lo que esta sección no cubre
+
+La entrega 2 de la spec 028 (ABET-18), que suma `conversaciones_sin_leer` a la ruta 34, las rutas 39 a 42 y P15, y que está en la sección 27. Mientras un Back no la traiga, la ruta 34 no trae esa clave y `sin_leer` cuenta solo recordatorios. El correo del recordatorio, que queda como entrega 3 sin historias, y el índice corto de `docs/specs/api-contracts.md`, que se actualiza con el código de las rutas.
+
+## 27. Mensajes entre la coordinación del curso y sus docentes (spec 028, entrega 2, propuesta hasta su código)
+
+### 27.1 Resumen
+
+La entrega 2 de la spec 028 del Back (ABET-18) abre una conversación de solo texto entre la coordinación de un curso y cada docente de ese curso. Fija cuatro rutas, de la 39 a la 42, y suma el campo `conversaciones_sin_leer` a la ruta 34. La pantalla P15 «Mensajes» y la misma conversación en P3, P4 y P7 las consumen sin rutas ni claves nuevas (FR-386). La entrega 2 se publica solo cuando Jefferson lo pida (SC-186).
+
+La forma de los campos que la spec no fija sale de la decisión del Gerente ABET del 2026-12-24 sobre `clave_envio`, `secciones`, `profesor`, `docente`, `ultimo_en`, el orden de la ruta 39 y la respuesta de la ruta 41, que Backend ABET pasa a `plan.md`. Cada fila que depende de esa decisión lleva «Decisión del Gerente ABET, 2026-12-24» en su respaldo.
+
+| # | Método y camino | Quién | Éxito | Respaldo |
+| --- | --- | --- | --- | --- |
+| 39 | `GET /api/conversaciones?periodo=2026-2` | Toda cuenta, solo las suyas | 200 | FR-374 y US-392, US-394, US-396 y US-397 |
+| 40 | `GET /api/conversaciones/mensajes?periodo=2026-2&asignatura=999001&profesor=41` | Las dos partes | 200 | FR-375 y US-392, US-395 |
+| 41 | `POST /api/conversaciones/mensajes?periodo=2026-2&asignatura=999001&profesor=41` | Las dos partes | 201 o 200 | FR-376 a FR-378 y US-393 |
+| 42 | `POST /api/conversaciones/lectura?periodo=2026-2&asignatura=999001&profesor=41` | Las dos partes | 204 | FR-379 y US-396 |
+
+Lo que comparten las cuatro rutas.
+
+- Exigen sesión y responden 401 «La sesión venció. Ingrese otra vez.» sin ella. Toda respuesta, también el 204 de la ruta 42, lleva `Cache-Control: no-store` (FR-364).
+- El orden de los errores es 401, 422 de la dirección, 403 de la conversación, 422 del cuerpo, 409 y 429, el de las rutas 29 a 31 (FR-364). Ninguna ruta tiene 403 de rol, porque el papel de la cuenta en el curso lo decide `parte_de_la_conversacion()` en cada petición (FR-373 y AD-505).
+- El periodo, el curso y el docente van en la consulta y no en el cuerpo, y se declaran opcionales en FastAPI para que el 422 lo dé la ruta después del 401. `periodo` es opcional solo en la ruta 39, donde vale el vigente. En las rutas 40 a 42 es obligatorio, y su ausencia da el 422 del periodo, como en la ruta 36 (decisión del Gerente ABET, 2026-12-24). Los textos de un `periodo` o una `asignatura` mal formados son los de la sección 22.1, «El periodo no tiene la forma AAAA-C.» y «La asignatura no tiene la forma de un código de 4 o 6 cifras.».
+- `profesor` es el identificador entero de la cuenta del docente, que solo la coordinación manda y solo la ruta 39 entrega (AD-500). Una cuenta que es docente en un curso y coordinación en otro elige el lado por ese campo, y sin él actúa como docente. El número no da ningún permiso por sí solo.
+- Un cuerpo de otra forma recibe el 422 genérico de la sección 3.1, «La petición no tiene la forma esperada.», sin repetir la entrada.
+- El 403 de las rutas 40 a 42 es uno solo, «La conversación no está a su cargo.». Lo reciben quien no es parte, el Director que no dicta, la coordinación de otro curso, la coordinación de una carrera, un docente retirado que nunca conversó y una conversación que no existe, sin distinguir cuál (FR-375 y escenarios «Una conversación ajena y una que no existe responden lo mismo» y «Un docente retirado que nunca conversó responde como una conversación ajena»).
+- El texto de un mensaje sale solo en las respuestas correctas de las rutas 40 y 41, para sus dos partes. Ningún error, línea de registro ni 500 lo lleva (FR-377 y SC-181). `clave_envio` no sale en ninguna respuesta ni línea de registro.
+- Las líneas de registro nuevas son `mensaje_enviado`, `mensaje_rechazado` y `conversacion_leida`, con `usuario_id`, el curso y conteos o motivo, sin textos (plan, «Rutas y errores»).
+- El navegador no guarda mensajes. Ninguno se escribe en `localStorage` ni en `sessionStorage`, y viven solo en la memoria de la pantalla (FR-381 y escenario «El navegador no guarda los mensajes durante la sesión ni al cerrarla»).
+
+### 27.2 El campo `conversaciones_sin_leer` de la ruta 34 (FR-379)
+
+```jsonc
+// Respuesta 200 de la ruta 34 para coordinacion.curso@example.invalid, con datos inventados.
+// Hay dos mensajes de profesor.902 y uno de profesor.903 sin leer, y un recordatorio sin leer.
+{
+  "periodo": "2026-2",
+  "sin_leer": 3,
+  "conversaciones_sin_leer": 2,
+  "fechas_limite": [],
+  "recordatorios": [
+    { "recordatorio_id": 14, "seccion_id": 12, "enviado_en": "2026-12-27T08:00:00-05:00", "leido": false }
+  ]
+}
+```
+
+| Clave | Qué trae | Respaldo |
+| --- | --- | --- |
+| `conversaciones_sin_leer` | Entero desde 0. Cuenta las conversaciones con al menos un mensaje sin leer, y no los mensajes. Un mensaje del propio lado nunca cuenta, y para la coordinación tampoco los anteriores a su asignación (`coordinacion_alcance.asignado_en`). No dice con quién es cada una | FR-379 y escenarios «La campana suma conversaciones y no mensajes» y «El mensaje propio no cuenta como sin leer» |
+| `sin_leer` | Pasa a ser `conversaciones_sin_leer` más los recordatorios con `leido` en `false`. La campana dibuja este número | FR-379 y escenario «La campana suma conversaciones y no mensajes» |
+
+Reglas y por qué existen.
+
+- La clave es aditiva. Un Back anterior a la entrega 2 no la trae, y el Front la lee como 0, de modo que `sin_leer` sigue contando solo recordatorios y no sale ninguna petición a la ruta 39 (escenario «Sin conversaciones sin leer no se pide la lista ni sale la tarjeta»).
+- La respuesta no trae nombres, identificadores de cuenta ni textos, ni siquiera para decir con quién es la conversación (escenarios «Ninguna ruta del chat dice al docente quién es la coordinación» y «La campana suma conversaciones y no mensajes»). La contraparte sale de la ruta 39 (AD-509).
+- Con `conversaciones_sin_leer` en 0 el Front no pide la ruta 39. Con la clave mayor que 0, el panel al abrirse y P13 al dibujarse la piden y no guardan su respuesta en la memoria del Front, porque una lista guardada mostraría mensajes ya leídos (FR-387 y AD-509).
+- Un conteo viejo se corrige con una sola petición. Si la ruta 39 responde sin mensajes sin leer, el Front quita la línea o la tarjeta y pide la ruta 34 una sola vez más (escenario «Un conteo viejo se corrige con una sola petición»).
+- Al abrir una conversación y responder 204 la ruta 42, el Front pide la ruta 34 y la campana baja sin esperar otra carga (escenario «Leer la conversación baja la campana sin esperar otra carga»).
+
+### 27.3 `GET /api/conversaciones`, las conversaciones de la cuenta (FR-374)
+
+```jsonc
+// Respuesta 200 para coordinacion.curso@example.invalid, con datos inventados.
+// profesor 41 dicta las secciones 901 y 903 y tiene nombre. profesor 42 dicta la 902 y no tiene nombre.
+// profesor 43 dejó el curso, y la coordinación conserva su conversación sin secciones.
+{
+  "conversaciones": [
+    { "asignatura": "999001", "lado": "COORDINACION", "secciones": ["901", "903"], "sin_leer": 2,
+      "ultimo_en": "2026-12-27T09:40:00-05:00", "puede_escribir": true, "profesor": 41, "docente": "Docente Inventado Uno" },
+    { "asignatura": "999001", "lado": "COORDINACION", "secciones": ["902"], "sin_leer": 0,
+      "ultimo_en": null, "puede_escribir": true, "profesor": 42, "docente": null },
+    { "asignatura": "999001", "lado": "COORDINACION", "secciones": [], "sin_leer": 0,
+      "ultimo_en": "2026-12-20T16:05:00-05:00", "puede_escribir": false, "profesor": 43, "docente": null }
+  ]
+}
+// Respuesta 200 para profesor.902@example.invalid. No trae `profesor` ni `docente`.
+{
+  "conversaciones": [
+    { "asignatura": "999001", "lado": "PROFESOR", "secciones": ["902"], "sin_leer": 1,
+      "ultimo_en": "2026-12-27T09:40:00-05:00", "puede_escribir": true }
+  ]
+}
+```
+
+| Clave | Qué trae | Respaldo |
+| --- | --- | --- |
+| `conversaciones[]` | Las parejas posibles de la cuenta en el periodo, con mensajes o sin ellos. A la coordinación, además, las conversaciones que existen con docentes que dejaron el curso. Una cuenta sin parejas recibe `[]` | FR-374 y escenarios «La lista de la coordinación trae a cada docente de su curso una vez» y «Una cuenta que dicta o coordina sin ninguna pareja posible ve «Mensajes» en el menú y la lista vacía con su texto» |
+| `asignatura` | El código del curso, como texto | FR-374 |
+| `lado` | `PROFESOR` o `COORDINACION`, el lado que la cuenta ocupa en esa conversación | FR-374 y plan, «Quién puede qué» |
+| `secciones` | Lista de `numero` como texto, en orden ascendente, por ejemplo `["901", "903"]`. Una sección donde dicta ese docente sale una sola vez. Vacía si el docente ya no dicta el curso. Decisión del Gerente ABET, 2026-12-24 | FR-374 y escenario «La lista de la coordinación trae a cada docente de su curso una vez» |
+| `sin_leer` | Entero desde 0. Los mensajes de la otra parte posteriores a su lectura, sin contar los del propio lado ni, para la coordinación, los anteriores a su asignación. Decisión del Gerente ABET, 2026-12-24 | FR-379 |
+| `ultimo_en` | Hora ISO 8601 con el desfase de Lima, como `enviado_en`, o `null` si la pareja no tiene mensajes. Decisión del Gerente ABET, 2026-12-24 | FR-374 |
+| `puede_escribir` | Booleano. Es `false` cuando el periodo no es el vigente, el curso no tiene coordinación activa o el docente ya no dicta el curso | FR-374, FR-378 y escenarios de `cambio_de_personas` |
+| `profesor` | Entero con el identificador de la cuenta del docente. Solo con `lado` en `COORDINACION`, y solo en esta ruta. Decisión del Gerente ABET, 2026-12-24 | FR-374 y AD-500 |
+| `docente` | El nombre del docente como texto, o `null` si no existe. Solo con `lado` en `COORDINACION`. Nunca trae correos. Decisión del Gerente ABET, 2026-12-24 | FR-374, J-224 y escenario «La lista nombra al docente solo ante la coordinación y nunca con su correo» |
+
+Orden de la lista. Por `asignatura`, después por la menor de las secciones de la conversación, con las conversaciones sin secciones al final del curso, y por último por `profesor`. El orden no cambia cuando llega un mensaje, y de él depende «Docente {k} de la sección {numero}» (R28-016). Decisión del Gerente ABET, 2026-12-24.
+
+| Código | Cuándo | `detail` | Respaldo |
+| --- | --- | --- | --- |
+| 401 | Sin sesión o con la sesión vencida | El de la sección 4 | SC-179 |
+| 422 | `periodo` con otra forma que AAAA-C | «El periodo no tiene la forma AAAA-C.» | FR-364 y plan, «Rutas y errores» |
+
+Reglas y por qué existen.
+
+- La ruta responde siempre sobre la cuenta de la sesión y no tiene 403. La coordinación de la carrera, el Director que no dicta y cualquier cuenta sin pareja reciben `conversaciones` vacía (plan, «Quién puede qué», y escenario «El Director que dicta una sección lee solo su propia conversación»).
+- El Director o la coordinación que dicta una sección entra por el lado `PROFESOR` de su propia conversación, y la coordinación que dicta en su curso no recibe una conversación consigo misma (escenarios «La coordinación que dicta en su curso no conversa consigo misma» y «El docente que pasa a coordinar el curso no conserva una conversación consigo mismo»).
+- El docente conserva su conversación existente aunque el curso quede sin coordinación, con `puede_escribir` en `false` (FR-374 y escenario «El docente conserva su conversación en la lista cuando el curso queda sin coordinación»).
+- En un curso con dos coordinaciones activas en el que una también dicta una sección, esa cuenta es coordinación y no sale como pareja de la otra. Si conversó antes como docente, la otra ve ese hilo como el de quien dejó el curso, con `secciones` vacía y `puede_escribir` en `false` (decisión del Gerente ABET, 2026-12-24).
+- El docente de un curso sin coordinación activa y sin mensajes no recibe ese curso en la lista. La ruta 40 le responde 200 con `mensajes` vacía y `puede_escribir` en `false`, y la 41 le responde 409 «El curso no tiene coordinación en este periodo.» (decisión del Gerente ABET, 2026-12-24).
+- Una cuenta COORDINADOR con una fila docente fuera de su alcance no recibe ese curso (escenario «Una fila docente fuera del alcance de la coordinación no abre conversaciones»).
+- Ni esta ruta ni ninguna del chat trae al docente el nombre, el correo o el identificador de la coordinación. El Front le escribe siempre «Coordinación del curso {codigo}» y no lee otro dato de la respuesta (FR-387 y escenario «El docente no ve el nombre de la coordinación en ningún lugar»).
+- Una conversación de un periodo anterior se lee con `periodo` y las filas de ese periodo. P15 muestra solo el vigente en esta entrega (Edge Cases de la spec).
+- El Front pide la ruta al abrir P15, al abrir P3, P4 o P7 para decidir si ofrece el botón «Escribir», y con mensajes sin leer en el panel y en P13. No la pide por reloj (FR-386, FR-387 y plan, «Costo de la consulta periódica»).
+
+### 27.4 `GET /api/conversaciones/mensajes`, leer una conversación (FR-375)
+
+```jsonc
+// Respuesta 200 de la coordinación de 999001 con profesor=41, sin `desde` ni `antes`. Trae los últimos, en orden.
+{
+  "mensajes": [
+    { "mensaje_id": 201, "lado": "COORDINACION", "texto": "¿Puede revisar la sección 901?", "enviado_en": "2026-12-27T09:30:00-05:00" },
+    { "mensaje_id": 202, "lado": "PROFESOR", "texto": "Sí, la reviso hoy.", "enviado_en": "2026-12-27T09:40:00-05:00" }
+  ],
+  "hay_mas": false,
+  "puede_escribir": true
+}
+// Una pareja posible sin mensajes. La lectura no crea la conversación.
+{ "mensajes": [], "hay_mas": false, "puede_escribir": true }
+```
+
+| Consulta | Qué hace | Respaldo |
+| --- | --- | --- |
+| `periodo`, `asignatura` | El periodo y el curso de la conversación, como en la ruta 36 | FR-364 |
+| `profesor` | Entero con el identificador de la ruta 39. Solo lo manda la coordinación. El docente no lo manda | FR-375 y AD-500 |
+| Sin `desde` ni `antes` | Los últimos 50 mensajes, en orden ascendente | FR-375 y escenario «Los mensajes llegan de 50 en 50» |
+| `desde` | Hasta 50 mensajes posteriores a ese `mensaje_id`, en orden ascendente. Es la consulta periódica y trae solo lo nuevo | FR-375, FR-382 y escenario «La consulta trae solo lo nuevo» |
+| `antes` | Hasta 50 mensajes anteriores a ese `mensaje_id`, en orden ascendente. Es «Ver mensajes anteriores» | FR-375 y escenario ««Ver mensajes anteriores» suma los que faltan sin perder el lugar» |
+| `desde` y `antes` a la vez | 422 | FR-375 y plan, «Rutas y errores» |
+
+| Clave | Qué trae | Respaldo |
+| --- | --- | --- |
+| `mensajes[]` | Hasta 50 mensajes, en orden ascendente por `mensaje_id`, que es el de llegada. Una consulta con `desde` o `antes` filtra dentro de la conversación pedida, así que un identificador de otra no muestra nada ajeno | FR-375 y plan, «Rutas y errores» |
+| `mensajes[].mensaje_id` | Entero. El Front lo manda como `desde`, `antes` y `hasta` | FR-375, FR-379 |
+| `mensajes[].lado` | `PROFESOR` o `COORDINACION`, el lado del autor. No dice quién escribió dentro del lado ni si la otra parte lo leyó | FR-375 y escenario «La otra parte no ve si su mensaje se leyó» |
+| `mensajes[].texto` | El texto ya normalizado (NFC y saltos de línea `\n`). El Front lo dibuja como texto, sin HTML ni enlaces | FR-377, FR-381 y escenario «El texto se muestra como texto» |
+| `mensajes[].enviado_en` | Hora ISO 8601 con el desfase de Lima (sección 3.4) | FR-375 |
+| `hay_mas` | Booleano. Con `desde`, dice que hay posteriores más allá de los 50. Con `antes` o sin ellos, que hay anteriores. Con `hay_mas` y `desde`, el Front pide el resto enseguida | FR-375 y plan, «Notas» |
+| `puede_escribir` | Booleano, el mismo de la ruta 39 | FR-378 |
+
+| Código | Cuándo | `detail` | Respaldo |
+| --- | --- | --- | --- |
+| 401 | Sin sesión o con la sesión vencida | El de la sección 4 | SC-179 |
+| 422 | `periodo` o `asignatura` mal formados o ausentes | Los de la sección 27.1 | FR-364 |
+| 422 | `profesor`, `desde` o `antes` que no son enteros positivos, o `desde` y `antes` a la vez | «La petición no tiene la forma esperada.» | Plan, «Rutas y errores», y decisión del Gerente ABET, 2026-12-24 |
+| 403 | La cuenta no es parte de la conversación, o la conversación no existe | «La conversación no está a su cargo.» | FR-375 y escenarios de `leer_la_conversacion` |
+
+Reglas y por qué existen.
+
+- Leer nunca crea la conversación. Una pareja posible sin mensajes recibe 200 con `mensajes` vacía, y la base no gana ninguna fila (escenario «Una pareja sin mensajes abre una conversación vacía»).
+- Un docente retirado que nunca conversó recibe de la coordinación el mismo 403 que una conversación ajena. Si conversó, la coordinación sigue leyendo el hilo (FR-375 y escenario «El docente que deja el curso pierde el acceso y la coordinación conserva el hilo»).
+- La coordinación nueva del curso lee el hilo que se escribió a la anterior, que empieza para ella como leído. La coordinación anterior recibe 403 en su petición siguiente, también con la sesión que ya tenía abierta (J-223, AD-507 y escenarios de `cambio_de_personas`). El docente nuevo de la sección empieza con su conversación vacía.
+- Con dos mensajes a la vez ningún mensaje guardado queda sin aparecer en las consultas siguientes, porque el orden de los identificadores es el de confirmación (AD-501 y escenario «Dos mensajes a la vez no dejan un hueco»).
+- La respuesta no dice al docente quién es la coordinación (escenario «Ninguna ruta del chat dice al docente quién es la coordinación»).
+
+### 27.5 `POST /api/conversaciones/mensajes`, enviar un mensaje (FR-376 a FR-378)
+
+```jsonc
+// Cuerpo de la petición de profesor.902@example.invalid, con datos inventados.
+// `clave_envio` es un UUID en su forma canónica de 36 caracteres, generado por el Front con crypto.randomUUID().
+{ "texto": "Sí, la reviso hoy.", "clave_envio": "3f2b8c1e-5d4a-4e9b-9a77-0c1d2e3f4a5b" }
+// Respuesta 201 al primer envío y 200 a un reintento idéntico. Los dos traen el mismo objeto,
+// con las claves de un elemento de `mensajes[]` de la ruta 40, y `texto` ya normalizado.
+{ "mensaje_id": 202, "lado": "PROFESOR", "texto": "Sí, la reviso hoy.", "enviado_en": "2026-12-27T09:40:00-05:00" }
+```
+
+| Clave del cuerpo | Qué lleva | Respaldo |
+| --- | --- | --- |
+| `texto` | Cadena de 1 a 1000 caracteres después de normalizar (NFC, saltos de línea `\n`, largo en puntos de código). Acepta el salto de línea y la tabulación y rechaza otro carácter de control y medio carácter Unicode suelto | FR-376, J-221 y plan, «Qué texto se acepta» |
+| `clave_envio` | UUID en su forma canónica de 36 caracteres y en minúsculas, como lo da `crypto.randomUUID()`, uno por mensaje, que el Front genera y repite solo al reintentar ese mismo mensaje. En la base es de tipo `uuid`. Una cadena libre dejaría entrar un código de estudiante por un campo que ni el filtro ni Q30 miran. Si falta, está mal formada o lleva mayúsculas, 422 genérico. Decisión del Gerente ABET, 2026-12-24 | FR-376, AD-501 y escenario «Un reintento no duplica el mensaje» |
+
+| Código | Cuándo | `detail` | Respaldo |
+| --- | --- | --- | --- |
+| 401 | Sin sesión o con la sesión vencida | El de la sección 4 | SC-179 |
+| 422 | `periodo` o `asignatura` mal formados o ausentes, o `profesor` que no es un entero positivo | Los de la sección 27.1 y, para `profesor`, «La petición no tiene la forma esperada.» | FR-364 |
+| 403 | La cuenta no es parte de la conversación, o la conversación no existe, o es un docente retirado que nunca conversó | «La conversación no está a su cargo.» | FR-373, FR-375 y escenario «Nadie escribe en una conversación ajena» |
+| 422 | El cuerpo no es JSON, le falta `texto` o `clave_envio`, o `clave_envio` no es un UUID en minúsculas | «La petición no tiene la forma esperada.» | Decisión del Gerente ABET, 2026-12-24, y plan, «Rutas y errores» |
+| 422 | `texto` vacío, sin ningún carácter visible (solo blancos, los 29 de `str.isspace()`, o caracteres invisibles como U+200B, U+FEFF, U+2060, U+3164 o U+2800, desde el Back `e300a8b`) o de más de 1000 caracteres | «Escriba un mensaje de 1 a 1000 caracteres.» | R28-019 y escenario «El largo del mensaje tiene límites» |
+| 422 | `texto` con 8 cifras ASCII seguidas, también pegadas a letras, o con forma de correo. No repite el valor | «El mensaje no puede llevar códigos ni correos. Escríbalo sin datos de estudiantes.» | FR-377, R28-019 y escenario «Un código o un correo rechaza el mensaje sin repetir el valor» |
+| 422 | `texto` con un carácter de control distinto del salto de línea y la tabulación, o con medio carácter Unicode suelto, como `\ud800` | «El texto trae caracteres que no se pueden guardar.», el de la ruta 15 | R28-019 y decisión del Gerente ABET, 2026-12-24 |
+| 409 | Con `clave_envio` ya usada por la cuenta con otro destino u otro texto normalizado. No devuelve ningún mensaje | «Ese envío ya se usó con otro mensaje. Escriba el mensaje otra vez.» | FR-376, R28-020 y escenario «Una clave ya usada con otro envío se rechaza sin devolver el mensaje» |
+| 409 | El periodo no es el vigente | «La conversación es de un periodo anterior y solo se puede leer.» | FR-378, R28-020 |
+| 409 | El docente ya no dicta el curso en el periodo | «El docente ya no dicta este curso en el periodo.» | FR-378, R28-020 |
+| 409 | El curso no tiene coordinación activa en el periodo | «El curso no tiene coordinación en este periodo.» | FR-378, R28-020 |
+| 429 | Desde el mensaje 11 de la cuenta en un minuto, contado entre todas sus conversaciones | «Envió muchos mensajes seguidos. Espere un minuto.» | FR-378, J-225, R28-021 y escenario «Demasiados mensajes seguidos esperan» |
+| 500 | Falla del servidor. El detalle no lleva el texto | «Ocurrió un error interno. Intente de nuevo.» | FR-377 y SC-181 |
+
+Reglas y por qué existen.
+
+- El orden es 401, 422 de la dirección, 403 de la conversación, 422 del cuerpo, 409 y 429 (plan, «Cómo se escribe sin choques»). Entre los 409 sale el primero que se cumpla de esta lista, `clave_envio` ya usada, periodo que no es el vigente, docente que ya no dicta el curso y curso sin coordinación (decisión del Gerente ABET, 2026-12-24).
+- El mismo autor con la misma `clave_envio`, el mismo destino y el mismo texto normalizado recibe 200 con el mensaje ya guardado, también con el cupo del minuto agotado, y no gasta cupo ni duplica (FR-376 y escenario «Un reintento no duplica el mensaje»).
+- El primer mensaje abre la conversación. Dos primeros mensajes a la vez abren una sola (escenarios «El primer mensaje abre la conversación» y «Dos primeros mensajes a la vez abren una sola conversación»).
+- La API y la base juzgan igual cada texto. Un CHECK con el mismo patrón rechaza en la base un texto con código o correo aunque la API se salte la validación (FR-377 y escenarios «La API y la base juzgan igual cada texto» y «La base rechaza un código aunque la API se salte la validación»).
+- El filtro reconoce solo 8 cifras seguidas y formas de correo. Un nombre, una nota o un código partido con espacios se guardan, y por eso el campo lleva siempre el aviso fijo R28-017. Jefferson acepta ese riesgo (D-131, 2026-12-24 y escenario «Lo que el filtro no reconoce se guarda»).
+- Un mensaje enviado no se edita ni se borra. El rol de la aplicación recibe 42501 al intentarlo y la API no tiene una ruta para hacerlo (AD-506 y escenario «Un mensaje enviado no se edita ni se borra»).
+- Una falla o un rechazo deja el texto en el campo y el mensaje no aparece como enviado. El Front conserva la misma `clave_envio` solo si reintenta ese mismo texto sin cambios, y genera otra si la persona lo edita (escenario «Un mensaje rechazado conserva el texto en el campo»).
+- Después de enviar, el Front pone al día la conversación con una consulta a la ruta 40 (FR-382, decisión 028 sin reloj).
+
+### 27.6 `POST /api/conversaciones/lectura`, marcar la conversación como leída (FR-379)
+
+```jsonc
+// Cuerpo de la petición de la coordinación, con el identificador del último mensaje que vio.
+{ "hasta": 202 }
+// Respuesta 204, sin cuerpo y con Cache-Control: no-store.
+```
+
+| Código | Cuándo | `detail` | Respaldo |
+| --- | --- | --- | --- |
+| 401 | Sin sesión o con la sesión vencida | El de la sección 4 | SC-179 |
+| 422 | `periodo` o `asignatura` mal formados o ausentes, o `profesor` que no es un entero positivo | Los de la sección 27.1 | FR-364 |
+| 403 | La cuenta no es parte de la conversación | «La conversación no está a su cargo.» | FR-373 y escenario «Nadie marca leída una conversación ajena» |
+| 422 | `hasta` no es un entero, falta, es de otra conversación o no existe. El mismo 422 para los dos últimos casos | «La petición no tiene la forma esperada.» | Plan, «Notas» y escenario «Un mensaje de otra conversación no sirve para marcar la lectura» |
+
+Reglas y por qué existen.
+
+- Anota hasta qué mensaje de esa conversación leyó la cuenta, sin retroceder, y los anteriores cuentan como leídos. Una lectura hasta un mensaje anterior responde 204 y no aumenta los sin leer, y dos lecturas a la vez conservan la más avanzada (FR-379 y escenarios «Abrir la conversación la marca leída hasta el último mensaje visto» y «Dos lecturas a la vez conservan la más avanzada»).
+- Los mensajes del propio lado nunca cuentan como sin leer. La otra parte no ve si su mensaje se leyó, y ninguna respuesta de las rutas 39 y 40 lo dice (escenario «La otra parte no ve si su mensaje se leyó»).
+- La coordinación nueva empieza con el historial como leído (J-223 y escenario «La coordinación nueva empieza con el historial leído»).
+- Marcar leído no sube la época de la memoria del Front, así que se pide con `invalida: false` de `src/servicios/api.ts`. Vaciarla en cada apertura deshace la precarga de la spec 019 (AD-503).
+- Con la respuesta 204 el Front pide la ruta 34 para bajar la campana (sección 27.2).
+
+### 27.7 Cómo las usa el Front
+
+| Regla | Dónde se dice | Respaldo |
+| --- | --- | --- |
+| Con la conversación abierta consulta la ruta 40 con `desde` al abrirla, al volver a la pestaña, después de enviar y al pulsar «Actualizar», una a la vez: la consulta nueva cancela la que seguía en curso. Ninguna consulta sale por reloj. Dice la hora de la última revisión con «Pulse «Actualizar» para ver si hay mensajes nuevos.» | P15, P3, P4 y P7 | FR-382, J-222, decisión 028 sin reloj y `consulta_periodica.feature` |
+| «Actualizar» está siempre a la vista en la conversación cargada, como botón secundario. «Enviar mensaje» sigue siendo el principal | La conversación | Decisión 028 sin reloj y R28-022 |
+| Ante una falla de la ruta 40 conserva lo ya leído, dice la falla y no reintenta sola | La conversación | Escenario «Una falla conserva lo leído y no se reintenta sola» |
+| No consulta en otra pantalla, con la conversación cerrada ni tras un 401. Al desmontarla cancela su consulta pendiente | La conversación | Decisión 028 sin reloj |
+| Una pestaña tiene como máximo una conversación abierta. Abrir otra, ocultar su fila o ir a otra pantalla cierra la anterior y cancela su consulta pendiente de la ruta 40 antes de pedir la nueva | P7, P3 y P4 | FR-386 y escenario «Solo una conversación está abierta a la vez» |
+| Descarta la respuesta de otra conversación o de otra sesión | La conversación | FR-381 y escenario «Una respuesta tardía de otra conversación se descarta» |
+| Un 403 de la ruta 40 o de la 41 quita los mensajes y el texto a medio escribir, detiene la consulta y dice «La conversación no está a su cargo.» | La conversación | FR-381 y escenario «Perder el acceso limpia la conversación» |
+| El botón «Escribir» de P3, P4 y P7 sale solo si la ruta 39 trae esa pareja en el periodo vigente. Si la ruta falla, no sale y la pantalla sigue igual. Antes de pulsarlo no sale ninguna petición a la ruta 40 | P3, P4 y P7 | FR-386 y escenarios de `pantalla_mensajes.feature` |
+| El menú trae «Mensajes» solo si la cuenta dicta o coordina un curso en el periodo vigente, y no si la ruta 34 respondió 200 sin `conversaciones_sin_leer` o 404, porque ese Back no tiene chat. Ante otra falla de la ruta 34 la entrada se queda. Los botones «Escribir» siguen la misma condición | Menú, P3, P4 y P7 | FR-383 y decisión del Gerente ABET, 2026-12-24 |
+
+Tolerancia a un Back sin estas rutas (Edge Cases de la spec, «Un Back anterior a la 028 responde 404 a la ruta 34», y AD-504).
+
+- Una ruta 34 sin `conversaciones_sin_leer` se lee con ese campo en 0. La campana sigue con `sin_leer` y el Front no pide la ruta 39. Como ese Back no tiene chat, el menú no trae «Mensajes» y las pantallas no ofrecen «Escribir». Lo mismo con un 404 de la ruta 34. Con un 500 u otra falla de la ruta 34 la entrada se queda, porque no se sabe si el Back tiene chat.
+- Una ruta 39 con 404 o con otra falla deja las pantallas completas y sin el botón «Escribir». En el panel y en P13 queda R28-023 con su «Abrir Mensajes», sin mensaje de error (FR-387 y escenario «Si la lista de conversaciones falla se dice solo cuántas son»).
+- Las rutas 40 a 42 con 404, que un Back con la ruta 34 completa no da, se tratan como una falla de la conversación. Se dice la falla, se conserva el texto escrito y no se reintenta por reloj.
+- P15 con la ruta 39 en 404 o en falla no inventa conversaciones ni un cero. Dice la falla de su lista y permite pedirla otra vez (propuesta, sin texto fijado por la spec).
+- Ningún dato de estas rutas se guarda en `localStorage` ni en `sessionStorage`, ni antes ni después de cerrar la sesión (FR-381).
+
+### 27.8 Lo que esta sección no cubre
+
+Los textos de pantalla de P15 y de la conversación, que están en `design-system/abet-ulima/pages/mensajes.md` con sus ID R28-015 a R28-023 y R28-028 a R28-044. La publicación de la entrega 2, que solo Jefferson pide (SC-186). El correo, el borrado por antigüedad y la lectura de conversaciones por el Director, que son del alcance excluido de la spec. El índice corto de `docs/specs/api-contracts.md`, que se actualiza con el código de las rutas.

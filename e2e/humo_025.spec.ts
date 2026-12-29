@@ -59,6 +59,12 @@ const TEXTOS = {
 const FECHA =
   /\d{1,2}\/\d{1,2}\/\d{2,4}|\d{4}-\d{2}-\d{2}|(?<![\p{L}])(lunes|martes|miércoles|jueves|viernes|sábado|domingo|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|plazo)(?![\p{L}])/iu;
 
+// Spec 028 (ABET-17, T974). Desde la entrega 1 de los avisos, P13 puede traer, en los pasos 1 a 3, la línea de la fecha límite del registro y la
+// del recordatorio de la coordinación del curso (R28-003 a R28-007), que llevan una fecha. Ese es el único texto con fecha que FR-282 admite en
+// P13: se quita línea por línea antes de buscar fechas, y el resto de P13 sigue sin poder traer ninguna.
+const LINEA_DE_AVISOS = /fecha límite del registro|^La coordinación del curso (le recordó|ve si abrió)/iu;
+const sinLineasDeAvisos = (texto: string) => texto.split("\n").filter((l) => !LINEA_DE_AVISOS.test(l.trim())).join("\n");
+
 // --- Lo que mide el humo en cada pantalla ---------------------------------------------------------------------------------------------
 
 /**
@@ -131,7 +137,7 @@ async function medirP13(page: Page, esperado: { ahora: 0 | 1; principales: 0 | 1
   await expect(principal.getByText("Cargando su siguiente paso")).toHaveCount(0);
   await expect(principal.locator("article, section").first(), `contenido de P13 ${donde}`).toBeVisible();
   await reglaPorPantalla(page, esperado, `en P13 ${donde}`);
-  expect.soft(await principal.innerText(), `ningún texto con fecha en P13 ${donde}`).not.toMatch(FECHA);
+  expect.soft(sinLineasDeAvisos(await principal.innerText()), `ningún texto con fecha en P13 ${donde}, fuera de las líneas de los avisos`).not.toMatch(FECHA);
   expect.soft(await textosBajo16(page), `textos de P13 bajo 16 px ${donde}`).toEqual([]);
   expect.soft(await page.evaluate(() => window.scrollY), `P13 ${donde} llega sin desplazar`).toBe(0);
   const { scrollWidth, clientWidth } = await anchoDeLaPagina(page);

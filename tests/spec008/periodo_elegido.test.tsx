@@ -101,7 +101,7 @@ describe("US-73 · Cada cuenta elige el periodo que trabaja", () => {
     soltarLogros(json(200, resultadosQuimica));
     expect(await screen.findByText("No tiene secciones asignadas en este periodo.")).toBeInTheDocument();
     // P13 lee además las rutas 13 y 14 de la carga pendiente (FR-290), que no llevan periodo y aquí no se simulan.
-    expect(claves(llamadas).filter((c) => !c.includes("periodo=") && c !== "GET /api/sesion" && !/^GET \/api\/cargas\/\d+\/(indicadores|mejora)$/.test(c))).toEqual(["GET /api/periodos"]);
+    expect(claves(llamadas).filter((c) => !c.includes("periodo=") && c !== "GET /api/sesion" && c !== "GET /api/avisos" && !/^GET \/api\/cargas\/\d+\/(indicadores|mejora)$/.test(c))).toEqual(["GET /api/periodos"]);
   });
 
   // Cambio del 2026-12-17 (spec 025, T648/FR-301): la llegada del profesor es P13 «Mi siguiente paso» (FR-291); la prueba abre P2 desde el menú antes de mirarla.
@@ -228,7 +228,8 @@ describe("US-73 · Cada cuenta elige el periodo que trabaja", () => {
     expect(await screen.findByText("El curso no tiene secciones en este periodo.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: "Logros por Student Outcome (SO) del curso" })).toBeInTheDocument();
     // Cambio del 2026-12-19 (spec 025, entrega 2): la llegada P13 pide sus rutas con el periodo vigente (2026-2), aunque la cabecera muestre otro.
-    const pedidas = claves(llamadas).filter((c) => c !== "GET /api/sesion" && c !== "GET /api/periodos" && !c.endsWith("periodo=2026-2"));
+    // Spec 028. La ruta 34 de la campana no lleva periodo, y la 36 de P7 del curso (US-388) no es una de las pedidas de hoy.
+    const pedidas = claves(llamadas).filter((c) => c !== "GET /api/sesion" && c !== "GET /api/periodos" && c !== "GET /api/avisos" && !c.startsWith("GET /api/recordatorios?") && !c.endsWith("periodo=2026-2"));
     expect(pedidas).toContain("GET /api/avance?periodo=2026-1");
     expect(pedidas.every((c) => c.endsWith("periodo=2026-1"))).toBe(true);
     expect(pedidas).toEqual(expect.arrayContaining([

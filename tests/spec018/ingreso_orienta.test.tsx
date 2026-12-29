@@ -27,10 +27,10 @@ describe("US-166 · P1 orienta a quien no tiene contraseña sin revelar cuentas"
     // A 375 px no se desborda: el párrafo se parte en líneas dentro de la tarjeta y no fija un ancho propio (US-288 de la spec 014).
     expect(parrafo.closest('[data-componente="tarjeta-de-ingreso"]')).not.toBeNull();
     expect(parrafo.className).not.toMatch(/whitespace-nowrap|\bw-\[|max-w-/);
-    // Los rótulos y el orden de foco son los de US-288: Correo institucional, Contraseña, Mostrar e Ingresar. El párrafo no suma nada enfocable.
+    // El acceso de US-20 queda después de los controles de contraseña de US-288. El párrafo no suma nada enfocable.
     expect(screen.getByLabelText("Correo institucional")).toBeInTheDocument();
     expect(screen.getByLabelText("Contraseña")).toBeInTheDocument();
     const enfocables = [...document.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])')];
-    expect(enfocables.map((e) => e.id || e.textContent)).toEqual(["correo", "contrasena", "Mostrar", "Ingresar"]);
+    expect(enfocables.map((e) => e.id || e.textContent)).toEqual(["correo", "contrasena", "Mostrar", "Ingresar", "Usar código por correo"]);
   });
 });

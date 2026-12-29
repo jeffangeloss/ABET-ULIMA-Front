@@ -5,6 +5,7 @@ import { CaminoDePasos, LineaDelPaso } from "../componentes/CaminoDePasos";
 import { ComoVaSuSeccion } from "../componentes/ComoVaSuSeccion";
 import { EnlaceR17 } from "../componentes/EnlaceR17";
 import { Espera } from "../componentes/Espera";
+import { JuntoALaConversacion } from "../componentes/JuntoALaConversacion";
 import { Mensaje } from "../componentes/Mensaje";
 import { TablaRechazos } from "../componentes/TablaRechazos";
 import { Titulo } from "../componentes/Titulo";
@@ -55,6 +56,8 @@ interface Props {
   hayOtroPendiente?: (seccionId: number) => Promise<boolean>;
   /** Spec 025, FR-296. Vuelve a P13 desde el aviso tras declarar. */
   alIrAMiSiguientePaso?: () => void;
+  /** Spec 028, FR-386. El periodo vigente si la cuenta tiene «Mensajes», para ofrecer la conversación del curso. */
+  chat?: string;
 }
 
 /** Spec 025, FR-294. El paso de una carga PUBLICADA según la ruta 14 al llegar, antes de que el análisis lo cambie. */
@@ -169,6 +172,7 @@ export function ResultadoCarga({
   pasoPedido,
   hayOtroPendiente,
   alIrAMiSiguientePaso,
+  chat,
 }: Props) {
   const [constancia, setConstancia] = useState<Constancia | null>(constanciaInicial ?? null);
   const [error, setError] = useState<string | null>(null);
@@ -245,6 +249,8 @@ export function ResultadoCarga({
   }
 
   return (
+    <JuntoALaConversacion periodo={chat} seccion={constancia?.seccion ?? null}>
+      {(escribir) => (
     <>
       <Titulo>Resultado de la carga</Titulo>
       {conPaso && constancia && analisis.tipo === "lista" && paso !== null && (
@@ -253,6 +259,7 @@ export function ResultadoCarga({
           <CaminoDePasos tipo="R17" marcas={marcasDelCamino(paso, analisis.mejora.puede_editar)} />
         </>
       )}
+      {escribir !== null && <div className="my-3">{escribir}</div>}
       {error && <Mensaje tipo="error">{error}</Mensaje>}
       {!error && !constancia && <Espera>Cargando la constancia</Espera>}
       {constancia && (
@@ -386,5 +393,7 @@ export function ResultadoCarga({
         )}
       </div>
     </>
+      )}
+    </JuntoALaConversacion>
   );
 }

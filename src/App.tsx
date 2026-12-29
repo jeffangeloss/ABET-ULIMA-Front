@@ -6,6 +6,7 @@ import { Avance } from "./pantallas/Avance";
 import { Cargas } from "./pantallas/Cargas";
 import { CompetenciasPorNivel } from "./pantallas/CompetenciasPorNivel";
 import { HistoricoPorProfesor } from "./pantallas/HistoricoPorProfesor";
+import { Mensajes } from "./pantallas/Mensajes";
 import { Ingreso } from "./pantallas/Ingreso";
 import { MisLogros } from "./pantallas/MisLogros";
 import { MiSiguientePaso } from "./pantallas/MiSiguientePaso";
@@ -14,15 +15,21 @@ import { ResultadoCarga } from "./pantallas/ResultadoCarga";
 import { ResumenCurso } from "./pantallas/ResumenCurso";
 import { SubirExport } from "./pantallas/SubirExport";
 import { TrabajosDeLosAlumnos } from "./pantallas/TrabajosDeLosAlumnos";
+import { Campana } from "./componentes/Campana";
+import { LineaDeLoVencido } from "./componentes/LineaDeLoVencido";
+import { PanelDeAvisos } from "./componentes/PanelDeAvisos";
 import { botonSecundario } from "./componentes/estilos";
+import { useHayChat, usePedidosDeAvisos } from "./componentes/useAvisos";
 import { useConteoDelMenu } from "./componentes/useConteoDelMenu";
 import { haySesionMarcada } from "./servicios/cookie_companera";
 import { memoriaVacia, olvidarParaUnCurso, olvidarTodo } from "./servicios/memoria_tablero";
 import { alSesionVencida, cerrarSesion, epocaDeLosDatos, generacionDeLaSesion, listarPeriodos, sesionActual } from "./servicios/api";
+import { avisosActuales, olvidarAvisos } from "./servicios/avisos";
+import { MENSAJES, type Pedida } from "./servicios/mensajes";
 import { contarLoPendiente } from "./servicios/pendientes";
 import { fijarVigente, olvidarPrecarga, pantallaInicial, precargar, recursosDeLlegada, recursosDelFragmento, recursosDelMenu } from "./servicios/precarga";
 import { puedeVerCompetencias, ROTULO_COMPETENCIAS_EN_EL_PLAN, rotuloDeAvance, rotuloDeHistorico, rotuloDeLogros, rotuloDeResumen, rotuloDeSecciones, vistaDelTablero } from "./servicios/rotulos";
-import { MI_SIGUIENTE_PASO, nombreDelMenu, type Documento } from "./servicios/siguiente_paso";
+import { MI_SIGUIENTE_PASO, nombreDelMenu, type Documento, type DocumentoR17 } from "./servicios/siguiente_paso";
 import type { Constancia, Periodos, Seccion, Usuario } from "./servicios/tipos";
 
 type Vista =
@@ -55,7 +62,9 @@ type Vista =
   /** Spec 022, US-279. P12 «R-18 del curso», solo de la coordinación. La asignatura es obligatoria y va en el fragmento. */
   | { pantalla: "r18"; asignatura: string }
   /** Spec 027, US-368. P14 «Trabajos de los alumnos», del profesor y de la coordinación que dicta la sección. Pide sus datos con el id del fragmento. */
-  | { pantalla: "trabajos"; seccionId: number };
+  | { pantalla: "trabajos"; seccionId: number }
+  /** Spec 028, US-394. P15 «Mensajes», de quien dicta o coordina un curso en el periodo vigente. */
+  | { pantalla: "mensajes"; pedida?: Pedida };
 
 type Pantalla = Vista["pantalla"];
 
@@ -82,6 +91,7 @@ const RUTAS_FIJAS: Record<string, Vista> = {
   "#/cargas": { pantalla: "cargas" },
   "#/logros": { pantalla: "logros" },
   "#/competencias": { pantalla: "competencias" },
+  "#/mensajes": { pantalla: "mensajes" },
 };
 
 /** El fragmento de cada pantalla (frontend.md, sección 10.3). */
@@ -113,6 +123,7 @@ function vistaDe(fragmento: string, usuario: Usuario, secciones: Map<number, Sec
   const fija = RUTAS_FIJAS[fragmento];
   // Spec 025, FR-288 y FR-353. P13 es de quien la tiene en el menú, que desde la entrega 2 es toda cuenta con sesión.
   if (fija?.pantalla === "siguiente") return conSiguientePaso(usuario) ? fija : null;
+  if (fija?.pantalla === "mensajes") return puedeConversar(usuario) ? fija : null;
   if (fija) return fija.pantalla === "avance" && usuario.rol !== "COORDINADOR" ? null : fija;
   const resumen = RUTA_RESUMEN.exec(fragmento);
   if (resumen) return { pantalla: "resumen", asignatura: resumen[1] };
@@ -163,6 +174,11 @@ function nuevaMarca(): string {
 /** Spec 025, FR-288. «Mi siguiente paso» está en el menú de quien llega a P13. */
 function conSiguientePaso(usuario: Usuario): boolean {
   return pantallaInicial(usuario) === "siguiente";
+}
+
+/** Spec 028, FR-383. Quien dicta o coordina un curso en el periodo vigente puede tener una conversación. */
+function puedeConversar(usuario: Usuario): boolean {
+  return usuario.dicta_en_periodo_vigente === true || (usuario.coordina_en_periodo_vigente ?? []).length > 0;
 }
 
 /** J-46 de la spec 007, enmendada por J-201 de la spec 025. Destino al ingresar o al resolver un fragmento vacío o desconocido (US-52). */
@@ -234,6 +250,8 @@ export function App() {
   const [periodoRetenido, setPeriodoRetenido] = useState<string | null>(null);
   /** Sube cada vez que vuelve el mismo usuario, para que P4 reintente el guardado que recibió el 401. */
   const [sesion, setSesion] = useState(0);
+  /** Spec 028. El panel de la campana, que se abre desde ella o desde la línea de lo vencido. */
+  const [panelAbierto, setPanelAbierto] = useState(false);
   const correo = usuario?.correo;
 
   const usuarioRef = useRef(usuario);
@@ -254,6 +272,7 @@ export function App() {
 
   /** Muestra una pantalla y la guarda en el fragmento, con una entrada nueva o en lugar de la actual. */
   function ir(v: Vista, reemplazar = false) {
+    setPanelAbierto(false);
     vistaRef.current = v;
     setVista(v);
     const ruta = fragmentoDe(v);
@@ -262,6 +281,9 @@ export function App() {
     else window.history.pushState(estado, "", ruta);
     fragmentoRef.current = ruta;
   }
+
+  /** Spec 028, FR-387. La conversación elegida va en la vista y no en la dirección ni en el historial. */
+  const abrirMensajes = (pedida?: Pedida) => ir({ pantalla: "mensajes", pedida });
 
   /** Un ingreso nuevo, con su marca, en la pantalla del fragmento si la hay o en la de llegada. */
   function abrirSesion(u: Usuario, conFragmento: boolean) {
@@ -297,7 +319,7 @@ export function App() {
     periodosRef.current = periodos;
     // Spec 019, US-190. Los datos de la pantalla del fragmento salen a la vez, sin periodo y callados como la ruta 18. La limpieza
     // no los cancela: el segundo efecto de StrictMode se une a ellos, y P2 también al montarse.
-    void precargar(recursosDelFragmento(window.location.hash), undefined, { avisar: false });
+    void precargar(recursosDelFragmento(window.location.hash), undefined, { avisar: false, recordar401: true });
     return () => {
       vigente = false;
       // Si P11 aparece antes de que vuelva la sesión, los periodos pedidos con ella no son de la cuenta que active el
@@ -311,11 +333,14 @@ export function App() {
       const actual = usuarioRef.current;
       // Sin usuario la sesión ya estaba vencida o cerrada: un 401 tardío ni pone el aviso ni desmonta la P4 retenida.
       if (!actual) return;
+      usuarioRef.current = null;
       setAviso(detail);
       setUsuario(null);
       setEstadoPeriodo(null);
       olvidarTodo(memoriaDelTablero.current);
       olvidarPrecarga();
+      olvidarAvisos();
+      setPanelAbierto(false);
       // AD-22. Con texto sin guardar en P4 o en P12 (spec 022), la pantalla queda oculta bajo el ingreso en vez de desmontarse.
       const pantalla = vistaRef.current.pantalla;
       if (actual && (pantalla === "resultado" || pantalla === "r18") && pendienteRef.current) {
@@ -377,22 +402,25 @@ export function App() {
   // Si falla, P2 sigue como hoy y sin mensaje.
   // El catch maneja el rechazo de listarPeriodos y el último then no rechaza, así que void solo marca la cadena.
   useEffect(() => {
-    if (!correo) return;
+    if (!usuario) return;
     let vigente = true;
+    const generacion = generacionDeLaSesion();
+    const { correo } = usuario;
     const pedido = periodosRef.current ?? listarPeriodos();
     periodosRef.current = null;
     void pedido
-      .then((p): EstadoPeriodo => {
-        // Spec 019. El vigente se registra antes de montar la pantalla, que así encuentra lo pedido sin periodo.
-        fijarVigente(p.vigente);
-        return { correo, periodos: p.periodos, elegido: periodoInicial(p), vigente: p.vigente };
-      })
+      .then((p): EstadoPeriodo => ({ correo, periodos: p.periodos, elegido: periodoInicial(p), vigente: p.vigente }))
       .catch((): EstadoPeriodo => ({ correo, periodos: [], elegido: undefined, vigente: undefined }))
-      .then((e) => vigente && setEstadoPeriodo(e));
+      .then((e) => {
+        if (!vigente || usuarioRef.current !== usuario || generacionDeLaSesion() !== generacion) return;
+        // Spec 019. Registra el alias antes de montar la pantalla de esta sesión.
+        fijarVigente(e.vigente);
+        setEstadoPeriodo(e);
+      });
     return () => {
       vigente = false;
     };
-  }, [correo]);
+  }, [usuario]);
 
   async function salir() {
     const generacion = generacionDeLaSesion();
@@ -403,6 +431,8 @@ export function App() {
     usuarioRef.current = null;
     olvidarTodo(memoriaDelTablero.current);
     olvidarPrecarga();
+    olvidarAvisos();
+    setPanelAbierto(false);
     setAviso(undefined);
     setUsuario(null);
     setRetenido(null);
@@ -416,6 +446,8 @@ export function App() {
   }
 
   function alIngresar(u: Usuario) {
+    usuarioRef.current = u;
+    olvidarAvisos();
     setAviso(undefined);
     setUsuario(u);
     // AD-22. El mismo usuario recupera P4 con su texto y el guardado se reintenta. Otro usuario lo descarta.
@@ -434,6 +466,10 @@ export function App() {
 
   /** Spec 018. La ruta 27 abrió la sesión y P11 ya pidió la ruta 2: se llega con reemplazo a la pantalla de llegada. */
   function alActivar(u: Usuario) {
+    usuarioRef.current = u;
+    olvidarPrecarga();
+    olvidarAvisos();
+    setEstadoPeriodo(null);
     setEnlace(null);
     setAviso(undefined);
     setRetenido(null);
@@ -484,6 +520,12 @@ export function App() {
     else if (d.paso === 1 || d.seccion.carga_id === null) subir(d.seccion);
     else ir({ pantalla: "resultado", cargaId: d.seccion.carga_id, paso: d.paso });
   };
+  /** Spec 028, FR-385. La pantalla a la que lleva el único paso vencido, donde la línea de lo vencido no sale. */
+  const enSuPantalla = (d: DocumentoR17) => {
+    const v = vista;
+    if (d.paso === 1 || d.seccion.carga_id === null) return v.pantalla === "subir" && v.seccion.seccion_id === d.seccion.seccion_id;
+    return v.pantalla === "resultado" && v.cargaId === d.seccion.carga_id;
+  };
   const subir = (seccion: Seccion, reemplaza?: number) => {
     seccionesRef.current.set(seccion.seccion_id, seccion);
     ir({ pantalla: "subir", seccion, reemplaza });
@@ -501,6 +543,13 @@ export function App() {
   const vigente = periodoListo ? estadoPeriodo!.vigente : undefined;
   const conEntrada = usuario ? conSiguientePaso(usuario) : false;
   const conteo = useConteoDelMenu(usuario, vigente, conEntrada && periodoListo);
+  usePedidosDeAvisos(usuario);
+  // Spec 028, FR-383. La entrada del menú y los botones «Escribir» salen con la misma condición. El chat vive en el periodo vigente aunque la
+  // cabecera muestre otro, y si la ruta 18 falló vale el de la ruta 34.
+  const hayChat = useHayChat();
+  const conMensajes = usuario ? hayChat && puedeConversar(usuario) : false;
+  const periodoDelChat = vigente ?? avisosActuales()?.periodo;
+  const chat = conMensajes && periodoListo ? periodoDelChat : undefined;
   /** FR-296. Si a la cuenta le queda otro pendiente después de declarar el R-17 de una sección, con la ruta 4 nueva. */
   const hayOtroPendiente = (excluir: number | string) =>
     usuario && conEntrada ? contarLoPendiente(usuario, vigente, excluir).then((n) => (n ?? 0) > 0) : Promise.resolve(false);
@@ -577,13 +626,17 @@ export function App() {
       {/* La cuenta va junto al logo y al nombre del sistema y el menú con el periodo en la fila de abajo, como en un portal
           universitario. A 375 px cada grupo baja entero a su propia fila. */}
       {!enIngreso && (
-      <header className="border-b border-linea bg-superficie">
+      <header className="relative border-b border-linea bg-superficie">
         <div className="mx-auto max-w-[1920px] px-pagina py-4">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <MarcaDelSistema />
             {usuario && (
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-                <span className="break-all text-tinta-suave">{usuario.correo}</span>
+              <div className="flex w-full items-center gap-x-3 text-sm sm:w-auto sm:flex-wrap sm:gap-y-2">
+                {/* Spec 028, FR-366. La campana es el primer control de la cuenta y su panel va después en el DOM. */}
+                <Campana abierto={panelAbierto} setAbierto={setPanelAbierto}>
+                  <PanelDeAvisos usuario={usuario} vigente={vigente} listo={periodoListo} alIr={irAlPaso} chat={chat} alAbrirMensajes={abrirMensajes} />
+                </Campana>
+                <span className="min-w-0 flex-1 break-all text-tinta-suave sm:flex-initial">{usuario.correo}</span>
                 <button type="button" className={botonSecundario} onClick={salir}>
                   Salir
                 </button>
@@ -645,6 +698,11 @@ export function App() {
                     {rotuloDeAvance(usuario)}
                   </button>
                 )}
+                {conMensajes && (
+                  <button type="button" className={botonDelMenu} aria-current={actual(vista.pantalla, "mensajes")} onClick={() => ir({ pantalla: "mensajes" })}>
+                    {MENSAJES}
+                  </button>
+                )}
                 <button
                   type="button"
                   className={botonDelMenu}
@@ -696,6 +754,9 @@ export function App() {
         </div>
       </header>
       )}
+      {usuario && periodoListo && vista.pantalla !== "siguiente" && (
+        <LineaDeLoVencido usuario={usuario} vigente={vigente} enSuPantalla={enSuPantalla} alIrAlPaso={irAlPaso} alVerLosPasos={() => setPanelAbierto(true)} />
+      )}
       <div className={enIngreso ? "flex min-h-screen items-center justify-center px-pagina py-8" : "mx-auto max-w-[1920px] px-pagina pb-12 pt-8"}>
         {/* Mientras responden la ruta 2 o la 18, main no muestra nada; solo el lector de pantalla oye «Cargando» (ADR-004, enmienda del 2026-12-07). */}
         <main className={enIngreso ? "w-full max-w-[30rem]" : usaTodoElAncho ? undefined : "mx-auto max-w-3xl"} aria-busy={usuario === undefined || (usuario !== null && !periodoListo)}>
@@ -709,7 +770,7 @@ export function App() {
             <Ingreso aviso={aviso} alIngresar={alIngresar} />
           )}
           {usuario && periodoListo && vista.pantalla === "siguiente" && (
-            <MiSiguientePaso key={usuario.correo} usuario={usuario} vigente={vigente} alIrAlPaso={irAlPaso} alVerR18={verR18DesdeP13} />
+            <MiSiguientePaso key={usuario.correo} usuario={usuario} vigente={vigente} alIrAlPaso={irAlPaso} alVerR18={verR18DesdeP13} chat={chat} alAbrirMensajes={abrirMensajes} />
           )}
           {usuario && periodoListo && vista.pantalla === "avance" && (
             <Avance
@@ -720,8 +781,11 @@ export function App() {
               alVerResumen={verResumen}
               alVerHistorico={verHistorico}
               alVerR18={verR18}
+              vigente={vigente}
+              chat={chat}
             />
           )}
+          {usuario && periodoListo && vista.pantalla === "mensajes" && <Mensajes key={usuario.correo} periodo={periodoDelChat} pedida={vista.pedida} />}
           {usuario && periodoListo && vista.pantalla === "resumen" && (
             // El periodo de la cabecera no remonta P8: cambia su segmentador de periodo sin pedir otra vez la ruta 28.
             <ResumenCurso key={vista.asignatura ?? ""} vista={vistaDelTablero(usuario)} periodo={periodo} asignaturaInicial={vista.asignatura} memoria={memoriaDelTablero.current} alVerR18={verR18} />
@@ -779,6 +843,7 @@ export function App() {
               key={`${vista.seccion.seccion_id}-${vista.reemplaza ?? "nueva"}`}
               seccion={vista.seccion}
               reemplaza={vista.reemplaza}
+              chat={chat}
               alVolver={volver}
               alVerResultado={verCarga}
               alResultado={(constancia) => alSubirConResultado(vista.seccion, vista.reemplaza, constancia)}
@@ -791,6 +856,8 @@ export function App() {
                 key={vista.cargaId}
                 cargaId={vista.cargaId}
                 rol={quien.rol}
+                // Tras un 401 P4 sigue oculta sin usuario, y su conversación se cierra.
+                chat={chat}
                 pasoPedido={vista.paso}
                 hayOtroPendiente={hayOtroPendiente}
                 alIrAMiSiguientePaso={() => ir({ pantalla: "siguiente" })}

@@ -31,7 +31,12 @@ const ESTADOS = {
 };
 
 const coordinacionQueNoDicta = coordinacionCurso(["999001"], false);
-const tarjetaDe = async (codigo: keyof typeof CURSOS) => screen.findByRole("region", { name: `${codigo} ${CURSOS[codigo]}` });
+const tarjetaDe = async (codigo: keyof typeof CURSOS) => {
+  const region = await screen.findByRole("region", { name: `${codigo} ${CURSOS[codigo]}` });
+  // Spec 028. El esqueleto de las filas de la ruta 36 se espera: el .zip ya va después de él y pasa arriba solo con la tabla de hoy.
+  await waitFor(() => expect(region.querySelector("[data-forma='p7-filas']")).toBeNull());
+  return region;
+};
 
 function abrirP7(usuario: Usuario, avance: Avance, rutas: Parameters<typeof abrir>[0]["rutas"] = {}) {
   return abrir({ usuario, avance, fragmento: "#/avance", cursos: { "999001": cursoCon([listaLa("901"), listaLa("902"), listaLa("903")]) }, rutas });
@@ -125,7 +130,7 @@ describe("US-382 · Un botón fijo al R-18 en cada tarjeta de curso de «Avance 
   it("Límite escrito: con «Mostrar solo las secciones que faltan», el curso con todo listo y su botón se ocultan", async () => {
     abrirP7(coordinacionQueNoDicta, ESTADOS.declarado);
     await tarjetaDe("999001");
-    await userEvent.click(screen.getByRole("checkbox", { name: "Mostrar solo las secciones que faltan" }));
+    await userEvent.click(await screen.findByRole("checkbox", { name: "Mostrar solo las secciones que faltan" }));
     expect(screen.queryByRole("region", { name: "999001 Curso de prueba R-18" })).toBeNull();
     expect(screen.queryByRole("button", { name: VER_R18 })).toBeNull();
   });

@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { configure } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
+import { olvidarAvisos } from "../src/servicios/avisos";
 import { olvidarPrecarga } from "../src/servicios/precarga";
 import { ponerCookieCompanera, quitarCookieCompanera } from "./ayudas";
 
@@ -21,6 +22,7 @@ beforeEach(() => {
 // después de cada una.
 afterEach(() => {
   olvidarPrecarga();
+  olvidarAvisos();
   vi.unstubAllGlobals();
   window.localStorage.clear();
   window.sessionStorage.clear();

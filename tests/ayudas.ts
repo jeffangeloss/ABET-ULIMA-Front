@@ -60,7 +60,8 @@ export function simularApi(rutas: Record<string, Ruta>) {
     const metodo = (init?.method ?? "GET").toUpperCase();
     const clave = `${metodo} ${String(entrada)}`;
     llamadas.push({ clave, init });
-    const ruta = rutas[clave];
+    // Spec 028. Las pruebas anteriores a las rutas 36 y 38 corren con un Back que no las tiene, así que responden 404 y P7 se ve como hoy.
+    const ruta = rutas[clave] ?? (/^GET \/api\/(recordatorios|fecha-limite)\?/.test(clave) ? json(404, { detail: "Not Found" }) : undefined);
     if (!ruta) throw new Error(`Ruta no simulada ${clave}`);
     const r = typeof ruta === "function" ? await ruta(init) : ruta;
     return respuestaDe(r);

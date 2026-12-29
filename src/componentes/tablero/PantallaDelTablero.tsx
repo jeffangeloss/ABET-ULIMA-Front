@@ -6,7 +6,7 @@ import type { VistaDelTablero } from "../../servicios/rotulos";
 import { ErrorApi } from "../../servicios/api";
 import { memoriaVacia, type Guardado, type MemoriaDelTablero, type PantallaDelTablero as Pantalla } from "../../servicios/memoria_tablero";
 import type { Estado } from "../../servicios/segmentadores";
-import { CursoSinCargas, obtenerTablero, obtenerTableroDelCurso, type RespuestaTablero } from "../../servicios/tablero";
+import { CursoSinCargas, obtenerTablero, obtenerTableroDelCurso, tieneElCurso, type RespuestaTablero } from "../../servicios/tablero";
 import { botonSecundario } from "../estilos";
 import { Espera } from "../Espera";
 import { Mensaje } from "../Mensaje";
@@ -15,6 +15,14 @@ import { Titulo } from "../Titulo";
 const MSG_NO_RESPONDE = "El servicio no respondió. Intente de nuevo.";
 
 type Carga = { tipo: "cargando" } | { tipo: "error"; mensaje: string } | { tipo: "listo"; datos: RespuestaTablero; contexto: ContextoDelTablero };
+
+/**
+ * ABET-15. La carrera de una respuesta. Con alcance CURSO o SECCIONES la ruta 28 responde `carrera` en null aunque filtre por la pedida, así que
+ * vale la que se pidió si está en `carreras`. Si no está, no hay carrera elegida.
+ */
+function carreraDe(datos: RespuestaTablero, pedida: string | undefined): string | null {
+  return datos.carrera.codigo ?? datos.carreras.find((c) => c.codigo === pedida)?.codigo ?? null;
+}
 
 /** Lo que el tablero de una carrera recibe de la envoltura para empezar y para recordar. */
 export interface ContextoDelTablero {
@@ -79,18 +87,22 @@ export function PantallaDelTablero({
     (delCurso ? obtenerTableroDelCurso(asignaturaInicial) : obtenerTablero(carrera))
       .then((datos) => {
         if (!vigente) return;
+        const elegida = carreraDe(datos, carrera);
         const guardado = recuerdo.pantallas[pantalla];
-        const repuesto = !manual && guardado !== undefined && guardado.carrera === datos.carrera.codigo ? guardado : undefined;
-        recuerdo.carrera = datos.carrera.codigo ?? undefined;
+        const repuesto = !manual && guardado !== undefined && guardado.carrera === elegida ? guardado : undefined;
+        // US-399. En la vista del curso, un curso de la dirección que la carrera ya elegida no trae dejaría la pantalla vacía y sin mosaico para quitarlo.
+        const sinElCurso = vista === "CURSO" && asignaturaInicial !== undefined && !tieneElCurso(datos, asignaturaInicial);
+        recuerdo.carrera = elegida ?? undefined;
+        // El código va tal como llega: en null, el selector sigue ofreciendo «Todas» con una carrera elegida.
         setUltima({ carreras: datos.carreras, codigo: datos.carrera.codigo });
         setCarga({
           tipo: "listo",
           datos,
           contexto: {
-            asignaturaInicial: manual ? undefined : asignaturaInicial,
+            asignaturaInicial: manual || sinElCurso ? undefined : asignaturaInicial,
             repuesto,
             guardar: (estado, periodoDeCabecera) => {
-              recuerdo.pantallas[pantalla] = { carrera: datos.carrera.codigo, estado, periodoDeCabecera };
+              recuerdo.pantallas[pantalla] = { carrera: elegida, estado, periodoDeCabecera };
             },
             titular: setTituloVivo,
           },
@@ -144,6 +156,8 @@ export function PantallaDelTablero({
               recuerdo.pantallas = {};
               teniaFoco.current = document.activeElement === e.target;
               setManual(true);
+              // «Todas» borra la carrera recordada sin esperar la respuesta, por si se cambia de pantalla antes de que llegue.
+              if (e.target.value === "") recuerdo.carrera = undefined;
               setCarrera(e.target.value === "" ? undefined : e.target.value);
             }}
           >

@@ -69,7 +69,10 @@ afterEach(() => {
 
 async function abrir(alVerR18 = vi.fn()) {
   render(<Avance usuario={usuarioCoordinacionCurso} periodo="2026-2" alVerCarga={vi.fn()} alVerR18={alVerR18} />);
-  const curso = within(await screen.findByRole("region", { name: BLOQUE }));
+  const region = await screen.findByRole("region", { name: BLOQUE });
+  // Spec 028. El .zip ya va después del esqueleto de la ruta 36 y pasa arriba solo con la tabla de hoy: se espera a que termine.
+  await waitFor(() => expect(region.querySelector("[data-forma='p7-filas']")).toBeNull());
+  const curso = within(region);
   return { curso, alVerR18, u: userEvent.setup() };
 }
 

@@ -1,10 +1,11 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { App } from "../../src/App";
 import { Avance } from "../../src/pantallas/Avance";
+import { olvidarPrecarga } from "../../src/servicios/precarga";
 import { abrirMisSecciones, json, respuestaAnotada, simularApi } from "../ayudas";
-import { avanceAmbiental, seccionPublicada, usuarioCoordinador, usuarioProfesor } from "../respuestas";
+import { avanceAmbiental, constanciaConError, seccionPublicada, usuarioCoordinador, usuarioProfesor } from "../respuestas";
 
 // Escenarios @delegado_a_vitest de US-65 en specs/007-experiencia-por-cuenta/aceptacion/avance_del_registro.feature del
 // Back (T045 de la spec 007, construida con T046 de la spec 008) y la fila de P7 del esquema «El menú marca la pantalla
@@ -182,9 +183,53 @@ describe("US-65 · La coordinación entra a P7 y ve cuántas secciones faltan", 
     expect(window.location.hash).toBe("#/secciones");
   });
 
-  // Espera a US-52 de la spec 005, la navegación por fragmento, que el Front todavía no tiene. Sin ella no hay botón
-  // atrás del navegador que vuelva a P7 ni una dirección «#/avance» que recargar.
-  it.todo("Atrás desde P4 abierta con «Ver resultado» vuelve a P7");
+  it("Atrás desde P4 abierta con «Ver resultado» vuelve a P7", async () => {
+    const { llamadas } = simularApi({
+      "GET /api/sesion": json(200, usuarioCoordinador),
+      "GET /api/periodos": json(200, { vigente: "2026-2", periodos: ["2026-2"] }),
+      "GET /api/avance": json(200, avanceAmbiental),
+      "GET /api/avance?periodo=2026-2": json(200, avanceAmbiental),
+      "GET /api/secciones?periodo=2026-2": json(200, []),
+      "GET /api/cargas?periodo=2026-2": json(200, []),
+      "GET /api/cargas/7": json(200, constanciaConError),
+      "GET /api/cargas/7/indicadores": json(404, { detail: "Not Found" }),
+    });
+    const avance = "Avance del registro";
+    const resumen = "1 de 5 secciones con carga publicada.";
+    const u = userEvent.setup();
+    window.history.replaceState(null, "", "#/avance");
+    const app = render(<App />);
+    expect(await screen.findByRole("heading", { level: 1, name: avance })).toBeInTheDocument();
+    expect(await screen.findByText(resumen)).toHaveAttribute("role", "status");
+
+    const fila = screen.getByText("410 · Publicada").closest("li")!;
+    await u.click(within(fila).getByRole("button", { name: "Ver resultado" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Resultado de la carga" })).toBeInTheDocument();
+    expect(await screen.findByText("11 filas leídas, 10 aceptadas y 1 rechazada")).toBeInTheDocument();
+    expect(window.location.hash).toBe("#/cargas/7");
+
+    const lecturasDeAvance = () => llamadas.filter(({ clave }) => /^GET \/api\/avance(?:\?|$)/.test(clave)).length;
+    const antesDeVolver = lecturasDeAvance();
+    await act(async () => {
+      const cambio = new Promise<void>((resolve) => {
+        window.addEventListener("popstate", () => resolve(), { once: true });
+      });
+      window.history.back();
+      await cambio;
+    });
+    expect(window.location.hash).toBe("#/avance");
+    expect(await screen.findByRole("heading", { level: 1, name: avance })).toBeInTheDocument();
+    expect(await screen.findByText(resumen)).toHaveAttribute("role", "status");
+    expect(lecturasDeAvance()).toBe(antesDeVolver + 1);
+
+    // Una recarga monta App con el mismo fragmento y sin la memoria de la página anterior.
+    app.unmount();
+    olvidarPrecarga();
+    render(<App />);
+    expect(await screen.findByRole("heading", { level: 1, name: avance })).toBeInTheDocument();
+    expect(await screen.findByText(resumen)).toHaveAttribute("role", "status");
+    expect(window.location.hash).toBe("#/avance");
+  });
 
   it("P7 sin secciones lo dice con el texto de la carrera", async () => {
     simularApi({

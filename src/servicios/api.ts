@@ -323,17 +323,39 @@ export async function leer<T>(r: Response): Promise<T> {
   }
 }
 
-export async function iniciarSesion(correo: string, contrasena: string): Promise<Usuario> {
+type CredencialDeIngreso =
+  | { contrasena: string; codigo?: never }
+  | { codigo: string; contrasena?: never };
+
+async function abrirSesion(correo: string, credencial: CredencialDeIngreso): Promise<Usuario> {
   await esperarSesionesEnCurso();
   const r = await pedir("/api/sesion", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ correo, contrasena }),
+    body: JSON.stringify({ correo, ...credencial }),
   });
   const usuario = await leer<Usuario>(r);
   generacionDeSesion += 1;
   invalidar();
   return usuario;
+}
+
+export function iniciarSesion(correo: string, contrasena: string): Promise<Usuario> {
+  return abrirSesion(correo, { contrasena });
+}
+
+export function iniciarSesionConCodigo(correo: string, codigo: string): Promise<Usuario> {
+  return abrirSesion(correo, { codigo });
+}
+
+/** US-20. El 202 es uniforme y no confirma la entrega ni quién está autorizado. */
+export async function pedirCodigoDeAcceso(correo: string): Promise<void> {
+  const r = await pedir(
+    "/api/sesion/codigo",
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ correo }) },
+    { avisar: false, invalida: false },
+  );
+  if (r.status !== 202) throw new ErrorApi(r.status, MSG_NO_RESPONDE);
 }
 
 /**
