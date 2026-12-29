@@ -13,7 +13,7 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ## Punto actual
 
 - **Fecha**: 2026-12-29
-- **ABET-23**: T1010 documenta el contrato y T1011 abre el hilo con la carrera en P15. Sigue T1012 para la campana, su panel y Mi siguiente paso.
+- **ABET-23**: La entrega 4 reúne el hilo de P15 y sus avisos en la campana, el panel y Mi siguiente paso. La suite local pasa y queda el humo oficial de QA ABET.
 - **ABET-22**: la rama `fix/ABET-22-mensajes-vacio` explica en P15 quién aparece en «Mensajes» cuando la lista del periodo vigente está vacía. Queda para revisión del Gerente ABET.
 - **ABET-21**: el [PR #222 del Front](https://github.com/jeffangeloss/ABET-ULIMA-Front/pull/222) corrige en `develop` el recorte de la descripción del PI en P9 y el alto del recuadro compartido con P8. El globo usa la misma familia tipográfica que el tablero.
 - **ABET-18**: La entrega 2 de la spec 028 «Avisos y mensajes» está publicada en 0.24.0. P15 «Mensajes» y las conversaciones de P3, P4 y P7 usan las rutas 39 a 42. El panel de avisos y P13 muestran las conversaciones sin leer.
@@ -45,6 +45,16 @@ Este archivo es la memoria de trabajo del repositorio. Lo lee primero cualquier 
 ```
 
 ## Registro
+
+### 2026-12-29 14:28 (Lima) · feat/028-ABET-23-hilo-con-la-carrera · T1012 muestra los hilos con mensajes sin leer
+- Quién: Jefferson.
+- Qué cambió: la campana suma los conteos de la ruta 34, el panel y P13 abren el hilo en P15, y la sesión vencida en la ruta 34 vuelve al ingreso.
+- Por qué: US-403, FR-401 y SC-191 de la entrega 4.
+- Lo que debe hacer, cómo se probó: T1012 da 9 fallas antes del código. `npm test -- tests/spec028 -t @corte4` da 33 pruebas conformes, `npm test` da 2748 en 182 archivos y `npm run build` termina correctamente.
+- Lo que no debe hacer, cómo se probó: los negativos de Vitest cubren Back anterior, ruta 39 en 404 y 500, conteo viejo, orden de P13, ausencia de texto de los mensajes fuera del hilo y 401 con un solo aviso y una única petición a la ruta 34.
+- Correcciones: se vuelve a pedir la ruta 34 tras detectar un conteo viejo, aunque el panel ya la esté consultando. El panel y P13 comparten esa corrección. Las 27 pruebas enfocadas y la suite completa pasan.
+- Cómo se reporta: PR ABET-23 y CHANGELOG. Diez capturas de Chromium con API simulada y datos inventados a 375 y 1100 px en `notas_gerente/revisiones/028/front-carrera/`. Se comprueba foco al abrir el hilo, controles de al menos 44 px y ausencia de desplazamiento horizontal.
+- Pendiente y siguiente paso: check pruebas del PR y humo oficial de QA ABET.
 
 ### 2026-12-29 14:23 (Lima) · feat/028-ABET-23-hilo-con-la-carrera · T1011 abre el hilo en Mensajes
 - Quién: Jefferson.

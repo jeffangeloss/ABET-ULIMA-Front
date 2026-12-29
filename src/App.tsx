@@ -63,7 +63,7 @@ type Vista =
   | { pantalla: "r18"; asignatura: string }
   /** Spec 027, US-368. P14 «Trabajos de los alumnos», del profesor y de la coordinación que dicta la sección. Pide sus datos con el id del fragmento. */
   | { pantalla: "trabajos"; seccionId: number }
-  /** Spec 028, US-394. P15 «Mensajes», de quien dicta o coordina un curso en el periodo vigente. */
+  /** Spec 028, US-394 y US-402. P15 «Mensajes», para docentes y coordinaciones. */
   | { pantalla: "mensajes"; pedida?: Pedida };
 
 type Pantalla = Vista["pantalla"];
@@ -548,8 +548,8 @@ export function App() {
   const conEntrada = usuario ? conSiguientePaso(usuario) : false;
   const conteo = useConteoDelMenu(usuario, vigente, conEntrada && periodoListo);
   usePedidosDeAvisos(usuario);
-  // Spec 028, FR-383. La entrada del menú y los botones «Escribir» salen con la misma condición. El chat vive en el periodo vigente aunque la
-  // cabecera muestre otro, y si la ruta 18 falló vale el de la ruta 34.
+  // FR-383 y FR-399. Los botones «Escribir» dependen del chat con docentes. El menú, el panel y P13 admiten también los hilos con la carrera.
+  // El chat usa el periodo vigente y, si falla la ruta 18, toma el de la ruta 34.
   const hayChat = useHayChat();
   const hayChatConCarrera = useHayChatConCarrera();
   const conChatDocente = usuario ? hayChat && puedeConversar(usuario) : false;
